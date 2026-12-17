@@ -62,6 +62,9 @@ pub fn end(h: &mut Value) -> Value {
     }
     m.used
 }
+pub(crate) fn metered() -> bool {
+    RUN.with(|r| r.borrow().is_some())
+}
 pub fn checkpoint() -> Res<()> {
     spend("work")
 }
@@ -83,4 +86,15 @@ pub fn spend(name: &str) -> Res<()> {
         }
         Ok(())
     })
+}
+
+#[test]
+fn thread_local_meter_lifetime() {
+    let mut h = json!({"budget":{"work":0},"used":{}});
+    assert!(!metered());
+    begin(Path::new("."), &h);
+    assert!(metered());
+    assert_eq!(checkpoint().unwrap_err(), "E_BUDGET work");
+    end(&mut h);
+    assert!(!metered());
 }

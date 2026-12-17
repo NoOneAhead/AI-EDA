@@ -4,6 +4,7 @@
 pub(in crate::hdi) mod contact;
 use super::*;
 mod adaptive;
+pub(in crate::hdi) mod batch;
 pub(in crate::hdi) mod envelope;
 mod feedback;
 mod flight;
@@ -361,10 +362,21 @@ struct Step {
     loss: f64,
 }
 impl Step {
-    fn solve(&mut self, key: &str, g: &Net, temp: &[f64]) -> Res<()> {
+    fn solve(
+        &mut self,
+        key: &str,
+        g: &Net,
+        temp: &[f64],
+        iterations: Option<&mut std::time::Duration>,
+    ) -> Res<()> {
         let edges = g.edges(temp)?;
-        let (v, stats) =
-            crate::physics::layered_solve(g.rhs.clone(), vec![0.; g.rhs.len()], &edges, Some(0))?;
+        let (v, stats) = crate::physics::layered_solve_timed(
+            g.rhs.clone(),
+            vec![0.; g.rhs.len()],
+            &edges,
+            Some(0),
+            iterations,
+        )?;
         let mut residual = g.rhs.clone();
         let mut diss = [0.; 3];
         let mut peak: f64 = 0.;
@@ -449,6 +461,7 @@ struct Operators {
     heat: Option<(HeatModel, f64, crate::physics::FixedHeat)>,
 }
 
+#[cfg(test)]
 pub(in crate::hdi) fn case_auditor<'a>(
     b: &'a Board,
     runs: &'a [Run],
@@ -456,7 +469,14 @@ pub(in crate::hdi) fn case_auditor<'a>(
     let mut graphs = None;
     move |conditions| {
         let q = json!({"conditions":conditions});
-        evaluate(b, runs, &q, None, &mut graphs)
+        evaluate(
+            b,
+            runs,
+            &q,
+            None,
+            &mut graphs,
+            &mut batch::Timing::default(),
+        )
     }
 }
 
@@ -466,7 +486,7 @@ pub(in crate::hdi) fn audit_with_ports(
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
 ) -> V {
-    evaluate(b, runs, q, ports, &mut None)
+    evaluate(b, runs, q, ports, &mut None, &mut batch::Timing::default())
 }
 
 fn evaluate(
@@ -475,6 +495,7 @@ fn evaluate(
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
     graphs: &mut Option<Operators>,
+    timing: &mut batch::Timing,
 ) -> V {
     use super::sheet::refined::{Plan, build};
     let seed = graphs.take();
@@ -608,6 +629,7 @@ fn evaluate(
     }
     drop(drivers);
     drop(reusable);
+    timing.mark("net_setup");
     let thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
     let mut temperature = vec![c.ambient_c; size];
     let mut previous = vec![];
@@ -651,9 +673,11 @@ fn evaluate(
         super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
         (cache.ok_or("E_RAIL missing heat matrix")?, None)
     };
+    timing.mark("heat_setup");
     let mut before = None::<Value>;
     let mut it = 0;
     loop {
+        timing.mark("update");
         it += 1;
         let mut step = Step {
             volts: Map::new(),
@@ -663,14 +687,17 @@ fn evaluate(
             loss: 0.,
         };
         for (k, g) in &nets {
-            step.solve(k, g, &temperature)?;
+            step.solve(k, g, &temperature, timing.iterations())?;
         }
+        timing.mark("electrical");
         let flow = feedback
             .as_ref()
             .map(|f| f.deposit(b, &m, &mut step, &c.loads))
             .transpose()?;
         let mapped = contact.as_ref().map(|g| g.push(&step.heat)).transpose()?;
+        timing.mark("feedback");
         let (rise, stats, err) = cache.solve(mapped.as_deref().unwrap_or(&step.heat))?;
+        timing.mark("thermal");
         let (hot, peak) = rise
             .iter()
             .enumerate()
@@ -704,6 +731,7 @@ fn evaluate(
             )
         };
         previous = step.currents;
+        timing.mark("update");
         let max_rise = rise.iter().copied().fold(0., f64::max);
 
         require(err.abs() < 1e-6 && dt.is_finite(), "rail heat balance")?;
@@ -971,7 +999,7 @@ mod tests {
                 reports: vec![],
                 loss: 0.,
             };
-            s.solve("linear", &g, &[t]).unwrap();
+            s.solve("linear", &g, &[t], None).unwrap();
             assert!((s.currents[0] - 0.75).abs() < 1e-9);
             assert!((s.heat[0] - 0.075 * (1. + 0.00393 * (t - 20.))).abs() < 1e-9);
             assert!((s.loss - s.heat[0]).abs() < 1e-10);

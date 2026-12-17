@@ -15,7 +15,7 @@ mod graph;
 mod planner;
 pub(crate) mod review;
 mod store;
-pub(crate) use budget::{checkpoint, spend};
+pub(crate) use budget::{checkpoint, metered, spend};
 use planner::*;
 use store::{get, put};
 fn digest(v: &Value) -> String {

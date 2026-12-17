@@ -417,9 +417,17 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
             let mut rows = vec![];
             let mut pass = true;
             trace.bind(&board.key, &runs, q, cases.len());
-            let mut audit = physics::rail::case_auditor(&board, &runs);
+            let (workers, mut answers) = physics::rail::batch::schedule(
+                &board,
+                &runs,
+                cases,
+                &d["source"]["common"]["budget"],
+                trace.reusing(),
+                trace.profiled(),
+            )?;
+            trace.workers = workers;
             for (i, case) in cases.iter().enumerate() {
-                let v = trace.case(i, || audit(&case["conditions"]))?;
+                let v = trace.case(i, || answers.next())?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
                 if let Some(dc) = budget {

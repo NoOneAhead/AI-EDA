@@ -889,6 +889,44 @@ mod tests {
                 assert_eq!(cold.unwrap()["converged"], c != &no_convergence);
             }
         }
+
+        // Interleave domain errors and valid cases. Even uneven partitions
+        // must retain the cold answer, including which error came first.
+        let rows: Vec<Value> = [
+            &low,
+            &high,
+            &wrong,
+            &fine,
+            &invalid,
+            &slices,
+            &no_convergence,
+            &limit,
+            &low,
+        ]
+        .into_iter()
+        .map(|c| json!({"conditions":c}))
+        .collect();
+        let cold: Vec<_> = rows
+            .iter()
+            .map(|r| physics::rail::audit(&b, &runs, r))
+            .collect();
+        for cpu in [1, 2, 3, 4, 8] {
+            let budget = json!({"logical_cpus":cpu,"rss_mib":8192});
+            let (n, answers) =
+                physics::rail::batch::schedule(&b, &runs, &rows, &budget, false, true).unwrap();
+            assert!((1..=cpu).contains(&n));
+            let actual: Vec<_> = answers
+                .map(|(answer, timing)| {
+                    assert!(timing.unwrap()["total"].is_u64());
+                    answer
+                })
+                .collect();
+            assert_eq!(actual, cold);
+            let (n, mut skipped) =
+                physics::rail::batch::schedule(&b, &runs, &rows, &budget, true, true).unwrap();
+            assert_eq!(n, 0);
+            assert!(skipped.next().is_none());
+        }
     }
 
     #[test]

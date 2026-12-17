@@ -17,6 +17,8 @@ pub(in crate::hdi) struct EditReview {
     last: Option<Instant>,
     phases: Map<&'static str, u128>,
     cases: Vec<u128>,
+    pub(super) workers: usize,
+    breakdown: Vec<Value>,
 }
 
 impl EditReview {
@@ -49,6 +51,8 @@ impl EditReview {
         if self.last.is_some() {
             reply["phases_us"] = json!(self.phases);
             reply["rail_us"] = json!(self.cases);
+            reply["rail_workers"] = json!(self.workers);
+            reply["rail_phases_us"] = json!(self.breakdown);
         }
     }
 
@@ -80,24 +84,39 @@ impl EditReview {
         };
     }
 
-    pub(super) fn case(&mut self, index: usize, solve: impl FnOnce() -> V) -> V {
-        let start = self.last.map(|_| Instant::now());
+    pub(super) fn reusing(&self) -> bool {
+        !self.capture && self.batch.is_some()
+    }
+    pub(super) fn profiled(&self) -> bool {
+        self.last.is_some()
+    }
+
+    pub(super) fn case(
+        &mut self,
+        index: usize,
+        solve: impl FnOnce() -> Option<physics::rail::batch::Sample>,
+    ) -> V {
         let value = if !self.capture
             && let Some(batch) = &mut self.batch
         {
             self.reused += 1;
+            if self.last.is_some() {
+                self.cases.push(0);
+            }
             batch.rows[index].take()
         } else {
             self.solved += 1;
-            let v = solve()?;
+            let (answer, timing) = solve().ok_or("E_RAIL missing case")?;
+            if let Some(row) = timing {
+                self.cases.push(parse(&row["total"])?);
+                self.breakdown.push(row);
+            }
+            let v = answer?;
             if let Some(batch) = &mut self.batch {
                 batch.rows.push(v.clone());
             }
             v
         };
-        if let Some(t) = start {
-            self.cases.push(t.elapsed().as_micros());
-        }
         Ok(value)
     }
 }
@@ -124,7 +143,10 @@ mod tests {
         t.bind("a", &runs, &q, 2);
         for i in 0..2 {
             t.case(i, || {
-                Ok(json!({"board":"a","ok":true,"converged":true,"case":i}))
+                Some((
+                    Ok(json!({"board":"a","ok":true,"converged":true,"case":i})),
+                    None,
+                ))
             })
             .unwrap();
         }
@@ -144,7 +166,9 @@ mod tests {
         t.report(&mut report);
         assert_eq!(report["rail_cases"], json!({"solved":0,"reused":2}));
         assert!(report["phases_us"]["power"].is_number());
-        assert_eq!(report["rail_us"].as_array().unwrap().len(), 2);
+        assert_eq!(report["rail_us"], json!([0, 0]));
+        assert_eq!(report["rail_workers"], 0);
+        assert_eq!(report["rail_phases_us"], json!([]));
         assert!(t.finish().is_none());
     }
 
@@ -180,12 +204,17 @@ mod tests {
             let mut t = EditReview::new(false, Some(batch), false);
             t.bind(board, &copper, &request, 2);
             for i in 0..2 {
-                assert_eq!(t.case(i, || Ok(json!("fresh"))).unwrap(), "fresh");
+                assert_eq!(
+                    t.case(i, || Some((Ok(json!("fresh")), None))).unwrap(),
+                    "fresh"
+                );
             }
             assert_eq!((t.solved, t.reused), (2, 0));
             let mut reply = json!({});
             t.report(&mut reply);
-            assert!(reply.get("phases_us").is_none() && reply.get("rail_us").is_none());
+            for key in ["phases_us", "rail_us", "rail_phases_us", "rail_workers"] {
+                assert!(reply.get(key).is_none());
+            }
             assert!(t.finish().is_none());
         }
     }

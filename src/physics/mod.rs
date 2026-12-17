@@ -18,6 +18,15 @@ pub(crate) fn layered_solve(
     edges: &[(usize, usize, f64)],
     ground: Option<usize>,
 ) -> Res<(Vec<f64>, Value)> {
+    layered_solve_timed(rhs, shunt, edges, ground, None)
+}
+pub(crate) fn layered_solve_timed(
+    rhs: Vec<f64>,
+    shunt: Vec<f64>,
+    edges: &[(usize, usize, f64)],
+    ground: Option<usize>,
+    iterations: Option<&mut std::time::Duration>,
+) -> Res<(Vec<f64>, Value)> {
     let mut grid = Grid::new(rhs.len());
     grid.rhs = rhs;
     grid.shunt = shunt;
@@ -27,7 +36,7 @@ pub(crate) fn layered_solve(
     if let Some(i) = ground {
         grid.fix(i, 0.)?
     }
-    let s = grid.solve(None, 1e-10, 4000)?;
+    let s = grid.solve_timed(None, 1e-10, 4000, iterations)?;
     let stats = s.stats();
     Ok((s.x, stats))
 }

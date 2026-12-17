@@ -1371,6 +1371,9 @@ def checked_edits(root, packages=None, *, profile=False):
     assert frozen == read(root / "bound/freeze.json")["frozen"]
     result["frozen"] = frozen
     if profile:
+        if (root / "scaling.json").exists():
+            check_scaling(root, read(root / "scaling.json"))
+            result["scaling_sha256"] = sha(root / "scaling.json")
         guards = read(root / "guards.json")
         prior = read("output/composition-impact/compat/sar/summary.json")
         total = prior["preview"]["impact"]["screen"]["after"]["cases"]
@@ -1491,9 +1494,8 @@ def compare_profile(record, day, info):
     solved = dict(solved=count, reused=0)
     reused = dict(solved=0, reused=count)
     assert day["preview"]["rail_cases"] == solved and day["updated"]["rail_cases"] == reused
-    assert all(
-        "phases_us" not in day[key] and "rail_us" not in day[key] for key in ("preview", "updated")
-    )
+    detail = {"phases_us", "rail_us", "rail_workers", "rail_phases_us"}
+    assert all(detail.isdisjoint(day[key]) for key in ("preview", "updated"))
     stages = {}
     for key in ("preview", "updated", "fresh_commit"):
         sample = info[key]
@@ -1504,7 +1506,10 @@ def compare_profile(record, day, info):
         assert sample["rail_cases"] == (reused if key == "updated" else solved)
         times = sample["phases_us"]
         assert set(times) == {"source", "local", "contract", "access", "power", "cam", "package"}
-        assert len(sample["rail_us"]) == count and sum(sample["rail_us"]) <= times["power"]
+        spans = sample["rail_us"]
+        assert len(spans) == count and 0 <= min(spans) <= max(spans) <= times["power"]
+        workers = sample.get("rail_workers", 1)
+        assert sum(spans) <= workers * times["power"]
         assert sum(times.values()) <= sample["elapsed_us"]
         stages[key] = dict(
             elapsed_us=sample["elapsed_us"],
@@ -1512,6 +1517,20 @@ def compare_profile(record, day, info):
             rail_cases=sample["rail_cases"],
             rail_us=sample["rail_us"],
         )
+        # Old serial archives omit both fields. Parallel spans overlap in wall time.
+        assert ("rail_workers" in sample) == ("rail_phases_us" in sample)
+        if "rail_workers" in sample:
+            phases = sample["rail_phases_us"]
+            if key == "updated":
+                assert workers == 0 and phases == [] and not any(spans)
+            else:
+                assert 1 <= workers <= min(count, 4)
+                parts = {"net_setup", "heat_setup", "electrical", "feedback", "thermal", "update"}
+                for us, row in zip(spans, phases, strict=True):
+                    assert row["total"] == us >= sum(row[k] for k in parts)
+                    assert 0 <= row["electrical_pcg"] <= row["electrical"]
+                    assert all(row[k] >= 0 for k in parts)
+            stages[key].update(rail_workers=workers, rail_phases_us=phases)
     cold = json.loads(info["replay_cli"][1])
     assert cold["written"] and cold["revision"] == day["updated"]["revision"]
     assert cold["receipt_sha256"] == day["updated"]["receipt_sha256"]
@@ -1519,7 +1538,121 @@ def compare_profile(record, day, info):
     record.update(stages=stages, cold_cases=cold["rail_cases"])
 
 
-def profile_edits(exe, root, before, pool):
+def cold_review(design, cap):
+    design["source"]["common"]["budget"]["logical_cpus"] = cap
+    return dict(op="fabrication_review", design=design, fixture=design["fixture"], detail=True, repair=False)
+
+
+def check_scaling(root, report):
+    """Bind archived samples to the published design and thermal refusal."""
+    archive = Path("output/composition-process")
+    source = archive / "assigned/package/design.json"
+    d = read(source)
+    assert report["design"] == sha(source)
+    assert report["public_grade"] is None
+    for key in ("current", "previous"):
+        assert report["frozen"][key] == read(root / key / "freeze.json")["frozen"]
+    rows = report["reviews"]
+    assert [(r["engine"], r["logical_cpus"]) for r in rows] == [
+        ("current", c) for c in (8, 4, 2, 1)
+    ] + [("previous", 8)]
+    assert len({(r["output_sha256"], r["output_bytes"]) for r in rows}) == 1
+    for r in rows:
+        budget = d["source"]["common"]["budget"]
+        q = cold_review(d, r["logical_cpus"])
+        assert r["input_sha256"] == sha256(enc(q)).hexdigest()
+        assert r["cases"] == len(d["mixed_cases"]["cases"])
+        assert 0 < r["seconds"] < budget["time_s"]
+        if "peak_rss_sampled" in r:
+            assert r["peak_rss_sampled"] < budget["rss_mib"] * 2**20
+    hot = archive / "limit20"
+    q = dict(read(hot / "input.json"), detail=True)
+    held = read(hot / "detail.json")
+    assert [r["engine"] for r in report["rejected"]] == ["current", "previous"]
+    for r in report["rejected"]:
+        assert r["input_sha256"] == sha256(enc(q)).hexdigest()
+        assert r["failure"] == held["failure"] and r["independent"] == "UNKNOWN"
+        assert r["review_sha256"] == sha256(enc(held["review"])).hexdigest()
+        assert r["cases"] == rejected_cases(held["review"])
+        assert sum(not x["ok"] for x in r["cases"]) == 2
+
+
+def rejected_cases(review):
+    return [
+        dict(
+            index=x["index"],
+            status=x["status"],
+            rise_k=x["rise_k"],
+            ok=x["combined"]["ok"],
+        )
+        for x in review["power"]["cases"]
+    ]
+
+
+def rail_scaling(exe, root, before):
+    """Isolate one cold fabrication review per budget. No competing sessions."""
+    archive = Path("output/composition-process")
+    source = archive / "assigned/package/design.json"
+    bpe = hardware_037.tokenizer()
+    engines = {"current": exe, "previous": before}
+    frozen = {k: fingerprint(v) for k, v in engines.items()}
+    assert frozen["current"]["library_json"] == frozen["previous"]["library_json"]
+    report = dict(
+        frozen=frozen,
+        tokenizer=bpe.name if bpe else None,
+        design=sha(source),
+        reviews=[],
+        rejected=[],
+        public_grade=None,
+    )
+    d = read(source)
+    reference = None
+    for label, cap in [("current", c) for c in (8, 4, 2, 1)] + [("previous", 8)]:
+        query = cold_review(d, cap)
+        wire = []
+        reply, stats = hardware_037.call(engines[label], query, None, wire=wire)
+        stats.update(cost(wire, bpe))
+        assert reply["ok"] and reply["artifact"]["status"] == "ready"
+        cases = reply["power"]["cases"]
+        assert len(cases) == len(d["mixed_cases"]["cases"])
+        assert all(row["index"] == i and row["solved"]["converged"] for i, row in enumerate(cases))
+        if reference is None:
+            reference = wire[1]
+        assert wire[1] == reference
+        stats.update(
+            engine=label,
+            logical_cpus=cap,
+            cases=len(cases),
+            input_sha256=sha256(wire[0].encode()).hexdigest(),
+            output_sha256=sha256(wire[1].encode()).hexdigest(),
+        )
+        report["reviews"].append(stats)
+        print("fabrication_review", label, cap, stats["seconds"], flush=True)
+    hot = archive / "limit20"
+    q = dict(read(hot / "input.json"), detail=True)
+    for label, engine in engines.items():
+        reply, stats = measure(engine, q, None, bpe)
+        assert not reply["ok"] and not reply["written"] and not reply["artifacts"]
+        assert reply["independent_review"] == "UNKNOWN"
+        assert reply["failure"] == "power_or_thermal" and reply["holds"] == ["power_or_thermal"]
+        assert reply["review"]["artifact"]["status"] == "blocked"
+        assert reply["review"] == read(hot / "detail.json")["review"]
+        stats.update(
+            engine=label,
+            failure=reply["failure"],
+            independent=reply["independent_review"],
+            input_sha256=sha256(enc(q)).hexdigest(),
+            review_sha256=sha256(enc(reply["review"])).hexdigest(),
+            cases=rejected_cases(reply["review"]),
+        )
+        report["rejected"].append(stats)
+        print("limit20", label, stats["seconds"], flush=True)
+    assert frozen == {k: fingerprint(v) for k, v in engines.items()}
+    check_scaling(root, report)
+    save(root / "scaling.json", report)
+
+
+def profile_edits(exe, root, before, pool, *, scaling=False):
     """Run the same eight requests serially. Separate the slower acceptance jobs."""
     root.mkdir(parents=True, exist_ok=False)
     archive = Path("output/composition-process")
@@ -1534,7 +1667,10 @@ def profile_edits(exe, root, before, pool):
         save(path / "freeze.json", dict(frozen=fingerprint(engine)))
         for name, net in targets.items():
             daily_move(engine, path / name, archive / name, net, compact=True)
+    if scaling:
+        rail_scaling(exe, root, before)
     profile_controls(exe, root, pool, targets)
+    save(root / "summary.json", checked_edits(root, profile=True))
 
 
 def profile_controls(exe, root, pool, targets):
@@ -1556,7 +1692,6 @@ def profile_controls(exe, root, pool, targets):
     for job in jobs:
         job.result()
     assert fingerprint(exe) == read(root / "current/freeze.json")["frozen"]
-    save(root / "summary.json", checked_edits(root, profile=True))
 
 
 def check_preview_guards(exe, root):
@@ -1736,7 +1871,14 @@ def main():
         action="store_true",
         help="measure guarded and fresh commits with --edit-impact",
     )
+    parser.add_argument(
+        "--scaling",
+        action="store_true",
+        help="also compare the same cold fabrication review over CPU budgets and a thermal refusal",
+    )
     args = parser.parse_args()
+    if args.scaling and not (args.profile and args.before):
+        parser.error("--scaling requires --profile and --before")
     if args.profile and not args.edit_impact:
         parser.error("--profile requires --edit-impact")
     if args.edit_impact and (args.with_can or args.diagnostics):
@@ -1751,7 +1893,7 @@ def main():
         # Parallel sessions write disjoint files. Each MCP client has its own process.
         with ThreadPoolExecutor(max_workers=3) as pool:
             if args.profile:
-                profile_edits(args.exe.resolve(), args.out, args.before, pool)
+                profile_edits(args.exe.resolve(), args.out, args.before, pool, scaling=args.scaling)
             elif args.edit_impact:
                 impact_experiment(args.exe.resolve(), args.out, args.before, pool)
             elif args.diagnostics:

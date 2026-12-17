@@ -329,7 +329,23 @@ impl Grid {
         })
     }
     pub fn solve(&self, warm: Option<&[f64]>, tol: f64, limit: usize) -> Res<Solution> {
-        self.iterate(&self.factor(false)?, warm, tol, limit)
+        self.solve_timed(warm, tol, limit, None)
+    }
+    pub(super) fn solve_timed(
+        &self,
+        warm: Option<&[f64]>,
+        tol: f64,
+        limit: usize,
+        iterations: Option<&mut std::time::Duration>,
+    ) -> Res<Solution> {
+        let factor = self.factor(false)?;
+        let Some(total) = iterations else {
+            return self.iterate(&factor, warm, tol, limit);
+        };
+        let start = std::time::Instant::now();
+        let result = self.iterate(&factor, warm, tol, limit);
+        *total += start.elapsed();
+        result
     }
     pub fn solve_fem(&self, warm: Option<&[f64]>, tol: f64) -> Res<Solution> {
         self.iterate(&self.factor(true)?, warm, tol, 9000)
