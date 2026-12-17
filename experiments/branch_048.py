@@ -49,12 +49,40 @@ class Client:
         return json.loads(data) if filename.endswith(".json") else data
 
 
-def verify(c,q,exe,root,*,on_net=None):
+def bound_files(report, folder):
+    # Validate the raw serialized receipt first. Its inventory binds every file,
+    # including the current design, drawings, review, manufacturing and BOM.
+    assert report["receipt_sha256"] == sha(folder / "receipt.json")
+    receipt = read(folder / "receipt.json")
+    assert report["revision"] == receipt["revision"]
+    assert report["design_sha256"] == receipt["entries"]["design.json"]
+    assert report["manifest_sha256"] == receipt["entries"]["cam/manifest.json"]
+    assert report["independent_review"] == "UNKNOWN"
+    assert all(sha(folder / k) == v for k,v in receipt["entries"].items())
+    return receipt, read(folder / "design.json")
+
+
+def replay(exe, root, q, selected, revision):
+    profile = dict(op="review_replay",package=q,moves=[selected],expected=revision)
+    save(root/"replay.json",profile)
+    fresh=root/"cold"
+    t=perf_counter()
+    wire = []
+    cold=run(profile,fresh,exe=exe,wire=wire)
+    cold_s=perf_counter()-t
+    assert cold["revision"]==revision and cold["written"]
+    return fresh,cold_s,wire
+
+
+def verify(c,q,exe,root,*,on_net=None,local_parent=None):
     opened = c.call(dict(op="review_open",package=q))
     assert opened["ok"] and not opened["qualified"]
     base = opened["revision"]
-    receipt = c.get(base,"receipt.json")
-    old = c.get(base,"design.json")
+    if local_parent:
+        receipt,old = bound_files(opened,local_parent)
+    else:
+        receipt = c.get(base,"receipt.json")
+        old = c.get(base,"design.json")
     assert old["key"]==receipt["board"]
     c.call(dict(op="review_open",package=q),True)
     c.call(dict(op="review_read",revision=base,file="../design.json"),True)
@@ -83,16 +111,28 @@ def verify(c,q,exe,root,*,on_net=None):
         if selected:
             break
     assert selected, failed
-    assert c.get(base,"design.json")==old
-    updated=c.call(dict(op="review_move",step=selected))
+    if local_parent:
+        assert bound_files(c.get(base),local_parent) == (receipt,old)
+        assert test["next"] == dict(op="review_move",step=selected,expected=test["revision"])
+        updated=c.call(test["next"])
+    else:
+        assert c.get(base,"design.json")==old
+        updated=c.call(dict(op="review_move",step=selected))
     revision=updated["revision"]
     assert updated["ok"] and updated["committed"] and revision==test["revision"]!=base
     assert updated["manifest_sha256"]!=opened["manifest_sha256"]
     c.call(dict(op="review_move",step=selected),True)
     c.call(dict(op="review_undo",revision=base),True)
     c.call(dict(op="review_move",step=dict(selected,**{"from":revision,"routes":[]})),True)
-    new = c.get(revision,"design.json")
-    manifest = c.get(revision,"receipt.json")
+    if local_parent:
+        changes = c.call(dict(op="review_read",revision=revision,changes_from=base))
+        assert changes["impact"] == test["impact"]
+        fresh,cold_s,wire = replay(exe,root,q,selected,revision)
+        manifest,new = bound_files(updated,fresh)
+        assert bound_files(test,fresh) == bound_files(changes,fresh) == (manifest,new)
+    else:
+        new = c.get(revision,"design.json")
+        manifest = c.get(revision,"receipt.json")
     if receipt["engine"] == "mcu_carrier":
         assert old["regulation"] == new["regulation"] and old["bypass"]==new["bypass"]
         count=len(old["physical"]["cases"])
@@ -129,14 +169,8 @@ def verify(c,q,exe,root,*,on_net=None):
     assert 0<detail["segments_retained"]<detail["segments_old"]
     save(root/"before.json",old)
     save(root/"after.json",new)
-    profile = dict(op="review_replay",package=q,moves=[selected],expected=revision)
-    save(root/"replay.json",profile)
-    fresh=root/"cold"
-    t=perf_counter()
-    wire = []
-    cold=run(profile,fresh,exe=exe,wire=wire)
-    cold_s=perf_counter()-t
-    assert cold["revision"]==revision and cold["written"]
+    if not local_parent:
+        fresh,cold_s,wire = replay(exe,root,q,selected,revision)
     assert read(fresh/"design.json")==new
     copy=read(fresh/"receipt.json")
     for f,h in copy["entries"].items():
@@ -144,11 +178,16 @@ def verify(c,q,exe,root,*,on_net=None):
         if f in ("design.json","schematic.json") or f.startswith("cam/"):
             assert h==manifest["entries"][f]
     for f in ("cam/manifest.json","cam/L1.gbr","page-001.svg"):
-        c.get(revision,f)
+        assert c.get(revision,f) == (read(fresh/f) if f.endswith(".json") else
+                                     (fresh/f).read_bytes().decode("utf-8"))
     assert run(dict(op="check",board=new["board"],routes=new["routes"]),exe=exe)["ok"]
-    assert c.call(dict(op="review_undo",revision=revision))["revision"]==base
-    assert c.get(base,"design.json")==old
-    assert c.get(base,"receipt.json")==receipt
+    restored = c.call(dict(op="review_undo",revision=revision))
+    assert restored["revision"] == base
+    if local_parent:
+        assert bound_files(restored,local_parent) == bound_files(c.get(base),local_parent) == (receipt,old)
+    else:
+        assert c.get(base,"design.json")==old
+        assert c.get(base,"receipt.json")==receipt
     c.call(dict(op="review_undo",revision=base),True)
     assert c.call(dict(op="review_close",revision=base))["status"]=="closed"
     c.call(dict(op="review_read",revision=base),True)

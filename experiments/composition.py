@@ -529,11 +529,18 @@ def can_negatives(exe, original, live):
     return rejected
 
 
-def edit(exe, q, root, bpe, *, on_net=None):
+def edit(exe, q, root, bpe, *, on_net=None, local_parent=None):
     start = perf_counter()
     with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         try:
-            branch_048.verify(branch_048.Client(proc), q, exe, root / "edit", on_net=on_net)
+            branch_048.verify(
+                branch_048.Client(proc),
+                q,
+                exe,
+                root / "edit",
+                on_net=on_net,
+                local_parent=local_parent,
+            )
         finally:
             proc.stdin.close()
     return edit_proof(q, root, bpe, on_net=on_net, start=start)
@@ -555,11 +562,6 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
     after = inspect(cold, read(root / "package/source.json"), q["brief"])
     verified = audit_edit(root)
     save(root / "edited-independent.json", verified)
-    totals = Counter()
-    for row in info["mcp"]:
-        totals.update(
-            {k: v for k, v in row.items() if k.endswith(("_bytes", "_tokens")) or k == "ms"}
-        )
     updated = info["updated"]
     if on_net is not None:
         assert on_net in info["changed"]
@@ -573,7 +575,7 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
         unchanged=info["unaffected"],
         local_us=updated["local_us"],
         replay_cli=cost(info["replay_cli"], bpe),
-        mcp=dict(calls=len(info["mcp"]), **totals),
+        mcp=pipe_cost(info["mcp"]),
         seconds=perf_counter() - start if start is not None else None,
         readback=after,
         independent_process_recheck={
@@ -582,18 +584,24 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
     )
 
 
-def tx_transaction(exe, q, folder, bpe, *, existing=False):
-    """Keep the focused interface edit separate from the general branch trials."""
+def transaction(exe, q, folder, bpe, net, *, existing=False, local=False):
     frozen = fingerprint(exe)
     assert frozen == read(folder.parent / "freeze.json")["frozen"]
-    (tx,) = [p["bind"]["TXD"] for p in q["brief"]["instances"] if p["module"] == "can_phy"]
     if existing:
-        report = edit_proof(q, folder, bpe, on_net=tx)
+        report = edit_proof(q, folder, bpe, on_net=net)
     else:
-        report = edit(exe, q, folder, bpe, on_net=tx)
-    result = dict(frozen=frozen, on_net=tx, edit=report, frozen_after=fingerprint(exe))
+        report = edit(
+            exe, q, folder, bpe, on_net=net, local_parent=folder / "package" if local else None
+        )
+    result = dict(frozen=frozen, on_net=net, edit=report, frozen_after=fingerprint(exe))
     assert result["frozen_after"] == frozen
     save(folder / "transaction.json", result)
+
+
+def tx_transaction(exe, q, folder, bpe, *, existing=False):
+    """Keep the focused interface edit separate from the general branch trials."""
+    (tx,) = [p["bind"]["TXD"] for p in q["brief"]["instances"] if p["module"] == "can_phy"]
+    transaction(exe, q, folder, bpe, tx, existing=existing)
 
 
 def fingerprint(exe):
@@ -1057,6 +1065,418 @@ def diagnostics(exe, root, before, pool):
     save(root / "summary.json", result)
 
 
+def edit_control(exe, root, source, net, *, local):
+    """Reuse the original transaction, decoder, independent criteria and output format."""
+    from shutil import copytree
+
+    folder = root / source.name
+    q = read(source / "input.json")
+    save(folder / "input.json", q)
+    copytree(source / "package", folder / "package")
+    transaction(exe, q, folder, hardware_037.tokenizer(), net, local=local)
+    assert sha(folder / "edit/cold/receipt.json") == sha(source / "edit/cold/receipt.json")
+    return read(folder / "transaction.json")["edit"]
+
+
+def pipe_cost(rows):
+    totals = Counter()
+    for row in rows:
+        totals.update(
+            {k: v for k, v in row.items() if k.endswith(("_bytes", "_tokens")) or k == "ms"}
+        )
+    return dict(calls=len(rows), **totals)
+
+
+def daily_move(exe, folder, source, net, *, compact, probe=False):
+    """Select a two-binding part in deck order. Consult the archive only after the live edit."""
+    q = read(source / "input.json")
+    frozen = fingerprint(exe)
+    result = dict(frozen=frozen, net=net)
+    extra = []
+
+    def exercise(c):
+        opened = c.call(dict(op="review_open", package=q))
+        base = opened["revision"]
+        select = dict(op="review_read", revision=base, net=net)
+        if compact:
+            selection = c.call(select)["selection"]
+            result["selection"] = selection
+            assert selection["next_offset"] is None
+            ref = next(p["id"] for p in selection["parts"] if p["bindings"] == 2)
+        else:
+            receipt = c.get(base, "receipt.json")
+            old = c.get(base, "design.json")
+            ref = next(
+                p["id"]
+                for p in old["board"]["parts"]
+                if len(p["bind"]) == 2 and net in p["bind"].values()
+            )
+        step = {"from": base, "shifts": [dict(id=ref, delta_um=[100, 0])], "budget": 3000}
+        move = dict(op="review_move", step=step)
+        preview = c.call(dict(move, preview=True))
+        assert preview["ok"] and not preview["committed"] and preview["head"] == base
+        revision = preview["revision"]
+        commit = preview["next"] if compact else move
+        if compact:
+            assert commit == dict(move, expected=revision)
+        if probe:
+            start = len(c.rows)
+            for request in (
+                dict(select, net=""),
+                dict(select, net="nonexistent"),
+                dict(select, revision=revision),
+                dict(select, offset=selection["count"]),
+                dict(select, file="design.json"),
+                dict(select, changes_from=base),
+                dict(move, expected=None),
+                dict(commit, preview=True),
+                dict(commit, expected=base),
+            ):
+                c.call(request, True)
+            extra.extend(c.rows[start:])
+        unchanged = c.get(base)
+        updated = c.call(commit)
+        assert updated["committed"] and updated["revision"] == revision == updated["head"] != base
+        undo = dict(op="review_undo", revision=revision)
+        if compact:
+            assert updated["next"] == undo and "impact" not in updated
+            if probe:
+                start = len(c.rows)
+                query = dict(op="review_read", revision=revision, changes_from=base)
+                assert c.call(query)["impact"] == preview["impact"]
+                c.call(dict(query, changes_from=revision), True)
+                c.call(commit, True)
+                extra.extend(c.rows[start:])
+        else:
+            new = c.get(revision, "design.json")
+            child = c.get(revision, "receipt.json")
+        restored = c.call(undo)
+        current = c.get(base)
+        assert restored["revision"] == current["revision"] == unchanged["revision"] == base
+        if probe:
+            start = len(c.rows)
+            c.call(query, True)
+            c.call(dict(query, revision=base), True)
+            c.call(undo, True)
+            extra.extend(c.rows[start:])
+        assert c.call(dict(op="review_close", revision=base))["status"] == "closed"
+        probe_ids = {id(row) for row in extra}
+        rows = [r for r in c.rows if id(r) not in probe_ids]
+        result.update(
+            step=step,
+            opened=opened,
+            preview=preview,
+            updated=updated,
+            restored=restored,
+            transport=rows,
+            mcp=pipe_cost(rows),
+            probes=extra,
+            probe_cost=pipe_cost(extra),
+        )
+        save(folder / "daily.json", result)
+        parent, cold = source / "package", source / "edit/cold"
+        assert read(cold / "receipt.json")["moves"] == [step]
+        for directory, answers in [
+            (parent, [opened, unchanged, restored, current]),
+            (cold, [preview, updated]),
+        ]:
+            index = read(directory / "receipt.json")
+            for answer in answers:
+                assert answer["revision"] == index["revision"]
+                assert answer["board"] == index["board"]
+                assert answer["manifest_sha256"] == index["entries"]["cam/manifest.json"]
+                if compact:
+                    assert answer["independent_review"] == "UNKNOWN"
+                    assert answer["design_sha256"] == sha(directory / "design.json")
+                    assert answer["receipt_sha256"] == sha(directory / "receipt.json")
+        if not compact:
+            assert old == read(parent / "design.json") and receipt == read(parent / "receipt.json")
+            assert new == read(cold / "design.json") and child == read(cold / "receipt.json")
+
+    with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            exercise(branch_048.Client(proc))
+        finally:
+            proc.stdin.close()
+    result["frozen_after"] = fingerprint(exe)
+    assert result["frozen_after"] == frozen
+    save(folder / "daily.json", result)
+    return result
+
+
+def validate_impact(day, folder):
+    """Check a live preview against separate raw packages, including routed copper and link bounds."""
+    from math import dist, isclose
+
+    parent, child = folder / "package", folder / "edit/cold"
+    opened, preview, updated, restored = (
+        day[k] for k in ("opened", "preview", "updated", "restored")
+    )
+    old, a = branch_048.bound_files(opened, parent)
+    new, b = branch_048.bound_files(updated, child)
+    assert branch_048.bound_files(restored, parent) == (old, a)
+    assert branch_048.bound_files(preview, child) == (new, b)
+    impact = preview["impact"]
+    assert impact["from"] == old["revision"] == new["parent"] and new["moves"] == [day["step"]]
+    assert a["schematic"] == b["schematic"] and a["board"]["rules"] == b["board"]["rules"]
+    assert a["fixture"] == b["fixture"] and a["contacts"] == b["contacts"]
+    assert impact["constraints"]["rules_unchanged"] and impact["constraints"]["fixture_unchanged"]
+    assert impact["artifacts"]["logical_schematic_unchanged"]
+    assert impact["risks"] == {k: new[k] for k in ("holds", "evidence_gaps")}
+    assert impact["artifacts"]["changed"] == sorted(
+        k
+        for k in old["entries"].keys() | new["entries"].keys()
+        if old["entries"].get(k) != new["entries"].get(k)
+    )
+    board = a["board"]
+    rules = board["rules"]
+    selection = day["selection"]
+    net = day["net"]
+    on_net = [p for p in board["parts"] if net in p["bind"].values()]
+    assert selection["net"] == net and selection["count"] == len(on_net)
+    for part, row in zip(on_net, selection["parts"], strict=True):
+        assert row == dict(
+            id=part["id"],
+            mpn=part["mpn"],
+            at_um=part["at"],
+            pins=sorted(k for k, v in part["bind"].items() if v == net),
+            bindings=len(part["bind"]),
+            fixed=part["id"] in rules["fixed"],
+        )
+    moved = [
+        dict(
+            id=p["id"],
+            mpn=p["mpn"],
+            from_um=p["at"],
+            to_um=q["at"],
+            window_um=rules["window"].get(p["id"]),
+        )
+        for p, q in zip(board["parts"], b["board"]["parts"], strict=True)
+        if p != q
+    ]
+    assert moved == impact["parts"] and len(moved) == 1
+    routes = [{r["net"]: r for r in d["routes"]} for d in (a, b)]
+    before, after = routes
+    changed = {k for k in before if before[k] != after[k]}
+    assert sorted(changed) == sorted(row["net"] for row in impact["nets"] if row["changed"])
+    assert preview["delta"] == updated["delta"] and preview["delta"]["changed"] == len(changed)
+    assert sorted(row["net"] for row in impact["nets"]) == preview["delta"]["touched"]
+
+    def trace(r):
+        return sum(round(dist(p, q)) for p, q, _ in r["lines"])
+
+    for row in impact["nets"]:
+        name = row["net"]
+        start, end = before[name], after[name]
+        assert row["length_delta_um"] == trace(end) - trace(start)
+        assert row["default_width_um"] == rules["width_um"].get(name, board["line"])
+        assert row["spacing_um"] == rules["clearance"].get(name, board["gap"])
+        assert row["added"] - row["segments_replaced"] == len(end["lines"]) - len(start["lines"])
+        assert row["moved_vias"] == [
+            {"index": i, "from": v["at"], "to": w["at"]}
+            for i, (v, w) in enumerate(zip(start["vias"], end["vias"], strict=True))
+            if v["at"] != w["at"]
+        ]
+    links = [
+        dict(kind=key, before=x, after=y)
+        for key in ("clock", "bypass")
+        for x, y in zip(old["links"][key], new["links"][key], strict=True)
+        if x != y
+    ]
+    assert impact["constraints"]["changed_links"] == links
+    lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    for side, path, d, copper in zip(
+        ("before", "after"), (parent, child), (a, b), routes, strict=True
+    ):
+        review = read(path / "review.json")
+        cases = review["power"]["cases"]
+        assert len(cases) == len(d["mixed_cases"]["cases"]) and cases
+        assert all(c["solved"]["board"] == d["key"] and c["solved"]["ok"] for c in cases)
+        assert impact["screen"][side] == dict(
+            artifact=review["artifact"]["status"],
+            access=review["access"]["status"],
+            power_ok=review["power"]["ok"],
+            cases=len(cases),
+            max_rise_k=max(c["rise_k"] for c in cases),
+            min_thermal_margin_k=min(c["solved"]["thermal_margin_k"] for c in cases),
+        )
+        if links:
+            count = len(crosscheck(read(path / "request.json"), d))
+            pos, nets, _ = compose_review_050.poses(d["board"], lib, count)
+            for link in links:
+                if link["kind"] == "bypass":
+                    v = link[side]
+                    x, y = v["from"], v["to"]
+                    assert isclose(v["center_um"], dist(pos[x], pos[y]))
+                    assert v["upper_um"] == compose_review_050.top(copper[nets[x]], pos[x], pos[y])
+    assert impact["screen"]["opens"] == len(b["open"]) == 0
+    assert impact["screen"]["schematic_held"] == new["projection"]["held"]
+    return new["revision"]
+
+
+def impact_negatives(day, folder):
+    """Reject plausible but false summaries without modifying the live or archived packages."""
+    paths = [
+        ("updated", "receipt_sha256"),
+        ("restored", "design_sha256"),
+        ("selection", "parts", 0, "pins"),
+        ("preview", "impact", "parts", 0, "to_um"),
+        ("preview", "impact", "nets", 0, "length_delta_um"),
+        ("preview", "impact", "nets", 0, "default_width_um"),
+        ("preview", "impact", "screen", "after", "max_rise_k"),
+        ("preview", "impact", "risks", "evidence_gaps"),
+        ("preview", "impact", "artifacts", "changed"),
+    ]
+    if day["preview"]["impact"]["constraints"]["changed_links"]:
+        paths.append(("preview", "impact", "constraints", "changed_links", 0, "after", "upper_um"))
+    rejected = []
+    for path in paths:
+        changed = deepcopy(day)
+        obj = changed
+        for k in path[:-1]:
+            obj = obj[k]
+        key = path[-1]
+        value = obj[key]
+        if isinstance(value, list):
+            value.pop()
+        elif isinstance(value, str):
+            obj[key] = "0" * len(value)
+        else:
+            obj[key] += 1
+        try:
+            validate_impact(changed, folder)
+        except AssertionError:
+            rejected.append(".".join(map(str, path)))
+        else:
+            raise AssertionError(path)
+    return rejected
+
+
+def checked_edits(root, packages=None):
+    """Compare full, locally bound and daily sessions on the same revisions."""
+    bpe = hardware_037.tokenizer()
+    result = dict(
+        tokenizer=bpe.name if bpe else None,
+        public_grade=None,
+        cases={},
+    )
+    frozen = read(root / "current/freeze.json")["frozen"]
+    assert frozen == read(root / "bound/freeze.json")["frozen"]
+    result["frozen"] = frozen
+    for name in ("dual", "assigned"):
+        current = root / "current" / name
+        bound = root / "bound" / name
+        day = read(current / "daily.json")
+        assert day["frozen"] == day["frozen_after"] == frozen
+        raw = packages / name if packages else bound
+        revision = validate_impact(day, raw)
+        assert pipe_cost(day["transport"]) == day["mcp"]
+        assert pipe_cost(day["probes"]) == day["probe_cost"]
+        record = dict(
+            revision=revision,
+            net=day["net"],
+            daily=day["mcp"],
+            probe_cost=day["probe_cost"],
+            rejected_summaries=impact_negatives(day, raw),
+            parent=day["step"]["from"],
+            local_us=day["updated"]["local_us"],
+        )
+        result["cases"][name] = record
+        for key in ("bound", "current", "previous") if name == "assigned" else ("bound",):
+            folder = root / key / name
+            if key == "previous" and not folder.exists():
+                continue
+            engine = read(folder.parent / "freeze.json")["frozen"]
+            assert engine["library_json"] == frozen["library_json"]
+            tx = read(folder / "transaction.json")
+            assert tx["frozen_after"] == tx["frozen"] == engine
+            edit = tx["edit"]
+            assert edit["edited"] == revision and edit["move"] == [day["step"]]
+            assert edit["delta"] == day["updated"]["delta"]
+            info = read(folder / "edit/summary.json")
+            assert info["engine"] == engine["executable"]
+            assert pipe_cost(info["mcp"]) == edit["mcp"]
+            assert info["opened"]["revision"] == day["step"]["from"]
+            assert info["preview"]["revision"] == info["updated"]["revision"] == revision
+            if key != "previous":
+                assert info["preview"]["impact"] == day["preview"]["impact"]
+            else:
+                baseline = read(folder / "daily.json")
+                assert baseline["frozen"] == baseline["frozen_after"] == engine
+                assert (
+                    baseline["step"] == day["step"] and baseline["updated"]["revision"] == revision
+                )
+                assert pipe_cost(baseline["transport"]) == baseline["mcp"]
+                record["previous_daily"] = baseline["mcp"]
+                result["previous"] = engine
+                new_rows = read(current / "edit/summary.json")["mcp"]
+                for a, b in zip(info["mcp"], new_rows, strict=True):
+                    assert all(a[k] == b[k] for k in ("op", "error", "query_bytes"))
+            # The compact archive stores identical peer reports only once per design.
+            peer_path = bound / "edited-independent.json"
+            if not packages:
+                assert sha(folder / "edited-independent.json") == sha(peer_path)
+            peer = read(peer_path)
+            fab = peer["fabrication"]
+            assert peer["lineage"]["child"] == fab["identity"]["revision"] == revision
+            assert fab["identity"]["receipt_sha256"] == day["updated"]["receipt_sha256"]
+            gates = {k: v["status"] for k, v in fab["checks"].items()}
+            assert all(gates[k] == "PASS" for k in ("M09", "M10", "M11"))
+            record[key] = dict(
+                mcp=edit["mcp"],
+                cold_s=edit["replay_s"],
+                cli=edit["replay_cli"],
+                total_s=edit["seconds"],
+                checks=gates,
+                rejected=len(fab["rejected"]),
+                peer_sha256=sha(peer_path),
+            )
+    return result
+
+
+def impact_experiment(exe, root, before, pool):
+    """The archive supplies a parent package for digest comparisons, never a target placement."""
+    root.mkdir(parents=True, exist_ok=False)
+    archive = Path("output/composition-process")
+    combined = archive / "assigned"
+    (tx,) = [
+        i["bind"]["TXD"]
+        for i in read(combined / "input.json")["brief"]["instances"]
+        if i["module"] == "can_phy"
+    ]
+    vin = host_ports(read(archive / "dual/input.json"))["VIN"]
+    jobs = []
+    engines = {"current": exe, "bound": exe}
+    if before:
+        engines["previous"] = before.resolve()
+    for label, engine in engines.items():
+        target = root / label
+        save(target / "freeze.json", dict(frozen=fingerprint(engine)))
+        jobs.append(pool.submit(edit_control, engine, target, combined, tx, local=label == "bound"))
+        if label != "bound":
+            jobs.append(
+                pool.submit(
+                    daily_move,
+                    engine,
+                    target / "assigned",
+                    combined,
+                    tx,
+                    compact=label == "current",
+                )
+            )
+    jobs.append(pool.submit(edit_control, exe, root / "bound", archive / "dual", None, local=True))
+    jobs.append(
+        pool.submit(
+            daily_move, exe, root / "current/dual", archive / "dual", vin, compact=True, probe=True
+        )
+    )
+    for job in jobs:
+        job.result()
+    for label, engine in engines.items():
+        assert fingerprint(engine) == read(root / label / "freeze.json")["frozen"]
+    save(root / "summary.json", checked_edits(root))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", type=Path)
@@ -1074,7 +1494,14 @@ def main():
         action="store_true",
         help="compare failure projections and retry the four-channel interface",
     )
+    parser.add_argument(
+        "--edit-impact",
+        action="store_true",
+        help="compare live edits, cold packages and independent acceptance costs",
+    )
     args = parser.parse_args()
+    if args.edit_impact and (args.with_can or args.diagnostics):
+        parser.error("select one experiment")
     if not __debug__:
         parser.error("requires enabled assertions")
     if args.audit_edit:
@@ -1082,9 +1509,11 @@ def main():
     elif args.audit:
         print(json.dumps(audit(args.audit), ensure_ascii=False))
     elif args.exe and args.out:
-        # Only post-checks for disjoint output directories may overlap.
+        # Parallel sessions write disjoint files. Each MCP client has its own process.
         with ThreadPoolExecutor(max_workers=3) as pool:
-            if args.diagnostics:
+            if args.edit_impact:
+                impact_experiment(args.exe.resolve(), args.out, args.before, pool)
+            elif args.diagnostics:
                 diagnostics(args.exe.resolve(), args.out, args.before, pool)
             else:
                 experiment(args.exe.resolve(), args.out, args.before, pool, args.with_can)

@@ -2,6 +2,12 @@
 //! can seed it. Local routing keeps unrelated copper and fixture contacts.
 use super::*;
 use crate::hdi::eco::{Edit, local};
+mod impact;
+
+// An explicit null must not silently turn a guarded commit into an unconditional one.
+fn supplied<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -26,6 +32,8 @@ enum Command {
         step: Value,
         #[serde(default)]
         preview: bool,
+        #[serde(default, deserialize_with = "supplied")]
+        expected: Option<String>,
     },
     #[serde(rename = "review_undo")]
     Undo { revision: String },
@@ -33,6 +41,9 @@ enum Command {
     Read {
         revision: String,
         file: Option<String>,
+        net: Option<String>,
+        offset: Option<usize>,
+        changes_from: Option<String>,
     },
     #[serde(rename = "review_close")]
     Close { revision: String },
@@ -52,6 +63,8 @@ struct State {
     design: Value,
     files: Files,
     artwork: Files,
+    screen: Value,
+    impact: Option<Value>,
 }
 
 impl State {
@@ -71,16 +84,24 @@ impl State {
             design,
             files,
             artwork,
+            screen: impact::screen(&full["review"]),
+            impact: None,
         })
     }
     fn report(&self, status: &str) -> Value {
-        json!({"ok":true,"status":status,"revision":self.index["revision"],"board":self.design["key"],
+        let mut r = json!({"ok":true,"status":status,"revision":self.index["revision"],"board":self.design["key"],
            "source_key":self.index["source_key"],"engine":self.index["engine"],
            "schematic_sha256":self.index["projection"]["schematic_sha256"],
            "manifest_sha256":self.index["entries"]["cam/manifest.json"],
            "depth":self.index["moves"].as_array().map_or(0,Vec::len),
            "measured":false,"production":false,"qualified":false,
-           "scope":"Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required."})
+           "scope":"Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required."});
+        if status != "file" {
+            r["design_sha256"] = self.index["entries"]["design.json"].clone();
+            r["receipt_sha256"] = json!(hash(&self.index.to_string()));
+            r["independent_review"] = json!("UNKNOWN");
+        }
+        r
     }
     fn read(&self, name: Option<&str>) -> V {
         let Some(file) = name else {
@@ -252,7 +273,7 @@ impl Branch {
             })
             .collect::<Res<Vec<_>>>()?;
         let start = Instant::now();
-        let (next, paths, delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
+        let (next, paths, mut delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
         let local_us = start.elapsed().as_micros();
         let mut changed = d.clone();
         changed["key"] = json!(next.key);
@@ -311,6 +332,13 @@ impl Branch {
         state.index["scope"] = json!(
             "Edited source is the local pre-review copper. Re-run from the original brief and ordered moves. Upstream choice and electrical qualification are not re-established."
         );
+        state.impact = Some(self.current.changes(
+            &state,
+            &board,
+            &next,
+            (&runs, &paths),
+            delta["details"].take(),
+        )?);
         let mut info = state.report("candidate");
         info["local_us"] = json!(local_us);
         info["delta"] = delta;
@@ -319,9 +347,15 @@ impl Branch {
         }
         Ok((state, info))
     }
-    fn advance(&mut self, raw: &Value, preview: bool) -> V {
+    fn advance(&mut self, raw: &Value, preview: bool, expected: Option<&str>) -> V {
         let step: Step = parse(raw)?;
         self.check(&step.from)?;
+        require(
+            expected.is_none_or(|s| {
+                !preview && s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+            }),
+            "expected must be a commit revision",
+        )?;
         require(
             step.budget <= 100_000
                 && !step.shifts.is_empty()
@@ -337,6 +371,19 @@ impl Branch {
         };
         let mut result = match self.attempt(&step, raw, &mut meter) {
             Ok((candidate, mut result)) => {
+                require(
+                    expected.is_none_or(|s| candidate.index["revision"] == s),
+                    "unexpected candidate revision",
+                )?;
+                if expected.is_none() {
+                    result["impact"] = json!(candidate.impact);
+                }
+                let revision = &candidate.index["revision"];
+                result["next"] = if preview {
+                    json!({"op":"review_move","step":raw,"expected":revision})
+                } else {
+                    json!({"op":"review_undo","revision":revision})
+                };
                 if !preview {
                     self.undo = Some(std::mem::replace(&mut self.current, candidate));
                     result["status"] = json!("updated");
@@ -376,11 +423,28 @@ impl Live {
             other => {
                 let b = self.0.as_mut().ok_or("E_PACKAGE no active review")?;
                 match other {
-                    Command::Read { revision, file } => {
+                    Command::Read {
+                        revision,
+                        file,
+                        net,
+                        offset,
+                        changes_from,
+                    } => {
                         b.check(&revision)?;
-                        b.current.read(file.as_deref())?
+                        match (file, net, offset, changes_from) {
+                            (file, None, None, None) => b.current.read(file.as_deref())?,
+                            (None, Some(net), offset, None) => {
+                                b.current.net(&net, offset.unwrap_or(0))?
+                            }
+                            (None, None, None, Some(from)) => b.current.changes_from(&from)?,
+                            _ => return Err("E_PACKAGE conflicting review selectors".into()),
+                        }
                     }
-                    Command::Move { step, preview } => b.advance(&step, preview)?,
+                    Command::Move {
+                        step,
+                        preview,
+                        expected,
+                    } => b.advance(&step, preview, expected.as_deref())?,
                     Command::Undo { revision } => {
                         b.check(&revision)?;
                         b.current = b.undo.take().ok_or("E_PACKAGE no rollback")?;
@@ -418,7 +482,7 @@ pub(in crate::hdi) fn replay(q: &Value, out: Option<&Path>) -> V {
     )?;
     let mut b = Branch::begin(&req.package)?;
     for raw in req.moves {
-        let result = b.advance(&raw, false)?;
+        let result = b.advance(&raw, false, None)?;
         if result["ok"] != true {
             return Ok(result);
         }
