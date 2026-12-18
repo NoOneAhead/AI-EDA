@@ -363,10 +363,75 @@ def check_probe(live, review, probe, idx, nominal, limit):
     return probe
 
 
+def contact_peak(q, trial, live, base):
+    """Reconstruct the prefix in grid/case order. A pass requires the whole list."""
+    grids = q.get("contact_grids_um", [])
+    if not grids:
+        assert "contacts" not in trial and "contact_peak_k" not in trial
+        return base, None
+    cases = live["mixed_cases"]["cases"]
+    limit = q["package"]["common"]["max_temperature_rise_c"]
+    reserve = q.get("min_rise_margin_k", 0)
+    assert (
+        limit - base >= reserve
+        and 1 <= len(grids) == len({tuple(g) for g in grids}) <= 4
+    )
+    rows = trial["contacts"]
+    assert 0 < len(rows) <= len(cases) * len(grids)
+    peak = 0
+    reason = None
+    for n, s in enumerate(rows):
+        i, j = divmod(n, len(cases))
+        h, ch = grids[i]
+        assert (
+            type(h) is type(ch) is int
+            and 100 <= h <= 1500
+            and h % 2 == 0
+            and 8 <= ch < h
+            and h % ch == 0
+        )
+        assert (
+            s["case"] == j
+            and s["pitch_um"] == h
+            and s["child_pitch_um"] == ch
+            and s["plane_refinement"] == 2
+        )
+        assert s["converged"] and abs(s["balance_w"]) < 1e-7 and s["copper_w"] >= 0
+        layers = len(live["board"]["copper"])
+        assert 0 < s["cells"] <= 300000 and s["cells"] % layers == 0
+        a, b, u, v = s["hotspot_region_um"]
+        w, d = live["board"]["size"]
+        assert 0 <= a < u <= w and 0 <= b < v <= d and min(u - a, v - b) >= 8
+        pt, layer, t = s["hotspot"]
+        assert 1 <= layer <= layers and pt == [(a + u) // 2, (b + v) // 2]
+        rise = s["max_rise_k"]
+        assert rise >= 0 and isclose(rise, t - cases[j]["conditions"]["ambient_c"])
+        margin = s["min_drop_margin_mv"]
+        assert s["ok"] == (rise <= limit and margin >= 0)
+        peak = max(peak, rise)
+        if peak > limit:
+            reason = "contact_rise_limit"
+        elif margin < 0:
+            reason = "contact_dc_drop"
+        elif limit - peak < reserve:
+            reason = "contact_rise_margin"
+        if reason:
+            assert (
+                n + 1 == len(rows)
+                and trial["status"] == "FAIL"
+                and trial["reason"] == reason
+            )
+    assert peak == trial["contact_peak_k"]
+    assert reason or len(rows) == len(cases) * len(grids)
+    return max(peak, base), reason
+
+
 def stress_peak(q, row, live, nominal):
     """Check explicit stress records before re-ranking, including early exits."""
     scenarios = q.get("stress_cases", [])
-    if not scenarios:
+    nominal, stop = contact_peak(q, row, live, nominal)
+    if not scenarios or stop:
+        assert stop or row["status"] == "screened"
         assert "stresses" not in row and "nominal_peak_k" not in row
         return nominal
     limit = q["package"]["common"]["max_temperature_rise_c"]
@@ -429,6 +494,11 @@ def stress_peak(q, row, live, nominal):
                     reason = "stress_rise_margin"
                 if reason:
                     assert k + 1 == len(results)
+        if not reason:
+            assert len(results) == 3 * len(cases)
+            high, reason = contact_peak(q, t, live, high)
+        else:
+            assert "contacts" not in t and "contact_peak_k" not in t
         assert high == t["peak_k"]
         peak = max(peak, high)
         if reason:
@@ -502,7 +572,7 @@ def stack_selection(history, index, live, src, review):
         if row["status"] == "UNKNOWN":
             assert "reason" in row
             continue
-        if row["status"] == "FAIL" and "stresses" not in row:
+        if row["status"] == "FAIL" and "stresses" not in row and "contacts" not in row:
             peaks = [s["nominal_k"] for s in row["samples"]]
             peaks.extend(
                 r["max_rise_k"]
@@ -541,7 +611,7 @@ def stack_selection(history, index, live, src, review):
             limit - maximum, row["rise_margin_k"]
         )
         if row["status"] == "FAIL":
-            assert "stresses" in row
+            assert "stresses" in row or "contacts" in row
             continue
         assert "reason" not in row
         assert limit - maximum >= heat_floor and row["drill_margin_um"] >= drill_floor
@@ -595,6 +665,15 @@ def stack_selection(history, index, live, src, review):
         cases=count,
         samples=2 * count,
         stress_samples=sum(len(t["samples"]) for t in row.get("stresses", [])),
+        **(
+            {
+                "contact_samples": sum(
+                    len(t["contacts"]) for t in [row, *row.get("stresses", [])]
+                )
+            }
+            if "contacts" in row
+            else {}
+        ),
         peak_k=row["peak_k"],
         drill_margin_um=margin,
         scope="Delivered option checked against declared alternatives. Ranking replay uses recorded metrics for other options. No independent temperature solution.",

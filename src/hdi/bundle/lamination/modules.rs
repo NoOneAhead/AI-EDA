@@ -23,6 +23,8 @@ struct Options {
     #[serde(default)]
     stress_cases: Vec<stress::Case>,
     #[serde(default)]
+    contact_grids_um: Vec<[i32; 2]>,
+    #[serde(default)]
     min_drill_margin_um: f64,
     #[serde(default)]
     min_rise_margin_k: f64,
@@ -55,6 +57,18 @@ fn validate(r: &Options) -> Res<usize> {
         "structured stack search requires 1..8 choices and nonnegative reserves",
     )?;
     stress::validate(&r.stress_cases)?;
+    let mut grids = Set::new();
+    require(
+        r.contact_grids_um.len() <= 4
+            && r.contact_grids_um.iter().all(|&[h, step]| {
+                (100..=1500).contains(&h)
+                    && h % 2 == 0
+                    && (8..h).contains(&step)
+                    && h % step == 0
+                    && grids.insert((h, step))
+            }),
+        "expected at most four distinct [even parent, dividing child] contact grids",
+    )?;
     let plan = plan_project(&req)?;
     let common = &r.package["common"];
     carrier::project::check_conditions(common, &plan["spec"])?;
@@ -198,6 +212,9 @@ fn evaluate(
     if row.get("reason").is_some() {
         return Ok(None);
     }
+    if !stress::contacts(&b, &runs, cases, policy, row, deadline)? {
+        return Ok(None);
+    }
     if !policy.stress_cases.is_empty() {
         row["nominal_peak_k"] = row["peak_k"].clone();
         row["stresses"] = json!([]);
@@ -338,6 +355,7 @@ pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
                 "parts",
                 "peak_k",
                 "nominal_peak_k",
+                "contact_peak_k",
                 "drill_margin_um",
             ] {
                 if let Some(v) = r.get(k) {
@@ -353,6 +371,13 @@ pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
         "mesh_qualified":false,"qualified":false,"production":false,"measured":false,
         "risks":["conditional_thermal_model","supplier_process_unconfirmed","independent_cam_required"],
         "next":["aieda","hdi","-"],"retry":{"detail":true}});
+    if !r.contact_grids_um.is_empty() {
+        ans["contact_grids_um"] = json!(r.contact_grids_um);
+        ans["risks"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!("contact_mesh_convergence_unverified"));
+    }
     if !r.stress_cases.is_empty() {
         ans["stress_cases"] = json!(r.stress_cases.len());
         ans["risks"].as_array_mut().unwrap().push(json!(
@@ -433,6 +458,25 @@ mod tests {
         let mut v = input();
         v["choices"][0]["routes"] = json!([]);
         assert!(search(&v).is_err());
+    }
+
+    #[test]
+    fn reject_unbounded_or_ambiguous_contact_grids() {
+        let mut q = input();
+        for grids in [
+            json!([[500, 0]]),
+            json!([[500, 5]]),
+            json!([[300, 300]]),
+            json!([[301, 43]]),
+            json!([[500, 180]]),
+            json!([[500, 250], [500, 250]]),
+            json!([[500, 250], [400, 200], [360, 180], [300, 150], [720, 180]]),
+        ] {
+            q["contact_grids_um"] = grids;
+            assert!(validate(&parse(&q).unwrap()).is_err());
+        }
+        q["contact_grids_um"] = json!([[500, 250], [360, 180]]);
+        assert!(validate(&parse(&q).unwrap()).is_ok());
     }
 
     #[test]

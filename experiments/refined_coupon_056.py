@@ -322,11 +322,41 @@ def halves(q, rects, pads, holes, layer, exact):
     return np.stack((series(1), series(2)))
 
 
+def electrical_overlap(rects, holes, h, nx):
+    """Intersect each fine rectangle with the original electrical bins."""
+    rr, cc, weights = [], [], []
+    for k, (x, y, u, v) in enumerate(rects):
+        for i in range(x // h, (u - 1) // h + 1):
+            for j in range(y // h, (v - 1) // h + 1):
+                a, b, c, d = (
+                    max(i * h, x),
+                    max(j * h, y),
+                    min((i + 1) * h, u),
+                    min((j + 1) * h, v),
+                )
+                solid = (c - a) * (d - b) - sum(
+                    disc_area((a, b, c, d), *z["at"], z["finished"] / 2) for z in holes
+                )
+                check(solid >= -1e-7, "negative bin support")
+                if solid > 1e-7:
+                    rr.append(i + j * nx)
+                    cc.append(k)
+                    weights.append(solid)
+    return rr, cc, weights
+
+
 def build(q, mode="native"):
     pads, holes = geometry(q)
     b = q["board"]
     c = q["conditions"]
-    tiles = partition(q, pads, mode)
+    aligned = c.get("face_copper") and "child_pitch_um" in c
+    if aligned:
+        import refined_056
+
+        rectangles, _, vacant = refined_056.mesh(q, c)
+        tiles = np.asarray(rectangles)
+    else:
+        tiles = partition(q, pads, mode)
     rects, base, rim, solid = apertures(tiles, holes)
     x, y, u, v = rects.T
     layers = len(b["copper"])
@@ -340,7 +370,9 @@ def build(q, mode="native"):
     rr = parent.tolist()
     cc = list(range(count))
     weights = solid.tolist()
-    empty = np.setdiff1d(np.arange(m), parent)
+    if aligned:
+        rr,cc,weights = electrical_overlap(rects,holes,h,nx)
+    empty = np.setdiff1d(np.arange(m), rr)
     for i in empty:
         point = np.array([(i % nx + 0.5) * h, (i // nx + 0.5) * h])
         owner = [
@@ -405,7 +437,7 @@ def build(q, mode="native"):
         shunt=sink,
         input_w=input_w,
         edges=(aa, zz, gg),
-        erased=len(empty),
+        erased=vacant if aligned else len(empty),
         wall=float(rim.sum()),
         hanging=int((widths[axes, i] != widths[axes, j]).sum()),
     )

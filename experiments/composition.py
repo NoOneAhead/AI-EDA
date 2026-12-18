@@ -2054,6 +2054,12 @@ def main():
                     report["stress_replay"] = replay(
                         args.exe.resolve(), args.audit, history, history["selected"], sys.modules[__name__]
                     )
+                if history["request"].get("contact_grids_um"):
+                    from module_heat import replay_contacts
+
+                    report["contact_replay"] = replay_contacts(
+                        args.exe.resolve(), args.audit, history, history["selected"], sys.modules[__name__]
+                    )
         print(json.dumps(report, ensure_ascii=False))
     elif args.exe and args.out:
         # Parallel sessions write disjoint files. Each MCP client has its own process.

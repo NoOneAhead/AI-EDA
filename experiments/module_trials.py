@@ -1108,6 +1108,35 @@ def stack_history_checks(path, report):
                         lambda h, r, j=j: h["trials"][j].update(reason="other"),
                     )
                 )
+    if q.get("contact_grids_um"):
+        controls.extend(
+            [
+                ("partial_contacts", lambda h, r: r["contacts"].pop()),
+                ("wrong_child", lambda h, r: r["contacts"][0].update(child_pitch_um=1)),
+                (
+                    "wrong_hotspot",
+                    lambda h, r: r["contacts"][0].update(
+                        hotspot_region_um=[0, 0, 1, 1]
+                    ),
+                ),
+                ("stale_reserve", lambda h, r: r.update(contact_peak_k=0)),
+                (
+                    "invented_contact_failure",
+                    lambda h, r: r.update(status="FAIL", reason="contact_dc_drop"),
+                ),
+                (
+                    "refined_drop",
+                    lambda h, r: r["contacts"][0].update(min_drop_margin_mv=-1),
+                ),
+            ]
+        )
+        if q.get("stress_cases"):
+            controls.append(
+                (
+                    "missing_stress_contact",
+                    lambda h, r: r["stresses"][0]["contacts"].pop(),
+                )
+            )
     for name, change in controls:
         other = deepcopy(history)
         change(other, other["trials"][selected])

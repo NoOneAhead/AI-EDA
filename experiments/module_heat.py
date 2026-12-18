@@ -189,6 +189,13 @@ def request(live, idx, grid, scenario=None):
             delta = scenario.get(k + "_delta_um", [0] * len(board[k]))
             board[k] = [x + y for x, y in zip(board[k], delta, strict=True)]
         c["h_w_m2k"] = scenario["h_w_m2k"]
+    if "child_pitch_um" in grid:
+        c.update(
+            heat_model="refined",
+            child_pitch_um=grid["child_pitch_um"],
+            face_copper=True,
+            wall_anchor=True,
+        )
     return dict(op="rail_audit", board=board, routes=live["routes"], conditions=c)
 
 
@@ -414,14 +421,8 @@ def contact_probe(exe, folder, api):
     _, _, pins, _ = geo.copper_input(live, geo.rb.contents(folder / "cam"))
     grids = contact_grids(live, pins, live["mixed_cases"]["cases"][idx]["conditions"])
     for pitch, child, gap in grids:
-        grid = dict(pitch_um=pitch, plane_refinement=2)
+        grid = dict(pitch_um=pitch, plane_refinement=2, child_pitch_um=child)
         q = request(live, idx, grid)
-        q["conditions"].update(
-            heat_model="refined",
-            child_pitch_um=child,
-            face_copper=True,
-            wall_anchor=True,
-        )
         wire = []
         start = perf_counter()
         reply = api.run(q, exe=exe, strict=False, wire=wire)
@@ -455,4 +456,71 @@ def contact_probe(exe, folder, api):
         case=idx,
         rows=rows,
         scope="Native alternative contact model, unchanged declared heat. No reference or mesh qualification.",
+    )
+
+
+def check_contact(q, key, answer, holes):
+    """Independently reconstruct the mesh using both routed and fixed drills."""
+    import refined_056
+
+    partition = {}
+    plated = [dict(v, at=pt) for pt, (v, _) in holes.items()]
+    grid = refined_056.mesh(q, q["conditions"], plated=plated, partition=partition)
+    proof = refined_056.check_grid(q, key, answer, grid)
+    info = answer["refined"]
+    actual = info.get("partition", dict(thermal_edges_um=[], separated_parents=0))
+    assert all(actual[k] == v for k, v in partition.items())
+    face = info["face_copper"]
+    assert "wall_anchor" in face and 0 <= face["aperture_checks"] <= 32_000_000
+    assert not answer["mesh_qualified"] and not answer["qualified"]
+    return dict(proof, **partition, aperture_checks=face["aperture_checks"])
+
+
+def replay_contacts(exe, folder, history, choice, api):
+    live, _, index, _ = geo.package(folder)
+    trial = history["trials"][choice]
+    assert live["key"] == trial["key"] and choice == trial["choice"]
+    _, geometry = geo.topology(live, geo.rb.contents(folder / "cam"))
+    bpe = api.hardware_037.tokenizer()
+    rows = []
+    for k, t in enumerate([trial, *trial.get("stresses", [])]):
+        scenario = history["request"]["stress_cases"][k - 1] if k else None
+        for v in t.get("contacts", []):
+            q = request(live, v["case"], v, scenario)
+            x, stats = api.measure(exe, q, None, bpe)
+            proof = check_contact(
+                q, t["board"] if k else trial["key"], x, geometry["holes"]
+            )
+            assert x["ok"] == v["ok"] and x["hotspot"][:2] == v["hotspot"][:2]
+            assert (
+                proof["region_um"] == v["hotspot_region_um"]
+                and proof["cells"] == v["cells"]
+            )
+            delta = proof["rise_k"] - v["max_rise_k"]
+            assert (
+                abs(delta) < 1e-6
+                and abs(proof["rail_min_mv"] - v["min_drop_margin_mv"]) < 1e-6
+            )
+            assert abs(x["copper_w"] - v["copper_w"]) < 1e-8
+            rows.append(
+                dict(
+                    scenario=k,
+                    case=v["case"],
+                    child_pitch_um=v["child_pitch_um"],
+                    input_sha256=sha256(enc(q)).hexdigest(),
+                    cost=stats,
+                    delta_k=delta,
+                    **proof,
+                )
+            )
+    assert rows
+    return dict(
+        revision=index["revision"],
+        board=live["key"],
+        choice=choice,
+        executable=sha(exe),
+        rows=rows,
+        scope="Fresh native fields. Independent mesh, hotspot location and energy checks. Scenario 0 is nominal.",
+        mesh_qualified=False,
+        measured=False,
     )

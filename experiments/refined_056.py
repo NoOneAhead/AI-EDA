@@ -1,5 +1,6 @@
 """Reconstruct support and hotspot indices from released geometry, without matrix export."""
 
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from copy import deepcopy
 from hashlib import sha256
@@ -57,7 +58,7 @@ def knots(low, step, edges, spacing=50):
     return list(pairwise(cuts))
 
 
-def mesh(source, c):
+def mesh(source, c, *, plated=None, partition=None):
     """Use circle convexity. A tile is absent iff all its corners lie inside a bore."""
     board = source["board"]
     step = c["pitch_um"]
@@ -67,43 +68,83 @@ def mesh(source, c):
     active = set()
     holes = defaultdict(list)
 
+    round_pins = set()
+    powered = list(boxes(board, c["watts"], round_pins=round_pins))
+    align = c.get("face_copper", False) and "child_pitch_um" in c
+    axes = [list(range(0, d + 1, step)) for d in board["size"]]
+    moves = []
+    if align:
+        for axis, edges in enumerate(axes):
+            nearest = {}
+            for rect in powered:
+                for x in rect[axis::2]:
+                    k = round(x / step)
+                    if 0 < k < len(edges) - 1 and abs(x - k * step) < 8:
+                        nearest[k] = min(nearest.get(k, (8, 0)), (abs(x - k * step), x))
+            for k, (_, v) in sorted(nearest.items()):
+                if v != edges[k]:
+                    moves.append([axis, edges[k], v])
+                    edges[k] = v
+
     def cover(a, b, u, v):
-        for i in range(max(0, a // step), min(nx, (u - 1) // step + 1)):
-            for j in range(max(0, b // step), min(ny, (v - 1) // step + 1)):
+        for i in range(
+            max(0, bisect_right(axes[0], a) - 1), min(nx, bisect_left(axes[0], u))
+        ):
+            for j in range(
+                max(0, bisect_right(axes[1], b) - 1), min(ny, bisect_left(axes[1], v))
+            ):
                 yield i, j
 
     spacing = c.get("child_pitch_um", 50)
     if "child_pitch_um" in c:
-        need(type(spacing) is int and 8 <= spacing < step and step % spacing == 0,
-             "child pitch")
-    round_pins = set()
-    for rect in boxes(board, c["watts"], round_pins=round_pins):
+        need(
+            type(spacing) is int and 8 <= spacing < step and step % spacing == 0,
+            "child pitch",
+        )
+    for rect in powered:
         a, b, u, v = rect
         for cell in cover(*rect):
             parts[cell].append(rect)
         active.update(cover(a - step, b - step, u + step, v + step))
     need(not round_pins or not c.get("face_copper", False), "round face heat")
-    for r in source["routes"]:
-        for via in r["vias"]:
-            x, y = via["at"]
-            d = via["finished"]
-            need(
-                via["drill"] == "through" and not via["filled"] and 0 < d < via["tool"],
-                "aperture",
-            )
-            for cell in cover(x - d, y - d, x + d, y + d):
-                holes[cell].append((x, y, d * d))
+    drills = (
+        plated
+        if plated is not None
+        else (v for r in source["routes"] for v in r["vias"])
+    )
+    for via in drills:
+        x, y = via["at"]
+        d = via["finished"]
+        need(
+            via["drill"] == "through"
+            and not via.get("filled")
+            and 0 < d < via["tool"],
+            "aperture",
+        )
+        r = (via["tool"] + 1) // 2
+        for cell in cover(x - r, y - r, x + r, y + r):
+            holes[cell].append((x, y, d * d, via["tool"] ** 2))
+
+    def contacts(pos, x, y, u, v):
+        return sum(
+            4 * (max(x - m, 0, m - u) ** 2 + max(y - n, 0, n - v) ** 2) < tool2
+            for m, n, _, tool2 in holes.get(pos, ())
+        )
+
     ordered = []
     empty = 0
-    for j in range(ny):
-        for i in range(nx):
+    separated = 0
+    for j, (y, t) in enumerate(pairwise(axes[1])):
+        for i, (x, z) in enumerate(pairwise(axes[0])):
             pos = i, j
-            x, y = i * step, j * step
+            if align and pos not in active and contacts(pos, x, y, z, t) > 1:
+                active.add(pos)
+                separated += 1
             if pos in active:
-                xx = knots(x, step, (v for r in parts[pos] for v in r[::2]), spacing)
-                yy = knots(y, step, (v for r in parts[pos] for v in r[1::2]), spacing)
+                xx = knots(x, z - x, (v for r in parts[pos] for v in r[::2]), spacing)
+                yy = knots(y, t - y, (v for r in parts[pos] for v in r[1::2]), spacing)
             else:
-                xx, yy = [(x, x + step)], [(y, y + step)]
+                xx, yy = [(x, z)], [(y, t)]
             before = len(ordered)
             for b, v in yy:
                 for a, u in xx:
@@ -114,15 +155,22 @@ def mesh(source, c):
                             + max(abs(n - b), abs(n - v)) ** 2
                         )
                         <= dd
-                        for m, n, dd in holes.get(pos, ())
+                        for m, n, dd, _ in holes.get(pos, ())
                     ):
+                        if align and partition is not None:
+                            need(contacts(pos, a, b, u, v) <= 1, "shared barrel cell")
                         ordered.append((a, b, u, v))
-                        need(len(ordered) * len(board["copper"]) <= 300000, "child budget")
+                        need(
+                            len(ordered) * len(board["copper"]) <= 300000,
+                            "child budget",
+                        )
             empty += len(ordered) == before
+    if partition is not None:
+        partition.update(thermal_edges_um=moves, separated_parents=separated)
     return ordered, len(active), empty
 
 
-def validate(q, key, answer, grid):
+def check_grid(q, key, answer, grid):
     cond = q["conditions"]
     p = answer["refined"]
     rects, active, empty = grid
@@ -132,12 +180,14 @@ def validate(q, key, answer, grid):
     round_pins = set()
     # Count actual powered circles from package sites, not the solver's report.
     list(boxes(q["board"], cond["watts"], round_pins=round_pins))
-    need(type(p.get("round_sources", 0)) is int
-         and p.get("round_sources", 0) == len(round_pins)
-         and ("child_pitch_um" in cond) == ("child_pitch_um" in p)
-         and type(p.get("child_pitch_um", 50)) is int
-         and p.get("child_pitch_um") == cond.get("child_pitch_um"),
-         "source shape or child pitch")
+    need(
+        type(p.get("round_sources", 0)) is int
+        and p.get("round_sources", 0) == len(round_pins)
+        and ("child_pitch_um" in cond) == ("child_pitch_um" in p)
+        and type(p.get("child_pitch_um", 50)) is int
+        and p.get("child_pitch_um") == cond.get("child_pitch_um"),
+        "source shape or child pitch",
+    )
     fields = [
         "coarse_pitch_um",
         "cells",
@@ -172,6 +222,20 @@ def validate(q, key, answer, grid):
         "refined conservation",
     )
     data = sample(q["board"], key, cond, answer, subcell=(a, b, u, v))
+    return dict(
+        **data,
+        region_um=[a, b, u, v],
+        cells=p["cells"],
+        active=active,
+        vacant=empty,
+        heat_error_w=p["heat_mapping_error_w"],
+        wall_error=p["max_wall_relative_error"],
+        passed=answer["ok"],
+    )
+
+
+def validate(q, key, answer, grid):
+    data = check_grid(q, key, answer, grid)
     steps = answer["iteration_log"]
     need(
         len(steps) == answer["iterations"]
@@ -193,16 +257,7 @@ def validate(q, key, answer, grid):
         ("heat_error_w", "balance_w"),
     ):
         need(compare(steps[-1][field], answer[target]), "iteration mismatch")
-    return dict(
-        **data,
-        region_um=[a, b, u, v],
-        cells=p["cells"],
-        active=active,
-        vacant=empty,
-        heat_error_w=p["heat_mapping_error_w"],
-        wall_error=p["max_wall_relative_error"],
-        passed=answer["ok"],
-    )
+    return data
 
 
 def controls(q, key, answer, grid):

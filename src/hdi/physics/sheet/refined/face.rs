@@ -9,6 +9,8 @@ use geometry::{Disk, Local, Primitive, Stats};
 pub(super) struct Review {
     pub(super) search: Option<channel::Search>,
     geometry: Stats,
+    apertures: Vec<Vec<usize>>,
+    aperture_checks: usize,
     candidate_count: usize,
     lateral: usize,
     enhanced: usize,
@@ -26,7 +28,30 @@ fn primitive(s: Shape) -> Primitive {
 }
 
 impl Review {
-    pub(super) fn report(&self, wall_anchor: bool) -> Value {
+    // A parent can expand by at most seven micrometres on either side.
+    // Index every possible centre bin of a cell touching the drill or antipad.
+    fn index_apertures(&mut self, world: &World<'_>, grid: &Layout) -> Res<()> {
+        let h = grid.pitch;
+        let [nx, ny] = grid.shape;
+        self.apertures = vec![vec![]; nx * ny];
+        let mut entries = 0;
+        for (id, (_, v)) in world.holes.iter().enumerate() {
+            let reach = (v.tool.max(v.anti) + 1) / 2 + (h + 1) / 2 + 7;
+            let bins = |x: i32, n: usize| {
+                ((x - reach).max(0) / h) as usize..=(((x + reach) / h) as usize).min(n - 1)
+            };
+            for j in bins(v.at.1, ny) {
+                for i in bins(v.at.0, nx) {
+                    entries += 1;
+                    require(entries <= 2_000_000, "face aperture index budget")?;
+                    self.apertures[j * nx + i].push(id);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn report(&self, wall_anchor: bool, explicit_grid: bool) -> Value {
         let s = &self.geometry;
         let mut report = json!({
             "model":"continuous_half_strips_v1","lateral_faces":self.lateral,
@@ -37,6 +62,9 @@ impl Review {
             "qualified":false,
             "limits":"Inscribed continuous strips, one component per layer/cell. Oblique and curved paths can be undercounted. Nominal geometry, no mesh error guarantee."
         });
+        if explicit_grid {
+            report["aperture_checks"] = json!(self.aperture_checks);
+        }
         if wall_anchor {
             report["model"] = json!("continuous_half_strips_v1_wall");
             report["wall_anchor"] = json!({
@@ -59,6 +87,9 @@ impl Review {
         edges: &mut [grid::Edge],
         wall_anchor: bool,
     ) -> Res<()> {
+        if self.apertures.is_empty() {
+            self.index_apertures(world, grid)?;
+        }
         let b = world.b;
         let net = b.d.planes.get(&level);
         let t = f64::from(b.d.copper[level - 1]);
@@ -87,7 +118,16 @@ impl Review {
             }
             let mut wall = None;
             let mut seat = None;
-            for (k, h) in &world.holes {
+            let bucket = ((x + u) / 2 / grid.pitch) as usize
+                + ((y + v) / 2 / grid.pitch) as usize * grid.shape[0];
+            let nearby = &self.apertures[bucket];
+            self.aperture_checks += nearby.len();
+            require(
+                self.aperture_checks <= 32_000_000,
+                "refined aperture work budget",
+            )?;
+            for &id in nearby {
+                let (k, h) = &world.holes[id];
                 let at = [f64::from(h.at.0), f64::from(h.at.1)];
                 let gap = (at[0] - at[0].clamp(f64::from(x), f64::from(u))).powi(2)
                     + (at[1] - at[1].clamp(f64::from(y), f64::from(v))).powi(2);

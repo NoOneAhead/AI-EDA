@@ -108,6 +108,8 @@ pub(super) struct Layout {
     pub child_pitch: i32,
     pub report_pitch: bool,
     pub round_sources: usize,
+    pub shifts: Vec<[i32; 3]>,
+    pub separated: usize,
     pub shape: [usize; 2],
     pub gap: f64,
     pub max_wall_error: f64,
@@ -118,10 +120,9 @@ pub(super) struct Layout {
     pub power: Vec<f64>,
 }
 
-fn indices(q: Rect, h: i32, nx: usize) -> impl Iterator<Item = usize> {
-    (q[1] / h..=(q[3] - 1) / h)
-        .flat_map(move |j| (q[0] / h..=(q[2] - 1) / h).map(move |i| j as usize * nx + i as usize))
-}
+mod partition;
+use partition::Parents;
+
 pub(super) fn axis(
     lo: i32,
     h: i32,
@@ -163,9 +164,14 @@ struct Sources {
     land: BTreeMap<usize, Vec<(usize, Source, f64)>>,
     holes: BTreeMap<usize, Vec<usize>>,
 }
-fn supports(size: Point, h: i32, lands: &[Source], holes: &[Hole]) -> ResultOf<Sources> {
+fn supports(
+    size: Point,
+    h: i32,
+    lands: &[Source],
+    holes: &[Hole],
+    parents: &Parents,
+) -> ResultOf<Sources> {
     let mut map = Sources::default();
-    let nx = (size[0] / h) as usize;
     let mut budget = 0;
     let bounds = [0, 0, size[0], size[1]];
     for (id, &source) in lands.iter().enumerate() {
@@ -185,13 +191,13 @@ fn supports(size: Point, h: i32, lands: &[Source], holes: &[Hole]) -> ResultOf<S
         if w == 0. {
             continue;
         }
-        for i in indices(q, h, nx) {
+        for i in parents.indices(q) {
             budget += 1;
             require(budget <= 100_000, "land projection budget")?;
             map.land.entry(i).or_default().push((id, source, w / whole));
         }
         let ring = intersection([q[0] - h, q[1] - h, q[2] + h, q[3] + h], bounds);
-        map.refined.extend(indices(ring, h, nx));
+        map.refined.extend(parents.indices(ring));
     }
     require(
         !map.land.is_empty(),
@@ -214,7 +220,7 @@ fn supports(size: Point, h: i32, lands: &[Source], holes: &[Hole]) -> ResultOf<S
         let r = (v.tool + 1) / 2;
         let q = [x - r, y - r, x + r, y + r];
         require(intersection(q, bounds) == q, "hole clipped by board")?;
-        for i in indices(q, h, nx) {
+        for i in parents.indices(q) {
             budget += 1;
             let local = map.holes.entry(i).or_default();
             require(
@@ -266,7 +272,8 @@ impl Layout {
         Self::project(size, h, layers, &sources, holes, extra, None)
     }
 
-    pub fn project(
+    #[cfg(test)]
+    fn project(
         size: Point,
         h: i32,
         layers: usize,
@@ -274,6 +281,26 @@ impl Layout {
         holes: &[Hole],
         extra: &[usize],
         child_pitch_um: Option<i32>,
+    ) -> ResultOf<Self> {
+        Self::mesh(
+            size,
+            h,
+            layers,
+            lands,
+            holes,
+            extra,
+            (child_pitch_um, false),
+        )
+    }
+
+    pub fn mesh(
+        size: Point,
+        h: i32,
+        layers: usize,
+        lands: &[Source],
+        holes: &[Hole],
+        extra: &[usize],
+        (child_pitch_um, contact): (Option<i32>, bool),
     ) -> ResultOf<Self> {
         require(
             (100..=1500).contains(&h)
@@ -295,7 +322,20 @@ impl Layout {
         let [nx, ny] = size.map(|v| (v / h) as usize);
         let m = nx * ny;
         require(m * layers <= CAP, "parent budget")?;
-        let mut map = supports(size, h, lands, holes)?;
+        let adapt = contact && child_pitch_um.is_some();
+        let parents = Parents::new(size, h, if adapt { lands } else { &[] });
+        let mut map = supports(size, h, lands, holes, &parents)?;
+        let mut separated = 0;
+        if adapt {
+            for (&i, via) in &map.holes {
+                if via.len() > 1
+                    && partition::blended(parents.bounds(i), via, holes)
+                    && map.refined.insert(i)
+                {
+                    separated += 1;
+                }
+            }
+        }
         for &i in extra {
             require(
                 i < m && map.refined.insert(i),
@@ -321,18 +361,20 @@ impl Layout {
             child_pitch,
             report_pitch: child_pitch_um.is_some(),
             round_sources,
+            separated,
+            shifts: vec![],
             shape: [nx, ny],
         };
         let mut rings = vec![Vec::new(); holes.len()];
         let mut erased = Vec::new();
         let mut jobs = 0_usize;
         for i in 0..m {
-            let lo = [(i % nx) as i32 * h, (i / nx) as i32 * h];
+            let [x, y, u, v] = parents.bounds(i);
             let pads = map.land.get(&i).map_or(&[][..], Vec::as_slice);
             let via = map.holes.get(&i).map_or(&[][..], Vec::as_slice);
             let fine = map.refined.contains(&i);
-            let xx = axis(lo[0], h, 0, pads, fine, child_pitch)?;
-            let yy = axis(lo[1], h, 1, pads, fine, child_pitch)?;
+            let xx = axis(x, u - x, 0, pads, fine, child_pitch)?;
+            let yy = axis(y, v - y, 1, pads, fine, child_pitch)?;
             jobs += (xx.len() - 1) * (yy.len() - 1) * (1 + via.len() + pads.len());
             require(jobs <= 2_000_000, "geometry budget")?;
             let start = out.cells.len();
@@ -413,7 +455,9 @@ impl Layout {
         require((solid - expected).abs() < 1e-8 * expected, "solid area")?;
         for i in 0..m {
             let lo = out.projection.len();
-            if let Some(&id) = missing.get(&i) {
+            if parents.project(&mut out, i, &map, holes, &rings)? {
+                // The electrical bin straddles thermal parent boundaries.
+            } else if let Some(&id) = missing.get(&i) {
                 // A coarse Joule bin can lie fully inside a hole. Use its
                 // actual annular wall for both temperature and power.
                 let sum = rings[id].iter().map(|p| p.1).sum::<f64>();
@@ -429,6 +473,7 @@ impl Layout {
             require(out.projection.len() <= 4 * CAP, "projection budget")?;
             out.owners.push(lo..out.projection.len());
         }
+        out.shifts = parents.moves;
         out.interfaces(&map, holes)?;
         Ok(out)
     }

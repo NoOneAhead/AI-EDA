@@ -154,18 +154,18 @@ pub(in crate::hdi::physics) fn build(
         });
     }
     let size = [b.d.size.0, b.d.size.1];
-    let grid = Layout::project(
+    let grid = Layout::mesh(
         size,
         pitch,
         b.n(),
         &sources,
         &barrels,
         extra,
-        child_pitch_um,
+        (child_pitch_um, face_copper),
     )?;
     require(!matrices || grid.nodes() <= 60_000, "refined export budget")?;
     require(
-        barrels.len() * grid.nodes() <= 32_000_000,
+        face_copper || barrels.len() * grid.nodes() <= 32_000_000,
         "refined aperture work budget",
     )?;
     let mut edges = Vec::with_capacity(grid.nodes() * 3);
@@ -216,8 +216,12 @@ pub(in crate::hdi::physics) fn build(
     }
     let cache = crate::physics::FixedHeat::new(power, sink, &edges)?;
     let damped = vec![ambient; grid.nodes()];
-    let max_nodes =
-        (if matrices { 60_000 } else { 300_000 }).min(32_000_000 / barrels.len().max(1));
+    let max_nodes = if matrices { 60_000 } else { 300_000 };
+    let max_nodes = if face_copper {
+        max_nodes
+    } else {
+        max_nodes.min(32_000_000 / barrels.len().max(1))
+    };
     let channels = faces
         .as_mut()
         .and_then(|r| r.search.take())
@@ -226,7 +230,9 @@ pub(in crate::hdi::physics) fn build(
         cache,
         Transfer {
             grid,
-            face_report: faces.as_ref().map(|r| r.report(wall_anchor)),
+            face_report: faces
+                .as_ref()
+                .map(|r| r.report(wall_anchor, child_pitch_um.is_some())),
             channels,
             damped,
             max_nodes,
@@ -294,6 +300,10 @@ impl Transfer {
                 "Rectangular heat lands and effective substrate. Lateral copper only on supported face strips. No package, measured accuracy or mesh certification."
             );
             report["face_copper"] = face.clone();
+        }
+        if !grid.shifts.is_empty() || grid.separated > 0 {
+            report["partition"] = json!({"thermal_edges_um":grid.shifts,"separated_parents":grid.separated,
+                "scope":"[axis, original, adjusted] interior thermal edges. Electrical bins retain their original boundaries."});
         }
         if grid.round_sources > 0 {
             report["round_sources"] = json!(grid.round_sources);

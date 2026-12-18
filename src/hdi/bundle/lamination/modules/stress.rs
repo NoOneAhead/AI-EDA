@@ -48,7 +48,7 @@ fn sample(s: &Value, c: &Value, key: &str, i: usize) -> V {
             && s["basis"] == c["basis"]
             && s["pitch_um"] == c["pitch_um"]
             && s["plane_refinement"] == c["plane_refinement"]
-            && s["heat_model"] == "slices"
+            && s["heat_model"] == c["heat_model"]
             && s["converged"] == true
             && number(s, "balance_w")?.abs() < 1e-7
             && s["ok"] == (rise <= number(c, "max_rise_c")? && margin >= 0.),
@@ -59,6 +59,83 @@ fn sample(s: &Value, c: &Value, key: &str, i: usize) -> V {
         "max_rise_k":rise,"hotspot":s["hotspot"],"min_drop_margin_mv":margin,
         "balance_w":s["balance_w"],"copper_w":s["copper_w"],"converged":true,"ok":s["ok"]}),
     )
+}
+
+// Only surviving proposals pay for the explicitly requested contact grids.
+// All loads and limits come from the routed project, including on stressed decks.
+pub(super) fn contacts(
+    board: &Board,
+    runs: &[Run],
+    cases: &[Value],
+    policy: &Options,
+    trial: &mut Value,
+    deadline: Instant,
+) -> Res<bool> {
+    if policy.contact_grids_um.is_empty() {
+        return Ok(true);
+    }
+    let limit = number(&policy.package["common"], "max_temperature_rise_c")?;
+    let base = number(trial, "peak_k")?;
+    let mut peak = 0_f64;
+    trial["contacts"] = json!([]);
+    for &[h, step] in &policy.contact_grids_um {
+        for (i, case) in cases.iter().enumerate() {
+            require(Instant::now() < deadline, "contact time budget")?;
+            let mut c = case["conditions"].clone();
+            c["pitch_um"] = json!(h);
+            c["plane_refinement"] = json!(2);
+            c["heat_model"] = json!("refined");
+            c["child_pitch_um"] = json!(step);
+            c["face_copper"] = json!(true);
+            c["wall_anchor"] = json!(true);
+            if let Some(film) = trial.get("h_w_m2k") {
+                c["h_w_m2k"] = film.clone();
+            }
+            let q = json!({"op":"rail_audit","conditions":c});
+            let answer = match physics::rail::audit(board, runs, &q) {
+                Ok(value) => value,
+                Err(e) => {
+                    trial["reason"] = json!("incomplete_contact");
+                    trial["error"] = json!(e);
+                    trial["contact_stop"] = json!({"case":i,"grid_um":[h,step]});
+                    return Ok(false);
+                }
+            };
+            let mut v = sample(&answer, &c, &board.key, i)?;
+            let g = &answer["refined"];
+            require(
+                g["child_pitch_um"] == step
+                    && g["face_copper"]["wall_anchor"].is_object()
+                    && answer["mesh_qualified"] == false
+                    && number(g, "max_wall_relative_error")? < 1e-8,
+                "inconsistent contact grid",
+            )?;
+            v["child_pitch_um"] = json!(step);
+            v["cells"] = g["cells"].clone();
+            v["hotspot_region_um"] = g["hotspot_region_um"].clone();
+            let margin = number(&v, "min_drop_margin_mv")?;
+            peak = peak.max(number(&v, "max_rise_k")?);
+            trial["contacts"].as_array_mut().unwrap().push(v);
+            trial["contact_peak_k"] = json!(peak);
+            trial["peak_k"] = json!(base.max(peak));
+            if trial.get("rise_margin_k").is_some() {
+                trial["rise_margin_k"] = json!(limit - base.max(peak));
+            }
+            let reason = if peak > limit {
+                "contact_rise_limit"
+            } else if margin < 0. {
+                "contact_dc_drop"
+            } else if limit - peak < policy.min_rise_margin_k {
+                "contact_rise_margin"
+            } else {
+                continue;
+            };
+            trial["status"] = json!("FAIL");
+            trial["reason"] = json!(reason);
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 impl Case {
@@ -153,6 +230,9 @@ impl Case {
             trial["samples"].as_array().unwrap().len() == 3 * cases.len(),
             "incomplete stress sweep",
         )?;
+        if !contacts(&b, runs, cases, policy, trial, deadline)? {
+            return Ok(());
+        }
         trial["status"] = json!("screened");
         Ok(())
     }
@@ -193,7 +273,7 @@ mod tests {
 
     #[test]
     fn require_matching_solved_case_and_both_limits() {
-        let c = json!({"basis":"bound","pitch_um":300,"plane_refinement":2,"max_rise_c":30});
+        let c = json!({"basis":"bound","pitch_um":300,"plane_refinement":2,"max_rise_c":30,"heat_model":"slices"});
         let mut s = json!({"board":"key","basis":"bound","pitch_um":300,"plane_refinement":2,
             "converged":true,"balance_w":0.,"heat_model":"slices","max_rise_k":29.,
             "ok":true,"terminals":[{"drop_margin_mv":2.},{"drop_margin_mv":-0.5}]});
