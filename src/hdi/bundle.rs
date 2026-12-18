@@ -733,6 +733,21 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         answer["independent_review"] = json!("UNKNOWN");
         answer["risk"] = json!("application_unverified");
+        if let Some(extra) = full["design"]["port"].get("attachment") {
+            answer["conditional_loads"] = extra["loads"].clone();
+            answer["loaded_current_limit"] = json!("UNKNOWN");
+            if let Some(peak) = full["review"]["power"]["cases"]
+                .as_array()
+                .and_then(|cases| {
+                    cases
+                        .iter()
+                        .filter_map(|x| x["rise_k"].as_f64())
+                        .reduce(f64::max)
+                })
+            {
+                answer["conditional_rise_k"] = json!(peak);
+            }
+        }
         if full["engine"] == "module_assembly" {
             answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
             if let Some(surface) = full["design"]["cleanup"].get("surface") {

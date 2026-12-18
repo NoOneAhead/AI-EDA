@@ -79,10 +79,10 @@ def mux_pins(item, part, ir):
     return allocated
 
 
-def declarations(brief, live):
+def declarations(brief, live, *, attached=False):
     """Reconstruct each pad from local module data, without using the router's netlist."""
     spec, board = live["source"], live["board"]
-    assert spec["op"] == "module_assembly"
+    assert spec["op"] == ("mixed_capture" if attached else "module_assembly")
     assert (
         spec["size_um"] == board["size"] == [round(x * 1000) for x in brief["size_mm"]]
     )
@@ -95,6 +95,16 @@ def declarations(brief, live):
     actual = {p["id"]: p for p in board["parts"]}
     assert len(actual) == len(board["parts"])
     owners = {}
+    extensions = {}
+    if attached:
+        for item in brief["instances"]:
+            name = item["module"]
+            assert re.fullmatch(r"[A-Za-z0-9_]+", name) and re.fullmatch(
+                r"=\d+\.\d+\.\d+", item["requires"]
+            )
+            m = read(Path("library/modules") / name / (item["requires"][1:] + ".json"))
+            for pin, role in m.get("constraints", {}).get("host_ports", {}).items():
+                assert extensions.setdefault(pin, role) == role
     for item in brief["instances"]:
         name, label = item["module"], item["id"]
         assert re.fullmatch(r"[A-Za-z0-9_]+", name)
@@ -106,8 +116,22 @@ def declarations(brief, live):
             and module["version"] == version
             and not module.get("instances")
         )
+        if attached:
+            c = module.get("constraints", {})
+            if "vector" in c:
+                v = c["vector"]
+                length = len(item["bind"][v["name"]])
+                assert v["min"] <= length <= v["max"]
+                for i in range(1, length + 1):
+                    module["ports"][f"{v['name']}{i}"] = v["role"]
+            if c.get("provider") == "mcu_design":
+                assert module["ports"].keys().isdisjoint(extensions)
+                module["ports"].update(extensions)
         lock = ir["hierarchy"]["lock"][name]
         assert lock["digest"] == canonical(module) and lock["version"] == version
+        if attached and module.get("constraints", {}).get("provider"):
+            assert not module["parts"]
+            continue
         prefix, scope = label + "_", f"root/{label}[0]"
         wires = dict(item["bind"])
         assert wires.keys() == module["ports"].keys()
@@ -179,7 +203,8 @@ def declarations(brief, live):
                 assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
             if "bypass" in leaf:
                 anchors.append([ref + ".1", prefix + leaf["bypass"]])
-    assert actual.keys() == bom.keys() == ir["bom"].keys() and ir["owner"] == owners
+    assert bom.keys() == ir["bom"].keys() and ir["owner"] == owners
+    assert bom.keys() <= actual.keys() if attached else bom.keys() == actual.keys()
 
     def to_pad(pin):
         ref, label = pin.rsplit(".", 1)
@@ -196,8 +221,143 @@ def declarations(brief, live):
     schematic = dict(
         bom=bom, nets={k: sorted(v) for k, v in nets.items()}, nc=sorted(nc)
     )
-    assert live["schematic"] == schematic
+    if attached:
+        board = live["schematic"]
+        assert all(board["bom"][ref] == mpn for ref, mpn in bom.items())
+        assert sorted(t for t in board["nc"] if t.split(".")[0] in bom) == sorted(nc)
+        assert {
+            k: sorted(t for t in v if t.split(".")[0] in bom)
+            for k, v in board["nets"].items()
+            if any(t.split(".")[0] in bom for t in v)
+        } == schematic["nets"]
+    else:
+        assert live["schematic"] == schematic
     return cards, positions, kinds, anchors, schematic
+
+
+def attachment(brief, live, source):
+    """Reconstruct spare pins, driver directions, power loads and heat from library data."""
+    cards, _, kinds, anchors, extra = declarations(brief, live, attached=True)
+    spec = live["source"]
+    (host,) = [p for p in brief["instances"] if "mux" in p]
+    assert (
+        host["module"] == "spi_host"
+        and spec["composition"]["ir"]["attachment_mux"] == host["mux"]
+    )
+    port = live["port"]
+    info = port["attachment"]
+    board = live["schematic"]
+    nets = board["nets"]
+    (chip,) = [
+        ref
+        for ref, mpn in board["bom"].items()
+        if Path("library/mux", mpn + ".json").is_file()
+    ]
+    cpu, _ = device(board["bom"][chip])
+    selected = mux_pins(host, cpu, {"mux": info})
+    signals = {
+        net: g["kind"] + "." + k for g in host["mux"] for k, net in g["bind"].items()
+    }
+    assert signals == info["signals"] and len(signals) == len(selected)
+    pins = {p["name"]: str(p["number"]) for p in cpu["pins"]}
+    assert live["source"] == source["source"] and source["mux"]["controller"] == chip
+    reserved = {g["unit"] for g in source["mux"]["selected"]}
+    assert not reserved.intersection(g["unit"] for g in host["mux"])
+    roles = port["roles"]
+    for pin, (net, mode) in selected.items():
+        pad = chip + "." + pins[pin]
+        assert roles[net] == dict(pin=pin, role=mode, terminal=pad, net=net)
+        assert sorted(nets[net]) == sorted([pad] + extra["nets"][net])
+        assert mode in ("input", "output")
+        other = [kinds[t] for t in extra["nets"][net] if kinds[t] != "passive"]
+        assert other and (
+            other == ["output"] if mode == "input" else set(other) == {"input"}
+        )
+    data = rb.reference(Path("library/system/peripheral_loads.json"))
+    assert data["format"] == "peripheral-loads/1"
+    ctrl = rb.reference(Path("library/mixed_spi/parts.json"))["interfaces"][
+        "controller"
+    ]
+    assert ctrl["mpn"] == cpu["mpn"]
+    rail = spec["digital"]["rail_v"]
+    tol = spec["digital"]["output_tolerance"]
+    lo, hi = rail * (1 - tol), rail * (1 + tol)
+    low, high = ctrl["vi_ttl_fraction"]
+    dv = ctrl["vo_drop_v"]
+    loads = []
+    devices = set()
+    used = set()
+    for ref, card in sorted(cards.items()):
+        if all(p["role"] == "passive" for p in card["pins"]):
+            continue
+        devices.add(ref)
+        m = data["devices"][card["mpn"]]
+        p = info["devices"][ref]
+        assert p["mpn"] == card["mpn"] and p["model"] == m and p["verified"] is False
+        assert m["loaded_max_ma"] is None and m["scenario_ma"] > 0
+        assert card["supply_mv"][0] <= 1000 * lo < 1000 * hi <= card["supply_mv"][1]
+        assert all(isclose(x, y) for x, y in zip(p["supply_v"], (lo, hi), strict=True))
+        levels = [
+            lo - dv - card["parameters"]["vih_min_v"],
+            card["parameters"]["vil_max_v"] - dv,
+            lo - m["voh_drop_v"] - high * hi,
+            low * lo - m["vol_max_v"],
+        ]
+        assert min(levels) > 0 and all(
+            isclose(x, y) for x, y in zip(levels, p["level_margins_v"], strict=True)
+        )
+        pad = {v["name"]: f"{ref}.{v['number']}" for v in card["pins"]}
+        names = {t: k for k, terms in nets.items() for t in terms}
+        for pin, kind in m["logic"].items():
+            net = names[pad[pin]]
+            assert signals[net] == kind
+            used.add(net)
+        bus = [names[pad[pin]] for pin in m["bus"]]
+        assert len(set(bus)) == len(bus) and set(bus).isdisjoint(
+            {"VCC", "GND", *signals}
+        )
+        for n in bus:
+            assert sorted(nets[n]) == sorted(extra["nets"][n])
+        sink = [pad[m["supply"]], pad[m["return"]]]
+        assert [names[t] for t in sink] == ["VCC", "GND"]
+        for pair in card["constraints"]["bypass"]:
+            (cap,) = [a for a, t in anchors if t == ref + "." + pair["pin"]]
+            assert cards[cap.split(".")[0]]["parameters"]["value"] == pair["value"]
+            assert names[cap] == "VCC" and names[cap.split(".")[0] + ".2"] == "GND"
+            assert [cap, pad[pair["pin"]], pair["center_um"], pair["trace_um"]] in live[
+                "bypass"
+            ]
+        amps = m["scenario_ma"] * 0.001
+        loads.append(dict(sink=sink, amps=amps))
+        conditions = live["mixed_cases"]
+        for row in conditions["cases"]:
+            power = row["conditions"]
+            current = power["loads"][: conditions["limits"]["host_load_count"]]
+            (ic,) = [x for x in current if x["sink"] == sink]
+            assert ic["source"] == current[1]["source"] and isclose(ic["amps"], amps)
+            assert isclose(ic["voltage_v"], current[1]["voltage_v"])
+            iq = conditions["limits"]["limits"]["idle_ground_max_ua"] * 1e-6
+            assert isclose(
+                current[0]["amps"],
+                sum(x["amps"] for x in current[1:]) + iq,
+                abs_tol=1e-10,
+            )
+            heat = {k: v for k, v in power["watts"].items() if k.startswith(ref + ".")}
+            assert set(heat) == set(pad.values())
+            assert all(isclose(w, hi * amps / len(pad)) for w in heat.values())
+    assert (
+        devices == info["devices"].keys()
+        and devices
+        and loads == info["loads"]
+        and used == signals.keys()
+    )
+    return dict(
+        bom=extra["bom"],
+        pins=selected,
+        loads=loads,
+        loaded_limit="UNKNOWN",
+        verified=False,
+    )
 
 
 def inspect(brief, live, receipt):

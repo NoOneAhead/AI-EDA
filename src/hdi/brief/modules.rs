@@ -2,7 +2,7 @@
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
 pub(in crate::hdi) mod physical;
-mod pins;
+pub(in crate::hdi) mod pins;
 use crate::system::hierarchy;
 use assembly::{number, text};
 
@@ -13,6 +13,7 @@ fn resolve(instances: &Value) -> V {
     let mut globals = Set::new();
     let mut children = vec![];
     let mut controller = None;
+    let mut extension = None;
     for instance in list {
         require(
             instance.as_object().is_some_and(|o| {
@@ -71,8 +72,12 @@ fn resolve(instances: &Value) -> V {
                     .is_none(),
                 "one pin-mapped controller",
             )?;
-        } else {
-            require(mux.is_none(), "mux requires a controller leaf")?;
+        } else if let Some(groups) = mux {
+            require(
+                def["constraints"]["provider"] == "mcu_design"
+                    && extension.replace(groups).is_none(),
+                "mux requires one controller",
+            )?;
         }
         child["prefix"] = json!(format!("{id}_"));
         let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
@@ -153,10 +158,14 @@ fn resolve(instances: &Value) -> V {
     if let Some(mux) = selected {
         v["mux"] = mux;
     }
-    if ir
-        .instances
-        .values()
-        .all(|i| i["constraints"].get("provider").is_none())
+    if let Some(groups) = extension {
+        v["attachment_mux"] = groups;
+    }
+    if v.get("attachment_mux").is_some()
+        || ir
+            .instances
+            .values()
+            .all(|i| i["constraints"].get("provider").is_none())
     {
         v["roles"] = json!(ir.roles);
         v["bypass"] = json!(ir.anchors);
@@ -222,6 +231,15 @@ pub(super) fn compile(
                 )?;
             }
             None if leaf["module"] == "probe" => {}
+            None if ir.get("attachment_mux").is_some() => {
+                require(
+                    ir["holes"].as_array().is_some_and(Vec::is_empty)
+                        && ir["owner"]
+                            .as_object()
+                            .is_some_and(|parts| parts.values().any(|v| v == &path)),
+                    "missing or unsupported physical attachment",
+                )?;
+            }
             _ => {
                 return Err(format!(
                     "E_UNSUPPORTED unbound physical provider {}",

@@ -12,7 +12,7 @@ struct Group {
     role: Option<String>,
 }
 
-pub(super) fn apply(root: &mut Value, spec: &Value, mpn: &str) -> V {
+pub(in crate::hdi) fn apply(root: &mut Value, spec: &Value, mpn: &str) -> V {
     let table = design::table("mux", mpn)?;
     let caps = design::table("mux_caps", mpn)?;
     let groups: Vec<Group> = parse(spec)?;

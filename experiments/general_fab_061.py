@@ -599,7 +599,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         if folder is not None:
             if src.get("source", {}).get("op") == "module_assembly":
                 declared = src["board"]
-            elif identity.get("parent") and src.get("mixed_cases"):
+            elif identity.get("parent") and src.get("mixed_cases") and not identity.get("physical_revision"):
                 # A replayed move supplies the pre-DFT deck directly. Require
                 # exact copper, probes and contacts after the fixed-fixture review.
                 check(all(src[k] == d[k] for k in ("board", "key", "routes", "contacts", "fixture")),

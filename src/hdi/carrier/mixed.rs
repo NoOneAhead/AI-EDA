@@ -12,6 +12,7 @@ pub(in crate::hdi) const REVIEW_GAPS: &[&str] = &[
     "assembly_and_physical_tests",
 ];
 
+mod attachment;
 mod can;
 
 fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
@@ -47,13 +48,20 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
         );
         reserved.extend(ids);
     }
-    let peripheral = can::mux(q, old, |name| {
+    let mut peripheral = can::mux(q, old, |name| {
         !reserved.contains(name)
             && gp.contains(name)
             && c.ordinal(&format!("{chip}.{name}"))
                 .is_ok_and(|id| spare.contains(id))
     })?;
+    let extension = attachment::mux(q, old, &mut peripheral)?;
     for (_, _, pad) in &peripheral {
+        require(
+            gp.contains(pad)
+                && c.ordinal(&format!("{chip}.{pad}"))
+                    .is_ok_and(|pin| spare.contains(pin)),
+            "peripheral pad occupied",
+        )?;
         require(reserved.insert(pad.clone()), "peripheral pad collision")?;
     }
     let mut extra: Vec<_> = gp
@@ -119,9 +127,11 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
             "SPI net conflict",
         )?;
     }
-    Ok(
-        json!({"unit":option["unit"],"config":option["config"],"roles":roles,"mosi":"unused","chip_select":"separate GPIO outputs"}),
-    )
+    let mut port = json!({"unit":option["unit"],"config":option["config"],"roles":roles,"mosi":"unused","chip_select":"separate GPIO outputs"});
+    if let Some(pins) = extension {
+        port["attachment"] = pins;
+    }
+    Ok(port)
 }
 
 fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
@@ -198,7 +208,9 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
     for pin in ["VREF", "VIN", "VCC", "GND"] {
         require(c.a.nets.contains_key(pin), "missing distinct rail")?;
     }
-    if let Some(graph) = q.get("composition") {
+    if let Some(graph) = q.get("composition")
+        && graph["ir"].get("attachment_mux").is_none()
+    {
         connect_passives(c, &graph["ir"])?;
     }
     rules["width_um"]["VREF"] = json!(250);
@@ -322,6 +334,9 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         for (mpn, v) in chosen {
             revisions[mpn] = json!(v);
         }
+    }
+    if port.get("attachment").is_some() {
+        attachment::attach(q, &mut c, &mut plan, &mut port, &mut revisions, lib)?;
     }
     append(&mut c, &a, &mut plan, q)?;
     if let Some(policy) = q.get("surface_policy") {

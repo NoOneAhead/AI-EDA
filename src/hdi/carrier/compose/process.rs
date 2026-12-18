@@ -15,6 +15,22 @@ fn survey(b: &Board, runs: &[Run]) -> Res<Map<String, slot_guard::Openings>> {
     Ok(by_net)
 }
 
+// A slot between a pad and a via can lie beyond the current stroke.
+// Use the same bounded reach when finding edges and proposing legal widths.
+fn spread_limit(b: &Board, net: &str, width: i32) -> i32 {
+    if b.d.rules.width_um.contains_key(net)
+        && let Some(limit) =
+            b.d.rules
+                .power
+                .as_ref()
+                .and_then(|p| p["spread_max_um"].as_i64())
+        && let Ok(limit) = i32::try_from(limit)
+    {
+        return limit.max(width).min(width + 10 * b.d.gap);
+    }
+    width
+}
+
 fn near(r: &Run, b: &Board, i: usize, issues: &slot_guard::Openings) -> bool {
     let &(x, y, layer) = &r.lines[i];
     let width = r
@@ -22,7 +38,7 @@ fn near(r: &Run, b: &Board, i: usize, issues: &slot_guard::Openings) -> bool {
         .get(&i)
         .copied()
         .unwrap_or_else(|| b.width(&r.net));
-    let stroke = Shape::stroke(x, y, width);
+    let stroke = Shape::stroke(x, y, spread_limit(b, &r.net, width));
     issues
         .slits
         .iter()
@@ -42,23 +58,15 @@ fn proposals(b: &Board, r: &Run, i: usize) -> Vec<Run> {
             }
         }
     }
-    if b.d.rules.width_um.contains_key(&r.net)
-        && let Some(limit) =
-            b.d.rules
-                .power
-                .as_ref()
-                .and_then(|p| p["spread_max_um"].as_i64())
-    {
-        let width = r
-            .width_um
-            .get(&i)
-            .copied()
-            .unwrap_or_else(|| b.width(&r.net));
-        for next in ((width + 50)..=(limit as i32).min(width + 4 * b.d.gap)).step_by(50) {
-            let mut trial = r.clone();
-            trial.width_um.insert(i, next);
-            options.push(trial);
-        }
+    let width = r
+        .width_um
+        .get(&i)
+        .copied()
+        .unwrap_or_else(|| b.width(&r.net));
+    for next in ((width + 50)..=spread_limit(b, &r.net, width)).step_by(50) {
+        let mut trial = r.clone();
+        trial.width_um.insert(i, next);
+        options.push(trial);
     }
     options
 }

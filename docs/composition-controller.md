@@ -2,6 +2,8 @@
 
 本轮从 [模块装配试验](composition-modules.md) 的 `a07777c` 继续，使用同一个 `hardware_project`。开发样本不计入公开十题。公开 L3 保持 6/10，完整修改回滚 2 块。USB、BGA、综合板的制造证据仍不足，DDR 仍未连通。没有使用盲题或更新 L4、实物和认证结论。
 
+下一轮已验证[双路 ADC 同板增加 CAN 和 RS-485](composition-attached.md)。下文保留本轮的范围和失败记录。
+
 ## 可复验的输入与交付
 
 [控制板声明](../examples/composition/controller.json) 只含板形、工艺要求、实例和绑定。两层 64 × 46 mm，独立 3.3 V 输入，STM32F103C8T6、复位、启动、SWD、THVD1410DR 和终端电阻，不依赖 ADC。用 `cpu.mux` 选择整组外设、GPIO 方向及信号到网络的映射。复用器件的 mux、mux_caps 和引脚角色表，检查重复资源、未声明网络和供电。当前支持一个控制器、UART、GPIO、SWD 和启动绑带。独立脚本按固定版本的库条目重新推导焊盘与网络。

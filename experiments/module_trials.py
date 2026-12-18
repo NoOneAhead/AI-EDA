@@ -1,4 +1,4 @@
-"""Reproducible two-layer experiments for composition.py, outside the frozen acceptance set."""
+"""Reproducible module experiments for composition.py, outside the frozen acceptance set."""
 
 from copy import deepcopy
 from hashlib import sha256
@@ -36,7 +36,7 @@ def patched(original, changes):
         elif op == "set":
             row.setdefault("params", {})[change["param"]] = change["value"]
         else:
-            assert op == "bind" and change["port"] in row["bind"]
+            assert op == "bind"
             row["bind"][change["port"]] = change["net"]
     return q
 
@@ -60,7 +60,10 @@ def audit_edit(root):
     assert head["revision"] == fab.geo.canonical(
         [head["schema"], head["parent"], step, head["library_sha256"], physical]
     )
-    assert head["engine"] == before["engine"] == "module_assembly"
+    assert head["engine"] == before["engine"] and head["engine"] in (
+        "module_assembly",
+        "mixed_capture",
+    )
     assert all(
         v[k] is False
         for v in (d, head)
@@ -69,7 +72,7 @@ def audit_edit(root):
     assert head["execution_digest"] == fab.geo.canonical(head["execution"])
     if "changes" in step:
         assert patched(before["execution"], step["changes"]) == head["execution"]
-        direct, _, index, _ = fab.geo.package(root / "package")
+        direct, direct_src, index, _ = fab.geo.package(root / "package")
         assert direct == d and physical == index["revision"]
         assert (
             index["entries"] == head["entries"]
@@ -137,6 +140,22 @@ def audit_edit(root):
         design_sha256=sha(cold / "design.json"),
     )
     lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    if head["engine"] == "mixed_capture":
+        import composition
+        import mixed_050
+
+        assert "changes" in step and src == direct_src
+        # Only a declaration rebuild with identical direct package bytes
+        # can use the original pre-fixture deck. Moves keep the fixed fixture.
+        identity["physical_revision"] = physical
+        evidence = composition.inspect(cold, src, brief)
+        cases = mixed_050.check(src, review, len(evidence["ports"]))
+        return dict(
+            identity=identity,
+            readback=evidence,
+            solved=cases,
+            fabrication=fab.inspect(d, files, src, identity, cold, True, ".", True),
+        )
     modules = module_readback.inspect(brief, d, head)
     return dict(
         identity=identity,
@@ -471,7 +490,104 @@ def controller_trials(exe, root, api, bpe):
     )
 
 
-def experiment(exe, root, before, api):
+def carrier_inputs():
+    target = read("examples/composition/attached.json")
+    base = deepcopy(target)
+    rows = base["brief"]["instances"]
+    (bus,) = [r for r in rows if r["module"] == "can_phy"]
+    (cpu,) = [r for r in rows if r["module"] == "spi_host"]
+    additions = [r for r in rows if r["module"] in {"can_phy", "header"}]
+    assert len(additions) == 2 and bus in additions
+    changes = [
+        dict(op="bind", id=cpu["id"], port=k, net=cpu["bind"].pop(k))
+        for k in ("VCC", "CAN_TX", "CAN_RX")
+    ]
+    for part in additions:
+        rows.remove(part)
+        changes.append(dict(op="add", instance=part))
+    # The retained PA8 parent left a DIR slot on this outline. The two
+    # alternate inputs passed readback. PA1 had the lower calculated rise.
+    (control,) = [g for g in cpu["mux"] if g["kind"] == "gpio"]
+    changes.append(dict(op="mux", id=cpu["id"], unit="PA1", group=deepcopy(control)))
+    control["unit"] = "PA1"
+    assert patched(base, changes) == target
+    return base, target, dict(changes=changes)
+
+
+def carrier_controls(exe, root, api, bpe):
+    errors = {}
+    for name, change in {
+        "used_uart": lambda: cpu["mux"][0].update(unit="USART1"),
+        "shared_pad": lambda: cpu["mux"][1].update(unit="PA12"),
+        "wrong_direction": lambda: cpu["mux"][1].update(role="input"),
+        "logic_reversed": lambda: phy["bind"].update(TX="RX", RX="TX"),
+        "signal_alias": lambda: phy["bind"].update(A="CAN_H"),
+        "missing_load_model": lambda: phy.update(params=dict(driver="THVD1450DR")),
+        "unrelated_termination": lambda: end["bind"].update(A="VCC", B="GND"),
+        "duplicate_output": lambda: phy["bind"].update(RX="TX"),
+        "unassigned_peripheral": lambda: cpu.pop("mux"),
+    }.items():
+        _, q, _ = carrier_inputs()
+        cpu, _, phy, end = q["brief"]["instances"][:4]
+        change()
+        response = run(dict(q, detail=True), exe=exe, strict=False)
+        assert not response.get("ok") and not response.get("written"), (
+            name,
+            response.get("status"),
+        )
+        errors[name] = dict(
+            input_sha256=sha256(enc(q)).hexdigest(),
+            error=response.get("error"),
+            variants=[
+                r.get("error") for r in response.get("design", {}).get("variants", [])
+            ],
+        )
+        assert (
+            errors[name]["error"]
+            or all(errors[name]["variants"])
+            and errors[name]["variants"]
+        ), name
+    folder = root / "attached"
+    s = read(folder / "package/source.json")
+    request = read(folder / "package/request.json")
+    for name, change in {
+        "edited_power": lambda live: live["mixed_cases"]["cases"][0]["conditions"][
+            "loads"
+        ][live["mixed_cases"]["limits"]["host_load_count"] - 1].update(amps=0.00096),
+        "edited_mux": lambda live: live["port"]["roles"]["TX"].update(terminal="U2.30"),
+        "missing_device": lambda live: live["port"]["attachment"]["devices"].clear(),
+    }.items():
+        live = read(folder / "package/design.json")
+        change(live)
+        try:
+            module_readback.attachment(request, live, s)
+        except (AssertionError, KeyError):
+            errors[name] = dict(independent_rejection=True)
+        else:
+            raise AssertionError(name)
+    # Preserve the real engineering failure. The lower input is a separate scenario.
+    _, q, _ = carrier_inputs()
+    for row in q["brief"]["instances"][:2]:
+        row["params"]["supply_v"] = 5
+    case = root / "high_input"
+    save(case / "input.json", q)
+    t = perf_counter()
+    wire = []
+    result = run(q, case / "package", exe=exe, strict=False, wire=wire)
+    elapsed = perf_counter() - t
+    save(case / "brief.json", result)
+    assert (
+        not result["ok"]
+        and "power_or_thermal" in result["holds"]
+        and not (case / "package").exists()
+    ), result
+    return dict(
+        rejected=errors,
+        high_input=dict(power=result["power"], seconds=elapsed, **api.cost(wire, bpe)),
+    )
+
+
+def experiment(exe, root, before, api, with_can=False):
     root.mkdir(parents=True, exist_ok=False)
     frozen = api.fingerprint(exe)
     bpe = hardware_037.tokenizer()
@@ -503,57 +619,84 @@ def experiment(exe, root, before, api):
             independent_s=audited["seconds"],
             rejected=audited["rejected"],
             checks={k: v["status"] for k, v in audited["checks"].items()},
-            **audited["modules"],
+            **(
+                audited["modules"]
+                if "modules" in audited
+                else dict(
+                    attachment=audited["attachment"],
+                    power_cases=audited["cases"],
+                    conditional_rise_k=answer.get("conditional_rise_k"),
+                    can=audited.get("can"),
+                )
+            ),
         )
         print(name, summary["designs"][name]["checks"], flush=True)
 
-    for name in ("passive", "termination", "buffer", "bus", "divider", "controller"):
-        project(name, read(Path("examples/composition") / (name + ".json")))
-    base = read(root / "passive/input.json")
-    for parent, name, changes in variants():
-        project(name, patched(read(root / parent / "input.json"), changes))
-        summary["edits"][name] = exchange(
-            exe, root / parent, root / name, dict(changes=changes), bpe, api
+    if with_can:
+        base, target, step = carrier_inputs()
+        project("acquisition", base)
+        project("attached", target)
+        save(root / "direct.json", summary)
+        summary["edits"]["attached"] = exchange(
+            exe, root / "acquisition", root / "attached", step, bpe, api
         )
-    assert (
-        summary["designs"]["remove"]["revision"]
-        == summary["designs"]["passive"]["revision"]
-    )
-    assert summary["edits"]["value"]["impact"]["routes_unchanged"]
-    assert summary["edits"]["value"]["impact"]["bom"] == ["fa_R1"]
-    assert summary["edits"]["swap"]["impact"]["nets"] == ["AOUT", "BOUT"]
-    assert summary["edits"]["driver"]["impact"]["bom"] == ["phy_U3"]
-    summary["edits"]["moved"] = exchange(
-        exe,
-        root / "passive",
-        root / "moved",
-        dict(shifts=[dict(id="fa_R1", delta_um=[100, 0])], budget=3000),
-        bpe,
-        api,
-    )
-    summary["controls"] = refusals(exe, root, api)
-    summary["pin_sample"] = controller_trials(exe, root, api, bpe)
-    summary["daily"] = {}
-    for name, binary, request in [
-        ("old", before, base),
-        ("compact", exe, base),
-        ("detail", exe, dict(base, detail=True)),
-    ]:
-        if binary is None:
-            continue
-        wire = []
-        start = perf_counter()
-        reply = run(request, exe=binary, strict=False, wire=wire)
-        duration = perf_counter() - start
-        assert bool(reply.get("ok")) == (name != "old")
-        summary["daily"][name] = dict(
-            seconds=duration,
-            executable=sha(binary),
-            calls=1,
-            input_sha256=sha256(enc(request)).hexdigest(),
-            error=reply.get("error"),
-            **api.cost(wire, bpe),
+        save(root / "session-index.json", summary)
+        summary["combined"] = carrier_controls(exe, root, api, bpe)
+    else:
+        for name in (
+            "passive",
+            "termination",
+            "buffer",
+            "bus",
+            "divider",
+            "controller",
+        ):
+            project(name, read(Path("examples/composition") / (name + ".json")))
+        base = read(root / "passive/input.json")
+        for parent, name, changes in variants():
+            project(name, patched(read(root / parent / "input.json"), changes))
+            summary["edits"][name] = exchange(
+                exe, root / parent, root / name, dict(changes=changes), bpe, api
+            )
+        assert (
+            summary["designs"]["remove"]["revision"]
+            == summary["designs"]["passive"]["revision"]
         )
+        assert summary["edits"]["value"]["impact"]["routes_unchanged"]
+        assert summary["edits"]["value"]["impact"]["bom"] == ["fa_R1"]
+        assert summary["edits"]["swap"]["impact"]["nets"] == ["AOUT", "BOUT"]
+        assert summary["edits"]["driver"]["impact"]["bom"] == ["phy_U3"]
+        summary["edits"]["moved"] = exchange(
+            exe,
+            root / "passive",
+            root / "moved",
+            dict(shifts=[dict(id="fa_R1", delta_um=[100, 0])], budget=3000),
+            bpe,
+            api,
+        )
+        summary["controls"] = refusals(exe, root, api)
+        summary["pin_sample"] = controller_trials(exe, root, api, bpe)
+        summary["daily"] = {}
+        for name, binary, request in [
+            ("old", before, base),
+            ("compact", exe, base),
+            ("detail", exe, dict(base, detail=True)),
+        ]:
+            if binary is None:
+                continue
+            wire = []
+            start = perf_counter()
+            reply = run(request, exe=binary, strict=False, wire=wire)
+            duration = perf_counter() - start
+            assert bool(reply.get("ok")) == (name != "old")
+            summary["daily"][name] = dict(
+                seconds=duration,
+                executable=sha(binary),
+                calls=1,
+                input_sha256=sha256(enc(request)).hexdigest(),
+                error=reply.get("error"),
+                **api.cost(wire, bpe),
+            )
     summary["after"] = api.fingerprint(exe)
     assert frozen == summary["after"]
     save(root / "summary.json", summary)

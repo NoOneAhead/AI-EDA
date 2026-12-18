@@ -410,7 +410,14 @@ def records_for(required, root, source):
             check(records.setdefault(k, record) == record, "E_RECORD_CONFLICT", k)
             origins.setdefault(k, set()).add(path.parent)
     if source.get("mixed_cases") and source.get("source", {}).get("op") == "mixed_capture":
-        for mpn, card in catalog_records(required, library).items():
+        ir = source["source"].get("composition", {}).get("ir", {})
+        attached = ({entry["mpn"] for entry in ir["bom"].values()}
+                    if "attachment_mux" in ir else set())
+        check(attached <= required, "E_MISSING_ATTACHED_PART")
+        catalog = catalog_records(required - attached, library)
+        if attached:
+            catalog.update(catalog_records(attached, library, expanded=True))
+        for mpn, card in catalog.items():
             # Shared passives may have different sourcing notes. Never replace
             # a conflicting pad, pin function, polarity or physical envelope.
             if mpn in records:

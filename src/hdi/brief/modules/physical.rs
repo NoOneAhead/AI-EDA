@@ -107,6 +107,15 @@ fn ordinal(ir: &Value, pin: &str) -> Res<String> {
 }
 
 fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
+    assemble_with_ports(spec, None)
+}
+
+// A mixed carrier supplies VCC and the far ends of the explicitly bound nets.
+// Catalog, NC, ordinal, bypass, ERC and package checks are shared with standalone projects.
+pub(in crate::hdi) fn assemble_with_ports(
+    spec: &Value,
+    host: Option<(u32, &Map<String, Vec<String>>)>,
+) -> Res<(Assembly, Vec<Link>)> {
     use crate::erc::Role;
     let mut a = Assembly::default();
     let ir = &spec["composition"]["ir"];
@@ -123,6 +132,14 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
         )?;
     }
     let mut sources = Map::new();
+    if let Some((mv, _)) = host {
+        sources.insert("VCC".to_string(), mv);
+        sources.insert("GND".to_string(), 0);
+        require(
+            roles.is_empty(),
+            "external pin roles on a supplied assembly",
+        )?;
+    }
     let mut outputs = Set::new();
     let mut consumers = Map::new();
     let mut bypass = Map::new();
@@ -318,13 +335,18 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
     a.nc.sort();
     require(
         a.nets.contains_key("GND")
-            && a.nets.values().all(|v| v.len() >= 2)
+            && a.nets
+                .iter()
+                .all(|(n, v)| v.len() >= 2 || host.is_some_and(|(_, p)| p.contains_key(n)))
             && a.nets == nets
             && a.nc == nc,
         "open or mismatched module net",
     )?;
     for net in parse::<Vec<String>>(&ir["test"])? {
-        require(a.nets.contains_key(&net), "unknown test net")?;
+        require(
+            a.nets.contains_key(&net) || host.is_some_and(|(_, p)| p.contains_key(&net)),
+            "unknown test net",
+        )?;
     }
     let lib = library()?;
     let versions = revision::automatic_revisions(&a, &lib)?;

@@ -313,7 +313,8 @@ def verify_can(brief, d):
     for case in conditions["cases"]:
         power = case["conditions"]
         loads = power["loads"][:count]
-        ic, pull = loads[-2:]
+        (ic,) = [v for v in loads if v["sink"][0] == u + ".3"]
+        (pull,) = [v for v in loads if v["sink"][0] == r + ".1"]
         assert ic["sink"] == [u + ".3", u + ".2"] and ic["amps"] == b["i_cc_max_ma"] * 0.001
         assert pull["sink"][0] == r + ".1" and pull["sink"][1].startswith(chip + ".")
         assert pull["sink"][1] in nets["GND"] and 0 < pull["amps"] < 0.001
@@ -354,6 +355,12 @@ def inspect(folder, source, brief):
     result = dict(ports=ports, geometry=links, drawing=drawing(folder), artwork=cam)
     if any(i["module"] == "can_phy" for i in brief["instances"]):
         result["can"] = verify_can(brief, live)
+    if any("mux" in i for i in brief["instances"]):
+        from module_readback import attachment
+
+        result["attachment"] = attachment(brief, live, source)
+    else:
+        assert "attachment" not in live["port"]
     return result
 
 
@@ -405,7 +412,7 @@ def audit(folder, report=None):
         **evidence,
         checks=status,
         cases=len(cases),
-        rejected=len(fab["rejected"]),
+        rejected=len(fab["rejected"]) if "rejected" in fab else None,
         seconds=perf_counter() - t,
         scope=("Development module readback. Functional, rail load and thermal limits not established."
                if modules else "Development readback only. Power cases checked for consistency, no independent thermal solution."),
@@ -1867,11 +1874,11 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
-    parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and declaration edits")
+    parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and edits, or use --with-can for ADC and two interfaces")
     parser.add_argument(
         "--with-can",
         action="store_true",
-        help="exercise CAN with two and four inputs and retry one binding if a net remains open",
+        help="exercise CAN with two and four inputs, or attach CAN to the RS-485 board with --modules",
     )
     parser.add_argument(
         "--diagnostics",
@@ -1905,9 +1912,9 @@ def main():
     if args.modules:
         import module_trials
 
-        if not args.exe or not args.out or any((args.edit_impact, args.diagnostics, args.with_can, args.audit, args.audit_edit)):
+        if not args.exe or not args.out or any((args.edit_impact, args.diagnostics, args.audit, args.audit_edit)):
             parser.error("--modules requires --exe and a new --out directory")
-        module_trials.experiment(args.exe.resolve(), args.out, args.before, sys.modules[__name__])
+        module_trials.experiment(args.exe.resolve(), args.out, args.before, sys.modules[__name__], args.with_can)
     elif args.audit_edit:
         inspect_edit = audit_edit
         if (args.audit_edit / "edit/session.json").exists():

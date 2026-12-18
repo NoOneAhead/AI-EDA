@@ -530,6 +530,13 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                     .push(json!("can_external_termination_timing_and_emc"));
                 ans["port"]["can"] = bus["timing"].clone();
             }
+            if let Some(extra) = p.get("attachment") {
+                ans["evidence_gaps"]
+                    .as_array_mut()
+                    .ok_or("E_MODULE evidence gaps")?
+                    .push(json!("peripheral_loaded_current_termination_and_emc"));
+                ans["port"]["conditional_loads"] = extra["loads"].clone();
+            }
             if !d["solution"]["board"].is_object() {
                 if req.detail {
                     ans["design"] = d;
