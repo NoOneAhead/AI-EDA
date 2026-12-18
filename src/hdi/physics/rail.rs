@@ -434,12 +434,13 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
                         | "routes"
                         | "conditions"
                         | "matrices"
+                        | "joule_map"
                         | "detail"
                         | "surface"
                         | "feedback"
                 )
             })
-        }) && ["detail", "matrices"]
+        }) && ["detail", "matrices", "joule_map"]
             .iter()
             .all(|&k| q.get(k).is_none_or(Value::is_boolean)),
         "rail audit fields",
@@ -509,6 +510,15 @@ fn evaluate(
         "child_pitch_um requires an integer and refined rail_audit",
     )?;
     let feedback = feedback::prepare(q, &c, ports.is_some())?;
+    let export_joule = q["joule_map"] == true;
+    require(
+        !export_joule
+            || (q["op"] == "rail_audit"
+                && c.heat_model == HeatModel::Slices
+                && feedback.is_none()
+                && ports.is_none()),
+        "joule_map requires fixed loads with slices",
+    )?;
     require(
         !c.wall_anchor || c.face_copper,
         "wall_anchor requires face_copper",
@@ -761,6 +771,16 @@ fn evaluate(
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if export_joule {
+                // Only the electrical losses, before land heat. Let an independent
+                // reader reconstruct the thermal network from delivered artwork.
+                require(
+                    step.heat.iter().all(|w| w.is_finite() && *w >= 0.)
+                        && (step.heat.iter().sum::<f64>() - step.loss).abs() < 1e-8,
+                    "copper heat map balance",
+                )?;
+                out["joule_map"] = json!({"shape":[b.n(),m.ny,m.nx],"watts":step.heat});
+            }
             if let Some(f) = &flow {
                 out["feedback"] = f.report();
                 out["scope"] = json!(

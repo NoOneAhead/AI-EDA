@@ -4,6 +4,7 @@ use super::*;
 use crate::system::hierarchy;
 use assembly::text;
 use std::time::Duration;
+mod stress;
 
 #[derive(Deserialize, Serialize, Clone, Copy, Default)]
 #[serde(rename_all = "snake_case")]
@@ -19,6 +20,8 @@ struct Options {
     op: String,
     package: Value,
     choices: Vec<Choice>,
+    #[serde(default)]
+    stress_cases: Vec<stress::Case>,
     #[serde(default)]
     min_drill_margin_um: f64,
     #[serde(default)]
@@ -51,6 +54,7 @@ fn validate(r: &Options) -> Res<usize> {
             && r.min_rise_margin_k >= 0.,
         "structured stack search requires 1..8 choices and nonnegative reserves",
     )?;
+    stress::validate(&r.stress_cases)?;
     let plan = plan_project(&req)?;
     let common = &r.package["common"];
     carrier::project::check_conditions(common, &plan["spec"])?;
@@ -194,6 +198,30 @@ fn evaluate(
     if row.get("reason").is_some() {
         return Ok(None);
     }
+    if !policy.stress_cases.is_empty() {
+        row["nominal_peak_k"] = row["peak_k"].clone();
+        row["stresses"] = json!([]);
+        for (index, stress) in policy.stress_cases.iter().enumerate() {
+            let mut trial = json!({"index":index,"status":"UNKNOWN","samples":[]});
+            let result = stress.evaluate(&b, &runs, cases, policy, &mut trial, deadline);
+            if let Some(v) = trial["peak_k"].as_f64() {
+                let peak = number(row, "peak_k")?.max(v);
+                row["peak_k"] = json!(peak);
+                row["rise_margin_k"] = json!(limit - peak);
+            }
+            row["stresses"].as_array_mut().unwrap().push(trial.clone());
+            if let Err(reason) = result {
+                row["error"] = json!(reason);
+                row["reason"] = json!("incomplete_stress");
+                return Ok(None);
+            }
+            if trial["status"] != "screened" {
+                row["status"] = trial["status"].clone();
+                row["reason"] = trial["reason"].clone();
+                return Ok(None);
+            }
+        }
+    }
     let (receipt, _, _, _) = compose(req, &full)?;
     row["revision"] = receipt["revision"].clone();
     row["status"] = json!("screened");
@@ -309,6 +337,7 @@ pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
                 "reason",
                 "parts",
                 "peak_k",
+                "nominal_peak_k",
                 "drill_margin_um",
             ] {
                 if let Some(v) = r.get(k) {
@@ -324,6 +353,12 @@ pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
         "mesh_qualified":false,"qualified":false,"production":false,"measured":false,
         "risks":["conditional_thermal_model","supplier_process_unconfirmed","independent_cam_required"],
         "next":["aieda","hdi","-"],"retry":{"detail":true}});
+    if !r.stress_cases.is_empty() {
+        ans["stress_cases"] = json!(r.stress_cases.len());
+        ans["risks"].as_array_mut().unwrap().push(json!(
+            "hypothetical_stack_and_cooling_not_supplier_tolerances"
+        ));
+    }
     if let (Some(i), Some(Proposal { full, .. })) = (pick, winner.as_mut()) {
         ans.as_object_mut().unwrap().remove("retry");
         ans["board"] = rows[i]["key"].clone();

@@ -363,6 +363,90 @@ def check_probe(live, review, probe, idx, nominal, limit):
     return probe
 
 
+def stress_peak(q, row, live, nominal):
+    """Check explicit stress records before re-ranking, including early exits."""
+    scenarios = q.get("stress_cases", [])
+    if not scenarios:
+        assert "stresses" not in row and "nominal_peak_k" not in row
+        return nominal
+    limit = q["package"]["common"]["max_temperature_rise_c"]
+    reserve = q.get("min_rise_margin_k", 0)
+    assert row["nominal_peak_k"] == nominal and limit - nominal >= reserve
+    cases = live["mixed_cases"]["cases"]
+    c = cases[0]["conditions"]
+    grids = [(v["pitch_um"], v["plane_refinement"]) for v in row["samples"][0]["rows"]]
+    grids.append((c["pitch_um"], c["plane_refinement"]))
+    assert len(grids) == len(set(grids)) == 3
+    trials = row["stresses"]
+    assert 1 <= len(trials) <= len(scenarios) <= 4
+    peak = nominal
+    seen = set()
+    for i, t in enumerate(trials):
+        spec = scenarios[i]
+        assert set(spec) <= {
+            "basis",
+            "h_w_m2k",
+            "copper_delta_um",
+            "dielectric_delta_um",
+        }
+        assert (
+            t["index"] == i
+            and spec["basis"].strip()
+            and len(spec["basis"].encode()) <= 512
+        )
+        assert t["h_w_m2k"] == spec["h_w_m2k"] and 0.1 <= t["h_w_m2k"] <= 500
+        for field in ("copper", "dielectric"):
+            base = row[field + "_um"]
+            delta = spec.get(field + "_delta_um", [0] * len(base))
+            assert len(base) == len(delta) and all(
+                type(d) is int and -32768 <= d <= 32767 for d in delta
+            )
+            assert t[field + "_um"] == [a + b for a, b in zip(base, delta, strict=True)]
+            assert min(t[field + "_um"]) > 0
+        key = (t["h_w_m2k"], tuple(t["copper_um"]), tuple(t["dielectric_um"]))
+        assert key not in seen
+        seen.add(key)
+        same = all(t[k] == row[k] for k in ("copper_um", "dielectric_um"))
+        assert (t["board"] == row["key"]) == same and len(t["board"]) == 64
+        results = t["samples"]
+        assert 0 < len(results) <= 3 * len(cases) and len(results) % len(cases) == 0
+        reason = None
+        for k, v in enumerate(results):
+            level, j = divmod(k, len(cases))
+            assert (v["pitch_um"], v["plane_refinement"]) == grids[level]
+            assert v["case"] == j and v["converged"] and abs(v["balance_w"]) < 1e-7
+            rise = v["max_rise_k"]
+            assert isclose(rise, v["hotspot"][2] - cases[j]["conditions"]["ambient_c"])
+            assert v["ok"] == (rise <= limit and v["min_drop_margin_mv"] >= 0)
+            if j + 1 == len(cases):
+                current = results[: k + 1]
+                high = max(x["max_rise_k"] for x in current)
+                if high > limit:
+                    reason = "stress_rise_limit"
+                elif min(x["min_drop_margin_mv"] for x in current) < 0:
+                    reason = "stress_dc_drop"
+                elif limit - high < reserve:
+                    reason = "stress_rise_margin"
+                if reason:
+                    assert k + 1 == len(results)
+        assert high == t["peak_k"]
+        peak = max(peak, high)
+        if reason:
+            assert i + 1 == len(trials)
+            assert (
+                t["status"] == row["status"] == "FAIL"
+                and t["reason"] == row["reason"] == reason
+            )
+            return peak
+        assert (
+            t["status"] == "screened"
+            and "reason" not in t
+            and len(results) == 3 * len(cases)
+        )
+    assert len(trials) == len(scenarios) and row["status"] == "screened"
+    return peak
+
+
 def stack_selection(history, index, live, src, review):
     """Reconstruct the winning intent, reserves, ranking and sampled corners from delivery."""
     q = history["request"]
@@ -418,7 +502,7 @@ def stack_selection(history, index, live, src, review):
         if row["status"] == "UNKNOWN":
             assert "reason" in row
             continue
-        if row["status"] == "FAIL":
+        if row["status"] == "FAIL" and "stresses" not in row:
             peaks = [s["nominal_k"] for s in row["samples"]]
             peaks.extend(
                 r["max_rise_k"]
@@ -430,7 +514,7 @@ def stack_selection(history, index, live, src, review):
             assert maximum == row["peak_k"] and limit - maximum < heat_floor
             assert row["reason"] == ("rise_limit" if maximum > limit else "rise_margin")
             continue
-        assert "reason" not in row and row["case_count"] == count
+        assert row["case_count"] == count
         assert row["surface"]["openings"] == {}
         a, b = row["surface"]["balance"]["fill"]
         assert (
@@ -452,10 +536,14 @@ def stack_selection(history, index, live, src, review):
             for r in s["rows"]:
                 assert r["ok"] and r["converged"] and abs(r["balance_w"]) < 1e-7
                 peaks.append(r["max_rise_k"])
-        maximum = max(peaks)
+        maximum = stress_peak(q, row, live, max(peaks))
         assert maximum == row["peak_k"] and isclose(
             limit - maximum, row["rise_margin_k"]
         )
+        if row["status"] == "FAIL":
+            assert "stresses" in row
+            continue
+        assert "reason" not in row
         assert limit - maximum >= heat_floor and row["drill_margin_um"] >= drill_floor
         parts = row["parts"]
         score = (
@@ -506,6 +594,7 @@ def stack_selection(history, index, live, src, review):
         priority=priority,
         cases=count,
         samples=2 * count,
+        stress_samples=sum(len(t["samples"]) for t in row.get("stresses", [])),
         peak_k=row["peak_k"],
         drill_margin_um=margin,
         scope="Delivered option checked against declared alternatives. Ranking replay uses recorded metrics for other options. No independent temperature solution.",

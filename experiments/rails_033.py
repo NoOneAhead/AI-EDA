@@ -19,7 +19,7 @@ def energy_dot(a, b):
     return math.fsum(a * b)
 
 
-def direct(branches, rhs, shunts=None, *, dot=np.dot):
+def direct(branches, rhs, shunts=None, *, dot=np.dot, ordering=None):
     # Incidence matrix assembly and SuperLU use neither the Rust grid
     # representation nor the incomplete Cholesky / CG solve.
     rhs = np.asarray(rhs)
@@ -34,7 +34,7 @@ def direct(branches, rhs, shunts=None, *, dot=np.dot):
     lap = (a.T @ diags(data[:, 2]) @ a).tocsc()
     if shunts is not None:
         lap += diags(shunts)
-        x = spsolve(lap, rhs)
+        x = spsolve(lap, rhs, permc_spec=ordering)
     else:
         assert abs(sum(rhs)) < 1e-10
         x = np.r_[0.0, spsolve(lap[1:, 1:], rhs[1:])]

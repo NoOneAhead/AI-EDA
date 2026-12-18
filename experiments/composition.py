@@ -2046,6 +2046,14 @@ def main():
         report = audit(args.audit)
         if args.exe and "sensitivity" in report.get("thermal", {}):
             report["mesh_replay"] = replay_meshes(args.exe.resolve(), args.audit, report)
+            if "stack" in report:
+                history = read(args.audit / "stack.json")
+                if history["request"].get("stress_cases"):
+                    from module_heat import replay
+
+                    report["stress_replay"] = replay(
+                        args.exe.resolve(), args.audit, history, history["selected"], sys.modules[__name__]
+                    )
         print(json.dumps(report, ensure_ascii=False))
     elif args.exe and args.out:
         # Parallel sessions write disjoint files. Each MCP client has its own process.

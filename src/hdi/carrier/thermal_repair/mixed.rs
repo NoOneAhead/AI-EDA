@@ -327,7 +327,7 @@ pub(in crate::hdi) fn recover(d: &mut Value, review: &mut Value, deadline: Insta
 
 // Probe the warmest post-fixture case at two distinct finer pitches. A
 // screen can discover a violation but never certify mesh independence.
-fn pitches(size: Pt, layers: usize, base: i32) -> Vec<i32> {
+pub(in crate::hdi) fn pitches(size: Pt, layers: usize, base: i32) -> Vec<i32> {
     let mut picks = vec![];
     for pct in [60, 70] {
         if let Some(h) = (100..base)
