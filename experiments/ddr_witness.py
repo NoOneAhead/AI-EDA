@@ -1154,6 +1154,71 @@ def radius_by_net(sol):
     return result
 
 
+def deferred_transfer(old, new, position, ranks):
+    """Check an accepted plane/array exchange against the previous copper and actual hole ownership."""
+    from ddr_aperture_052 import details
+
+    before, after = (s["diagnostic"]["rounds"] for s in (old, new))
+    checkpoint = after[position + 1]
+    earlier = before[position + 1]
+    augment, transfer, direct = after[-3:]
+    need(
+        "deferred_direct" in checkpoint and "direct_access" in earlier
+        and before[position] == after[position]
+        and checkpoint["expanded"] == earlier["expanded"] - earlier["cost"]
+        and checkpoint["deferred_direct"] == after[position + 2]["before"]
+        and set(checkpoint["deferred_direct"]) <= ranks.keys()
+        and set(checkpoint["deferred_direct"]) == {t["net"] for t in earlier["direct_access"]}
+        and not any(t["connected"] for t in earlier["direct_access"]),
+        "deferred scope",
+    )
+    need(
+        sum(t["expanded"] for t in direct["direct_access"]) == direct["cost"]
+        and direct["expanded"] == new["expanded"]
+        == after[-4]["expanded"] + augment["cost"] + transfer["cost"] + direct["cost"]
+        and not any(t["connected"] for t in direct["direct_access"])
+        and all(t["net"] in new["open"] for t in direct["direct_access"]),
+        "deferred work",
+    )
+    tasks = transfer["transfer"]
+    need(
+        sum(t["work"] for t in tasks) == transfer["cost"]
+        and all(sum(t["charges"].values()) == t["work"]
+                and all(0 < v <= new["diagnostic"]["work"].get(k, 0) for k, v in t["charges"].items())
+                for t in tasks),
+        "transfer work",
+    )
+    try:
+        report = details(old, new)
+    except (AssertionError, ValueError) as exc:
+        raise ValueError("transfer holes") from exc
+    names = set()
+    added = set()
+    for item in tasks:
+        if not item["accepted"]:
+            continue
+        (event,) = [e for e in item["events"] if e.get("accepted")]
+        target, donor = item["net"], event["donor"]
+        prior = measure_all(old, {donor})[0]
+        current = measure_all(new, {donor, target})[0]
+        need(
+            donor in ranks and target in ranks and item["plane"] in old["board"]["planes"].values()
+            and close(current[target]["total_um"], event["signal_um"])
+            and close(current[donor]["total_um"], event["donor_um"][1])
+            and close(prior[donor]["total_um"], event["donor_um"][0]),
+            "transfer lengths",
+        )
+        names.update((donor, item["plane"]))
+        added.add(target)
+    need(
+        names and names == report["before"].keys()
+        and added == set(old["open"]) - set(new["open"]),
+        "transfer inventory",
+    )
+    return dict(channels=report, earlier_cost=earlier["cost"], final_cost=direct["cost"],
+                transfer=transfer, checkpoint=checkpoint)
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Accept only a strict superset of earlier connections."""
     a, b = (v["design"] for v in (before, after))
@@ -1210,6 +1275,9 @@ def compare_mesh(before, after, root):
         and all(t["net"] in now for t in events if t["accepted"]),
         "mesh donor debit",
     )
+    extra = {}
+    if "short_first_radius_um" in first:
+        extra["deferred"] = deferred_transfer(old, new, i, ranks)
     risks = new["return_risk"]
     need(
         current["return_screen"]
@@ -1224,6 +1292,7 @@ def compare_mesh(before, after, root):
         changed=changed,
         changed_required=sorted(required.intersection(changed)),
         mesh=dict(before=first, after=second, recovered=[t for t in events if t["net"] in initial - missing]),
+        **extra,
         geometry=layer_geometry(new, root),
         return_risk=[old["return_risk"], risks],
         holds=after["holds"],

@@ -130,6 +130,25 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
+        if "deferred" in proof:
+            def task(d):
+                return next(t for t in d["rounds"][-2]["transfer"] if t["accepted"])
+
+            def transfer(d):
+                return next(v for v in task(d)["events"] if v.get("accepted"))
+
+            check("early_direct", "deferred scope",
+                  lambda s, c, d: next(r for r in d["rounds"] if "deferred_direct" in r)["deferred_direct"].pop())
+            check("free_fallback", "deferred work",
+                  lambda s, c, d: d["rounds"][-1].update(cost=-1))
+            check("free_transfer", "transfer work",
+                  lambda s, c, d: task(d)["charges"].clear())
+            check("wrong_plane_hole", "transfer holes",
+                  lambda s, c, d: transfer(d).update(plane_tap=transfer(d)["new"]))
+            check("hidden_detour", "transfer lengths",
+                  lambda s, c, d: transfer(d).update(donor_um=[0, 0]))
+            check("false_target_length", "transfer lengths",
+                  lambda s, c, d: transfer(d).update(signal_um=0))
         for name, reason, change in (
             ("claim_return", "mesh return summary", lambda d, r: r["return_screen"].update(verified=True)),
             ("change_limit", "mesh upstream drift", lambda d, r: d["request"].update(board_limit=100)),
@@ -467,7 +486,61 @@ def verify(baseline, trial, root=Path("."), *, prefix_sha256=None):
     return report
 
 
-def control_layers(baseline, trial, exe, root=Path('.')):
+def recovery_budget(sol, clipped):
+    """Reconstruct the last two rounds and check the prefix against a real capped solve."""
+    from collections import Counter
+
+    diag = sol["diagnostic"]
+    prefix = clipped["diagnostic"]
+    rounds = diag["rounds"]
+    augment, transfer = rounds[-2:]
+    tail = Counter()
+    search = Counter()
+    for event in transfer["transfer"]:
+        charges = event["charges"]
+        w.need(
+            not event["accepted"] and all(type(v) is int and v > 0 for v in charges.values())
+            and event["work"] == sum(charges.values()),
+            "transfer cost",
+        )
+        tail.update(charges)
+    w.need(
+        sum(tail.values()) == transfer["cost"] == sol["expanded"] - clipped["expanded"]
+        and all(sol[k] == clipped[k] for k in ("key", "revision", "routes", "open", "return_risk"))
+        and prefix["rounds"] == rounds[:-1] and prefix["remaining"] == 0
+        and diag["work"].keys() == prefix["work"].keys()
+        and set(tail) <= diag["work"].keys()
+        and all(v == prefix["work"][k] + tail[k] for k, v in diag["work"].items()),
+        "transfer checkpoint",
+    )
+    accepted = {}
+    for event in augment["augment"]:
+        steps = event["trials"]
+        w.need(
+            event["work"] == sum(t["cost"] for t in steps)
+            and all(type(t["cost"]) is int and t["cost"] >= 0 for t in steps),
+            "augment cost",
+        )
+        for step in steps:
+            search[step["net"]] += step["cost"]
+        if event["accepted"]:
+            accepted[event["net"]] = event["work"]
+    spent = {k: v - search[k] for k, v in prefix["work"].items()}
+    w.need(
+        set(search) <= spent.keys() and min(spent.values()) >= 0
+        and sum(search.values()) == augment["cost"]
+        and sum(spent.values()) == rounds[-3]["expanded"] == clipped["expanded"] - augment["cost"],
+        "augment checkpoint",
+    )
+    return dict(
+        before_augment=sum(spent.values()), augment=augment["cost"], accepted=accepted,
+        rejected=augment["cost"] - sum(accepted.values()), transfer=sum(tail.values()),
+        exhausted_before=sorted(k for k, v in spent.items() if v == sol["board"]["budget"]),
+        per_open_before_augment_transfer={k: [spent[k], search[k], tail[k]] for k in sol["open"]},
+    )
+
+
+def control_layers(baseline, trial, exe, root=Path(".")):
     """Reuse explicit solve requests to isolate the role assignment from trace rules."""
     import time
     from common_024 import run, sha
@@ -554,7 +627,9 @@ def control_layers(baseline, trial, exe, root=Path('.')):
                 and any("short_first_radius_um" in t for t in diag["rounds"]) == (name == "restore"),
                 "ordering replay",
             )
-            if name == "equal":
+            if name == "equal" and not any(
+                "short_first_radius_um" in row for row in reference["diagnostic"]["rounds"]
+            ):
                 w.need(
                     all(sol[k] == reference[k] for k in ("routes", "expanded", "open", "diagnostic")),
                     "equal priority did not reproduce original search",
@@ -564,11 +639,42 @@ def control_layers(baseline, trial, exe, root=Path('.')):
                 added=sorted(set(reference["open"]) - set(sol["open"])),
                 lost=sorted(set(sol["open"]) - set(reference["open"])),
             )
-    return dict(
+    result = dict(
         engine=digest,
         trials=rows,
         scope="Separate explicit solves. No inherited electrical or fabrication results.",
     )
+    if ordering:
+        final = new["design"]["solution"]
+        tail = final["diagnostic"]["rounds"][-1]
+        if tail.get("transfer") and tail["cost"] and not any(t["accepted"] for t in tail["transfer"]):
+            cap = final["expanded"] - tail["cost"]
+            wire = []
+            start = time.perf_counter()
+            clipped = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+            seconds = time.perf_counter() - start
+            w.need(sha(exe) == digest and clipped["expanded"] == cap, "transfer cap")
+            proof = recovery_budget(final, clipped)
+            errors = {}
+            changed = deepcopy(final)
+            entries = changed["diagnostic"]["rounds"][-1]["transfer"]
+            charges = next(t["charges"] for t in entries if t["charges"])
+            a = next(iter(charges))
+            b = next(k for k in final["diagnostic"]["work"] if k != a)
+            charges[b] = charges.get(b, 0) + 1
+            if charges[a] == 1:
+                del charges[a]
+            else:
+                charges[a] -= 1
+            reject("shift_charge", "transfer checkpoint", lambda: recovery_budget(changed, clipped), errors)
+            hidden = deepcopy(clipped)
+            hidden["diagnostic"]["rounds"][-1]["augment"].pop()
+            reject("hide_trial", "transfer checkpoint", lambda: recovery_budget(final, hidden), errors)
+            result["recovery"] = dict(
+                ledger=proof, rejected=errors, board_limit=cap, revision=clipped["revision"],
+                seconds=seconds, **cost(wire, bpe),
+            )
+    return result
 
 
 def verify_runs(directory, repeat, compact):

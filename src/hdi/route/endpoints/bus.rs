@@ -298,7 +298,18 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     }
     let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &corridor, 0, false)?;
     let mut open = b.verify(&runs)?;
-    let rescue = if recover && !open.is_empty() && m.work < m.cap {
+    // A direct tree cannot move its blockers. If every gap has a
+    // two-array search with donor recovery, let that search spend first.
+    // Keep direct access as a fallback on the resulting copper.
+    let defer_direct = recover
+        && !open.is_empty()
+        && m.work < m.cap
+        && domains.as_ref().is_some_and(|g| g.augment)
+        && open.iter().all(|k| m.array_radius.contains_key(k));
+    let rescue = if defer_direct {
+        rounds.push(json!({"deferred_direct":open,"expanded":m.work}));
+        None
+    } else if recover && !open.is_empty() && m.work < m.cap {
         Some(recover::after(
             b,
             &mut m,
@@ -445,6 +456,15 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         && m.work < m.cap
     {
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+    }
+    if defer_direct && !open.is_empty() && m.work < m.cap {
+        let proposal = recover::after(b, &mut m, &runs, &open, &reserved, &critical, &mut rounds)?;
+        let missing = b.verify(&proposal)?;
+        if improved(&missing, &open) && missing.iter().all(|k| open.contains(k)) {
+            runs = proposal;
+            open = missing;
+            wins += 1;
+        }
     }
     if let Some(goals) = &domains
         && goals.retune

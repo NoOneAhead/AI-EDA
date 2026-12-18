@@ -10,6 +10,7 @@
 |[共同配长](../output/bus-study/timing.json)|104fe455 / 4be113c0|87 / 87|72 / 0 / 18|1,215,473|435|842 / 219 / 209,393|
 |[重新分层](../output/bus-study/layers.json)|f2b8bd69 / 7c4a4e20|97 / 97|90 / 0 / 0|790,419|455|904 / 236 / 225,752|
 |[控制线排序](../output/bus-study/mesh.json)|f2b8bd69 / b388e74d|98 / 98|90 / 0 / 0|811,561|457|909 / 237 / 227,934|
+|[延后直连](../output/bus-study/defer.json)|f2b8bd69 / 499830a7|99 / 99|90 / 0 / 0|763,702|459|914 / 239 / 228,412|
 
 **原地平面方案。** [通用配长](../src/hdi/route/endpoints/bus/timing/relief.rs)按已测邻居求允许长度区间，复用整段换层和补长。只调整普通二端信号，允许把冲突的单条非配长信号绕行拉直。排除电源、参考、时钟差分、特殊孔及变宽线作为让路者。候选须通过整板几何、连通和未舍入的配对检查，保持之前已合格的网与约束。失败尝试仍记账。
 
@@ -44,6 +45,30 @@
 
 [开发试算](../output/bus-study/ordering-screen.json)记录原程序的 52 次优先级对照、5 次其他叠层或工艺对照、9 次开关试验（其中 6 次因违反控制层依赖被拒绝）。单独构建的试验程序另做 54 次排序和 20 次跨参数筛查。试验开关仅用于选择研究方向，未并入内核。此档案只有结果摘要，未完整采集的耗时和 Token 留空。可复算的结论以正式源码生成的开发程序、原输入和独立复核为准。
 
+## 先联合恢复，后试普通直连
+
+[阶段开销](../output/bus-study/tail-cost.json)可由 98 网方案最终账本、每次让路扣费和[末轮之前的显式求解](../output/bus-study/mesh-tail-checkpoint.json)交叉验证。进入联合恢复时已展开 628,531 步。BA0、BA1、MPU、WE_N 已耗尽各自的 30,000 步，A0 仅余 3,979 步。联合恢复花了 175,712 步，其中接回 A4、A2、RAS_N 的三组尝试合计 37,929 步，其余 137,783 步未接通。最后换孔 7,318 步也未增加连通。单独把上限改为 804,243 时，所有之前轮次和最终铜仍匹配，逐网差额恰好等于末轮的换孔扣费。把开销挪到别网、删除先前尝试均会被拒绝。
+
+[九个预算截点与隔离试验](../output/bus-study/reserve-screen.json)显示，简单降低板上限有时会改变更早的搜索顺序。隔离程序在完整预算、不改变算法时复现了原板的铜、诊断、几何、所有逐网扣费，因而可以观察每一步消耗。下表为累计值。BA0 与 WE_N 在第三轮重布时耗尽，A0 在联合恢复时耗尽。
+
+|截至阶段|整板|A0|BA0|WE_N|
+|---|---:|---:|---:|---:|
+|首次分配|295,958|1,037|761|1,131|
+|首次主干|398,665|16,540|16,369|19,408|
+|普通直连|488,097|24,044|23,956|25,747|
+|重启主干|569,433|24,559|28,336|28,969|
+|第三轮重布|617,566|25,870|30,000|30,000|
+|联合恢复之前|628,531|26,021|30,000|30,000|
+|全部结束|811,561|30,000|30,000|30,000|
+
+隔离程序另做了 12 组定额预留及 7 组跳过阶段的试验，只有跳过普通直连的对照达到了 99 网。该程序未发布。九个预算截点合计 32.741 秒，输入 1,231,803 字节 / 466,857 Token，输出 6,132,611 字节 / 2,289,710 Token。确认末轮之前账目的额外一次复算为 6.130 秒，输入 136,867 字节 / 51,873 Token，输出 691,065 字节 / 258,055 Token。隔离程序含基线共 20 次，输入 2,737,360 字节、输出 13,776,328 字节、额外诊断 235,068 字节，各次耗时之和 113.051 秒，未测 Token。并发试验的耗时相加不代表实际经过时间。
+
+**[内核修改](../src/hdi/route/endpoints/bus.rs)** 保留直连兜底。只有所有开路都支持跨阵列联合恢复且该功能已启用时，才把普通直连推迟到联合恢复后。原板、引脚、配长、总预算、单网额度和初次分配均不变。首次主干后剩 15 网，原先的普通直连花 89,432 步，一条也没接回。本次联合恢复及换孔先行，最后再花 35,356 步试普通直连，所有失败照常扣费。整板比 98 网方案少展开 47,859 步。
+
+**[同修订几何复核](../output/bus-study/defer.json)** 保住已有 98 网，接回 CKE。旧网中只有 RAS_N 和 VDDR 改铜。复用原有孔位转移复核，验证转移前后孔位归属、实际使用孔壁、逐网消耗、2,118 段、459 孔与全部配长铜，拒绝 26 个反例。RAS_N 从 25.618 mm 增长至 46.595 mm，CKE 为 50.653 mm，这两者不在 90 对配长约束里。VDDR 仍有 31 个孔，线段从 120 变为 112。相对 98 网方案多 5 个回流投影中断段、2 个远地孔、478 µm 信号残桩。没有实测飞行时间、供电完整性或回流证据。
+
+**[剩余阻断](../output/bus-study/defer-reach.json)** 相对起点，严格连通增加 19 网，物理连通增加 12 网，实际接回 14 网同时失去 A8、WE_N。仍开路 A0、A10、A12、A3、A6、A7、A8、BA0、BA2、CS_N、WE_N。22 个端子在相同的表面引出模板下最多匹配 7 个不同孔心。固定其余铜仅 WE_N 存在乐观通路。整板余 736,298 步，A0、BA0、WE_N 各余 0 步。保留原时钟角点和制造阻断，`written=false`。
+
 ## 选择与成本
 
 [同一程序的控制层对照](../output/bus-study/controls.json)将实际求解请求单独送回 `solve`，旧层表和新层表都复现各自完整工程的铜摘要、展开数和开路表。下列五次属于开发复验。日常完整工程只调用一次。
@@ -64,12 +89,15 @@
 |[共同配长简报](../output/bus-study/timing-compact/cost.json)|919 / 298|1,781 / 597|6.808|
 |[分层简报](../output/bus-study/layers-compact/cost.json)|919 / 298|1,984 / 652|4.731|
 |[排序简报](../output/bus-study/mesh-compact/cost.json)|919 / 298|1,984 / 651|5.677|
+|[延后直连简报](../output/bus-study/defer-compact/cost.json)|919 / 298|1,984 / 650|4.999|
 |[起点详细](../output/bus-study/base/cost.json)|933 / 302|884,027 / 333,134|7.577|
 |[共同配长详细](../output/bus-study/timing/cost.json)|933 / 302|883,830 / 333,037|8.142|
 |[分层详细](../output/bus-study/layers/cost.json)|933 / 302|892,540 / 336,169|5.171|
 |[分层详细复算](../output/bus-study/layers-repeat/cost.json)|933 / 302|892,540 / 336,169|4.834|
 |[排序详细](../output/bus-study/mesh/cost.json)|933 / 302|896,067 / 337,580|5.944|
 |[排序详细复算](../output/bus-study/mesh-repeat/cost.json)|933 / 302|896,067 / 337,580|5.795|
+|[延后直连详细](../output/bus-study/defer/cost.json)|933 / 302|896,606 / 337,783|5.282|
+|[延后直连复算](../output/bus-study/defer-repeat/cost.json)|933 / 302|896,606 / 337,783|5.041|
 
 配长和分层程序均用不同目录连续做两次详细冷算，只允许最外层耗时变化。简报额外输出层用途和回流压力，增加 43 个输出 Token。完整程序 SHA-256 见每行成本文件的 `engine`。耗时为单次观测，未估计稳态加速比。五次额外显式求解合计 26.340 秒，输入 684,350 字节、259,375 Token，输出 3,381,280 字节、1,261,964 Token。[跨板回归](../output/bus-study/composition.json)用同一程序重建四路 ADC 加双总线板，26 份交付文件及回执逐字节一致。
 
@@ -80,6 +108,17 @@
 |[控制层复验](../output/bus-study/mesh-controls.json)|5|684,350 / 259,375|3,386,350 / 1,264,048|29.536|
 |[优先级修改与恢复](../output/bus-study/priority.json)|3|411,086 / 155,890|2,071,821 / 773,629|18.534|
 |[几何单项变更](../output/bus-study/deck-screen.json)|5|684,338 / 259,370|3,370,192 / 1,257,262|24.324|
+
+最新程序 SHA-256 为 `eb0ad50436df30f8c98329c99f361f24d20b7d345230dc1cb11d3c5497cabe4e`。相对排序版，日常响应字节持平，少 1 个 Token，单次耗时减少 0.678 秒。以下验证另计。
+
+|最新程序额外验证|调用数|输入字节 / Token|输出字节 / Token|秒|
+|---|---:|---|---|---:|
+|[控制层复验](../output/bus-study/defer-controls.json)|5|684,350 / 259,375|3,386,901 / 1,264,256|31.177|
+|[优先级修改与恢复](../output/bus-study/defer-priority.json)|3|411,086 / 155,890|2,072,372 / 773,837|21.626|
+|[几何单项变更](../output/bus-study/defer-screen.json)|5|684,338 / 259,370|3,370,569 / 1,257,411|34.439|
+|[四路 ADC 双总线板](../output/bus-study/defer-composition.json)|1|2,002 / 720|2,000 / 653|106.075|
+
+三次显式求解复现等优先级 97 网、仅按半径 98 网、移除规则 99 网。五个单项工艺或叠层变更的铜摘要与排序版均相同。其中一组启用延后直连，展开数增加 998，其余四组未启用。几何变更表中的 `before` 指分层版，两个程序的比较取各表的 `after`。四路 ADC 双总线板的 26 份交付文件与回执均未改变。
 
 ## 从仓库复验
 
@@ -99,10 +138,12 @@ $study = "output/bus-study"
 $exe = "target/composition/release/aieda.exe"
 python -B experiments/test_ddr_witness.py "$study/base" "$study/timing" --repeat "$study/timing-repeat" --compact "$study/timing-compact"
 python -B experiments/test_ddr_witness.py "$study/timing" "$study/layers" --repeat "$study/layers-repeat" --compact "$study/layers-compact"
-python -B experiments/test_ddr_witness.py "$study/layers" "$study/mesh" --repeat "$study/mesh-repeat" --compact "$study/mesh-compact" --sweep $exe
-python -B experiments/test_ddr_witness.py "$study/timing" "$study/mesh" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/layers" "$study/mesh" --repeat "$study/mesh-repeat" --compact "$study/mesh-compact"
+python -B experiments/test_ddr_witness.py "$study/mesh" "$study/defer" --repeat "$study/defer-repeat" --compact "$study/defer-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/timing" "$study/defer" --sweep $exe
 python -B experiments/ddr_reach_050.py --input "$study/layers/stdout.json" --out build/bus-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N
 python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out build/bus-mesh-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2
+python -B experiments/ddr_reach_050.py --input "$study/defer/stdout.json" --out build/bus-defer-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2 CKE
 ```
 
 ```powershell
@@ -110,22 +151,28 @@ python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out b
 from pathlib import Path
 from common_024 import read
 from cold_052 import cold
+from test_ddr_witness import recovery_budget
 exe = Path("target/composition/release/aieda.exe").resolve()
 d = Path("output/bus-study")
+previous = read(d/"mesh/stdout.json")["design"]["solution"]
+checkpoint = read(d/"mesh-tail-checkpoint.json")["result"]
+assert recovery_budget(previous, checkpoint) == read(d/"tail-cost.json")["ledger"]
 for label in ("initial", "repeat", "compact"):
-    case = "mesh-compact" if label == "compact" else "mesh"
+    case = "defer-compact" if label == "compact" else "defer"
     cold(exe, read(d/case/"input.json"), Path("build/bus-replay")/label)
 '@ | python -B -
-python -B experiments/test_ddr_witness.py "$study/layers" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
+python -B experiments/test_ddr_witness.py "$study/mesh" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
 ```
 
 从 `66641f15` 至本轮分层方案，通用总线路由及测试 +340/−2 行，DDR 接入及测试 +66/−31 行，独立复核与反例 +552/−22 行。复用结构化板图、总线搜索、计量、简报、冷算与铜几何检查。没有加入新板型入口、题目关键词、预填坐标或固定走线路径。
 
 相对 `e2e7697f`，排序调整与单元测试的通用 Rust 代码 +99/−2 行，板型专用代码 0 行，独立验证与控制试验 +205/−9 行。`cargo fmt --all --check`、离线 Clippy 全目标无警告，Rust 全量 750 通过、0 失败、1 忽略。复用同一见证入口，显式求解输入相同时验证优先级修改和恢复，层表不同时验证控制层。
 
+相对 `d0ab091a`，延后直连的通用 Rust 代码 +21/−1 行，板型专用代码 0 行，阶段账本、复核及反例 +178/−3 行。复用 `recover::after` 和 `ddr_aperture_052.details`。全量 Rust 仍为 750 通过、0 失败、1 忽略。保留各版原始输出。前一程序的 804,243 步复算和两项账本负控可在 `d0ab091a` 程序上配合当前验证脚本，用 `layers` 对 `mesh` 运行 `--sweep`。上面命令在新程序上回读已保存的账本截点。
+
 ## 下一阶段的可执行计划
 
-1. **先争取接回开路，守住 90 对和全部必需网。** [独立几何筛查](../output/bus-study/reach.json)在每端 44 种表面引出模式下，26 个端子最多匹配 9 个不同孔心。允许连续通道后，保留其他网络时只有 WE_N 得到乐观通路，单网剩余 0 步。整板尚余 709,581 步。已完成首次通道分配与主干排序试验。临时撤掉 A13 或 RAS_N 时各有 6 个乐观候选，包含 WE_N。试验须同时恢复受影响网络，逐网扣费、整板复算，旧网丢失和回流变化单列。撤铜只用于定位瓶颈。新的[98 网筛查](../output/bus-study/mesh-reach.json)显示，24 个开路端子在同一模板下最多匹配 7 个孔心。WE_N 仍是唯一有乐观通路的网络，A0、BA0、WE_N 单网余额均为 0，全板余 688,439 步。下一步先按阶段拆分这三网的消耗，在原额度内保留末段引出与恢复预算。再尝试联合调整共用通道的普通信号及其供电孔，要求保住 98 网与全部 90 对，同时复核回流和供电铜差异。
+1. **先争取接回开路，守住 90 对和全部必需网。** [独立几何筛查](../output/bus-study/reach.json)在每端 44 种表面引出模式下，26 个端子最多匹配 9 个不同孔心。允许连续通道后，保留其他网络时只有 WE_N 得到乐观通路，单网剩余 0 步。整板尚余 709,581 步。已完成首次通道分配与主干排序试验。临时撤掉 A13 或 RAS_N 时各有 6 个乐观候选，包含 WE_N。试验须同时恢复受影响网络，逐网扣费、整板复算，旧网丢失和回流变化单列。撤铜只用于定位瓶颈。新的[98 网筛查](../output/bus-study/mesh-reach.json)显示，24 个开路端子在同一模板下最多匹配 7 个孔心。WE_N 仍是唯一有乐观通路的网络，A0、BA0、WE_N 单网余额均为 0，全板余 688,439 步。已拆分消耗并通过延后直连接回 CKE。下一步在首次主干前检查两端可达性，优先保留少数位置可用的引出孔，减少对无法出孔的端点重复搜主干。对 A2、CKE 的共用孔位试验让路和复原，单独撤下任一网时有 5 个乐观候选，含 WE_N。要求同时保住现有 99 网、全部 90 对和原有供电、参考连接。复核实际接触与回流，并尝试缩短 RAS_N、CKE。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。
