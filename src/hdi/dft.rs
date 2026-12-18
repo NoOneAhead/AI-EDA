@@ -825,6 +825,64 @@ mod tests {
     }
 
     #[test]
+    fn shared_contact_topology_keeps_loads_and_meshes_independent() {
+        use physics::rail::batch::{Scope, ordered};
+        let mut q = coupon();
+        q["board"]["parts"][0]["package"]["lands"]["m"]["rect"] = json!(true);
+        let b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        let runs: Vec<Run> = parse(&q["routes"]).unwrap();
+        let scope = Scope::new(&b, &runs);
+        let rows: Vec<_> = [
+            (1000, 250, 0.03, 1),
+            (1000, 250, 0.12, 1),
+            (500, 125, 0.09, 2),
+            (1000, 250, 0.02, 2),
+            (1000, 60, 0.04, 1),
+        ]
+        .into_iter()
+        .map(|(pitch, step, amps, refine)| {
+            json!({"op":"rail_audit","detail":true,
+            "conditions":{"basis":"DC coupon","pitch_um":pitch,"ambient_c":25.,
+            "plane_refinement":refine,"child_pitch_um":step,"heat_model":"refined",
+            "wall_anchor":true,"face_copper":true,
+            "h_w_m2k":12.,"loads":[{"source":["ALPHA3000.1","RETURN3000.1"],
+            "sink":["ALPHA17000.1","RETURN17000.1"],"voltage_v":5.,"amps":amps}],
+            "watts":{"ALPHA3000.1":amps},"max_rise_c":30.,"max_drop_fraction":0.03}})
+        })
+        .collect();
+        let cold: Vec<_> = rows
+            .iter()
+            .map(|r| physics::rail::audit(&b, &runs, r))
+            .collect();
+        for c in &cold[..4] {
+            assert_eq!(c.as_ref().unwrap()["converged"], true);
+        }
+        assert_ne!(
+            cold[0].as_ref().unwrap()["copper_w"],
+            cold[1].as_ref().unwrap()["copper_w"]
+        );
+        assert!(cold[4].is_err());
+        for cpu in [1, 2, 4] {
+            let mut seen = vec![];
+            let budget = json!({"logical_cpus":cpu,"rss_mib":8192});
+            let complete = ordered(
+                &budget,
+                true,
+                &[0, 1, 2, 3, 4, 0],
+                |i| scope.audit(&rows[i]),
+                |i, v| {
+                    assert_eq!(v, cold[i]);
+                    seen.push(i);
+                    Ok(v.is_ok())
+                },
+            )
+            .unwrap();
+            assert!(!complete);
+            assert_eq!(seen, [0, 1, 2, 3, 4]);
+        }
+    }
+
+    #[test]
     fn batched_rails_rebuild_loads_reject_bad_polarity_and_match_cold() {
         let q = coupon();
         let b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();

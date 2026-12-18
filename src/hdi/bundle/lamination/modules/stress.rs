@@ -78,8 +78,12 @@ pub(super) fn contacts(
     let base = number(trial, "peak_k")?;
     let mut peak = 0_f64;
     trial["contacts"] = json!([]);
+    let scope = physics::rail::batch::Scope::new(board, runs);
+    let film = trial.get("h_w_m2k").cloned();
+    let indices: Vec<_> = (0..cases.len()).collect();
     for &[h, step] in &policy.contact_grids_um {
-        for (i, case) in cases.iter().enumerate() {
+        let solve = |i: usize| -> Res<_> {
+            let case = &cases[i];
             require(Instant::now() < deadline, "contact time budget")?;
             let mut c = case["conditions"].clone();
             c["pitch_um"] = json!(h);
@@ -88,50 +92,64 @@ pub(super) fn contacts(
             c["child_pitch_um"] = json!(step);
             c["face_copper"] = json!(true);
             c["wall_anchor"] = json!(true);
-            if let Some(film) = trial.get("h_w_m2k") {
+            if let Some(film) = &film {
                 c["h_w_m2k"] = film.clone();
             }
             let q = json!({"op":"rail_audit","conditions":c});
-            let answer = match physics::rail::audit(board, runs, &q) {
-                Ok(value) => value,
-                Err(e) => {
-                    trial["reason"] = json!("incomplete_contact");
-                    trial["error"] = json!(e);
-                    trial["contact_stop"] = json!({"case":i,"grid_um":[h,step]});
-                    return Ok(false);
+            Ok((c, scope.audit(&q)))
+        };
+        let complete = physics::rail::batch::ordered(
+            &policy.package["common"]["budget"],
+            true,
+            &indices,
+            solve,
+            |i, result| {
+                let (c, answer) = result?;
+                require(Instant::now() < deadline, "contact time budget")?;
+                let answer = match answer {
+                    Ok(value) => value,
+                    Err(e) => {
+                        trial["reason"] = json!("incomplete_contact");
+                        trial["error"] = json!(e);
+                        trial["contact_stop"] = json!({"case":i,"grid_um":[h,step]});
+                        return Ok(false);
+                    }
+                };
+                let mut v = sample(&answer, &c, &board.key, i)?;
+                let g = &answer["refined"];
+                require(
+                    g["child_pitch_um"] == step
+                        && g["face_copper"]["wall_anchor"].is_object()
+                        && answer["mesh_qualified"] == false
+                        && number(g, "max_wall_relative_error")? < 1e-8,
+                    "inconsistent contact grid",
+                )?;
+                v["child_pitch_um"] = json!(step);
+                v["cells"] = g["cells"].clone();
+                v["hotspot_region_um"] = g["hotspot_region_um"].clone();
+                let margin = number(&v, "min_drop_margin_mv")?;
+                peak = peak.max(number(&v, "max_rise_k")?);
+                trial["contacts"].as_array_mut().unwrap().push(v);
+                trial["contact_peak_k"] = json!(peak);
+                trial["peak_k"] = json!(base.max(peak));
+                if trial.get("rise_margin_k").is_some() {
+                    trial["rise_margin_k"] = json!(limit - base.max(peak));
                 }
-            };
-            let mut v = sample(&answer, &c, &board.key, i)?;
-            let g = &answer["refined"];
-            require(
-                g["child_pitch_um"] == step
-                    && g["face_copper"]["wall_anchor"].is_object()
-                    && answer["mesh_qualified"] == false
-                    && number(g, "max_wall_relative_error")? < 1e-8,
-                "inconsistent contact grid",
-            )?;
-            v["child_pitch_um"] = json!(step);
-            v["cells"] = g["cells"].clone();
-            v["hotspot_region_um"] = g["hotspot_region_um"].clone();
-            let margin = number(&v, "min_drop_margin_mv")?;
-            peak = peak.max(number(&v, "max_rise_k")?);
-            trial["contacts"].as_array_mut().unwrap().push(v);
-            trial["contact_peak_k"] = json!(peak);
-            trial["peak_k"] = json!(base.max(peak));
-            if trial.get("rise_margin_k").is_some() {
-                trial["rise_margin_k"] = json!(limit - base.max(peak));
-            }
-            let reason = if peak > limit {
-                "contact_rise_limit"
-            } else if margin < 0. {
-                "contact_dc_drop"
-            } else if limit - peak < policy.min_rise_margin_k {
-                "contact_rise_margin"
-            } else {
-                continue;
-            };
-            trial["status"] = json!("FAIL");
-            trial["reason"] = json!(reason);
+                let reason = if peak > limit {
+                    "contact_rise_limit"
+                } else if margin < 0. {
+                    "contact_dc_drop"
+                } else if limit - peak < policy.min_rise_margin_k {
+                    "contact_rise_margin"
+                } else {
+                    return Ok(true);
+                };
+                trial["status"] = json!("FAIL");
+                trial["reason"] = json!(reason);
+                Ok(false)
+            },
+        )?;
+        if !complete {
             return Ok(false);
         }
     }

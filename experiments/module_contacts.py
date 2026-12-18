@@ -252,3 +252,57 @@ def study(exe, root, api, *, before=None):
                 source.parent / "package/receipt.json"
             )
     assert frozen == api.fingerprint(exe)
+
+
+def timing_run(exe, root, api, names=("bus", "pressure")):
+    """Run one build at a time. Keep independent audit work outside the timing."""
+    if not __debug__ or root.exists():
+        raise ValueError("enable assertions and supply a new directory")
+    frozen = api.fingerprint(exe)
+    bpe = api.hardware_037.tokenizer()
+    save(root / "freeze.json", dict(frozen=frozen))
+    for name in names:
+        q = read(CORPUS / name / "input.json")
+        trials.run_stack(exe, root / name, q, api, bpe, frozen)
+
+
+def timing_check(exe, root, api, names=("bus", "pressure")):
+    """Normalize elapsed time and output directory, then verify every package byte."""
+    report = dict(frozen=api.fingerprint(exe), cases={})
+    assert report["frozen"] == read(root / "freeze.json")["frozen"]
+    for name in names:
+        path, prior = root / name, CORPUS / name
+        meta = read(path / "cost.json")
+        assert (path / "input.json").read_bytes() == (prior / "input.json").read_bytes()
+        briefs = [read(p / "brief.json") for p in (path, prior)]
+        for b in briefs:
+            b.pop("elapsed_us")
+            if b["written"]:
+                if b is briefs[0]:
+                    assert Path(b["next"][-1]) == path / "package"
+                b["next"][-1] = "<package>"
+        assert briefs[0] == briefs[1]
+        start = perf_counter()
+        check_search(exe, root, name, api, replay=False)
+        item = dict(input_sha256=meta["input_sha256"], calls=1, cost=meta["cost"],
+                    brief_sha256=sha256(enc(briefs[0])).hexdigest(), written=briefs[0]["written"])
+        if item["written"]:
+            folder = path / "package"
+            receipt = read(folder / "receipt.json")
+            expected = set(receipt["entries"]) | {"receipt.json"}
+            for p in (folder, prior / "package"):
+                assert {f.relative_to(p).as_posix() for f in p.rglob("*") if f.is_file()} == expected
+                assert all(sha(p / f) == sha(folder / f) for f in expected)
+            audit = read(path / "audit.json")
+            item.update(
+                receipt=sha(folder / "receipt.json"),
+                files=len(expected),
+                revision=receipt["revision"],
+                checks={k: v["status"] for k, v in audit["checks"].items()},
+                tamper_rejected=read(path / "rejected.json"),
+                cases=audit["cases"],
+            )
+        item["check_seconds"] = perf_counter() - start
+        report["cases"][name] = item
+    save(root / "timing.json", report)
+    return report

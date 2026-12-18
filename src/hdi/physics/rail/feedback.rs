@@ -296,7 +296,7 @@ impl Network {
 }
 
 impl Flow {
-    pub(super) fn advance(self, loads: &mut [Load], nets: &mut Map<String, Net>) -> Res<()> {
+    pub(super) fn advance(self, loads: &mut [Load], nets: &mut Map<String, Driven>) -> Res<()> {
         // Rebuild injection only. The sparse graph, heat matrix and warm
         // starts stay valid because endpoints and geometry cannot change.
         for g in nets.values_mut() {
@@ -307,10 +307,10 @@ impl Flow {
             for (j, i) in [a, -a].into_iter().enumerate() {
                 let g = nets
                     .values_mut()
-                    .find(|g| g.ports.contains_key(&load.source[j]))
+                    .find(|g| g.graph.ports.contains_key(&load.source[j]))
                     .ok_or("E_RAIL feedback endpoint")?;
-                g.rhs[g.ports[&load.source[j]]] += i;
-                g.rhs[g.ports[&load.sink[j]]] -= i;
+                g.rhs[g.graph.ports[&load.source[j]]] += i;
+                g.rhs[g.graph.ports[&load.sink[j]]] -= i;
             }
         }
         Ok(())

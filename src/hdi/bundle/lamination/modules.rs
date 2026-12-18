@@ -168,8 +168,8 @@ fn evaluate(
     )?;
     let limit = number(&policy.package["common"], "max_temperature_rise_c")?;
     let mut samples = Vec::new();
-    // A counterexample rejects immediately. Only a full sweep may be ranked.
-    for i in std::iter::once(first).chain((0..cases.len()).filter(|i| *i != first)) {
+    let scope = physics::rail::batch::Scope::new(&b, &runs);
+    let solve = |i: usize| -> V {
         require(Instant::now() < deadline, "stack time budget")?;
         let c = &cases[i]["conditions"];
         let nominal = number(&solved[i], "rise_k")?;
@@ -177,11 +177,15 @@ fn evaluate(
             solved[i]["index"] == i && number(c, "max_rise_c")? == limit,
             "case ordering or limit",
         )?;
-        let result = if i == first {
-            hot.clone()
+        if i == first {
+            Ok(hot.clone())
         } else {
-            carrier::thermal_repair::mixed::probe(&b, &runs, c, i, nominal, deadline)?
-        };
+            carrier::thermal_repair::mixed::probe(&scope, c, i, nominal, deadline)
+        }
+    };
+    let mut accept = |_: usize, answer: V| -> Res<bool> {
+        let result = answer?;
+        require(Instant::now() < deadline, "stack time budget")?;
         let status = result["status"].clone();
         samples.push(result);
         let max = peak(&samples)?;
@@ -194,18 +198,30 @@ fn evaluate(
             } else {
                 "rise_margin"
             });
-            break;
+            return Ok(false);
         }
         if status != "screened" {
             row["reason"] = json!("incomplete_mesh");
-            break;
+            return Ok(false);
         }
         if row["surface"]["openings"] != json!({})
             || row["surface"]["balance"]["all_within_15"] != true
         {
             row["reason"] = json!("surface_review");
-            break;
+            return Ok(false);
         }
+        Ok(true)
+    };
+    // Check the already solved hottest case before launching any finer grids.
+    if accept(first, solve(first))? {
+        let rest: Vec<_> = (0..cases.len()).filter(|i| *i != first).collect();
+        physics::rail::batch::ordered(
+            &policy.package["common"]["budget"],
+            false,
+            &rest,
+            solve,
+            accept,
+        )?;
     }
     row["samples"] = json!(samples);
     row["case_count"] = json!(cases.len());

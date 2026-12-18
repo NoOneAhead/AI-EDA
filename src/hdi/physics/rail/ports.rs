@@ -7,7 +7,7 @@ pub(in crate::hdi) struct Profile<'a> {
 }
 
 impl Profile<'_> {
-    pub(super) fn reduce(&self, nets: &Map<String, Net>, temp: &[f64]) -> V {
+    pub(super) fn reduce(&self, nets: &Map<String, Driven>, temp: &[f64]) -> V {
         let n = self.ports.len();
         require((1..=8).contains(&n), "port matrix budget")?;
         let mut z = vec![vec![0.; n]; n];
@@ -16,8 +16,9 @@ impl Profile<'_> {
             require(!source.is_empty(), "empty port reference")?;
             let (name, g) = nets
                 .iter()
-                .find(|(_, g)| g.ports.contains_key(source[0]))
+                .find(|(_, g)| g.graph.ports.contains_key(source[0]))
                 .ok_or("E_PORT source")?;
+            let g = &g.graph;
             let edges = g.edges(temp)?;
             let node = |pin: &str| {
                 g.ports

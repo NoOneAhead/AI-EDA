@@ -369,8 +369,7 @@ pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) 
     let b = Board::compile(parse(&case["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&case["routes"])?;
     probe(
-        &b,
-        &runs,
+        &physics::rail::batch::Scope::new(&b, &runs),
         &d["mixed_cases"]["cases"][idx]["conditions"],
         idx,
         nominal,
@@ -379,13 +378,13 @@ pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) 
 }
 
 pub(in crate::hdi) fn probe(
-    b: &Board,
-    runs: &[Run],
+    scope: &physics::rail::batch::Scope<'_>,
     c: &Value,
     idx: usize,
     nominal: f64,
     deadline: Instant,
 ) -> V {
+    let (b, runs) = scope.design();
     let limit = number(c, "max_rise_c")?;
     let mut rows = vec![];
     for h in pitches(b.d.size, b.n(), parse(&c["pitch_um"])?) {
@@ -395,7 +394,7 @@ pub(in crate::hdi) fn probe(
         let mut row = json!({"pitch_um":h,"plane_refinement":2});
         let check = (|| -> Res<()> {
             require(Instant::now() < deadline, "sensitivity time budget")?;
-            let s = physics::rail::audit(b, runs, &json!({"conditions":sample}))?;
+            let s = scope.audit(&json!({"conditions":sample}))?;
             require(
                 s["converged"] == true
                     && s["board"] == b.key

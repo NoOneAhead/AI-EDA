@@ -366,18 +366,19 @@ impl Step {
         &mut self,
         key: &str,
         g: &Net,
+        rhs: &[f64],
         temp: &[f64],
         iterations: Option<&mut std::time::Duration>,
     ) -> Res<()> {
         let edges = g.edges(temp)?;
         let (v, stats) = crate::physics::layered_solve_timed(
-            g.rhs.clone(),
-            vec![0.; g.rhs.len()],
+            rhs.to_vec(),
+            vec![0.; rhs.len()],
             &edges,
             Some(0),
             iterations,
         )?;
-        let mut residual = g.rhs.clone();
+        let mut residual = rhs.to_vec();
         let mut diss = [0.; 3];
         let mut peak: f64 = 0.;
         for (e, &(a, z, y)) in g.branches.iter().zip(&edges) {
@@ -392,7 +393,7 @@ impl Step {
                 self.heat[k] += watts / e.cells.len() as f64;
             }
         }
-        let power = g.rhs.iter().zip(&v).map(|(i, u)| i * u).sum::<f64>();
+        let power = rhs.iter().zip(&v).map(|(i, u)| i * u).sum::<f64>();
         let err = (power - diss.iter().sum::<f64>()).abs();
         self.loss += power;
         let kcl = residual.into_iter().map(f64::abs).fold(0., f64::max);
@@ -454,9 +455,13 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     audit_with_ports(b, runs, q, None)
 }
 // One immutable copper revision per scope. No temperatures or solves are shared.
+struct Driven {
+    graph: std::sync::Arc<Net>,
+    rhs: Vec<f64>,
+}
 struct Operators {
     mesh: (i32, usize),
-    nets: Map<String, Net>,
+    nets: Map<String, Driven>,
     // The uniform mesh solves for rise above ambient, so only the model
     // and boundary conductance remain variable in its left-hand side.
     heat: Option<(HeatModel, f64, crate::physics::FixedHeat)>,
@@ -471,8 +476,7 @@ pub(in crate::hdi) fn case_auditor<'a>(
     move |conditions| {
         let q = json!({"conditions":conditions});
         evaluate(
-            b,
-            runs,
+            &batch::Scope::new(b, runs),
             &q,
             None,
             &mut graphs,
@@ -487,18 +491,24 @@ pub(in crate::hdi) fn audit_with_ports(
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
 ) -> V {
-    evaluate(b, runs, q, ports, &mut None, &mut batch::Timing::default())
+    evaluate(
+        &batch::Scope::new(b, runs),
+        q,
+        ports,
+        &mut None,
+        &mut batch::Timing::default(),
+    )
 }
 
 fn evaluate(
-    b: &Board,
-    runs: &[Run],
+    scope: &batch::Scope<'_>,
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
     graphs: &mut Option<Operators>,
     timing: &mut batch::Timing,
 ) -> V {
     use super::sheet::refined::{Plan, build};
+    let (b, runs) = scope.design();
     let seed = graphs.take();
     let mut c: Case = parse(&q["conditions"])?;
     require(
@@ -627,14 +637,14 @@ fn evaluate(
                 } else {
                     // Never hold more than the original 16 graphs across both maps.
                     reusable.clear();
-                    Net::assemble(b, runs, key, &m)?
+                    scope.drive(key, &m)?
                 };
                 nets.insert(key.clone(), graph);
             }
             let g = nets.get_mut(key).ok_or("E_RAIL graph")?;
             let i = if j == 0 { load.amps } else { -load.amps };
-            g.rhs[g.ports[a]] += i;
-            g.rhs[g.ports[z]] -= i;
+            g.rhs[g.graph.ports[a]] += i;
+            g.rhs[g.graph.ports[z]] -= i;
         }
     }
     drop(drivers);
@@ -653,7 +663,7 @@ fn evaluate(
         "matrix export needs detail, max 60000 cells",
     )?;
     require(
-        !electrical || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
+        !electrical || nets.values().map(|g| g.graph.branches.len()).sum::<usize>() <= 150000,
         "matrix edge budget",
     )?;
     let assemble = |extra: &[usize]| -> Res<_> {
@@ -697,7 +707,7 @@ fn evaluate(
             loss: 0.,
         };
         for (k, g) in &nets {
-            step.solve(k, g, &temperature, timing.iterations())?;
+            step.solve(k, &g.graph, &g.rhs, &temperature, timing.iterations())?;
         }
         timing.mark("electrical");
         let flow = feedback
@@ -817,8 +827,8 @@ fn evaluate(
                 if let Some(last) = last.filter(|_| electrical) {
                     for (name, row) in nets.keys().zip(&mut step.reports) {
                         let g = &nets[name];
-                        row["conductance_s"] = json!(g.edges(&last)?);
-                        row["nodes"] = json!(g.ports);
+                        row["conductance_s"] = json!(g.graph.edges(&last)?);
+                        row["nodes"] = json!(g.graph.ports);
                         row["injection_a"] = json!(g.rhs);
                     }
                     if matrices {
@@ -1019,7 +1029,7 @@ mod tests {
                 reports: vec![],
                 loss: 0.,
             };
-            s.solve("linear", &g, &[t], None).unwrap();
+            s.solve("linear", &g, &g.rhs, &[t], None).unwrap();
             assert!((s.currents[0] - 0.75).abs() < 1e-9);
             assert!((s.heat[0] - 0.075 * (1. + 0.00393 * (t - 20.))).abs() < 1e-9);
             assert!((s.loss - s.heat[0]).abs() < 1e-10);
