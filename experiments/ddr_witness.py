@@ -1913,8 +1913,117 @@ def junction_proof(old, new, prior, now, changed):
     )
 
 
+def enclosed_face(sol, routes, pin_id):
+    """Audit a trace centre on one face, with no new drills or changes to obstacles."""
+    from ddr_reach_050 import Audit
+    from shapely import Point, box, get_parts, union_all
+
+    g = Audit(dict(sol, routes=routes))
+    bare = routes[-1]
+    k = bare["net"]
+    pin = g.pins[pin_id]
+    p, layer = Point(pin["at"]), pin["l"]
+    joints = {(*at, l) for a, z, l in bare["lines"] for at in (a, z)}
+    pending = [u["id"] for u in sol["pins"] if u["net"] == k and (*u["at"], u["l"]) not in joints]
+    need(pending == [pin_id] and pin["array"] and layer in (1, len(g.b["copper"])), "enclosure pin")
+    tips = {(x, y) for x, y, l in joints if l == layer} | {tuple(v["at"]) for v in bare["vias"]}
+    # Use an inscribed polygon for each open offset, slightly shrinking even
+    # straight edges so that a legal tangency is never counted as a barrier.
+    h = g.b["grid"]
+    frame = box(p.x-32*h, p.y-32*h, p.x+32*h, p.y+32*h)
+    obstacles = [(shape, r+g.gap+g.line/2) for shape, r, l, net, _, kind in g.entries
+                 if l in (0, layer) and kind in ("size", "track", "via") and net != k
+                 and frame.distance(shape) <= r+g.gap+g.line/2]
+    free = frame.difference(union_all([s.buffer(d-1e-6, quad_segs=32) for s, d in obstacles]))
+    pockets = [zone for zone in get_parts(free) if zone.contains(p)]
+    need(len(pockets) == 1 and pockets[0].disjoint(frame.boundary)
+         and tips and all(pockets[0].disjoint(Point(t)) for t in tips), "enclosure not isolated")
+
+    # Recover the discrete debit separately, allowing a crossing unless one
+    # convex obstacle covers a whole edge. The continuous test above never
+    # depends on the grid expansion or its count.
+    region = {tuple(pin["at"])}
+    stack = list(region)
+    while stack:
+        x, y = stack.pop()
+        cell = box(x-h, y-h, x+h, y+h)
+        need(frame.contains(cell) and len(region) <= 128 and
+             not any(abs(x-u) <= h and abs(y-v) <= h for u, v in tips), "enclosure grid")
+        corners = list(cell.exterior.coords)
+        for a, z in zip(corners, corners[1:]):
+            nxt = (a[0]+z[0]-x, a[1]+z[1]-y)
+            if nxt in region:
+                continue
+            start, stop = Point(a), Point(z)
+            if not any(s.distance(start) < d-1e-8 and s.distance(stop) < d-1e-8 for s, d in obstacles):
+                region.add(nxt)
+                stack.append(nxt)
+    return dict(layer=layer, cells=len(region), cell_um=2*h, tips=len(tips),
+                free_area_um2=round(pockets[0].area, 2))
+
+
+def enclosure_proof(old, new, root):
+    """A debit reduction is admissible only on identical copper and matched failed proposals."""
+    from common_024 import read
+
+    archive = read(root / "output/bus-study/enclose-scenes.json")
+    pool = {digest(r): r for r in old["routes"]}
+    pool.update(archive["routes"])
+    scenes = archive["scenes"]
+    saved = old["expanded"] - new["expanded"]
+    x, y = old["diagnostic"], new["diagnostic"]
+    need(saved > 0 and archive["revision"] == old["revision"] and
+         new == dict(old, expanded=new["expanded"], diagnostic=y,
+                     reports=[dict(r, expanded=new["expanded"]) for r in old["reports"]])
+         and y == dict(x, remaining=x["remaining"]+saved, work=y["work"], rounds=y["rounds"]),
+         "enclosure scope")
+    (idx,) = [i for i, row in enumerate(x["rounds"]) if "augment" in row]
+    before, after = (diag["rounds"][idx] for diag in (x, y))
+    need(x["rounds"][:idx] == y["rounds"][:idx] and before["cost"]-after["cost"] == saved
+         and len(before["augment"]) == len(after["augment"]), "enclosure prefix")
+    ledger = dict(x["work"])
+    proofs, extra = {}, []
+    for a, b in zip(before["augment"], after["augment"]):
+        need(b == dict(a, trials=b["trials"], work=b["work"]) and len(a["trials"]) == len(b["trials"]),
+             "enclosure trial")
+        for prev, step in zip(a["trials"], b["trials"]):
+            k = step["net"]
+            delta = prev["cost"] - step["cost"]
+            ledger[k] -= delta
+            if "enclosure" not in step:
+                need(step == dict(prev, cost=step["cost"]) and delta <= 0, "unexplained saving")
+                if delta:
+                    extra.append(dict(net=k, cost=-delta))
+                continue
+            check = step["enclosure"]
+            h = check["snapshot"]
+            need(h in scenes and h not in proofs and not b["accepted"] and prev["provisional"]
+                 and step == dict(prev, cost=step["cost"], enclosure=check)
+                 and prev["missing"] == [check["pin"]], "enclosure event")
+            trace = scenes[h]
+            routes = [pool[v] for v in trace["refs"]]
+            need(digest([routes[:-1], routes[-1]]) == h and trace["plane"] == k == routes[-1]["net"]
+                 and trace["signal"] == b["net"] and any(r["net"] == b["net"] for r in routes[:-1]),
+                 "enclosure snapshot")
+            zone = enclosed_face(old, routes, check["pin"])
+            need(check["closed"] is True and all(check[f] == zone[f] for f in ("layer", "cells", "cell_um"))
+                 and 0 < trace["before_cover"] == step["cost"]-zone["cells"] and delta > 0, "enclosure debit")
+            proofs[h] = dict(target=b["net"], plane=k, pin=check["pin"], before=prev["cost"],
+                             after=step["cost"], saved=delta, **zone)
+    need(proofs.keys() == scenes.keys() and ledger == y["work"], "enclosure ledger")
+    def transfer(diag):
+        row = diag["rounds"][idx+1]
+        # Unsuccessful independent probes can trade places as the budget changes.
+        return dict(row, transfer=sorted(row["transfer"], key=lambda t: (t["net"], t["plane"])))
+    need(transfer(x) == transfer(y) and
+         y["rounds"][idx+2:] == [dict(r, expanded=r["expanded"]-saved) for r in x["rounds"][idx+2:]],
+         "enclosure suffix")
+    return dict(saved=saved, probes=proofs, extra=extra,
+                scope="Fixed copper, one face, fixed tip set. No new holes. No claim about other escapes.")
+
+
 def compare_mesh(before, after, root):
-    """Same board and preflight. Require a strict gain in connections or a proven shorter transfer."""
+    """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
     old, new = (v["solution"] for v in (a, b))
     previous, current = (v["route_screen"] for v in (before, after))
@@ -1954,7 +2063,9 @@ def compare_mesh(before, after, root):
     missing, initial = set(y["physical_open"]), set(x["physical_open"])
     relaunch = any("relaunch" in row for row in newer["rounds"])
     link = "rail_links" in newer["rounds"][-1]
-    shortening = link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
+    pruning = any("enclosure" in step for row in newer["rounds"]
+                  for t in row.get("augment", []) for step in t["trials"]) and old["routes"] == new["routes"]
+    shortening = pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -1977,7 +2088,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if "escape_swaps" in newer["rounds"][-1]:
+    if pruning:
+        extra["enclosure"] = enclosure_proof(old, new, root)
+    elif "escape_swaps" in newer["rounds"][-1]:
         extra["swap"] = swap_proof(old, new, prior, now, changed)
     elif link:
         extra["link"] = link_proof(old, new, prior, now, changed)

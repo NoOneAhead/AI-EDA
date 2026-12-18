@@ -18,6 +18,7 @@
 |[重接非平面供电树](../output/bus-study/tree.json)|f2b8bd69 / 03ae1a2e|102 / 102|90 / 0 / 0|767,531|471|953 / 245 / 235,532|
 |[同网补线](../output/bus-study/taplink.json)|f2b8bd69 / b0d89897|102 / 102|90 / 0 / 0|767,714|471|954 / 245 / 235,532|
 |[联合调整引出](../output/bus-study/swap.json)|f2b8bd69 / 48acc250|103 / 103|90 / 0 / 0|768,203|475|965 / 248 / 239,174|
+|[检查同层出口](../output/bus-study/guarded.json)|f2b8bd69 / 48acc250|103 / 103|90 / 0 / 0|738,187|475|965 / 248 / 239,174|
 
 **原地平面方案。** [通用配长](../src/hdi/route/endpoints/bus/timing/relief.rs)按已测邻居求允许长度区间，复用整段换层和补长。只调整普通二端信号，允许把冲突的单条非配长信号绕行拉直。排除电源、参考、时钟差分、特殊孔及变宽线作为让路者。候选须通过整板几何、连通和未舍入的配对检查，保持之前已合格的网与约束。失败尝试仍记账。
 
@@ -379,6 +380,28 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 |平移及改名|3|410,624 / 155,626|2,151,490 / 804,087|17.963|
 |联合两层组合|1|2,002 / 720|1,990 / 650|157.735|
 
+## 在补孔结束后检查同层出口
+
+[冻结程序](../output/bus-study/guarded/cost.json) SHA-256 为 `fb1be3184add4272c14d5809deeee80012c7da67eb1df13dd120c18b02502a90`。保留上次 [103 网铜版](../output/bus-study/swap/stdout.json)的全部走线、孔位、90 对配长与风险项。两次详细冷算都为 738,187 步。原来 768,203 步，少用 30,016 步，约 3.91%。单网 30,000、整板 1,500,000 步不变。仍缺 A10、A12、A7、A8、BA0、BA2、CS_N，仍未生成交付包。
+
+[内核](../src/hdi/route/endpoints/bus/domains/augment/enclosure.rs)在桥接、供电补孔均已尝试，且只余一个表面阵列端子要接回时检查。格边两端必须都严格侵入同一个异网凸障碍的线宽与间距禁区，才判整条边封闭。合法的相切点保持开放。只要接触到已有端点或查完 128 格仍不能证明封闭，就继续原同层搜索。逐格计费，保留未接回记录，后续改铜仍可重新尝试。
+
+用旧源码的独立调试副本在同层搜索前导出[中间铜图](../output/bus-study/enclose-scenes.json)，复用最终铜图中相同的线网。新程序逐次输出完整候选铜图摘要。独立脚本重建当时的候选并核对摘要，用向内收缩的障碍多边形检查焊盘所属的连续自由区域是否封闭、有无目标，再另算格数核账。证明范围仅覆盖固定铜图、当前表层与原有接点。五次都封闭，28 项负控均拒绝，见[复核结果](../output/bus-study/guarded.json)。
+
+|尝试 / 需接回|原回接步数|补孔结束前已用|新检查格数|新总计|
+|---|---:|---:|---:|---:|
+|A12 / GND|5,205|209|13|222|
+|BA2 / GND|5,927|211|14|225|
+|A3 / GND|7,152|1,144|20|1,164|
+|CKE / GND|6,944|266|36|302|
+|CKE / VDDR|6,933|196|29|225|
+
+五次少用 30,023 步。可参与搜索的线网增加后，RAS_N 多用 7 步。GND 的剩余额度从 10 增至 23,325，VDDR 从 18,979 增至 25,687。CKE 后续换孔仍成功。对[旧分层的初版试验](../output/bus-study/guarded-rejection.json)，87 网总数虽相同，接回 A2 却失去 WE_N，风险也上升。已限定在差分和配长相关网络全部通过时才启用，旧分层完整恢复原铜及 1,215,473 步。
+
+[相邻限额和坐标对照](../output/bus-study/guarded-priority.json)中，738,510 步上限下，末次交换失败，实际用 738,211 步，恢复 102 网原铜。738,511 步上限成功，实际用 738,187 步。上限影响搜索时给各层的额度。两次平移与一次改名都保住 103 网。等优先级、显式半径、恢复自动分配分别为 97、98、103 网。[分层复验](../output/bus-study/guarded-controls.json)为 87、79、103、96、92 网。[单字段修改](../output/bus-study/guarded-screen.json)为 99、98、96、95、76 网。上述十次都与上版逐项同铜。[四通道采集、CAN 和 RS485 两层组合回归](../output/bus-study/guarded-composition.json)的收据及 26 个文件逐字节相同。
+
+[对称顺序冷算](../output/bus-study/guarded-cost.json)中，新旧默认简报均为每次 1 调用，输入 919 字节 / 298 Token，输出 1,985 字节 / 651 Token。各两次均值为旧 5.229 秒、新 5.232 秒，未测出耗时改善。详细验收每次输入 933 字节 / 302 Token，输出从 921,323 字节 / 347,250 Token 增至 922,089 字节 / 347,592 Token，两次耗时 6.174、5.637 秒。各组控制另记在原始文件。复用现有端点、平面回接、预算、整板验证和独立多边形检查。相对 `17c3bfa0`，通用 Rust 含测试 +174/−44 行，板型专用代码 0 行，独立复核与控制 +149/−10 行。格式、离线全目标 Clippy 通过，Rust 758 通过、0 失败、1 忽略。
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/swap/input.json)和[默认简报输入](../output/bus-study/swap-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
@@ -406,8 +429,9 @@ python -B experiments/test_ddr_witness.py "$study/exit" "$study/relay" --repeat 
 python -B experiments/test_ddr_witness.py "$study/relay" "$study/junction" --repeat "$study/junction-repeat" --compact "$study/junction-compact"
 python -B experiments/test_ddr_witness.py "$study/relay" "$study/tree" --repeat "$study/tree-repeat" --compact "$study/tree-compact"
 python -B experiments/test_ddr_witness.py "$study/tree" "$study/taplink" --repeat "$study/taplink-repeat" --compact "$study/taplink-compact"
-python -B experiments/test_ddr_witness.py "$study/taplink" "$study/swap" --repeat "$study/swap-repeat" --compact "$study/swap-compact" --sweep $exe
-python -B experiments/test_ddr_witness.py "$study/timing" "$study/swap" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/taplink" "$study/swap" --repeat "$study/swap-repeat" --compact "$study/swap-compact"
+python -B experiments/test_ddr_witness.py "$study/swap" "$study/guarded" --repeat "$study/guarded-repeat" --compact "$study/guarded-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/timing" "$study/guarded" --sweep $exe
 python -B experiments/ddr_reach_050.py --input "$study/layers/stdout.json" --out build/bus-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N
 python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out build/bus-mesh-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2
 python -B experiments/ddr_reach_050.py --input "$study/defer/stdout.json" --out build/bus-defer-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2 CKE
@@ -440,12 +464,12 @@ reject("unprotected_reduction", "lost fallback site", lambda: w.compare(earlier,
 for label in ("initial", "repeat", "compact"):
     case = "swap-compact" if label == "compact" else "swap"
     cold(exe, read(d/case/"input.json"), Path("build/bus-replay")/label)
-actual = replay_board_edits(d/"taplink", d/"taplink-screen.json", exe)
-assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"swap-screen.json")["rows"]]
+actual = replay_board_edits(d/"swap", d/"swap-screen.json", exe)
+assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"guarded-screen.json")["rows"]]
 assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
 assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
-python -B experiments/test_ddr_witness.py "$study/taplink" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
+python -B experiments/test_ddr_witness.py "$study/swap" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
 ```
 
 从 `66641f15` 至本轮分层方案，通用总线路由及测试 +340/−2 行，DDR 接入及测试 +66/−31 行，独立复核与反例 +552/−22 行。复用结构化板图、总线搜索、计量、简报、冷算与铜几何检查。没有加入新板型入口、题目关键词、预填坐标或固定走线路径。

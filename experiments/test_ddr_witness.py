@@ -331,7 +331,8 @@ def controls(before, after, root=Path(".")):
     check(
         "different_revision",
         "copper identity",
-        lambda s, c, g: s.update(routes=before["design"]["solution"]["routes"]),
+        lambda s, c, g: s.update(routes=list(reversed(s["routes"])) if "enclosure" in proof
+                                 else before["design"]["solution"]["routes"]),
     )
     check("signed_partial_wall", "through wall required", fake_via)
     check(
@@ -410,7 +411,21 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "swap" in proof:
+        if "enclosure" in proof:
+            def probe(d):
+                return next(t for r in d["rounds"] for a in r.get("augment", [])
+                            for t in a["trials"] if "enclosure" in t)
+
+            check("forgot_probe", "unexplained saving", lambda s, c, d: probe(d).pop("enclosure"))
+            check("wrong_scene", "enclosure event", lambda s, c, d: probe(d)["enclosure"].update(snapshot=""))
+            check("wrong_island", "enclosure event", lambda s, c, d: probe(d)["enclosure"].update(pin=""))
+            check("unknown_enclosure", "enclosure debit", lambda s, c, d: probe(d)["enclosure"].update(closed=False))
+            check("wrong_visited", "enclosure debit", lambda s, c, d: probe(d)["enclosure"].update(cells=0))
+            check("other_face", "enclosure debit", lambda s, c, d: probe(d)["enclosure"].update(layer=0))
+            check("changed_suffix", "enclosure suffix", lambda s, c, d: d["rounds"][-1].update(cost=1))
+            check("lost_retry", "enclosure suffix",
+                  lambda s, c, d: next(r["transfer"] for r in d["rounds"] if "transfer" in r).pop())
+        elif "swap" in proof:
             def exchange(d):
                 return next(r for r in d["rounds"][-1]["escape_swaps"] if r["accepted"])
 
@@ -1126,7 +1141,7 @@ def link_limits(request, earlier, final, exe, digest, bpe):
     return results
 
 
-def swap_limits(request, earlier, final, exe, digest, bpe):
+def swap_limits(request, earlier, final, exe, digest, bpe, *, saved=0):
     """Clip the final search by one state, keeping all work for rejected changes."""
     from common_024 import run, sha
     from composition import cost
@@ -1138,8 +1153,10 @@ def swap_limits(request, earlier, final, exe, digest, bpe):
     i, chosen = next((i, r) for i, r in enumerate(events) if r["accepted"])
     last = chosen["tails"][-1]
     prefix = sum(r["donor_work"] + r["signal_work"] for r in events[:i+1])
-    boundary = earlier["expanded"] + prefix + 2 * last["grid"]
-    w.need(rounds[:-1] == earlier["diagnostic"]["rounds"] and boundary < request["board_limit"],
+    prior = earlier["expanded"] - saved
+    boundary = prior + prefix + 2 * last["grid"]
+    w.need((saved > 0 or rounds[:-1] == earlier["diagnostic"]["rounds"])
+           and prior + stage["cost"] == final["expanded"] and boundary < request["board_limit"],
            "swap limit scope")
     rows = []
     for offset, ref in ((-1, earlier), (0, final)):
@@ -1176,7 +1193,7 @@ def swap_limits(request, earlier, final, exe, digest, bpe):
                    "swap aborted tail")
         else:
             w.need(proof == stage, "swap commit")
-        w.need(d["work"] == bill and proof["cost"] == probe["expanded"]-earlier["expanded"],
+        w.need(d["work"] == bill and proof["cost"] == probe["expanded"]-prior,
                "swap limit debit")
         rows.append(dict(limit=cap, expanded=probe["expanded"], revision=probe["revision"],
                          connected=probe["connected"], stage=proof, cost=dict(seconds=seconds, **cost(wire, bpe))))
@@ -1348,7 +1365,16 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     if ordering:
         final = new["design"]["solution"]
         if "escape_swaps" in final["diagnostic"]["rounds"][-1]:
-            result["swap_limits"] = swap_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+            earlier = old["design"]["solution"]
+            saved = 0
+            if "escape_swaps" in earlier["diagnostic"]["rounds"][-1]:
+                # Verify both transitions before reusing the pre-swap copper
+                # as the abort reference on a cheaper search prefix.
+                ref = w.cold(root / "output/bus-study/taplink")[1]
+                w.need("swap" in w.compare(ref, old, root), "rollback input")
+                saved = w.compare(old, new, root)["enclosure"]["saved"]
+                earlier = ref["design"]["solution"]
+            result["swap_limits"] = swap_limits(request, earlier, final, exe, digest, bpe, saved=saved)
             result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
         if "rail_links" in final["diagnostic"]["rounds"][-1]:
             result["link_limits"] = link_limits(request, old["design"]["solution"], final, exe, digest, bpe)

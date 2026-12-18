@@ -2,6 +2,7 @@
 //! be evicted while all pads, pair traces and matched channels remain hard.
 use super::*;
 pub(in crate::hdi::route::endpoints::bus) mod branches;
+mod enclosure;
 mod transfer;
 pub(in crate::hdi::route::endpoints::bus) fn eligible(b: &Board, k: &str) -> bool {
     let v = &b.nets[k];
@@ -283,21 +284,6 @@ fn guard_pairs(w: &mut World, m: &mut Meter, r: &mut Run, all: &[Run]) -> Res<()
     Ok(())
 }
 
-fn orphans(b: &Board, r: &Run) -> Vec<usize> {
-    b.nets[&r.net]
-        .iter()
-        .copied()
-        .filter(|&i| {
-            let p = &b.pins[i];
-            !fixed(p)
-                && !r
-                    .lines
-                    .iter()
-                    .any(|&(a, z, l)| p.l == l && (p.at == a || p.at == z))
-        })
-        .collect()
-}
-
 fn bridge(w: &mut World, m: &mut Meter, r: &mut Run) -> Res<()> {
     let b = w.b;
     let k = &r.net;
@@ -360,6 +346,7 @@ struct Transaction<'a> {
     b: &'a Board,
     g: &'a Goals,
     history: Vec<Value>,
+    check_cover: bool,
     allow: Set<String>,
     stalled: Set<String>,
 }
@@ -425,19 +412,33 @@ impl Transaction<'_> {
                     let mut w = replay(b, &next).ok()?;
                     let cap = m.cap;
                     m.cap = cap.min(m.work.saturating_add(8000));
+                    let mut check = None;
                     let result = if self.g.planes.contains(n) {
                         let mut bare = clip_plane(b, old, &r);
                         w.insert(&bare)
                             .and_then(|_| guard_pairs(&mut w, m, &mut bare, &next))
                             .and_then(|_| bridge(&mut w, m, &mut bare))
                             .and_then(|_| recover::supply(&mut w, n, &mut bare, m))
-                            .and_then(|_| cover(&mut w, m, &mut bare))
+                            .and_then(|_| {
+                                if self.check_cover {
+                                    check = enclosure::check(&w, m, &bare, &next);
+                                    if check.as_ref().is_some_and(|x| x.closed) {
+                                        // Keep the orphan visible to the transfer pass.
+                                        return Ok(());
+                                    }
+                                }
+                                cover(&mut w, m, &mut bare)
+                            })
                             .map(|_| bare)
                     } else {
                         remap::reconnect(&mut w, old, m)
                     };
                     m.cap = cap;
-                    self.history.push(json!({"net":n,"provisional":result.is_ok(),"issue":result.as_ref().err(),"missing":result.as_ref().ok().map(|r|orphans(b,r).into_iter().map(|i|&b.pins[i].id).collect::<Vec<_>>()),"cost":m.work-start}));
+                    let mut event = json!({"net":n,"provisional":result.is_ok(),"issue":result.as_ref().err(),"missing":result.as_ref().ok().map(|r|orphans(b,r).into_iter().map(|i|&b.pins[i].id).collect::<Vec<_>>()),"cost":m.work-start});
+                    if let Some(probe) = check {
+                        event["enclosure"] = json!(probe);
+                    }
+                    self.history.push(event);
                     if let Ok(t) = result {
                         if self.g.transfer
                             && self.g.planes.contains(n)
@@ -492,6 +493,10 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         let y = b.pins[pins[1]].at;
         x.taxicab(y)
     });
+    // Reclaimed work changes later donor eligibility. Preserve the original
+    // ordering while a coupled or length-constrained net still needs repair.
+    let check_cover =
+        goals.transfer && m.flight && open.iter().all(|k| !goals.protected.contains(k));
     let mut stalled = Set::new();
     let mut events = vec![];
     for k in todo {
@@ -510,6 +515,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         let mut t = Transaction {
             b,
             g: goals,
+            check_cover,
             history: vec![],
             allow,
             stalled: Set::new(),

@@ -436,21 +436,37 @@ fn shelter(w: &World, m: &mut Meter, k: &str, p: Pt, q: Pt, l: usize) -> Option<
     candidate
 }
 
+fn orphans(b: &Board, r: &Run) -> Vec<usize> {
+    b.nets[&r.net]
+        .iter()
+        .copied()
+        .filter(|&i| {
+            let p = &b.pins[i];
+            !fixed(p)
+                && !r
+                    .lines
+                    .iter()
+                    .any(|&(a, z, l)| p.l == l && (p.at == a || p.at == z))
+        })
+        .collect()
+}
+
+fn face_tips(b: &Board, r: &Run, l: usize) -> Vec<Pt> {
+    r.vias
+        .iter()
+        .map(|v| v.at)
+        .chain(r.lines.iter().filter(|e| e.2 == l).flat_map(|e| [e.0, e.1]))
+        .chain(b.nets[&r.net].iter().filter_map(|&h| {
+            let pin = &b.pins[h];
+            (pin.l == l && fixed(pin)).then_some(pin.at)
+        }))
+        .collect::<Vec<_>>()
+}
+
 fn cover(w: &mut World, m: &mut Meter, r: &mut Run) -> Res<()> {
     let b = w.b;
     let k = &r.net;
-    let mut pending = Vec::new();
-    for &i in &b.nets[k] {
-        let p = &b.pins[i];
-        if !fixed(p)
-            && !r
-                .lines
-                .iter()
-                .any(|&(a, z, l)| p.l == l && (p.at == a || p.at == z))
-        {
-            pending.push(i)
-        }
-    }
+    let mut pending = orphans(b, r);
     for round in 0..2 {
         let mut retry = Vec::new();
         for i in pending {
@@ -458,21 +474,7 @@ fn cover(w: &mut World, m: &mut Meter, r: &mut Run) -> Res<()> {
             if m.left(k) == 0 {
                 break;
             }
-            let mut tips = r
-                .vias
-                .iter()
-                .map(|v| v.at)
-                .chain(
-                    r.lines
-                        .iter()
-                        .filter(|e| e.2 == p.l)
-                        .flat_map(|e| [e.0, e.1]),
-                )
-                .chain(b.nets[k].iter().filter_map(|&h| {
-                    let pin = &b.pins[h];
-                    (pin.l == p.l && fixed(pin)).then_some(pin.at)
-                }))
-                .collect::<Vec<_>>();
+            let mut tips = face_tips(b, r, p.l);
             tips.sort_unstable_by_key(|&at| (at.d2(p.at), at));
             tips.dedup();
             let proposal = tips
