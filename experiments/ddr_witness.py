@@ -1543,7 +1543,7 @@ def branch_proof(old, new, prior, now, changed):
     )
 
 
-def tree_distances(sol, route):
+def tree_graph(sol, route):
     """All pin-to-pin shortest paths along merged trace axes and actual layer spans."""
     import networkx as nx
     from shapely import LineString, Point, get_parts, union_all
@@ -1568,8 +1568,247 @@ def tree_distances(sol, route):
             for at in holes:
                 graph.add_edge((*at, level), (*at, level+1), weight=height)
     need(nx.is_connected(graph) and set(pins.values()) <= graph.nodes, "isolated tree branch")
+    return graph, pins
+
+
+def tree_distances(sol, route):
+    import networkx as nx
+
+    graph, pins = tree_graph(sol, route)
     return {(a, z): nx.shortest_path_length(graph, pins[a], pins[z], weight="weight")
             for a, z in combinations(sorted(pins), 2)}
+
+
+def pair_mohm(sol, route):
+    """Solve every independent current pair against a grounded nodal matrix."""
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import splu
+
+    graph, pins = tree_graph(sol, route)
+    nodes = {node: i for i, node in enumerate(graph)}
+    board = sol["board"]
+    drill, finished, _ = board["through_um"]
+    wall = math.pi * (drill**2 - finished**2) / 4
+    need(not route.get("width_um") and not board["rules"].get("width_um") and wall > 0
+         and all([v["tool"], v["finished"], v["land"]] == board["through_um"] for v in route["vias"]),
+         "resistor section")
+    row, col, vals = [], [], []
+    for a, z, length in graph.edges(data="weight"):
+        section = wall if a[2] != z[2] else board["line"] * board["copper"][a[2]-1]
+        g = section / (0.01724 * length)
+        i, j = nodes[a], nodes[z]
+        row.extend([i, j, i, j])
+        col.extend([i, j, j, i])
+        vals.extend([g, g, -g, -g])
+    matrix = coo_matrix((vals, (row, col)), shape=(len(nodes), len(nodes))).tocsc()
+    pairs = list(combinations(sorted(pins), 2))
+    rhs = np.zeros((len(nodes), len(pairs)))
+    for k, (a, z) in enumerate(pairs):
+        rhs[nodes[pins[a]], k] += 1
+        rhs[nodes[pins[z]], k] -= 1
+    volts = np.zeros_like(rhs)
+    volts[1:] = splu(matrix[1:, 1:]).solve(rhs[1:])
+    residual = float(np.abs(matrix @ volts - rhs).max())
+    need(residual < 1e-7, "resistor balance")
+    return dict(zip(pairs, map(float, 1000 * (volts * rhs).sum(axis=0)), strict=True)), residual
+
+
+def link_proof(old, new, prior, now, changed):
+    """Rebuild each proposed single-layer link and evaluate all port pairs independently."""
+    from ddr_aperture_052 import width_neutral
+    from ddr_reach_050 import Audit, hall
+    from shapely import LineString, Point
+
+    x, y = old["diagnostic"], new["diagnostic"]
+    stage = y["rounds"][-1]
+    (event,) = stage["rail_links"]
+    k = event["tree"]
+    (exchange,) = [a for a in x["rounds"][-1]["supply_junctions"] if a["accepted"]]
+    before, after = prior[k], now[k]
+    need(changed == [k] and k == exchange["tree"] and k in x["domains"]["power"]
+         and y["rounds"][:-1] == x["rounds"] and new["open"] == old["open"]
+         and new["via"] == old["via"] and after["vias"] == before["vias"]
+         and event["anchors"] == sorted(r["to"] for r in exchange["legs"]),
+         "rail link context")
+    b = old["board"]
+    levels = [l for l in range(1, len(b["copper"])+1) if str(l) not in b["planes"]]
+    trials = event["trials"]
+    n = sum(p["net"] == k for p in new["pins"])
+    count = event["screen_work"] + sum(row["grid"] + row.get("screen_work", 0) for row in trials)
+    need([t["layer"] for t in trials] == levels and event["screen_work"] == n
+         and all(0 < t["grid"] <= 7500 and t.get("screen_work", 0) == (n if t.get("lines") else 0)
+                 for t in trials)
+         and event["work"] == count == stage["cost"]
+         and new["expanded"] == stage["expanded"] == old["expanded"] + count
+         and y["work"] == dict(x["work"], **{k: x["work"][k]+count}), "rail link debit")
+
+    world = Audit(old)
+    via_points = [(r["net"], v["at"]) for r in old["routes"] if r["net"] != b["ground"] for v in r["vias"]]
+    radius = (b["through_um"][2] + 2 * b["gap"] + b["line"]) / 2
+    projected = {}
+    errors = []
+
+    def check(route, record):
+        values, residual = pair_mohm(old, route)
+        errors.append(residual)
+        peak, mean = max(values.values()), sum(values.values()) / len(values)
+        need(len(values) == record["pairs"] and abs(peak-record["peak_mohm"]) < 1e-5
+             and abs(mean-record["mean_mohm"]) < 1e-5, "rail port solve")
+        return values
+
+    base = check(before, event)
+    ranked = []
+    for r in trials:
+        if "lines" not in r:
+            continue
+        layer = r["layer"]
+        need(all(l == layer and a != z and world.limit(LineString([a, z]), k, l) == 5
+                 for a, z, l in r["lines"]), "rail link geometry")
+        hits = []
+        for a, z, _ in r["lines"]:
+            seg = LineString([a, z])
+            cut = [(net, at) for net, at in via_points if seg.distance(Point(at)) <= radius+1e-8]
+            if cut:
+                hits.append(dict(segment=[a, z], antipads=cut))
+        projected[layer] = hits
+        route = dict(before, lines=before["lines"]+r["lines"])
+        trial = check(route, r)
+        length = sum(rounded(math.dist(a, z)) for a, z, _ in r["lines"])
+        if (max(trial.values()) < max(base.values()) - 1e-6
+                and all(trial[p] <= v+1e-6 for p, v in base.items())):
+            score = rounded(max(trial.values())*1e6), rounded(sum(trial.values())*1e6), length
+            ranked.append((score, layer, route, trial))
+    need(ranked, "rail candidates")
+    _, layer, chosen, final = min(ranked, key=lambda a: a[:2])
+    need(layer == event["selected"] and chosen == after, "rail selection")
+    need(new["return_risk"][0] == old["return_risk"][0] + len(projected[layer]), "rail projection")
+    paths = [tree_distances(new, r) for r in (before, after)]
+    need(max(paths[1].values()) < max(paths[0].values())
+         and all(paths[1][p] <= v + 1e-6 for p, v in paths[0].items()), "rail detour")
+    slots = []
+    for model in (world, Audit(new)):
+        slots.append({p["id"]: model.enumerate(p["id"]) for p in new["pins"] if p["net"] in new["open"]})
+    need(all(s[-1] <= slots[1][name][-1] for name, s in slots[0].items()), "rail blocked escape")
+    return dict(
+        rail=k, stage=stage, selected=layer, projected=projected, max_kcl_a=max(errors), pairs=len(base),
+        union_um=[width_neutral(r) for r in (before, after)],
+        peak_um=[max(d.items(), key=lambda a: a[1]) for d in paths],
+        peak_mohm=[max(d.items(), key=lambda a: a[1]) for d in (base, final)],
+        shorter=sum(paths[1][p] < v-1e-6 for p, v in paths[0].items()),
+        lower=sum(final[p] < v-1e-6 for p, v in base.items()),
+        centres=[hall(s)["all"]["capacity"] for s in slots],
+        changes=[dict(ends=p, um=[d[p] for d in paths], mohm=[base[p], final[p]]) for p in sorted(base)],
+        scope="Single non-plane rail, isothermal copper at 20 C. No package, contact, return loop or operating load.",
+    )
+
+
+def swap_proof(old, new, prior, now, changed):
+    """Reconstruct the donor's retained face, first feasible via and both centre paths."""
+    from ddr_reach_050 import Audit, hall
+    from shapely import Point
+
+    x, y = old["diagnostic"], new["diagnostic"]
+    stage = y["rounds"][-1]
+    events = stage["escape_swaps"]
+    chosen = [r for r in events if r["accepted"]]
+    need(y["rounds"][:-1] == x["rounds"] and len(chosen) == 1, "swap prefix")
+    (event,) = chosen
+    k, d = event["net"], event["donor"]
+    geom = Audit(old)
+    need(changed == [d] and set(now)-set(prior) == {k}
+         and {k, d}.isdisjoint(geom.primary | geom.protected | geom.sheets)
+         and k in old["open"] and d not in old["open"] and d not in new["open"],
+         "swap domains")
+    bill = dict(x["work"])
+    for r in events:
+        a, b = r["net"], r["donor"]
+        tails = r.get("tails", [])
+        need(a in old["open"] and b in prior and a != b
+             and {a, b}.isdisjoint(geom.primary | geom.protected | geom.sheets)
+             and r["donor_work"] == 1 + r.get("restore", 0)
+             and r["signal_work"] == sum(r.get(s, 0) for s in ("probes", "entry", "turn"))
+             + sum(t["grid"] for t in tails)
+             and all(0 < t["grid"] <= 7500 for t in tails)
+             and (r["accepted"] or r.get("issue")), "swap charges")
+        bill[a] += r["signal_work"]
+        bill[b] += r["donor_work"]
+    need(bill == y["work"] and sum(bill.values()) == stage["expanded"] == new["expanded"]
+         and stage["cost"] == new["expanded"]-old["expanded"], "swap ledger")
+
+    failed = []
+    scene = old
+    for r in events:
+        if r["accepted"]:
+            scene = new
+            continue
+        donor = r["donor"]
+        board = Audit(dict(scene, routes=[line for line in scene["routes"] if line["net"] != donor]))
+        holes = [r["replacement"], r["shifted"]]
+        blocked = [pt for pt in holes if board.limit(Point(pt), donor, 0) < 5]
+        need(r["signal_work"] == 0 and r["donor_work"] == 1 and blocked
+             and any(r["issue"] == f"E_HDI via conflict {donor} Pt({pt[0]}, {pt[1]})" for pt in blocked),
+             "swap conflict")
+        failed.append(dict(donor=donor, blocked=blocked))
+    pin = geom.pins[event["pin"]]
+    owner = geom.pins[event["owner"]]
+    (far,) = [p for p in old["pins"] if p["net"] == k and p != pin]
+    h, z, repl, moved, guide, site = [event[name] for name in
+                                      ("launch", "exit", "replacement", "shifted", "guide", "site")]
+    face, layer = owner["l"], event["layer"]
+    old_d, new_d = prior[d], now[d]
+    need(pin["net"] == k and owner["net"] == d and face == pin["l"]
+         and pin["array"] and owner["array"] and far["array"]
+         and len(old_d["vias"]) == 2 and {tuple(h), tuple(z)} == {tuple(v["at"]) for v in old_d["vias"]}
+         and [v["at"] for v in new_d["vias"]] == [repl, moved]
+         and [v["at"] for v in now[k]["vias"][:2]] == [h, site]
+         and layer not in (1, len(geom.b["copper"]))
+         and {l for a, b, l in old_d["lines"]} == {face, layer}, "swap contacts")
+    pitch = geom.pitch
+    lon = int(abs(z[1]-h[1]) >= abs(z[0]-h[0]))
+    across = 1-lon
+    sign = 1 if z[lon] > h[lon] else -1
+    way = 1 if far["at"][across] > z[across] else -1
+    step = max(1, pitch//16)
+    need(all(pin["at"][i]+owner["at"][i] == 2*h[i]
+             and abs(pin["at"][i]-owner["at"][i]) == pitch for i in (0, 1))
+         and repl[lon] == h[lon] and repl[across]+h[across] == 2*owner["at"][across]
+         and moved[across] == z[across] == guide[across]
+         and guide[lon]-z[lon] == z[lon]-moved[lon] == sign*(pitch//4)
+         and site[lon] == z[lon] and 0 < event["probes"] <= 64
+         and site[across]-z[across] == event["probes"]*step*way, "swap placement")
+    kept = [line for line in old_d["lines"] if line[-1] == face and owner["at"] not in line[:2]]
+    need(any(l == face and h in (a,b) and owner["at"] in (a,b) for a,b,l in old_d["lines"])
+         and [line for line in new_d["lines"] if line[-1] == face]
+         == kept + [[owner["at"], repl, face], [moved, z, face]]
+         and [pin["at"], h, face] in now[k]["lines"]
+         and {l for a,b,l in now[k]["lines"] if guide in (a,b)} == {layer}
+         and event["tails"][-1]["layer"] in [l for a,b,l in now[k]["lines"] if site in (a,b)],
+         "swap preserved tail")
+
+    # Rebuild only the copper already present at the time of the drill probes.
+    routes = [r for r in old["routes"] if r["net"] != d]
+    routes.append(dict(new_d, lines=[line for line in new_d["lines"] if line[-1] == face]))
+    routes.append(dict(now[k], lines=[[pin["at"], h, face]], vias=now[k]["vias"][:1]))
+    scratch = Audit(dict(old, routes=routes))
+    probes = []
+    for i in range(1, event["probes"]+1):
+        pt = list(z)
+        pt[across] += i*step*way
+        probes.append(scratch.limit(Point(pt), k, 0))
+    need(probes[-1] == 5 and 5 not in probes[:-1], "swap first drill")
+    previous = measure_all(old, {d})[0]
+    actual = measure_all(new, {k, d})[0]
+    need(close(actual[d]["total_um"], event["donor_um"])
+         and close(actual[k]["total_um"], event["length_um"]), "swap lengths")
+    slots = []
+    for model in (geom, Audit(new)):
+        slots.append({p["id"]: model.enumerate(p["id"]) for p in new["pins"] if p["net"] in new["open"]})
+    lost = {name: sorted(row[-1] - slots[1][name][-1]) for name, row in slots[0].items()
+            if row[-1] - slots[1][name][-1]}
+    return dict(stage=stage, donor=d, signal=k, retained=len(kept), previous=previous, actual=actual, failed=failed,
+                first_clear=site, probe_ranks=probes, lost_sites=lost,
+                remaining_capacity=[hall(s)["all"]["capacity"] for s in slots])
 
 
 def junction_proof(old, new, prior, now, changed):
@@ -1714,7 +1953,8 @@ def compare_mesh(before, after, root):
     required = set(domain["power"] + domain["references"])
     missing, initial = set(y["physical_open"]), set(x["physical_open"])
     relaunch = any("relaunch" in row for row in newer["rounds"])
-    shortening = not relaunch and "deferred_direct" in older["rounds"][i + 1]
+    link = "rail_links" in newer["rounds"][-1]
+    shortening = link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -1737,7 +1977,11 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if junction:
+    if "escape_swaps" in newer["rounds"][-1]:
+        extra["swap"] = swap_proof(old, new, prior, now, changed)
+    elif link:
+        extra["link"] = link_proof(old, new, prior, now, changed)
+    elif junction:
         extra["junction"] = junction_proof(old, new, prior, now, changed)
     elif "plane_branches" in newer["rounds"][-1]:
         extra["branches"] = branch_proof(old, new, prior, now, changed)

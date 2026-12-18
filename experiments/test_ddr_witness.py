@@ -36,6 +36,127 @@ class DonorCuts(unittest.TestCase):
     def test_tree_donor_regions(self):
         self.archived_regions("tree")
 
+    def test_link_and_swap_donor_regions(self):
+        for name in ("taplink", "swap"):
+            with self.subTest(name=name):
+                self.archived_regions(name)
+
+    def test_minimal_cuts(self):
+        from ddr_reach_050 import minimal_cuts
+        options = set(map(frozenset, ("AB", "AC", "ABC", "A", "CD")))
+        self.assertEqual(minimal_cuts(options), [frozenset("A"), frozenset("CD")])
+        self.assertEqual(minimal_cuts(options | {frozenset()}), [frozenset()])
+
+    def test_shared_pair_and_spare(self):
+        import networkx as nx
+        from shapely import box
+        from ddr_reach_050 import shared_pair
+
+        g = nx.Graph()
+        x, y = (1, 0), (3, 0)
+        for i in (0, 1):
+            nx.add_path(g, [x, ("tap", i), y])
+        terminals = [{"a": [x], "b": [y]} for _ in range(3)]
+        via = [box(10*i, 0, 10*i+3, 4) for i in range(3)]
+        self.assertEqual([r["region"] for r in shared_pair(g, terminals, via, 6)], [0, 1])
+        self.assertEqual(shared_pair(g, terminals, via, 5), [])
+        nx.add_path(g, [x, ("tap", 2), y])
+        self.assertEqual(shared_pair(g, terminals, via, 6), [])
+
+    def test_joint_cuts(self):
+        """Rebuild incidence graphs and remove each candidate articulation independently."""
+        from itertools import combinations
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, launch_cuts
+        import networkx as nx
+
+        store = Path(__file__).resolve().parents[1] / "output/bus-study"
+        record = read(store / "swap-joint.json")
+        source = store / "swap/stdout.json"
+        sol = read(source)["design"]["solution"]
+        self.assertEqual((sha(source), sol["revision"]), (record["source"], record["revision"]))
+        audit = Audit(sol)
+        summary = record["joint"]
+        ordinary = {r["net"] for r in sol["routes"]} - audit.primary - audit.protected - audit.sheets
+        self.assertEqual(sorted(ordinary), summary["ordinary"])
+        self.assertEqual({n: sol["board"]["budget"] - sol["diagnostic"]["work"][n] for n in ordinary},
+                         summary["per_net_left"])
+        names = {n: [key for key, pin in audit.pins.items() if pin["net"] == n]
+                 for n in ordinary | set(sol["open"])}
+        pins = [pin for n in sol["open"] for pin in names[n]]
+        cuts = {pin: launch_cuts(audit, pin, ordinary) for pin in pins}
+        self.assertEqual({pin: list(map(sorted, rows)) for pin, rows in cuts.items()}, summary["pin_cuts"])
+        expected = set()
+        for n in sol["open"]:
+            a, z = names[n]
+            merged = {x | y for x in cuts[a] for y in cuts[z]}
+            self.assertEqual({x for x in merged if not any(v < x for v in merged)},
+                             set(map(frozenset, summary["minimum_releases"][n])))
+            for pair in combinations(sorted(ordinary), 2):
+                if all(any(s <= set(pair) for s in cuts[pin]) for pin in (a, z)):
+                    expected.add((pair, n))
+        seen = []
+        for group in summary["groups"]:
+            pair = tuple(group["donors"])
+            self.assertEqual(group["min_separation_um"], max(audit.tool + audit.proc["hole_gap"],
+                             audit.diameter + audit.gap, audit.anti + audit.proc["min_line"]))
+            base = nx.Graph()
+            for tap, zones in group["tap_to_regions"].items():
+                base.add_edges_from((int(tap), tuple(zone)) for zone in zones)
+            self.assertEqual(set(group["terminals"]), set(group["cases"]) | set(pair))
+            required = {}
+            for net, ends in group["terminals"].items():
+                self.assertEqual(sorted(ends), sorted(names[net]))
+                graph = base.copy()
+                for pin, zones in ends.items():
+                    graph.add_node(pin)
+                    graph.add_edges_from((pin, tuple(z)) for z in zones)
+
+                def connected(g):
+                    return set(ends) <= nx.node_connected_component(g, next(iter(ends)))
+
+                mandatory = None
+                if connected(graph):
+                    mandatory = sorted(x for x in nx.articulation_points(graph) if isinstance(x, int)
+                                       and not connected(nx.restricted_view(graph, [x], [])))
+                self.assertEqual(mandatory, group["required"][net])
+                required[net] = mandatory
+            for target, case in group["cases"].items():
+                seen.append((pair, target))
+                nets = [*pair, target]
+                missing = sorted(n for n in nets if required[n] is None)
+                self.assertEqual(missing, case["missing"])
+                for item in case["conflicts"]:
+                    self.assertEqual(len(set(item["nets"])), 2)
+                    for n in item["nets"]:
+                        self.assertIn(n, nets)
+                        self.assertIn(item["region"], required[n])
+                    x, y, u, v = item["bounds"]
+                    self.assertLess((x-u)**2 + (y-v)**2, group["min_separation_um"]**2)
+                if "cut" in case:
+                    self.assertFalse(missing or case["conflicts"])
+                    cut = {c["region"] for c in case["cut"]}
+                    self.assertEqual(len(cut), 2)
+                    self.assertEqual(len(case["cut"]), 2)
+                    for c in case["cut"]:
+                        x, y, u, v = c["bounds"]
+                        self.assertLess((x-u)**2 + (y-v)**2, group["min_separation_um"]**2)
+                    for n in nets:
+                        reduced = base.copy()
+                        ends = group["terminals"][n]
+                        for pin, zones in ends.items():
+                            reduced.add_edges_from((pin, tuple(z)) for z in zones)
+                        reduced.remove_nodes_from(cut)
+                        reachable = nx.node_connected_component(reduced, next(iter(ends)))
+                        self.assertFalse(set(ends) <= reachable)
+                    status = "two_site_conflict"
+                else:
+                    status = ("no_individual_path" if missing else
+                              "single_site_conflict" if case["conflicts"] else "unresolved")
+                self.assertEqual(status, case["status"])
+        self.assertEqual(len(seen), len(expected))
+        self.assertEqual(set(seen), expected)
+
     def archived_regions(self, name):
         import networkx as nx
         from common_024 import read, sha
@@ -212,7 +333,53 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "junction" in proof:
+        if "swap" in proof:
+            def exchange(d):
+                return next(r for r in d["rounds"][-1]["escape_swaps"] if r["accepted"])
+
+            check("invented_conflict", "swap conflict",
+                  lambda s, c, d: next(r for r in d["rounds"][-1]["escape_swaps"] if not r["accepted"])
+                  .update(issue="blocked"))
+            check("free_signal", "swap charges", lambda s, c, d: exchange(d).update(signal_work=0))
+            check("free_donor", "swap charges", lambda s, c, d: exchange(d).update(donor_work=0))
+            check("lost_layer_probe", "swap charges", lambda s, c, d: exchange(d)["tails"].pop())
+            check("hidden_swap", "swap prefix", lambda s, c, d: exchange(d).update(accepted=False))
+            check("shifted_charge", "swap ledger",
+                  lambda s, c, d: d["rounds"][-1].update(cost=1))
+            check("wrong_donor", "swap domains",
+                  lambda s, c, d: exchange(d).update(donor=exchange(d)["net"]))
+            check("wrong_launch", "swap contacts",
+                  lambda s, c, d: exchange(d).update(launch=exchange(d)["exit"]))
+            check("wrong_detour", "swap placement",
+                  lambda s, c, d: exchange(d).update(guide=exchange(d)["shifted"]))
+            check("false_signal_length", "swap lengths", lambda s, c, d: exchange(d).update(length_um=1))
+            check("false_donor_length", "swap lengths", lambda s, c, d: exchange(d).update(donor_um=1))
+        elif "link" in proof:
+            def bridge(d):
+                return d["rounds"][-1]["rail_links"][0]
+
+            def candidate(d):
+                return next(x for x in bridge(d)["trials"] if x.get("lines"))
+
+            check("fake_anchor", "rail link context",
+                  lambda s, c, d: bridge(d)["anchors"].pop())
+            check("missing_layer", "rail link debit",
+                  lambda s, c, d: bridge(d)["trials"].pop())
+            check("free_port_solve", "rail link debit",
+                  lambda s, c, d: candidate(d).update(screen_work=0))
+            check("free_grid", "rail link debit",
+                  lambda s, c, d: bridge(d)["trials"][0].update(grid=0))
+            check("false_peak", "rail port solve",
+                  lambda s, c, d: candidate(d).update(peak_mohm=0))
+            check("false_baseline", "rail port solve",
+                  lambda s, c, d: bridge(d).update(mean_mohm=0))
+            check("hidden_pair", "rail port solve",
+                  lambda s, c, d: candidate(d).update(pairs=1))
+            check("false_winner", "rail selection",
+                  lambda s, c, d: bridge(d).update(selected=0))
+            check("wrong_copper_layer", "rail link geometry",
+                  lambda s, c, d: candidate(d)["lines"][0].__setitem__(2, 0))
+        elif "junction" in proof:
             def joint(diag):
                 return next(e for e in diag["rounds"][-1]["supply_junctions"] if e["accepted"])
 
@@ -828,6 +995,175 @@ def junction_limits(request, earlier, final, exe, digest, bpe):
     return status
 
 
+def link_limits(request, earlier, final, exe, digest, bpe):
+    """Clip the first feasible layer's grid by one pop, then restore it."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    prefix = earlier["diagnostic"]["rounds"]
+    tail = final["diagnostic"]["rounds"][-1]
+    (link,) = tail["rail_links"]
+    net, fee = link["tree"], link["screen_work"]
+    first = next(i for i, r in enumerate(link["trials"]) if "lines" in r)
+    best = link["trials"][first]
+    before = earlier["expanded"]
+    boundary = before + 2 * fee + sum(r["grid"] for r in link["trials"][:first]) + 3 * best["grid"]
+    w.need(best["layer"] == link["selected"] and boundary <= request["board_limit"]
+           and boundary-before <= request["board"]["budget"]-earlier["diagnostic"]["work"][net],
+           "rail limit scope")
+    results = []
+    for cap, ref in ((before, earlier), (boundary-1, earlier), (boundary, final)):
+        wire = []
+        start = time.perf_counter()
+        sol = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        diag = sol["diagnostic"]
+        expected, charge, trials = prefix, 0, []
+        if cap > before:
+            charge = fee
+            for t in link["trials"]:
+                left = cap - before - charge - fee
+                if left <= 0:
+                    break
+                quota = left // 3
+                clipped = t if quota >= t["grid"] else dict(layer=t["layer"], grid=quota)
+                charge += clipped["grid"] + clipped.get("screen_work", 0)
+                trials.append(clipped)
+            event = dict(link, work=charge, trials=trials)
+            if cap < boundary:
+                event.pop("selected")
+            expected = prefix + [dict(tail, rail_links=[event], cost=charge, expanded=before+charge)]
+        bill = dict(earlier["diagnostic"]["work"])
+        bill[net] += charge
+        w.need(sha(exe) == digest and diag["rounds"] == expected and diag["work"] == bill
+               and before+charge == sol["expanded"] == sum(bill.values()) <= cap
+               and max(bill.values()) <= request["board"]["budget"]
+               and all(sol[k] == ref[k] for k in ("routes", "revision", "key", "board", "pins", "open",
+                                                "connected", "geometry_drc", "coupled", "return_risk"))
+               and w.digest([sol["key"], sol["routes"]]) == sol["revision"] and not sol["qualified"]
+               and w.inspect(sol)["remaining"] == sol["open"], "rail cap replay")
+        results.append(dict(limit=cap, expanded=sol["expanded"], grids=[t["grid"] for t in trials],
+                            revision=sol["revision"], connected=sol["connected"], accepted=ref is final,
+                            cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return results
+
+
+def swap_limits(request, earlier, final, exe, digest, bpe):
+    """Clip the final search by one state, keeping all work for rejected changes."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    rounds = final["diagnostic"]["rounds"]
+    stage = rounds[-1]
+    events = stage["escape_swaps"]
+    i, chosen = next((i, r) for i, r in enumerate(events) if r["accepted"])
+    last = chosen["tails"][-1]
+    prefix = sum(r["donor_work"] + r["signal_work"] for r in events[:i+1])
+    boundary = earlier["expanded"] + prefix + 2 * last["grid"]
+    w.need(rounds[:-1] == earlier["diagnostic"]["rounds"] and boundary < request["board_limit"],
+           "swap limit scope")
+    rows = []
+    for offset, ref in ((-1, earlier), (0, final)):
+        cap = boundary + offset
+        wire = []
+        start = time.perf_counter()
+        probe = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        d = probe["diagnostic"]
+        proof = d["rounds"][-1]
+        changed = proof["escape_swaps"]
+        event = changed[i]
+        w.need(sha(exe) == digest and d["rounds"][:-1] == rounds[:-1]
+               and changed[:i] == events[:i] and changed[i+1:] == events[i+1:]
+               and probe["expanded"] == sum(d["work"].values()) == proof["expanded"] <= cap
+               and max(d["work"].values()) <= request["board"]["budget"]
+               and probe["revision"] == w.digest([probe["key"], probe["routes"]])
+               and all(probe[k] == ref[k] for k in ("board", "pins", "routes", "revision", "key", "open",
+                                                      "connected", "geometry_drc", "coupled", "return_risk"))
+               and not probe["qualified"] and w.inspect(probe)["remaining"] == ref["open"],
+               "swap rollback")
+        bill = dict(final["diagnostic"]["work"])
+        if offset:
+            # Failure of the chosen layer can still debit later layers.
+            n = len(chosen["tails"])
+            rest = event["tails"][n:]
+            debit = sum(t["grid"] for t in rest) - 1
+            rejected = dict(chosen, accepted=False, issue="remote access",
+                            signal_work=chosen["signal_work"]+debit,
+                            tails=chosen["tails"][:-1]+[dict(last, grid=last["grid"]-1)]+rest)
+            rejected.pop("length_um")
+            bill[chosen["net"]] += debit
+            w.need(event == rejected and all(t["layer"] > last["layer"] and t["grid"] > 0 for t in rest),
+                   "swap aborted tail")
+        else:
+            w.need(proof == stage, "swap commit")
+        w.need(d["work"] == bill and proof["cost"] == probe["expanded"]-earlier["expanded"],
+               "swap limit debit")
+        rows.append(dict(limit=cap, expanded=probe["expanded"], revision=probe["revision"],
+                         connected=probe["connected"], stage=proof, cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
+def translated_swaps(request, final, exe, digest, bpe, root):
+    """Exercise geometry and name dependence through ordinary explicit solves."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    event = next(r for r in final["diagnostic"]["rounds"][-1]["escape_swaps"] if r["accepted"])
+    pitch = request["board"]["coupled"][0]["via_pitch_um"]
+    names = {event[k]: event[k] + "_wire" for k in ("net", "donor")}
+    original = {r["net"]: r for r in final["routes"]}
+    rows = []
+    for dx, dy, rename in ((pitch, -pitch, {}), (137, -83, {}), (0, 0, names)):
+        def move(xy):
+            return [xy[0] + dx, xy[1] + dy]
+
+        query = deepcopy(request)
+        for part in query["board"]["parts"]:
+            part["at"] = move(part["at"])
+            part["bind"] = {k: rename.get(v, v) for k, v in part["bind"].items()}
+        wire = []
+        start = time.perf_counter()
+        sol = run(query, exe=exe, wire=wire)
+        seconds = time.perf_counter()-start
+        stats = w.inspect(sol)
+        diag = sol["diagnostic"]
+        w.need(sha(exe) == digest and sol["geometry_drc"] and not sol["qualified"] and not sol["measured"]
+               and sol["key"] != final["key"] and sol["revision"] == w.digest([sol["key"], sol["routes"]])
+               and sol["connected"] == final["connected"] and sol["open"] == final["open"] == stats["remaining"]
+               and stats["connected_centers"] == len(sol["routes"]) and not stats["above"]
+               and not stats["unevaluated"] and stats["evaluated"] == len(query["board"]["pairs"])
+               and sum(diag["work"].values()) == sol["expanded"] <= query["board_limit"]
+               and max(diag["work"].values()) <= query["board"]["budget"]
+               and sol["pins"] == [dict(p, at=move(p["at"]), net=rename.get(p["net"], p["net"]))
+                                   for p in final["pins"]], "translated solve")
+        actual = {r["net"]: r for r in sol["routes"]}
+        expected = {}
+        for net, old in original.items():
+            name = rename.get(net, net)
+            expected[name] = dict(old, net=name, lines=[[move(a), move(z), l] for a, z, l in old["lines"]],
+                                  vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
+        different = sorted(k for k in expected if expected[k] != actual.get(k))
+        (choice,) = [r for r in diag["rounds"][-1]["escape_swaps"] if r["accepted"]]
+        planned = dict(event, **{k: move(event[k]) for k in
+                                  ("launch", "replacement", "exit", "shifted", "guide", "site")})
+        for k in ("net", "donor"):
+            planned[k] = rename.get(planned[k], planned[k])
+        w.need(expected.keys() == actual.keys() and choice == planned
+               and not set(different) & {choice["net"], choice["donor"]}
+               and (dx % pitch or dy % pitch or not different), "translated swap")
+        rows.append(dict(shift_um=[dx, dy], parts=len(query["board"]["parts"]), rename=rename,
+                         request_sha256=w.digest(query), key=sol["key"], revision=sol["revision"],
+                         changed_relative=different, accepted=choice, expanded=sol["expanded"],
+                         geometry=w.layer_geometry(sol, root), opened=sol["open"], connected=sol["connected"],
+                         return_risk=sol["return_risk"], checked=stats["evaluated"],
+                         cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
 def control_layers(baseline, trial, exe, root=Path(".")):
     """Reuse explicit solve requests to isolate the role assignment from trace rules."""
     import time
@@ -934,6 +1270,11 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
+        if "escape_swaps" in final["diagnostic"]["rounds"][-1]:
+            result["swap_limits"] = swap_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+            result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
+        if "rail_links" in final["diagnostic"]["rounds"][-1]:
+            result["link_limits"] = link_limits(request, old["design"]["solution"], final, exe, digest, bpe)
         if "supply_junctions" in final["diagnostic"]["rounds"][-1]:
             result["junction_limits"] = junction_limits(request, old["design"]["solution"], final, exe, digest, bpe)
         if any(t.get("protected") for t in final["diagnostic"]["rounds"][-1].get("plane_branches", [])):

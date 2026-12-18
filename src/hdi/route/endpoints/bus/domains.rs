@@ -5,6 +5,7 @@ pub(super) mod augment;
 pub(super) mod face;
 pub(super) mod junction;
 mod remap;
+mod swap;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

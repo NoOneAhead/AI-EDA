@@ -100,8 +100,8 @@ class Audit:
         )
         self.cache = {}
 
-    def limit(self, geom, k, level_id):
-        # Rank of the first cut. Rank 5 means the primitive fits beside every route.
+    def conflicts(self, geom, k, level_id):
+        # Retain every blocking owner for the joint surface-access checks.
         via = level_id == 0
         r = self.diameter / 2 if via else self.line / 2
         x, y, u, v = geom.bounds
@@ -109,11 +109,11 @@ class Audit:
         if min(x, y, w - u, h - v) < (
             450 + self.anti / 2 if via else self.b["rules"].get("edge_um", 300) + r
         ):
-            return 0
-        best = 5
+            yield 0, None
+            return
         for j in self.tree.query(geom, predicate="dwithin", distance=self.radius):
             shape, rad, level, owner, status, kind = self.entries[j]
-            if status >= best or (level and level_id and level != level_id):
+            if level and level_id and level != level_id:
                 continue
             threshold = r + rad + self.gap
             inclusive = False
@@ -139,17 +139,16 @@ class Audit:
                 inclusive = True
             d = shape.distance(geom)
             if d < threshold - 1e-8 or (inclusive and d <= threshold + 1e-8):
-                best = status
-                if not best:
-                    break
-        return best
+                yield status, owner
 
-    def enumerate(self, name):
+    def limit(self, geom, k, level_id):
+        # Rank 5 means the primitive fits beside every route.
+        return min((rank for rank, _ in self.conflicts(geom, k, level_id)), default=5)
+
+    def patterns(self, name):
         p = self.pins[name]
         x, y = p["at"]
-        k = p["net"]
         h = self.pitch // 2
-        levels = defaultdict(int)
         attempts = 0
         for sx in [-1, 1]:
             for sy in [-1, 1]:
@@ -177,17 +176,22 @@ class Audit:
                     (d, t, z),
                 ]:
                     attempts += 1
-                    at = leg[-1]
-                    key = k, at
-                    if key not in self.cache:
-                        self.cache[key] = self.limit(Point(at), k, 0)
-                    cap = self.cache[key]
-                    if cap > levels[at]:
-                        cap = min(
-                            cap, self.limit(LineString([(x, y), *leg]), k, p["l"])
-                        )
-                        levels[at] = max(cap, levels[at])
-        assert attempts == 44 and len(levels) == 16
+                    yield leg[-1], LineString([(x, y), *leg])
+        assert attempts == 44
+
+    def enumerate(self, name):
+        p = self.pins[name]
+        k = p["net"]
+        levels = defaultdict(int)
+        for at, leg in self.patterns(name):
+            key = k, at
+            if key not in self.cache:
+                self.cache[key] = self.limit(Point(at), k, 0)
+            cap = self.cache[key]
+            if cap > levels[at]:
+                cap = min(cap, self.limit(leg, k, p["l"]))
+                levels[at] = max(cap, levels[at])
+        assert len(levels) == 16
         return [
             {pt for pt, allowed in levels.items() if allowed > limit}
             for limit in range(5)
@@ -250,11 +254,15 @@ def single_site(bounds, spacing):
     return (u - x) ** 2 + (v - y) ** 2 < spacing ** 2 - 1e-8
 
 
+def separation(geom):
+    return max(geom.tool + geom.proc["hole_gap"], geom.diameter + geom.gap,
+               geom.anti + geom.proc["min_line"])
+
+
 def restoration(geom, access, graph, via, donor, targets):
     # Each net may traverse all of its own pads, including those with several attached
     # regions. Distinct ordinary through vias need clearance on all declared planes.
-    spacing = max(geom.tool + geom.proc["hole_gap"], geom.diameter + geom.gap,
-                  geom.anti + geom.proc["min_line"])
+    spacing = separation(geom)
 
     def terminals(k):
         return {i: regions for i, regions in access.items() if geom.pins[i]["net"] == k}
@@ -276,7 +284,7 @@ def restoration(geom, access, graph, via, donor, targets):
     return record
 
 
-def solve(geom, slots, cut, *, check_donor=False):
+def solve(geom, slots, cut, *, check_donor=False, joint=()):
     b = geom.b
     levels = [
         level_id
@@ -292,7 +300,7 @@ def solve(geom, slots, cut, *, check_donor=False):
 
     arr = [i for i in geom.entries if filterentry(i)]
     donor = None
-    extra = []
+    extra = [i for i, p in geom.pins.items() if p["net"] in cut] if joint else []
     if check_donor and len(cut) == 1 and cut.isdisjoint(geom.sheets | geom.protected | geom.primary):
         candidate = next(iter(cut))
         ids = [i for i, p in geom.pins.items() if p["net"] == candidate]
@@ -417,9 +425,116 @@ def solve(geom, slots, cut, *, check_donor=False):
         tap_to_regions=adjacency,
         terminal_regions={i: access[i] for i in slots},
     )
+    if joint:
+        result["joint"] = joint_proof(geom, G, access, via, cut, joint)
     if donor and best:
         result["restoration"] = restoration(geom, access, G, via, donor, best)
     return result
+
+
+def minimal_cuts(options):
+    """Keep the inclusion-minimal sets, including the empty set when access is free."""
+    return sorted((s for s in options if not any(t < s for t in options)),
+                  key=lambda s: (len(s), sorted(s)))
+
+
+def launch_cuts(geom, pin, ordinary):
+    p = geom.pins[pin]
+    k = p["net"]
+    ways = set()
+    for at, leg in geom.patterns(pin):
+        blockers = [*geom.conflicts(Point(at), k, 0), *geom.conflicts(leg, k, p["l"])]
+        if all(rank == 4 and name in ordinary for rank, name in blockers):
+            ways.add(frozenset(name for rank, name in blockers))
+    return minimal_cuts(ways)
+
+
+def shared_pair(graph, terminals, via, spacing):
+    """Three independent nets cannot cross a cut of two one-hole regions."""
+    tiny = {j for j, shape in enumerate(via) if single_site(shape.bounds, spacing)}
+    for a in sorted(tiny):
+        reduced = nx.restricted_view(graph, [("tap", a)], [])
+        possible = {j for j in tiny if j > a}
+        for contacts in terminals:
+            # If removing a breaks this net, it already needs the cut.
+            # Otherwise b must be mandatory in the reduced graph.
+            required = required_portals(reduced, contacts)
+            if required is not None:
+                possible.intersection_update(required)
+            if not possible:
+                break
+        if possible:
+            return [dict(region=j, bounds=via[j].bounds) for j in (a, min(possible))]
+    return []
+
+
+def joint_proof(geom, graph, access, via, cut, targets):
+    from itertools import combinations
+
+    spacing = separation(geom)
+    nets = sorted(set(targets) | cut)
+    terminals = {k: {key: v for key, v in access.items() if geom.pins[key]["net"] == k}
+                 for k in nets}
+    must = {k: required_portals(graph, own) for k, own in terminals.items()}
+    cases = {}
+    for k in targets:
+        group = sorted(cut | {k})
+        missing = [n for n in group if must[n] is None]
+        conflicts = []
+        for a, b in combinations(group, 2):
+            for j in sorted((must[a] or set()) & (must[b] or set())):
+                if single_site(via[j].bounds, spacing):
+                    conflicts.append(dict(nets=[a, b], region=j, bounds=via[j].bounds))
+        if missing:
+            status = "no_individual_path"
+        elif conflicts:
+            status = "single_site_conflict"
+        else:
+            pair = shared_pair(graph, [terminals[name] for name in group], via, spacing)
+            status = "two_site_conflict" if pair else "unresolved"
+        cases[k] = dict(status=status, missing=missing, conflicts=conflicts)
+        if status == "two_site_conflict":
+            cases[k]["cut"] = pair
+    return dict(donors=sorted(cut), terminals=terminals, min_separation_um=spacing,
+                required={k: None if s is None else sorted(s) for k, s in must.items()}, cases=cases)
+
+
+def joint_worker(solution, task):
+    donors, targets = task
+    geom = Audit(solution)
+    pins = [k for k, p in geom.pins.items() if p["net"] in targets]
+    result = solve(geom, pins, set(donors), joint=targets)
+    return dict(result["joint"], tap_to_regions=result["tap_to_regions"])
+
+
+def joint_trials(geom, sol, pins, ordinary):
+    """All two-donor supersets of the finite access cuts, including nonminimal releases."""
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+    from itertools import combinations
+
+    access = {key: launch_cuts(geom, key, ordinary) for key in pins}
+    targets = sorted({geom.pins[i]["net"] for i in pins})
+    needs = {}
+    for k in targets:
+        left, right = [v for key, v in access.items() if geom.pins[key]["net"] == k]
+        needs[k] = minimal_cuts({a | b for a in left for b in right})
+    trials = []
+    for pair in combinations(sorted(ordinary), 2):
+        keys = [k for k, sets in needs.items() if any(s <= set(pair) for s in sets)]
+        if keys:
+            trials.append((pair, keys))
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        groups = list(pool.map(partial(joint_worker, sol), trials, chunksize=2))
+    return dict(
+        ordinary=sorted(ordinary),
+        per_net_left={k: sol["board"]["budget"]-sol["diagnostic"]["work"][k] for k in sorted(ordinary)},
+        pin_cuts={k: list(map(sorted, rows)) for k, rows in access.items()},
+        minimum_releases={k: list(map(sorted, rows)) for k, rows in needs.items()}, groups=groups,
+        scope="Two ordinary nets only. Both new surface escapes must fit the 44 patterns individually. "
+              "Optimistic polygon regions test all three nets. Unresolved is not a routed result. "
+              "No changes to board, solver, work ledger, or acceptance."
+    )
 
 
 def main():
@@ -429,6 +544,8 @@ def main():
     p.add_argument("--release-each", nargs="*", default=[])
     p.add_argument("--donor-cuts", action="store_true",
                    help="also remove each ordinary signal in turn and check shared mandatory drill regions")
+    p.add_argument("--joint-cuts", action="store_true",
+                   help="check both finite surface escapes, then evaluate pairs of ordinary releases")
     opt = p.parse_args()
     r = read(opt.input)
     blocked = "route_screen" in r
@@ -465,8 +582,11 @@ def main():
         scope=("Blocked board, nominal through holes. " if blocked else "Public through-hole coupon. ")
         + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
+    signals = names - geom.primary - geom.protected - geom.sheets
+    if opt.joint_cuts:
+        assert blocked
+        result["joint"] = joint_trials(geom, r, slots, signals)
     if opt.donor_cuts:
-        signals = names - geom.primary - geom.protected - geom.sheets
         result["ordinary"] = sorted(signals)
         opt.release_each.extend(sorted(signals - set(opt.release_each)))
         result["donor_scope"] = (
