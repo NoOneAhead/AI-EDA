@@ -17,6 +17,8 @@ mod library;
 pub(crate) mod mcu_brief;
 pub(crate) mod mcu_extensions;
 mod mux;
+pub(crate) use library::read as table;
+pub(crate) use mux::modes as pin_modes;
 mod search;
 use crate::{
     electric,

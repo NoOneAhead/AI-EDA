@@ -29,6 +29,56 @@ def device(name):
     raise AssertionError(name)
 
 
+def mux_pins(item, part, ir):
+    name = part["mpn"]
+    root = Path("library")
+    table_path = root / "mux" / (name + ".json")
+    cap_path = root / "mux_caps" / (name + ".json")
+    table, caps = rb.reference(table_path), rb.reference(cap_path)
+    record = ir["mux"]
+    assert record["mpn"] == name == caps["id"] == table["id"]
+    assert record["sha256"] == sha(table_path) and record["capabilities"] == sha(
+        cap_path
+    )
+    selected, units, nets, allocated = [], set(), set(), {}
+    for group in item["mux"]:
+        kind, unit = group["kind"], group["unit"]
+        assert unit not in units
+        units.add(unit)
+        if kind == "boot":
+            assert unit in caps["boot"]
+            pins, config = [unit], "input strap"
+        else:
+            (entry,) = [
+                e
+                for e in table["groups"][kind]
+                if e["unit"] == unit
+                and ("config" not in group or group["config"] == e["config"])
+            ]
+            pins, config = entry["pins"], entry["config"]
+        modes = {
+            "uart": [("TX", "output"), ("RX", "input")],
+            "gpio": [("IO", group.get("role", "io"))],
+            "boot": [("IO", "input")],
+            "debug": [("SWDIO", "io"), ("SWCLK", "input")],
+        }[kind]
+        assert set(group["bind"]) == {a for a, _ in modes}
+        for pin, (key, role) in zip(pins, modes, strict=True):
+            net = group["bind"][key]
+            assert (
+                pin not in allocated
+                and net not in nets
+                and role in ("input", "output", "io")
+            )
+            nets.add(net)
+            allocated[pin] = (net, role)
+        selected.append(
+            dict(kind=kind, unit=unit, pins=pins, config=config, bind=group["bind"])
+        )
+    assert selected == record["groups"]
+    return allocated
+
+
 def declarations(brief, live):
     """Reconstruct each pad from local module data, without using the router's netlist."""
     spec, board = live["source"], live["board"]
@@ -85,6 +135,8 @@ def declarations(brief, live):
             geometry = placed["package"]["sites"]
             row = ir["bom"][ref]
             assert row["mpn"] == mpn and row["sha256"] == digest
+            mux = mux_pins(item, part, ir) if leaf.get("mux") else {}
+            assigned = []
             binding, logical = {}, {}
             for i, (wire, pin, site) in enumerate(
                 zip(leaf["pins"], part["pins"], geometry, strict=True), 1
@@ -92,11 +144,17 @@ def declarations(brief, live):
                 key = f"{ref}.{i}"
                 assert pin["number"] == i and site[:2] == [str(i), pin["name"]]
                 net = "-" if wire == "-" else wires[wire]
+                role = pin["role"]
+                if pin["name"] in mux:
+                    assert wire == "-" and role == "gpio"
+                    net, role = mux.pop(pin["name"])
+                    assigned.append([ref + "." + pin["name"], role, net])
                 logical[pin["name"]] = dict(net=net, pad=i)
                 positions[key] = rb.pose((*placed["at"], 1, placed["rot"]), *site[3])[0]
-                role = pin["role"]
                 if str(i) in leaf.get("roles", {}):
                     role = leaf["roles"][str(i)]
+                    if role.startswith("$"):
+                        role = params[role[1:]]
                     roles.append([key, role])
                 kinds[key] = role
                 if net == "-":
@@ -114,7 +172,11 @@ def declarations(brief, live):
                     assert site[2] == (
                         "source" if role.startswith("source(") else expected
                     )
+            assert not mux
+            roles.extend([a, b] for a, b, _ in sorted(assigned, key=lambda v: v[2]))
             assert logical == row["pins"] and binding == placed["bind"]
+            for pair in part.get("constraints", {}).get("tie", []):
+                assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
             if "bypass" in leaf:
                 anchors.append([ref + ".1", prefix + leaf["bypass"]])
     assert actual.keys() == bom.keys() == ir["bom"].keys() and ir["owner"] == owners
@@ -154,15 +216,26 @@ def inspect(brief, live, receipt):
             assert assignments[pin] not in {"GND", *supplies}
         if role == "ground_in":
             assert assignments[pin] == "GND"
+    need = {
+        (ref, row["pin"], row["value"])
+        for ref, card in cards.items()
+        for row in card.get("constraints", {}).get("bypass", [])
+    }
     links, paths_um = [], {}
     for cap, named in anchors:
         owner, signal = named.split(".")
         device = cards[owner]
         pads = {t["name"]: str(t["number"]) for t in device["pins"]}
         pin = owner + "." + pads[signal]
-        required.remove(pin)
-        (rule,) = [v for v in device["constraints"]["bypass"] if v["pin"] == signal]
+        required.discard(pin)
         ref = cap.split(".")[0]
+        value = cards[ref]["parameters"]["value"]
+        need.remove((owner, signal, value))
+        (rule,) = [
+            v
+            for v in device["constraints"]["bypass"]
+            if v["pin"] == signal and v["value"] == value
+        ]
         assert cards[ref]["parameters"]["value"] == rule["value"]
         assert (
             assignments[ref + ".2"]
@@ -184,7 +257,7 @@ def inspect(brief, live, receipt):
             and report["upper_um"] == upper
         )
         paths_um[cap] = upper
-    assert not required and links == live.get("bypass", [])
+    assert not required and not need and links == live.get("bypass", [])
     assert [row[:3] for row in links] == live["board"]["rules"].get("near", [])
     return dict(
         bom=logical["bom"],

@@ -2,6 +2,7 @@
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
 pub(in crate::hdi) mod physical;
+mod pins;
 use crate::system::hierarchy;
 use assembly::{number, text};
 
@@ -11,11 +12,16 @@ fn resolve(instances: &Value) -> V {
     let mut definitions = json!({});
     let mut globals = Set::new();
     let mut children = vec![];
+    let mut controller = None;
     for instance in list {
         require(
             instance.as_object().is_some_and(|o| {
-                o.keys()
-                    .all(|k| matches!(k.as_str(), "id" | "module" | "requires" | "bind" | "params"))
+                o.keys().all(|k| {
+                    matches!(
+                        k.as_str(),
+                        "id" | "module" | "requires" | "bind" | "params" | "mux"
+                    )
+                })
             }) && instance.get("params").is_none_or(|v| {
                 v.as_object().is_some_and(|p| {
                     p.values().all(|x| {
@@ -45,6 +51,29 @@ fn resolve(instances: &Value) -> V {
             }
         }
         let mut child = instance.clone();
+        let mux = child.as_object_mut().unwrap().remove("mux");
+        let mut target = None;
+        for p in def["parts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|p| p["mux"] == true)
+        {
+            require(
+                target.replace(text(p, "mpn")?.to_owned()).is_none(),
+                "one pin-mapped controller",
+            )?;
+        }
+        if let Some(mpn) = target {
+            require(
+                controller
+                    .replace((mpn, mux.ok_or("E_MUX pin groups required")?))
+                    .is_none(),
+                "one pin-mapped controller",
+            )?;
+        } else {
+            require(mux.is_none(), "mux requires a controller leaf")?;
+        }
         child["prefix"] = json!(format!("{id}_"));
         let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
         if let Some(v) = def["constraints"].get("vector").cloned() {
@@ -105,9 +134,25 @@ fn resolve(instances: &Value) -> V {
         }
     }
     definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":[],"ports":{},"globals":globals,"instances":children});
-    let ir =
-        hierarchy::Circuit::compile(&json!({"module":"project_root","definitions":definitions}))?;
+    let mut root = json!({"module":"project_root","definitions":definitions});
+    let selected = if let Some((mpn, spec)) = controller {
+        require(
+            definitions
+                .as_object()
+                .unwrap()
+                .values()
+                .all(|m| m["constraints"].get("provider").is_none()),
+            "conflicting controller providers",
+        )?;
+        Some(pins::apply(&mut root, &spec, &mpn)?)
+    } else {
+        None
+    };
+    let ir = hierarchy::Circuit::compile(&root)?;
     let mut v = ir.net();
+    if let Some(mux) = selected {
+        v["mux"] = mux;
+    }
     if ir
         .instances
         .values()

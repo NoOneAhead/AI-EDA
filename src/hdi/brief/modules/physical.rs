@@ -53,6 +53,32 @@ fn dimensions(device: &Value, models: &Value) -> Res<[i32; 3]> {
                 && m["document_sha256"].as_str().is_some_and(|s| s.len() == 64),
             "module envelope identity",
         )?;
+        if let Some(url) = m.get("manufacturer_url") {
+            let local = format!("system/evidence/{mpn}.json");
+            let raw = std::fs::read_to_string(crate::catalog::root()?.join(&local))
+                .map_err(|_| "E_MODULE missing envelope evidence")?;
+            let doc: Value =
+                serde_json::from_str(&raw).map_err(|_| "E_MODULE envelope evidence")?;
+            require(
+                m["source"] == format!("library/{local}")
+                    && m["document_sha256"] == crate::fab::hash(&raw)
+                    && doc["mpn"] == mpn
+                    && doc["units"] == "um"
+                    && doc["url"] == *url
+                    && doc["page"] == m["page"],
+                "module envelope evidence identity",
+            )?;
+            let nominal: [i32; 3] = parse(&doc["nominal"])?;
+            let spread: [i32; 3] = parse(&doc["plus_minus"])?;
+            for (i, (x, t)) in nominal.into_iter().zip(spread).enumerate() {
+                require(
+                    (0..x).contains(&t)
+                        && x <= 100000
+                        && m["dimensions"][i] == json!([x - t, x, x + t]),
+                    "module dimension tolerance",
+                )?;
+            }
+        }
         return parse(&json!([
             m["dimensions"][0][2],
             m["dimensions"][1][2],
@@ -134,13 +160,36 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
             )?;
             let net = text(pin, "net")?;
             let term = format!("{id}.{}", i + 1);
-            let role = Role::parse(text(p, "role")?)?;
+            let gpio = p["role"] == "gpio";
+            let role = if gpio {
+                Role::Gpio
+            } else {
+                Role::parse(text(p, "role")?)?
+            };
             if net == "-" {
-                require(role == Role::Passive, "active NC unsupported")?;
+                require(
+                    matches!(role, Role::Passive | Role::Gpio | Role::Io),
+                    "active NC unsupported",
+                )?;
                 pins.pin(i + 1, "")?;
                 continue;
             }
-            if let Some(declared) = roles.remove(&term) {
+            if gpio {
+                let declared = roles
+                    .remove(&term)
+                    .ok_or("E_MUX undeclared GPIO direction")?;
+                require(net != "GND", "GPIO supply short")?;
+                let mode = match declared {
+                    Role::Output => {
+                        require(outputs.insert(net.to_owned()), "controller driver conflict")?;
+                        "output"
+                    }
+                    Role::Input => "input",
+                    Role::Io => "signal",
+                    _ => return Err("E_MUX GPIO direction".into()),
+                };
+                overrides.push((i, mode));
+            } else if let Some(declared) = roles.remove(&term) {
                 require(
                     role == Role::Passive && card.pth_um.get(i).is_some_and(|v| v[1] > 0),
                     "external supply terminal",
@@ -175,7 +224,7 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
                     net != "GND" && outputs.insert(net.to_owned()),
                     "output conflict or grounded output",
                 )?,
-                Role::Passive | Role::Input | Role::Io => (),
+                Role::Passive | Role::Input | Role::Io | Role::Gpio => (),
                 _ => return Err(format!("E_MODULE unhandled role {id}.{label}")),
             }
             nets.insert(net);
@@ -191,16 +240,27 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
                 ),
             );
         }
+        for pair in d["constraints"]["tie"].as_array().into_iter().flatten() {
+            let [a, b]: [String; 2] = parse(pair)?;
+            require(
+                row["pins"][&a]["net"].is_string()
+                    && row["pins"][&a]["net"] == row["pins"][&b]["net"],
+                "supply tie mismatch",
+            )?;
+        }
         for rule in d["constraints"]["bypass"].as_array().into_iter().flatten() {
             let label = text(rule, "pin")?;
             let lead = ordinal(ir, &format!("{id}.{label}"))?;
             require(
-                power.remove(label)
+                consumers.contains_key(&lead)
                     && rule["value"].is_string()
                     && row["pins"][text(rule, "return")?]["net"] == "GND"
-                    && bypass.insert(lead, rule.clone()).is_none(),
+                    && bypass
+                        .insert((lead, text(rule, "value")?.to_string()), rule.clone())
+                        .is_none(),
                 "invalid module bypass contract",
             )?;
+            power.remove(label);
         }
         require(power.is_empty(), "power pin without bypass contract")?;
         a.add(&book, id, mpn, pins)?;
@@ -217,9 +277,14 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
     for (cap, lead) in parse::<Vec<(String, String)>>(&ir["bypass"])? {
         let cap = ordinal(ir, &cap)?;
         let lead = ordinal(ir, &lead)?;
-        let rule = bypass.remove(&lead).ok_or("E_MODULE bypass target")?;
-        let (net, [lo, hi]) = consumers.remove(&lead).ok_or("E_MODULE power pin")?;
         let (value, ret) = capacitors.remove(&cap).ok_or("E_MODULE bypass capacitor")?;
+        let rule = bypass
+            .remove(&(
+                lead.clone(),
+                value.as_str().ok_or("E_MODULE capacitance")?.to_owned(),
+            ))
+            .ok_or("E_MODULE missing bypass anchor or wrong value")?;
+        let (net, [lo, hi]) = consumers.get(&lead).cloned().ok_or("E_MODULE power pin")?;
         require(
             sources.get(&net).is_some_and(|v| (lo..=hi).contains(v))
                 && sources.get("GND") == Some(&0)
@@ -235,10 +300,7 @@ fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
             parse(&rule["trace_um"])?,
         ));
     }
-    require(
-        consumers.is_empty() && bypass.is_empty(),
-        "unbound module power pin",
-    )?;
+    require(bypass.is_empty(), "unbound module power pin")?;
     let mut nets: Map<String, Vec<String>> = parse(&ir["nets"])?;
     for members in nets.values_mut() {
         for pin in members {
@@ -294,12 +356,22 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
         "rules":{"edge_um":400,"probe_opening_um":600,
         "drill_reserve_um":carrier::project::drill::pair_reserve(&spec["material"]["drill_design"])?}},
         "placement":{"step":300,"budget":1200000,"beam":4,"edge":edges}});
+    if links.len() > 1 {
+        for (net, pins) in &a.nets {
+            if links.iter().any(|(_, lead, _, _)| pins.contains(lead)) {
+                q["board"]["rules"]["priority"][net] = json!(1);
+            }
+        }
+    }
     q["placement"]["near"] = json!(
         links
             .iter()
             .map(|(x, y, r, _)| (x, y, r))
             .collect::<Vec<_>>()
     );
+    if links.len() > 1 && spec["layers"] == 4 {
+        q["board"]["planes"] = json!({"2":"GND"});
+    }
     if spec["layers"] == 2 {
         board::two_layer::apply(&mut q, &spec["material"])?;
     } else {
@@ -360,23 +432,129 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     Ok(())
 }
 
+const ROUTE_LIMIT: usize = 350000;
+
+// A placed candidate can trap the return around nearby supply traces. Search
+// within one shared placement and routing budget. Keep the best partial board.
+fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Value, Vec<Value>)> {
+    let mut positions: usize = parse(&plan["placement"]["budget"])?;
+    let mut remaining = ROUTE_LIMIT;
+    let step: usize = parse(&plan["placement"]["step"])?;
+    let beam: usize = parse(&plan["placement"]["beam"])?;
+    let mut best = None;
+    let mut score = usize::MAX;
+    let mut log = vec![];
+    for (grid, width) in [(step, beam), (2 * step / 3, beam), (step, beam / 2)] {
+        if remaining == 0 || positions == 0 {
+            break;
+        }
+        plan["placement"]["step"] = json!(grid);
+        plan["placement"]["beam"] = json!(width);
+        plan["placement"]["budget"] = json!(positions);
+        let placed = match arrange::arrange(&plan) {
+            Ok(v) => v,
+            Err(e) if best.is_some() => {
+                log.push(json!({"step_um":grid,"beam":width,"error":e}));
+                break;
+            }
+            Err(e) => return Err(e),
+        };
+        positions -= parse::<usize>(&placed["tried"])?;
+        let b = Board::compile(parse(&placed["board"])?, lib)?;
+        assembly::verify_ports(&b, a)?;
+        if links.len() <= 1 {
+            return Ok((
+                route::execute(
+                    &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
+                    b,
+                    lib,
+                    None,
+                )?,
+                log,
+            ));
+        }
+        let mut first = Set::new();
+        for (narrow, retry) in [(true, false), (true, true), (false, false), (false, true)] {
+            if retry && first.is_empty() {
+                continue;
+            }
+            if !retry {
+                first.clear();
+            }
+            if remaining == 0 {
+                break;
+            }
+            let mut v = carrier::fanout::budgeted(
+                &b,
+                links,
+                false,
+                &Set::new(),
+                &[],
+                narrow,
+                carrier::fanout::Trial {
+                    limit: remaining,
+                    first: &first,
+                },
+            )?;
+            remaining -= parse::<usize>(&v["expanded"])?;
+            let open = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
+            let runs: Vec<Run> = parse(&v["routes"])?;
+            let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
+            let pass = v["ok"] == true && bypass;
+            let rank = 2 * open + usize::from(!bypass) + usize::from(!pass);
+            log.push(json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
+                "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass}));
+            first = parse(&v["open"])?;
+            if rank < score {
+                score = rank;
+                v["ok"] = json!(pass);
+                v["key"] = json!(b.key);
+                v["board"] = json!(b.d);
+                best = Some(v);
+            }
+            if pass {
+                break;
+            }
+        }
+        if score == 0 {
+            break;
+        }
+    }
+    let mut answer = best.ok_or("E_MODULE no placement")?;
+    answer["expanded"] = json!(ROUTE_LIMIT - remaining);
+    Ok((answer, log))
+}
+
 pub(in crate::hdi) fn run(spec: &Value) -> V {
     let (a, links) = assemble(spec)?;
     let q = plan(spec, &a, &links)?;
-    let placed = arrange::arrange(&q)?;
     let lib = library()?;
-    let b = Board::compile(parse(&placed["board"])?, &lib)?;
-    assembly::verify_ports(&b, &a)?;
-    let answer = route::execute(
-        &json!({"op":"solve","solver":"quality","board_limit":350000,"detail":true}),
-        b,
-        &lib,
-        None,
-    )?;
+    let (mut answer, history) = search(q, &a, &links, &lib)?;
+    let mut repair = json!({});
+    if answer["open"].as_array().is_some_and(|v| !v.is_empty()) {
+        route::stitch::finish(
+            &mut answer,
+            &lib,
+            ROUTE_LIMIT,
+            &mut repair,
+            route::stitch::Join::Centre,
+        )?;
+    }
     let (mut s, mut cleanup) = assembly::simplify(answer, &lib)?;
+    if repair.get("prior_open").is_some() {
+        cleanup = json!({"initial":cleanup,"recovery":repair});
+    }
     if s["ok"] == true && spec["layers"] == 2 {
         let board = Board::compile(parse(&s["board"])?, &lib)?;
         let mut routes: Vec<Run> = parse(&s["routes"])?;
+        if links.len() > 1 {
+            let mut trial = routes.clone();
+            let seams = carrier::seams::uncommitted(&board, &mut trial)?;
+            if carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok() {
+                cleanup = json!({"prior":cleanup,"seams":seams});
+                routes = trial;
+            }
+        }
         let surface = carrier::fill::repair(&board, &mut routes)?;
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
@@ -392,6 +570,9 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
     let tests = &spec["composition"]["ir"]["test"];
     if tests.as_array().is_some_and(|a| !a.is_empty()) {
         d["required_access"] = tests.clone();
+    }
+    if !history.is_empty() {
+        d["candidates"] = json!(history);
     }
     if !links.is_empty() {
         d["bypass"] = json!(links);
@@ -432,6 +613,43 @@ mod tests {
             *bad["composition"]["ir"].pointer_mut(key).unwrap() = v;
             assert!(assemble(&bad).is_err(), "{key}");
         }
+    }
+
+    #[test]
+    fn controller_groups_and_independent_supply_links() {
+        let raw = include_str!("../../../../examples/composition/controller.json");
+        let good = spec(raw);
+        let (a, links) = assemble(&good).unwrap();
+        assert_eq!(a.nets["TX"], ["cpu_U1.30", "phy_U3.4"]);
+        assert_eq!(a.nets["RX"], ["cpu_U1.31", "phy_U3.1"]);
+        assert_eq!(links.len(), 8);
+        let caps: Vec<_> = links.iter().filter(|l| l.1 == "cpu_U1.24").collect();
+        assert_eq!(caps.len(), 2);
+        let mut damaged = good;
+        damaged["composition"]["ir"]["bypass"]
+            .as_array_mut()
+            .unwrap()
+            .remove(6);
+        assert!(assemble(&damaged).is_err());
+        let mut q: Value = serde_json::from_str(raw).unwrap();
+        let original = &mut q["brief"]["instances"];
+        for (key, v) in [
+            ("/1/mux/0/unit", json!("absent")),
+            ("/1/mux/0/config", json!("remap unknown")),
+            ("/1/mux/1/unit", json!("PA9")),
+            ("/1/mux/1/bind/IO", json!("unknown_net")),
+            ("/1/mux/3/unit", json!("PA3")),
+            ("/0/params/supply", json!("source(4V)")),
+        ] {
+            let mut broken = original.clone();
+            *broken.pointer_mut(key).unwrap() = v;
+            assert!(resolve(&broken).is_err(), "{key}");
+        }
+        let mut bad_role = original.clone();
+        bad_role[1]["mux"][2]["role"] = json!("output");
+        assert!(resolve(&bad_role).is_err());
+        original[0]["params"]["supply"] = json!("source(5V)");
+        assert!(assemble(&spec(&q.to_string())).is_err());
     }
 
     #[test]

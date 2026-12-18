@@ -278,10 +278,37 @@ pub(super) fn route_with(
     ties: &[(String, String, i32, i32)],
     narrow_first: bool,
 ) -> V {
+    budgeted(
+        b,
+        bypass,
+        rear,
+        priority,
+        ties,
+        narrow_first,
+        Trial {
+            limit: 350000,
+            first: &Set::new(),
+        },
+    )
+}
+
+pub(in crate::hdi) struct Trial<'a> {
+    pub limit: usize,
+    pub first: &'a Set<String>,
+}
+pub(in crate::hdi) fn budgeted(
+    b: &Board,
+    bypass: &[(String, String, i32, i32)],
+    rear: bool,
+    priority: &Set<String>,
+    ties: &[(String, String, i32, i32)],
+    narrow_first: bool,
+    Trial { limit, first }: Trial<'_>,
+) -> V {
     let mut router = Router {
         w: World::new(b)?,
         counts: Map::new(),
-        remain: 350000,
+        remain: limit,
         missed: vec![],
         prelinked: Set::new(),
         copper: b
@@ -344,6 +371,7 @@ pub(super) fn route_with(
     let mut order: Vec<_> = b.nets.keys().filter(|n| b.plane(n).is_none()).collect();
     order.sort_by_key(|&n| {
         (
+            !first.contains(n),
             Reverse(b.d.rules.priority.get(n).copied().unwrap_or_default()),
             Reverse(b.nets[n].len()),
             n.as_str(),
@@ -424,7 +452,7 @@ pub(super) fn route_with(
         && router.missed.is_empty();
     Ok(
         json!({"ok":ok,"connected":b.nets.len()-open.len(),"open":open,"missed":router.missed,
-        "expanded":350000-router.remain,"counts":router.counts,"reserved":reserved,"routes":runs,"bypass":rows,"clock":clocks}),
+        "expanded":limit-router.remain,"counts":router.counts,"reserved":reserved,"routes":runs,"bypass":rows,"clock":clocks}),
     )
 }
 

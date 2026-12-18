@@ -1,0 +1,46 @@
+{
+  "id": "inlet",
+  "version": "2.0.0",
+  "ports": {
+    "VIN": "rail",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "J1",
+      "mpn": "TSW-102-07-G-D",
+      "pins": [
+        "VIN",
+        "GND",
+        "-",
+        "GND"
+      ],
+      "zone": "supply",
+      "roles": {
+        "1": "$supply",
+        "2": "ground"
+      }
+    }
+  ],
+  "scope": "Externally supplied nominal rail. Exact polarity and connection declarations only. No regulation or source tolerance model.",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  },
+  "params": {
+    "supply": {
+      "default": "source(5V)",
+      "choices": [
+        "source(3.3V)",
+        "source(5V)"
+      ]
+    }
+  }
+}

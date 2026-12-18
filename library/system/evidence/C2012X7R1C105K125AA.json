@@ -1,0 +1,21 @@
+{
+  "mpn": "C2012X7R1C105K125AA",
+  "manufacturer": "TDK",
+  "title": "Characterization Sheet",
+  "url": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c2012x7r1c105k125aa.pdf",
+  "page": 1,
+  "section": "Application specifications / Dimensions",
+  "product": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+  "units": "um",
+  "nominal": [
+    2000,
+    1250,
+    1250
+  ],
+  "plus_minus": [
+    200,
+    200,
+    200
+  ],
+  "scope": "Local dimension transcription only. External PDF bytes and file digest not archived. No electrical or process qualification."
+}

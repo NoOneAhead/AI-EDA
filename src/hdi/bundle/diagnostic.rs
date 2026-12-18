@@ -68,7 +68,11 @@ impl Snapshot {
             }
         }
         let unit = d["port"]["unit"].clone();
-        let roles: Map<String, Value> = parse(&d["port"]["roles"])?;
+        let roles: Map<String, Value> = if full["engine"] == "module_assembly" {
+            Map::new()
+        } else {
+            parse(&d["port"]["roles"])?
+        };
         for port in roles.values() {
             require(
                 pads.get(port["net"].as_str().unwrap_or_default())
@@ -123,6 +127,12 @@ impl Snapshot {
             View::Ports { nets } => {
                 let selected: Set<&str> = match nets {
                     Some(list) => list.iter().map(String::as_str).collect(),
+                    None if self.roles.is_empty() => self
+                        .pads
+                        .keys()
+                        .take(MAX_NETS)
+                        .map(String::as_str)
+                        .collect(),
                     None => self
                         .roles
                         .values()

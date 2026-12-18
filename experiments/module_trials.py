@@ -28,6 +28,11 @@ def patched(original, changes):
         (row,) = [x for x in rows if x["id"] == change["id"]]
         if op == "remove":
             rows.remove(row)
+        elif op == "mux":
+            (unit,) = [
+                i for i, g in enumerate(row["mux"]) if g["unit"] == change["unit"]
+            ]
+            row["mux"][unit] = deepcopy(change["group"])
         elif op == "set":
             row.setdefault("params", {})[change["param"]] = change["value"]
         else:
@@ -225,6 +230,20 @@ def refusals(exe, root, api):
         )
         seen[name] = answer.get("error") or answer["holds"]
 
+    for label, key, val in [
+        ("uart_unavailable", "unit", "USART9"),
+        ("uart_remap_unknown", "config", "unknown"),
+        ("uart_swapped", "bind", dict(TX="RX", RX="TX")),
+    ]:
+        bad = read(root / "controller/input.json")
+        bad["brief"]["instances"][1]["mux"][0][key] = val
+        reject(label, bad)
+    bad = read(root / "controller/input.json")
+    bad["brief"]["instances"][1]["mux"][1]["unit"] = "PA9"
+    reject("pin_claimed_twice", bad)
+    bad = read(root / "controller/input.json")
+    bad["brief"]["instances"][0]["params"]["supply"] = "source(5V)"
+    reject("out_of_range_supply", bad)
     old = read(root / "buffer/input.json")
     old["brief"]["instances"][-1]["requires"] = "=1.0.0"
     reject("grounded_output", old)
@@ -234,22 +253,13 @@ def refusals(exe, root, api):
     bad = deepcopy(q)
     bad["common"]["minimum_trace_gap_mm"] = [0.16, 0.15]
     reject("unsupported_process", bad)
-    bad = deepcopy(q)
-    bad["brief"]["instances"] = [
-        dict(
-            id="ext",
-            module="header",
-            requires="=1.0.0",
-            bind=dict(P="INPUT", Q="CENTRE", GND="GND"),
-        ),
-        dict(
-            id="ref",
-            module="divider",
-            requires="=1.0.0",
-            bind=dict(VREF="INPUT", MID="CENTRE", GND="GND"),
-        ),
-    ]
-    reject("missing_exact_envelope", bad)
+    bad = read(root / "divider/package/design.json")
+    (part,) = [v for v in bad["board"]["parts"] if v["id"] == "ref_CM"]
+    part["package"]["height"] -= 1
+    reject(
+        "wrong_capacitor_envelope",
+        dict(op="fabrication_review", design=bad, fixture=bad["fixture"], repair=False),
+    )
     for case, mutate in (
         ("stale_bom", lambda d: d["schematic"]["bom"].update(amp_U1="wrong")),
         ("lost_bypass", lambda d: d.pop("bypass")),
@@ -357,7 +367,21 @@ def variants():
         bind=dict(IN="AIN", OUT="MID", GND="GND"),
     )
     bind = dict(op="bind", id="fa", port="IN", net="MID")
+    host = read("examples/composition/controller.json")["brief"]["instances"][1]
+    serial = host["mux"][0]
     return [
+        (
+            "controller",
+            "uart2",
+            [
+                dict(
+                    op="mux",
+                    id=host["id"],
+                    unit=serial["unit"],
+                    group=dict(serial, unit="USART2"),
+                )
+            ],
+        ),
         ("passive", "value", value),
         ("passive", "swap", swap),
         ("passive", "add", [dict(op="add", instance=stage), bind]),
@@ -368,6 +392,83 @@ def variants():
             [dict(op="set", id="phy", param="driver", value="THVD1450DR")],
         ),
     ]
+
+
+def controller_trials(exe, root, api, bpe):
+    """Small declared sample, not a benchmark. Keep every blocked assignment."""
+    q = read(root / "controller/input.json")
+    records = []
+    for unit in ("USART1", "USART2"):
+        for direction in ("PA0", "PA1", "PA8", "PB1", "PB10"):
+            case = deepcopy(q)
+            groups = case["brief"]["instances"][1]["mux"]
+            groups[0]["unit"] = unit
+            groups[1]["unit"] = direction
+            folder = root / "pin-sample" / f"{unit}-{direction}"
+            save(folder / "input.json", case)
+            wire = []
+            start = perf_counter()
+            reply = run(
+                dict(case, detail=True),
+                folder / "package",
+                exe=exe,
+                strict=False,
+                wire=wire,
+            )
+            item = dict(
+                unit=unit,
+                direction=direction,
+                input_sha256=sha256(enc(case)).hexdigest(),
+                ok=reply.get("ok") is True,
+                status=reply["status"],
+                seconds=perf_counter() - start,
+                **api.cost(wire, bpe),
+            )
+            if item["ok"]:
+                live = read(folder / "package/design.json")
+                src = read(folder / "package/source.json")
+                proof = api.audit(folder / "package", folder / "independent.json")
+                item.update(
+                    revision=proof["revision"],
+                    independent_s=proof["seconds"],
+                    checks={k: r["status"] for k, r in proof["checks"].items()},
+                    terminals={
+                        k: live["schematic"]["nets"][k] for k in ("TX", "RX", "DIR")
+                    },
+                    cases=src["candidates"],
+                )
+                if direction == "PA8":
+                    direct = (
+                        root
+                        / ("controller" if unit == "USART1" else "uart2")
+                        / "package"
+                    )
+                    assert sha(direct / "receipt.json") == sha(
+                        folder / "package/receipt.json"
+                    )
+            else:
+                assert not (folder / "package").exists()
+                item.update(
+                    error=reply.get("error"),
+                    holds=reply.get("holds"),
+                    open=reply.get("open"),
+                    cases=reply.get("design", {}).get("candidates"),
+                )
+            records.append(item)
+            save(folder / "result.json", item)
+            print(
+                unit,
+                direction,
+                item["status"],
+                item.get("checks", item.get("open")),
+                flush=True,
+            )
+    save(root / "pin-sample/summary.json", records)
+    return dict(
+        cases=len(records),
+        packaged=sum(x["ok"] for x in records),
+        passed=sum(x["ok"] and set(x["checks"].values()) == {"PASS"} for x in records),
+    )
 
 
 def experiment(exe, root, before, api):
@@ -406,7 +507,7 @@ def experiment(exe, root, before, api):
         )
         print(name, summary["designs"][name]["checks"], flush=True)
 
-    for name in ("passive", "termination", "buffer", "bus"):
+    for name in ("passive", "termination", "buffer", "bus", "divider", "controller"):
         project(name, read(Path("examples/composition") / (name + ".json")))
     base = read(root / "passive/input.json")
     for parent, name, changes in variants():
@@ -431,6 +532,7 @@ def experiment(exe, root, before, api):
         api,
     )
     summary["controls"] = refusals(exe, root, api)
+    summary["pin_sample"] = controller_trials(exe, root, api, bpe)
     summary["daily"] = {}
     for name, binary, request in [
         ("old", before, base),

@@ -7,7 +7,7 @@ struct Slot {
     id: String,
     options: Vec<Value>,
 }
-fn modes(k: &str) -> Vec<(&'static str, &'static str)> {
+pub(crate) fn modes(k: &str) -> Vec<(&'static str, &'static str)> {
     match k {
         "uart" => vec![("TX", "output"), ("RX", "input")],
         "spi" => vec![

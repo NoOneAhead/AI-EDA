@@ -376,7 +376,9 @@ impl Circuit {
                 pins.insert(label, json!({"pad":i+1,"net":net}));
             }
             if let Some(roles) = p["roles"].as_object() {
-                for (pad, v) in roles {
+                for (pad, raw) in roles {
+                    let val = expr(raw, &env)?;
+                    let v = &val;
                     ensure(
                         pad.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
                             && s(v)

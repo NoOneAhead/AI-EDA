@@ -22,6 +22,11 @@ enum Change {
         port: String,
         net: Value,
     },
+    Mux {
+        id: String,
+        unit: String,
+        group: Value,
+    },
     Add {
         instance: Value,
     },
@@ -45,6 +50,17 @@ fn apply(rows: &mut Vec<Value>, change: Change) -> Res<()> {
         Change::Bind { id, port, net } => {
             let i = find(rows, &id)?;
             rows[i]["bind"][port] = net;
+        }
+        Change::Mux { id, unit, group } => {
+            let i = find(rows, &id)?;
+            let groups = rows[i]["mux"]
+                .as_array_mut()
+                .ok_or("E_MODULE pin groups required")?;
+            let target = groups
+                .iter_mut()
+                .find(|g| g["unit"] == unit)
+                .ok_or("E_MODULE absent unit")?;
+            *target = group;
         }
         Change::Add { instance } => {
             require(

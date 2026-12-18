@@ -256,6 +256,16 @@ def module_device(library, name, interface):
             check(model["package"] == part["package"] and len(model["document_sha256"]) == 64,
                   "E_PACKAGE_ORIGIN")
             dims = [axis[2] for axis in model["dimensions"]]
+            if "manufacturer_url" in model:
+                evidence = library / "system/evidence" / (name + ".json")
+                note = document(evidence)
+                check(model["source"] == f"library/system/evidence/{name}.json"
+                      and model["document_sha256"] == rb.sha(evidence.read_bytes())
+                      and note["mpn"] == name and note["url"] == model["manufacturer_url"]
+                      and note["page"] == model["page"] and note["units"] == "um"
+                      and model["dimensions"] == [[x-t, x, x+t] for x, t in
+                            zip(note["nominal"], note["plus_minus"], strict=True)],
+                      "E_ENVELOPE_TOLERANCE")
     else:
         data = library / "knowledge"
         entry = rb.reference(data / "index.json")["parts"][name]
