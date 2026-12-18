@@ -63,6 +63,83 @@ class DonorCuts(unittest.TestCase):
         nx.add_path(g, [x, ("tap", 2), y])
         self.assertEqual(shared_pair(g, terminals, via, 6), [])
 
+    def test_released_supply_returns(self):
+        """With a signal leg in place, flood from every through-via region on the plane."""
+        from common_024 import read
+        from ddr_reach_050 import Audit
+        import networkx as nx
+
+        store = Path(__file__).resolve().parents[1] / "output/bus-study"
+        data = read(store / "swap-support.json")
+        single = read(store / "swap-donor.json")
+        sol = read(store / "swap/stdout.json")["design"]["solution"]
+        geom = Audit(sol)
+        self.assertEqual(data["source"], single["source"])
+        self.assertEqual(set(data["removed"]), set(single["removed"])-set(single["ordinary"]))
+        modes = set()
+        for name, result in data["removed"].items():
+            self.assertEqual({k: v for k, v in result.items() if k not in ("support", "budget")},
+                             single["removed"][name])
+            if not result["paths"]:
+                continue
+            budget = result["budget"]
+            self.assertEqual(budget["left"] + sol["diagnostic"]["work"][name], sol["board"]["budget"])
+            entries = [dict(step, target=e["net"]) for r in sol["diagnostic"]["rounds"]
+                       for e in r.get("augment", []) if not e["accepted"]
+                       for step in e["trials"] if step["net"] == name]
+            self.assertEqual(entries, budget["rejected_augment"])
+            self.assertEqual(budget["rejected_work"], sum(e["cost"] for e in entries))
+            proof = result["support"]
+            if name in geom.sheets:
+                modes.add("plane")
+                loose = Audit(dict(sol, routes=[r for r in sol["routes"] if r["net"] != name]))
+                pins = [i for i, p in geom.pins.items() if p["net"] in result["paths"] and not geom.enumerate(i)[-1]]
+                self.assertEqual({r["pin"] for r in proof["launches"]}, set(pins))
+                for pin in pins:
+                    self.assertEqual({tuple(r["leg"]["vias"][0]["at"]) for r in proof["launches"] if r["pin"] == pin},
+                                     loose.enumerate(pin)[-1])
+                for launch in proof["launches"]:
+                    g = nx.Graph()
+                    for j, zones in launch["tap_to_regions"].items():
+                        g.add_edges_from(("plane", tuple(z)) for z in zones)
+                    self.assertEqual(set(launch["terminals"]), {s for s, p in geom.pins.items() if p["net"] == name})
+                    for pin, zones in launch["terminals"].items():
+                        g.add_edges_from((pin, tuple(z)) for z in zones)
+                    reached = nx.node_connected_component(g, "plane")
+                    self.assertEqual(sorted(set(launch["terminals"]) - reached), launch["missing"])
+                    self.assertTrue(launch["missing"])
+                    retained = [r for r in sol["routes"] if r["net"] != name]
+                    for key in launch["missing"]:
+                        def exposed(remove):
+                            kept = [r for r in retained if r["net"] not in remove]
+                            scratch = Audit(dict(sol, routes=kept + [launch["leg"]]))
+                            return scratch.enumerate(key)[-1]
+                        for release in launch["release_options"][key]:
+                            self.assertTrue(set(release) <= set(single["ordinary"]))
+                            self.assertTrue(exposed(release))
+                            for k in release:
+                                self.assertFalse(exposed(set(release)-{k}))
+            else:
+                modes.add("tree")
+                for target, case in proof["cases"].items():
+                    self.assertEqual(case["status"], "single_site_conflict")
+                    self.assertTrue(case["conflicts"])
+                    for clash in case["conflicts"]:
+                        x, y, u, v = clash["bounds"]
+                        self.assertLess((x-u)**2 + (y-v)**2, proof["min_separation_um"]**2)
+                        for net in (name, target):
+                            g = nx.Graph()
+                            for j, zones in proof["tap_to_regions"].items():
+                                g.add_edges_from((int(j), tuple(z)) for z in zones)
+                            terminals = proof["terminals"][net]
+                            for key, zones in terminals.items():
+                                g.add_edges_from((key, tuple(z)) for z in zones)
+                            start = next(iter(terminals))
+                            self.assertTrue(set(terminals) <= nx.node_connected_component(g, start))
+                            g.remove_node(clash["region"])
+                            self.assertFalse(set(terminals) <= nx.node_connected_component(g, start))
+        self.assertEqual(modes, {"plane", "tree"})
+
     def test_joint_cuts(self):
         """Rebuild incidence graphs and remove each candidate articulation independently."""
         from itertools import combinations

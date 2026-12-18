@@ -342,6 +342,16 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 判据基于两个不同普通贯孔的最小孔心距 754 µm。区域包围盒的对角线严格小于该间距时，区域至多容纳一个孔。若删掉两个这样的区域后，三条网各自至少有一对端子不通，则至少需要三个不同孔，两个区域最多容纳两个。仅做单区域检查会漏掉最后 5 例。A7 在引出初筛即无法通过。独立离线计算耗时 65.240 秒，使用四个工作进程，无新增引擎调用。结果限于这份铜图、44 种单端引出和近似区域图。不能由此断言连续几何无解、其他工艺无解或三网调整无解。
 
+## 地和供电能否接回
+
+[供电复查](../output/bus-study/swap-support.json)沿用 103 网原铜，不改变求解预算。重新移开 16 条地、供电和参考网各自的铜，保留焊盘，与[单网释放档案](../output/bus-study/swap-donor.json)逐项比较。只有 GND 和 MPU 能给开路信号提供通道，目标都是 BA0。
+
+- **MPU** 共有 17 个端子。BA0 和 MPU 各自在移除对方的区域图中可达，但都必须经过同一个孔区。该区包围盒约 9.945 × 0.020 µm，不能容纳两个孔心距至少 754 µm 的贯孔。单独增加 MPU 预算不能消除这项冲突。
+- **GND** 先移开地线与地孔，允许所有可钻孔区接地。BA0 的 U1.C4 有两条可用引出方式，终点都是同一处。每次只放入其中一条短线及其过孔，再从所有可用孔区反查 226 个地端子。两次都只有 U1.B4 失去回到地层的通道。对这个端子重算 44 种引出，只有临时释放 A3 这一组最小普通网调整能提供孔心。A3 自身能否接回仍需共同求解。
+- **开销** 原求解中未获采纳的联合搜索向 GND 扣了 25,393 步，其中 A12、BA2、A3、CKE 四次尝试均缺 U1.B4，合计 25,228 步。这是可以尝试提前筛掉的开销上界，尚未节省任何一步。独立供电复查用时 22.627 秒，无新增引擎调用。全量双网与供电合跑用时 80.927 秒，双网结果相同。
+
+区域模型采用名义几何、近似多边形和有限引出。地层复查允许原网借用所有地焊盘并假设所有候选孔可直接接入整面地。通过可达性要求后仍需实际铜、配对回流、DRC、端子中心路径和完整制造回读。
+
 ## 两阶段程序和实际成本
 
 [供电程序](../output/bus-study/taplink/cost.json)对应 `111fe471`，SHA-256 为 `575a4d590662c41faffbe61eccb09e9631a85aea904f7ac450d98ce39dc5a199`。[联合程序](../output/bus-study/swap/cost.json)为 `6fed37a2da23348ae0ba10519ff0bafb458841c5576195956cca2b6b4340309d`。各自冻结后详细冷算两次，仅外层耗时不同，默认简报的修订、连通与失败相符，均未写出 DDR 工程包。
@@ -410,6 +420,7 @@ python -B experiments/ddr_reach_050.py --input "$study/tree/stdout.json" --out b
 python -B experiments/ddr_reach_050.py --input "$study/taplink/stdout.json" --out build/bus-taplink-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
 python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
 python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-joint.json --joint-cuts
+python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-support.json --support-cuts
 python -B -m unittest test_ddr_witness.DonorCuts -v
 ```
 
@@ -432,6 +443,7 @@ for label in ("initial", "repeat", "compact"):
 actual = replay_board_edits(d/"taplink", d/"taplink-screen.json", exe)
 assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"swap-screen.json")["rows"]]
 assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
+assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
 python -B experiments/test_ddr_witness.py "$study/taplink" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
 ```
@@ -450,11 +462,11 @@ python -B experiments/test_ddr_witness.py "$study/taplink" build/bus-replay/init
 
 相对 `5cfe6677`，通用 Rust 代码含测试 +438/−11 行，板型专用代码 0 行，独立验证与反例 +282/−11 行。复用原有候选搜索、按网计量、冷算脚本、独立铜图与单变量试验数据。没有扩展板型。Rust 全量 753 通过、0 失败、1 忽略，格式、离线全目标 Clippy 及 4 项独立区域图测试通过。原始失败、冷算与复验档案都保留。
 
-相对 `5a83e9ab`，通用 Rust 内核和测试 +588/−27 行，其中供电改动 +261/−27 行，联合引出 +327/−0 行。板型专用 Rust 代码 0 行。独立复核、区域分析及反例 +737/−32 行。复用原入口、供电图、通孔工艺、逐网计量、网格搜索、整板验证和既有验收脚本。Rust 两阶段全量分别 755、756 通过，均 0 失败、1 忽略，格式和离线 Clippy 全目标通过。独立区域图测试 8 项。可用 `5a83e9ab` 的程序回放 `relay` 对 `tree` 的限额，用 `111fe471` 的程序回放 `tree` 对 `taplink` 的限额，均在当前验证脚本中附加 `--sweep`。
+相对 `5a83e9ab`，通用 Rust 内核和测试 +588/−27 行，其中供电改动 +261/−27 行，联合引出 +327/−0 行。板型专用 Rust 代码 0 行。独立复核、区域分析及反例第一阶段 +737/−32 行，供电复查另加 +139/−2 行。复用原入口、供电图、通孔工艺、逐网计量、网格搜索、整板验证和既有验收脚本。Rust 两阶段全量分别 755、756 通过，均 0 失败、1 忽略，格式和离线 Clippy 全目标通过。独立区域图测试 9 项通过。可用 `5a83e9ab` 的程序回放 `relay` 对 `tree` 的限额，用 `111fe471` 的程序回放 `tree` 对 `taplink` 的限额，均在当前验证脚本中附加 `--sweep`。
 
 ## 下一阶段的可执行计划
 
-1. **为地或电源支路留出本来就有的预算。** 普通信号双网复查已找出 258 组冲突，优先从 GND 和 MPU 原搜索的失败尝试中回收额度。按孔位的真正阻挡者选择局部支路，尝试让 BA0 通过。用原修订对照端子至最近供电面的路径、必需网、回流投影和余下端子的可用孔。保持至少 103 网与 90 对配长、原单网 30,000 步、整板 1,500,000 步、零人工改板。失败要保留旧铜并计费。对原 102 网铜也保留另一条搜索路径，避免当前 103 网方案过早用尽可选孔位。
+1. **提前保护关键地端子，联合分配引出孔。** 从 A3、BA0 与 U1.B4 的冲突开始，在原有候选选择阶段保留供电回接通道。先验证引出与回接，再花预算搜索长主干。对未保留备选孔和保留备选孔两种顺序做冻结对照，记录实际节省、误拒以及能否增加连通。对 102 网和 103 网两份原铜分别评估，避免假定最新铜适合所有后续修改。维持单网 30,000 步、整板 1,500,000 步、零人工改板，至少保住 103 网和 90 对配长。失败全计费并恢复原铜。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。

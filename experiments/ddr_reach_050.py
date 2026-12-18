@@ -284,7 +284,7 @@ def restoration(geom, access, graph, via, donor, targets):
     return record
 
 
-def solve(geom, slots, cut, *, check_donor=False, joint=()):
+def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None):
     b = geom.b
     levels = [
         level_id
@@ -300,7 +300,7 @@ def solve(geom, slots, cut, *, check_donor=False, joint=()):
 
     arr = [i for i in geom.entries if filterentry(i)]
     donor = None
-    extra = [i for i, p in geom.pins.items() if p["net"] in cut] if joint else []
+    extra = [i for i, p in geom.pins.items() if p["net"] in cut] if joint or plane else []
     if check_donor and len(cut) == 1 and cut.isdisjoint(geom.sheets | geom.protected | geom.primary):
         candidate = next(iter(cut))
         ids = [i for i, p in geom.pins.items() if p["net"] == candidate]
@@ -425,6 +425,15 @@ def solve(geom, slots, cut, *, check_donor=False, joint=()):
         tap_to_regions=adjacency,
         terminal_regions={i: access[i] for i in slots},
     )
+    if plane:
+        assert cut == {plane} and plane in geom.sheets and not slots
+        result["terminal_regions"] = access
+        G.add_edges_from((("plane", plane), ("tap", j)) for j in range(len(via)))
+        G.add_node(("plane", plane))
+        for key, zones in access.items():
+            G.add_edges_from((("pin", key), zone) for zone in zones)
+        reached = nx.node_connected_component(G, ("plane", plane))
+        result["missing"] = sorted(key for key in extra if ("pin", key) not in reached)
     if joint:
         result["joint"] = joint_proof(geom, G, access, via, cut, joint)
     if donor and best:
@@ -507,6 +516,49 @@ def joint_worker(solution, task):
     return dict(result["joint"], tap_to_regions=result["tap_to_regions"])
 
 
+def support_trials(sol, geom, name, targets):
+    """Probe a supply release which unlocked at least one ordinary open signal."""
+    if name not in geom.sheets:
+        pins = [key for key, p in geom.pins.items() if p["net"] in targets]
+        trial = solve(geom, pins, {name}, joint=targets)
+        return dict(trial["joint"], tap_to_regions=trial["tap_to_regions"])
+
+    # Give the plane every drill region, ignoring competition even between
+    # its own branches. Keep all package pads in place. Commit only one
+    # candidate signal launch at a time, omitting the remaining signal.
+    retained = [r for r in sol["routes"] if r["net"] != name]
+    loose = Audit(dict(sol, routes=retained))
+    ordinary = {r["net"] for r in retained} - geom.primary - geom.protected - geom.sheets
+    via = next(v for r in sol["routes"] for v in r["vias"])
+    rows = []
+    for pin, p in geom.pins.items():
+        k = p["net"]
+        if k not in targets or geom.enumerate(pin)[-1]:
+            continue
+        for at, line in loose.patterns(pin):
+            if loose.limit(Point(at), k, 0) != 5 or loose.limit(line, k, p["l"]) != 5:
+                continue
+            path = [list(map(int, xy)) for xy in line.coords]
+            leg = dict(net=k, vias=[dict(via, at=at)],
+                       lines=[[a, b, p["l"]] for a, b in zip(path, path[1:])])
+            world = Audit(dict(sol, routes=retained + [leg]))
+            test = solve(world, [], {name}, plane=name)
+            options = {key: list(map(sorted, launch_cuts(world, key, ordinary))) for key in test["missing"]}
+            rows.append(dict(pin=pin, net=k, leg=leg, missing=test["missing"], release_options=options,
+                             terminals=test["terminal_regions"], tap_to_regions=test["tap_to_regions"]))
+    return dict(launches=rows,
+                scope="Each isolated terminal separately, only the finite surface patterns. "
+                      "Every drill region may reach the declared plane. A remaining path is not a repair.")
+
+
+def support_debits(sol, name):
+    trials = [dict(target=t["net"], **item) for r in sol["diagnostic"]["rounds"]
+              for t in r.get("augment", []) if not t["accepted"]
+              for item in t["trials"] if item["net"] == name]
+    return dict(left=sol["board"]["budget"] - sol["diagnostic"]["work"][name],
+                rejected_augment=trials, rejected_work=sum(t["cost"] for t in trials))
+
+
 def joint_trials(geom, sol, pins, ordinary):
     """All two-donor supersets of the finite access cuts, including nonminimal releases."""
     from concurrent.futures import ProcessPoolExecutor
@@ -546,6 +598,8 @@ def main():
                    help="also remove each ordinary signal in turn and check shared mandatory drill regions")
     p.add_argument("--joint-cuts", action="store_true",
                    help="check both finite surface escapes, then evaluate pairs of ordinary releases")
+    p.add_argument("--support-cuts", action="store_true",
+                   help="remove each supply or reference in turn and test whether its terminals can return")
     opt = p.parse_args()
     r = read(opt.input)
     blocked = "route_screen" in r
@@ -583,6 +637,9 @@ def main():
         + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
     signals = names - geom.primary - geom.protected - geom.sheets
+    if opt.support_cuts:
+        assert blocked
+        opt.release_each.extend(sorted(names - signals - geom.protected - set(opt.release_each)))
     if opt.joint_cuts:
         assert blocked
         result["joint"] = joint_trials(geom, r, slots, signals)
@@ -610,6 +667,9 @@ def main():
     )
     for key in opt.release_each:
         trial = solve(geom, slots, {key}, check_donor=opt.donor_cuts)
+        if opt.support_cuts and trial["paths"] and key in geom.primary | geom.sheets:
+            trial["support"] = support_trials(r, geom, key, sorted(trial["paths"]))
+            trial["budget"] = support_debits(r, key)
         result["removed"][key] = trial
         if not opt.donor_cuts or trial["paths"]:
             save(opt.out, result)
