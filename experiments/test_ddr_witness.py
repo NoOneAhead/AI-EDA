@@ -37,7 +37,7 @@ class DonorCuts(unittest.TestCase):
         self.archived_regions("tree")
 
     def test_link_and_swap_donor_regions(self):
-        for name in ("taplink", "swap"):
+        for name in ("taplink", "swap", "center"):
             with self.subTest(name=name):
                 self.archived_regions(name)
 
@@ -425,6 +425,26 @@ def controls(before, after, root=Path(".")):
             check("changed_suffix", "enclosure suffix", lambda s, c, d: d["rounds"][-1].update(cost=1))
             check("lost_retry", "enclosure suffix",
                   lambda s, c, d: next(r["transfer"] for r in d["rounds"] if "transfer" in r).pop())
+        elif "window" in proof:
+            def choice(d):
+                return next(e for e in d["rounds"][-1]["access_windows"] if e["accepted"])
+
+            def portal(d):
+                return choice(d)["attempts"][-1]
+
+            check("hidden_candidate", "window prefix", lambda s, c, d: choice(d).update(accepted=False))
+            check("false_owner", "window domains", lambda s, c, d: choice(d).update(donor=choice(d)["net"]))
+            check("unpaid_retry", "window ledger", lambda s, c, d: d["rounds"][-1].update(cost=0))
+            check("unpaid_grid", "window search", lambda s, c, d: portal(d)["windows"][0].update(face=1))
+            check("buried_teleport", "window barrels", lambda s, c, d: choice(d).update(back=choice(d)["entry"]))
+            check("fake_escape", "window sections", lambda s, c, d: choice(d).update(launch=[]))
+            check("false_donor_length", "window lengths", lambda s, c, d: portal(d).update(donor_um=0))
+            check("lost_plane_pin", "window ground", lambda s, c, d: portal(d)["repairs"][0]["pins"].pop())
+            check("hidden_drill", "window placement", lambda s, c, d: portal(d)["windows"][0].update(probe=1))
+            check("wrong_window", "window placement", lambda s, c, d: portal(d)["windows"][0].update(site=[0, 0]))
+            if "first" in portal(after["design"]["solution"]["diagnostic"])["windows"][0]:
+                check("false_span", "window midpoint", lambda s, c, d: portal(d)["windows"][0].update(span_um=0))
+                check("wrong_normal", "window midpoint", lambda s, c, d: portal(d)["windows"][0].update(axis=[0, 0]))
         elif "swap" in proof:
             def exchange(d):
                 return next(r for r in d["rounds"][-1]["escape_swaps"] if r["accepted"])
@@ -1200,13 +1220,157 @@ def swap_limits(request, earlier, final, exe, digest, bpe, *, saved=0):
     return rows
 
 
+def window_limits(request, earlier, final, exe, digest, bpe):
+    """One less unit in the winning inner-layer search must leave the previous copper intact."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    stage = final["diagnostic"]["rounds"][-1]
+    events = stage["access_windows"]
+    i, chosen = next((j, e) for j, e in enumerate(events) if e["accepted"])
+    trial = chosen["attempts"][-1]
+    last = trial["windows"][-1]["links"][-1]
+    # The single-layer search receives one third of the available balance.
+    cap = earlier["expanded"] + sum(sum(e["charges"].values()) for e in events[:i+1]) + 2*last["cost"]
+    rows = []
+    for limit, ref in [(cap-1, earlier), (cap, final)]:
+        wire = []
+        start = time.perf_counter()
+        sol = run(dict(request, board_limit=limit), exe=exe, wire=wire)
+        seconds = time.perf_counter()-start
+        diag = sol["diagnostic"]
+        step = diag["rounds"][-1]
+        observed = step["access_windows"]
+        bill = dict(earlier["diagnostic"]["work"])
+        for row in observed:
+            for k, cost0 in row["charges"].items():
+                bill[k] += cost0
+        w.need(sha(exe) == digest and diag["rounds"][:-1] == earlier["diagnostic"]["rounds"]
+               and observed[:i] == events[:i] and bill == diag["work"]
+               and sol["expanded"] == step["expanded"] == sum(bill.values()) <= limit
+               and step["cost"] == sol["expanded"]-earlier["expanded"]
+               and max(bill.values()) <= request["board"]["budget"]
+               and sol["revision"] == w.digest([sol["key"], sol["routes"]])
+               and all(sol[k] == ref[k] for k in ("board", "pins", "routes", "revision", "key", "open",
+                                                    "connected", "geometry_drc", "coupled", "return_risk"))
+               and not sol["qualified"] and w.inspect(sol)["remaining"] == ref["open"], "window rollback")
+        if limit == cap:
+            w.need(step == stage, "window commit")
+        else:
+            aborted = observed[i]["attempts"][len(chosen["attempts"])-1]
+            failed = aborted["windows"][0]
+            w.need(not any(t["accepted"] for t in observed) and aborted["issue"] == "remote access"
+                   and aborted["repairs"] == trial["repairs"] and aborted["restore"] == trial["restore"]
+                   and failed == dict(trial["windows"][0], links=failed["links"])
+                   and failed["links"][0] == dict(last, cost=last["cost"]-1), "window abort")
+        rows.append(dict(limit=limit, expanded=sol["expanded"], revision=sol["revision"],
+                         connected=sol["connected"], stage=step, cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
+def resolve_web(request, final, exe, digest, bpe):
+    """Vary one process floor and reroute, independently of the fixed-copper checks."""
+    import math
+    import time
+    from common_024 import read, run, sha
+    from composition import cost
+    floor = read("library/hdi/index.json")["entries"][request["board"]["process"]]["min_line"]
+    rows = []
+    from shapely import LineString, Point
+    (base,) = [t for t in final["diagnostic"]["rounds"][-1]["access_windows"] if t["accepted"]]
+    for value in range(floor, floor+8):
+        q = deepcopy(request)
+        q["board"]["rules"]["plane_web_um"] = value
+        wire = []
+        start = time.perf_counter()
+        sol = run(q, exe=exe, wire=wire)
+        seconds = time.perf_counter()-start
+        data = sol["diagnostic"]
+        check = w.inspect(sol)
+        w.need(sha(exe) == digest and sol["geometry_drc"] and not sol["qualified"]
+               and sol["pins"] == final["pins"]
+               and sol["board"] == dict(final["board"], rules=dict(final["board"]["rules"], plane_web_um=value))
+               and w.digest([sol["key"], sol["routes"]]) == sol["revision"]
+               and not check["above"] and not check["unevaluated"] and check["remaining"] == sol["open"]
+               and sum(data["work"].values()) == sol["expanded"] <= q["board_limit"]
+               and max(data["work"].values()) <= q["board"]["budget"], "web reroute")
+        holes = [(r["net"], v) for r in sol["routes"] for v in r["vias"]]
+        worst = min(math.dist(v["at"], other["at"]) - (
+                    v["land" if plane == k else "anti"]+other["land" if plane == n else "anti"])/2
+                    for i, (k, v) in enumerate(holes) for n, other in holes[:i]
+                    for plane in set(sol["board"]["planes"].values()) if k != plane or n != plane)
+        w.need(worst >= value, "plane web clearance")
+        attempts = [t for e in data["rounds"] for t in e.get("access_windows", [])]
+        candidates = [t for t in attempts if t["accepted"]]
+        target = [t for t in attempts if (t["net"], t["donor"]) == (base["net"], base["donor"])]
+        trace_gap = None
+        if any(t["accepted"] for t in target):
+            hole = next(r for r in sol["routes"] if r["net"] == base["net"])["vias"][-1]
+            trace_gap = min(Point(hole["at"]).distance(LineString([a, z]))
+                            for r in sol["routes"] if r["net"] != base["net"] for a, z, _ in r["lines"])
+            trace_gap -= (hole["land"] + sol["board"]["line"])/2
+            w.need(trace_gap >= sol["board"]["gap"], "window foreign trace")
+        if value == floor:
+            w.need(sol["routes"] == final["routes"], "explicit web default")
+        rows.append(dict(web_um=value, min_um=worst, request=w.digest(q), key=sol["key"], revision=sol["revision"],
+                         opened=sol["open"], connected=sol["connected"], expanded=sol["expanded"],
+                         risk=sol["return_risk"], accepted=candidates, trace_gap_um=trace_gap,
+                         rejected=[t for t in target if not t["accepted"]], checked=check["evaluated"],
+                         cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
+def web_checks(request, final, exe, digest, bpe):
+    """Keep the complete copper fixed. Change only the explicit minimum plane web."""
+    import math
+    from common_024 import read, run, sha
+    from composition import cost
+    import time
+
+    board = request["board"]
+    floor = read("library/hdi/index.json")["entries"][board["process"]]["min_line"]
+    rows = []
+    for value in range(floor, floor+4):
+        deck = dict(board, rules=dict(board["rules"], plane_web_um=value))
+        query = dict(op="check", board=deck, routes=final["routes"])
+        wire = []
+        start = time.perf_counter()
+        verdict = run(query, exe=exe, strict=False, wire=wire)
+        seconds = time.perf_counter()-start
+        # Independently identify conflicting barrel pairs on real plane layers.
+        conflicts = []
+        holes = [(r["net"], v) for r in final["routes"] for v in r["vias"]]
+        for i, (k, v) in enumerate(holes):
+            for n, other in holes[:i]:
+                distance = math.dist(v["at"], other["at"])
+                if distance >= (v["anti"]+other["anti"])/2+value:
+                    continue
+                for layer, plane in board["planes"].items():
+                    if k == n == plane:
+                        continue
+                    copper = (v["land" if plane == k else "anti"]+other["land" if plane == n else "anti"])/2
+                    if distance < copper + value:
+                        conflicts.append(dict(layer=layer, nets=[k, n], centers=[v["at"], other["at"]],
+                                              gap_um=distance-copper))
+        w.need(sha(exe) == digest and
+               (verdict.get("code") == "E_HDI" and "via conflict" in verdict["error"] if conflicts else
+                verdict["geometry_drc"] and verdict["open"] == final["open"] and not verdict["qualified"]),
+               "plane web replay")
+        rows.append(dict(web_um=value, revision=final["revision"], input=w.digest(query),
+                         conflicts=conflicts, error=verdict.get("error"), cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
 def translated_swaps(request, final, exe, digest, bpe, root):
     """Exercise geometry and name dependence through ordinary explicit solves."""
     from common_024 import run, sha
     from composition import cost
     import time
 
-    event = next(r for r in final["diagnostic"]["rounds"][-1]["escape_swaps"] if r["accepted"])
+    stage = final["diagnostic"]["rounds"][-1]
+    kind = "access_windows" if "access_windows" in stage else "escape_swaps"
+    event = next(r for r in stage[kind] if r["accepted"])
     pitch = request["board"]["coupled"][0]["via_pitch_um"]
     names = {event[k]: event[k] + "_wire" for k in ("net", "donor")}
     original = {r["net"]: r for r in final["routes"]}
@@ -1241,9 +1405,25 @@ def translated_swaps(request, final, exe, digest, bpe, root):
             expected[name] = dict(old, net=name, lines=[[move(a), move(z), l] for a, z, l in old["lines"]],
                                   vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
         different = sorted(k for k in expected if expected[k] != actual.get(k))
-        (choice,) = [r for r in diag["rounds"][-1]["escape_swaps"] if r["accepted"]]
-        planned = dict(event, **{k: move(event[k]) for k in
-                                  ("launch", "replacement", "exit", "shifted", "guide", "site")})
+        (choice,) = [r for r in diag["rounds"][-1][kind] if r["accepted"]]
+        if kind == "access_windows":
+            planned = deepcopy(event)
+            for field in ("entry", "exit", "back"):
+                planned[field] = move(planned[field])
+            def shift(lines):
+                return [[move(a), move(b), l] for a, b, l in lines]
+            planned["launch"] = shift(event["launch"])
+            planned["charges"] = {rename.get(n, n): cost for n, cost in planned["charges"].items()}
+            for step in planned["attempts"]:
+                step["escape"] = shift(step["escape"])
+                step["site"] = move(step["site"])
+                for hole in step.get("windows", []):
+                    hole["site"] = move(hole["site"])
+                    if "first" in hole:
+                        hole["first"] = move(hole["first"])
+        else:
+            planned = dict(event, **{k: move(event[k]) for k in
+                                      ("launch", "replacement", "exit", "shifted", "guide", "site")})
         for k in ("net", "donor"):
             planned[k] = rename.get(planned[k], planned[k])
         w.need(expected.keys() == actual.keys() and choice == planned
@@ -1364,6 +1544,11 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
+        if "access_windows" in final["diagnostic"]["rounds"][-1]:
+            result["window_limits"] = window_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+            result["web"] = web_checks(request, final, exe, digest, bpe)
+            result["rerouted"] = resolve_web(request, final, exe, digest, bpe)
+            result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
         if "escape_swaps" in final["diagnostic"]["rounds"][-1]:
             earlier = old["design"]["solution"]
             saved = 0

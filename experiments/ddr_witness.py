@@ -1962,6 +1962,137 @@ def enclosed_face(sol, routes, pin_id):
                 free_area_um2=round(pockets[0].area, 2))
 
 
+def remote_access(old, new, prior, now, changed):
+    """Reconstruct the retained sections, the clipped plane and the remote drill window."""
+    from ddr_reach_050 import Audit, separation
+    from shapely import Point
+    import networkx as nx
+
+    x, y = old["diagnostic"], new["diagnostic"]
+    stage = y["rounds"][-1]
+    events = stage["access_windows"]
+    chosen = [e for e in events if e["accepted"]]
+    need(y["rounds"][:-1] == x["rounds"] and len(chosen) == 1, "window prefix")
+    event = chosen[0]
+    k, d = event["net"], event["donor"]
+    g = Audit(old)
+    protected = g.primary | g.protected | g.sheets
+    need(set(changed) == {d, g.b["ground"]} and set(now)-set(prior) == {k}
+         and {k, d}.isdisjoint(protected) and d in prior and k in old["open"], "window domains")
+    bill = dict(x["work"])
+    for e in events:
+        a, donor = e["net"], e["donor"]
+        need(a in old["open"] and donor in prior and {a, donor}.isdisjoint(protected)
+             and set(e["charges"]) <= {a, donor} | g.sheets
+             and all(cost > 0 for cost in e["charges"].values())
+             and all(t.get("accepted") or t.get("issue") for t in e["attempts"])
+             and sum(bool(t.get("accepted")) for t in e["attempts"]) == int(e["accepted"]),
+             "window charges")
+        for name, cost in e["charges"].items():
+            bill[name] += cost
+    need(bill == y["work"] and stage["expanded"] == new["expanded"]
+         and stage["cost"] == new["expanded"]-old["expanded"], "window ledger")
+    trial = event["attempts"][-1]
+    probes = trial["windows"]
+    paid = sum(t["face"] + sum(z["cost"] for z in t["links"]) for t in probes)
+    need(trial.get("accepted") and event["charges"][k] == 1 + trial["probes"] + paid
+         and trial["restore"] > 0 and trial["restore"] < event["charges"][d], "window search")
+    pin, owner = g.pins[event["pin"]], g.pins[event["owner"]]
+    (far,) = [p for p in new["pins"] if p["net"] == k and p != pin]
+    entry, exit_at, back = (event[n] for n in ("entry", "exit", "back"))
+    kept = [v for v in prior[d]["vias"] if v["at"] not in (entry, exit_at)]
+    need(pin["net"] == k and owner["net"] == d and pin["l"] == owner["l"]
+         and [v["at"] for v in now[k]["vias"][:2]] == [entry, exit_at]
+         and all(v in prior[d]["vias"] for v in now[k]["vias"][:2])
+         and now[d]["vias"][:-1] == kept and back in [v["at"] for v in kept]
+         and now[d]["vias"][-1]["at"] == trial["site"], "window barrels")
+
+    def walk(lines, start, end):
+        graph = nx.Graph()
+        graph.add_edges_from((tuple(x), tuple(z)) for x, z, _ in lines)
+        return bool(lines) and tuple(start) in graph and tuple(end) in graph and nx.has_path(
+            graph, tuple(start), tuple(end))
+
+    shared = [e for e in prior[d]["lines"] if e in now[k]["lines"]]
+    escape = event["launch"]
+    need(len({l for _, _, l in shared}) == 1 and walk(shared, entry, exit_at)
+         and walk(escape, pin["at"], entry) and walk(trial["escape"], owner["at"], trial["site"])
+         and all(e in now[k]["lines"] for e in escape)
+         and all(e in now[d]["lines"] for e in trial["escape"])
+         and walk([e for e in now[d]["lines"] if e[-1] == event["layer"]], trial["site"], back)
+         and all(e in now[d]["lines"] for e in prior[d]["lines"]
+                 if e[-1] not in (event["layer"], shared[0][2]) and owner["at"] not in e[:2]),
+         "window sections")
+    previous, actual = measure_all(old, {d})[0], measure_all(new, {k, d})[0]
+    need(close(actual[d]["total_um"], trial["donor_um"]) and close(actual[k]["total_um"], trial["length_um"]),
+         "window lengths")
+
+    plane = g.b["ground"]
+    both = [p for p in old["pins"] if p["net"] == plane]
+    ground = [plane_distances(routes[plane], both) for routes in (prior, now)]
+    joints = {(*xy, l) for a, z, l in prior[plane]["lines"] if [a, z, l] in now[plane]["lines"]
+              for xy in (a, z)}
+    loose = [p["id"] for p in both if (*p["at"], p["l"]) not in joints]
+    need(len(trial["repairs"]) == 1 and trial["repairs"][0]["net"] == plane
+         and loose == trial["repairs"][0]["pins"] and loose
+         and trial["repairs"][0]["cost"] + len(event["attempts"]) == event["charges"][plane]
+         and prior[plane]["vias"] == now[plane]["vias"], "window ground")
+
+    # Remove just the remote tail. Check every preceding drill against
+    # actual pad, mask, barrel and track clearances in that intermediate state.
+    stem = dict(now[k], lines=escape + shared, vias=now[k]["vias"][:2])
+    world = Audit(dict(new, routes=[r for r in new["routes"] if r["net"] != k] + [stem]))
+    holes = {tuple(at.coords[0]) for at, _, _, _, _, kind in world.entries if kind == "via"}
+    sep, pitch = separation(world), world.pitch
+    half = pitch // 2
+    offset = math.ceil(math.sqrt(sep**2 - half**2))
+    radius = 2 * radius_by_net(old)[k]
+    sites = set()
+    for x0, y0 in holes:
+        for sign in (-1, 1):
+            if (x0+pitch, y0) in holes:
+                sites.add((x0+half, y0+sign*offset))
+            if (x0, y0+pitch) in holes:
+                sites.add((x0+sign*offset, y0+half))
+    sites = sorted((math.dist(far["at"], s), s) for s in sites if math.dist(far["at"], s) <= radius)
+    valid = [(i, list(pt)) for i, (_, pt) in enumerate(sites, 1) if world.limit(Point(pt), k, 0) == 5]
+    chosen_site = now[k]["vias"][-1]["at"]
+    item = probes[0]
+    need(valid and [(p["probe"], p.get("first", p["site"])) for p in probes] == valid[:1]
+         and item["site"] == chosen_site
+         and walk([e for e in now[k]["lines"] if e[-1] == far["l"]], far["at"], chosen_site)
+         and walk([e for e in now[k]["lines"] if e[-1] == item["links"][-1]["layer"]], exit_at, chosen_site),
+         "window placement")
+    original = valid[0][1]
+    adjacent = sorted(holes, key=lambda xy: math.dist(xy, original))[:2]
+    median = [(a+b)/2 for a, b in zip(*adjacent)]
+    normal = [(a-b)/offset for a, b in zip(original, median)]
+    need(math.dist(*adjacent) == pitch and sorted(map(abs, normal)) == [0, 1], "window axis")
+
+    def along(i):
+        return [x+i*d for x, d in zip(original, normal)]
+
+    usable = []
+    for i in range(33):
+        pt = along(i)
+        if math.dist(far["at"], pt) > radius or world.limit(Point(pt), k, 0) != 5:
+            break
+        usable.append(pt)
+    if "first" in item:
+        need(item["axis"] == normal and item["span_um"] == len(usable)-1
+             and chosen_site == usable[len(usable)//2] and trial["probes"] == item["probe"]+min(len(usable), 32),
+             "window midpoint")
+    else:
+        need(chosen_site == original and trial["probes"] == item["probe"], "window tangent")
+    nearest = sorted(math.dist(chosen_site, pt) for pt in holes)[:2]
+    need(nearest[0] == nearest[1] and sep <= nearest[0] and sep <= math.dist(original, adjacent[0]) < sep+1,
+         "window spacing")
+    return dict(signal=k, donor=d, stage=stage, previous=previous, actual=actual,
+                pitch_um=pitch, offset_um=offset, separation_um=sep, observed_um=nearest,
+                candidates=len(sites), legal=valid, usable=usable, ground_pins=len(both), detached=loose,
+                max_plane_um=[max(a.values()) for a in ground], total_plane_um=[sum(a.values()) for a in ground])
+
+
 def enclosure_proof(old, new, root):
     """A debit reduction is admissible only on identical copper and matched failed proposals."""
     from common_024 import read
@@ -2090,6 +2221,8 @@ def compare_mesh(before, after, root):
     extra = {}
     if pruning:
         extra["enclosure"] = enclosure_proof(old, new, root)
+    elif "access_windows" in newer["rounds"][-1]:
+        extra["window"] = remote_access(old, new, prior, now, changed)
     elif "escape_swaps" in newer["rounds"][-1]:
         extra["swap"] = swap_proof(old, new, prior, now, changed)
     elif link:

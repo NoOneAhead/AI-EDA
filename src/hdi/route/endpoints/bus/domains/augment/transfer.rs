@@ -8,7 +8,7 @@ struct Seed {
     reverse: bool,
     leg: Run,
 }
-fn rays(net: &str, p: &Pin, at: Pt, b: &Board) -> Vec<Run> {
+pub(super) fn rays(net: &str, p: &Pin, at: Pt, b: &Board) -> Vec<Run> {
     let delta = at.minus(p.at);
     let span = delta.0.abs().min(delta.1.abs());
     let diag = Pt(delta.0.signum() * span, delta.1.signum() * span);

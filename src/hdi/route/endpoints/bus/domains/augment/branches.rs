@@ -215,5 +215,6 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
     }
     junction::run(b, m, runs, open, goals, history, &layers);
     swap::run(b, m, runs, open, goals, history, &layers);
+    portal::run(b, m, runs, open, goals, history, &layers);
     Ok(())
 }
