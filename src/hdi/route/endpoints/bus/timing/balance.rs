@@ -211,7 +211,7 @@ fn joint_timing_only_clips_orthogonal_turns() {
 
 // Whole planar components, independent of segment order and direction.
 // Both ends must be through barrels and no barrel can leave along the middle.
-fn sections(lines: &[(Pt, Pt, usize)], holes: &Set<Pt>) -> Vec<Vec<usize>> {
+pub(super) fn sections(lines: &[(Pt, Pt, usize)], holes: &Set<Pt>) -> Vec<Vec<usize>> {
     let mut links = Map::<_, Vec<_>>::new();
     for (i, &(a, z, l)) in lines.iter().enumerate() {
         for p in [a, z] {

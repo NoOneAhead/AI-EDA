@@ -451,6 +451,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     {
         timing::retune(b, &mut m, &mut runs, &mut open, &reserved, &mut rounds)?;
         domains::face::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+        timing::relieve(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
     let original = surface_taps.then(|| hash(&json!(runs).to_string()));
     let forks = if surface_taps && mixed && !cluster && open.is_empty() {

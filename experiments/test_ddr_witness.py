@@ -76,7 +76,8 @@ def controls(before, after, root=Path(".")):
     check(
         "removed_failure",
         "pair inventory",
-        lambda s, c, g: c["failed_pair_index_delta_um"].pop(),
+        lambda s, c, g: (c["failed_pair_index_delta_um"].pop() if c["failed_pair_index_delta_um"]
+                         else c["failed_pair_index_delta_um"].append([0, 1.0])),
     )
     check(
         "false_physical_pass",
@@ -91,6 +92,27 @@ def controls(before, after, root=Path(".")):
     check(
         "false_budget", "work ledger", lambda s, c, g: g["work"].update({route_name: 0})
     )
+    if "relief" in proof["work"]:
+        check("free_relief", "relief debit", lambda s,c,g: g["rounds"][-1].update(cost=0))
+        check("changed_prefix", "relief prefix", lambda s,c,g: g["rounds"][0].update(hidden=True))
+        check("changed_window", "relief flight", lambda s,c,g: g["rounds"][-1].update(bounds_um=[0,1]))
+        check("lost_transfer", "relief section",
+              lambda s,c,g: g["rounds"][-1]["change"].update(section=[]))
+        check("false_contact", "relief wall contact",
+              lambda s,c,g: g["rounds"][-1]["change"].update(layers=[g["rounds"][-1]["change"]["layers"][0], 1]))
+        check("hidden_wall", "relief flight",
+              lambda s,c,g: g["rounds"][-1]["change"].update(unused_barrel_um=[0,0]))
+        check("protected_donor", "relief protected or unbilled",
+              lambda s,c,g: g["rounds"][-1]["change"].update(straightened=route_name))
+        def hide_returns(s,c,g):
+            for v in (s, s["reports"][0]):
+                v.update(return_risk=[0,0,0])
+            s["physics"].update(risk_counts=[0,0,0])
+
+        check("false_return", "face projection", hide_returns)
+        check("drop_operating_limits", "scope must remain a blocked geometry screen",
+              lambda s,c,g: c.update(flight_time="verified"))
+        return result
     check(
         "free_rejected_work",
         "round debit",

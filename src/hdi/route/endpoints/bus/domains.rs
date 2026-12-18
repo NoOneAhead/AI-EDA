@@ -29,7 +29,7 @@ pub(super) struct Goals {
     reference: Set<String>,
     passive_sources: Set<String>,
     pub(super) required: Set<String>,
-    protected: Set<String>,
+    pub(super) protected: Set<String>,
     source_only: Set<String>,
 }
 impl Goals {

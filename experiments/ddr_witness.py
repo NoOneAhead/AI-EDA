@@ -808,6 +808,111 @@ def face_channels(new, added):
     return checks
 
 
+def relief_work(old, new, x, y):
+    """Reconcile the prior routing log and the charges for each late signal."""
+    a, b = old["diagnostic"], new["diagnostic"]
+    prefix = a["rounds"]
+    tail = b["rounds"][len(prefix):]
+    need(tail and b["rounds"][:len(prefix)] == prefix, "relief prefix")
+    work = a["work"].copy()
+    spent = x["spent"]
+    for i, row in enumerate(tail):
+        k, charges = row["timing_relief"], row["charges"]
+        need(row["failed_before"] == len(x["failed"]) and k in x["paths"]
+             and k in x["strict_open"] and k in charges
+             and row["accepted"] is (i == len(tail)-1)
+             and (row["change"] is not None) == row["accepted"], "relief outcome")
+        for n, count in charges.items():
+            need(n in work and type(count) is int and count > 0, "relief debit")
+            work[n] += count
+        spent += sum(charges.values())
+        need(row["cost"] == sum(charges.values()) and row["expanded"] == spent, "relief debit")
+    need(b["work"] == work and spent == y["spent"], "relief ledger")
+    return tail
+
+
+def relief_extension(x, y, old, new, root):
+    """Rebuild changed paths, used wall heights, untimed shortcut and nominal clearances."""
+    from ddr_aperture_052 import crosscheck
+
+    recovered, pairs = gains(x, y)
+    tail = relief_work(old, new, x, y)
+    last = tail[-1]
+    k, change = last["timing_relief"], last["change"]
+    donor = change["straightened"]
+    board = new["board"]
+    previous, current = old["diagnostic"], new["diagnostic"]
+    locked = {n for pair in board["coupled"] for n in pair["nets"]}
+    domains = previous["domains"]
+    timed = {n for a, z, _ in board["pairs"] for n in (a, z)}
+    protected = timed | locked | set(domains["power"] + domains["references"])
+    need(k in recovered and k not in locked and donor not in protected
+         and donor in last["charges"] and change["failed_after"] == len(y["failed"]),
+         "relief protected or unbilled")
+    changed = {k, donor}
+    need(old["pins"] == new["pins"] and old["via"] == new["via"]
+         and previous["layers"] == current["layers"], "relief terminals")
+    for prev, now in ((old["routes"], new["routes"]), (previous["topology"], current["topology"])):
+        need(len(prev) == len(now) and all(
+             a["net"] == b["net"] and ((a["net"] in changed) == (a != b))
+             for a, b in zip(prev, now, strict=True)), "relief changed scope")
+    rank = domains["open_counts_timing_planes_required_total"]
+    need(current["domains"] == dict(domains, open_counts_timing_planes_required_total=[
+        rank[0] - len(recovered), *rank[1:3], len(new["open"])]), "relief domain inventory")
+    prior, now = [unique(s["routes"], lambda r: r["net"]) for s in (old, new)]
+    need(all(prior[n] == dict(now[n], lines=prior[n]["lines"]) and not now[n].get("width_um")
+             for n in changed), "relief barrel or width changed")
+    face_scope(board, root)
+    face_returns(old, new, changed)
+    try:
+        traces = [crosscheck(sol, changed) for sol in (old, new)]
+    except AssertionError as exc:
+        raise ValueError("relief clearance") from exc
+    for sol, checks in zip((old, new), traces, strict=True):
+        paths, _ = measure_all(sol, changed)
+        for n, path in paths.items():
+            need(close(checks[n]["union_centerline_um"] + path["wall_um"], path["total_um"]),
+                 "relief centreline")
+    need(traces[1][donor]["length_um"] < traces[0][donor]["length_um"], "relief donor length")
+    # Reconstruct the layer transfer without trusting the recorded flight values.
+    sections = change["section"]
+    first, last_layer = change["layers"]
+    permitted = previous["layers"]
+    lines = prior[k]["lines"]
+    need(first != last_layer and 1 <= last_layer <= len(board["copper"])
+         and (permitted is None or last_layer in permitted)
+         and str(last_layer) not in board["planes"]
+         and sections and len(sections) == len(set(sections)) <= last["charges"][k]
+         and all(type(i) is int and 0 <= i < len(lines) and lines[i][2] == first
+                 for i in sections), "relief section")
+    old_path, new_path = x["paths"][k], y["paths"][k]
+    stops = [dict() for _ in range(2)]
+    for j, route in enumerate((lines, now[k]["lines"])):
+        for via in prior[k]["vias"]:
+            pos = via["at"]
+            stops[j][tuple(pos)] = {l for a, z, l in route if pos in (a, z)}
+    ends = {tuple(p) for i in sections for p in lines[i][:2]} & stops[0].keys()
+    need(len(ends) == 2 and all(
+        (first in layers and stops[1][p] == (layers - {first}) | {last_layer})
+        if p in ends else stops[1][p] == layers for p, layers in stops[0].items()
+    ), "relief wall contact")
+    lengths = [old_path["total_um"], old_path["total_um"] + new_path["wall_um"] - old_path["wall_um"],
+               new_path["total_um"]]
+    peers = [(x["paths"][n]["total_um"], t) for a, z, t in board["pairs"] if k in (a,z)
+             for n in [z if a == k else a] if n in x["paths"]]
+    bounds = [math.ceil(max(v-t for v,t in peers)), math.floor(min(v+t for v,t in peers))]
+    need(last["bounds_um"] == bounds and lengths[0] > bounds[1]
+         and bounds[0] <= lengths[-1] <= bounds[1]
+         and lengths[1] <= lengths[-1] + 1e-8
+         and len(change["length_um"]) == 3
+         and all(close(a,b) for a,b in zip(lengths,change["length_um"],strict=True))
+         and change["unused_barrel_um"] == [p["unused_barrel_um"] for p in (old_path,new_path)],
+         "relief flight")
+    return recovered, pairs, sorted(changed), dict(
+        relief=tail, extra=y["spent"] - x["spent"], traces=traces,
+        delay_added_um=lengths[-1]-lengths[1], return_risk=[s["return_risk"] for s in (old,new)])
+
+
 def compare(before, after, root=Path(".")):
     """Verify a committed retune, escape or local exchange on the same blocked design."""
 
@@ -837,7 +942,10 @@ def compare(before, after, root=Path(".")):
     )
     if a["request"]["bus_domains"].get("retune"):
         need(a["request"] == b["request"], "different face contract")
-        recovered, matched, changed, costs = face_extension(x, y, old, new, a["request"], root)
+        if any("timing_relief" in row for row in new["diagnostic"]["rounds"]):
+            recovered, matched, changed, costs = relief_extension(x, y, old, new, root)
+        else:
+            recovered, matched, changed, costs = face_extension(x, y, old, new, a["request"], root)
     else:
         recovered, matched = gains(x, y)
         prev, now = ({r["net"]: r for r in s["routes"]} for s in (old, new))

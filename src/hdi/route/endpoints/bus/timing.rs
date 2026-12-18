@@ -2,7 +2,9 @@
 use super::*;
 
 mod balance;
+mod relief;
 use balance::balance;
+pub(super) use relief::relieve;
 
 // Compare the complete, unrounded board checks. A disappearing path is not
 // a length improvement. No previously passing edge may become a violation.
