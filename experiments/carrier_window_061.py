@@ -241,7 +241,43 @@ def controller_records(required, root, source):
     return records
 
 
-def catalog_records(required, library):
+def module_device(library, name, interface):
+    """Use local, independently digested data for the device and all three body bounds."""
+    check(name.isascii() and name and name.replace("-", "").replace("_", "").isalnum(), "E_MPN")
+    path = next((base / (name + ".json") for base in
+                 (library, library / "power/devices", library / "system/devices", library / "options/devices")
+                 if (base / (name + ".json")).is_file()), None)
+    if path:
+        part = rb.reference(path)
+        if name in interface["envelope_um"]:
+            dims = interface["envelope_um"][name]
+        else:
+            model = rb.reference(library / "system/envelopes.json")[name]
+            check(model["package"] == part["package"] and len(model["document_sha256"]) == 64,
+                  "E_PACKAGE_ORIGIN")
+            dims = [axis[2] for axis in model["dimensions"]]
+    else:
+        data = library / "knowledge"
+        entry = rb.reference(data / "index.json")["parts"][name]
+        raw = (data / "records" / (name + ".json")).read_bytes()
+        check(entry["sha256"] == rb.sha(raw), "E_KNOWLEDGE_HASH")
+        record = rb.read(raw)
+        path = data / "devices" / (name + ".json")
+        part = document(path)
+        check(record["mpn"] == name and entry["status"] == record["status"] == "qualified"
+              and "layout" in record["capabilities"] == entry["capabilities"]
+              and rb.sha(path.read_bytes()) == record["projections"]["devices"], "E_KNOWLEDGE_PART")
+        dims = []
+        for key in ("length_m", "width_m", "height_m"):
+            field, = record["fields"][key]
+            check(field["state"] in ("verified_source", "extracted") and field["kind"] == "geometry"
+                  and record["evidence"][field["evidence"]]["doc"], "E_KNOWLEDGE_SIZE")
+            dims.append(ceil(Decimal(str(field["value"][1])) * 10**6))
+    check(len(dims) == 3 and all(type(x) is int and x > 0 for x in dims), "E_COMPONENT_ENVELOPE")
+    return path, part, dims
+
+
+def catalog_records(required, library, *, expanded=False):
     """Reconstruct carrier pads from the locked device DSL, not board lands."""
     from delivery_042 import footprint
 
@@ -249,14 +285,29 @@ def catalog_records(required, library):
     check(book["schema"] == "MCUCarrierParts/1", "E_CARRIER_BOOK")
     interface = book["interfaces"]
     cards = {name: book["parts"][name] for name in required & book["parts"].keys()}
-    for name in required & interface["envelope_um"].keys():
-        path = library / (name + ".json")
-        part = rb.reference(path)
+    if expanded:
+        analog = rb.reference(library / "analog/parts.json")["parts"]
+        for name in required & analog.keys():
+            card = analog[name]
+            part = rb.reference(library / (name + ".json"))
+            check(name not in cards and part["package"] == card["package"]
+                  and [p["name"] for p in part["pins"]] == card["functions"]
+                  and [p["role"] for p in part["pins"]] == card["roles"]
+                  and [list(p[:4]) for p in footprint(part["geometry"])] == card["pads_um"],
+                  "E_ANALOG_CATALOG", name)
+            cards[name] = card
+    names = required - cards.keys() if expanded else required & interface["envelope_um"].keys()
+    for name in names:
+        if expanded:
+            path, part, dims = module_device(library, name, interface)
+        else:
+            path = library / (name + ".json")
+            part, dims = rb.reference(path), interface["envelope_um"][name]
         pads = footprint(part["geometry"])
         pins = part["pins"]
         check(part["mpn"] == name and [p["number"] for p in pins] == list(range(1,len(pads)+1)),
               "E_CARRIER_DEVICE", name)
-        x, y, z = interface["envelope_um"][name]
+        x, y, z = dims
         card = dict(source=f"catalog:{name} SHA256 {rb.sha(path.read_bytes())}",
                     pins=[str(p["number"]) for p in pins], functions=[p["name"] for p in pins],
                     roles=[p["role"] for p in pins], package=part["package"], origin="center",
@@ -274,6 +325,8 @@ def catalog_records(required, library):
 def records_for(required, root, source):
     """Use one library tree. Do not fall back to a process-global current directory."""
     library = Path(root) / "library"
+    if source.get("source", {}).get("op") == "module_assembly":
+        return catalog_records(required, library, expanded=True)
     if source.get("mode") == "ether_controller":
         return controller_records(required, root, source)
     if source.get("selected", {}).get("balls") is not None:
@@ -1247,6 +1300,9 @@ def measure(d, p, geo, masks):
                             items[m][1],
                         )
                     )
+    if not tent:
+        check(holes and holes.keys() == geo.get("leads", {}).keys() and not exposed
+              and all(not r["vias"] for r in d["routes"]), "E_TENT_MEASUREMENT")
     return dict(
         **({"ball_geometry": ball} if ball else {}),
         # A flash is not a trace. Report the nearest actual drawn line in
@@ -1267,7 +1323,8 @@ def measure(d, p, geo, masks):
         worst_mask=min(foreign),
         hole_gap_um=via_spacing,
         **({"min_via_land_to_other_mask_um":min(via_land_to_mask)} if exposed else {}),
-        min_tent_clear_um=min(tent),
+        min_tent_clear_um=min(tent, default=None),
+        **({"tent_scope": "all_drills_are_component_leads"} if not tent else {}),
         drill_foreign_clear_um=min(drill_clear),
         open_slits=slits,
         cavities=cavities,
@@ -1401,9 +1458,13 @@ def fixtures(d, geo, p, masks, paste, spec):
     f = rb.unique([(r["net"], r) for r in d["contacts"]])
     moving = {v["net"]: v["probe"] for v in d["routes"] if v["probe"]}
     targets = set(p["rails"]) | set(b["planes"].values())
-    if d.get("mixed_cases") and d["source"].get("composition"):
+    if d.get("source", {}).get("composition") and (d.get("mixed_cases") or d["source"]["op"] == "module_assembly"):
         graph = d["source"]["composition"]
-        extra = {v["bind"]["P"] for v in graph["instances"] if v["module"] == "probe"}
+        if d["source"]["op"] == "module_assembly":
+            extra = {v["nets"][key] for v in graph["ir"]["hierarchy"]["instances"].values()
+                     for key in v.get("test") or []}
+        else:
+            extra = {v["bind"]["P"] for v in graph["instances"] if v["module"] == "probe"}
         check(extra == set(graph["ir"]["test"]) == set(d.get("required_access", []))
               and extra <= d["schematic"]["nets"].keys(), "E_PROBE_DECLARATION")
         targets.update(extra)
@@ -1837,6 +1898,15 @@ def open_via_margins(b, profile, details, info, policy, ordinary, stressed, risk
             ordinary["registered_opening_um"] = (opening-tool-plus)/2-hypot(xy,xy)-shift
 
 
+def tent_applicable(d, metrics):
+    if metrics["min_tent_clear_um"] is not None:
+        return True
+    check(metrics.get("tent_scope") == "all_drills_are_component_leads"
+          and all(not r["vias"] for r in d["routes"])
+          and "through_opening_um" not in d["board"]["rules"], "E_TENT_MEASUREMENT")
+    return False
+
+
 def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     b = d["board"]
     n = len(b["copper"])
@@ -1868,6 +1938,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     ]
     shift = hypot(50, 50)
     edge_loss = 15
+    tent = tent_applicable(d, details)
     stressed = dict(
         retained_tool_ring_um=(land - tool - 75) / 2
         - shift
@@ -1878,7 +1949,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
         - policy["ring"]
         - edge_loss,
         finished_um=bore - 76 - max(b["min_finished_um"], 150, 1000 * public["min_finished_via_mm"]),
-        tent_um=details["min_tent_clear_um"] - shift - hypot(15, 15) - 75 / 2,
+        **(dict(tent_um=details["min_tent_clear_um"] - shift - hypot(15, 15) - 75 / 2) if tent else {}),
         drill_pair_um=details["hole_gap_um"] - policy["hole_gap"] - 2 * shift - 75,
         drill_foreign_um=details["drill_foreign_clear_um"] - shift - 75 / 2 - b["gap"],
         registration_um=min(details["mask_expansions_um"]) - hypot(15, 15),
@@ -1895,7 +1966,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
         "edge_um": details["min_edge_um"] - b["rules"].get("edge_um", 300),
         "foreign_um": details["mask_foreign_clear_um"] - policy["registration"],
         "mask_dam_um": details["mask_dam_um"] - policy["mask_bridge"],
-        "tent_um": details["min_tent_clear_um"] - policy["registration"],
+        **(dict(tent_um=details["min_tent_clear_um"] - policy["registration"]) if tent else {}),
         "paste_gap_um": details["paste_gap_um"],
         "body_um": details["min_package_gap_um"],
     }.items():
@@ -2263,7 +2334,8 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         )
     for a, z, lo, hi in rule["distance"]:
         check(lo <= dist(center[a], center[z]) <= hi, "E_DISTANCE", [a, z])
-    for a, z, hi in rule["near"]:
+    # Empty proximity lists are omitted by the native rule serializer.
+    for a, z, hi in rule.get("near", []):
         check(a != z and dist(center[a], center[z]) <= hi, "E_NEAR", [a, z])
     keepout = []
     ball_pads = {obj for obj in p.get("shaped", {}).values() if obj[1] == "round"}
@@ -2327,7 +2399,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         and ("through_opening_um" not in rule or
              metrics["min_via_land_to_other_mask_um"]+tol >= policy["mask_bridge"])
         and limits["paste_gap_um"] > 0
-        and metrics["min_tent_clear_um"] >= policy["registration"],
+        and (not tent_applicable(d, metrics) or metrics["min_tent_clear_um"] >= policy["registration"]),
         "E_GEOMETRY",
     )
     return dict(
@@ -2336,7 +2408,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         min_edge_um=metrics["min_edge_um"],
         min_body_gap_um=metrics["min_package_gap_um"],
         mask_dam_um=limits["mask_dam_um"],
-        near=len(rule["near"]),
+        near=len(rule.get("near", [])),
         pair_distances=len(rule["distance"]),
         keepout_zones=len(keepout),
         proximity_scope="Placement, drill and disjoint copper. Same-net artwork risks are recorded in M09.",

@@ -223,6 +223,12 @@ def footprint(raw):
             for c in range(nc)
             for r in range(nr)
         ]
+    if kind == "soic" and args[0] % 2 == 0:
+        n, pitch, span, w, h = args
+        return [
+            (side * half(span), side * half((2 * i + 1 - n // 2) * pitch), w, h, 0)
+            for side in (-1, 1) for i in range(n // 2)
+        ]
     if kind == "sot" and args[0] == 5:
         _, pitch, span, w, h = args
         return [

@@ -405,7 +405,7 @@ def controls(
     def jig(x):
         return window.fixtures(x, g, p, masks, paste, spec)
 
-    if d.get("mixed_cases") and d.get("required_access"):
+    if (d.get("mixed_cases") or d.get("source", {}).get("op") == "module_assembly") and d.get("required_access"):
         changed = deepcopy(d)
         changed.pop("required_access")
         mutation("dropped_probe_contract", "E_PROBE_DECLARATION", lambda: jig(changed), bad)
@@ -421,7 +421,7 @@ def controls(
     changed = deepcopy(d)
     changed["fixture"]["position_um"] = 0
     mutation("weakened_probe", "E_PROBE_POLICY", lambda: jig(changed), bad)
-    if d["board"]["rules"]["near"]:
+    if d["board"]["rules"].get("near"):
         conflict = deepcopy(d)
         conflict["board"]["rules"]["near"][0][2] = 0
         mutation(
@@ -597,7 +597,9 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         checks["M10"] = _unverified(error)
     try:
         if folder is not None:
-            if identity.get("parent") and src.get("mixed_cases"):
+            if src.get("source", {}).get("op") == "module_assembly":
+                declared = src["board"]
+            elif identity.get("parent") and src.get("mixed_cases"):
                 # A replayed move supplies the pre-DFT deck directly. Require
                 # exact copper, probes and contacts after the fixed-fixture review.
                 check(all(src[k] == d[k] for k in ("board", "key", "routes", "contacts", "fixture")),
@@ -631,7 +633,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
                                    placed["pins"], rb.read(rules)["usb"]["link"]["corners"])
             if bridge is not None:
                 report["ground_bridge"] = bridge
-        if p.get("lead_specs") or p.get("mixed_leads") or (src.get("mixed_cases") and ge.get("leads")):
+        if p.get("lead_specs") or p.get("mixed_leads") or ((src.get("mixed_cases") or src.get("source", {}).get("op") == "module_assembly") and ge.get("leads")):
             report["lead_annulus"] = dict(count=len(ge["leads"]), fit_verified=False,
                 scope="Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
                 by_terminal={pin: dict(nominal_margin_um=(v["land"]-v["tool"])/2-spec["policy"]["ring"],

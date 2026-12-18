@@ -238,7 +238,7 @@ fn sides(vertical: bool) -> (&'static str, &'static str, &'static str) {
     }
 }
 
-fn edge_options(Pt(w, h): Pt, edge: &str) -> Value {
+pub(in crate::hdi) fn edge_options(Pt(w, h): Pt, edge: &str) -> Value {
     let horizontal = matches!(edge, "top" | "bottom");
     let inset = ((if horizontal { h } else { w }) / 8).clamp(4200, 5400);
     let rot = if horizontal { 0 } else { 90 };

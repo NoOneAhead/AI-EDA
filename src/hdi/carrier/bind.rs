@@ -2,7 +2,7 @@
 //! No inferred pin aliases from net names. Both domains use x right, y up.
 use super::*;
 
-pub(super) fn book() -> Res<Book> {
+pub(in crate::hdi) fn book() -> Res<Book> {
     let mut b = Book::read("mcu_carrier", "MCUCarrierParts/1")?;
     for (key, ids) in b.interfaces["imports"]
         .as_object()

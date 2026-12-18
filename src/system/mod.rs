@@ -38,7 +38,7 @@ mod graph;
 mod lab;
 mod validate;
 
-fn sealed(name: &str) -> Res<V> {
+pub(crate) fn sealed(name: &str) -> Res<V> {
     let path = catalog::root()?.join("system").join(format!("{name}.json"));
     let raw = fs::read_to_string(&path).map_err(err)?;
     ensure(

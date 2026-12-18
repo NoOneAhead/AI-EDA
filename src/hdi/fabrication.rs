@@ -253,6 +253,11 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
         )?;
     }
     let d = &req.design;
+    if d["source"]["op"] == "module_assembly"
+        || (d["source"].get("composition").is_some() && d["source"]["op"] != "mixed_capture")
+    {
+        brief::modules::physical::verify(d)?;
+    }
     if d["source"]["op"] == "mixed_capture"
         || d.get("mixed_cases").is_some()
         || d.get("spi_screen").is_some()
@@ -294,7 +299,11 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
     if let Some(v) = req.fixture {
         request["fixture"] = v;
     }
-    if d["source"]["op"] == "mixed_capture" && d["source"]["material"].is_object() {
+    if matches!(
+        d["source"]["op"].as_str(),
+        Some("mixed_capture" | "module_assembly")
+    ) && d["source"]["material"].is_object()
+    {
         let drill = &d["source"]["material"]["drill_design"];
         let pressure =
             json!({"xy_each_um":drill["position_axis_um"],"tool_plus_um":drill["tool_plus_um"]});
@@ -328,6 +337,9 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
     let board = Board::compile(parse(&access["board"])?, &library()?)?;
     let pins = terminals(s, &board)?;
     let runs: Vec<Run> = parse(&access["routes"])?;
+    if d["source"]["op"] == "module_assembly" && d["ok"] == true && d.get("bypass").is_some() {
+        carrier::fanout::check_bypass(&board, &runs, &d["bypass"])?;
+    }
     let mut holds = vec![];
     let paired = if d["solution"]["coupled"].is_array() || d["result"]["coupled"].is_array() {
         Some(json!(pair::review(&board, &runs)?))

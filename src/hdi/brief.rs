@@ -357,7 +357,10 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
     if let Some(c) = common
-        && spec["op"] == "mixed_capture"
+        && matches!(
+            spec["op"].as_str(),
+            Some("mixed_capture" | "module_assembly")
+        )
     {
         modules::constrain(&mut spec, c)?;
     }
@@ -443,6 +446,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
             Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
             Some("rmii_port") => ether::phy::run(&spec),
+            Some("module_assembly") => modules::physical::run(&spec),
             Some("mixed_capture") => carrier::mixed::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
@@ -533,6 +537,9 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                 ans["elapsed_us"] = json!(start.elapsed().as_micros());
                 return Ok(ans);
             }
+        }
+        if spec["op"] == "module_assembly" {
+            ans["evidence_gaps"] = d["evidence_gaps"].clone();
         }
         if spec["op"] == "rmii_port" {
             ans["electrical"] = d["electrical"].clone();

@@ -61,6 +61,35 @@ fn record(idx: &Value, id: &str) -> Res<Value> {
     Ok(c)
 }
 
+/// Mechanical bounds from the same sealed, layout-qualified device projection.
+pub(crate) fn body_um(id: &str, digest: &str) -> Res<[i32; 3]> {
+    let c = record(&index()?, id)?;
+    if !has(&c, "layout") || c["status"] != "qualified" || c["projections"]["devices"] != digest {
+        return Err(format!("E_CAPABILITY {id} unbound mechanical data"));
+    }
+    let mut size = [0; 3];
+    for (out, key) in size.iter_mut().zip(["length_m", "width_m", "height_m"]) {
+        let fields = &c["fields"][key];
+        let f = &fields[0];
+        let high = f["value"][1]
+            .as_f64()
+            .filter(|v| (0.000001..=0.1).contains(v))
+            .ok_or_else(|| format!("E_CAPABILITY {id} envelope {key}"))?;
+        if fields.as_array().map(Vec::len) != Some(1)
+            || f["kind"] != "geometry"
+            || !matches!(f["state"].as_str(), Some("verified_source" | "extracted"))
+            || f["evidence"]
+                .as_u64()
+                .and_then(|i| c["evidence"].get(i as usize))
+                .is_none()
+        {
+            return Err(format!("E_CAPABILITY {id} unresolved envelope {key}"));
+        }
+        *out = (high * 1e6).ceil() as i32;
+    }
+    Ok(size)
+}
+
 fn has(c: &Value, cap: &str) -> bool {
     c["capabilities"]
         .as_array()

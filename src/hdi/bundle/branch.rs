@@ -2,6 +2,7 @@
 //! can seed it. Local routing keeps unrelated copper and fixture contacts.
 use super::*;
 use crate::hdi::eco::{Edit, local};
+mod declaration;
 mod impact;
 
 // An explicit null must not silently turn a guarded commit into an unconditional one.
@@ -53,12 +54,16 @@ enum Command {
 
 #[derive(Default)]
 pub(in crate::hdi) struct Live(Option<Branch>);
+struct Undo {
+    state: State,
+    origin: Option<(Request, Value)>,
+}
 struct Branch {
     req: Request,
     provenance: Value,
     library_hash: String,
     current: State,
-    undo: Option<State>,
+    undo: Option<Undo>,
     preview: Option<Preview>,
 }
 
@@ -112,6 +117,13 @@ impl State {
            "depth":self.index["moves"].as_array().map_or(0,Vec::len),
            "measured":false,"production":false,"qualified":false,
            "scope":"Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required."});
+        if self.index["moves"]
+            .as_array()
+            .and_then(|s| s.last())
+            .is_some_and(|m| m.get("changes").is_some())
+        {
+            r["scope"] = self.index["scope"].clone();
+        }
         if status != "file" {
             r["design_sha256"] = self.index["entries"]["design.json"].clone();
             r["receipt_sha256"] = json!(hash(&self.index.to_string()));
@@ -173,6 +185,7 @@ impl Branch {
                         | "bga_controller"
                         | "mcu_carrier"
                         | "mixed_capture"
+                        | "module_assembly"
                 )
             ),
             "branch unsupported for this electrical model",
@@ -226,6 +239,28 @@ impl Branch {
             "stale review revision",
         )
     }
+    fn lineage(&self, state: &mut State, from: &str, raw: &Value) {
+        let prev = &self.current.index;
+        let mut history = prev["moves"].as_array().cloned().unwrap_or_default();
+        history.push(raw.clone());
+        let revision = hash(
+            &json!([
+                "ReviewBranch/1",
+                from,
+                raw,
+                self.library_hash,
+                state.index["revision"]
+            ])
+            .to_string(),
+        );
+        state.index["physical_revision"] = state.index["revision"].take();
+        state.index["revision"] = json!(revision);
+        state.index["schema"] = json!("ReviewBranch/1");
+        state.index["parent"] = json!(from);
+        state.index["moves"] = Value::Array(history);
+        state.index["library_sha256"] = json!(self.library_hash);
+    }
+
     fn attempt(
         &self,
         step: &Step,
@@ -333,24 +368,7 @@ impl Branch {
                     != prev["entries"]["cam/manifest.json"],
             "unexpected connectivity or unchanged CAM",
         )?;
-        let mut history = prev["moves"].as_array().cloned().unwrap_or_default();
-        history.push(raw.clone());
-        let revision = hash(
-            &json!([
-                "ReviewBranch/1",
-                step.from,
-                raw,
-                self.library_hash,
-                state.index["revision"]
-            ])
-            .to_string(),
-        );
-        state.index["physical_revision"] = state.index["revision"].take();
-        state.index["revision"] = json!(revision);
-        state.index["schema"] = json!("ReviewBranch/1");
-        state.index["parent"] = json!(step.from);
-        state.index["moves"] = Value::Array(history);
-        state.index["library_sha256"] = json!(self.library_hash);
+        self.lineage(&mut state, &step.from, raw);
         state.index["scope"] = json!(
             "Edited source is the local pre-review copper. Re-run from the original brief and ordered moves. Upstream choice and electrical qualification are not re-established."
         );
@@ -371,8 +389,12 @@ impl Branch {
         Ok((state, info))
     }
     fn advance(&mut self, raw: &Value, preview: bool, expected: Option<&str>, profile: bool) -> V {
-        let step: Step = parse(raw)?;
-        self.check(&step.from)?;
+        let step = if raw.get("changes").is_some() {
+            None
+        } else {
+            Some(parse::<Step>(raw)?)
+        };
+        self.check(assembly::text(raw, "from")?)?;
         require(
             expected.is_none_or(|s| {
                 !preview && s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
@@ -380,21 +402,28 @@ impl Branch {
             "expected must be a commit revision",
         )?;
         require(
-            step.budget <= 100_000
-                && !step.shifts.is_empty()
-                && step.shifts.len() <= 16
-                && self.current.index["moves"]
-                    .as_array()
-                    .is_none_or(|v| v.len() < 16),
+            step.as_ref().is_none_or(|s| {
+                s.budget <= 100_000 && !s.shifts.is_empty() && s.shifts.len() <= 16
+            }) && self.current.index["moves"]
+                .as_array()
+                .is_none_or(|v| v.len() < 16),
             "review move budget or depth",
         )?;
         let mut meter = local::Meter {
-            cap: step.budget,
+            cap: step.as_ref().map_or(0, |s| s.budget),
             ..Default::default()
         };
         let prior = self.preview.take().and_then(|p| p.matching(raw, expected));
         let mut trace = fabrication::EditReview::new(preview, prior, profile);
-        let attempt = self.attempt(&step, raw, &mut meter, &mut trace);
+        let mut origin = None;
+        let attempt = if let Some(step) = &step {
+            self.attempt(step, raw, &mut meter, &mut trace)
+        } else {
+            self.recompile(raw).map(|(b, result)| {
+                origin = Some((b.req, b.provenance));
+                (b.current, result)
+            })
+        };
         let mut result = match attempt {
             Ok((candidate, mut result)) => {
                 require(
@@ -411,7 +440,16 @@ impl Branch {
                     json!({"op":"review_undo","revision":revision})
                 };
                 if !preview {
-                    self.undo = Some(std::mem::replace(&mut self.current, candidate));
+                    let previous = origin.map(|(req, provenance)| {
+                        (
+                            std::mem::replace(&mut self.req, req),
+                            std::mem::replace(&mut self.provenance, provenance),
+                        )
+                    });
+                    self.undo = Some(Undo {
+                        state: std::mem::replace(&mut self.current, candidate),
+                        origin: previous,
+                    });
                     result["status"] = json!("updated");
                 }
                 result["committed"] = json!(!preview);
@@ -435,7 +473,9 @@ impl Branch {
                 cases,
             });
         }
-        result["expanded"] = json!(meter.work);
+        if step.is_some() {
+            result["expanded"] = json!(meter.work);
+        }
         result["head"] = self.current.index["revision"].clone();
         Ok(result)
     }
@@ -483,7 +523,12 @@ impl Live {
                     } => b.advance(&step, preview, expected.as_deref(), profile)?,
                     Command::Undo { revision } => {
                         b.check(&revision)?;
-                        b.current = b.undo.take().ok_or("E_PACKAGE no rollback")?;
+                        let u = b.undo.take().ok_or("E_PACKAGE no rollback")?;
+                        b.current = u.state;
+                        if let Some((req, provenance)) = u.origin {
+                            b.req = req;
+                            b.provenance = provenance;
+                        }
                         b.preview = None;
                         b.current.report("restored")
                     }

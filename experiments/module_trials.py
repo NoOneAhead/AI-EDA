@@ -1,0 +1,467 @@
+"""Reproducible two-layer experiments for composition.py, outside the frozen acceptance set."""
+
+from copy import deepcopy
+from hashlib import sha256
+from pathlib import Path
+from time import perf_counter
+import subprocess
+
+import branch_048
+import cam_022
+import general_fab_061 as fab
+import hardware_037
+import module_readback
+from common_024 import enc, read, run, save, sha
+from package_046 import revision
+from verify_048 import drawing
+
+
+def patched(original, changes):
+    q = deepcopy(original)
+    rows = q["brief"]["instances"]
+    for change in changes:
+        op = change["op"]
+        if op == "add":
+            assert not any(x["id"] == change["instance"]["id"] for x in rows)
+            rows.append(deepcopy(change["instance"]))
+            continue
+        (row,) = [x for x in rows if x["id"] == change["id"]]
+        if op == "remove":
+            rows.remove(row)
+        elif op == "set":
+            row.setdefault("params", {})[change["param"]] = change["value"]
+        else:
+            assert op == "bind" and change["port"] in row["bind"]
+            row["bind"][change["port"]] = change["net"]
+    return q
+
+
+def audit_edit(root):
+    """Verify the branch hash, original and updated declarations, artwork and undo."""
+    log = read(root / "edit/session.json")
+    assert log["parent"].isascii() and log["parent"].isidentifier()
+    parent = root.parent / log["parent"] / "package"
+    cold = root / "edit/cold"
+    old, _, before, _ = fab.geo.package(parent)
+    for key in ("opened", "restored"):
+        branch_048.bound_files(log[key], parent)
+    for key in ("preview", "committed", "cold"):
+        head, d = branch_048.bound_files(log[key], cold)
+    step = log["step"]
+    assert head["parent"] == step["from"] == before["revision"]
+    assert head["moves"] == [step] and head["schema"] == "ReviewBranch/1"
+    physical = revision(head["entries"])
+    assert physical == head["physical_revision"]
+    assert head["revision"] == fab.geo.canonical(
+        [head["schema"], head["parent"], step, head["library_sha256"], physical]
+    )
+    assert head["engine"] == before["engine"] == "module_assembly"
+    assert all(
+        v[k] is False
+        for v in (d, head)
+        for k in ("production", "measured", "qualified")
+    )
+    assert head["execution_digest"] == fab.geo.canonical(head["execution"])
+    if "changes" in step:
+        assert patched(before["execution"], step["changes"]) == head["execution"]
+        direct, _, index, _ = fab.geo.package(root / "package")
+        assert direct == d and physical == index["revision"]
+        assert (
+            index["entries"] == head["entries"]
+            and index["execution"] == head["execution"]
+        )
+        change = log["preview"]["impact"]
+        for key in ("bom", "nets"):
+            a, b = old["schematic"][key], d["schematic"][key]
+            assert change[key] == sorted(
+                k for k in a.keys() | b.keys() if a.get(k) != b.get(k)
+            )
+        assert change["routes_unchanged"] == (old["routes"] == d["routes"])
+        a, b = before["entries"], head["entries"]
+        assert change["artifacts"]["changed"] == sorted(
+            k for k in a.keys() | b.keys() if a.get(k) != b.get(k)
+        )
+    else:
+        assert head["execution"] == before["execution"]
+        assert d["schematic"] == old["schematic"] and d["contacts"] == old["contacts"]
+        expected = deepcopy(old["board"])
+        touched = set()
+        for shift in step["shifts"]:
+            (part,) = [p for p in expected["parts"] if p["id"] == shift["id"]]
+            part["at"] = [
+                x + y for x, y in zip(part["at"], shift["delta_um"], strict=True)
+            ]
+            touched.update(part["bind"].values())
+        assert expected == d["board"]
+
+        def outside(item):
+            return [r for r in item["routes"] if r["net"] not in touched]
+
+        assert outside(old) == outside(d)
+    brief = head["execution"]["brief"]
+    assert brief == read(cold / "request.json")
+    src, review = [read(cold / (k + ".json")) for k in ("source", "review")]
+    assert head["board"] == review["board"] == d["key"]
+    assert (
+        src["source"] == d["source"]
+        and d["source"]["common"] == head["execution"]["common"]
+    )
+    assert all(
+        d[k] == review["candidate"][k]
+        for k in ("board", "key", "contacts", "fixture", "routes", "open")
+    )
+    assert src["schematic"] == d["schematic"]
+    assert {p.relative_to(cold).as_posix() for p in cold.rglob("*") if p.is_file()} == {
+        "receipt.json",
+        *head["entries"],
+    }
+    files = fab.rb.contents(cold / "cam")
+    manifest = fab.rb.sha(files["manifest.json"])
+    assert (
+        manifest
+        == review["artifact"]["manifest_sha256"]
+        == head["entries"]["cam/manifest.json"]
+    )
+    identity = dict(
+        board=d["key"],
+        revision=head["revision"],
+        parent=head["parent"],
+        routes_sha256=fab.geo.canonical(d["routes"]),
+        manifest_sha256=manifest,
+        receipt_sha256=sha(cold / "receipt.json"),
+        design_sha256=sha(cold / "design.json"),
+    )
+    lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    modules = module_readback.inspect(brief, d, head)
+    return dict(
+        identity=identity,
+        modules=modules,
+        drawing=drawing(cold),
+        artwork=cam_022.verify(cold / "cam", d["board"], d["routes"], lib),
+        fabrication=fab.inspect(d, files, src, identity, cold, True, ".", True),
+    )
+
+
+def exchange(exe, parent, root, step, bpe, api):
+    folder = root / "edit"
+    folder.mkdir(parents=True)
+    parent_index = read(parent / "package/receipt.json")
+    q = read(parent / "input.json")
+    step = dict(step, **{"from": parent_index["revision"]})
+    log = dict(parent=parent.name, step=step)
+    with subprocess.Popen(
+        [exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        try:
+            c = branch_048.Client(proc)
+            opened = c.call(dict(op="review_open", package=q))
+            base = opened["revision"]
+            assert base == step["from"]
+            preview = c.call(dict(op="review_move", step=step, preview=True))
+            assert (
+                preview["ok"]
+                and preview["committed"] is False
+                and preview["head"] == base
+            ), preview
+            rev = preview["revision"]
+            committed = c.call(preview["next"])
+            assert committed["head"] == rev != base and committed["committed"]
+            assert (
+                c.call(dict(op="review_read", revision=rev, changes_from=base))[
+                    "impact"
+                ]
+                == preview["impact"]
+            )
+            restored = c.call(committed["next"])
+            assert restored["revision"] == base
+            assert c.call(dict(op="review_close", revision=base))["status"] == "closed"
+            log.update(
+                opened=opened,
+                preview=preview,
+                committed=committed,
+                restored=restored,
+                mcp=api.pipe_cost(c.rows),
+                transport=c.rows,
+            )
+        finally:
+            proc.stdin.close()
+    replay = dict(op="review_replay", package=q, moves=[step], expected=rev)
+    log["cold"], log["cost"] = api.measure(exe, replay, folder / "cold", bpe)
+    save(folder / "session.json", log)
+    t = perf_counter()
+    proof = audit_edit(root)
+    elapsed = perf_counter() - t
+    save(folder / "independent.json", proof)
+    checks = proof["fabrication"]
+    return dict(
+        revision=rev,
+        restored=base,
+        mcp=log["mcp"],
+        cold=log["cost"],
+        independent_s=elapsed,
+        files=len(read(folder / "cold/receipt.json")["entries"]),
+        checks={
+            k: row["status"]
+            for k, row in dict(
+                checks["checks"],
+                l2=checks["l2"],
+                geometry=checks["geometry_drc"],
+                cam=checks["cam"],
+            ).items()
+        },
+        impact=preview["impact"],
+    )
+
+
+def refusals(exe, root, api):
+    q = read(root / "passive/input.json")
+    seen = {}
+
+    def reject(name, query):
+        answer = run(query, exe=exe, strict=False)
+        assert not answer.get("ok") and (answer.get("error") or answer.get("holds")), (
+            name,
+            answer,
+        )
+        seen[name] = answer.get("error") or answer["holds"]
+
+    old = read(root / "buffer/input.json")
+    old["brief"]["instances"][-1]["requires"] = "=1.0.0"
+    reject("grounded_output", old)
+    conflict = read(root / "bus/input.json")
+    conflict["brief"]["instances"][1]["bind"].update(TX="TX", RX="RX")
+    reject("conflicting_drivers", conflict)
+    bad = deepcopy(q)
+    bad["common"]["minimum_trace_gap_mm"] = [0.16, 0.15]
+    reject("unsupported_process", bad)
+    bad = deepcopy(q)
+    bad["brief"]["instances"] = [
+        dict(
+            id="ext",
+            module="header",
+            requires="=1.0.0",
+            bind=dict(P="INPUT", Q="CENTRE", GND="GND"),
+        ),
+        dict(
+            id="ref",
+            module="divider",
+            requires="=1.0.0",
+            bind=dict(VREF="INPUT", MID="CENTRE", GND="GND"),
+        ),
+    ]
+    reject("missing_exact_envelope", bad)
+    for case, mutate in (
+        ("stale_bom", lambda d: d["schematic"]["bom"].update(amp_U1="wrong")),
+        ("lost_bypass", lambda d: d.pop("bypass")),
+        ("altered_role", lambda d: d["source"]["composition"]["ir"]["roles"].clear()),
+        ("false_claim", lambda d: d.update(qualified=True)),
+        ("changed_stock", lambda d: d["board"].update(through_um=[360, 320, 720])),
+    ):
+        d = read(root / "buffer/package/design.json")
+        mutate(d)
+        reject(
+            case,
+            dict(op="fabrication_review", design=d, fixture=d["fixture"], repair=False),
+        )
+    d = read(root / "swap/package/design.json")
+    assert any(r["vias"] for r in d["routes"])
+    swapped = read(root / "swap/input.json")["brief"]
+    damaged = deepcopy(d)
+    (connector,) = [p for p in damaged["board"]["parts"] if p["id"] == "sink_J"]
+    connector["bind"]["1"] = "AOUT"
+    for tag, fn in (
+        ("wrong_physical_pad", lambda: module_readback.declarations(swapped, damaged)),
+        (
+            "unmeasured_via",
+            lambda: fab.window.tent_applicable(
+                d,
+                dict(
+                    min_tent_clear_um=None, tent_scope="all_drills_are_component_leads"
+                ),
+            ),
+        ),
+        ("changed_wiring", lambda: module_readback.declarations(q["brief"], d)),
+    ):
+        try:
+            fn()
+        except (ValueError, AssertionError) as err:
+            seen[tag] = str(err).strip() or "independent assertion"
+        else:
+            raise AssertionError(tag)
+    with subprocess.Popen(
+        [exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        try:
+            c = branch_048.Client(proc)
+            original = c.call(dict(op="review_open", package=q))
+            base = original["revision"]
+            for name, changes in (
+                (
+                    "unknown_choice",
+                    [dict(op="set", id="fa", param="resistor", value="not_listed")],
+                ),
+                ("bad_port", [dict(op="bind", id="fa", port="IN", net="GND")]),
+                ("duplicate", [dict(op="add", instance=q["brief"]["instances"][0])]),
+                ("open", [dict(op="remove", id="fb")]),
+                ("malformed", [dict(op="add", instance=dict(id="x", bind=1))]),
+                (
+                    "partial",
+                    [dict(op="remove", id="fb"), dict(op="remove", id="absent")],
+                ),
+            ):
+                reply = c.call(
+                    dict(op="review_move", step={"from": base, "changes": changes})
+                )
+                assert (
+                    not reply["ok"]
+                    and reply["head"] == base
+                    and reply["committed"] is False
+                )
+                seen[name] = reply["rejection"]
+            step = read(root / "value/edit/session.json")["step"]
+            c.call(dict(op="review_move", step=step, expected=base), True)
+            c.call(dict(op="review_move", step=dict(step, **{"from": "stale"})), True)
+            branch_048.bound_files(c.get(base), root / "passive/package")
+            seen["wrong_expected"] = seen["stale_parent"] = (
+                "protocol error, parent unchanged"
+            )
+            committed = c.call(dict(op="review_move", step=step))
+            first = committed["revision"]
+            physical = read(root / "moved/edit/session.json")["step"]
+            moved = c.call(
+                dict(op="review_move", step=dict(physical, **{"from": first}))
+            )
+            assert moved["ok"] and moved["committed"]
+            refused = c.call(
+                dict(op="review_move", step=dict(step, **{"from": moved["revision"]}))
+            )
+            assert not refused["ok"] and refused["head"] == moved["revision"]
+            seen["discard_physical_move"] = refused["rejection"]
+            branch_048.bound_files(c.call(moved["next"]), root / "value/edit/cold")
+            assert c.call(dict(op="review_close", revision=first))["status"] == "closed"
+            return dict(rejected=seen, mcp=api.pipe_cost(c.rows))
+        finally:
+            proc.stdin.close()
+
+
+def variants():
+    value = [dict(op="set", id="fa", param="resistor", value="CRCW08051K00FKEA")]
+    swap = [
+        dict(op="bind", id="sink", port=k, net=v)
+        for k, v in (("P", "BOUT"), ("Q", "AOUT"))
+    ]
+    stage = dict(
+        id="stage",
+        module="rc",
+        requires="=1.0.0",
+        bind=dict(IN="AIN", OUT="MID", GND="GND"),
+    )
+    bind = dict(op="bind", id="fa", port="IN", net="MID")
+    return [
+        ("passive", "value", value),
+        ("passive", "swap", swap),
+        ("passive", "add", [dict(op="add", instance=stage), bind]),
+        ("add", "remove", [dict(op="remove", id="stage"), dict(bind, net="AIN")]),
+        (
+            "bus",
+            "driver",
+            [dict(op="set", id="phy", param="driver", value="THVD1450DR")],
+        ),
+    ]
+
+
+def experiment(exe, root, before, api):
+    root.mkdir(parents=True, exist_ok=False)
+    frozen = api.fingerprint(exe)
+    bpe = hardware_037.tokenizer()
+    summary = dict(
+        frozen=frozen,
+        tokenizer="o200k_base" if bpe else None,
+        designs={},
+        edits={},
+        scope="Development only. No public or blind scores. No hardware measurements.",
+    )
+    save(root / "freeze.json", summary)
+
+    def project(name, q):
+        folder = root / name
+        save(folder / "input.json", q)
+        answer, cost = api.measure(exe, q, folder / "package", bpe)
+        assert (
+            answer["ok"]
+            and answer["independent_review"] == "UNKNOWN"
+            and answer["artifacts"]
+        ), answer
+        save(folder / "brief.json", answer)
+        audited = api.audit(folder / "package", folder / "independent.json")
+        assert audited["revision"] == answer["revision"]
+        save(folder / "audit.json", audited)
+        summary["designs"][name] = dict(
+            revision=audited["revision"],
+            cost=cost,
+            independent_s=audited["seconds"],
+            rejected=audited["rejected"],
+            checks={k: v["status"] for k, v in audited["checks"].items()},
+            **audited["modules"],
+        )
+        print(name, summary["designs"][name]["checks"], flush=True)
+
+    for name in ("passive", "termination", "buffer", "bus"):
+        project(name, read(Path("examples/composition") / (name + ".json")))
+    base = read(root / "passive/input.json")
+    for parent, name, changes in variants():
+        project(name, patched(read(root / parent / "input.json"), changes))
+        summary["edits"][name] = exchange(
+            exe, root / parent, root / name, dict(changes=changes), bpe, api
+        )
+    assert (
+        summary["designs"]["remove"]["revision"]
+        == summary["designs"]["passive"]["revision"]
+    )
+    assert summary["edits"]["value"]["impact"]["routes_unchanged"]
+    assert summary["edits"]["value"]["impact"]["bom"] == ["fa_R1"]
+    assert summary["edits"]["swap"]["impact"]["nets"] == ["AOUT", "BOUT"]
+    assert summary["edits"]["driver"]["impact"]["bom"] == ["phy_U3"]
+    summary["edits"]["moved"] = exchange(
+        exe,
+        root / "passive",
+        root / "moved",
+        dict(shifts=[dict(id="fa_R1", delta_um=[100, 0])], budget=3000),
+        bpe,
+        api,
+    )
+    summary["controls"] = refusals(exe, root, api)
+    summary["daily"] = {}
+    for name, binary, request in [
+        ("old", before, base),
+        ("compact", exe, base),
+        ("detail", exe, dict(base, detail=True)),
+    ]:
+        if binary is None:
+            continue
+        wire = []
+        start = perf_counter()
+        reply = run(request, exe=binary, strict=False, wire=wire)
+        duration = perf_counter() - start
+        assert bool(reply.get("ok")) == (name != "old")
+        summary["daily"][name] = dict(
+            seconds=duration,
+            executable=sha(binary),
+            calls=1,
+            input_sha256=sha256(enc(request)).hexdigest(),
+            error=reply.get("error"),
+            **api.cost(wire, bpe),
+        )
+    summary["after"] = api.fingerprint(exe)
+    assert frozen == summary["after"]
+    save(root / "summary.json", summary)
+    for family in ("designs", "edits"):
+        for name, stats in summary[family].items():
+            assert set(stats["checks"].values()) == {"PASS"}, (
+                family,
+                name,
+                stats["checks"],
+            )
+    print(
+        "verified", len(summary["designs"]), len(summary["edits"]), frozen["executable"]
+    )

@@ -1,6 +1,7 @@
 //! Resolve local, typed module instances with the existing hierarchy compiler.
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
+pub(in crate::hdi) mod physical;
 use crate::system::hierarchy;
 use assembly::{number, text};
 
@@ -19,6 +20,7 @@ fn resolve(instances: &Value) -> V {
                 v.as_object().is_some_and(|p| {
                     p.values().all(|x| {
                         x.is_number()
+                            || x.is_string()
                             || (x["value"].is_number()
                                 && x["unit"].is_string()
                                 && x.as_object().is_some_and(|a| a.len() == 2))
@@ -30,6 +32,18 @@ fn resolve(instances: &Value) -> V {
         let id = text(instance, "id")?;
         let name = text(instance, "module")?;
         let mut def = hierarchy::library(name, text(instance, "requires")?)?;
+        // Only accept literal library choices. Never pass a string expression
+        // through the public parameter boundary.
+        for (k, raw) in instance["params"].as_object().into_iter().flatten() {
+            if raw.is_string() {
+                require(
+                    def["params"][k]["choices"]
+                        .as_array()
+                        .is_some_and(|a| a.contains(raw)),
+                    "unknown module option",
+                )?;
+            }
+        }
         let mut child = instance.clone();
         child["prefix"] = json!(format!("{id}_"));
         let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
@@ -93,7 +107,16 @@ fn resolve(instances: &Value) -> V {
     definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":[],"ports":{},"globals":globals,"instances":children});
     let ir =
         hierarchy::Circuit::compile(&json!({"module":"project_root","definitions":definitions}))?;
-    Ok(ir.net())
+    let mut v = ir.net();
+    if ir
+        .instances
+        .values()
+        .all(|i| i["constraints"].get("provider").is_none())
+    {
+        v["roles"] = json!(ir.roles);
+        v["bypass"] = json!(ir.anchors);
+    }
+    Ok(v)
 }
 
 fn parameters(v: &Value) -> V {
@@ -112,11 +135,20 @@ pub(super) fn compile(
     policy: &Value,
 ) -> Res<(Value, Value, Value)> {
     require(
-        layers == 4 && size.iter().all(|x| (12000..=200000).contains(x)),
-        "four-layer assembly envelope",
+        matches!(layers, 2 | 4) && size.iter().all(|x| (12000..=200000).contains(x)),
+        "module assembly envelope",
     )?;
     let ir = resolve(instances)?;
     let scope = &ir["hierarchy"]["instances"];
+    if scope
+        .as_object()
+        .ok_or("E_MODULE hierarchy")?
+        .values()
+        .all(|i| i["constraints"].get("provider").is_none())
+    {
+        return physical::compile(instances, size, layers, ir);
+    }
+    require(layers == 4, "four-layer assembly envelope")?;
     let mut controller = None;
     let mut inputs = vec![];
     let mut bus = None;
@@ -269,6 +301,11 @@ pub(super) fn compile(
 }
 
 pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
+    if spec["op"] == "module_assembly" {
+        carrier::project::check_conditions(common, spec)?;
+        spec["common"] = common.clone();
+        return Ok(());
+    }
     carrier::project::check_conditions(common, &spec["digital"])?;
     for (field, limit) in [
         ("max_rise_c", "max_temperature_rise_c"),

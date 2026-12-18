@@ -372,8 +372,23 @@ def audit(folder, report=None):
     assert index["board"] == review["board"] == live["key"]
     assert live["schematic"] == src["schematic"] and live["routes"] == review["candidate"]["routes"]
     assert all(sha(folder / k) == v for k, v in index["entries"].items())
-    evidence = inspect(folder, src, brief)
-    cases = mixed_050.check(src, review, len(evidence["ports"]))
+    modules = index["engine"] == "module_assembly"
+    if modules:
+        import module_readback
+        from verify_048 import drawing
+
+        assert src["source"] == live["source"]
+        assert index["execution_digest"] == general_fab_061.geo.canonical(index["execution"])
+        lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+        evidence = dict(
+            modules=module_readback.inspect(brief, live, index),
+            drawing=drawing(folder),
+            artwork=cam_022.verify(folder / "cam", live["board"], live["routes"], lib),
+        )
+        cases = []
+    else:
+        evidence = inspect(folder, src, brief)
+        cases = mixed_050.check(src, review, len(evidence["ports"]))
     fab = general_fab_061.audit(folder, require_pressure=True)
     assert fab["identity"]["revision"] == index["revision"]
     status = {
@@ -392,7 +407,8 @@ def audit(folder, report=None):
         cases=len(cases),
         rejected=len(fab["rejected"]),
         seconds=perf_counter() - t,
-        scope="Development readback only. Power cases checked for consistency, no independent thermal solution.",
+        scope=("Development module readback. Functional, rail load and thermal limits not established."
+               if modules else "Development readback only. Power cases checked for consistency, no independent thermal solution."),
         qualified=False,
         measured=False,
     )
@@ -1851,6 +1867,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
+    parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and declaration edits")
     parser.add_argument(
         "--with-can",
         action="store_true",
@@ -1885,8 +1902,17 @@ def main():
         parser.error("select one experiment")
     if not __debug__:
         parser.error("requires enabled assertions")
-    if args.audit_edit:
-        print(json.dumps(audit_edit(args.audit_edit), ensure_ascii=False))
+    if args.modules:
+        import module_trials
+
+        if not args.exe or not args.out or any((args.edit_impact, args.diagnostics, args.with_can, args.audit, args.audit_edit)):
+            parser.error("--modules requires --exe and a new --out directory")
+        module_trials.experiment(args.exe.resolve(), args.out, args.before, sys.modules[__name__])
+    elif args.audit_edit:
+        inspect_edit = audit_edit
+        if (args.audit_edit / "edit/session.json").exists():
+            from module_trials import audit_edit as inspect_edit
+        print(json.dumps(inspect_edit(args.audit_edit), ensure_ascii=False))
     elif args.audit:
         print(json.dumps(audit(args.audit), ensure_ascii=False))
     elif args.exe and args.out:

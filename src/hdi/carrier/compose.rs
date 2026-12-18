@@ -9,7 +9,7 @@ fn owner(pin: &str) -> &str {
     pin.rsplit_once('.').map_or(pin, |x| x.0)
 }
 
-pub(super) fn source(plan: &Value) -> Res<Deck> {
+pub(in crate::hdi) fn source(plan: &Value) -> Res<Deck> {
     let mut raw = plan["board"].clone();
     let parts = raw["parts"].as_array_mut().ok_or("E_COMPOSE parts")?;
     require(

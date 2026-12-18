@@ -53,6 +53,18 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
             project[field] = item.clone();
         }
     }
+    if d["source"]["op"] == "module_assembly" {
+        for k in [
+            "source",
+            "laminate",
+            "drill_design",
+            "stock_provenance",
+            "evidence_gaps",
+        ] {
+            project[k] = d[k].clone();
+        }
+        brief::modules::physical::verify(&project)?;
+    }
     if d.get("mixed_cases").is_some() {
         for k in [
             "source",
@@ -151,7 +163,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         Some("mcu_carrier" | "mixed_capture")
     ) {
         Some(carrier::check_links(&b, &copper, &live["bypass"])?)
-    } else if full["engine"] == "phase_bridge" {
+    } else if full["engine"] == "phase_bridge"
+        || (full["engine"] == "module_assembly" && live.get("bypass").is_some())
+    {
         Some(carrier::fanout::check_bypass(&b, &copper, &live["bypass"])?)
     } else {
         None
@@ -227,6 +241,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             Some(
                 "analog_capture"
                     | "mixed_capture"
+                    | "module_assembly"
                     | "can485_design"
                     | "usb_uart"
                     | "buck_layout"
@@ -341,13 +356,14 @@ fn prepare(req: &Request) -> V {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
             Some("ddr_controller") => super::ddr::project(&plan, common, req.detail)?,
             Some(
-                "analog_capture" | "mixed_capture" | "can485_design" | "usb_uart" | "buck_layout"
-                | "bga_controller" | "phase_bridge" | "ether_controller",
+                "analog_capture" | "mixed_capture" | "module_assembly" | "can485_design"
+                | "usb_uart" | "buck_layout" | "bga_controller" | "phase_bridge"
+                | "ether_controller",
             ) => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
                 let mut result = if matches!(
                     plan["engine"].as_str(),
-                    Some("analog_capture" | "bga_controller" | "mixed_capture")
+                    Some("analog_capture" | "bga_controller" | "mixed_capture" | "module_assembly")
                 ) {
                     let mut input = req.brief.clone();
                     input["detail"] = json!(true);
@@ -418,8 +434,10 @@ fn prepare(req: &Request) -> V {
             }
             _ => return Err("E_UNSUPPORTED autonomous physical qualification".into()),
         };
-        if full["engine"] == "mixed_capture"
-            && start.elapsed().as_secs() >= parse::<u64>(&common["budget"]["time_s"])?
+        if matches!(
+            full["engine"].as_str(),
+            Some("mixed_capture" | "module_assembly")
+        ) && start.elapsed().as_secs() >= parse::<u64>(&common["budget"]["time_s"])?
         {
             full["ok"] = json!(false);
             full["status"] = json!("time_budget");
@@ -614,7 +632,12 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
                 blocked["design"] = full["design"].clone();
             }
         }
-        if req.op == "hardware_project" && full["engine"] == "mixed_capture" {
+        if req.op == "hardware_project"
+            && matches!(
+                full["engine"].as_str(),
+                Some("mixed_capture" | "module_assembly")
+            )
+        {
             blocked["artifacts"] = json!([]);
             blocked["independent_review"] = json!("UNKNOWN");
             blocked["risk"] = json!("design_blocked");
@@ -682,9 +705,16 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
     } else if let Some(slot) = slot {
         answer["evidence"] = slot.store(&receipt, index, digest, files, artwork)?;
     }
-    if req.op == "hardware_project" && full["engine"] == "mixed_capture" {
+    if req.op == "hardware_project"
+        && matches!(
+            full["engine"].as_str(),
+            Some("mixed_capture" | "module_assembly")
+        )
+    {
         let stored = out.is_some() || answer["evidence"]["stored"] == true;
-        answer["channels"] = full["spec"]["analog"]["channels"].clone();
+        if full["engine"] == "mixed_capture" {
+            answer["channels"] = full["spec"]["analog"]["channels"].clone();
+        }
         if let Some(bus) = full["design"]["port"].get("can") {
             answer["can"] = json!({"mpn":bus["mpn"],"bps":bus["timing"]["nominal_bps"],"termination":bus["termination"],"verified":false});
         }
@@ -703,6 +733,15 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         answer["independent_review"] = json!("UNKNOWN");
         answer["risk"] = json!("application_unverified");
+        if full["engine"] == "module_assembly" {
+            answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
+            if let Some(surface) = full["design"]["cleanup"].get("surface") {
+                answer["surface_estimate"] = json!({
+                    "repairs":surface["actions"].as_array().map(Vec::len),
+                    "held":surface["held"].as_array().map(Vec::len)
+                });
+            }
+        }
         answer["artifacts"] = if stored {
             json!([
                 "design.json",

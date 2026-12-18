@@ -142,8 +142,8 @@ pub struct Circuit {
     pub bom: Map<String, V>,
     pub nets: Map<String, Vec<String>>,
     pub nc: Vec<String>,
-    pub roles: Vec<String>,
-    pub anchors: Vec<String>,
+    pub roles: Vec<(String, String)>,
+    pub anchors: Vec<(String, String)>,
     pub parts: Vec<String>,
     pub test: Vec<String>,
     pub owner: Names,
@@ -356,7 +356,8 @@ impl Circuit {
                     wires[at] = ident(net)?;
                     let role = q["directions"][net].as_str().unwrap_or("input");
                     ident(role)?;
-                    self.roles.push(format!("pin {name}.{} = {role}", s(pin)));
+                    self.roles
+                        .push((format!("{name}.{}", s(pin)), role.to_owned()));
                 }
             }
             let mut pins = Map::new();
@@ -383,20 +384,23 @@ impl Circuit {
                                 .all(|c| c.is_ascii_alphanumeric() || b"_.()".contains(&c)),
                         "pin role",
                     )?;
-                    self.roles.push(format!("pin {name}.{pad} = {}", s(v)))
+                    self.roles.push((format!("{name}.{pad}"), s(v).to_owned()))
                 }
             }
             if let Some(v) = p["bypass"].as_str() {
                 let (a, b) = v.split_once('.').ok_or("E_BYPASS format")?;
-                self.anchors.push(format!(
-                    "bypass {name}.1 = {}{}.{}",
-                    f.prefix,
-                    ident(a)?,
-                    if b.parse::<u16>().is_ok() {
-                        b.to_owned()
-                    } else {
-                        ident(b)?
-                    }
+                self.anchors.push((
+                    format!("{name}.1"),
+                    format!(
+                        "{}{}.{}",
+                        f.prefix,
+                        ident(a)?,
+                        if b.parse::<u16>().is_ok() {
+                            b.to_owned()
+                        } else {
+                            ident(b)?
+                        }
+                    ),
                 ))
             }
             let uid = ident(&subst(p["id"].as_str().unwrap_or(s(&p["ref"])), &env)?)?;
@@ -559,8 +563,11 @@ impl Circuit {
                 .ok_or("E_MODULE missing placement zone")?;
             writeln!(src, "{id} = device(\"{}\") | auto({area})", s(&d["mpn"])).unwrap()
         }
-        for r in self.anchors.iter().chain(&self.roles) {
-            writeln!(src, "{r}").unwrap()
+        for (pin, target) in &self.anchors {
+            writeln!(src, "bypass {pin} = {target}").unwrap()
+        }
+        for (pin, role) in &self.roles {
+            writeln!(src, "pin {pin} = {role}").unwrap()
         }
         for (k, pins) in &self.nets {
             writeln!(src, "net {k} = [{}]", pins.join(",")).unwrap()
