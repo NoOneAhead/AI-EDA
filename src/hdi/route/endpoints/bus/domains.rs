@@ -3,6 +3,7 @@
 use super::*;
 pub(super) mod augment;
 pub(super) mod face;
+pub(super) mod junction;
 mod remap;
 
 #[derive(Deserialize)]
@@ -730,10 +731,12 @@ pub(super) fn reserve(
         jobs.push((!orphan, Reverse(ids.len()), k.clone()));
     }
     jobs.sort();
+    let mut complete_trees = true;
     let mut report = Vec::new();
     for (complete, _, k) in jobs {
         let orphan = !complete;
         if m.left(&k) == 0 {
+            complete_trees = false;
             report.push(json!({"net":k,"accepted":false,"reason":"budget"}));
             continue;
         }
@@ -817,11 +820,31 @@ pub(super) fn reserve(
             }
         }
         evt["expanded"] = json!(m.work - before);
+        complete_trees &= !pending.contains(&k);
         report.push(evt)
     }
     trace.push(json!({"domain_trees":report,"cost":m.work-start}));
     if goals.remap && m.work < m.cap {
+        // Only automatic ordinary-array recovery can use this reserve.
+        // Keep all work available for incomplete matched nets or supply trees.
+        let keep = if complete_trees
+            && goals.retune
+            && b.d.rules.priority.is_empty()
+            && pending.iter().all(|k| !goals.protected.contains(k))
+        {
+            junction::reserve(b, m, runs, goals)
+        } else {
+            Map::new()
+        };
         remap::retry(b, m, runs, fans, trace, goals)?;
+        for k in keep.keys() {
+            m.held.remove(k);
+        }
+        if !keep.is_empty()
+            && let Some(remap) = trace.last_mut()
+        {
+            remap["tree_reserved"] = json!(keep);
+        }
     }
     Ok(())
 }

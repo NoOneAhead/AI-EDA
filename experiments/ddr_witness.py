@@ -1543,6 +1543,137 @@ def branch_proof(old, new, prior, now, changed):
     )
 
 
+def tree_distances(sol, route):
+    """All pin-to-pin shortest paths along merged trace axes and actual layer spans."""
+    import networkx as nx
+    from shapely import LineString, Point, get_parts, union_all
+
+    board = sol["board"]
+    pins = {p["id"]: (*p["at"], p["l"]) for p in sol["pins"] if p["net"] == route["net"]}
+    holes = {tuple(v["at"]) for v in route["vias"]}
+    need(route["net"] not in board["planes"].values(), "tree cannot use plane edges")
+    graph = nx.Graph()
+    cu = board["copper"]
+    for level in range(1, len(cu) + 1):
+        anchors = holes | {(x, y) for x, y, l in pins.values() if level == l}
+        lines = union_all([LineString([a, z]) for a, z, l in route["lines"] if level == l])
+        for line in get_parts(lines):
+            for a, z in zip(line.coords, list(line.coords)[1:]):
+                edge = LineString([a, z])
+                pts = sorted({a, z} | {p for p in anchors if edge.distance(Point(p)) < 1e-8})
+                for x, y in zip(pts, pts[1:]):
+                    graph.add_edge((*x, level), (*y, level), weight=math.dist(x, y))
+        if level < len(cu):
+            height = board["dielectric"][level-1] + (cu[level-1] + cu[level]) / 2
+            for at in holes:
+                graph.add_edge((*at, level), (*at, level+1), weight=height)
+    need(nx.is_connected(graph) and set(pins.values()) <= graph.nodes, "isolated tree branch")
+    return {(a, z): nx.shortest_path_length(graph, pins[a], pins[z], weight="weight")
+            for a, z in combinations(sorted(pins), 2)}
+
+
+def junction_proof(old, new, prior, now, changed):
+    """Verify the accepted supply fork, branch endpoints and work conservation."""
+    from collections import Counter
+    from ddr_aperture_052 import width_neutral
+
+    x, y = (s["diagnostic"] for s in (old, new))
+    tail = y["rounds"][-1]
+    events = tail["supply_junctions"]
+    (event,) = [e for e in events if e["accepted"]]
+    key, rail = event["net"], event["tree"]
+    need(event["accepted"] and changed == [rail] and set(now) - set(prior) == {key}
+         and rail in y["domains"]["power"] and rail not in new["board"]["planes"].values(),
+         "junction selection")
+    (pre,) = [s for s in x["rounds"] if "remap" in s]
+    (post,) = [s for s in y["rounds"] if "remap" in s]
+    saved = pre["work"] - post["work"]
+    need(post["tree_reserved"] == {rail: new["board"]["budget"] // 3}
+         and 0 < saved <= post["tree_reserved"][rail]
+         and len(pre["remap"]) == len(post["remap"]), "tree reservation")
+    reduced = 0
+    for a, z in zip(pre["remap"], post["remap"]):
+        if a == z:
+            continue
+        need(a["net"] == z["net"] and len(a["trials"]) == len(z["trials"]), "tree trial")
+        cuts = 0
+        for u, v in zip(a["trials"], z["trials"]):
+            if u == v:
+                continue
+            need(not u["accepted"] and not v["accepted"]
+                 and u["trial"]["gap"][0] == v["trial"]["gap"][0] == rail
+                 and u["trial"] == dict(v["trial"], gap=u["trial"]["gap"])
+                 and u["work"] > v["work"] > 0, "tree trial")
+            cuts += u["work"] - v["work"]
+        need(cuts == a["work"] - z["work"], "tree trial")
+        reduced += cuts
+    need(reduced == saved, "tree trial")
+    for a, z in zip(x["rounds"], y["rounds"][:-1], strict=True):
+        if "remap" in a or a == z:
+            continue
+        offsets = {k: z[k]+saved for k in ("expanded", "previous_work") if k in z}
+        need(a == dict(z, **offsets), "junction prefix")
+    bill = Counter(x["work"])
+    bill[rail] -= saved
+    spent = 0
+    for attempt in events:
+        if attempt["accepted"]:
+            continue
+        n = attempt["net"]
+        need(n in old["open"] and n in new["open"] and attempt["tree"] == rail
+             and attempt["issue"] == "signal path"
+             and attempt["work"] == 1 + attempt["signal_work"] > 1, "junction rejection")
+        bill[n] += attempt["work"]
+        spent += attempt["work"]
+    steps = sum(row["work"] for row in event["legs"])
+    fee = 1 + event["signal_work"]
+    bill[key] += fee
+    bill[rail] += steps
+    need(all(0 < r["work"] <= 7500 for r in event["legs"])
+         and 0 < event["signal_work"] <= 7500 and bill == y["work"]
+         and tail["expanded"] == new["expanded"] == old["expanded"] - saved + tail["cost"]
+         and tail["cost"] - spent == event["work"] == steps + fee, "junction debit")
+
+    before, after = prior[rail], now[rail]
+    holes = lambda r: {tuple(v["at"]) for v in r["vias"]}
+    removed, added = holes(before) - holes(after), holes(after) - holes(before)
+    need(all(attempt["released"] == event["released"] for attempt in events)
+         and removed == set(map(tuple, event["released"])) and len(removed) == len(event["legs"]) >= 2
+         and added == {tuple(at) for l in event["legs"] for at in l["added"]}
+         and removed & holes(now[key]) and tuple(event["hub"]) in holes(before) & holes(after),
+         "junction barrels")
+    lines = lambda r: Counter((tuple(x), tuple(z), layer) for x, z, layer in r["lines"])
+    absent, extra = lines(before) - lines(after), lines(after) - lines(before)
+    def endpoints(edges):
+        return {p for x, z, _ in edges for p in (x, z)}
+    for via in removed:
+        need(any(l == event["face"] and {a, z} == {tuple(event["hub"]), via}
+                 for a, z, l in absent), "junction origin")
+    ends = {tuple(row["from"]) for row in event["legs"]}
+    fixed = holes(before) & holes(after)
+    need(ends == (fixed & endpoints(absent)) - {tuple(event["hub"])}
+         and len(ends) == len(removed) and ends <= endpoints(extra)
+         and {tuple(row["to"]) for row in event["legs"]} == (fixed & endpoints(extra)) - ends,
+         "junction contact")
+    path = measure_all(new, {key})[0][key]
+    need(close(path["total_um"], event["length_um"]) and
+         event["segments_um"] == sum(rounded(math.dist(a, z)) for a, z, _ in after["lines"]),
+         "junction length")
+    first, last = (tree_distances(sol, run) for sol, run in ((old, before), (new, after)))
+    need(first.keys() == last.keys() and len(first) > 0, "tree inventory")
+    diff = {k: last[k]-v for k, v in first.items() if not close(last[k], v)}
+    return dict(
+        stage=tail, saved=saved, signal=key, path=path, projection=projected_span(new, key),
+        rail=rail, changed_holes=dict(removed=sorted(removed), added=sorted(added)),
+        union_trace_um=[width_neutral(r) for r in (before, after)],
+        pin_pairs=len(first), longer=sum(v > 0 for v in diff.values()),
+        shorter=sum(v < 0 for v in diff.values()), unchanged=len(first)-len(diff),
+        maximum=[max(tab.items(), key=lambda item: item[1]) for tab in (first, last)],
+        delta_um=[dict(ends=k, old=first[k], new=last[k], delta=v) for k, v in sorted(diff.items())],
+        scope="Merged line centres and layer spans only. No resistance, current, delay or temperature result.",
+    )
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections or a proven shorter transfer."""
     a, b = (v["design"] for v in (before, after))
@@ -1562,9 +1693,12 @@ def compare_mesh(before, after, root):
     older, newer = (s["diagnostic"] for s in (old, new))
     (i,) = [i for i, row in enumerate(older["rounds"]) if row.get("mesh")]
     first, second = (diag["rounds"][i] for diag in (older, newer))
+    junction = "supply_junctions" in newer["rounds"][-1]
+    def preflight(diag):
+        return [r for r in diag["rounds"][:i] if not junction or "remap" not in r]
     need(
         all(older[k] == newer[k] for k in ("capture", "captured", "access", "length_pairs"))
-        and older["rounds"][:i] == newer["rounds"][:i]
+        and preflight(older) == preflight(newer)
         and all(first[k] == second[k] for k in ("mesh", "groups", "unreachable", "tracks"))
         and 0 < second["work"] <= y["spent"]
         and set(second["assigned"]) <= set(first["groups"])
@@ -1603,7 +1737,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if "plane_branches" in newer["rounds"][-1]:
+    if junction:
+        extra["junction"] = junction_proof(old, new, prior, now, changed)
+    elif "plane_branches" in newer["rounds"][-1]:
         extra["branches"] = branch_proof(old, new, prior, now, changed)
     elif relaunch:
         extra["relaunch"] = relaunch_proof(old, new, b["request"]["bus_control_layer"], ranks, prior, now)

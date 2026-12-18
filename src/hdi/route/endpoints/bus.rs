@@ -458,7 +458,17 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         && !open.is_empty()
         && m.work < m.cap
     {
+        // Re-evaluate the physical forks after trunk replacement. A
+        // reservation during trunk ordering would hide a possible blocker.
+        let keep = if defer_direct {
+            domains::junction::reserve(b, &mut m, &runs, goals)
+        } else {
+            Map::new()
+        };
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+        for k in keep.keys() {
+            m.held.remove(k);
+        }
     }
     if let Some(layer) = control
         && !m.held.is_empty()

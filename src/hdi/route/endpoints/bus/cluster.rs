@@ -327,6 +327,7 @@ pub(super) fn search_layer(
 pub(super) enum Grid<'a> {
     Terminals([&'a Pin; 2]),
     Detour(i32),
+    Tree(i32, &'a Set<Pt>),
 }
 
 pub(super) fn search_grid(
@@ -355,9 +356,34 @@ pub(super) fn search_grid(
     } else {
         0
     };
+    let targets = match grid {
+        Some(Grid::Tree(_, ends)) => Some(ends),
+        _ => None,
+    };
+    let estimate = |p: Pt| {
+        let near = targets
+            .and_then(|ends| ends.iter().map(|end| p.taxicab(*end)).min())
+            .unwrap_or_else(|| p.taxicab(z));
+        i64::from(near) * 3 / 2
+    };
     let (x, y) = match grid {
         Some(Grid::Terminals([p, q])) => timing::refine(w, p, q, lattice(b, a, z), h),
         Some(Grid::Detour(offset)) => lattice_cover(b, a, z, offset),
+        Some(Grid::Tree(offset, _)) => {
+            // A supply branch can terminate on any retained through barrel.
+            // Split each half pitch into four, including nonuniform axes.
+            let (mut x, mut y) = lattice_cover(b, a, z, offset);
+            for axis in [&mut x, &mut y] {
+                let inside = axis
+                    .windows(2)
+                    .flat_map(|pair| (1..4).map(move |i| pair[0] + (pair[1] - pair[0]) * i / 4))
+                    .collect::<Vec<_>>();
+                axis.extend(inside);
+                axis.sort_unstable();
+                axis.dedup();
+            }
+            (x, y)
+        }
         None => lattice(b, a, z),
     };
     let width = b.d.line;
@@ -367,7 +393,12 @@ pub(super) fn search_grid(
         }
         heap.push(Reverse((0_i64, 0_i64, (a, l), (a, l), None::<Pt>, 0)));
     }
-    let quota = (m.left(k) / 3).min(7500);
+    let quota = (if targets.is_some() {
+        m.left(k)
+    } else {
+        m.left(k) / 3
+    })
+    .min(7500);
     let mut left = quota;
     while let Some(Reverse((_, cost, node, prev, first, count))) = heap.pop() {
         if pred.contains_key(&node) {
@@ -380,7 +411,10 @@ pub(super) fn search_grid(
         left -= 1;
         pred.insert(node, prev);
         let (p, l) = node;
-        if p == z && faces.is_none_or(|v| v.1 == l) {
+        if targets.map_or_else(
+            || p == z && faces.is_none_or(|v| v.1 == l),
+            |ends| ends.contains(&p),
+        ) {
             let mut path = Run {
                 net: k.to_owned(),
                 ..Default::default()
@@ -441,14 +475,7 @@ pub(super) fn search_grid(
                 continue;
             }
             best.insert((q, l), g);
-            heap.push(Reverse((
-                g + i64::from(q.taxicab(z)) * 3 / 2,
-                g,
-                (q, l),
-                node,
-                first,
-                count,
-            )));
+            heap.push(Reverse((g + estimate(q), g, (q, l), node, first, count)));
         }
         let layers_allowed = if direct { 4 } else { 2 };
         if count >= layers_allowed
@@ -501,7 +528,7 @@ pub(super) fn search_grid(
             }
             best.insert((p, n), g);
             heap.push(Reverse((
-                g + i64::from(p.taxicab(z)) * 3 / 2,
+                g + estimate(p),
                 g,
                 (p, n),
                 node,

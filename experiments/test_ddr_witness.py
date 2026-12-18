@@ -31,22 +31,34 @@ class DonorCuts(unittest.TestCase):
         self.assertFalse(single_site((0, 1, 3, 5), 4))
 
     def test_archived_donor_regions(self):
+        self.archived_regions("relay")
+
+    def test_tree_donor_regions(self):
+        self.archived_regions("tree")
+
+    def archived_regions(self, name):
         import networkx as nx
         from common_024 import read, sha
         from ddr_reach_050 import Audit, single_site
 
         store = Path(__file__).resolve().parents[1] / "output/bus-study"
-        original = read(store / "relay-reach.json")
-        screen = read(store / "relay-donor.json")
-        src = store / "relay/stdout.json"
+        screen = read(store / f"{name}-donor.json")
+        src = store / name / "stdout.json"
         self.assertEqual(screen["source"], sha(src))
-        self.assertEqual(screen["fixed"], original["fixed"])
-        for name, expected in original["removed"].items():
-            row = dict(screen["removed"][name])
-            row.pop("restoration", None)
-            self.assertEqual(row, expected)
         sol = read(src)["design"]["solution"]
         audit = Audit(sol)
+        if name == "relay":
+            original = read(store / "relay-reach.json")
+            self.assertEqual(screen["fixed"], original["fixed"])
+            for net, expected in original["removed"].items():
+                row = dict(screen["removed"][net])
+                row.pop("restoration", None)
+                self.assertEqual(row, expected)
+        else:
+            from ddr_reach_050 import solve
+            ids = [i for i, p in audit.pins.items() if p["net"] in sol["open"]]
+            self.assertEqual(screen["fixed"], json.loads(json.dumps(solve(audit, ids, set()))))
+            self.assertEqual(set(screen["removed"]), {r["net"] for r in sol["routes"]} - audit.protected)
         signals = {r["net"] for r in sol["routes"]} - audit.sheets - audit.protected - audit.primary
         self.assertEqual(sorted(signals), screen["ordinary"])
         seen = 0
@@ -200,7 +212,32 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "branches" in proof:
+        if "junction" in proof:
+            def joint(diag):
+                return next(e for e in diag["rounds"][-1]["supply_junctions"] if e["accepted"])
+
+            check("free_rejected_route", "junction rejection",
+                  lambda s, c, d: d["rounds"][-1]["supply_junctions"][0].update(work=0))
+            check("unreported_work", "junction debit", lambda s, c, d: joint(d).update(signal_work=0))
+            check("free_tree_path", "junction debit",
+                  lambda s, c, d: joint(d)["legs"][0].update(work=0))
+            check("bad_anchor", "junction contact",
+                  lambda s, c, d: joint(d)["legs"][0].update(to=[0, 0]))
+            check("invented_hole", "junction barrels",
+                  lambda s, c, d: joint(d)["released"].append([0, 0]))
+            check("hidden_barrel", "junction barrels",
+                  lambda s, c, d: joint(d)["legs"][0]["added"].pop())
+            check("wrong_junction_side", "junction origin",
+                  lambda s, c, d: joint(d).update(face=0))
+            check("bad_path_length", "junction length",
+                  lambda s, c, d: joint(d).update(length_um=0))
+            check("bad_tree_length", "junction length",
+                  lambda s, c, d: joint(d).update(segments_um=0))
+            check("hidden_reserve", "tree reservation",
+                  lambda s, c, d: next(q for q in d["rounds"] if "remap" in q)["tree_reserved"].clear())
+            check("unreported_tree_attempt", "tree trial",
+                  lambda s, c, d: next(q for q in d["rounds"] if "remap" in q)["remap"][0]["trials"].pop())
+        elif "branches" in proof:
             def step(d):
                 return next(x for x in d["rounds"][-1]["plane_branches"] if x["accepted"])
 
@@ -742,6 +779,55 @@ def branch_limits(request, earlier, final, exe, digest, root, bpe):
                 union_surface_um=[a["union_surface_um"][1] for a in (before, after)])
 
 
+def junction_limits(request, earlier, final, exe, digest, bpe):
+    """Replay the last step of the second supply branch and its adjacent abort."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    tail = final["diagnostic"]["rounds"][-1]
+    chosen = tail["supply_junctions"][-1]
+    w.need(chosen["accepted"], "junction final trial")
+    status = []
+    for offset, ref in ((-1, earlier), (0, final)):
+        cap = final["expanded"] + offset
+        wire = []
+        start = time.perf_counter()
+        data = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        d = data["diagnostic"]
+        w.need(sha(exe) == digest and data["routes"] == ref["routes"]
+               and data["key"] == earlier["key"] == final["key"]
+               and data["revision"] == ref["revision"] == w.digest([data["key"], data["routes"]])
+               and data["board"] == final["board"] and data["pins"] == final["pins"]
+               and data["geometry_drc"] and not data["qualified"]
+               and data["expanded"] == cap == sum(d["work"].values())
+               and max(d["work"].values()) <= request["board"]["budget"]
+               and d["rounds"][:-1] == final["diagnostic"]["rounds"][:-1]
+               and w.inspect(data)["remaining"] == data["open"] == ref["open"],
+               "junction rollback")
+        proof = d["rounds"][-1]
+        bill = dict(final["diagnostic"]["work"])
+        bill[chosen["tree"]] += offset
+        w.need(d["work"] == bill and proof["expanded"] == cap and proof["cost"] == tail["cost"]+offset,
+               "junction limit debit")
+        event = proof["supply_junctions"][-1]
+        w.need(proof["supply_junctions"][:-1] == tail["supply_junctions"][:-1], "junction rejected trials")
+        if offset:
+            last = chosen["legs"][-1]
+            w.need(event["issue"] == "tree path" and not event["accepted"]
+                   and event["legs"] == chosen["legs"][:-1] + [
+                       {"from": last["from"], "work": last["work"]-1}]
+                   and event["signal_work"] == chosen["signal_work"]
+                   and event["released"] == chosen["released"]
+                   and event["work"] == chosen["work"]-1, "junction last leg")
+        else:
+            w.need(tail == proof, "junction restore")
+        status.append(dict(limit=cap, connected=data["connected"], revision=data["revision"],
+                           stage=proof, cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return status
+
+
 def control_layers(baseline, trial, exe, root=Path(".")):
     """Reuse explicit solve requests to isolate the role assignment from trace rules."""
     import time
@@ -848,6 +934,8 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
+        if "supply_junctions" in final["diagnostic"]["rounds"][-1]:
+            result["junction_limits"] = junction_limits(request, old["design"]["solution"], final, exe, digest, bpe)
         if any(t.get("protected") for t in final["diagnostic"]["rounds"][-1].get("plane_branches", [])):
             result["plane_limits"] = branch_limits(request, old["design"]["solution"], final, exe, digest, root, bpe)
         if "relaunch" in final["diagnostic"]["rounds"][-2]:
@@ -921,6 +1009,53 @@ def control_layers(baseline, trial, exe, root=Path(".")):
                 seconds=seconds, **cost(wire, bpe),
             )
     return result
+
+
+def replay_board_edits(baseline, template, exe):
+    """Carry a prior single-field matrix forward on the same declared board."""
+    from common_024 import run, sha, read
+    from composition import cost
+    from hardware_037 import tokenizer
+    import time
+
+    _, seed, meta = w.cold(baseline)
+    old = read(template)
+    request = seed["design"]["request"]
+    digest = sha(exe)
+    bpe = tokenizer()
+    w.need(old["engine"] == meta["engine"] and old["rows"], "control source")
+    rows = []
+    for prior in old["rows"]:
+        edit = prior["board_edit"]
+        w.need(len(edit) == 1 and edit.keys() <= request["board"].keys(), "single board edit")
+        query = dict(request, board=dict(request["board"], **edit))
+        wire = []
+        start = time.perf_counter()
+        sol = run(query, exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        data = sol["diagnostic"]
+        pairs = data["length_pairs"]
+        before = prior["after"]
+        check = w.inspect(sol)
+        w.need(sol["key"] == before["key"] and sol["geometry_drc"] and sha(exe) == digest
+               and sol["expanded"] == sum(data["work"].values()) <= request["board_limit"]
+               and max(data["work"].values()) <= request["board"]["budget"]
+               and sol["revision"] == w.digest([sol["key"], sol["routes"]])
+               and check["remaining"] == sol["open"]
+               and len(check["above"]) == sum(p["delta_um"] > p["max_um"]+1e-8 for p in pairs)
+               and check["evaluated"] == len(pairs), "control verification")
+        after = dict(key=sol["key"], revision=sol["revision"], connected=sol["connected"],
+                     opened=sol["open"], status=data["domains"]["open_counts_timing_planes_required_total"],
+                     checked=len(pairs), failed=len(check["above"]), risk=sol["return_risk"],
+                     expanded=sol["expanded"])
+        rows.append(dict(board_edit=edit,
+                         auto=any("short_first_radius_um" in r for r in data["rounds"]),
+                         deferred=any("deferred_direct" in r for r in data["rounds"]),
+                         before=before, after=after, added=sorted(set(before["opened"])-set(after["opened"])),
+                         lost=sorted(set(after["opened"])-set(before["opened"])),
+                         cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return dict(engine=digest, reference=old["engine"], template=sha(template),
+                base_request=w.digest(request), rows=rows, scope=old["scope"])
 
 
 def verify_runs(directory, repeat, compact):

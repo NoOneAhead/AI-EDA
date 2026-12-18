@@ -213,5 +213,6 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
     if !events.is_empty() {
         history.push(json!({"plane_branches":events,"cost":m.work-start,"expanded":m.work}));
     }
+    junction::run(b, m, runs, open, goals, history, &layers);
     Ok(())
 }
