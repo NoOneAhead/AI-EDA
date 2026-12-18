@@ -524,3 +524,117 @@ def verify_routing(root, api):
             assert rec["same_discretization"] == "matched"
             assert abs(rec["reference"][0]["peak_k"] - rec["native"]["max_rise_k"]) < 1e-5
     return outputs
+
+
+def verify_cooling(root, api):
+    """Check the same dual/quad requests, historical failure, repaired package and edit."""
+    from math import isclose
+    import module_readback
+
+    if not __debug__:
+        raise ValueError("enable assertions for the cooling review")
+    frozen = read(root / "freeze.json")["frozen"]
+    controls = read(root / "controls.json")
+    assert controls["frozen"] == frozen and set(controls["cases"]) == {"dual5", "heavy", "dual"}
+    for name, row in controls["cases"].items():
+        baseline = root.parent / name
+        package = baseline / "package"
+        assert row["input_sha256"] == sha(baseline / "input.json")
+        assert row["receipt_sha256"] == sha(package / "receipt.json")
+        assert row["checks"] == read(baseline / "audit.json")["checks"]
+        index = read(package / "receipt.json")
+        assert row["revision"] == index["revision"] and row["written"]
+        assert all(sha(package / k) == v for k, v in index["entries"].items())
+    path = root / "quad5"
+    pkg = path / "package"
+    prior = root.parent / "quad5"
+    q = read(path / "input.json")
+    assert q == read(prior / "input.json") == api.second_bank(read(root.parent / "dual5/input.json"))
+    assert read(prior / "audit.json")["checks"]["M09"]["gaps"] == ["ENCLOSED_SAME_NET_CAVITY"]
+    assert read(prior / "build.json")["reply"]["thermal_sensitivity"]["status"] == "FAIL"
+    live, source, receipt, _ = heat.geo.package(pkg)
+    review = read(pkg / "review.json")
+    assert q["brief"] == read(pkg / "request.json") and q["common"] == receipt["execution"]["common"]
+    original = read(prior / "package/design.json")
+    assert live["board"]["parts"] == original["board"]["parts"]
+    assert live["mixed_cases"] == original["mixed_cases"]
+    assert live["schematic"] == original["schematic"]
+    assert live["routes"] != original["routes"]
+    assert source["thermal_search"]["initial_mesh"]["status"] == "FAIL"
+    report = api.audit(pkg)
+    assert report["checks"] == read(path / "audit.json")["checks"]
+    meta = read(path / "build.json")
+    assert meta["frozen"] == frozen and meta["reply"]["revision"] == report["revision"]
+    assert all(v["status"] == "PASS" for v in report["checks"].values())
+    assert report["cases"] == 8 and not report["qualified"] and not report["measured"]
+    probe = source["thermal_sensitivity"]
+    assert probe["status"] == "screened" and not probe["mesh_qualified"]
+    by_pitch = {r["pitch_um"]: r for r in probe["rows"]}
+    checked = {}
+    for name in ("reference", "other_grid"):
+        proof = read(path / (name + ".json"))
+        h = proof["grid"]["pitch_um"]
+        assert h in by_pitch and h not in checked
+        assert proof["receipt_sha256"] == sha(pkg / "receipt.json")
+        assert proof["revision"] == report["revision"] and proof["executable"] == frozen["executable"]
+        assert proof["case"] == probe["case"] and proof["same_discretization"] == "matched"
+        request = heat.request(live, probe["case"], by_pitch[h])
+        assert proof["input_sha256"] == sha256(enc(dict(request, joule_map=True))).hexdigest()
+        check = proof["reference"][0]
+        assert check["revision"] == report["revision"] and check["board"] == live["key"]
+        assert check["hotspot"] == by_pitch[h]["hotspot"][:2]
+        assert check["same_cell"] and check["subdivisions"] == 8 and abs(check["balance_w"]) < 1e-7
+        assert abs(check["peak_k"] - by_pitch[h]["max_rise_k"]) < 1e-5
+        checked[h] = check["peak_k"]
+
+    cases = live["mixed_cases"]["cases"]
+    samples = read(path / "corners.json")
+    assert samples["revision"] == report["revision"] and samples["board"] == live["key"]
+    assert samples["executable"] == frozen["executable"] and not samples["mesh_qualified"]
+    pairs = {(i, h) for i in range(len(cases)) for h in checked}
+    assert samples["calls"] == len(samples["rows"]) == len(pairs)
+    for row in samples["rows"]:
+        i, h = row["index"], row["pitch_um"]
+        pairs.remove((i, h))
+        query = heat.request(live, i, by_pitch[h])
+        assert row["input_sha256"] == sha256(enc(query)).hexdigest()
+        assert (row["channel"], row["corner"]) == (cases[i]["channel"], cases[i]["corner"])
+        assert row["plane_refinement"] == 2 and row["converged"] and abs(row["balance_w"]) < 1e-7
+        assert isclose(row["hotspot"][2] - query["conditions"]["ambient_c"], row["max_rise_k"])
+        if i == probe["case"]:
+            assert row["replay_agrees"] and abs(checked[h] - row["max_rise_k"]) < 1e-5
+        assert row["status"] == "screened" and row["max_rise_k"] <= probe["limit_k"]
+    assert not pairs and samples["status"] == "screened"
+    edit = api.audit_edit(path)
+    assert edit["lineage"] == read(path / "edited-independent.json")["lineage"]
+    assert read(path / "transaction.json")["frozen"] == frozen
+    rejected = []
+    for kind in ("omit_grid", "replace_copper", "case", "peak", "omit_initial", "nominal", "cold"):
+        bad = deepcopy(source)
+        log = bad["thermal_search"]
+        first = log["initial_mesh"]
+        final = log["trials"][-1]
+        if kind == "omit_grid":
+            first["rows"].pop()
+        elif kind == "replace_copper":
+            first["after_access"] = final["after_access"]
+        elif kind == "case":
+            first["case"] += 1
+        elif kind == "peak":
+            log["initial_max_rise_k"] += 1
+        elif kind == "omit_initial":
+            log.pop("initial_mesh")
+        elif kind == "nominal":
+            first["nominal_k"] = probe["limit_k"] + 1
+        else:
+            final["mesh"]["rows"][0]["max_rise_k"] += 1
+        try:
+            module_readback.thermal_readback(q["brief"], live, bad, review)
+        except (AssertionError, KeyError):
+            rejected.append(kind)
+        else:
+            raise AssertionError(kind)
+    return dict(revision=report["revision"], repairs=repair_trace(source),
+                checked_k={str(k): v for k, v in checked.items()}, calls=samples["calls"],
+                maximum_k=max(r["max_rise_k"] for r in samples["rows"]), rejected=rejected,
+                edit=edit["lineage"], measured=False, qualified=False)

@@ -727,6 +727,38 @@ def check_changes(brief, live, src, review, rows, limit, ma):
                 and via["first"] == 1
                 and via["last"] == brief["layers"]
             )
+    if "initial_mesh" in event or "mesh" in accepted:
+        # A failed post-fixture probe can be hotter than every nominal case.
+        # Keep that original failure even if the new peak moves between cases.
+        trigger = event["initial_mesh"]
+        idx = event["case"]
+        assert 0 <= idx < len(rows) and trigger["case"] == idx
+        assert trigger["status"] == "FAIL" and trigger["mesh_qualified"] is False
+        assert trigger["nominal_k"] <= limit == trigger["limit_k"]
+        assert trigger["after_access"] != accepted["after_access"]
+        worst = sensitivity(live, src, rows, limit, review)
+        assert accepted["mesh"] == worst and worst["status"] == "screened"
+        if worst["case"] == idx:
+            assert "prior_corner" not in accepted
+            replay = worst
+        else:
+            replay = check_probe(live, review, accepted["prior_corner"], idx,
+                                 rows[idx]["rise_k"], limit)
+            assert replay["status"] == "screened"
+        pitches = {r["pitch_um"] for r in replay["rows"]}
+        assert len(trigger["rows"]) == len(pitches) == 2
+        assert {r["pitch_um"] for r in trigger["rows"]} == pitches
+        ambient = live["mixed_cases"]["cases"][idx]["conditions"]["ambient_c"]
+        peaks = []
+        for r in trigger["rows"]:
+            assert r["plane_refinement"] == 2
+            if "error" in r:
+                assert "max_rise_k" not in r
+                continue
+            assert r["converged"] and abs(r["balance_w"]) < 1e-7
+            assert isclose(r["max_rise_k"], r["hotspot"][2] - ambient)
+            peaks.append(r["max_rise_k"])
+        assert peaks and isclose(max(peaks), event["initial_max_rise_k"])
     assert isclose(max(x["rise_k"] for x in rows), accepted["max_rise_k"])
     return dict(
         before_k=event["initial_max_rise_k"],

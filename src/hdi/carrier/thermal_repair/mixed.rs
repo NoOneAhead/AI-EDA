@@ -230,13 +230,72 @@ fn digest(runs: &[Run]) -> Value {
     json!(hash(&json!(runs).to_string()))
 }
 
-pub(in crate::hdi) fn recover(d: &mut Value, review: &mut Value, deadline: Instant) -> Res<()> {
-    let (idx, prior) = peak(review)?;
+// Retry a failed finer-grid screen using the same board and limits.
+// Keep unsuccessful searches with the original failure. Only a cold
+// review plus both mesh screens can replace the original candidate.
+pub(in crate::hdi) fn retry_probe(
+    d: &mut Value,
+    review: &mut Value,
+    deadline: Instant,
+    probe: &mut Value,
+) {
+    if probe["status"] != "FAIL" || d.get("thermal_search").is_some() {
+        return;
+    }
+    match recover(d, review, deadline, Some(probe)) {
+        Ok(()) if d["thermal_search"]["adopted"] == true => {
+            *probe = d["thermal_sensitivity"].take();
+        }
+        Ok(()) => {
+            if let Some(log) = d.as_object_mut().and_then(|m| m.remove("thermal_search")) {
+                probe["retry"] = log;
+            }
+        }
+        Err(reason) => probe["retry"] = json!({"adopted":false,"error":reason}),
+    }
+}
+
+fn failed_grid(probe: &Value, idx: usize, limit: f64) -> Res<&Value> {
+    require(
+        probe["case"] == idx && probe["status"] == "FAIL",
+        "thermal corner mismatch",
+    )?;
+    probe["rows"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["converged"] == true && r["max_rise_k"].as_f64().is_some_and(|v| v > limit))
+        .max_by(|a, b| {
+            a["max_rise_k"]
+                .as_f64()
+                .unwrap()
+                .total_cmp(&b["max_rise_k"].as_f64().unwrap())
+        })
+        .ok_or_else(|| "no failed thermal sample".into())
+}
+
+pub(in crate::hdi) fn recover(
+    d: &mut Value,
+    review: &mut Value,
+    deadline: Instant,
+    mesh: Option<&Value>,
+) -> Res<()> {
+    let (idx, nominal) = peak(review)?;
     let cases = d["mixed_cases"]["cases"]
         .as_array()
         .ok_or("E_HEAT declared cases")?;
     let c = &cases.get(idx).ok_or("E_HEAT unknown corner")?["conditions"];
     let limit = number(c, "max_rise_c")?;
+    let mut screening = c.clone();
+    let prior = if let Some(failure) = mesh {
+        let sample = failed_grid(failure, idx, limit)?;
+        screening["pitch_um"] = sample["pitch_um"].clone();
+        screening["plane_refinement"] = sample["plane_refinement"].clone();
+        number(sample, "max_rise_k")?
+    } else {
+        nominal
+    };
+    let c = &screening;
     let b = Board::compile(parse(&d["solution"]["board"])?, &library()?)?;
     let original: Vec<Run> = parse(&d["solution"]["routes"])?;
     if prior <= limit
@@ -253,6 +312,9 @@ pub(in crate::hdi) fn recover(d: &mut Value, review: &mut Value, deadline: Insta
     }
     let mut log = json!({"initial_max_rise_k":prior,"limit_k":limit,"case":idx,"original":digest(&original),
         "adopted":false,"trials":[],"scope":"Same loads, limits and placement. Probe insertion and all rail cases recomputed. Independent CAM review required."});
+    if let Some(failure) = mesh {
+        log["initial_mesh"] = failure.clone();
+    }
     require(Instant::now() < deadline, "thermal retry budget")?;
     let initial = physics::rail::audit(&b, &original, &json!({"conditions":c}))?;
     let mut winner = None;
@@ -302,6 +364,30 @@ pub(in crate::hdi) fn recover(d: &mut Value, review: &mut Value, deadline: Insta
                 )?;
             }
             row["after_access"] = digest(&paths);
+            if mesh.is_some() {
+                let check = sensitivity(&candidate, &new_review, deadline)?;
+                row["mesh"] = check.clone();
+                require(
+                    check["status"] == "screened",
+                    "revised thermal mesh still blocked",
+                )?;
+                // A changed peak case must not conceal the original failing corner.
+                if check["case"] != idx {
+                    let corner = probe(
+                        &physics::rail::batch::Scope::new(&board, &paths),
+                        &cases[idx]["conditions"],
+                        idx,
+                        number(&new_review["power"]["cases"][idx], "rise_k")?,
+                        deadline,
+                    )?;
+                    row["prior_corner"] = corner.clone();
+                    require(
+                        corner["status"] == "screened",
+                        "original thermal corner still blocked",
+                    )?;
+                }
+                candidate["thermal_sensitivity"] = check;
+            }
             Ok((candidate, new_review))
         })();
         match attempt {
@@ -431,6 +517,20 @@ mod tests {
             assert!(p < 500 && 88000 % p == 0 && 52000 % p == 0 && p % 2 == 0);
         }
     }
+    #[test]
+    fn recover_only_the_hottest_converged_failure_on_the_same_case() {
+        let mut sample = json!({"status":"FAIL","case":2,"rows":[
+            {"converged":true,"max_rise_k":31.2,"pitch_um":250},
+            {"converged":true,"max_rise_k":32.5,"pitch_um":300},
+            {"converged":false,"max_rise_k":34.5,"pitch_um":200}
+        ]});
+        assert_eq!(failed_grid(&sample, 2, 30.0).unwrap()["pitch_um"], 300);
+        assert!(failed_grid(&sample, 1, 30.0).is_err());
+        assert!(failed_grid(&sample, 2, 32.5).is_err());
+        sample["status"] = json!("UNKNOWN");
+        assert!(failed_grid(&sample, 2, 30.0).is_err());
+    }
+
     #[test]
     fn incomplete_screen_cannot_clear_a_limit() {
         let pass = json!({"ok":true,"max_rise_k":29.9});

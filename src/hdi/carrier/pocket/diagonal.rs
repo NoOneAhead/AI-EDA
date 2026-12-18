@@ -405,6 +405,57 @@ pub(in crate::hdi::carrier) fn repair(b: &Board, runs: &mut [Run], bypass: &Valu
     )
 }
 
+// A round land cutting through the side of a trace has no straight
+// corner for seeds_at(). A nearby third stroke can close a tiny crescent
+// against that intersection. Only the bounded flood can confirm closure.
+fn rim_seeds(a: Shape, b: Shape, shapes: &[Shape]) -> Vec<Pt> {
+    let (disc, line) = if a.lo == a.hi { (a, b) } else { (b, a) };
+    if disc.lo != disc.hi
+        || line.lo == line.hi
+        || line.diagonal != 0
+        || line.radius == 0
+        || disc.radius <= line.radius
+    {
+        return vec![];
+    }
+    let vertical = line.lo.0 == line.hi.0;
+    let axes = |p: Pt| if vertical { Pt(p.1, p.0) } else { p };
+    let Pt(x, y) = axes(disc.lo);
+    let Pt(start, level) = axes(line.lo);
+    let d = y - level;
+    let normal = d.signum();
+    let h = d.abs() - line.radius;
+    if !(1..disc.radius).contains(&h) {
+        return vec![];
+    }
+    let reach = (f64::from(disc.radius).powi(2) - f64::from(h).powi(2))
+        .sqrt()
+        .round() as i32;
+    let mut seeds = vec![];
+    for sign in [-1, 1] {
+        let hit = x + sign * reach;
+        if !(start..=axes(line.hi).0).contains(&hit) {
+            continue;
+        }
+        for step in [2, 4, 8] {
+            let p = axes(Pt(
+                hit + sign * step * STEP,
+                level + normal * (line.radius + STEP),
+            ));
+            let q = Shape::circle(p, 0);
+            if !covered(shapes, p)
+                && shapes
+                    .iter()
+                    .any(|&s| s != disc && s != line && s.too_close(q, 2 * STEP))
+            {
+                seeds.push(p);
+                break;
+            }
+        }
+    }
+    seeds
+}
+
 // The tips of a diagonal short-cut are often covered by its pad
 // and via. Look inside the opposite square corner of the closed
 // triangle as well. This supplies only a seed to the same flood.
@@ -469,7 +520,9 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
             if let Some(seed) = elbow(a, b, items) {
                 seeds.push(seed);
             }
-            let mut fine = false;
+            let rim = rim_seeds(a, b, items);
+            let mut fine = !rim.is_empty();
+            seeds.extend(rim);
             // A narrow lens between touching via rings can be closed by
             // another trace. Test both normals to the line of centres.
             if a.lo == a.hi
@@ -516,6 +569,29 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn round_land_and_staggered_parallel_run_close_a_crescent() {
+        for (dx, dy, flip) in [(1, 1, false), (-1, 1, false), (1, -1, true), (-1, -1, true)] {
+            let p = |x, y| {
+                if flip {
+                    Pt(dy * y, dx * x)
+                } else {
+                    Pt(dx * x, dy * y)
+                }
+            };
+            let disc = Shape::circle(p(0, 0), 750);
+            let side = Shape::stroke(p(-1500, -400), p(1300, -400), 154);
+            let cap = Shape::stroke(p(250, -250), p(1150, -250), 154);
+            let diag = Shape::stroke(p(250, -250), p(0, 0), 154);
+            assert!(!sealed(&[disc, side, cap, diag]).unwrap().is_empty());
+            // The round end of the diagonal is sufficient to close it.
+            assert!(!sealed(&[disc, side, diag]).unwrap().is_empty());
+            assert!(sealed(&[disc, side]).unwrap().is_empty());
+            assert!(sealed(&[disc, diag]).unwrap().is_empty());
+            assert!(sealed(&[side, cap, diag]).unwrap().is_empty());
+        }
+    }
+
     #[test]
     fn diagonal_contacts_hidden_by_lands_leave_a_triangle() {
         // A right triangle has inradius L*(1-1/sqrt(2)); remove a 46 um stroke radius.

@@ -686,7 +686,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option
                 use carrier::thermal_repair::mixed;
                 let deadline = cutoff.map_or(deadline, |end| end.min(deadline));
                 if review["holds"] == json!(["power_or_thermal"])
-                    && let Err(reason) = mixed::recover(&mut d, &mut review, deadline)
+                    && let Err(reason) = mixed::recover(&mut d, &mut review, deadline, None)
                 {
                     d["thermal_search"] = json!({"adopted":false,"error":reason});
                 }
@@ -696,9 +696,10 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option
                         || spec.get("copper_um").is_some()
                         || d["thermal_search"]["adopted"] == true)
                 {
-                    let probe = mixed::sensitivity(&d, &review, deadline).unwrap_or_else(
+                    let mut probe = mixed::sensitivity(&d, &review, deadline).unwrap_or_else(
                         |e| json!({"status":"UNKNOWN","mesh_qualified":false,"error":e}),
                     );
+                    mixed::retry_probe(&mut d, &mut review, deadline, &mut probe);
                     let gaps = ans["evidence_gaps"]
                         .as_array_mut()
                         .ok_or("E_HEAT safeguards")?;
