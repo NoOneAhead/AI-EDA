@@ -225,7 +225,58 @@ def hall(slots):
     return result
 
 
-def solve(geom, slots, cut):
+def required_portals(graph, contacts):
+    """Regions whose removal disconnects the terminals even with all alternatives available."""
+    g = graph.copy()
+    ends = [("pin", key) for key in sorted(contacts)]
+    g.add_nodes_from(ends)
+    for node in ends:
+        g.add_edges_from((node, u) for u in contacts[node[1]])
+    if len(ends) < 2 or not all(nx.has_path(g, ends[0], x) for x in ends[1:]):
+        return None
+    # Every mandatory vertex is on any chosen path between the separated terminals.
+    candidates = {u for end in ends[1:] for u in nx.shortest_path(g, ends[0], end) if u[0] == "tap"}
+    must = set()
+    for v in candidates:
+        cut = nx.restricted_view(g, [v], [])
+        if not all(nx.has_path(cut, ends[0], x) for x in ends[1:]):
+            must.add(v[1])
+    return must
+
+
+def single_site(bounds, spacing):
+    """A bounding rectangle with diagonal below spacing cannot contain two centres."""
+    x, y, u, v = bounds
+    return (u - x) ** 2 + (v - y) ** 2 < spacing ** 2 - 1e-8
+
+
+def restoration(geom, access, graph, via, donor, targets):
+    # Each net may traverse all of its own pads, including those with several attached
+    # regions. Distinct ordinary through vias need clearance on all declared planes.
+    spacing = max(geom.tool + geom.proc["hole_gap"], geom.diameter + geom.gap,
+                  geom.anti + geom.proc["min_line"])
+
+    def terminals(k):
+        return {i: regions for i, regions in access.items() if geom.pins[i]["net"] == k}
+
+    own = terminals(donor)
+    prior = required_portals(graph, own)
+    record = dict(donor=donor, terminals=own, min_separation_um=spacing, targets={})
+    for k in sorted(targets):
+        needed = required_portals(graph, terminals(k))
+        if prior is None or needed is None:
+            record["targets"][k] = dict(status="no_individual_path")
+            continue
+        shared = sorted(needed & prior)
+        clashes = [dict(region=j, bounds=via[j].bounds) for j in shared if single_site(via[j].bounds, spacing)]
+        record["targets"][k] = dict(
+            status="single_site_conflict" if clashes else "unresolved",
+            required=sorted(needed), donor_required=sorted(prior), shared=shared, conflicts=clashes,
+        )
+    return record
+
+
+def solve(geom, slots, cut, *, check_donor=False):
     b = geom.b
     levels = [
         level_id
@@ -240,6 +291,13 @@ def solve(geom, slots, cut):
         return a[4] == 0 or a[3] not in cut
 
     arr = [i for i in geom.entries if filterentry(i)]
+    donor = None
+    extra = []
+    if check_donor and len(cut) == 1 and cut.isdisjoint(geom.sheets | geom.protected | geom.primary):
+        candidate = next(iter(cut))
+        ids = [i for i, p in geom.pins.items() if p["net"] == candidate]
+        if len(ids) >= 2 and all(geom.pins[i]["l"] in levels for i in ids):
+            donor, extra = candidate, ids
 
     def parts(layer):
         obstacles = []
@@ -255,14 +313,19 @@ def solve(geom, slots, cut):
         )
         tree = STRtree(obstacles)
         access = {}
-        if layer == 1:
-            for key in slots:
+        if layer == 1 or extra:
+            for key in [*slots, *extra]:
                 p = geom.pins[key]
+                if p["l"] != layer:
+                    continue
                 k = p["net"]
                 pt = Point(p["at"])
-                R = pt.buffer(
-                    p["land"]["size"][0] / 2 + w / 2 + b["gap"] + 0.001, quad_segs=8
-                )
+                if p["land"]["rect"]:
+                    R = rect(p["at"], p["land"]["size"]).buffer(w / 2 + b["gap"] + 0.001, quad_segs=8)
+                else:
+                    R = pt.buffer(
+                        p["land"]["size"][0] / 2 + w / 2 + b["gap"] + 0.001, quad_segs=8
+                    )
                 near = [
                     i for i in tree.query(R, predicate="intersects") if kinds[i][0] != k
                 ]
@@ -304,15 +367,14 @@ def solve(geom, slots, cut):
         )
         return opts
 
-    axes = {}
+    axes, access = {}, {}
     G = nx.Graph()
     via = portals()
     for level_id in levels:
         areas, acts = parts(level_id)
         axes[level_id] = len(areas)
         G.add_nodes_from((level_id, i) for i in range(len(areas)))
-        if level_id == 1:
-            access = acts
+        access.update(acts)
         tree = STRtree(areas)
         for j, z in enumerate(via):
             for i in tree.query(z, predicate="intersects"):
@@ -346,15 +408,18 @@ def solve(geom, slots, cut):
         str(j): sorted(G[("tap", j)]) for j in range(len(via)) if ("tap", j) in G
     }
     assert sum(map(len, adjacency.values())) == G.number_of_edges()
-    return dict(
+    result = dict(
         layer_regions=axes,
         drill_regions=len(via),
         nodes=len(G),
         edges=G.number_of_edges(),
         paths=best,
         tap_to_regions=adjacency,
-        terminal_regions=access,
+        terminal_regions={i: access[i] for i in slots},
     )
+    if donor and best:
+        result["restoration"] = restoration(geom, access, G, via, donor, best)
+    return result
 
 
 def main():
@@ -362,6 +427,8 @@ def main():
     p.add_argument("--input", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--release-each", nargs="*", default=[])
+    p.add_argument("--donor-cuts", action="store_true",
+                   help="also remove each ordinary signal in turn and check shared mandatory drill regions")
     opt = p.parse_args()
     r = read(opt.input)
     blocked = "route_screen" in r
@@ -398,6 +465,15 @@ def main():
         scope=("Blocked board, nominal through holes. " if blocked else "Public through-hole coupon. ")
         + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
+    if opt.donor_cuts:
+        signals = names - geom.primary - geom.protected - geom.sheets
+        result["ordinary"] = sorted(signals)
+        opt.release_each.extend(sorted(signals - set(opt.release_each)))
+        result["donor_scope"] = (
+            "Necessary shared drill regions in the optimistic polygon graph for ordinary signals. "
+            "One compact mandatory region can rule out a simultaneous return in this model. "
+            "An unresolved pair is not a success. No proof for continuous geometry or other copper."
+        )
     if blocked:
         work, limit = r["diagnostic"]["work"], r["board"]["budget"]
         result.update(
@@ -413,10 +489,12 @@ def main():
         flush=True,
     )
     for key in opt.release_each:
-        trial = solve(geom, slots, {key})
+        trial = solve(geom, slots, {key}, check_donor=opt.donor_cuts)
         result["removed"][key] = trial
-        save(opt.out, result)
-        print(key, len(trial["paths"]), sorted(trial["paths"]), flush=True)
+        if not opt.donor_cuts or trial["paths"]:
+            save(opt.out, result)
+            print(key, len(trial["paths"]), sorted(trial["paths"]), flush=True)
+    save(opt.out, result)
 
 
 if __name__ == "__main__":

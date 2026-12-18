@@ -4,7 +4,77 @@ from copy import deepcopy
 from pathlib import Path
 import argparse
 import json
+import unittest
 import ddr_witness as w
+
+
+class DonorCuts(unittest.TestCase):
+    def test_mandatory_region_and_alternative(self):
+        import networkx as nx
+        from ddr_reach_050 import required_portals
+
+        g = nx.Graph()
+        a, b, c = (1, 0), (8, 0), (1, 1)
+        ends = {"near": [a], "far": [c], "branch": [b]}
+        nx.add_path(g, [a, ("tap", 10), b, ("tap", 20), c])
+        self.assertEqual(required_portals(g, ends), {10, 20})
+        nx.add_path(g, [a, ("tap", 11), b])
+        self.assertEqual(required_portals(g, ends), {20})
+        self.assertIsNone(required_portals(g, dict(ends, far=[])))
+        self.assertEqual(required_portals(g, dict(ends, far=[b, c])), set())
+
+    def test_strict_spacing(self):
+        from ddr_reach_050 import single_site
+
+        self.assertTrue(single_site((0, 1, 3, 5), 6))
+        self.assertFalse(single_site((0, 1, 3, 5), 5))
+        self.assertFalse(single_site((0, 1, 3, 5), 4))
+
+    def test_archived_donor_regions(self):
+        import networkx as nx
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, single_site
+
+        store = Path(__file__).resolve().parents[1] / "output/bus-study"
+        original = read(store / "relay-reach.json")
+        screen = read(store / "relay-donor.json")
+        src = store / "relay/stdout.json"
+        self.assertEqual(screen["source"], sha(src))
+        self.assertEqual(screen["fixed"], original["fixed"])
+        for name, expected in original["removed"].items():
+            row = dict(screen["removed"][name])
+            row.pop("restoration", None)
+            self.assertEqual(row, expected)
+        sol = read(src)["design"]["solution"]
+        audit = Audit(sol)
+        signals = {r["net"] for r in sol["routes"]} - audit.sheets - audit.protected - audit.primary
+        self.assertEqual(sorted(signals), screen["ordinary"])
+        seen = 0
+        for name in sorted(signals):
+            info = screen["removed"][name]
+            if not info["paths"]:
+                continue
+            proof = info["restoration"]
+            self.assertEqual(proof["targets"].keys(), info["paths"].keys())
+            self.assertEqual(proof["terminals"].keys(), {i for i, p in audit.pins.items() if p["net"] == name})
+            self.assertEqual(proof["min_separation_um"], max(audit.tool + audit.proc["hole_gap"],
+                             audit.diameter + audit.gap, audit.anti + audit.proc["min_line"]))
+            for k, result in proof["targets"].items():
+                for item in result.get("conflicts", []):
+                    seen += 1
+                    self.assertEqual(result["status"], "single_site_conflict")
+                    self.assertTrue(single_site(item["bounds"], proof["min_separation_um"]))
+                    for net, terminals in ((name, proof["terminals"]), (k, info["terminal_regions"])):
+                        graph = nx.Graph()
+                        for j, zones in info["tap_to_regions"].items():
+                            graph.add_edges_from((int(j), tuple(z)) for z in zones)
+                        ends = [i for i in terminals if audit.pins[i]["net"] == net]
+                        for i in ends:
+                            graph.add_edges_from((i, tuple(z)) for z in terminals[i])
+                        self.assertTrue(set(ends) <= nx.node_connected_component(graph, ends[0]))
+                        graph.remove_node(item["region"])
+                        self.assertFalse(set(ends) <= nx.node_connected_component(graph, ends[0]))
+        self.assertGreater(seen, 0)
 
 
 def reject(label, expected, fn, result):
@@ -130,6 +200,30 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
+        if "branches" in proof:
+            def step(d):
+                return next(x for x in d["rounds"][-1]["plane_branches"] if x["accepted"])
+
+            check("swapped_plane_pin", "plane restoration",
+                  lambda s, c, d: step(d)["detached"].pop())
+            check("missing_repair", "plane restoration",
+                  lambda s, c, d: step(d).update(added=0))
+            check("missing_plane_charge", "branch debit",
+                  lambda s, c, d: step(d).update(plane_work=0))
+            check("free_escape", "branch probes",
+                  lambda s, c, d: step(d)["access"][0].update(cost=0))
+            check("free_failed_probe", "branch probes",
+                  lambda s, c, d: d["rounds"][-1]["plane_branches"][0].update(signal_work=0))
+            check("bogus_fanout", "branch entry",
+                  lambda s, c, d: step(d)["access"][0].update(at=[0, 0]))
+            check("false_length", "branch path", lambda s, c, d: step(d).update(length_um=0))
+            check("hidden_open", "branch prefix",
+                  lambda s, c, d: step(d)["missing"].append("still_open"))
+            if step(after["design"]["solution"]["diagnostic"]).get("protected"):
+                check("invented_reservation", "plane preference",
+                      lambda s, c, d: step(d).update(protected=[0, 0]))
+                check("understated_plane", "plane preference",
+                      lambda s, c, d: step(d).update(plane_segments_um=0))
         if "relaunch" in proof:
             def replay(diag):
                 return next(row for row in diag["rounds"] if "relaunch" in row)
@@ -582,6 +676,72 @@ def recovery_budget(sol, clipped):
     )
 
 
+def branch_limits(request, earlier, final, exe, digest, root, bpe):
+    """Check abort and commit at the two adjacent grid limits on a frozen solver."""
+    from common_024 import run, sha
+    from composition import cost
+    import math
+    import time
+
+    stages = final["diagnostic"]["rounds"]
+    spent = earlier["expanded"]
+    caps = []
+    for event in stages[-1]["plane_branches"]:
+        if event.get("new_holes"):
+            floor = spent + event["signal_work"] + event["grid"] * 2
+            caps.extend([floor - 1, floor])
+        spent += event["signal_work"] + event["plane_work"]
+    w.need(len(caps) == 4 and spent == final["expanded"], "plane limits")
+    trials = []
+    samples = []
+    for cap in caps:
+        wire = []
+        start = time.perf_counter()
+        data = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        dg = data["diagnostic"]
+        w.need(
+            sha(exe) == digest and data["key"] == earlier["key"]
+            and data["revision"] == w.digest([data["key"], data["routes"]])
+            and data["board"] == earlier["board"] and data["pins"] == earlier["pins"]
+            and data["geometry_drc"] and not data["qualified"]
+            and data["expanded"] == sum(dg["work"].values()) <= cap
+            and max(dg["work"].values()) <= request["board"]["budget"]
+            and dg["rounds"][:-1] == stages[:-1]
+            and w.inspect(data)["remaining"] == data["open"],
+            "plane capped solve",
+        )
+        trials.append(dict(limit=cap, expanded=data["expanded"], connected=data["connected"],
+                           revision=data["revision"], cost=dict(seconds=seconds, **cost(wire, bpe))))
+        samples.append(data)
+    a, b, c, d = samples
+    w.need(a["routes"] == earlier["routes"] and b["routes"] == c["routes"] and d["routes"] == final["routes"],
+           "plane rollback")
+    prior = w.unique(earlier["routes"], lambda r: r["net"])
+    def audit(sol):
+        now = w.unique(sol["routes"], lambda r: r["net"])
+        changed = sorted(k for k in prior if prior[k] != now.get(k))
+        return w.branch_proof(earlier, sol, prior, now, changed)
+    before, after = audit(b), audit(d)
+    first = next(t for t in before["stage"]["plane_branches"] if t["accepted"])
+    second = next(t for t in after["stage"]["plane_branches"] if t["accepted"])
+    reported = next(r for r in after["stage"]["plane_branches"]
+                    if r["net"] == first["net"] and r["plane"] == first["plane"] and not r["accepted"])
+    w.need(dict(reported, accepted=True) == first, "rejected candidate replay")
+    nearest = min((math.dist(x, via["at"]), via["at"]) for x in first["new_holes"]
+                  for via in before["path"]["via"])[1]
+    w.need(
+        list(nearest) == second["protected"] and before["signal"] == after["signal"]
+        and before["plane"] == after["plane"]
+        and after["max_surface_um"][1] < before["max_surface_um"][1]
+        and after["union_surface_um"][1] < before["union_surface_um"][1],
+        "plane trial comparison",
+    )
+    return dict(trials=trials, geometry=w.layer_geometry(b, root), nearest=nearest,
+                max_surface_um=[a["max_surface_um"][1] for a in (before, after)],
+                union_surface_um=[a["union_surface_um"][1] for a in (before, after)])
+
+
 def control_layers(baseline, trial, exe, root=Path(".")):
     """Reuse explicit solve requests to isolate the role assignment from trace rules."""
     import time
@@ -688,7 +848,9 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
-        if any("relaunch" in row for row in final["diagnostic"]["rounds"]):
+        if any(t.get("protected") for t in final["diagnostic"]["rounds"][-1].get("plane_branches", [])):
+            result["plane_limits"] = branch_limits(request, old["design"]["solution"], final, exe, digest, root, bpe)
+        if "relaunch" in final["diagnostic"]["rounds"][-2]:
             # Probe adjacent limits. A one-layer grid keeps two thirds of
             # its residual budget for other searches, so we ask for three
             # units per popped grid state. Both are actual cold solve calls.

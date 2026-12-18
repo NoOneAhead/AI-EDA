@@ -1420,6 +1420,129 @@ def relaunch_proof(old, new, layer, ranks, prior, now):
     return dict(paths=paths, retry=retry, sites=sites, projection={k: projected_span(new, k) for k in extra})
 
 
+def plane_distances(route, pins):
+    """Shortest on-face copper centrelines from each terminal to a plane hole."""
+    import networkx as nx
+    from shapely import LineString, Point, get_parts, union_all
+
+    holes = {tuple(v["at"]) for v in route["vias"]}
+    result = {}
+    for face in sorted({p["l"] for p in pins}):
+        local = [p for p in pins if p["l"] == face]
+        anchors = holes | {tuple(p["at"]) for p in local}
+        graph = nx.Graph()
+        lines = union_all([LineString([a, z]) for a, z, l in route["lines"] if face == l])
+        for segment in get_parts(lines):
+            points = list(segment.coords)
+            for a, z in zip(points, points[1:]):
+                # Collinear pads or vias can fall inside an unsplit segment.
+                edge = LineString([a, z])
+                joint = sorted({a, z} | {p for p in anchors if edge.distance(Point(p)) < 1e-8})
+                for x, y in zip(joint, joint[1:]):
+                    graph.add_edge(x, y, weight=math.dist(x, y))
+        sources = holes & graph.nodes
+        need(sources, "plane surface source")
+        distance = nx.multi_source_dijkstra_path_length(graph, sources)
+        for pin in local:
+            at = tuple(pin["at"])
+            need(at in distance, "plane surface contact")
+            result[pin["id"]] = distance[at]
+    return result
+
+
+def branch_proof(old, new, prior, now, changed):
+    """Audit a last-stage repair against the complete preceding solve."""
+    from collections import Counter
+    from ddr_reach_050 import Audit, hall
+    from ddr_aperture_052 import width_neutral
+    from shapely import Point
+
+    dg = new["diagnostic"]
+    previous = old["diagnostic"]
+    steps = dg["rounds"]
+    tail = steps[-1]
+    events = tail["plane_branches"]
+    planes = set(old["board"]["planes"].values())
+    (chosen,) = [row for row in events if row["accepted"]]
+    k, plane = chosen["net"], chosen["plane"]
+    need(
+        steps[:-1] == previous["rounds"] and plane in planes and changed == [plane]
+        and set(now) - set(prior) == {k}
+        and not chosen["missing"] and chosen["detached"]
+        and {row["net"] for row in events} == set(old["open"]),
+        "branch prefix",
+    )
+    bill = Counter(previous["work"])
+    for row in events:
+        name, donor = row["net"], row["plane"]
+        checks = row["access"]
+        need(
+            donor in planes and 1 <= len(checks) <= 2
+            and [v["pin"] for v in checks] == [p["id"] for p in new["pins"] if p["net"] == name][:len(checks)]
+            and all(0 < probe["cost"] <= 1400 for probe in checks)
+            and ("grid" in row) == (len(checks) == 2 and all(v["at"] for v in checks))
+            and row["signal_work"] == sum(v["cost"] for v in checks)
+                + row.get("grid", 0) + int(row.get("protected") is not None)
+            and row["plane_work"] >= 0,
+            "branch probes",
+        )
+        bill[name] += row["signal_work"]
+        bill[donor] += row["plane_work"]
+    need(
+        dict(bill) == dg["work"] and tail["expanded"] == new["expanded"] == old["expanded"] + tail["cost"],
+        "branch debit",
+    )
+    source, target = prior[plane], now[plane]
+    prefix = len(source["vias"])
+    lines = lambda v: Counter((tuple(x), tuple(y), l) for x, y, l in v["lines"])
+    kept = lines(source) & lines(target)
+    ends = {(*pt, l) for x, y, l in kept for pt in (x, y)}
+    pads = [p for p in new["pins"] if p["net"] == plane]
+    detached = [p["id"] for p in pads if (*p["at"], p["l"]) not in ends]
+    holes = [v["at"] for v in target["vias"][prefix:]]
+    need(
+        source["vias"] == target["vias"][:prefix]
+        and chosen["removed"] == len(source["lines"]) - kept.total()
+        and chosen["added"] == len(target["lines"]) - kept.total()
+        and chosen["detached"] == detached,
+        "plane restoration",
+    )
+    path = measure_all(new, {k})[0][k]
+    need(close(path["total_um"], chosen["length_um"]), "branch path")
+    scratch = Audit(dict(old, routes=[dict(r, lines=[]) if n == plane else r for n, r in prior.items()]))
+    need(all(scratch.limit(Point(v["at"]), k, 0) == 5 for v in chosen["access"]), "branch entry")
+    if chosen.get("protected") is not None:
+        i = events.index(chosen)
+        first = events[i-1]
+        def segments(v):
+            return sum(rounded(math.dist(a, b)) for a, b, _ in v["lines"])
+        need(
+            i > 0 and first["net"] == k and first["plane"] == plane
+            and first["protected"] is None and not first["accepted"]
+            and chosen["protected"] in holes == chosen["new_holes"]
+            and chosen["protected"] not in [v["at"] for v in now[k]["vias"]]
+            and chosen["plane_segments_um"] == segments(target) < first["plane_segments_um"]
+            and chosen["signal_segments_um"] == segments(now[k])
+            and chosen["signal_segments_um"] + chosen["plane_segments_um"]
+                < first["signal_segments_um"] + first["plane_segments_um"],
+            "plane preference",
+        )
+    first, last = (plane_distances(r, pads) for r in (source, target))
+    taps = []
+    for solution in (old, new):
+        world = Audit(solution)
+        taps.append({p["id"]: world.enumerate(p["id"]) for p in new["pins"] if p["net"] in new["open"]})
+    return dict(
+        signal=k, path=path, projection=projected_span(new, k), plane=plane,
+        pads=len(pads), new_holes=holes, changed_pads={p: [v, last[p]] for p, v in first.items() if not close(v, last[p])},
+        max_surface_um=[max(first.values()), max(last.values())],
+        union_surface_um=[width_neutral(r) for r in (source, target)],
+        remaining_centres=[hall(table)["all"]["capacity"] for table in taps],
+        lost_options={p: sorted(v[-1] - taps[1][p][-1]) for p, v in taps[0].items() if v[-1] - taps[1][p][-1]},
+        stage=tail, scope="Shortest surface centreline to any actual plane hole. No DC, current, loop or delay proof.",
+    )
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections or a proven shorter transfer."""
     a, b = (v["design"] for v in (before, after))
@@ -1480,7 +1603,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if relaunch:
+    if "plane_branches" in newer["rounds"][-1]:
+        extra["branches"] = branch_proof(old, new, prior, now, changed)
+    elif relaunch:
         extra["relaunch"] = relaunch_proof(old, new, b["request"]["bus_control_layer"], ranks, prior, now)
     elif shortening:
         extra["shortened"] = shortened_runs(old, new, changed, prior, now)
