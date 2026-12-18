@@ -16,6 +16,34 @@ struct Request {
 }
 type Files = Map<String, String>;
 
+fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
+    answer["artifacts"] = if stored {
+        json!([
+            "design.json",
+            "schematic.json",
+            "assembly.svg",
+            "cam/BOM.csv",
+            "cam/placement.csv",
+            "cam/manifest.json"
+        ])
+    } else {
+        json!([])
+    };
+    answer["next"] = if let Some(folder) = out {
+        json!([
+            "python",
+            "-B",
+            "experiments/composition.py",
+            "--audit",
+            folder
+        ])
+    } else if stored {
+        answer["evidence"]["read"].clone()
+    } else {
+        json!(["aieda", "hdi", "-", "--out", "new-review"])
+    };
+}
+
 fn cooling_summary(d: &Value, answer: &mut Value) {
     if let Some(copper) = d["source"].get("copper_um") {
         answer["stock"] = json!({"copper_um":copper,"entry":d["laminate"]["entry"],"line_gap_um":d["source"]["material"]["line_gap_um"],"supplier_verified":false});
@@ -357,7 +385,36 @@ mod diagnostic;
 pub(super) mod lamination;
 mod legend;
 pub(super) mod readonly;
+fn plan_project(req: &Request) -> V {
+    let mut spec = req.brief.clone();
+    require(
+        spec["op"] == "hardware_brief"
+            && spec["stage"] == "review"
+            && req.books.len() <= 16
+            && spec.as_object().is_some_and(|x| {
+                x.keys().all(|k| {
+                    matches!(
+                        k.as_str(),
+                        "op" | "text"
+                            | "instances"
+                            | "size_mm"
+                            | "layers"
+                            | "stage"
+                            | "copper_um"
+                            | "laminate_entry"
+                    )
+                })
+            }),
+        "project accepts only original intent",
+    )?;
+    spec["stage"] = json!("compile");
+    brief::run(&spec, None)
+}
 fn prepare(req: &Request) -> V {
+    prepare_until(req, None)
+}
+
+fn prepare_until(req: &Request, deadline: Option<Instant>) -> V {
     if let Some(view) = &req.diagnostic {
         require(
             req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail,
@@ -371,28 +428,7 @@ fn prepare(req: &Request) -> V {
             .common
             .as_ref()
             .ok_or("E_PROJECT physical constraints")?;
-        let mut spec = req.brief.clone();
-        require(
-            spec["op"] == "hardware_brief"
-                && spec["stage"] == "review"
-                && req.books.len() <= 16
-                && spec.as_object().is_some_and(|x| {
-                    x.keys().all(|k| {
-                        matches!(
-                            k.as_str(),
-                            "op" | "text"
-                                | "instances"
-                                | "size_mm"
-                                | "layers"
-                                | "stage"
-                                | "copper_um"
-                        )
-                    })
-                }),
-            "project accepts only original intent",
-        )?;
-        spec["stage"] = json!("compile");
-        let plan = brief::run(&spec, None)?;
+        let plan = plan_project(req)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
             Some("ddr_controller") => super::ddr::project(&plan, common, req.detail)?,
@@ -411,7 +447,7 @@ fn prepare(req: &Request) -> V {
                     if plan["spec"]["max_dc_fraction"].is_number() {
                         input["portfolio"] = json!({"adc_choice":"auto"});
                     }
-                    let mut review = brief::project(&input, common)?;
+                    let mut review = brief::project(&input, common, deadline)?;
                     review["earlier_attempts"] = if plan["engine"] == "mixed_capture" {
                         let variants = review["design"]["variants"]
                             .as_array()
@@ -800,31 +836,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
                 });
             }
         }
-        answer["artifacts"] = if stored {
-            json!([
-                "design.json",
-                "schematic.json",
-                "assembly.svg",
-                "cam/BOM.csv",
-                "cam/placement.csv",
-                "cam/manifest.json"
-            ])
-        } else {
-            json!([])
-        };
-        answer["next"] = if let Some(folder) = out {
-            json!([
-                "python",
-                "-B",
-                "experiments/composition.py",
-                "--audit",
-                folder
-            ])
-        } else if stored {
-            answer["evidence"]["read"].clone()
-        } else {
-            json!(["aieda", "hdi", "-", "--out", "new-review"])
-        };
+        delivery(&mut answer, stored, out);
     }
     if let Some(check) = receipt.get("signal_check") {
         answer["signal_check"] = check.clone();

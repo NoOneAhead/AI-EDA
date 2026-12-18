@@ -1,5 +1,7 @@
 # 四层电热约束叠层搜索
 
+本页保留 `review_package` 的固定走线流程。结构化模块项目可用同一操作的 [`hardware_project` 候选搜索](composition-stack.md)重新布线并比较材料和供电方式。
+
 在 `hdi` 或 MCP 的 `inspect` 请求中使用 `topic=hdi` 和 `op=stack_search`。独立 CLI 可写审查目录。
 
 ~~~powershell

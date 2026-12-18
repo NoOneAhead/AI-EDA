@@ -365,11 +365,28 @@ fn assess(rows: &[Value], limit: f64) -> &'static str {
 
 pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) -> V {
     let (idx, nominal) = peak(review)?;
-    let c = &d["mixed_cases"]["cases"][idx]["conditions"];
-    let limit = number(c, "max_rise_c")?;
     let case = &review["candidate"];
     let b = Board::compile(parse(&case["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&case["routes"])?;
+    probe(
+        &b,
+        &runs,
+        &d["mixed_cases"]["cases"][idx]["conditions"],
+        idx,
+        nominal,
+        deadline,
+    )
+}
+
+pub(in crate::hdi) fn probe(
+    b: &Board,
+    runs: &[Run],
+    c: &Value,
+    idx: usize,
+    nominal: f64,
+    deadline: Instant,
+) -> V {
+    let limit = number(c, "max_rise_c")?;
     let mut rows = vec![];
     for h in pitches(b.d.size, b.n(), parse(&c["pitch_um"])?) {
         let mut sample = c.clone();
@@ -378,7 +395,7 @@ pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) 
         let mut row = json!({"pitch_um":h,"plane_refinement":2});
         let check = (|| -> Res<()> {
             require(Instant::now() < deadline, "sensitivity time budget")?;
-            let s = physics::rail::audit(&b, &runs, &json!({"conditions":sample}))?;
+            let s = physics::rail::audit(b, runs, &json!({"conditions":sample}))?;
             require(
                 s["converged"] == true
                     && s["board"] == b.key
@@ -399,7 +416,7 @@ pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) 
         rows.push(row);
     }
     Ok(
-        json!({"case":idx,"nominal_k":nominal,"limit_k":limit,"after_access":digest(&runs),
+        json!({"case":idx,"nominal_k":nominal,"limit_k":limit,"after_access":digest(runs),
         "status":assess(&rows,limit),"mesh_qualified":false,"rows":rows}),
     )
 }

@@ -23,6 +23,7 @@ struct Brief {
     text: String,
     instances: Option<Value>,
     copper_um: Option<[u16; 4]>,
+    laminate_entry: Option<u64>,
     size_mm: [f64; 2],
     layers: usize,
     #[serde(default)]
@@ -317,16 +318,16 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    execute(q, out, None)
+    execute(q, out, None, None)
 }
 
 /// Project builds use the approved assembly revisions. Historic brief and package
 /// requests remain reproducible with their original library views.
-pub(super) fn project(q: &Value, common: &Value) -> V {
-    execute(q, None, Some(common))
+pub(super) fn project(q: &Value, common: &Value, deadline: Option<Instant>) -> V {
+    execute(q, None, Some(common), deadline)
 }
 
-fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
+fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option<Instant>) -> V {
     let limits = common
         .map(|c| -> Res<[f64; 2]> {
             Ok([
@@ -348,6 +349,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                                 | "layers"
                                 | "detail"
                                 | "copper_um"
+                                | "laminate_entry"
                         )
                     })
                 }),
@@ -362,7 +364,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
-    if q.get("copper_um").is_some() {
+    if q.get("copper_um").is_some() || q.get("laminate_entry").is_some() {
         require(
             (common.is_some() || stage == "compile")
                 && req.instances.is_some()
@@ -372,8 +374,11 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
             "copper schedule requires a structured four-layer project",
         )?;
         spec["copper_um"] = json!(req.copper_um);
-        if stage == "compile" && spec["copper_um"] != json!([35, 35, 35, 35]) {
-            assembly::heavy::four(&spec["copper_um"])?;
+        if q.get("laminate_entry").is_some() {
+            spec["laminate_entry"] = json!(req.laminate_entry.ok_or("E_PROJECT laminate entry")?);
+        }
+        if stage == "compile" {
+            modules::material(&spec)?;
         }
     }
     if let Some(c) = common
@@ -679,6 +684,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                 )?))
             {
                 use carrier::thermal_repair::mixed;
+                let deadline = cutoff.map_or(deadline, |end| end.min(deadline));
                 if review["holds"] == json!(["power_or_thermal"])
                     && let Err(reason) = mixed::recover(&mut d, &mut review, deadline)
                 {

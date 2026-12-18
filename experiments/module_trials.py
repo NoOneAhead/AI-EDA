@@ -902,3 +902,318 @@ def experiment(exe, root, before, api, with_can=False):
     print(
         "verified", len(summary["designs"]), len(summary["edits"]), frozen["executable"]
     )
+
+
+def direct_options(exe, root, case, api, bpe):
+    """Measure independent one-shot project calls with the same explicitly allowed changes."""
+    q = read(root / case / "input.json")
+    rows = []
+    for i, choice in enumerate(q["choices"]):
+        resolved = deepcopy(q["package"])
+        brief = resolved["brief"]
+        (host,) = [v for v in brief["instances"] if v["module"] == "spi_host"]
+        host.setdefault("params", {})["external_rail"] = choice["external_rail"]
+        brief.pop("laminate_entry", None)
+        brief.update({k: v for k, v in choice.items() if k != "external_rail"})
+        dest = root / "direct" / case / str(i)
+        save(dest / "input.json", resolved)
+        reply, stats = api.measure(exe, resolved, dest / "package", bpe)
+        save(dest / "brief.json", reply)
+        row = dict(
+            choice=i,
+            cost=stats,
+            input_sha256=sha256(enc(resolved)).hexdigest(),
+            revision=reply.get("revision"),
+            board=reply.get("board"),
+            status=reply["status"],
+            sensitivity=reply.get("thermal_sensitivity"),
+        )
+        rows.append(row)
+        save(root / "direct" / case / "calls.json", rows)
+        print(case, i, row["status"], row["sensitivity"], flush=True)
+    return rows
+
+
+def stack_controls(exe, root, q):
+    def case(name, change):
+        source = deepcopy(q)
+        change(source)
+        dest = root / name
+        start = perf_counter()
+        out = run(source, dest, exe=exe, strict=False)
+        assert not out.get("ok") and not out.get("written") and not dest.exists()
+        return dict(
+            input_sha256=sha256(enc(source)).hexdigest(),
+            seconds=perf_counter() - start,
+            error=out.get("error"),
+            status=out.get("status"),
+            rows=out.get("trials"),
+        )
+
+    def unavailable(r):
+        r["choices"] = [
+            dict(r["choices"][0], copper_um=[35, 70, 70, 35]),
+            dict(r["choices"][0], laminate_entry=11),
+        ]
+
+    controls = {
+        name: case(name, change)
+        for name, change in (
+            ("rail", lambda r: r["choices"][0].update(external_rail="parallel")),
+            ("coordinates", lambda r: r["choices"][0].update(at=[1000, 1000])),
+            (
+                "old",
+                lambda r: next(
+                    x
+                    for x in r["package"]["brief"]["instances"]
+                    if x["module"] == "spi_host"
+                ).update(requires="=1.0.0"),
+            ),
+            (
+                "duplicate",
+                lambda r: r["choices"].append(dict(r["choices"][0], laminate_entry=37)),
+            ),
+            ("unsupported", unavailable),
+            ("drill", lambda r: r.update(min_drill_margin_um=7)),
+            ("time", lambda r: r["package"]["common"]["budget"].update(time_s=1)),
+        )
+    }
+    assert all(
+        controls[k]["error"] for k in ("rail", "old", "coordinates", "duplicate")
+    )
+    assert all(
+        r["reason"] == "drill_margin" and r["status"] == "FAIL"
+        for r in controls["drill"]["rows"]
+    )
+    assert all(
+        r["reason"] == "material_unavailable" and r["status"] == "UNKNOWN"
+        for r in controls["unsupported"]["rows"]
+    )
+    assert controls["time"]["status"] == "time_budget"
+    assert all(r["status"] == "UNKNOWN" for r in controls["time"]["rows"])
+    save(root / "controls.json", controls)
+    return controls
+
+
+def stack_audit(exe, root, case, api):
+    """Verify the selected package, mismatches, and every fresh fine-grid solution."""
+    path = root / case
+    folder = path / "package"
+    q = read(path / "input.json")
+    reply = read(path / "brief.json")
+    frozen = api.fingerprint(exe)
+    record = read(path / "cost.json")
+    assert record["frozen"] == frozen
+    assert record["input_sha256"] == sha256(enc(q)).hexdigest()
+    assert reply["ok"] and reply["written"] and reply["independent_review"] == "UNKNOWN"
+    report = api.audit(folder, path / "independent.json")
+    save(path / "audit.json", report)
+    print(
+        case,
+        {k: v["status"] for k, v in report["checks"].items()},
+        report["stack"],
+        flush=True,
+    )
+    save(path / "rejected.json", stack_history_checks(path, report))
+    replay = api.replay_meshes(exe, folder, report)
+    save(path / "meshes.json", replay)
+    assert replay["status"] == "screened" and all(
+        r["replay_agrees"] for r in replay["rows"]
+    )
+    assert frozen == api.fingerprint(exe)
+    return report
+
+
+def stack_history_checks(path, report):
+    folder = path / "package"
+    q = read(path / "input.json")
+    reply = read(path / "brief.json")
+    history, index, live, source, review = [
+        read(folder / (name + ".json"))
+        for name in ("stack", "receipt", "design", "source", "review")
+    ]
+    selected = history["selected"]
+    assert selected == reply["selected"] and q == history["request"]
+    assert report["revision"] == reply["revision"] and report["board"] == reply["board"]
+    row = history["trials"][selected]
+    assert row["rise_margin_k"] == reply["rise_margin_k"]
+    for s, trial in zip(reply["trials"], history["trials"], strict=True):
+        assert all(trial[k] == v for k, v in s.items())
+    rejected = []
+    for name, change in (
+        ("missing_case", lambda h, r: r["samples"].pop()),
+        (
+            "duplicate_pitch",
+            lambda h, r: r["samples"][1]["rows"].__setitem__(
+                1, r["samples"][1]["rows"][0]
+            ),
+        ),
+        ("stale_copper", lambda h, r: r["samples"][1].update(after_access="stale")),
+        (
+            "inflated_margin",
+            lambda h, r: r.update(drill_margin_um=r["drill_margin_um"] + 1),
+        ),
+        ("wrong_core", lambda h, r: r["dielectric_um"].__setitem__(1, 1)),
+        ("erase_peak", lambda h, r: r.update(peak_k=0)),
+        (
+            "unauthorized_load",
+            lambda h, r: h["request"]["package"]["common"].update(
+                max_temperature_rise_c=50
+            ),
+        ),
+        (
+            "different_option",
+            lambda h, r: h.update(selected=(selected + 1) % len(h["trials"])),
+        ),
+    ):
+        other = deepcopy(history)
+        change(other, other["trials"][selected])
+        try:
+            module_readback.stack_selection(other, index, live, source, review)
+        except AssertionError:
+            rejected.append(name)
+        else:
+            raise AssertionError(name)
+    return rejected
+
+
+def compare_options(root, case, api):
+    """Match every routed alternative against a fresh direct call, including rejected cases."""
+    path = root / case
+    stack = read(path / "package/stack.json")
+    receipt = read(path / "package/receipt.json")
+    direct = root / "direct" / case
+    records = read(direct / "calls.json")
+    for trial, run in zip(stack["trials"], records, strict=True):
+        assert run["choice"] == trial["choice"] and run["board"] == trial["key"]
+        folder = direct / str(run["choice"]) / "package"
+        assert (
+            sha256(enc(read(folder.parent / "input.json"))).hexdigest()
+            == run["input_sha256"]
+        )
+        source = read(folder / "source.json")
+        live = read(folder / "design.json")
+        review = read(folder / "review.json")
+        assert source["thermal_sensitivity"] == trial["samples"][0]
+        assert trial["parts"] == len(live["board"]["parts"])
+        assert trial["drill_margin_um"] == live["drill_design"]["margin_um"]
+        assert trial["dielectric_um"] == live["board"]["dielectric"]
+        for sample in trial["samples"]:
+            i = sample["case"]
+            module_readback.check_probe(
+                live,
+                review,
+                sample,
+                i,
+                review["power"]["cases"][i]["rise_k"],
+                stack["request"]["package"]["common"]["max_temperature_rise_c"],
+            )
+        if trial["status"] == "screened":
+            assert run["revision"] == trial["revision"]
+        if trial["choice"] == stack["selected"]:
+            base = read(folder / "receipt.json")
+            assert receipt["revision"] == base["revision"] == run["revision"]
+            assert set(receipt["entries"]) - set(base["entries"]) == {"stack.json"}
+            assert all(
+                receipt["entries"][k] == v == sha(folder / k)
+                for k, v in base["entries"].items()
+            )
+            run["identical_entries"] = len(base["entries"])
+        proof = api.audit(folder)
+        run["checks"] = {k: v["status"] for k, v in proof["checks"].items()}
+        run["audit_s"] = proof["seconds"]
+    save(path / "direct.json", records)
+    return records
+
+
+def edit_meshes(exe, parent, api):
+    folder = parent / "edit/cold"
+    head = read(folder / "receipt.json")
+    assert head["parent"] == read(parent / "package/receipt.json")["revision"]
+    source = read(parent / "package/source.json")
+    pitches = [r["pitch_um"] for r in source["thermal_sensitivity"]["rows"]]
+    replay = api.replay_meshes(exe, folder, head, pitches=pitches)
+    assert replay["board"] != read(parent / "package/receipt.json")["board"]
+    save(parent / "edit/meshes.json", replay)
+    return replay
+
+
+def stack_study(
+    exe,
+    root,
+    api,
+    corpus=Path("output/composition-modules/portfolio-study"),
+    *,
+    before=None,
+):
+    """Repeat the archived search inputs, native replay, standalone builds and refusal tests."""
+    if not __debug__ or root.exists() or not (corpus / "freeze.json").is_file():
+        raise ValueError(
+            "enable assertions and supply a new destination and the frozen study"
+        )
+    frozen = api.fingerprint(exe)
+    save(root / "freeze.json", dict(frozen=frozen))
+    bpe = hardware_037.tokenizer()
+    for source in sorted(corpus.glob("*/input.json")):
+        case = source.parent.name
+        path = root / case
+        q = read(source)
+        if q["op"] != "stack_search":
+            continue
+        save(path / "input.json", q)
+        reply, stats = api.measure(exe, q, path / "package", bpe)
+        save(path / "brief.json", reply)
+        save(
+            path / "cost.json",
+            dict(
+                frozen=frozen,
+                tokenizer="o200k_base" if bpe else None,
+                cost=stats,
+                input_sha256=sha256(enc(q)).hexdigest(),
+            ),
+        )
+        assert frozen == api.fingerprint(exe)
+        stack_audit(exe, root, case, api)
+        cold = read(source.parent / "package/receipt.json")
+        assert sha(path / "package/receipt.json") == sha(
+            source.parent / "package/receipt.json"
+        )
+        assert all(sha(path / "package" / k) == v for k, v in cold["entries"].items())
+        if (source.parent / "direct.json").exists():
+            direct_options(exe, root, case, api, bpe)
+            direct = compare_options(root, case, api)
+            if before:
+                intent = read(root / "direct" / case / "0/input.json")
+                out = root / "before" / case / "0/package"
+                out.parent.mkdir(parents=True)
+                old = api.fingerprint(before)
+                reply_old, old_cost = api.measure(before, intent, out, bpe)
+                assert old == api.fingerprint(before) and reply_old["ok"]
+                receipt = sha(out / "receipt.json")
+                assert receipt == sha(root / "direct" / case / "0/package/receipt.json")
+                save(
+                    path / "before.json",
+                    dict(
+                        frozen=old,
+                        input_sha256=direct[0]["input_sha256"],
+                        cost=old_cost,
+                        receipt_sha256=receipt,
+                        identical_receipt=True,
+                    ),
+                )
+        if (corpus / "local/package/receipt.json").exists() and (
+            read(corpus / "local/package/receipt.json")["revision"] == reply["revision"]
+        ):
+            direct = root / "direct" / case
+            save(direct / "freeze.json", dict(frozen=frozen))
+            parent = direct / str(reply["selected"])
+            intent = read(parent / "input.json")
+            (tx,) = [
+                x["bind"]["TXD"]
+                for x in intent["brief"]["instances"]
+                if x["module"] == "can_phy"
+            ]
+            api.transaction(exe, intent, parent, bpe, tx, local=True)
+            edit_meshes(exe, parent, api)
+            stack_controls(exe, root, q)
+    assert frozen == api.fingerprint(exe)

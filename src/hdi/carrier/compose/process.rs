@@ -3,6 +3,10 @@
 use super::*;
 use crate::model::Shape;
 
+pub(in crate::hdi) fn surface(b: &Board, runs: &[Run]) -> V {
+    Ok(json!({"openings":survey(b,runs)?,"balance":copper_bridge::surface(b,runs)?}))
+}
+
 fn survey(b: &Board, runs: &[Run]) -> Res<Map<String, slot_guard::Openings>> {
     let w = route::replay(b, runs)?;
     let mut by_net = Map::new();

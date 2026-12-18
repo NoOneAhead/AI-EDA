@@ -3,6 +3,10 @@
 //! No previously accepted heat or manufacturing result transfers to a candidate.
 use super::*;
 mod area;
+
+pub(super) fn surface(b: &Board, runs: &[Run]) -> V {
+    Ok(area::metric(area::fills(&route::replay(b, runs)?, 5, 0)?))
+}
 mod seed;
 pub(in crate::hdi) mod sparse;
 const MAX_GENERATED: usize = 120_000;

@@ -377,6 +377,34 @@ pub(super) fn compile(
     ))
 }
 
+pub(in crate::hdi) fn material(spec: &Value) -> V {
+    let entry = spec.get("laminate_entry").map(parse::<u64>).transpose()?;
+    let m = if let Some(layers) = spec.get("copper_um")
+        && *layers != json!([35, 35, 35, 35])
+    {
+        assembly::heavy::four(layers)?
+    } else {
+        let id = match entry {
+            Some(id) => id,
+            None => {
+                assembly::stock::stocks()?
+                    .first()
+                    .ok_or("E_PROJECT material")?
+                    .1
+            }
+        };
+        assembly::stock::stock(id)?
+    };
+    require(
+        entry.is_none_or(|id| m["laminate"]["entry"] == id)
+            && spec
+                .get("copper_um")
+                .is_none_or(|cu| *cu == m["laminate"]["copper_um"]),
+        "laminate entry and foil mismatch",
+    )?;
+    Ok(m)
+}
+
 pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
     if spec["op"] == "module_assembly" {
         carrier::project::check_conditions(common, spec)?;
@@ -394,17 +422,7 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         )?;
         spec["digital"][field] = common[limit].clone();
     }
-    let material = if let Some(layers) = spec.get("copper_um")
-        && *layers != json!([35, 35, 35, 35])
-    {
-        assembly::heavy::four(layers)?
-    } else {
-        let (_, entry) = assembly::stock::stocks()?
-            .into_iter()
-            .next()
-            .ok_or("E_PROJECT material")?;
-        assembly::stock::stock(entry)?
-    };
+    let material = material(spec)?;
     let [line, gap] = if let Some(pair) = material.get("line_gap_um") {
         parse::<[i32; 2]>(pair)?
     } else {
@@ -428,8 +446,10 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         &policy,
     )?;
     if let Some(c) = q.get("common") {
-        if let Some(copper) = q.get("copper_um") {
-            spec["copper_um"] = copper.clone();
+        for key in ["copper_um", "laminate_entry"] {
+            if let Some(x) = q.get(key) {
+                spec[key] = x.clone();
+            }
         }
         constrain(&mut spec, c)?;
         // Archived module boards predate the optional wide-copper search.

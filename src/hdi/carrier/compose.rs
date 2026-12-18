@@ -1,7 +1,7 @@
 //! Placement of a carrier and a second module in one geometry solve.
 //! Temporary spatial and routing heuristics never replace the input constraints.
 use super::*;
-mod process;
+pub(in crate::hdi) mod process;
 mod repair;
 type Link = (String, String, i32, i32);
 type Near = (String, String, i32);

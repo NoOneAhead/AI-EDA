@@ -341,7 +341,7 @@ def verify_can(brief, d):
     )
 
 
-def inspect(folder, source, brief):
+def inspect(folder, source, brief, *, edited=False):
     from verify_048 import drawing
 
     live = read(folder / "design.json")
@@ -363,7 +363,11 @@ def inspect(folder, source, brief):
     if "thermal_search" in source or "thermal_sensitivity" in source:
         from module_readback import thermal_readback
 
-        result["thermal"] = thermal_readback(brief, live, source, read(folder / "review.json"))
+        # Parent thermal searches and probe values belong to the parent copper only.
+        current = read(folder / "source.json") if edited else source
+        result["thermal"] = thermal_readback(brief, live, current, read(folder / "review.json"))
+        if edited:
+            result["thermal"]["mesh_review"] = "UNKNOWN"
     return result
 
 
@@ -380,6 +384,8 @@ def audit(folder, report=None):
     assert src["source"]["composition"]["instances"] == brief["instances"]
     if "copper_um" in brief or "copper_um" in src["source"]:
         assert brief["copper_um"] == src["source"]["copper_um"] == live["board"]["copper"]
+    if "laminate_entry" in brief or "laminate_entry" in src["source"]:
+        assert brief["laminate_entry"] == src["source"]["laminate_entry"] == live["laminate"]["entry"]
     assert src["source"]["common"] == index["execution"]["common"]
     assert index["board"] == review["board"] == live["key"]
     assert live["schematic"] == src["schematic"] and live["routes"] == review["candidate"]["routes"]
@@ -401,6 +407,10 @@ def audit(folder, report=None):
     else:
         evidence = inspect(folder, src, brief)
         cases = mixed_050.check(src, review, len(evidence["ports"]))
+        if "stack.json" in index["entries"] or "stack_index" in index:
+            from module_readback import stack_selection
+
+            evidence["stack"] = stack_selection(read(folder / "stack.json"), index, live, src, review)
     fab = general_fab_061.audit(folder, require_pressure=True)
     assert fab["identity"]["revision"] == index["revision"]
     status = {
@@ -451,7 +461,7 @@ def audit_edit(root):
     files = fab.rb.contents(folder / "cam")
     digest = fab.rb.sha(files["manifest.json"])
     assert digest == head["entries"]["cam/manifest.json"] == review["artifact"]["manifest_sha256"]
-    evidence = inspect(folder, source, index["execution"]["brief"])
+    evidence = inspect(folder, source, index["execution"]["brief"], edited=True)
     identity = dict(
         board=current["key"],
         revision=lineage["child"],
@@ -588,7 +598,7 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
     assert head["parent"] == receipt["revision"]
     for key in ("schematic", "mixed_cases", "port", "source", "contacts", "fixture"):
         assert old[key] == read(cold / "design.json")[key]
-    after = inspect(cold, read(root / "package/source.json"), q["brief"])
+    after = inspect(cold, read(root / "package/source.json"), q["brief"], edited=True)
     verified = audit_edit(root)
     save(root / "edited-independent.json", verified)
     updated = info["updated"]
@@ -682,17 +692,27 @@ def cold_run(exe, q, folder, bpe, revision):
     return dict(detail=stats, cold=report)
 
 
-def replay_meshes(exe, folder, report):
+def replay_meshes(exe, folder, report, *, pitches=None):
     """Cold native solves of every corner. Independent CAM checks remain separate."""
     from math import isclose
 
-    probe = report["thermal"]["sensitivity"]
+    # An edit gets new solutions. Only the two grid spacings transfer from the parent.
+    if pitches is not None:
+        assert len(pitches) == len(set(pitches)) == 2 and "stack" not in report
+        probe = dict(case=None, rows=[dict(pitch_um=h, plane_refinement=2) for h in pitches])
+    else:
+        probe = report["thermal"]["sensitivity"]
     live = read(folder / "design.json")
     assert report["board"] == live["key"]
     bpe = hardware_037.tokenizer()
     rows = []
+    selected_probes = {}
+    if "stack" in report:
+        history = read(folder / "stack.json")
+        selected_probes = {r["case"]: r for r in history["trials"][history["selected"]]["samples"]}
     for j, case in enumerate(live["mixed_cases"]["cases"]):
-        for selected in probe["rows"]:
+        reference = selected_probes.get(j, probe)
+        for selected in reference["rows"]:
             pitch = selected["pitch_um"]
             refine = selected["plane_refinement"]
             c = dict(case["conditions"], pitch_um=pitch, plane_refinement=refine)
@@ -728,7 +748,7 @@ def replay_meshes(exe, folder, report):
                     rise, result["hotspot"][2] - c["ambient_c"], abs_tol=1e-10
                 )
                 valid = result["converged"] and abs(result["balance_w"]) < 1e-7
-                if j == probe["case"] and "error" not in selected:
+                if j == reference["case"] and "error" not in selected:
                     # Keep raw deltas from the JSON round trip. A changed cell,
                     # limit decision or residual above 1 microkelvin is unresolved.
                     delta = max(

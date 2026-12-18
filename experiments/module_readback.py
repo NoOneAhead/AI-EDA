@@ -1,6 +1,7 @@
 """Independent expansion of pinned, scalar module leaves against actual pads and CAM."""
 
 from collections import defaultdict
+from copy import deepcopy
 from hashlib import sha256
 from math import dist, isclose
 from pathlib import Path
@@ -322,16 +323,18 @@ def check_external(host, live, groups, case, ext):
 def sensitivity(live, src, rows, limit, review):
     probe = src["thermal_sensitivity"]
     worst = max(range(len(rows)), key=lambda i: rows[i]["rise_k"])
-    assert probe["case"] == worst and isclose(
-        probe["nominal_k"], rows[worst]["rise_k"], abs_tol=1e-10
-    )
+    return check_probe(live, review, probe, worst, rows[worst]["rise_k"], limit)
+
+
+def check_probe(live, review, probe, idx, nominal, limit):
+    assert probe["case"] == idx and isclose(probe["nominal_k"], nominal, abs_tol=1e-10)
     assert probe["limit_k"] == limit and probe["mesh_qualified"] is False
     assert (
         probe["after_access"]
         == canonical(live["routes"])
         == canonical(review["candidate"]["routes"])
     )
-    c = live["mixed_cases"]["cases"][worst]["conditions"]
+    c = live["mixed_cases"]["cases"][idx]["conditions"]
     pitches = set()
     rises = []
     for r in probe["rows"]:
@@ -358,6 +361,155 @@ def sensitivity(live, src, rows, limit, review):
         state = "screened"
     assert probe["status"] == state
     return probe
+
+
+def stack_selection(history, index, live, src, review):
+    """Reconstruct the winning intent, reserves, ranking and sampled corners from delivery."""
+    q = history["request"]
+    assert history["schema"] == "ModuleStackSearch/1" and q["op"] == "stack_search"
+    assert all(
+        history[k] is False
+        for k in (
+            "measured",
+            "qualified",
+            "production",
+            "mesh_qualified",
+            "time_budget_exceeded",
+        )
+    )
+    base = deepcopy(q["package"])
+    assert base["op"] == "hardware_project"
+    priority = q.get("priority", "fewer_parts")
+    assert priority == history["priority"] and priority in ("lower_rise", "fewer_parts")
+    limit = base["common"]["max_temperature_rise_c"]
+    drill_floor = q.get("min_drill_margin_um", 0)
+    heat_floor = q.get("min_rise_margin_k", 0)
+    assert min(drill_floor, heat_floor) >= 0
+    count = len(live["mixed_cases"]["cases"])
+    assert 1 <= len(q["choices"]) <= 8
+    ranks, seen = {}, set()
+    for i, (p, row) in enumerate(zip(q["choices"], history["trials"], strict=True)):
+        assert i == row["choice"] and p["external_rail"] == row["external_rail"]
+        cu = p["copper_um"]
+        assert cu == row["copper_um"] and sum(cu) == row["copper_sum_um"]
+        assert row["status"] in ("FAIL", "UNKNOWN", "screened")
+        if "entry" not in row:
+            assert (
+                row["status"] == "UNKNOWN" and row["reason"] == "material_unavailable"
+            )
+            continue
+        path = Path("library/laminate") / (
+            "choices.json" if cu == [35] * 4 else "four_heavy.json"
+        )
+        assert row["material_sha256"] == sha(path)
+        matches = [s for s in read(path)["choices"] if s["copper_um"] == cu]
+        entry = p.get(
+            "laminate_entry",
+            min(matches, key=lambda s: (s["dielectric_um"][0], s["entry"]))["entry"],
+        )
+        assert entry == row["entry"] and (entry, p["external_rail"]) not in seen
+        seen.add((entry, p["external_rail"]))
+        (stock,) = [s for s in matches if s["entry"] == entry]
+        assert row["dielectric_um"] == stock["dielectric_um"]
+        if row["drill_margin_um"] < drill_floor:
+            assert row["status"] == "FAIL" and row["reason"] == "drill_margin"
+            assert "key" not in row and "samples" not in row
+            continue
+        if row["status"] == "UNKNOWN":
+            assert "reason" in row
+            continue
+        if row["status"] == "FAIL":
+            peaks = [s["nominal_k"] for s in row["samples"]]
+            peaks.extend(
+                r["max_rise_k"]
+                for s in row["samples"]
+                for r in s["rows"]
+                if "max_rise_k" in r
+            )
+            maximum = max(peaks)
+            assert maximum == row["peak_k"] and limit - maximum < heat_floor
+            assert row["reason"] == ("rise_limit" if maximum > limit else "rise_margin")
+            continue
+        assert "reason" not in row and row["case_count"] == count
+        assert row["surface"]["openings"] == {}
+        a, b = row["surface"]["balance"]["fill"]
+        assert (
+            row["surface"]["balance"]["all_within_15"]
+            and 0 < min(a, b) <= max(a, b) <= 1
+        )
+        assert abs(a - b) <= min(a, b) * 0.15
+        samples = row["samples"]
+        assert sorted(s["case"] for s in samples) == list(range(count))
+        peaks = []
+        for s in samples:
+            assert (
+                s["limit_k"] == limit
+                and s["status"] == "screened"
+                and not s["mesh_qualified"]
+            )
+            assert len(s["rows"]) == len({r["pitch_um"] for r in s["rows"]}) == 2
+            peaks.append(s["nominal_k"])
+            for r in s["rows"]:
+                assert r["ok"] and r["converged"] and abs(r["balance_w"]) < 1e-7
+                peaks.append(r["max_rise_k"])
+        maximum = max(peaks)
+        assert maximum == row["peak_k"] and isclose(
+            limit - maximum, row["rise_margin_k"]
+        )
+        assert limit - maximum >= heat_floor and row["drill_margin_um"] >= drill_floor
+        parts = row["parts"]
+        score = (
+            (parts, sum(cu), maximum)
+            if priority == "fewer_parts"
+            else (maximum, parts, sum(cu))
+        )
+        ranks[i] = (*score, -row["drill_margin_um"], row["revision"])
+
+    chosen = min(ranks, key=ranks.get)
+    assert chosen == history["selected"] == index["stack_index"]
+    row = history["trials"][chosen]
+    assert row["key"] == live["key"] == index["stack_origin"]
+    assert row["revision"] == index["revision"] and row["parts"] == len(
+        live["board"]["parts"]
+    )
+    assert live["board"]["dielectric"] == row["dielectric_um"]
+    assert live["laminate"]["entry"] == row["entry"]
+    tool, bore, land = live["board"]["through_um"]
+    # Same radial stress as the independent artwork audit, recomputed from delivered diameters.
+    margin = (land - max(tool + 75, bore + 76)) / 2 - 50 * 2**0.5 - 50 - 15
+    assert isclose(margin, row["drill_margin_um"]) and margin >= drill_floor
+    choice = q["choices"][chosen]
+    brief = base["brief"]
+    (host,) = [v for v in brief["instances"] if v["module"] == "spi_host"]
+    host.setdefault("params", {})["external_rail"] = choice["external_rail"]
+    brief["copper_um"] = choice["copper_um"]
+    brief.pop("laminate_entry", None)
+    if "laminate_entry" in choice:
+        brief["laminate_entry"] = choice["laminate_entry"]
+    base.setdefault("books", [])
+    base.pop("detail", None)
+    assert base.pop("diagnostic", None) is None
+    assert base == index["execution"] and canonical(base) == index["execution_digest"]
+    assert live["source"]["composition"]["external_rail"] == choice["external_rail"]
+    assert row["samples"][0] == src["thermal_sensitivity"]
+    for probe in row["samples"]:
+        j = probe["case"]
+        check_probe(
+            live, review, probe, j, review["power"]["cases"][j]["rise_k"], limit
+        )
+        assert [r["pitch_um"] for r in probe["rows"]] == [
+            r["pitch_um"] for r in src["thermal_sensitivity"]["rows"]
+        ]
+    return dict(
+        selected=chosen,
+        eligible=sorted(ranks),
+        priority=priority,
+        cases=count,
+        samples=2 * count,
+        peak_k=row["peak_k"],
+        drill_margin_um=margin,
+        scope="Delivered option checked against declared alternatives. Ranking replay uses recorded metrics for other options. No independent temperature solution.",
+    )
 
 
 def check_changes(brief, live, src, review, rows, limit, ma):

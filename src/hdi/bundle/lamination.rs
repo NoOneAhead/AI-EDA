@@ -3,6 +3,7 @@
 //! the final editable package are regenerated against the new deck key.
 use super::*;
 use assembly::number;
+mod modules;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -219,6 +220,9 @@ pub(super) struct Proposal {
     pub full: Value,
 }
 pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
+    if q["package"]["op"] == "hardware_project" {
+        return modules::search(q);
+    }
     let r: Search = parse(q)?;
     validate(&r)?;
     let mut req: Request = parse(&r.package)?;
@@ -371,6 +375,15 @@ pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
         let (receipt, files, artwork, _) = compose(&req, &full)?;
         require(receipt["board"] == ans["board"], "stack package key")?;
         ans["revision"] = receipt["revision"].clone();
+        if req.op == "hardware_project" {
+            delivery(&mut ans, out.is_some(), out);
+            if out.is_some() {
+                ans["artifacts"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!("stack.json"));
+            }
+        }
         if let Some(folder) = out {
             cam::write(folder, files)?;
             cam::write(&folder.join("cam"), artwork)?;
