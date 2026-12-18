@@ -389,9 +389,11 @@ def verify_pair(root, api):
     assert requests[0] == requests[1]
     assert reports["heavy"]["copper_um"] != reports["standard"]["copper_um"]
     assert reports["heavy"]["board"] != reports["standard"]["board"]
-    if (root / "standard/edit").exists():
-        result = api.audit_edit(root / "standard")
-        assert result["lineage"] == read(root / "standard/edited-independent.json")["lineage"]
+    for name in reports:
+        path = root / name
+        if (path / "edit").exists():
+            result = api.audit_edit(path)
+            assert result["lineage"] == read(path / "edited-independent.json")["lineage"]
     return reports
 
 
@@ -430,3 +432,95 @@ def reject_edits(exe, api, q):
         assert reason in reply["error"], reply
         out[kind] = dict(error=reply["error"], seconds=elapsed, **api.cost(wire, bpe))
     return out
+
+
+def repair_trace(source):
+    """Check the winning route against the logged trials and the schematic pin counts."""
+    s = source["solution"]
+    nets = source["schematic"]["nets"]
+    passes = [h["repair"] for h in s["history"] if "repair" in h]
+    total = sum(len(p["trials"]) for p in passes)
+    assert total <= 96
+    for p in passes:
+        for row in p["trials"]:
+            counts = row["counts"]
+            assert set(counts) == set(row["order"])
+            assert all(0 <= c <= s["board"]["budget"] for c in counts.values())
+            assert row["expanded"] == sum(counts.values()) <= 350000
+    assert s["ok"] and not s["open"] and not s["missed"]
+    if not s.get("repairs"):
+        return dict(attempts=total, moves=[])
+    assert passes[-1] == dict(initial=s["initial"], trials=s["repairs"])
+    remaining = list(s["repairs"])
+    opened = s["initial"]["open"]
+    seen = {tuple(opened)}
+    moves = []
+    while remaining:
+        assert remaining[0]["order"] == opened and not remaining[0]["narrow"]
+        group = []
+        while remaining and remaining[0]["order"][:len(opened)] == opened:
+            group.append(remaining.pop(0))
+        (selected,) = [r for r in group if r["accepted"] or r.get("exchange")]
+        after = selected["open"]
+        if selected["accepted"]:
+            assert selected is group[-1] and len(after) < len(opened)
+        else:
+            candidates = [r for r in group if len(r["open"]) == len(opened)
+                          and tuple(r["open"]) not in seen]
+
+            def demand(r):
+                return sum(len(nets[net]) for net in r["open"])
+
+            assert selected is min(candidates, key=demand)
+            moves.append(dict(before=opened, first=candidates[0]["open"], chosen=after,
+                              first_pins=demand(candidates[0]), chosen_pins=demand(selected)))
+        seen.add(tuple(after))
+        opened = after
+        assert opened or not remaining
+    assert not opened
+    return dict(attempts=total, moves=moves,
+                expanded=sum(r["expanded"] for p in passes for r in p["trials"]))
+
+
+def verify_routing(root, api):
+    """Recheck the copper split, the reduced declarations and the initial hold."""
+    frozen = read(root / "freeze.json")["frozen"]
+    outputs = verify_pair(root, api)
+    for name, channels in (("dual", 2), ("dual5", 2), ("quad5", 4), ("dual_remap", 2)):
+        path = root / name
+        meta = read(path / "build.json")
+        assert meta["frozen"] == frozen
+        pair = read(path / "input.json")
+        if name in ("dual", "dual5"):
+            parent = "heavy" if name == "dual" else "quad5"
+            assert api.second_bank(pair) == read(root / parent / "input.json")
+        if name == "dual_remap":
+            original = deepcopy(pair)
+            api.host_ports(original)["CS"].reverse()
+            assert original == read(root / "dual/input.json")
+        pkg = path / "package"
+        if not meta["reply"]["written"]:
+            assert name == "quad5" and meta["reply"]["open"]
+            assert not pkg.exists() and not meta["reply"]["artifacts"]
+            continue
+        assert pair["brief"] == read(pkg / "request.json")
+        assert pair["common"] == read(pkg / "receipt.json")["execution"]["common"]
+        report = api.audit(pkg)
+        assert report["checks"] == read(path / "audit.json")["checks"]
+        assert report["revision"] == meta["reply"]["revision"]
+        assert len(report["ports"]) == channels and report["cases"] == 2 * channels
+        if (path / "edit").exists():
+            result = api.audit_edit(path)
+            assert result["lineage"] == read(path / "edited-independent.json")["lineage"]
+        outputs[name] = dict(revision=report["revision"],
+                             checks={k: v["status"] for k, v in report["checks"].items()})
+    for name, out in outputs.items():
+        path = root / name
+        out["repairs"] = repair_trace(read(path / "package/source.json"))
+        if (path / "reference.json").exists():
+            rec = read(path / "reference.json")
+            assert rec["revision"] == out["revision"] and rec["executable"] == frozen["executable"]
+            assert rec["receipt_sha256"] == sha(path / "package/receipt.json")
+            assert rec["same_discretization"] == "matched"
+            assert abs(rec["reference"][0]["peak_k"] - rec["native"]["max_rise_k"]) < 1e-5
+    return outputs

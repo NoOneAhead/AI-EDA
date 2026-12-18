@@ -30,7 +30,7 @@ pub(super) fn try_cut(
     // Allow up to three lateral exchanges. A new open set can expose a
     // different blocker even before the count drops. Never revisit a set.
     let mut seen = Set::from([open.clone()]);
-    let mut pending = None;
+    let demand = |nets: &[String]| nets.iter().map(|net| b.nets[net].len()).sum::<usize>();
     for _ in 0..open.len() + 3 {
         // Rank movable traces by their distance to the stalled pin exits.
         let pins = open
@@ -62,6 +62,10 @@ pub(super) fn try_cut(
                 cuts.push(near[..=j].iter().map(|(_, n)| n.clone()).collect())
             }
         }
+        // Prefer a smaller remaining tree over the first lateral move.
+        // Break ties in the original order to avoid unnecessary churn.
+        let mut pending = None;
+        let mut best_demand = usize::MAX;
         let mut moved = false;
         'orders: for cut in cuts {
             let mut order = open.clone();
@@ -79,8 +83,9 @@ pub(super) fn try_cut(
                 let trial = fanout::cut(b, &keep, &order, narrow)?;
                 let next: Vec<String> = parse(&trial["open"])?;
                 let improved = next.len() < open.len() && (trial["ok"] == true || !next.is_empty());
-                let lateral =
-                    next.len() == open.len() && !seen.contains(&next) && pending.is_none();
+                let lateral = next.len() == open.len()
+                    && !seen.contains(&next)
+                    && demand(&next) < best_demand;
                 history.push(json!({"board":b.key,"order":order,"narrow":narrow,
                     "counts":trial["counts"],"expanded":trial["expanded"],"open":next,"accepted":false}));
                 if improved || lateral {
@@ -89,6 +94,7 @@ pub(super) fn try_cut(
                         keep.iter().all(|r| proposed.contains(r)) && b.verify(&proposed)? == next,
                         "signal cut changed frozen copper",
                     )?;
+                    best_demand = demand(&next);
                     pending = Some((history.len() - 1, trial, proposed, next));
                     if improved {
                         break 'orders;
@@ -117,4 +123,99 @@ pub(super) fn try_cut(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn open_tree(budget: usize) -> (Board, Value) {
+        let (b, mut runs, _) = bypass::tests::coupon();
+        let mut d = b.d;
+        d.budget = budget;
+        let pad = d.parts.iter().find(|p| p.id == "A").unwrap().clone();
+        for i in 0..3 {
+            let mut tap = pad.clone();
+            tap.id = format!("tap{i}");
+            tap.at = pad.at.plus(Pt(i * 4000, 2400));
+            tap.bind.insert("1".into(), "signal".into());
+            d.parts.push(tap);
+        }
+        let b = Board::compile(d, &library().unwrap()).unwrap();
+        runs.push(Run {
+            net: "signal".into(),
+            ..Run::default()
+        });
+        let open = b.verify(&runs).unwrap();
+        assert_eq!(open, ["signal"]);
+        (
+            b,
+            json!({"open":open, "routes":runs, "clock":[], "bypass":[], "ok":false}),
+        )
+    }
+
+    #[test]
+    fn signal_bends_keep_anchors_and_skip_branches() {
+        let (b, _) = open_tree(1000);
+        let pad = b.pins[b.nets["signal"][0]].at;
+        let joint = pad.plus(Pt(1800, 0));
+        let other = joint.plus(Pt(600, 600));
+        let mut run = Run {
+            net: "signal".into(),
+            lines: vec![(pad, joint, 1), (joint, other, 1)],
+            ..Run::default()
+        };
+        let options = |r: &Run| seams::repair::signal_bends(&b, r, 0);
+        let bends = options(&run);
+        assert!(!bends.is_empty());
+        for bend in bends {
+            assert!(
+                bend.lines
+                    .iter()
+                    .all(|&(x, y, l)| x != joint && y != joint && l == 1)
+            );
+            assert!(bend.lines.iter().any(|&(x, y, _)| x == pad || y == pad));
+            assert!(bend.lines.iter().any(|&(x, y, _)| x == other || y == other));
+            assert!(bend.length().abs_diff(run.length()) <= 1);
+        }
+        run.width_um.insert(0, 300);
+        assert!(options(&run).is_empty());
+        run.width_um.clear();
+        run.lines.push((joint, joint.minus(Pt(0, 600)), 1));
+        assert!(options(&run).is_empty());
+        run.lines.pop();
+        run.vias.push(b.via(joint, None));
+        assert!(options(&run).is_empty());
+    }
+
+    #[test]
+    fn partial_or_exhausted_tree_keeps_original_copper() {
+        let (b, mut state) = open_tree(1);
+        let start = state.clone();
+        let mut history = vec![];
+        let mut attempts = 1;
+        try_cut(&b, &mut state, &mut history, &mut attempts).unwrap();
+        assert_eq!(attempts, 0);
+        assert_eq!(history.len(), 1);
+        assert_eq!(history[0]["expanded"], 1);
+        assert_eq!(state, start);
+        try_cut(&b, &mut state, &mut history, &mut attempts).unwrap();
+        assert_eq!(state, start);
+        assert_eq!(history.len(), 1);
+    }
+
+    #[test]
+    fn successful_tree_preserves_unrelated_copper() {
+        let (b, mut state) = open_tree(1000);
+        let original: Vec<Run> = parse(&state["routes"]).unwrap();
+        let mut history = vec![];
+        let mut attempts = 1;
+        try_cut(&b, &mut state, &mut history, &mut attempts).unwrap();
+        let routes: Vec<Run> = parse(&state["routes"]).unwrap();
+        assert!(original[..2].iter().all(|r| routes.contains(r)));
+        assert!(b.verify(&routes).unwrap().is_empty());
+        assert_eq!(history[0]["accepted"], true);
+        assert_eq!(state["ok"], true);
+        assert_eq!(attempts, 0);
+    }
 }

@@ -103,32 +103,36 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
             if issues.clear() {
                 break;
             }
-            for i in 0..prior.lines.len() {
-                if !near(prior, b, i, &issues) {
-                    continue;
-                }
-                for proposal in proposals(b, prior, i) {
-                    if tried >= 384 {
-                        break 'next;
+            // Only spend the remaining trial budget on joint movement
+            // after the existing single-stroke proposals are exhausted.
+            for generate in [proposals, seams::repair::signal_bends] {
+                for i in 0..prior.lines.len() {
+                    if !near(prior, b, i, &issues) {
+                        continue;
                     }
-                    tried += 1;
-                    let wider = (proposal.lines == prior.lines).then(|| {
-                        let (a, z, layer) = proposal.lines[i];
-                        (layer, Shape::stroke(a, z, proposal.width_um[&i]))
-                    });
-                    let mut trial = runs.clone();
-                    trial[idx] = proposal;
-                    if let Ok(w) = route::replay(b, &trial)
-                        && let Ok(after) = slot_guard::survey(&w, &name)
-                        && after.improves(&issues)
-                        && wider.is_none_or(|(layer, stroke)| {
-                            after.fills_removed(&issues, layer, stroke)
-                        })
-                        && pocket::safe(b, &trial, links).is_ok()
-                    {
-                        edits.push(json!({"net":name,"edge":i,"after":after}));
-                        *runs = trial;
-                        continue 'next;
+                    for proposal in generate(b, prior, i) {
+                        if tried >= 384 {
+                            break 'next;
+                        }
+                        tried += 1;
+                        let wider = (proposal.lines == prior.lines).then(|| {
+                            let (a, z, layer) = proposal.lines[i];
+                            (layer, Shape::stroke(a, z, proposal.width_um[&i]))
+                        });
+                        let mut trial = runs.clone();
+                        trial[idx] = proposal;
+                        if let Ok(w) = route::replay(b, &trial)
+                            && let Ok(after) = slot_guard::survey(&w, &name)
+                            && after.improves(&issues)
+                            && wider.is_none_or(|(layer, stroke)| {
+                                after.fills_removed(&issues, layer, stroke)
+                            })
+                            && pocket::safe(b, &trial, links).is_ok()
+                        {
+                            edits.push(json!({"net":name,"edge":i,"after":after}));
+                            *runs = trial;
+                            continue 'next;
+                        }
                     }
                 }
             }

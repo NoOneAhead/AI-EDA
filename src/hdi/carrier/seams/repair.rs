@@ -253,6 +253,72 @@ struct Plan {
     foot: bool,
 }
 
+// Offset trials keep every stroke endpoint fixed. A notch at the elbow
+// itself needs both strokes to move together. Preserve the two outer
+// anchors, the face, the trace width and the total path length.
+pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    let l = r.lines[i].2;
+    if ![1, b.n()].contains(&l)
+        || b.plane(&r.net).is_some()
+        || r.net == b.d.ground
+        || b.d.rules.width_um.contains_key(&r.net)
+        || b.d.rules.priority.contains_key(&r.net)
+        || b.d.rules.clearance.contains_key(&r.net)
+        || b.d.rules.pair_width_um.contains_key(&r.net)
+        || r.probe.is_some()
+        || !r.width_um.is_empty()
+    {
+        return vec![];
+    }
+    let ports = anchors(b, r, l);
+    let mut out = vec![];
+    for (keys, x, y) in chains(r, &Set::from([i]), &ports) {
+        if keys.len() != 2 || !keys.iter().all(|&j| pocket::movable(b, r, j)) {
+            continue;
+        }
+        let old = [r.lines[keys[0]], r.lines[keys[1]]];
+        let Some(joint) = old.iter().find_map(|&e| opposite(e, x)) else {
+            continue;
+        };
+        if r.lines.iter().enumerate().any(|(j, &(p, q, k))| {
+            k == l && !keys.contains(&j) && Shape::stroke(p, q, 0).touches(Shape::circle(joint, 0))
+        }) {
+            continue;
+        }
+        // Keep the distant part of either stroke in its existing corridor.
+        // Each retained stub meets its replacement on the same centerline.
+        for span in [2 * b.d.gap, 4 * b.d.gap] {
+            let trim = |end: Pt| {
+                let d = end.minus(joint);
+                let t = span.min(d.0.abs().max(d.1.abs()));
+                joint.plus(Pt(t * d.0.signum(), t * d.1.signum()))
+            };
+            let (p, q) = (trim(x), trim(y));
+            for bends in legs(p, q, l, b.d.gap) {
+                if bends.iter().any(|e| e.0 == joint || e.1 == joint) {
+                    continue;
+                }
+                let mut added = vec![];
+                if x != p {
+                    added.push((x, p, l))
+                }
+                added.extend(bends);
+                if y != q {
+                    added.push((q, y, l))
+                }
+                if length(&added).abs_diff(length(&old)) > 1 || !simple_tree(&added) {
+                    continue;
+                }
+                let trial = replace(r, &keys, &added);
+                if !out.contains(&trial) {
+                    out.push(trial);
+                }
+            }
+        }
+    }
+    out
+}
+
 fn length(lines: &[Edge]) -> i64 {
     lines
         .iter()

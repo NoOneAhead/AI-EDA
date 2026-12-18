@@ -212,15 +212,14 @@ struct Guidance {
     beam: Option<u64>,
 }
 
-// A failed anchor search may leave the next pass with exactly the same
-// lattice, windows and rotations. Spend that retry on fewer partial layouts.
-// Changed guidance and the next lattice still receive the original width.
+// When anchor placement ran out of trials, keep fewer partial layouts on
+// the spread retry, even if this is the first spread pass. New rotations
+// and the next lattice still receive the original width.
 fn narrower_retry(current: &Guidance, next: &Guidance, error: &str, requested: u64) -> Option<u64> {
     let width = requested.min(4);
     (error.starts_with("E_BUDGET arrange ")
         && width > 1
         && requested <= 24
-        && current.spread
         && next.spread
         && current.face == next.face)
         .then_some(width / 2)
@@ -679,7 +678,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_shrink_an_identical_exhausted_retry() {
+    fn narrow_exhausted_anchor_on_first_or_repeated_spread() {
         let a = Guidance {
             spread: true,
             ..Guidance::default()
@@ -688,6 +687,7 @@ mod tests {
         let e = "E_BUDGET arrange P tested=10001";
         assert_eq!(narrower_retry(&a, &b, e, 8), None);
         b.spread = true;
+        assert_eq!(narrower_retry(&Guidance::default(), &b, e, 8), Some(2));
         assert_eq!(narrower_retry(&a, &b, e, 8), Some(2));
         assert_eq!(narrower_retry(&a, &b, e, 2), Some(1));
         assert_eq!(narrower_retry(&a, &b, e, 1), None);
