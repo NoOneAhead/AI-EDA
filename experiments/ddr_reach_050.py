@@ -198,34 +198,38 @@ class Audit:
         ]
 
 
+def matching(slots):
+    g = nx.Graph()
+    g.add_nodes_from(slots)
+    g.add_edges_from((k, at) for k, v in slots.items() for at in v)
+    match = (
+        nx.algorithms.bipartite.hopcroft_karp_matching(g, top_nodes=set(slots))
+        if slots
+        else {}
+    )
+    left = set(slots) - match.keys()
+    right = set()
+    for _ in range(len(slots) + 1):
+        other = {t for k in left for t in slots[k]}
+        if right == other:
+            break
+        right = other
+        left.update(match[t] for t in right)
+    assert len(left) - len(right) == len(slots) - len(match) // 2
+    isolated = sorted(k for k in slots if not slots[k])
+    return dict(
+        capacity=len(match) // 2,
+        deficit=len(left) - len(right),
+        isolated=isolated,
+        shared=len(left) - len(right) - len(isolated),
+        witness=dict(pins=sorted(left), slots=sorted(right)),
+    )
+
+
 def hall(slots):
     result = {}
     for i, level in enumerate(("static", "timed", "planes", "mandatory", "all")):
-        g = nx.Graph()
-        g.add_nodes_from(slots)
-        g.add_edges_from((k, at) for k, v in slots.items() for at in v[i])
-        match = (
-            nx.algorithms.bipartite.hopcroft_karp_matching(g, top_nodes=set(slots))
-            if slots
-            else {}
-        )
-        left = set(slots) - match.keys()
-        right = set()
-        for _ in range(len(slots) + 1):
-            other = {t for k in left for t in slots[k][i]}
-            if right == other:
-                break
-            right = other
-            left.update(match[t] for t in right)
-        assert len(left) - len(right) == len(slots) - len(match) // 2
-        isolated = sorted(k for k in slots if not slots[k][i])
-        result[level] = dict(
-            capacity=len(match) // 2,
-            deficit=len(left) - len(right),
-            isolated=isolated,
-            shared=len(left) - len(right) - len(isolated),
-            witness=dict(pins=sorted(left), slots=sorted(right)),
-        )
+        result[level] = matching({k: v[i] for k, v in slots.items()})
     return result
 
 
@@ -284,13 +288,16 @@ def restoration(geom, access, graph, via, donor, targets):
     return record
 
 
-def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None):
+def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=(), focus=None):
     b = geom.b
     levels = [
         level_id
         for level_id in range(1, len(b["copper"]) + 1)
         if str(level_id) not in b["planes"]
     ]
+    if surface:
+        assert all(geom.pins[p]["l"] == 1 for p in slots)
+        levels = [1]
     w = b["line"]
     d = b["rules"].get("edge_um", 300) + w / 2
     region = box(d, d, b["size"][0] - d, b["size"][1] - d)
@@ -387,6 +394,15 @@ def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None):
         for j, z in enumerate(via):
             for i in tree.query(z, predicate="intersects"):
                 G.add_edge(("tap", j), (level_id, int(i)))
+    if surface:
+        report = surface_pressure(geom, G, access, via, cut, surface)
+        if focus:
+            zone = union_all([areas[j] for l, j in access[focus]])
+            report["area_um2"] = round(zone.area, 3)
+            report["near"] = sorted({k for shape, r, l, k, rank, kind in arr if rank == 4 and
+                                     shape.distance(zone) <= (separation(geom) if kind == "via"
+                                                               else geom.diameter/2 + geom.gap + r) + 1})
+        return report
     pairs = {}
     for key in slots:
         pairs.setdefault(geom.pins[key]["net"], []).append(key)
@@ -439,6 +455,95 @@ def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None):
     if donor and best:
         result["restoration"] = restoration(geom, access, G, via, donor, best)
     return result
+
+
+def surface_pressure(geom, graph, access, via, released, targets):
+    """Count distinct first holes reachable from isolated ends, even after removing complete runs."""
+    small = {j for j, area in enumerate(via) if single_site(area.bounds, separation(geom))}
+    options = {pin: {tap[1] for zone in zones for tap in graph.neighbors(zone)}
+               for pin, zones in access.items()}
+    owners = {key: geom.pins[key]["net"] for key in access}
+    bounded = {}
+    for net in sorted(set(owners.values())):
+        a, b = [p for p, k in owners.items() if k == net]
+        # Direct face routes need no hole. A common drill region might serve
+        # both ends, and a larger region might host several distinct holes.
+        if set(access[a]) & set(access[b]) or options[a] & options[b]:
+            continue
+        for pin in (a, b):
+            if options[pin] <= small:
+                bounded[pin] = sorted(options[pin])
+    cases = {}
+    for name in targets:
+        contacts = {p: taps for p, taps in bounded.items() if owners[p] in released | {name}}
+        cases[name] = matching(contacts)
+    used = sorted({j for row in bounded.values() for j in row})
+    return dict(released=sorted(released), owners=owners, face_regions=access,
+                drills={str(j): dict(bounds=via[j].bounds, zones=sorted(z for z in graph.neighbors(("tap", j))
+                        if z[0] == 1)) for j in range(len(via)) if ("tap", j) in graph
+                        and any(z[0] == 1 for z in graph.neighbors(("tap", j)))},
+                small_used=used, bounded=bounded, cases=cases)
+
+
+def surface_trials(sol, geom, signals, slots):
+    limit = sol["board"]["budget"]
+    frozen = {n for n in signals if sol["diagnostic"]["work"][n] >= limit}
+    targets = sorted({geom.pins[pin]["net"] for pin in slots})
+
+    def sample(free, focus=None):
+        keys = []
+        for k in sorted(free | set(targets)):
+            pins = [p for p in sol["pins"] if p["net"] == k]
+            if len(pins) != 2 or not all(p["l"] == 1 for p in pins):
+                continue
+            # In this fixture the mandatory mask clearance also excludes a
+            # same-net drill in the neighbourhood omitted around the pad.
+            if all(mask/2 + geom.proc["mask_bridge"] >= pad/2 + geom.gap for p in pins
+                   for mask, pad in zip(p["land"]["mask"], p["land"]["size"], strict=True)):
+                keys.extend(p["id"] for p in pins)
+        return solve(geom, keys, free, surface=targets, focus=focus)
+
+    active = sample(signals - frozen)
+    groups = {k: {active["owners"][p] for p in entry["witness"]["pins"]} & signals
+              for k, entry in active["cases"].items() if entry["shared"]
+              and any(active["owners"][p] == k for p in entry["witness"]["pins"])}
+    local = {k: sample(group | frozen) for k, group in groups.items()}
+    extensions, paths = {}, {}
+    for name, row in local.items():
+        if not row["cases"][name]["deficit"]:
+            continue
+        pin = next(p for p in active["cases"][name]["witness"]["pins"] if active["owners"][p] == name)
+        cut = set(row["released"])
+        current = sample(cut, pin)
+        steps = []
+        # Try all singles. For deeper releases prefer larger reachable
+        # face area, considering only owners near the current component.
+        for depth in range(6):
+            choices = (set(current["near"]) if depth else signals) - cut
+            tests = {}
+            for donor in sorted(choices):
+                result = sample(cut | {donor}, pin)
+                tests[donor] = dict(result["cases"][name], area_um2=result["area_um2"])
+            if not depth:
+                extensions[name] = tests
+            if not tests:
+                break
+            pick = min(tests, key=lambda k: (tests[k]["deficit"], -tests[k]["area_um2"], k))
+            steps.append(dict(before_um2=current["area_um2"], pick=pick, neighbors=current["near"],
+                              trials=tests if depth else None))
+            cut.add(pick)
+            current = sample(cut, pin)
+            if not current["cases"][name]["deficit"]:
+                break
+        paths[name] = dict(pin=pin, steps=steps, final=current,
+                           omitted=sorted(cut-set(current["owners"].values())))
+    return dict(min_separation_um=separation(geom), targets=targets, frozen=sorted(frozen), active=active,
+                all_ordinary=sample(signals) if frozen else None,
+                local=local, extensions=extensions, paths=paths,
+                scope="Optimistic polygon regions. Release all ordinary signals with work left, then allow "
+                      "even exhausted signals as a counterfactual. Local releases use only witness owners plus "
+                      "exhausted signals. Extensions release one further signal. Paths are a bounded greedy sample. "
+                      "No debit, routed result or general impossibility claim.")
 
 
 def minimal_cuts(options):
@@ -600,6 +705,7 @@ def main():
                    help="check both finite surface escapes, then evaluate pairs of ordinary releases")
     p.add_argument("--support-cuts", action="store_true",
                    help="remove each supply or reference in turn and test whether its terminals can return")
+    p.add_argument("--surface-cuts", action="store_true", help="bound first-hole capacity on released copper")
     opt = p.parse_args()
     r = read(opt.input)
     blocked = "route_screen" in r
@@ -637,6 +743,9 @@ def main():
         + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
     signals = names - geom.primary - geom.protected - geom.sheets
+    if opt.surface_cuts:
+        assert blocked and slots
+        result["surface"] = surface_trials(r, geom, signals, slots)
     if opt.support_cuts:
         assert blocked
         opt.release_each.extend(sorted(names - signals - geom.protected - set(opt.release_each)))

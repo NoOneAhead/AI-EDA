@@ -41,6 +41,93 @@ class DonorCuts(unittest.TestCase):
             with self.subTest(name=name):
                 self.archived_regions(name)
 
+    def test_access_components_and_hall_bounds(self):
+        """Recompute the contact sets and exhaust every subset of contested terminals."""
+        from itertools import combinations
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, single_site
+
+        root = Path(__file__).resolve().parents[1] / "output/bus-study"
+        source = root / "center/stdout.json"
+        sol = read(source)["design"]["solution"]
+        geom = Audit(sol)
+        data = read(root / "center-surface.json")
+        self.assertEqual(sha(source), data["source"])
+        self.assertEqual(sol["revision"], data["revision"])
+        model = data["surface"]
+        full = {r["net"] for r in sol["routes"]} - geom.protected - geom.sheets - geom.primary
+        locked = {k for k in full if sol["diagnostic"]["work"][k] == sol["board"]["budget"]}
+        self.assertEqual(sorted(locked), model["frozen"])
+        self.assertEqual(sorted(full-locked), model["active"]["released"])
+        self.assertEqual(sorted(full), model["all_ordinary"]["released"])
+        self.assertEqual(model["targets"], sol["open"])
+        for trial in [model["active"], model["all_ordinary"], *model["local"].values(),
+                      *(r["final"] for r in model["paths"].values())]:
+            owners = trial["owners"]
+            self.assertEqual(owners, {p: geom.pins[p]["net"] for p in trial["face_regions"]})
+            faces = {pin: set(map(tuple, zones)) for pin, zones in trial["face_regions"].items()}
+            possible = {p: {int(j) for j, area in trial["drills"].items()
+                            if zones.intersection(map(tuple, area["zones"]))} for p, zones in faces.items()}
+            small = {int(j) for j, area in trial["drills"].items()
+                     if single_site(area["bounds"], model["min_separation_um"])}
+            bound = {}
+            for p, net in owners.items():
+                (other,) = [q for q in owners if q != p and owners[q] == net]
+                if not (faces[p] & faces[other] or possible[p] & possible[other] or possible[p] - small):
+                    bound[p] = sorted(possible[p])
+            self.assertEqual(bound, trial["bounded"])
+            for target, row in trial["cases"].items():
+                pins = [p for p in bound if owners[p] in trial["released"] + [target]]
+                def slots(group):
+                    return {j for p in group for j in bound[p]}
+                witness = row["witness"]["pins"]
+                self.assertTrue(set(witness) <= set(pins))
+                self.assertEqual(row["witness"]["slots"], sorted(slots(witness)))
+                self.assertEqual(len(witness)-len(slots(witness)), row["deficit"])
+                self.assertEqual(row["capacity"] + row["deficit"], len(pins))
+                self.assertEqual(row["deficit"], max(size-len(slots(group))
+                                 for size in range(len(pins)+1) for group in combinations(pins, size)))
+        for k, rows in model["extensions"].items():
+            trial = model["paths"][k]
+            cut = set(model["local"][k]["released"])
+            self.assertEqual(set(rows), full - cut)
+            self.assertEqual(geom.pins[trial["pin"]]["net"], k)
+            for i, record in enumerate(trial["steps"]):
+                costs = record["trials"] if i else rows
+                self.assertEqual(set(costs), (set(record["neighbors"]) if i else full) - cut)
+                winner = min((r["deficit"], -r["area_um2"], n) for n, r in costs.items())
+                self.assertEqual(winner[-1], record["pick"])
+                cut.add(winner[-1])
+                following = trial["steps"][i+1:]
+                area = following[0]["before_um2"] if following else trial["final"]["area_um2"]
+                self.assertEqual(area, -winner[1])
+            self.assertEqual(sorted(cut), trial["final"]["released"])
+            self.assertEqual(sorted(cut-set(trial["final"]["owners"].values())), trial["omitted"])
+
+    def test_rectangular_peer_cannot_be_omitted(self):
+        """A relaxation that counted only array-to-array signals missed a displaced owner."""
+        from common_024 import read
+        from ddr_reach_050 import Audit, solve
+
+        root = Path(__file__).resolve().parents[1] / "output/bus-study"
+        sol = read(root / "center/stdout.json")["design"]["solution"]
+        model = read(root / "center-surface.json")["surface"]
+        target, donor = "CS_N", "RTC_POR_N"
+        path = model["paths"][target]
+        cut = set(model["local"][target]["released"])
+        for step in path["steps"]:
+            cut.add(step["pick"])
+            if donor in cut:
+                break
+        self.assertIn(donor, cut)
+        geom = Audit(sol)
+        keys = [p for p, k in path["final"]["owners"].items() if k in cut | {target}]
+        self.assertTrue(any(geom.pins[p]["land"]["rect"] for p in keys if geom.pins[p]["net"] == donor))
+        reduced = [p for p in keys if geom.pins[p]["net"] != donor]
+        for group, shortage in ((reduced, 0), (keys, 1)):
+            proof = solve(geom, group, cut, surface=[target])
+            self.assertEqual(shortage, proof["cases"][target]["deficit"])
+
     def test_minimal_cuts(self):
         from ddr_reach_050 import minimal_cuts
         options = set(map(frozenset, ("AB", "AC", "ABC", "A", "CD")))

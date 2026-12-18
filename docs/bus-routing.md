@@ -441,6 +441,17 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 复用原事务、射线、层网格、平面裁剪、接回和独立检查。相对 `c6daada3`，通用 Rust 含测试 +491/−1 行，板型专用 0 行，独立复核与控制 +323/−5 行。没有增加板型或并行入口。格式和离线全目标 Clippy 通过，Rust 全量 760 通过、0 失败、1 忽略，区域图测试 9 项通过。
 
+## 第一个过孔的容量检查
+
+[表层区域记录](../output/bus-study/center-surface.json)沿用 [ddr_reach_050](../experiments/ddr_reach_050.py) 的焊盘、阻焊开窗、通孔和铜间距模型。在 104 网铜图上，保留全部焊盘、供电、参考、配长和差分网络，仅在副本里移除选定普通信号的走线及过孔。逐一从顶层两端计算可达区域。能直接同层连通、两端可共享钻孔区、或可达大孔区的端子不参与紧缺判定。对其余端子，将包围盒对角线小于不同信号最小孔距 754 µm 的钻孔区最多分配一次。用二分图最大匹配找出端子多于可分配孔区的集合，另用端子子集穷举复核主要结论。区域是乐观多边形近似，不能代替布线和 DRC。未列入约束的网络还须实际接回。
+
+* BA1 已用完 30,000 步。释放其余 63 条普通信号后，CS_N 与 CAS_N、A11、ODT、RESET_N、A1 的六个端子只能到达五个单孔区。五个区域的包围盒对角线均不足 20 µm。只更换这些信号的走线顺序仍面对同一容量缺口。
+* 假设 BA1 也能移动，仅释放上述五条已连信号及 BA1，七个端子仍争六个单孔区。其余 58 条普通信号各单独加入一次，均未消除缺口。该试验未把 BA1 的计费清零，未更改正式求解预算。
+* 以减小缺口、增加可走面积为序，沿表层边界取样，依次释放 A9、A4、WE_N、RTC_POR_N 时仍有 11 个端子争 10 个孔区。旧试探遗漏另一端为矩形焊盘的 RTC_POR_N，会提前给出缺口为零。[负控](../experiments/test_ddr_witness.py)在同一组铜上重现了该误判。再释放 A6 后，检验仅剩三个受限端子，未发现新的容量矛盾。此时已释放 11 条线，未证明能恢复它们，也未声称最少要动 11 条。
+* A7 的 U1.E2 在释放全部 64 条普通信号后仍无可达孔区。对这一路优先改变前面的孔位分配，并保持时钟回流孔距离。其他未显示缺口的网络继续保留未连接状态。
+
+本轮只修改独立试验与测试，+222/−26 行，通用和板型专用 Rust 均为 0 行，未新增入口或板型。读取既有铜图，不调用求解服务。区域试验首次用时 64.63 秒，另一次更换 Python 哈希种子后文件逐字节相同。原 80 项逐网释放结果重算逐字节相同，区域图与反例测试 11 项通过。
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/center/input.json)和[默认简报输入](../output/bus-study/center-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
@@ -487,6 +498,7 @@ python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out b
 python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-joint.json --joint-cuts
 python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-support.json --support-cuts
 python -B experiments/ddr_reach_050.py --input "$study/center/stdout.json" --out build/bus-center-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
+python -B experiments/ddr_reach_050.py --input "$study/center/stdout.json" --out build/bus-center-surface.json --surface-cuts
 python -B -m unittest test_ddr_witness.DonorCuts -v
 ```
 
@@ -509,6 +521,7 @@ for label in ("initial", "repeat", "compact"):
 actual = replay_board_edits(d/"guarded", d/"guarded-screen.json", exe)
 assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"center-screen.json")["rows"]]
 assert read("build/bus-center-donor.json") == read(d/"center-donor.json")
+assert read("build/bus-center-surface.json") == read(d/"center-surface.json")
 assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
 assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
@@ -533,7 +546,7 @@ python -B experiments/test_ddr_witness.py "$study/guarded" build/bus-replay/init
 
 ## 下一阶段的可执行计划
 
-1. **先处理 CS_N 和 BA2 的单孔竞争。** 在 104 网原铜上，给争用双方同时分配独立出口。优先检查 CS_N 与 RESET_N 的单个共同瓶颈，再检查 BA2 与 A3 的两个共同瓶颈。将保留现有交接段和拆开重选列为两个对照，先验工艺间距、平面回接和远端出口。对 103 网原铜也复算，防止牺牲已有信号。维持单网 30,000 步、整板 1,500,000 步、零人工改板，至少保住 104 网和 90 对配长。失败全计费并恢复原铜。
+1. **优先提前保护出口。** 在 BA1 耗尽预算前检查受限端子与钻孔区的容量。比较早期预留和原顺序，要求 CS_N 与所有已接信号均能接回。A7 单独试验时钟回流孔的候选分配。对 BA2 与 A3 做双孔区联合重选，先验工艺间距、平面回接和远端出口。对 103 网原铜也复算，防止牺牲已有信号。维持单网 30,000 步、整板 1,500,000 步、零人工改板，至少保住 104 网和 90 对配长。失败全计费并恢复原铜。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。
