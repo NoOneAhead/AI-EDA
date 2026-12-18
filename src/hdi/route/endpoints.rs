@@ -18,6 +18,7 @@ struct Meter {
     cluster: bool,
     flight: bool,
     array_radius: Map<String, i32>,
+    held: Map<String, usize>,
     shared: Map<usize, Pt>,
     cap: usize,
     work: usize,
@@ -26,7 +27,11 @@ struct Meter {
 }
 impl Meter {
     fn left(&self, k: &str) -> usize {
-        (self.cap - self.work).min(self.per_net - self.spent.get(k).copied().unwrap_or(0))
+        (self.cap - self.work).min(
+            self.per_net
+                - self.spent.get(k).copied().unwrap_or(0)
+                - self.held.get(k).copied().unwrap_or(0),
+        )
     }
     fn spend(&mut self, k: &str, cost: usize) {
         debug_assert!(cost <= self.left(k));
@@ -1062,6 +1067,7 @@ fn engine(
         cluster: false,
         flight: false,
         array_radius: Map::new(),
+        held: Map::new(),
         shared: Map::new(),
         channel: false,
         mixed: false,

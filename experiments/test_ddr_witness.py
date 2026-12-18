@@ -130,6 +130,29 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
+        if "relaunch" in proof:
+            def replay(diag):
+                return next(row for row in diag["rounds"] if "relaunch" in row)
+
+            def launch(diag):
+                return next(row for row in replay(diag)["relaunch"] if row["accepted"])
+
+            check("invented_reserve", "relaunch debit",
+                  lambda s, c, g: replay(g)["held"].update({launch(g)["net"]: s["board"]["budget"]}))
+            check("wrong_entry_face", "relaunch path",
+                  lambda s, c, g: launch(g)["legs"].reverse())
+            check("false_length", "relaunch path",
+                  lambda s, c, g: launch(g).update(length_um=0))
+            check("unreported_relaunch", "relaunch scope",
+                  lambda s, c, g: replay(g)["relaunch"].pop(0))
+            check("wrong_control_layer", "relaunch scope",
+                  lambda s, c, g: replay(g).update(layer=1))
+            check("false_trunk_cost", "relaunch debit",
+                  lambda s, c, g: launch(g).update(prior=0))
+            check("wrong_shared_sites", "shared drill inventory",
+                  lambda s, c, g: launch(g).update(shared_sites=[]))
+            check("free_rejected_retry", "relaunch debit",
+                  lambda s, c, g: replay(g)["relaunch"][0].update(work=0))
         if "shortened" in proof:
             def record(diag):
                 return next(v for t in diag["rounds"][-2]["transfer"] for e in t["events"]
@@ -665,6 +688,48 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
+        if any("relaunch" in row for row in final["diagnostic"]["rounds"]):
+            # Probe adjacent limits. A one-layer grid keeps two thirds of
+            # its residual budget for other searches, so we ask for three
+            # units per popped grid state. Both are actual cold solve calls.
+            rounds = final["diagnostic"]["rounds"]
+            stage = rounds[-2]
+            event = stage["relaunch"][-1]
+            key = event["net"]
+            states = event["work"] - event["shared_probes"] - sum(x["work"] for x in event["legs"])
+            boundary = stage["expanded"] + 2 * states
+            w.need(event["accepted"] and states > 0 and boundary < final["expanded"], "relaunch cutoff")
+            caps = []
+            for shift, target in ((-1, old["design"]["solution"]), (0, final)):
+                cap = boundary + shift
+                wire = []
+                start = time.perf_counter()
+                probe = run(dict(request, board_limit=cap), exe=exe, wire=wire)
+                seconds = time.perf_counter() - start
+                diag = probe["diagnostic"]
+                history = diag["rounds"]
+                changed = dict(event, work=event["work"] + shift, accepted=shift == 0,
+                               length_um=event["length_um"] if not shift else None)
+                expected = dict(stage, expanded=stage["expanded"] + shift, cost=stage["cost"] + shift,
+                                relaunch=stage["relaunch"][:-1] + [changed])
+                tail = history[-1]
+                w.need(
+                    sha(exe) == digest and history[:-2] == rounds[:-2] and history[-2] == expected
+                    and probe["expanded"] == cap == sum(diag["work"].values())
+                    and max(diag["work"].values()) <= board["budget"]
+                    and diag["work"][key] == changed["prior"] + changed["work"]
+                    and tail["expanded"] == cap == expected["expanded"] + tail["cost"]
+                    and tail["cost"] == sum(x["expanded"] for x in tail["direct_access"])
+                    and not any(x["connected"] for x in tail["direct_access"])
+                    and all(probe[k] == target[k] for k in ("board", "pins", "key", "routes", "revision",
+                                                             "open", "connected", "geometry_drc", "coupled"))
+                    and w.inspect(probe)["remaining"] == target["open"],
+                    "relaunch rollback",
+                )
+                caps.append(dict(limit=cap, accepted=not shift, grid_states=states + shift,
+                                 revision=probe["revision"], connected=probe["connected"],
+                                 prefix_sha256=w.digest(history[:-2]), cost=dict(seconds=seconds, **cost(wire, bpe))))
+            result["relaunch"] = dict(net=key, trials=caps)
         tail = final["diagnostic"]["rounds"][-1]
         if tail.get("transfer") and tail["cost"] and not any(t["accepted"] for t in tail["transfer"]):
             cap = final["expanded"] - tail["cost"]

@@ -318,23 +318,7 @@ fn last_visible_interval_respects_both_budgets() {
         (10, 1, true, 1),
         (10, 10, true, 2),
     ] {
-        let mut m = Meter {
-            perimeter: Default::default(),
-            allow_exterior: true,
-            layers: None,
-            profile: Profile::Balanced,
-            channel: true,
-            mixed: true,
-            bin_um: None,
-            cluster: true,
-            flight: true,
-            array_radius: Map::new(),
-            shared: Map::new(),
-            cap,
-            work: 0,
-            per_net,
-            spent: Map::new(),
-        };
+        let mut m = meter(cap, per_net);
         let mut tests = 0;
         let path = lanes.reach(&world, start, end, &mut m, &mut tests);
         assert_eq!(path.is_some(), want);

@@ -221,62 +221,6 @@ fn stem(b: &Board, old: &Run, p: &Pin, at: Pt) -> Option<(Run, Pt)> {
     }
 }
 
-// Only this scratch world sees these barrels. Protect contested drill
-// sites while shortening a run. No fanout or actual access is assumed.
-fn guard_shared(w: &mut World, open: &[String], k: &str, m: &mut Meter) -> (usize, Vec<Pt>) {
-    let b = w.b;
-    let half =
-        b.d.coupled
-            .iter()
-            .find_map(|v| v.via_pitch_um)
-            .unwrap_or(4 * b.d.grid)
-            / 2;
-    let mut sites = Map::<Pt, Set<&str>>::new();
-    for n in open.iter().filter(|n| m.array_radius.contains_key(*n)) {
-        for i in &b.nets[n] {
-            let at = b.pins[*i].at;
-            for dx in [-3, -1, 1, 3] {
-                for dy in [-3, -1, 1, 3] {
-                    sites
-                        .entry(at.plus(Pt(dx * half, dy * half)))
-                        .or_default()
-                        .insert(n);
-                }
-            }
-        }
-    }
-    let mut targets = sites
-        .into_iter()
-        .filter(|(_, ns)| ns.len() > 1)
-        .collect::<Vec<_>>();
-    targets.sort_by_key(|(_, owners)| Reverse(owners.len()));
-    let mut kept = vec![];
-    let before = m.work;
-    for (at, owners) in targets {
-        if !spare(m, k) {
-            break;
-        }
-        let v = b.via(at, None);
-        if b.validate(&v).is_err() {
-            continue;
-        }
-        let net = owners
-            .into_iter()
-            .max_by_key(|n| b.spacing(n))
-            .unwrap()
-            .to_owned();
-        let marker = Run {
-            net,
-            vias: vec![v],
-            ..Run::default()
-        };
-        if w.insert(&marker).is_ok() {
-            kept.push(at);
-        }
-    }
-    (m.work - before, kept)
-}
-
 // Shorten a single exposed run between two existing barrels after a
 // successful exchange. Preserve all layer transitions and every launch.
 fn tighten(
@@ -329,7 +273,7 @@ fn tighten(
     let (offset, layer, a, z) = options.into_iter().max()?;
     let mut w = replay(b, runs).ok()?;
     let start = m.work;
-    let (probes, kept) = guard_shared(&mut w, open, k, m);
+    let (probes, kept) = relaunch::guard_shared(&mut w, open, k, m);
     let path = cluster::search_grid(
         &w,
         k,

@@ -10,6 +10,7 @@ mod layers;
 mod mesh;
 pub(super) mod mixed;
 mod recover;
+mod relaunch;
 mod taps;
 mod timing;
 mod tune;
@@ -154,6 +155,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         cluster,
         flight: control.is_some(),
         array_radius: Map::new(),
+        held: Map::new(),
         shared: Map::new(),
         layers,
         perimeter: perimeter::Counters::default(),
@@ -307,6 +309,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         && domains.as_ref().is_some_and(|g| g.augment)
         && open.iter().all(|k| m.array_radius.contains_key(k));
     let rescue = if defer_direct {
+        relaunch::reserve(&mut m, &open);
         rounds.push(json!({"deferred_direct":open,"expanded":m.work}));
         None
     } else if recover && !open.is_empty() && m.work < m.cap {
@@ -456,6 +459,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         && m.work < m.cap
     {
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+    }
+    if let Some(layer) = control
+        && !m.held.is_empty()
+    {
+        relaunch::run(b, &mut m, &mut runs, &mut open, layer, &mut rounds)?;
     }
     if defer_direct && !open.is_empty() && m.work < m.cap {
         let proposal = recover::after(b, &mut m, &runs, &open, &reserved, &critical, &mut rounds)?;
@@ -694,6 +702,7 @@ fn reconnect_scope(
         flight: false,
         bin_um: None,
         array_radius: Map::new(),
+        held: Map::new(),
         shared: Map::new(),
         cap: *budget,
         work: 0,
@@ -741,4 +750,26 @@ fn length_summary_preserves_worst_excess() {
     assert_eq!(worst["lane"], (600., 100));
     assert_eq!(worst["peer"], (200., 100));
     assert!(!worst.contains_key("edge"));
+}
+
+#[cfg(test)]
+fn meter(cap: usize, per_net: usize) -> Meter {
+    Meter {
+        perimeter: Default::default(),
+        allow_exterior: true,
+        layers: None,
+        profile: Profile::Balanced,
+        channel: true,
+        mixed: true,
+        bin_um: None,
+        cluster: true,
+        flight: true,
+        array_radius: Map::new(),
+        held: Map::new(),
+        shared: Map::new(),
+        cap,
+        work: 0,
+        per_net,
+        spent: Map::new(),
+    }
 }

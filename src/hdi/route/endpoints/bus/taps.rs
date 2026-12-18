@@ -293,26 +293,6 @@ mod tests {
         (b, rows)
     }
 
-    fn meter(cap: usize, per_net: usize) -> Meter {
-        Meter {
-            perimeter: Default::default(),
-            allow_exterior: true,
-            layers: None,
-            profile: Profile::Balanced,
-            channel: true,
-            mixed: true,
-            bin_um: None,
-            cluster: true,
-            flight: true,
-            array_radius: Map::new(),
-            shared: Map::new(),
-            cap,
-            work: 0,
-            per_net,
-            spent: Map::new(),
-        }
-    }
-
     #[test]
     fn surface_supply_is_charged_once_and_replays_idempotently() {
         let (b, rows) = supply_fixture();

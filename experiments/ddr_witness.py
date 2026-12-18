@@ -1219,7 +1219,7 @@ def deferred_transfer(old, new, position, ranks):
                 transfer=transfer, checkpoint=checkpoint)
 
 
-def shared_access(old, new, records):
+def shared_access(old, new, records, *, extend=False):
     """Audit individual fallback sites as well as distinct-centre capacity on the retained copper."""
     from ddr_reach_050 import Audit, hall
     from shapely import Point
@@ -1239,7 +1239,10 @@ def shared_access(old, new, records):
                 owners[x+i*half, y+j*half].add(pin["net"])
     shared = {at for at in owners if len(owners[at]) > 1}
     first, last = ({p: state.enumerate(p) for p in pins} for state in (before, after))
-    need(all(first[p][-1] <= last[p][-1] for p in pins), "lost fallback site")
+    if extend:
+        pins = [p for p in pins if before.pins[p]["net"] in new["open"]]
+    lost = {p: sorted(first[p][-1] - last[p][-1]) for p in pins if first[p][-1] - last[p][-1]}
+    need(not lost or (extend and all(last[p][-1] for p in lost)), "lost fallback site")
     expected = shared & set().union(*(row[-1] for row in first.values()))
     for entry in records.values():
         sites = set(map(tuple, entry["shared_sites"]))
@@ -1249,8 +1252,12 @@ def shared_access(old, new, records):
             and all(after.limit(Point(at), "", 0) == 5 for at in sites),
             "shared drill inventory",
         )
-    capacity = [hall(table)["all"]["capacity"] for table in (first, last)]
-    return dict(terminals=len(pins), contested=len(shared), capacity=capacity)
+    capacity = [hall({p: table[p] for p in pins})["all"]["capacity"] for table in (first, last)]
+    need(not extend or capacity[0] <= capacity[1], "lost fallback capacity")
+    result = dict(terminals=len(pins), contested=len(shared), capacity=capacity)
+    if extend:
+        result.update(lost_options=lost, scope="Distinct drill centres only. Individual legs can change.")
+    return result
 
 
 def projected_span(sol, key):
@@ -1356,6 +1363,63 @@ def shortened_runs(old, new, changed, prior, now):
                 projections=projections, access=shared_access(old, new, records))
 
 
+def relaunch_proof(old, new, layer, ranks, prior, now):
+    """Verify a pure extension and reconcile each held allowance with actual spent work."""
+    before, after = (s["diagnostic"]["rounds"] for s in (old, new))
+    a, b = (next(i for i, row in enumerate(rows) if "deferred_direct" in row)
+            for rows in (before, after))
+    need(before[:a+1] == after[:b+1] and prior.items() <= now.items(), "relaunch prefix")
+    augment, transfer, retry, direct = after[-4:]
+    steps = unique(retry["relaunch"], lambda e: e["net"])
+    held = retry["held"]
+    limit = new["board"]["budget"]
+    work = new["diagnostic"]["work"]
+    tail = {r["net"]: r["expanded"] for r in direct["direct_access"]}
+    extra = now.keys() - prior.keys()
+    need(
+        set(steps) == set(held) <= set(after[b]["deferred_direct"]) <= ranks.keys()
+        and retry["layer"] == layer
+        and {k for k, row in steps.items() if row["accepted"]} == extra
+        and all(row["reach_um"] == 2 * ranks[k] for k, row in steps.items()),
+        "relaunch scope",
+    )
+    need(
+        sum(t["work"] for t in transfer["transfer"]) == transfer["cost"]
+        and all(sum(t["charges"].values()) == t["work"] for t in transfer["transfer"])
+        and after[-5]["expanded"] + augment["cost"] + transfer["cost"] + retry["cost"] == retry["expanded"]
+        and retry["cost"] == sum(r["work"] for r in steps.values())
+        and direct["cost"] == sum(tail.values())
+        and len(tail) == len(direct["direct_access"])
+        and not any(t["connected"] for t in direct["direct_access"])
+        and set(tail) <= set(new["open"])
+        and direct["expanded"] == new["expanded"] == retry["expanded"] + direct["cost"]
+        and all(
+            0 < held[k] <= limit // 3 and (limit + 1) // 2 <= row["prior"] <= limit - held[k]
+            and row["prior"] + row["work"] + tail.get(k, 0) == work[k]
+            and 0 < row["shared_probes"] + sum(v["work"] for v in row["legs"]) <= row["work"]
+            and all(0 < v["work"] <= 1400 for v in row["legs"])
+            for k, row in steps.items()
+        ),
+        "relaunch debit",
+    )
+    paths, _ = measure_all(new, extra)
+    for k, path in paths.items():
+        pins = [p for p in new["pins"] if p["net"] == k]
+        legs = steps[k]["legs"]
+        need(
+            len(path["via"]) == len(legs) == 2
+            and [p["id"] for p in pins] == [p["pin"] for p in legs]
+            and all(list(v["at"]) == leg["at"] and v["used"] == sorted([pin["l"], layer])
+                    for v, leg, pin in zip(path["via"], legs, pins, strict=True))
+            and set(path["layer_um"]) == {layer, *(p["l"] for p in pins)}
+            and close(path["total_um"], steps[k]["length_um"]),
+            "relaunch path",
+        )
+    records = {k: dict(v, cost=v["work"]) for k, v in steps.items()}
+    sites = shared_access(old, new, records, extend=True)
+    return dict(paths=paths, retry=retry, sites=sites, projection={k: projected_span(new, k) for k in extra})
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections or a proven shorter transfer."""
     a, b = (v["design"] for v in (before, after))
@@ -1392,7 +1456,8 @@ def compare_mesh(before, after, root):
     domain = older["domains"]
     required = set(domain["power"] + domain["references"])
     missing, initial = set(y["physical_open"]), set(x["physical_open"])
-    shortening = "deferred_direct" in older["rounds"][i + 1]
+    relaunch = any("relaunch" in row for row in newer["rounds"])
+    shortening = not relaunch and "deferred_direct" in older["rounds"][i + 1]
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -1415,7 +1480,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if shortening:
+    if relaunch:
+        extra["relaunch"] = relaunch_proof(old, new, b["request"]["bus_control_layer"], ranks, prior, now)
+    elif shortening:
         extra["shortened"] = shortened_runs(old, new, changed, prior, now)
     elif "short_first_radius_um" in first:
         extra["deferred"] = deferred_transfer(old, new, i, ranks)
