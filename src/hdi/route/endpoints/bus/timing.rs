@@ -374,7 +374,7 @@ fn narrow(w: &World, p: &Pin, q: &Pin, m: &mut Meter, target: i64, tol: i64) -> 
             &layers,
             m,
             Some((a.l, z.l)),
-            Some([p, q]),
+            Some(cluster::Grid::Terminals([p, q])),
         ) && let Ok(size) = length(w.b, &r)
         {
             let delta = (size - target).abs();

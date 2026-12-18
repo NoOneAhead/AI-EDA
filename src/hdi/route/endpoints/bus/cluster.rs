@@ -272,18 +272,25 @@ pub(in crate::hdi::route::endpoints) fn shortcut(
 // Sparse lane centres through a field of regular dogbones. Neighbours
 // outside this approximation remain available in the precise edge graph.
 pub(in crate::hdi::route::endpoints) fn lattice(b: &Board, a: Pt, z: Pt) -> (Vec<i32>, Vec<i32>) {
+    lattice_cover(b, a, z, 0)
+}
+
+fn lattice_cover(b: &Board, a: Pt, z: Pt, detour: i32) -> (Vec<i32>, Vec<i32>) {
     let span =
         b.d.coupled
             .iter()
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let step = (span / 2).max(b.d.line + b.d.gap);
+    // Cover the existing bypass plus a lane. Bound extra support axes
+    // independently of the board dimensions and the search meter.
+    let pad = ((detour + step - 1) / step + 1).clamp(12, 48);
     let axis = |x: i32, y: i32| {
         let mut list = vec![x, y];
         for base in [x, y] {
             let n = (x.max(y) - base) / step;
             let lo = (x.min(y) - base) / step;
-            list.extend((lo - 12..=n + 12).map(|i| base + i * step));
+            list.extend((lo - pad..=n + pad).map(|i| base + i * step));
         }
         list.sort_unstable();
         list.dedup();
@@ -317,6 +324,11 @@ pub(super) fn search_layer(
     search_grid(w, k, [a, z], layers, m, faces, None)
 }
 
+pub(super) enum Grid<'a> {
+    Terminals([&'a Pin; 2]),
+    Detour(i32),
+}
+
 pub(super) fn search_grid(
     w: &World,
     k: &str,
@@ -324,10 +336,9 @@ pub(super) fn search_grid(
     layers: &[usize],
     m: &mut Meter,
     faces: Option<(usize, usize)>,
-    ports: Option<[&Pin; 2]>,
+    grid: Option<Grid<'_>>,
 ) -> Option<Run> {
     let b = w.b;
-    let axes = lattice(b, a, z);
     let mut heap = BinaryHeap::new();
     let mut best = HashMap::new();
     let mut pred = HashMap::new();
@@ -339,9 +350,15 @@ pub(super) fn search_grid(
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let h = (pitch / 2).max(b.d.line + b.d.gap);
-    let (x, y) = match ports {
-        Some([p, q]) => timing::refine(w, p, q, axes, h),
-        None => axes,
+    let half = if matches!(grid, Some(Grid::Terminals(_))) {
+        h / 2
+    } else {
+        0
+    };
+    let (x, y) = match grid {
+        Some(Grid::Terminals([p, q])) => timing::refine(w, p, q, lattice(b, a, z), h),
+        Some(Grid::Detour(offset)) => lattice_cover(b, a, z, offset),
+        None => lattice(b, a, z),
     };
     let width = b.d.line;
     for &l in layers {
@@ -389,7 +406,6 @@ pub(super) fn search_grid(
             let q = p.plus(Pt(dx * step, dy * step));
             (x.binary_search(&q.0).is_ok() && y.binary_search(&q.1).is_ok()).then_some(q)
         };
-        let half = if ports.is_some() { h / 2 } else { 0 };
         for q in [
             diagonal(-1, -1, h),
             diagonal(-1, 1, h),

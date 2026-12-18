@@ -130,6 +130,25 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
+        if "shortened" in proof:
+            def record(diag):
+                return next(v for t in diag["rounds"][-2]["transfer"] for e in t["events"]
+                            for v in e.get("refinements", []) if v["accepted"])
+
+            check("free_search", "shorten debit",
+                  lambda s, c, d: record(d).update(cost=0))
+            check("hidden_length", "shorten length",
+                  lambda s, c, d: record(d).update(length_um=1))
+            check("swapped_endpoint", "shorten section",
+                  lambda s, c, d: record(d)["ends"].reverse())
+            check("false_shared_probes", "shared drill inventory",
+                  lambda s, c, d: record(d).update(shared_probes=0))
+            check("lost_shared_holes", "shared drill inventory",
+                  lambda s, c, d: record(d).update(shared_sites=[]))
+            check("wrong_search_window", "shorten window",
+                  lambda s, c, d: record(d).update(offset_um=0))
+            check("lost_transfer", "shorten exchange",
+                  lambda s, c, d: record(d).update(accepted=False))
         if "deferred" in proof:
             def task(d):
                 return next(t for t in d["rounds"][-2]["transfer"] if t["accepted"])

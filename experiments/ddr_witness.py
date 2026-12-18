@@ -1219,8 +1219,145 @@ def deferred_transfer(old, new, position, ranks):
                 transfer=transfer, checkpoint=checkpoint)
 
 
+def shared_access(old, new, records):
+    """Audit individual fallback sites as well as distinct-centre capacity on the retained copper."""
+    from ddr_reach_050 import Audit, hall
+    from shapely import Point
+
+    before, after = Audit(old), Audit(new)
+    nets = set(old["open"]) & radius_by_net(old).keys()
+    half = before.pitch // 2
+    owners = defaultdict(set)
+    pins = []
+    for pin in old["pins"]:
+        if pin["net"] not in nets:
+            continue
+        pins.append(pin["id"])
+        x, y = pin["at"]
+        for i in (-3, -1, 1, 3):
+            for j in (-3, -1, 1, 3):
+                owners[x+i*half, y+j*half].add(pin["net"])
+    shared = {at for at in owners if len(owners[at]) > 1}
+    first, last = ({p: state.enumerate(p) for p in pins} for state in (before, after))
+    need(all(first[p][-1] <= last[p][-1] for p in pins), "lost fallback site")
+    expected = shared & set().union(*(row[-1] for row in first.values()))
+    for entry in records.values():
+        sites = set(map(tuple, entry["shared_sites"]))
+        need(
+            entry["shared_probes"] == len(shared) < entry["cost"]
+            and len(sites) == len(entry["shared_sites"]) and expected <= sites <= shared
+            and all(after.limit(Point(at), "", 0) == 5 for at in sites),
+            "shared drill inventory",
+        )
+    capacity = [hall(table)["all"]["capacity"] for table in (first, last)]
+    return dict(terminals=len(pins), contested=len(shared), capacity=capacity)
+
+
+def projected_span(sol, key):
+    """Union of track intervals inside non-ground antipad projections, including own lands."""
+    board = sol["board"]
+    radius = (board["through_um"][2] + 2 * board["gap"] + board["line"]) / 2
+    points = [v["at"] for r in sol["routes"] if r["net"] != board["ground"] for v in r["vias"]]
+    run = next(r for r in sol["routes"] if r["net"] == key)
+    count = 0
+    total = 0.0
+    for (x, y), (u, v), _ in run["lines"]:
+        dx, dy = u - x, v - y
+        size = math.hypot(dx, dy)
+        intervals = []
+        for a, b in points:
+            cross = ((a-x) * dy - (b-y) * dx) / size
+            if abs(cross) > radius:
+                continue
+            center = ((a-x) * dx + (b-y) * dy) / size
+            half = math.sqrt(max(0, radius**2 - cross**2))
+            start, end = max(0, center - half), min(size, center + half)
+            if start <= end:
+                intervals.append((start, end))
+        count += bool(intervals)
+        limit = 0
+        for start, end in sorted(intervals):
+            total += max(0, end - max(limit, start))
+            limit = max(limit, end)
+    return dict(segments=count, span_um=total)
+
+
+def shortened_runs(old, new, changed, prior, now):
+    """Require the same holes, launches and other layers, plus an exact incremental work ledger."""
+    from collections import Counter
+
+    stages, steps = (sol["diagnostic"]["rounds"] for sol in (old, new))
+    need(stages[:-2] == steps[:-2], "shorten prefix")
+    (a,), (b,) = ([t for t in row["transfer"] if t["accepted"]] for row in (stages[-2], steps[-2]))
+    (prev,), (event,) = ([e for e in t["events"] if e.get("accepted")] for t in (a, b))
+    records = unique(event.get("refinements", []), lambda r: r["net"])
+    need(
+        a["net"] == b["net"] and a["plane"] == b["plane"]
+        and all(prev[k] == event[k] for k in ("donor", "old", "new", "relay", "plane_tap"))
+        and set(records) <= {a["net"], prev["donor"]}
+        and {k for k, rec in records.items() if rec["accepted"]} == set(changed) != set(),
+        "shorten exchange",
+    )
+    debit = {k: r["cost"] for k, r in records.items()}
+
+    def direct(row):
+        return Counter({t["net"]: t["expanded"] for t in row["direct_access"]})
+
+    early, late = direct(stages[-1]), direct(steps[-1])
+    need(
+        all(type(v) is int and v >= 0 for v in debit.values())
+        and a["work"] + sum(debit.values()) == b["work"]
+        and Counter(a["charges"]) + Counter(debit) == b["charges"]
+        and steps[-2]["cost"] == stages[-2]["cost"] + sum(debit.values())
+        and sum(late.values()) == steps[-1]["cost"] and sum(early.values()) == stages[-1]["cost"]
+        and all(v - early[k] + debit.get(k, 0) + late[k] == new["diagnostic"]["work"][k]
+                for k, v in old["diagnostic"]["work"].items()),
+        "shorten debit",
+    )
+    before, after = (measure_all(s, set(changed))[0] for s in (old, new))
+    for k in changed:
+        x, y = before[k], after[k]
+        rec = records[k]
+        layer = rec["layer"]
+        endpoints = [v["at"] for v in prior[k]["vias"] if any(
+            level == layer and v["at"] in (p, q) for p, q, level in prior[k]["lines"]
+        )]
+        def keep(r):
+            return [e for e in r["lines"] if e[2] != layer]
+
+        need(
+            len(endpoints) == 2 and rec["ends"] == endpoints
+            and prior[k]["vias"] == now[k]["vias"] and x["via"] == y["via"]
+            and keep(prior[k]) == keep(now[k]),
+            "shorten section",
+        )
+        excursion = max(
+            max(min(pair) - coord, coord - max(pair), 0)
+            for p, q, level in prior[k]["lines"] if level == layer
+            for at in (p, q)
+            for coord, pair in zip(at, zip(*endpoints, strict=True), strict=True)
+        )
+        need(rec["offset_um"] == excursion > 0, "shorten window")
+        distance = event["signal_um"] if k == a["net"] else event["donor_um"][1]
+        need(
+            rec["cost"] > 0 and y["total_um"] < x["total_um"]
+            and close(rec["prior_um"], x["total_um"]) and close(rec["length_um"], y["total_um"])
+            and close(distance, y["total_um"]),
+            "shorten length",
+        )
+    projections = {k: [projected_span(s, k) for s in (old, new)] for k in changed}
+    need(
+        sum(y["segments"] - x["segments"] for x, y in projections.values())
+        == new["return_risk"][0] - old["return_risk"][0]
+        and new["return_risk"][1:] == old["return_risk"][1:],
+        "shorten return",
+    )
+    return dict(before=before, after=after, records=records, cost=sum(debit.values()),
+                projections=projections, access=shared_access(old, new, records))
+
+
 def compare_mesh(before, after, root):
-    """Same board and preflight. Accept only a strict superset of earlier connections."""
+    """Same board and preflight. Require a strict gain in connections or a proven shorter transfer."""
     a, b = (v["design"] for v in (before, after))
     old, new = (v["solution"] for v in (a, b))
     previous, current = (v["route_screen"] for v in (before, after))
@@ -1255,9 +1392,11 @@ def compare_mesh(before, after, root):
     domain = older["domains"]
     required = set(domain["power"] + domain["references"])
     missing, initial = set(y["physical_open"]), set(x["physical_open"])
+    shortening = "deferred_direct" in older["rounds"][i + 1]
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
-        and missing < initial and prior.keys() < now.keys()
+        and ((missing == initial and prior.keys() == now.keys()) if shortening else
+             (missing < initial and prior.keys() < now.keys()))
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
@@ -1276,7 +1415,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if "short_first_radius_um" in first:
+    if shortening:
+        extra["shortened"] = shortened_runs(old, new, changed, prior, now)
+    elif "short_first_radius_um" in first:
         extra["deferred"] = deferred_transfer(old, new, i, ranks)
     risks = new["return_risk"]
     need(

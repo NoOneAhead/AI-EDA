@@ -221,6 +221,152 @@ fn stem(b: &Board, old: &Run, p: &Pin, at: Pt) -> Option<(Run, Pt)> {
     }
 }
 
+// Only this scratch world sees these barrels. Protect contested drill
+// sites while shortening a run. No fanout or actual access is assumed.
+fn guard_shared(w: &mut World, open: &[String], k: &str, m: &mut Meter) -> (usize, Vec<Pt>) {
+    let b = w.b;
+    let half =
+        b.d.coupled
+            .iter()
+            .find_map(|v| v.via_pitch_um)
+            .unwrap_or(4 * b.d.grid)
+            / 2;
+    let mut sites = Map::<Pt, Set<&str>>::new();
+    for n in open.iter().filter(|n| m.array_radius.contains_key(*n)) {
+        for i in &b.nets[n] {
+            let at = b.pins[*i].at;
+            for dx in [-3, -1, 1, 3] {
+                for dy in [-3, -1, 1, 3] {
+                    sites
+                        .entry(at.plus(Pt(dx * half, dy * half)))
+                        .or_default()
+                        .insert(n);
+                }
+            }
+        }
+    }
+    let mut targets = sites
+        .into_iter()
+        .filter(|(_, ns)| ns.len() > 1)
+        .collect::<Vec<_>>();
+    targets.sort_by_key(|(_, owners)| Reverse(owners.len()));
+    let mut kept = vec![];
+    let before = m.work;
+    for (at, owners) in targets {
+        if !spare(m, k) {
+            break;
+        }
+        let v = b.via(at, None);
+        if b.validate(&v).is_err() {
+            continue;
+        }
+        let net = owners
+            .into_iter()
+            .max_by_key(|n| b.spacing(n))
+            .unwrap()
+            .to_owned();
+        let marker = Run {
+            net,
+            vias: vec![v],
+            ..Run::default()
+        };
+        if w.insert(&marker).is_ok() {
+            kept.push(at);
+        }
+    }
+    (m.work - before, kept)
+}
+
+// Shorten a single exposed run between two existing barrels after a
+// successful exchange. Preserve all layer transitions and every launch.
+fn tighten(
+    b: &Board,
+    runs: &mut [Run],
+    index: usize,
+    open: &[String],
+    m: &mut Meter,
+    history: &mut Vec<Value>,
+) -> Option<f64> {
+    let r = &runs[index];
+    let k = &r.net;
+    let original = b.flight(r).ok()?;
+    let mut options = vec![];
+    for &layer in original.layer_um.keys() {
+        if b.nets[k].iter().any(|&i| b.pins[i].l == layer) {
+            continue;
+        }
+        let mut counts = Map::new();
+        for &(a, z, l) in &r.lines {
+            if l == layer {
+                for pt in [a, z] {
+                    *counts.entry(pt).or_insert(0usize) += 1;
+                }
+            }
+        }
+        let taps = r
+            .vias
+            .iter()
+            .filter(|v| counts.contains_key(&v.at))
+            .map(|v| v.at)
+            .collect::<Vec<_>>();
+        let &[a, z] = taps.as_slice() else { continue };
+        if counts
+            .iter()
+            .any(|(&p, &n)| n != if p == a || p == z { 1 } else { 2 })
+        {
+            continue;
+        }
+        let over = |x: i32, u: i32, v: i32| (x - u.max(v)).max(u.min(v) - x).max(0);
+        let offset = counts
+            .keys()
+            .map(|p| over(p.0, a.0, z.0).max(over(p.1, a.1, z.1)))
+            .max()
+            .unwrap_or_default();
+        if offset > 0 {
+            options.push((offset, layer, a, z));
+        }
+    }
+    let (offset, layer, a, z) = options.into_iter().max()?;
+    let mut w = replay(b, runs).ok()?;
+    let start = m.work;
+    let (probes, kept) = guard_shared(&mut w, open, k, m);
+    let path = cluster::search_grid(
+        &w,
+        k,
+        [a, z],
+        &[layer],
+        m,
+        Some((layer, layer)),
+        Some(cluster::Grid::Detour(offset)),
+    );
+    let mut row = json!({"net":k,"cost":m.work-start,"layer":layer,"ends":[a,z],"offset_um":offset,"shared_probes":probes,"shared_sites":kept,"prior_um":original.total(),"accepted":false});
+    let improved = path.and_then(|leg| {
+        if !leg.vias.is_empty() {
+            return None;
+        }
+        let mut next = r.clone();
+        next.lines.retain(|e| e.2 != layer);
+        next.lines.extend(leg.lines);
+        let flight = b.flight(&next).ok()?;
+        if flight.hops != original.hops || flight.total() >= original.total() - 1e-8 {
+            return None;
+        }
+        Some((next, flight.total()))
+    });
+    if let Some((next, length)) = improved {
+        let old = std::mem::replace(&mut runs[index], next);
+        if b.verify(runs).is_ok_and(|left| left == open) {
+            row["accepted"] = json!(true);
+            row["length_um"] = json!(length);
+            history.push(row);
+            return Some(length);
+        }
+        runs[index] = old;
+    }
+    history.push(row);
+    None
+}
+
 // A donor has one adjacent barrel left at the far array. Connect it to
 // the new launch without retracing a stale fragment of its previous route.
 struct Trial<'a> {
@@ -403,6 +549,29 @@ impl Trial<'_> {
                                 && !missing.contains(k)
                                 && missing.iter().all(|x| open.contains(x))
                             {
+                                let mut refinements = vec![];
+                                let end = candidate.len();
+                                let target = tighten(
+                                    b,
+                                    &mut candidate,
+                                    end - 2,
+                                    &missing,
+                                    m,
+                                    &mut refinements,
+                                )
+                                .unwrap_or(target);
+                                let new_length = tighten(
+                                    b,
+                                    &mut candidate,
+                                    end - 1,
+                                    &missing,
+                                    m,
+                                    &mut refinements,
+                                )
+                                .unwrap_or(new_length);
+                                if !refinements.is_empty() {
+                                    event["refinements"] = json!(refinements);
+                                }
                                 event["accepted"] = json!(true);
                                 event["signal_um"] = json!(target);
                                 event["donor_um"] =
