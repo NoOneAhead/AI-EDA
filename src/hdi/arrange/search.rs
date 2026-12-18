@@ -112,7 +112,13 @@ fn endpoints(a: Ref, b: Ref, i: usize) -> Option<(Ref, Ref)> {
 
 impl<'a> Scene<'a> {
     fn new(d: &'a Deck, lib: &Value, step: i32, corridor: i32, capacity: usize) -> Res<Self> {
-        let process: Process = parse(&lib["entries"][&d.process])?;
+        let mut process: Process = parse(&lib["entries"][&d.process])?;
+        // Match Board::mask_dam during candidate generation, including
+        // the within-package check before spending the placement budget.
+        if let Some(dam) = d.rules.mask_dam_um {
+            require((process.mask_bridge..=5000).contains(&dam), "mask dam")?;
+            process.mask_bridge = dam;
+        }
         require(
             bounded(d.size)
                 && d.rules.edge_valid(d.size)

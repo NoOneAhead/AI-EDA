@@ -26,16 +26,23 @@ if find_spec("gerbonara") is None:
         sys.path.append(str(local))
 
 
-def requests(with_can=False):
-    base = read("examples/composition/request.json")
-    yield "dual", base
+def second_bank(base):
     quad = deepcopy(base)
-    host, bank = quad["brief"]["instances"]
+    parts = quad["brief"]["instances"]
+    (host,) = [x for x in parts if x["module"] == "spi_host"]
+    (bank,) = [x for x in parts if x["module"] == "sar_pair"]
     extra = deepcopy(bank)
     extra["id"] = "extra"
     extra["bind"].update(CS=["CS3", "CS4"], IN1="IN3", IN2="IN4")
     host["bind"]["CS"].extend(extra["bind"]["CS"])
-    quad["brief"]["instances"].append(extra)
+    parts.append(extra)
+    return quad
+
+
+def requests(with_can=False):
+    base = read("examples/composition/request.json")
+    yield "dual", base
+    quad = second_bank(base)
     yield "quad", quad
     tap = deepcopy(base)
     tap["brief"]["instances"].append(

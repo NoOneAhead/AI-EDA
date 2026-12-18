@@ -306,3 +306,127 @@ def timing_check(exe, root, api, names=("bus", "pressure")):
         report["cases"][name] = item
     save(root / "timing.json", report)
     return report
+
+
+def expand_inputs(q, api):
+    project = api.second_bank(q["package"])
+    project["brief"].update(copper_um=q["choices"][0]["copper_um"])
+    return project
+
+
+def project_try(exe, root, q, api, bpe, frozen):
+    if root.exists() or not __debug__:
+        raise ValueError("use a fresh destination and enable assertions")
+    save(root / "input.json", q)
+    answer, cost = api.measure(exe, q, root / "package", bpe)
+    save(root / "build.json", dict(reply=answer, cost=cost, frozen=frozen))
+    assert api.fingerprint(exe) == frozen
+    if not answer["written"]:
+        assert not (root / "package").exists() and not answer["artifacts"]
+    return answer
+
+
+def select_trials(exe, root, api, limit=3):
+    """Use only the failed design's port projection to rank legal CS permutations."""
+    frozen = api.fingerprint(exe)
+    bpe = api.hardware_037.tokenizer()
+    q = read(root / "input.json")
+    first = read(root / "build.json")
+    assert not first["reply"]["written"] and first["reply"]["open"]
+    assert first["frozen"] == frozen
+    pins = api.host_ports(q)["CS"]
+    ports = dict(q, diagnostic=dict(view="ports", nets=pins))
+    answer = project_try(exe, root / "ports", ports, api, bpe, frozen)
+    assert answer["open"] == first["reply"]["open"]
+    retry, ranked = api.select_retry(q, answer)
+    save(root / "ranked.json", dict(original=pins, ranked=ranked))
+    orders = [list(order) for _, order in ranked if list(order) != pins]
+    assert api.host_ports(retry)["CS"] == orders[0]
+    for i, order in enumerate(orders[:limit]):
+        attempt = deepcopy(q)
+        api.host_ports(attempt)["CS"] = order
+        dest = root / f"try{i}"
+        result = project_try(exe, dest, attempt, api, bpe, frozen)
+        print(dest, order, result.get("revision"), result.get("open"), result.get("holds"), flush=True)
+        if result["written"]:
+            return dest
+    return None
+
+
+def verify_pair(root, api):
+    """Re-read two cold projects, binding the observed difference to a single foil edit."""
+    frozen = read(root / "freeze.json")["frozen"]
+    reports = {}
+    requests = []
+    for name in ("heavy", "standard"):
+        path = root / name
+        meta = read(path / "build.json")
+        assert meta["frozen"] == frozen
+        q = read(path / "input.json")
+        pkg = path / "package"
+        assert q["brief"] == read(pkg / "request.json")
+        assert q["common"] == read(pkg / "receipt.json")["execution"]["common"]
+        request = deepcopy(q)
+        copper = request["brief"].pop("copper_um")
+        requests.append(request)
+        report = api.audit(pkg)
+        assert report["checks"] == read(path / "audit.json")["checks"]
+        assert report["revision"] == meta["reply"]["revision"]
+        assert report["cases"] == 2 * len(report["ports"])
+        assert report["attachment"] and report["can"]
+        assert not report["measured"] and not report["qualified"]
+        design = read(pkg / "design.json")
+        assert design["board"]["copper"] == copper
+        assert len(design["board"]["parts"]) == len(design["schematic"]["bom"])
+        assert set(design["schematic"]["nets"]) == {r["net"] for r in design["routes"]}
+        reports[name] = dict(
+            revision=report["revision"], board=report["board"], copper_um=copper,
+            parts=len(design["board"]["parts"]), nets=len(design["schematic"]["nets"]),
+            vias=sum(len(r.get("vias", [])) for r in design["routes"]),
+            cases=report["cases"], channels=len(report["ports"]),
+            checks={k: v["status"] for k, v in report["checks"].items()},
+        )
+    assert requests[0] == requests[1]
+    assert reports["heavy"]["copper_um"] != reports["standard"]["copper_um"]
+    assert reports["heavy"]["board"] != reports["standard"]["board"]
+    if (root / "standard/edit").exists():
+        result = api.audit_edit(root / "standard")
+        assert result["lineage"] == read(root / "standard/edited-independent.json")["lineage"]
+    return reports
+
+
+def reject_edits(exe, api, q):
+    """Test the additional converter against the unchanged host and ground."""
+    out = {}
+    bpe = api.hardware_037.tokenizer()
+    for kind, reason in [
+        ("duplicate_cs", "select conflict"),
+        ("omit_selection", "select count"),
+        ("wrong_ground", "power binding"),
+        ("stale_version", "no compatible"),
+        ("injected_route", "module declaration"),
+        ("rail_mismatch", "identical channel parameters"),
+    ]:
+        bad = deepcopy(q)
+        selects = api.host_ports(bad)["CS"]
+        (bank,) = [x for x in bad["brief"]["instances"] if x["id"] == "extra"]
+        if kind == "duplicate_cs":
+            selects[-1] = selects[0]
+        elif kind == "omit_selection":
+            selects.pop()
+        elif kind == "wrong_ground":
+            bank["bind"]["GND"] = bank["bind"]["VIN"]
+        elif kind == "stale_version":
+            bank["requires"] = "=99.0.0"
+        elif kind == "injected_route":
+            bank["routes"] = []
+        else:
+            bank["params"]["supply_v"] = 5
+        wire = []
+        start = perf_counter()
+        reply = api.run(bad, exe=exe, strict=False, wire=wire)
+        elapsed = perf_counter() - start
+        assert not reply.get("ok") and not reply.get("written") and not reply.get("artifacts")
+        assert reason in reply["error"], reply
+        out[kind] = dict(error=reply["error"], seconds=elapsed, **api.cost(wire, bpe))
+    return out

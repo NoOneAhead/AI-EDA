@@ -128,7 +128,21 @@ fn edge_hint(p: &Part, d: &Deck) -> Option<i32> {
     i32::try_from((setback + 99) / 100 * 100).ok()
 }
 
-fn anchors(plan: &Value, d: &Deck, zone: (Pt, Pt), xtal: &str, hints: &Guidance) -> V {
+fn surface_policy(d: &Deck) -> bool {
+    d.rules
+        .power
+        .as_ref()
+        .is_some_and(|p| p["spread_max_um"].is_number())
+}
+
+fn anchors(
+    plan: &Value,
+    d: &Deck,
+    zone: (Pt, Pt),
+    xtal: &str,
+    hints: &Guidance,
+    dam: Option<i32>,
+) -> V {
     let spread = hints.spread;
     let mut q = plan.clone();
     let (lo, hi) = zone;
@@ -138,6 +152,7 @@ fn anchors(plan: &Value, d: &Deck, zone: (Pt, Pt), xtal: &str, hints: &Guidance)
         (Pt(0, 0), Pt(lo.0, d.size.1))
     };
     let mut trial = d.rules.clone();
+    trial.mask_dam_um = dam;
     trial.rotation.extend(hints.face.clone());
     trial
         .near
@@ -169,7 +184,7 @@ fn anchors(plan: &Value, d: &Deck, zone: (Pt, Pt), xtal: &str, hints: &Guidance)
     q["board"]["rules"] = json!(trial);
     let beam = q["placement"]["beam"].as_u64().unwrap_or(4);
     require((1..=24).contains(&beam), "compose beam")?;
-    q["placement"]["beam"] = json!(beam.min(4));
+    q["placement"]["beam"] = json!(hints.beam.unwrap_or(beam.min(4)));
     let opt = q["placement"]
         .as_object_mut()
         .ok_or("E_COMPOSE placement")?;
@@ -194,7 +209,23 @@ fn narrow(d: &mut Deck, id: &str, lo: Pt, hi: Pt) -> Res<()> {
 struct Guidance {
     face: Map<String, Vec<i32>>,
     spread: bool,
+    beam: Option<u64>,
 }
+
+// A failed anchor search may leave the next pass with exactly the same
+// lattice, windows and rotations. Spend that retry on fewer partial layouts.
+// Changed guidance and the next lattice still receive the original width.
+fn narrower_retry(current: &Guidance, next: &Guidance, error: &str, requested: u64) -> Option<u64> {
+    let width = requested.min(4);
+    (error.starts_with("E_BUDGET arrange ")
+        && width > 1
+        && requested <= 24
+        && current.spread
+        && next.spread
+        && current.face == next.face)
+        .then_some(width / 2)
+}
+
 fn inward(cap: Pt, normal: Pt) -> Option<i32> {
     [0, 90, 180, 270].into_iter().find(|&r| {
         let q = cap.rotate(r);
@@ -270,7 +301,17 @@ impl Job<'_> {
     fn place(&self, hints: &Guidance, next: &mut Guidance) -> V {
         let spread = hints.spread;
         let (_, xtal) = pair(&self.d)?;
-        let p = anchors(self.plan, &self.d, self.zone, &xtal.id, hints)?;
+        // Ordinary four-layer manufacturing review checks a 100 um web.
+        // Apply the tighter allowance to both placement passes, retaining
+        // the original deck rules and any stricter project or process floor.
+        let mut dam = self.d.rules.mask_dam_um;
+        if surface_policy(&self.d) {
+            let stock: i32 = parse(&self.lib["entries"][&self.d.process]["mask_bridge"])?;
+            if dam.unwrap_or(stock) < 100 && stock < 100 {
+                dam = Some(100);
+            }
+        }
+        let p = anchors(self.plan, &self.d, self.zone, &xtal.id, hints, dam)?;
         let mut b = Board::compile(parse(&p["board"])?, self.lib)?;
         let (chip, crystal) = pair(&b.d)?;
         let chip_name = chip.id.as_str();
@@ -391,11 +432,14 @@ impl Job<'_> {
         b.d.rules.near = self.d.rules.near.clone();
         let opts = &self.plan["placement"];
         let mut out = arrange::arrange(&json!({"op":"arrange","board":b.d,
-        "placement":{"beam":opts["beam"].as_u64().unwrap_or(4).min(4),"step":opts["step"],"budget":opts["budget"]}}))?;
+        "placement":{"beam":hints.beam.unwrap_or(opts["beam"].as_u64().unwrap_or(4).min(4)),"step":opts["step"],"budget":opts["budget"]}}))?;
         out["board"]["rules"] = json!(self.d.rules);
         out["alignment"] = json!({"pair":xy,"crystal":xtal,"rotation":rot,"outward_um":clearance,
         "window":b.d.rules.window[&xtal],"released_after_placement":true,"outside_ring_um":ring,
         "anchors_tried":p["tried"],"alignment_tried":out["tried"],"spread":spread,"edge_seats":b.d.rules.edge,"trial_rotations":hints.face});
+        if let Some(beam) = hints.beam {
+            out["alignment"]["retry_beam"] = json!(beam);
+        }
         Board::compile(parse(&out["board"])?, self.lib)?;
         Ok(out)
     }
@@ -463,10 +507,18 @@ pub(in crate::hdi) fn layout(
         let p = match job.place(&hints, &mut next) {
             Ok(v) => v,
             Err(e) => {
-                history.push(json!({"stage":"placement","pass":pass,"spread":spread,"error":e}));
+                let mut row = json!({"stage":"placement","pass":pass,"spread":spread,"error":e});
                 if next.face.is_empty() {
                     next.spread = true;
                 }
+                if recover && pass % 2 == 0 {
+                    let requested = job.plan["placement"]["beam"].as_u64().unwrap_or(4);
+                    next.beam = narrower_retry(&hints, &next, &e, requested);
+                    if let Some(beam) = next.beam {
+                        row["retry_beam"] = json!(beam);
+                    }
+                }
+                history.push(row);
                 hints = next;
                 continue;
             }
@@ -543,13 +595,7 @@ pub(in crate::hdi) fn layout(
                 require(board.verify(&runs)?.is_empty(), "compose recheck")?;
                 if recover && fanout::check_links(&board, &runs, &json!(job.links)).is_ok() {
                     v["surface"] = seams::repair(&board, &mut runs, &json!(job.links))?;
-                    if board
-                        .d
-                        .rules
-                        .power
-                        .as_ref()
-                        .is_some_and(|p| p["spread_max_um"].is_number())
-                    {
+                    if surface_policy(&board.d) {
                         let mut trial = runs.clone();
                         match process::apply(&board, &mut trial, &json!(job.links)) {
                             Ok(report) => {
@@ -631,6 +677,24 @@ pub(in crate::hdi) fn layout(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_shrink_an_identical_exhausted_retry() {
+        let a = Guidance {
+            spread: true,
+            ..Guidance::default()
+        };
+        let mut b = Guidance::default();
+        let e = "E_BUDGET arrange P tested=10001";
+        assert_eq!(narrower_retry(&a, &b, e, 8), None);
+        b.spread = true;
+        assert_eq!(narrower_retry(&a, &b, e, 8), Some(2));
+        assert_eq!(narrower_retry(&a, &b, e, 2), Some(1));
+        assert_eq!(narrower_retry(&a, &b, e, 1), None);
+        assert_eq!(narrower_retry(&a, &b, "E_AUTO board check", 8), None);
+        b.face.insert("P".to_owned(), vec![90]);
+        assert_eq!(narrower_retry(&a, &b, e, 8), None);
+    }
 
     fn plan() -> Value {
         json!({

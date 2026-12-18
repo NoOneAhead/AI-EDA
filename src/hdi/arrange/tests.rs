@@ -93,6 +93,27 @@ fn locked_anchors_and_invalid_constraints_fail_closed() {
 }
 
 #[test]
+fn placement_applies_explicit_mask_web_before_expanding_the_beam() {
+    let mut q = sample();
+    q["board"]["parts"][0]["package"]["lands"]["p"]["mask"] = json!([918, 660]);
+    // The package has 82 um of web, enough for stock but not a 100 um rule.
+    assert!(arrange(&q).is_ok());
+    q["board"]["rules"]["mask_dam_um"] = json!(82);
+    assert!(arrange(&q).is_ok());
+    q["placement"]["budget"] = json!(1);
+    q["board"]["rules"]["mask_dam_um"] = json!(100);
+    let e = arrange(&q).unwrap_err();
+    assert!(
+        e.contains("mask bridge") && e.contains("minimum=100um"),
+        "{e}"
+    );
+    for bad in [79, 5001] {
+        q["board"]["rules"]["mask_dam_um"] = json!(bad);
+        assert!(arrange(&q).unwrap_err().contains("mask dam"));
+    }
+}
+
+#[test]
 fn alternate_edges_preserve_keepout_and_window() {
     let mut q = sample();
     q["placement"]["edge"]["J2"] = json!([["bottom", 0, 180], ["bottom", 1500, 180]]);
