@@ -33,31 +33,10 @@ impl Profile<'_> {
                 .map(|p| node(p[side]))
                 .collect::<Result<_, _>>()?;
             for (col, &a) in ix.iter().enumerate() {
-                let mut rhs = vec![0.; g.rhs.len()];
-                rhs[a] += 1.;
-                for &id in &reference {
-                    rhs[id] -= 1. / reference.len() as f64;
-                }
-                let (v, stats) = crate::physics::layered_solve(
-                    rhs.clone(),
-                    vec![0.; rhs.len()],
-                    &edges,
-                    Some(0),
-                )?;
-                let avg = reference.iter().map(|&i| v[i]).sum::<f64>() / reference.len() as f64;
+                let (v, kcl, power_error, stats) = column(g.rhs.len(), &edges, a, &reference)?;
                 for (row, &b) in ix.iter().enumerate() {
-                    z[row][col] += v[b] - avg;
+                    z[row][col] += v[b];
                 }
-                let mut watts = 0.;
-                for &(i, j, y) in &edges {
-                    let drop = v[i] - v[j];
-                    rhs[i] -= drop * y;
-                    rhs[j] += drop * y;
-                    watts += drop * drop * y;
-                }
-                let kcl = rhs.into_iter().map(f64::abs).fold(0., f64::max);
-                let power_error = (watts - (v[a] - avg)).abs();
-                require(kcl < 1e-7 && power_error < 1e-8, "multiport balance")?;
                 evidence.push(json!({"net":name,"port":self.ports[col][side],
                     "kcl_a":kcl,"energy_error_w":power_error,"solver":stats}));
             }
@@ -73,5 +52,94 @@ impl Profile<'_> {
             json!({"source":self.source,"ports":self.ports,"ohm":z,"reciprocity_ohm":skew,
              "checks":evidence,"conditions":"DC small signal at converged temperatures. Equal source weights, fixed temperature and regulator impedance excluded."}),
         )
+    }
+}
+
+// One ampere between an observation point and the weighted return.
+// Keep the same balance checks for final ports and routing estimates.
+fn column(
+    size: usize,
+    edges: &[(usize, usize, f64)],
+    a: usize,
+    reference: &[usize],
+) -> Res<(Vec<f64>, f64, f64, Value)> {
+    let mut rhs = vec![0.; size];
+    rhs[a] += 1.;
+    for &id in reference {
+        rhs[id] -= 1. / reference.len() as f64;
+    }
+    let (mut v, stats) =
+        crate::physics::layered_solve(rhs.clone(), vec![0.; size], edges, Some(0))?;
+    let avg = reference.iter().map(|&i| v[i]).sum::<f64>() / reference.len() as f64;
+    let mut watts = 0.;
+    for &(i, j, y) in edges {
+        let drop = v[i] - v[j];
+        rhs[i] -= drop * y;
+        rhs[j] += drop * y;
+        watts += drop * drop * y;
+    }
+    let kcl = rhs.into_iter().map(f64::abs).fold(0., f64::max);
+    let power_error = (watts - (v[a] - avg)).abs();
+    require(kcl < 1e-7 && power_error < 1e-8, "multiport balance")?;
+    for x in &mut v {
+        *x -= avg;
+    }
+    Ok((v, kcl, power_error, stats))
+}
+
+// A local ordering criterion for a complete non-plane conductor. No
+// board load assumptions. The single temperature cell per layer is
+// isothermal and does not replace the segment or barrel network.
+pub(in crate::hdi) fn pair_ohms(b: &Board, r: &Run) -> Res<Vec<f64>> {
+    let n = b.nets[&r.net].len();
+    require(
+        (2..=64).contains(&n) && b.plane(&r.net).is_none(),
+        "local rail scope",
+    )?;
+    let mesh = Mesh {
+        refine: 1,
+        pitch: b.d.size.0.max(b.d.size.1),
+        nx: 1,
+        ny: 1,
+    };
+    let g = Net::assemble(b, std::slice::from_ref(r), &r.net, &mesh)?;
+    let edges = g.edges(&vec![20.; b.n()])?;
+    let pins = g.ports.values().copied().collect::<Vec<_>>();
+    require(pins.len() == n, "local rail ports")?;
+    pair_matrix(g.rhs.len(), &edges, &pins)
+}
+
+fn pair_matrix(size: usize, edges: &[(usize, usize, f64)], pins: &[usize]) -> Res<Vec<f64>> {
+    let mut cols = vec![vec![0.; pins.len()]];
+    for &id in &pins[1..] {
+        let (v, ..) = column(size, edges, id, &pins[..1])?;
+        cols.push(pins.iter().map(|&p| v[p]).collect());
+    }
+    let mut pairs = vec![];
+    for (i, a) in cols.iter().enumerate() {
+        for (j, z) in cols.iter().enumerate().skip(i + 1) {
+            let value = a[i] + z[j] - a[j] - z[i];
+            require(
+                (a[j] - z[i]).abs() < 1e-7 && value.is_finite() && value >= -1e-9,
+                "local rail reciprocity",
+            )?;
+            pairs.push(value.max(0.));
+        }
+    }
+    Ok(pairs)
+}
+
+#[cfg(test)]
+#[test]
+fn three_port_reference_and_bypass() {
+    let mut edges = vec![(0, 1, 2.), (1, 2, 1.)];
+    let r = pair_matrix(3, &edges, &[0, 1, 2]).unwrap();
+    for (got, want) in r.iter().zip([0.5, 1.5, 1.]) {
+        assert!((got - want).abs() < 1e-9);
+    }
+    edges.push((0, 2, 2.));
+    let r = pair_matrix(3, &edges, &[2, 0, 1]).unwrap();
+    for (got, want) in r.iter().zip([0.375, 0.5, 0.375]) {
+        assert!((got - want).abs() < 1e-9);
     }
 }

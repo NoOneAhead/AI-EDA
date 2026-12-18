@@ -1,6 +1,7 @@
 //! Replace a group of escape vias fed by one surface junction. Keep the
 //! far barrels, the rest of the tree and every unrelated net in place.
 use super::*;
+mod link;
 
 struct Arm {
     hole: Pt,
@@ -136,7 +137,12 @@ struct Attempt<'a> {
     pins: [&'a Pin; 2],
 }
 impl Attempt<'_> {
-    fn apply(&self, m: &mut Meter, next: &mut Vec<Run>, row: &mut Value) -> Res<Vec<String>> {
+    fn apply(
+        &self,
+        m: &mut Meter,
+        next: &mut Vec<Run>,
+        row: &mut Value,
+    ) -> Res<(Vec<String>, Vec<Pt>)> {
         let Self {
             b,
             index,
@@ -175,6 +181,7 @@ impl Attempt<'_> {
         let wire = &mut next[index];
         let back = b.n() + 1 - face;
         let mut legs = vec![];
+        let mut anchors = vec![];
         for arm in arms {
             let start = arm.end;
             let &near = targets
@@ -194,7 +201,9 @@ impl Attempt<'_> {
             let mut leg = json!({"from":start,"work":m.work-mark});
             if let Some(r) = route {
                 w.insert(&r)?;
-                leg["to"] = json!(r.lines.first().ok_or("empty tree path")?.0);
+                let contact = r.lines.first().ok_or("empty tree path")?.0;
+                anchors.push(contact);
+                leg["to"] = json!(contact);
                 leg["added"] = json!(r.vias.iter().map(|v| v.at).collect::<Vec<_>>());
                 wire.lines.extend(r.lines);
                 wire.vias.extend(r.vias);
@@ -207,7 +216,7 @@ impl Attempt<'_> {
         }
         row["legs"] = json!(legs);
         row["segments_um"] = json!(wire.length());
-        b.verify(next)
+        Ok((b.verify(next)?, anchors))
     }
 }
 
@@ -224,6 +233,7 @@ pub(super) fn run(
         return;
     }
     let begin = m.work;
+    let mut links = vec![];
     let mut events = vec![];
     let pitch =
         b.d.coupled
@@ -278,7 +288,17 @@ pub(super) fn run(
                 let result = job.apply(m, &mut next, &mut row);
                 row["work"] = json!(m.work - before);
                 match result {
-                    Ok(left) if !left.contains(&k) && left.iter().all(|n| open.contains(n)) => {
+                    Ok((left, anchors))
+                        if !left.contains(&k) && left.iter().all(|n| open.contains(n)) =>
+                    {
+                        // A bounded, optional second pass links two distinct
+                        // tie points only after the original exchange commits.
+                        if let [a, z] = anchors.as_slice()
+                            && a != z
+                        {
+                            let anchors = if a < z { [*a, *z] } else { [*z, *a] };
+                            links.push(link::Link { index, anchors });
+                        }
                         *runs = next;
                         *open = left;
                         row["accepted"] = json!(true);
@@ -294,6 +314,7 @@ pub(super) fn run(
     }
     if !events.is_empty() {
         history.push(json!({"supply_junctions":events,"cost":m.work-begin,"expanded":m.work}));
+        link::run(b, m, runs, open, layers, links, history);
     }
 }
 
