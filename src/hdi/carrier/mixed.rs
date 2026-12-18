@@ -214,9 +214,14 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
         connect_passives(c, &graph["ir"])?;
     }
     rules["width_um"]["VREF"] = json!(250);
-    rules["power"]["paths"] = json!(
-        ["VIN", "GND", "VCC", "VREF"].map(|k| json!({"net":k,"terminals":c.a.nets[k],"vias":1}))
-    );
+    let paths = rules["power"]["paths"]
+        .as_array_mut()
+        .ok_or("E_MIXED supply paths")?;
+    paths.push(json!({"net":"VREF","vias":1}));
+    for path in paths {
+        let name = text(path, "net")?;
+        path["terminals"] = json!(c.a.nets.get(name).ok_or("E_MIXED missing rail")?);
+    }
     plan["board"]["parts"] = json!(c.a.parts);
     for item in a["near"].as_array().ok_or("E_ZONE analog near")? {
         let (u, v, n): (String, String, i32) = parse(item)?;
@@ -311,13 +316,35 @@ fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
 fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit, Value)> {
     let t = &old["design"]["trace"];
     let mut c = bind::bind(t, lib)?;
-    let mut plan = physical::plan(t, &c, &old["intent"])?;
+    match q["composition"].get("external_rail").map(Value::as_str) {
+        Some(Some("independent")) => {
+            let start = c.a.parts.len();
+            c = supply::external_output(&c, old)?;
+            let mut extra = Assembly {
+                parts: c.a.parts.split_off(start),
+                ..Default::default()
+            };
+            for p in &extra.parts {
+                extra
+                    .bom
+                    .insert(text(p, "id")?.into(), text(p, "mpn")?.into());
+            }
+            let versions = revision::automatic_revisions(&extra, lib)?;
+            c.a.parts.extend(revision::apply(&extra, lib, &versions)?);
+        }
+        Some(Some("shared")) | None => (),
+        _ => return Err("E_MIXED unknown external rail".into()),
+    }
+    let mut plan = supply::plan(t, &c, &old["intent"])?;
     require(
         q["size_um"] == plan["board"]["size"],
         "shared board dimensions",
     )?;
     let digital = electrical::screen(&c, old)?;
     let mut port = assign(&mut c, old, option, q)?;
+    if let Some(split) = c.interface.get("split") {
+        port["external_output"] = split.clone();
+    }
     let a = converters(q, &digital, &mut port)?;
     let mut revisions = a["package_revisions"].clone();
     if q["composition"].get("can").is_some() {
@@ -343,7 +370,11 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         plan["board"]["rules"]["power"]["spread_max_um"] = policy["spread_max_um"].clone();
     }
     if let Some(m) = q.get("material") {
-        assembly::stock::apply(&mut plan["board"], m)?;
+        if m.get("line_gap_um").is_some() {
+            assembly::heavy::install(&mut plan["board"], m)?;
+        } else {
+            assembly::stock::apply(&mut plan["board"], m)?;
+        }
         carrier::project::check_rules(&q["common"], q, &plan["board"])?;
     }
     let mut result = json!({"ok":true,"status":"netlist","qualified":false,"production":false,"measured":false,

@@ -67,3 +67,28 @@ fn select_does_not_downgrade_a_plane_or_ignore_the_finished_bore_corner() {
     book["screen"]["xy_each_um"] = json!(0);
     assert!(select(&d, &book, "test").is_err());
 }
+
+#[test]
+fn four_layer_copper_is_selected_before_routing() {
+    for (cu, dielectric) in [
+        (json!([70, 35, 35, 70]), json!([93, 130, 93])),
+        (json!([70, 70, 70, 70]), json!([305, 630, 305])),
+    ] {
+        let spec = four(&cu).unwrap();
+        let mut d = json!({"line":150,"gap":150,"parts":[],"rules":{"edge_um":400}});
+        install(&mut d, &spec).unwrap();
+        assert_eq!(d["copper"], cu);
+        assert_eq!(d["dielectric"], dielectric);
+        assert_eq!(d["through_um"], json!([390, 350, 750]));
+        assert_eq!(d["line"], 154);
+        assert_eq!(d["gap"], 154);
+        assert_eq!(spec["qualified"], false);
+    }
+    for bad in [
+        json!([35, 70, 70, 35]),
+        json!([70, 35, 35, 35]),
+        json!([70, 70]),
+    ] {
+        assert!(four(&bad).is_err());
+    }
+}

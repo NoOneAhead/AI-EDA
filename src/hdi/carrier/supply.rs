@@ -237,11 +237,54 @@ pub(super) fn options(c: &Circuit, old: &Value) -> Res<Vec<Circuit>> {
     }
 }
 
+/// Preserve the existing input, controller rail and regulator selection.
+pub(super) fn external_output(c: &Circuit, old: &Value) -> Res<Circuit> {
+    dual::split(c, old, &library(c, old)?)
+}
+
+pub(super) fn host_loads(c: &Circuit, old: &Value, corner: usize) -> V {
+    let r = &old["intent"];
+    let core = number(r, "core_ma")?;
+    let split = &c.interface["split"];
+    if split.is_null() {
+        return electrical::condition(c, old, corner, true, core);
+    }
+    let mut cond = electrical::condition(c, &dual::local_request(old, split)?, corner, true, core)?;
+    let ratings = &c.interface["ratings"];
+    let data = &ratings[text(split, "preload")?]["parameters"];
+    let [lo, hi]: [f64; 2] = parse(&r["ambient_c"])?;
+    let dt = (lo - 20.)
+        .abs()
+        .max((hi + number(r, "max_rise_c")? - 20.).abs())
+        * number(data, "tcr_ppm_per_k")?
+        * 1e-6;
+    let (min_r, _) = bounds::resistance(
+        number(data, "r_ohm")?,
+        number(data, "tolerance_pct")? / 100.,
+        dt,
+    )?;
+    let bias_ma = number(r, "rail_v")? * (1. + number(r, "output_tolerance")?) * 1e3 / min_r;
+    let iq = number(
+        &ratings[text(split, "reg")?]["limits"],
+        "idle_ground_max_ua",
+    )? * 1e-6;
+    let mut loads = parse(&cond["loads"])?;
+    dual::distribute(c, r, &mut cond["watts"], &mut loads, bias_ma, iq)?;
+    cond["loads"] = json!(loads);
+    cond["basis"] = json!(format!(
+        "{}. Separate external regulator with worst-case preload and idle ground current assumption.",
+        text(&cond, "basis")?
+    ));
+    Ok(cond)
+}
+
 pub(super) fn plan(t: &Value, c: &Circuit, intent: &Value) -> V {
-    let mut q = if let Some(id) = c.interface["preload_id"].as_str() {
-        require(t["placement"].get(id).is_none(), "preload collision")?;
+    let mut q = if c.interface["preload_id"].is_string() || c.interface["split"].is_object() {
         let mut edited = t.clone();
-        edited["placement"][id] = json!(["auto()", "regulator minimum load"]);
+        if let Some(id) = c.interface["preload_id"].as_str() {
+            require(t["placement"].get(id).is_none(), "preload collision")?;
+            edited["placement"][id] = json!(["auto()", "regulator minimum load"]);
+        }
         if let Some(items) = c.interface["split"]["new"].as_array() {
             for v in items {
                 let k = v.as_str().ok_or("E_SUPPLY generated")?;

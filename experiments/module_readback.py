@@ -235,6 +235,274 @@ def declarations(brief, live, *, attached=False):
     return cards, positions, kinds, anchors, schematic
 
 
+def controller_loads(live, power):
+    """Separate the input current at each regulator from its own delivered loads."""
+    mixed = live["mixed_cases"]
+    n = mixed["limits"]["host_load_count"]
+    loads = power["loads"][:n]
+    inputs = [load for load in loads if load["source"] == loads[0]["source"]]
+    nets = live["schematic"]["nets"]
+    iq = mixed["limits"]["limits"]["idle_ground_max_ua"] * 1e-6
+    split = live["port"].get("external_output")
+    assert len(inputs) == (2 if split else 1)
+    assert len({load["sink"][1] for load in inputs}) == len(inputs)
+    groups = {}
+    for x in inputs:
+        vin, ret = x["sink"]
+        assert vin in nets["VIN"] and ret in nets["GND"]
+        assert x["voltage_v"] == inputs[0]["voltage_v"]
+        local = [load for load in loads if load["source"][1] == ret]
+        assert len({tuple(load["source"]) for load in local}) == 1
+        out = local[0]["source"][0]
+        (name,) = [k for k in ("VCC", "VEXT") if out in nets.get(k, [])]
+        chip = vin.split(".")[0]
+        assert ret == chip + ".2" and out == chip + ".5" and vin == chip + ".1"
+        assert name not in groups
+        groups[name] = local
+        amps = sum(load["amps"] for load in local)
+        assert isclose(x["amps"], amps + iq, abs_tol=1e-10)
+        assert all(
+            load["voltage_v"] == local[0]["voltage_v"] and load["sink"][0] in nets[name]
+            for load in local
+        )
+        heat = (x["voltage_v"] - local[0]["voltage_v"]) * amps + iq * x["voltage_v"]
+        assert all(
+            isclose(power["watts"][p], heat / 3, abs_tol=1e-10) for p in (vin, ret, out)
+        )
+    assert sum(len(g) for g in groups.values()) + len(inputs) == n
+    return groups
+
+
+def check_external(host, live, groups, case, ext):
+    split = live["port"].get("external_output")
+    params = host.get("params", {})
+    independent = params.get("external_rail", "shared") == "independent"
+    assert independent == bool(split)
+    if not independent:
+        assert ext in groups["VCC"]
+        return
+    assert live["source"]["composition"]["external_rail"] == "independent"
+    data = read("library/mcu_supply/parts.json")
+    cfg = data["interfaces"]
+    bom = live["schematic"]["bom"]
+    nets = live["schematic"]["nets"]
+    aux = split["reg"]
+    r = split["preload"]
+    ci, co = split["cin"], split["cout"]
+    assert len({split["local"], aux, ci, co, r}) == 5
+    assert bom[aux] == bom[split["local"]] == cfg["base"]
+    assert bom[ci] == bom[co] == cfg["bulk"] and bom[r] == cfg["preload"]
+    assert split["net"] == "VEXT" and split["port"] == ext["sink"]
+    assert set(nets["VEXT"]) == {ext["sink"][0], aux + ".5", co + ".1", r + ".1"}
+    assert {aux + ".1", aux + ".3", ci + ".1"} <= set(nets["VIN"])
+    assert {ext["sink"][1], aux + ".2", ci + ".2", co + ".2", r + ".2"} <= set(
+        nets["GND"]
+    )
+    assert not set(nets["VCC"]) & set(nets["VEXT"])
+    assert groups["VCC"][0]["source"][0] == split["local"] + ".5"
+    assert ext in groups["VEXT"] and len(groups["VEXT"]) == 2
+    (bias,) = [x for x in groups["VEXT"] if x["sink"] == [r + ".1", r + ".2"]]
+    spec = live["source"]["digital"]
+    lo, hi = spec["ambient_c"]
+    resistor = data["parts"][bom[r]]["parameters"]
+    drift = (
+        max(abs(lo - 20), abs(hi + spec["max_rise_c"] - 20))
+        * resistor["tcr_ppm_per_k"]
+        * 1e-6
+    )
+    voltage = spec["rail_v"] * (1 + spec["output_tolerance"])
+    current = voltage / (
+        resistor["r_ohm"] * (1 - resistor["tolerance_pct"] / 100) * (1 - drift)
+    )
+    assert isclose(bias["amps"], current)
+    assert isclose(case["watts"][r + ".1"], current * voltage)
+    assert aux + ".4" in live["schematic"]["nc"]
+
+
+def sensitivity(live, src, rows, limit, review):
+    probe = src["thermal_sensitivity"]
+    worst = max(range(len(rows)), key=lambda i: rows[i]["rise_k"])
+    assert probe["case"] == worst and isclose(
+        probe["nominal_k"], rows[worst]["rise_k"], abs_tol=1e-10
+    )
+    assert probe["limit_k"] == limit and probe["mesh_qualified"] is False
+    assert (
+        probe["after_access"]
+        == canonical(live["routes"])
+        == canonical(review["candidate"]["routes"])
+    )
+    c = live["mixed_cases"]["cases"][worst]["conditions"]
+    pitches = set()
+    rises = []
+    for r in probe["rows"]:
+        h = r["pitch_um"]
+        assert (
+            100 <= h < c["pitch_um"] and h not in pitches and r["plane_refinement"] == 2
+        )
+        assert all(m % h == 0 for m in live["board"]["size"]) and h % 2 == 0
+        pitches.add(h)
+        if "error" in r:
+            assert "max_rise_k" not in r
+            continue
+        rise = r["hotspot"][2] - c["ambient_c"]
+        assert (
+            isclose(rise, r["max_rise_k"])
+            and r["converged"]
+            and abs(r["balance_w"]) < 1e-7
+        )
+        rises.append(rise)
+    state = "UNKNOWN"
+    if any(v > limit for v in rises):
+        state = "FAIL"
+    elif len(rises) == 2 and all(r["ok"] for r in probe["rows"]):
+        state = "screened"
+    assert probe["status"] == state
+    return probe
+
+
+def check_changes(brief, live, src, review, rows, limit, ma):
+    source = src["solution"]
+    event = src["thermal_search"]
+    assert (
+        event["adopted"] is True
+        and event["initial_max_rise_k"] > limit == event["limit_k"]
+    )
+    (accepted,) = [x for x in event["trials"] if x["ok"]]
+    assert event["trials"][-1] == accepted and not accepted["holds"]
+    assert canonical(source["routes"]) == accepted["proposed"] != event["original"]
+    assert (
+        canonical(live["routes"])
+        == accepted["after_access"]
+        == canonical(review["candidate"]["routes"])
+    )
+    widths = {}
+    for edge in accepted["widths"]:
+        key = (edge["net"], edge["edge"])
+        assert key not in widths
+        widths[key] = edge["to_um"]
+        (route,) = [x for x in source["routes"] if x["net"] == key[0]]
+        assert route["width_um"][str(key[1])] == widths[key] > edge["from_um"]
+        assert widths[key] <= source["board"]["rules"]["power"]["spread_max_um"]
+    taps = [accepted] if "tap" in accepted else []
+    if accepted.get("secondary", {}).get("used"):
+        second = accepted["secondary"]
+        assert second["contact"] == accepted["next_contact"]
+        assert second["rise_k"] < accepted["after_tap_pre_dft_k"]
+        taps.append(second)
+    for record in taps:
+        point = record["tap"]["at_um"]
+        (net,) = [
+            n for n, p in live["schematic"]["nets"].items() if record["contact"] in p
+        ]
+        for item in (source, live):
+            (via,) = [
+                v
+                for r in item["routes"]
+                if r["net"] == net
+                for v in r["vias"]
+                if v["at"] == point
+            ]
+            assert (
+                via["drill"] == "through"
+                and via["first"] == 1
+                and via["last"] == brief["layers"]
+            )
+    assert isclose(max(x["rise_k"] for x in rows), accepted["max_rise_k"])
+    return dict(
+        before_k=event["initial_max_rise_k"],
+        limit_k=limit,
+        external_ma=ma,
+        cases=rows,
+        width_changes=len(widths),
+        new_taps=len(taps),
+        mesh_qualified=False,
+        measured=False,
+    )
+
+
+def thermal_readback(brief, live, src, review):
+    """Check immutable load corners, fixture copper and every recovered rail case."""
+    spec = live["source"]
+    intent = spec["digital"]
+    (host,) = [i for i in brief["instances"] if i["module"] == "spi_host"]
+    version = host["requires"].removeprefix("=")
+    params = read(Path("library/modules/spi_host") / (version + ".json"))["params"]
+
+    def value(k):
+        v = host.get("params", {}).get(k, params[k]["default"])
+        if isinstance(v, dict):
+            assert v["unit"] == params[k]["unit"]
+            v = v["value"]
+        assert isclose(intent[k], v)
+        return v
+
+    volts, tol, ma = map(value, ("supply_v", "input_tolerance", "external_ma"))
+    limit = spec["common"]["max_temperature_rise_c"]
+    assert limit == intent["max_rise_c"]
+    assert (
+        spec["analog"]["supply_v"] == volts and spec["analog"]["input_tolerance"] == tol
+    )
+    cases = live["mixed_cases"]["cases"]
+    assert (
+        cases == src["mixed_cases"]["cases"]
+        and len(cases) == 2 * spec["analog"]["channels"]
+    )
+    inputs = sorted((volts * (1 - tol), volts * (1 + tol)))
+    rows = []
+    for i, (case, result) in enumerate(
+        zip(cases, review["power"]["cases"], strict=True)
+    ):
+        c = case["conditions"]
+        first = c["loads"][0]
+        corner, channel = divmod(i, spec["analog"]["channels"])
+        assert case["corner"] == corner and case["channel"] == channel + 1
+        assert isclose(first["voltage_v"], inputs[corner])
+        inlet = first["source"][0].split(".")[0]
+        (ext,) = [x for x in c["loads"] if x["sink"][0].split(".")[0] == inlet]
+        assert isclose(ext["amps"] * 1000, ma)
+        check_external(host, live, controller_loads(live, c), c, ext)
+        assert (
+            c["max_rise_c"] == limit
+            and c["ambient_c"] == spec["common"]["ambient_c"][corner]
+        )
+        assert c["max_drop_fraction"] == spec["common"]["dc_path_drop_fraction_max"]
+        y = result["solved"]
+        assert (
+            y["ok"]
+            and y["converged"]
+            and abs(y["balance_w"]) < 1e-7
+            and not y["measured"]
+        )
+        assert y["board"] == live["key"] and y["basis"] == c["basis"]
+        assert (
+            c["heat_model"] == y["heat_model"] == "slices"
+            and c["pitch_um"] == y["pitch_um"]
+        )
+        assert c["plane_refinement"] == y["plane_refinement"]
+        rise = y["hotspot"][2] - c["ambient_c"]
+        assert (
+            isclose(result["rise_k"], rise)
+            and isclose(y["max_rise_k"], rise)
+            and rise <= limit
+        )
+        rows.append(
+            dict(input_v=first["voltage_v"], channel=case["channel"], rise_k=rise)
+        )
+    if "thermal_search" in src:
+        result = check_changes(brief, live, src, review, rows, limit, ma)
+    else:
+        result = dict(
+            limit_k=limit,
+            external_ma=ma,
+            cases=rows,
+            measured=False,
+            mesh_qualified=False,
+        )
+    if "thermal_sensitivity" in src:
+        result["sensitivity"] = sensitivity(live, src, rows, limit, review)
+    return result
+
+
 def attachment(brief, live, source):
     """Reconstruct spare pins, driver directions, power loads and heat from library data."""
     cards, _, kinds, anchors, extra = declarations(brief, live, attached=True)
@@ -332,16 +600,9 @@ def attachment(brief, live, source):
         conditions = live["mixed_cases"]
         for row in conditions["cases"]:
             power = row["conditions"]
-            current = power["loads"][: conditions["limits"]["host_load_count"]]
+            current = controller_loads(live, power)["VCC"]
             (ic,) = [x for x in current if x["sink"] == sink]
-            assert ic["source"] == current[1]["source"] and isclose(ic["amps"], amps)
-            assert isclose(ic["voltage_v"], current[1]["voltage_v"])
-            iq = conditions["limits"]["limits"]["idle_ground_max_ua"] * 1e-6
-            assert isclose(
-                current[0]["amps"],
-                sum(x["amps"] for x in current[1:]) + iq,
-                abs_tol=1e-10,
-            )
+            assert isclose(ic["amps"], amps)
             heat = {k: v for k, v in power["watts"].items() if k.startswith(ref + ".")}
             assert set(heat) == set(pad.values())
             assert all(isclose(w, hi * amps / len(pad)) for w in heat.values())

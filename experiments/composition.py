@@ -293,7 +293,6 @@ def verify_can(brief, d):
     assert t["clock_hz"] == hz == rate * div * (1 + a + z)
     assert 0.75 <= t["sample_fraction"] == (1 + a) / (1 + a + z) <= 0.875
     conditions = d["mixed_cases"]
-    count = conditions["limits"]["host_load_count"]
     caps = iface["parts"][bom[u]]["limits"]
     assert caps["i_cc_max_ma"] == b["i_cc_max_ma"] and caps["voltage_v"] == b["voltage_v"]
     assert b["voltage_v"][0] <= bus["supply_v"][0] < bus["supply_v"][1] <= b["voltage_v"][1]
@@ -310,9 +309,11 @@ def verify_can(brief, d):
     assert min(levels) > 0 and all(
         isclose(x, y) for x, y in zip(levels, bus["level_margins_v"], strict=True)
     )
+    from module_readback import controller_loads
+
     for case in conditions["cases"]:
         power = case["conditions"]
-        loads = power["loads"][:count]
+        loads = controller_loads(d,power)["VCC"]
         (ic,) = [v for v in loads if v["sink"][0] == u + ".3"]
         (pull,) = [v for v in loads if v["sink"][0] == r + ".1"]
         assert ic["sink"] == [u + ".3", u + ".2"] and ic["amps"] == b["i_cc_max_ma"] * 0.001
@@ -328,8 +329,6 @@ def verify_can(brief, d):
             )
         for expected, actual in zip(bus["loads"], (ic, pull), strict=True):
             assert expected["sink"] == actual["sink"] and expected["amps"] == actual["amps"]
-        iq = conditions["limits"]["limits"]["idle_ground_max_ua"] * 1e-6
-        assert isclose(loads[0]["amps"], sum(v["amps"] for v in loads[1:]) + iq, abs_tol=1e-10)
     traces = {r["net"]: r for r in d["routes"]}
     return dict(
         pin_pair=[tx, rx],
@@ -361,6 +360,10 @@ def inspect(folder, source, brief):
         result["attachment"] = attachment(brief, live, source)
     else:
         assert "attachment" not in live["port"]
+    if "thermal_search" in source or "thermal_sensitivity" in source:
+        from module_readback import thermal_readback
+
+        result["thermal"] = thermal_readback(brief, live, source, read(folder / "review.json"))
     return result
 
 
@@ -375,6 +378,8 @@ def audit(folder, report=None):
     brief = index["execution"]["brief"]
     assert brief == read(folder / "request.json")
     assert src["source"]["composition"]["instances"] == brief["instances"]
+    if "copper_um" in brief or "copper_um" in src["source"]:
+        assert brief["copper_um"] == src["source"]["copper_um"] == live["board"]["copper"]
     assert src["source"]["common"] == index["execution"]["common"]
     assert index["board"] == review["board"] == live["key"]
     assert live["schematic"] == src["schematic"] and live["routes"] == review["candidate"]["routes"]
@@ -675,6 +680,103 @@ def cold_run(exe, q, folder, bpe, revision):
     if "peak_rss_sampled" in stats:
         assert stats["peak_rss_sampled"] < q["common"]["budget"]["rss_mib"] * 2**20
     return dict(detail=stats, cold=report)
+
+
+def replay_meshes(exe, folder, report):
+    """Cold native solves of every corner. Independent CAM checks remain separate."""
+    from math import isclose
+
+    probe = report["thermal"]["sensitivity"]
+    live = read(folder / "design.json")
+    assert report["board"] == live["key"]
+    bpe = hardware_037.tokenizer()
+    rows = []
+    for j, case in enumerate(live["mixed_cases"]["cases"]):
+        for selected in probe["rows"]:
+            pitch = selected["pitch_um"]
+            refine = selected["plane_refinement"]
+            c = dict(case["conditions"], pitch_um=pitch, plane_refinement=refine)
+            q = dict(
+                op="rail_audit",
+                board=live["board"],
+                routes=live["routes"],
+                conditions=c,
+            )
+            start = perf_counter()
+            wire = []
+            result = run(q, exe=exe, strict=False, wire=wire)
+            row = dict(
+                index=j,
+                channel=case["channel"],
+                corner=case["corner"],
+                pitch_um=pitch,
+                plane_refinement=refine,
+                seconds=perf_counter() - start,
+                input_sha256=sha256(enc(q)).hexdigest(),
+                **cost(wire, bpe),
+            )
+            if "error" in result:
+                row.update(error=result["error"], status="UNKNOWN")
+            else:
+                assert result["board"] == live["key"] and result["basis"] == c["basis"]
+                assert (
+                    result["pitch_um"] == pitch and result["plane_refinement"] == refine
+                )
+                assert not result["mesh_qualified"] and not result["measured"]
+                rise = result["max_rise_k"]
+                assert isclose(
+                    rise, result["hotspot"][2] - c["ambient_c"], abs_tol=1e-10
+                )
+                valid = result["converged"] and abs(result["balance_w"]) < 1e-7
+                if j == probe["case"] and "error" not in selected:
+                    # Keep raw deltas from the JSON round trip. A changed cell,
+                    # limit decision or residual above 1 microkelvin is unresolved.
+                    delta = max(
+                        abs(rise - selected["max_rise_k"]),
+                        abs(result["hotspot"][2] - selected["hotspot"][2]),
+                    )
+                    matched = (
+                        result["hotspot"][:2] == selected["hotspot"][:2]
+                        and result["ok"] == selected["ok"]
+                        and delta <= 1e-6
+                    )
+                    row.update(
+                        delta_k=delta,
+                        within_1e_minus_9_k=delta <= 1e-9,
+                        selected_hotspot=selected["hotspot"],
+                        replay_agrees=matched,
+                    )
+                status = "UNKNOWN"
+                if valid and rise > c["max_rise_c"]:
+                    status = "FAIL"
+                elif valid and result["ok"] and row.get("replay_agrees", True):
+                    status = "screened"
+                row.update(
+                    status=status,
+                    max_rise_k=rise,
+                    hotspot=result["hotspot"],
+                    balance_w=result["balance_w"],
+                    converged=result["converged"],
+                )
+            rows.append(row)
+    count = 2 * len(live["mixed_cases"]["cases"])
+    status = "UNKNOWN"
+    if any(r["status"] == "FAIL" for r in rows):
+        status = "FAIL"
+    elif len(rows) == count and all(r["status"] == "screened" for r in rows):
+        status = "screened"
+    return dict(
+        revision=report["revision"],
+        board=report["board"],
+        executable=sha(exe),
+        calls=len(rows),
+        tokenizer="o200k_base" if bpe else None,
+        rows=rows,
+        status=status,
+        mesh_qualified=False,
+        measured=False,
+        scope="Native solver replay across all declared cases and both sensitivity pitches. No independent thermal reference.",
+    )
 
 
 def thermal_sensitivity(exe, folder, bpe, *, concentrate=1.0, hottest=False):
@@ -1921,7 +2023,10 @@ def main():
             from module_trials import audit_edit as inspect_edit
         print(json.dumps(inspect_edit(args.audit_edit), ensure_ascii=False))
     elif args.audit:
-        print(json.dumps(audit(args.audit), ensure_ascii=False))
+        report = audit(args.audit)
+        if args.exe and "sensitivity" in report.get("thermal", {}):
+            report["mesh_replay"] = replay_meshes(args.exe.resolve(), args.audit, report)
+        print(json.dumps(report, ensure_ascii=False))
     elif args.exe and args.out:
         # Parallel sessions write disjoint files. Each MCP client has its own process.
         with ThreadPoolExecutor(max_workers=3) as pool:

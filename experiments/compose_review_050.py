@@ -120,6 +120,22 @@ def readback(plan, limits, sol, library, candidate=False, *, input_count=2):
         require(d2(pos[a], pos[z]) <= r*r, "near")
         if nets[a] in widths and nets[a] == nets[z]:
             rows[a, z] = r
+    # Supply placement constraints are distinct from short bypass copper.
+    # Remove only the exact registered pair after checking both endpoints,
+    # the separation policy and the measured distances above.
+    split = sol.get("port", {}).get("external_output")
+    if split:
+        out = split["reg"] + ".5"
+        load = split["port"][0]
+        bias = split["preload"] + ".1"
+        gap = min(board["size"]) * 11 // 40
+        require(nets[out] == nets[bias] == nets[load] == "VEXT", "separate output")
+        require([split["local"], split["reg"], gap, 64000] in rules["distance"], "regulator gap")
+        centers = {p["id"]: p["at"] for p in board["parts"]}
+        spacing = d2(centers[split["local"]], centers[split["reg"]])
+        require(gap**2 <= spacing <= 64000**2, "regulator separation")
+        require(rows.pop((out, load), None) == gap*3//2, "output reach")
+        require(rows.pop((bias, out), None) == 7500, "preload reach")
     require(len(rows) == len(limits) and rows == {(a,z): r for a,z,r,_ in limits}, "links")
     routes = {v["net"]: v for v in sol["routes"]}
     require(len(routes) == len(sol["routes"]) and routes.keys() == set(nets.values()), "route keys")

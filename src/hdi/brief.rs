@@ -22,6 +22,7 @@ struct Brief {
     #[serde(default)]
     text: String,
     instances: Option<Value>,
+    copper_um: Option<[u16; 4]>,
     size_mm: [f64; 2],
     layers: usize,
     #[serde(default)]
@@ -341,7 +342,12 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                     o.keys().all(|k| {
                         matches!(
                             k.as_str(),
-                            "op" | "instances" | "stage" | "size_mm" | "layers" | "detail"
+                            "op" | "instances"
+                                | "stage"
+                                | "size_mm"
+                                | "layers"
+                                | "detail"
+                                | "copper_um"
                         )
                     })
                 }),
@@ -356,6 +362,20 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if q.get("copper_um").is_some() {
+        require(
+            (common.is_some() || stage == "compile")
+                && req.instances.is_some()
+                && req.copper_um.is_some()
+                && spec["op"] == "mixed_capture"
+                && req.layers == 4,
+            "copper schedule requires a structured four-layer project",
+        )?;
+        spec["copper_um"] = json!(req.copper_um);
+        if stage == "compile" && spec["copper_um"] != json!([35, 35, 35, 35]) {
+            assembly::heavy::four(&spec["copper_um"])?;
+        }
+    }
     if let Some(c) = common
         && matches!(
             spec["op"].as_str(),
@@ -646,10 +666,47 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
                     )
                 })
                 .and_then(|p| p.get("spread").filter(|x| !x.is_null()));
-            let review = fabrication::run(
+            let mut review = fabrication::run(
                 &json!({"op":"fabrication_review","repair":spec["op"]!="sensor_interface","design":d,"detail":req.detail||spread.is_some()}),
                 out,
             )?;
+            if let Some(common) = common
+                && spec["op"] == "mixed_capture"
+                && spec.get("composition").is_some()
+                && d["ok"] == true
+                && let Some(deadline) = start.checked_add(std::time::Duration::from_secs(parse(
+                    &common["budget"]["time_s"],
+                )?))
+            {
+                use carrier::thermal_repair::mixed;
+                if review["holds"] == json!(["power_or_thermal"])
+                    && let Err(reason) = mixed::recover(&mut d, &mut review, deadline)
+                {
+                    d["thermal_search"] = json!({"adopted":false,"error":reason});
+                }
+                let split = d["port"]["external_output"].is_object();
+                if review["ok"] == true
+                    && (split
+                        || spec.get("copper_um").is_some()
+                        || d["thermal_search"]["adopted"] == true)
+                {
+                    let probe = mixed::sensitivity(&d, &review, deadline).unwrap_or_else(
+                        |e| json!({"status":"UNKNOWN","mesh_qualified":false,"error":e}),
+                    );
+                    let gaps = ans["evidence_gaps"]
+                        .as_array_mut()
+                        .ok_or("E_HEAT safeguards")?;
+                    if split {
+                        gaps.push(json!("independent_output_line_load_and_startup"));
+                    }
+                    gaps.push(json!(match probe["status"].as_str() {
+                        Some("FAIL") => "thermal_mesh_limit_exceeded",
+                        Some("screened") => "thermal_mesh_convergence_unverified",
+                        _ => "thermal_mesh_sensitivity_unknown",
+                    }));
+                    d["thermal_sensitivity"] = probe;
+                }
+            }
             ans["ok"] = json!(review["ok"] == true);
             for k in ["holds", "artifact", "access"] {
                 ans[k] = review[k].clone()

@@ -463,6 +463,25 @@ def controls(
             lambda: window.declaration(d, stale, root),
             bad,
         )
+        if (len(d["board"]["copper"]) == 4 and max(d["board"]["copper"]) > 35
+                and d.get("source", {}).get("copper_um") is not None):
+            for field in ("line","gap"):
+                changed = deepcopy(d)
+                changed["board"][field] = src["source"]["material"]["line_gap_um"][0] - 2
+                mutation("underweight_" + field, "E_HEAVY_DECK",
+                         lambda: window.declaration(changed, src, root), bad)
+            changed = deepcopy(d)
+            changed["board"]["through_um"][2] -= 10
+            mutation("undersized_heavy_land", "E_HEAVY_DECK",
+                     lambda: window.declaration(changed, src, root), bad)
+            changed = deepcopy(d)
+            changed["source"]["copper_um"][0] = 35
+            mutation("mixed_stock_declarations", "E_HEAVY_SOURCE",
+                     lambda: window.declaration(changed, src, root), bad)
+            forged = deepcopy(src)
+            forged["source"]["material"]["compatible"] += 1
+            mutation("forged_stock_count", "E_HEAVY_BIND",
+                     lambda: window.declaration(d, forged, root), bad)
         if len(d["board"]["copper"]) == 8:
             forged = dict(src, drill_design=dict(src["drill_design"], considered=[]))
             mutation("omitted_drill_trials", "E_DRILL_DESIGN",

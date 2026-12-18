@@ -16,6 +16,42 @@ struct Request {
 }
 type Files = Map<String, String>;
 
+fn cooling_summary(d: &Value, answer: &mut Value) {
+    if let Some(copper) = d["source"].get("copper_um") {
+        answer["stock"] = json!({"copper_um":copper,"entry":d["laminate"]["entry"],"line_gap_um":d["source"]["material"]["line_gap_um"],"supplier_verified":false});
+    }
+    if let Some(s) = d["port"].get("external_output") {
+        answer["external_output"] = json!({"port":s["port"],"net":s["net"],"reg":s["reg"],"do_not_tie_to":"VCC","verified":false});
+    }
+    if let Some(p) = d.get("thermal_sensitivity") {
+        let rises = p["rows"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v["max_rise_k"].as_f64())
+            .reduce(f64::max);
+        answer["thermal_sensitivity"] = json!({"status":p["status"],"max_rise_k":rises,"limit_k":p["limit_k"],"case":p["case"],"mesh_qualified":false});
+    }
+    if let Some(record) = d.get("thermal_search") {
+        let trials = record["trials"].as_array();
+        let last = trials.and_then(|v| v.last());
+        let mut summary = json!({"adopted":record["adopted"],"initial_rise_k":record["initial_max_rise_k"],
+            "limit_k":record["limit_k"],"attempts":trials.map(Vec::len),"error":record.get("error").or_else(||last.and_then(|r|r.get("error")))});
+        if record["adopted"] == true
+            && let Some(row) = last
+        {
+            answer["conditional_rise_k"] = row["max_rise_k"].clone();
+            summary["added_vias"] = json!(
+                usize::from(row.get("tap").is_some())
+                    + usize::from(row["secondary"]["used"] == true)
+            );
+            summary["widened_segments"] = json!(row["widths"].as_array().map(Vec::len));
+        }
+        summary.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+        answer["thermal_search"] = summary;
+    }
+}
+
 fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     let current = &review["candidate"];
     let key = &current["key"];
@@ -344,7 +380,12 @@ fn prepare(req: &Request) -> V {
                     x.keys().all(|k| {
                         matches!(
                             k.as_str(),
-                            "op" | "text" | "instances" | "size_mm" | "layers" | "stage"
+                            "op" | "text"
+                                | "instances"
+                                | "size_mm"
+                                | "layers"
+                                | "stage"
+                                | "copper_um"
                         )
                     })
                 }),
@@ -639,6 +680,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             )
         {
             blocked["artifacts"] = json!([]);
+            cooling_summary(&full["design"], &mut blocked);
             blocked["independent_review"] = json!("UNKNOWN");
             blocked["risk"] = json!("design_blocked");
             blocked["open"] = full["open"].clone();
@@ -718,6 +760,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         if let Some(bus) = full["design"]["port"].get("can") {
             answer["can"] = json!({"mpn":bus["mpn"],"bps":bus["timing"]["nominal_bps"],"termination":bus["termination"],"verified":false});
         }
+        cooling_summary(&full["design"], &mut answer);
         if let Some(p) = full["design"]["solution"].get("process_search") {
             answer["surface_estimate"] = if let Some(after) = p["after"].as_object() {
                 json!({"pending_nets":after.len(),"outer_balance":p["balance"]["after"]["all_within_15"]})
@@ -830,6 +873,9 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         if let Some(fields) = answer.as_object_mut() {
             fields.retain(|_, v| !v.is_null());
         }
+    }
+    if answer["thermal_sensitivity"]["status"] == "FAIL" {
+        answer["risk"] = json!("thermal_mesh_limit_exceeded");
     }
     answer["elapsed_us"] = json!(start.elapsed().as_micros());
     Ok(answer)

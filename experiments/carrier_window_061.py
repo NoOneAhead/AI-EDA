@@ -1756,6 +1756,16 @@ def declaration(d, source, root):
         vendor = (source.get("laminate") or {}).get("vendor")
         check(bool(flags.intersection(b["rules"])) == (vendor in OPEN_BOOKS)
               and (vendor == BASIC or "pth_file_diameter" not in b["rules"]), "E_OPEN_VIA_POLICY")
+    if (len(b["copper"]) == 4 and b["process"] == "ML23" and max(b["copper"]) > 35
+            and (d.get("source") or {}).get("copper_um") is not None):
+        from heavy_stock import declaration as heavy_declaration
+
+        name = source.get("laminate") or {}
+        check(name.get("copper_um") == b["copper"] and name.get("dielectric_um") == b["dielectric"],
+              "E_STOCK_BIND")
+        raw = (Path(root) / "library/laminate/four_heavy.json").read_bytes()
+        check(source.get("stock_provenance", {}).get("sha256") == rb.sha(raw), "E_STOCK")
+        return heavy_declaration(d, source, root)
     if len(b["copper"]) == 6 and b["process"] == "ML":
         if "stock" in source:
             from heavy_stock import declaration as heavy_declaration
@@ -1996,7 +2006,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
         risks.append("ENCLOSED_SAME_NET_CAVITY")
     if not profile:
         risks.append("NO_REFERENCED_BUILDUP")
-    elif n == 6 and b["process"] == "ML":
+    elif (n == 6 and b["process"] == "ML") or (n == 4 and "screen" in profile):
         from heavy_stock import margins as heavy_margins
 
         heavy_margins(b, profile, details, info, thermal, policy, ordinary, stressed,

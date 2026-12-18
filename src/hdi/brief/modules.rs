@@ -260,7 +260,19 @@ pub(super) fn compile(
             && ports["GND"] == "GND",
         "shared rails or select count",
     )?;
+    let mut digital = parameters(host)?;
+    let external = digital
+        .as_object_mut()
+        .ok_or("E_MODULE controller")?
+        .remove("external_rail");
     let mut used = Set::from(["VIN", "GND", "VREF", "VCC"]);
+    if external.as_ref().is_some_and(|v| v == "independent") {
+        used.insert("VEXT");
+        require(
+            ir["nets"].get("VEXT").is_none(),
+            "external output name reserved",
+        )?;
+    }
     let mut outputs = Set::new();
     let mut bindings = json!({});
     for k in ["SCLK", "SDATA"] {
@@ -271,7 +283,6 @@ pub(super) fn compile(
         let cs = text(ports, &format!("CS{i}"))?;
         require(used.insert(cs) && outputs.insert(cs), "select conflict")?;
     }
-    let mut digital = parameters(host)?;
     let mut analog = parameters(inputs[0].1)?;
     let mut owners = vec![];
     for (index, (path, bank)) in inputs.iter().enumerate() {
@@ -332,6 +343,9 @@ pub(super) fn compile(
     analog["stage"] = json!("netlist");
     let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    if let Some(rail) = external {
+        graph["external_rail"] = rail;
+    }
     if let Some((id, path, can)) = bus {
         let n = &can["nets"];
         require(
@@ -380,12 +394,23 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         )?;
         spec["digital"][field] = common[limit].clone();
     }
-    let (_, entry) = assembly::stock::stocks()?
-        .into_iter()
-        .next()
-        .ok_or("E_PROJECT material")?;
-    let material = assembly::stock::stock(entry)?;
-    let rules = json!({"size":spec["size_um"],"line":150,"gap":150,"min_finished_um":250,"copper":material["laminate"]["copper_um"]});
+    let material = if let Some(layers) = spec.get("copper_um")
+        && *layers != json!([35, 35, 35, 35])
+    {
+        assembly::heavy::four(layers)?
+    } else {
+        let (_, entry) = assembly::stock::stocks()?
+            .into_iter()
+            .next()
+            .ok_or("E_PROJECT material")?;
+        assembly::stock::stock(entry)?
+    };
+    let [line, gap] = if let Some(pair) = material.get("line_gap_um") {
+        parse::<[i32; 2]>(pair)?
+    } else {
+        [150, 150]
+    };
+    let rules = json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":250,"copper":material["laminate"]["copper_um"]});
     spec["layers"] = json!(4);
     carrier::project::check_rules(common, spec, &rules)?;
     spec["material"] = material;
@@ -403,6 +428,9 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         &policy,
     )?;
     if let Some(c) = q.get("common") {
+        if let Some(copper) = q.get("copper_um") {
+            spec["copper_um"] = copper.clone();
+        }
         constrain(&mut spec, c)?;
         // Archived module boards predate the optional wide-copper search.
         if q.get("surface_policy").is_none() && q["composition"].get("can").is_none() {
@@ -451,6 +479,50 @@ mod tests {
         req["common"]["minimum_trace_gap_mm"] = json!([0.16, 0.15]);
         assert!(constrain(&mut q, &req["common"]).is_err());
     }
+    #[test]
+    fn copper_declaration_roundtrips_with_the_material_and_hole_rules() {
+        let mut req = input();
+        for schedule in [
+            json!([70, 35, 35, 70]),
+            json!([70, 70, 70, 70]),
+            json!([35, 35, 35, 35]),
+        ] {
+            req["brief"]["copper_um"] = schedule.clone();
+            let mut spec = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+            constrain(&mut spec, &req["common"]).unwrap();
+            assert_eq!(spec["material"]["laminate"]["copper_um"], schedule);
+            spec["detail"] = json!(true);
+            assert_eq!(rebuild(&spec).unwrap(), spec);
+            spec["material"]["drill_design"]["through_um"][2] = json!(600);
+            assert_ne!(rebuild(&spec).unwrap(), spec);
+        }
+        for bad in [json!([70, 35, 35, 35]), json!([70, 70]), Value::Null] {
+            req["brief"]["copper_um"] = bad;
+            assert!(super::super::run(&req["brief"], None).is_err());
+        }
+    }
+
+    #[test]
+    fn independent_output_requires_a_versioned_declaration() {
+        let mut req = input();
+        req["brief"]["instances"][0]["params"]["external_rail"] = json!("independent");
+        assert!(super::super::run(&req["brief"], None).is_err());
+        req["brief"]["instances"][0]["requires"] = json!("=1.1.0");
+        let mut q = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+        assert_eq!(q["composition"]["external_rail"], "independent");
+        assert!(q["digital"].get("external_rail").is_none());
+        constrain(&mut q, &req["common"]).unwrap();
+        q["detail"] = json!(true);
+        assert_eq!(rebuild(&q).unwrap(), q);
+        for value in ["parallel", "shared + independent"] {
+            req["brief"]["instances"][0]["params"]["external_rail"] = json!(value);
+            assert!(super::super::run(&req["brief"], None).is_err());
+        }
+        req["brief"]["instances"][0]["params"]["external_rail"] = json!("independent");
+        req["brief"]["instances"][1]["bind"]["IN1"] = json!("VEXT");
+        assert!(super::super::run(&req["brief"], None).is_err());
+    }
+
     #[test]
     fn refuse_disconnected_stale_or_ambiguous_graph() {
         for (path, value) in [

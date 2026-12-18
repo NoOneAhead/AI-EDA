@@ -31,8 +31,16 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         let board = d.get("solution").unwrap_or(d);
         carrier::project::check_rules(common, q, &board["board"])?;
         let m = &q["material"];
+        let expected_stock = if m.get("line_gap_um").is_some() {
+            require(structured, "heavy stack requires a module graph")?;
+            assembly::heavy::four(&q["copper_um"])?
+        } else {
+            assembly::stock::stock(parse(&m["laminate"]["entry"])?)?
+        };
         require(
-            same(m, &assembly::stock::stock(parse(&m["laminate"]["entry"])?)?)
+            same(m, &expected_stock)
+                && q.get("copper_um")
+                    .is_none_or(|layers| *layers == m["laminate"]["copper_um"])
                 && board["board"]["through_um"] == m["drill_design"]["through_um"]
                 && board["board"]["copper"] == m["laminate"]["copper_um"]
                 && board["board"]["dielectric"] == m["laminate"]["dielectric_um"],

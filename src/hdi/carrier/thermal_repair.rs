@@ -6,6 +6,7 @@ mod elbow;
 pub(super) mod flare;
 mod foot;
 mod leaf;
+pub(in crate::hdi) mod mixed;
 mod path;
 pub(in crate::hdi) mod spread;
 

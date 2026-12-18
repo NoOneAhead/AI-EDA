@@ -514,7 +514,7 @@ def carrier_inputs():
     return base, target, dict(changes=changes)
 
 
-def carrier_controls(exe, root, api, bpe):
+def carrier_controls(exe, root):
     errors = {}
     for name, change in {
         "used_uart": lambda: cpu["mux"][0].update(unit="USART1"),
@@ -565,26 +565,165 @@ def carrier_controls(exe, root, api, bpe):
             errors[name] = dict(independent_rejection=True)
         else:
             raise AssertionError(name)
-    # Preserve the real engineering failure. The lower input is a separate scenario.
-    _, q, _ = carrier_inputs()
-    for row in q["brief"]["instances"][:2]:
-        row["params"]["supply_v"] = 5
-    case = root / "high_input"
-    save(case / "input.json", q)
+    return dict(rejected=errors)
+
+
+def high_input(target):
+    changes = [
+        dict(op="set", id=x["id"], param="supply_v", value=5)
+        for x in target["brief"]["instances"]
+        if x["module"] in ("spi_host", "sar_pair")
+    ]
+    return patched(target, changes), dict(changes=changes)
+
+
+def separate_output(q):
+    (cpu,) = [deepcopy(r) for r in q["brief"]["instances"] if r["module"] == "spi_host"]
+    cpu["requires"] = "=1.1.0"
+    cpu["params"]["external_rail"] = "independent"
+    changes = [dict(op="remove", id=cpu["id"]), dict(op="add", instance=cpu)]
+    return patched(q, changes), dict(changes=changes)
+
+
+def rejected_power(exe, folder, q, bpe, api):
+    save(folder / "input.json", q)
     t = perf_counter()
     wire = []
-    result = run(q, case / "package", exe=exe, strict=False, wire=wire)
+    result = run(q, folder / "package", exe=exe, strict=False, wire=wire)
     elapsed = perf_counter() - t
-    save(case / "brief.json", result)
+    save(folder / "brief.json", result)
     assert (
         not result["ok"]
         and "power_or_thermal" in result["holds"]
-        and not (case / "package").exists()
+        and not (folder / "package").exists()
     ), result
+    assert not result["artifacts"] and result["independent_review"] == "UNKNOWN"
     return dict(
-        rejected=errors,
-        high_input=dict(power=result["power"], seconds=elapsed, **api.cost(wire, bpe)),
+        executable=sha(exe),
+        calls=1,
+        input_sha256=sha256(enc(q)).hexdigest(),
+        power=result["power"],
+        seconds=elapsed,
+        **api.cost(wire, bpe),
     )
+
+
+def replay_copper(exe, root):
+    """Rebuild archived single-variable and stack changes from the exact delivered copper."""
+    from math import isclose
+
+    record = read(root / "fixed-copper.json")
+    library = Path("library/laminate")
+    stock = library / "four_heavy.json"
+    assert sha(stock) == record["extension_sha256"]
+    assert sha(library / "heavy.json") == record["process_sha256"]
+    entries = {v["entry"]: v for v in read(stock)["choices"]}
+    calls = 0
+    for group in record["comparisons"]:
+        folder = root / group["source"] / "package"
+        live = read(folder / "design.json")
+        assert read(folder / "receipt.json")["revision"] == group["revision"]
+        assert (
+            live["key"] == group["source_board"]
+            and fab.geo.canonical(live["routes"]) == group["routes_sha256"]
+        )
+        case = live["mixed_cases"]["cases"][group["case"]]["conditions"]
+        assert fab.geo.canonical(case) == group["conditions_sha256"]
+        for row in group["rows"]:
+            board = dict(live["board"], copper=row["copper_um"])
+            if row["entry"] is not None:
+                deck = entries[row["entry"]]
+                assert deck["copper_um"] == board["copper"]
+                board["dielectric"] = deck["dielectric_um"]
+            assert board["dielectric"] == row["dielectric_um"]
+            c = dict(
+                case, pitch_um=row["pitch_um"], plane_refinement=row["plane_refinement"]
+            )
+            q = dict(op="rail_audit", board=board, routes=live["routes"], conditions=c)
+            assert sha256(enc(q)).hexdigest() == row["query_sha256"]
+            result = run(q, strict=False, exe=exe)
+            assert (
+                result["board"] == row["board"]
+                and result["converged"]
+                and abs(result["balance_w"]) < 1e-7
+            )
+            assert result["ok"] == row["ok"] and not result["measured"]
+            assert result["hotspot"][:2] == row["hotspot"][:2]
+            for field in ("max_rise_k", "copper_w"):
+                assert isclose(result[field], row[field], abs_tol=1e-9)
+            calls += 1
+    assert calls == record["calls"]
+    return dict(calls=calls, executable=sha(exe), measured=False)
+
+
+def thermal_controls(root, separate):
+    folder = root / "package"
+    spec = read(folder / "request.json")
+    errors = {}
+    mutations = {
+        "lost_external_current": lambda d, s: next(
+            x
+            for x in d["mixed_cases"]["cases"][0]["conditions"]["loads"]
+            if x["sink"][0].split(".")[0]
+            == d["mixed_cases"]["cases"][0]["conditions"]["loads"][0]["source"][
+                0
+            ].split(".")[0]
+        ).update(amps=0.001),
+        "wrong_rise_limit": lambda d, s: d["source"]["common"].update(
+            max_temperature_rise_c=40
+        ),
+        "missing_screen": lambda d, s: s["thermal_sensitivity"]["rows"].clear(),
+        "changed_hotspot": lambda d, s: s["thermal_sensitivity"]["rows"][0][
+            "hotspot"
+        ].__setitem__(2, 0),
+        "stale_copper": lambda d, s: s["thermal_sensitivity"].update(
+            after_access="0" * 64
+        ),
+        "false_mesh_claim": lambda d, s: s["thermal_sensitivity"].update(
+            mesh_qualified=True
+        ),
+    }
+    if separate:
+        mutations.update(
+            {
+                "tied_outputs": lambda d, s: d["schematic"]["nets"]["VCC"].extend(
+                    d["schematic"]["nets"]["VEXT"]
+                ),
+                "dropped_preload": lambda d, s: d["schematic"]["bom"].pop(
+                    d["port"]["external_output"]["preload"]
+                ),
+                "lost_regulator_heat": lambda d, s: d["mixed_cases"]["cases"][0][
+                    "conditions"
+                ]["watts"].update({d["port"]["external_output"]["reg"] + ".1": 0}),
+            }
+        )
+    else:
+        mutations.update(
+            {
+                "stale_width": lambda d, s: s["thermal_search"]["trials"][-1]["widths"][
+                    0
+                ].update(to_um=1),
+                "stale_via": lambda d, s: s["thermal_search"]["trials"][-1][
+                    "tap"
+                ].update(at_um=[0, 0]),
+                "stale_approval": lambda d, s: s["thermal_search"].update(
+                    adopted=False
+                ),
+            }
+        )
+    for name, change in mutations.items():
+        live, src, review = [
+            read(folder / (k + ".json")) for k in ("design", "source", "review")
+        ]
+        change(live, src)
+        src["mixed_cases"] = deepcopy(live["mixed_cases"])
+        try:
+            module_readback.thermal_readback(spec, live, src, review)
+        except (AssertionError, KeyError, ValueError):
+            errors[name] = True
+        else:
+            raise AssertionError(name)
+    return errors
 
 
 def experiment(exe, root, before, api, with_can=False):
@@ -609,6 +748,9 @@ def experiment(exe, root, before, api, with_can=False):
             and answer["independent_review"] == "UNKNOWN"
             and answer["artifacts"]
         ), answer
+        assert cost["seconds"] < q["common"]["budget"]["time_s"]
+        if "peak_rss_sampled" in cost:
+            assert cost["peak_rss_sampled"] < q["common"]["budget"]["rss_mib"] * 2**20
         save(folder / "brief.json", answer)
         audited = api.audit(folder / "package", folder / "independent.json")
         assert audited["revision"] == answer["revision"]
@@ -616,6 +758,7 @@ def experiment(exe, root, before, api, with_can=False):
         summary["designs"][name] = dict(
             revision=audited["revision"],
             cost=cost,
+            input_sha256=sha256(enc(q)).hexdigest(),
             independent_s=audited["seconds"],
             rejected=audited["rejected"],
             checks={k: v["status"] for k, v in audited["checks"].items()},
@@ -627,6 +770,7 @@ def experiment(exe, root, before, api, with_can=False):
                     power_cases=audited["cases"],
                     conditional_rise_k=answer.get("conditional_rise_k"),
                     can=audited.get("can"),
+                    thermal=audited.get("thermal"),
                 )
             ),
         )
@@ -636,12 +780,60 @@ def experiment(exe, root, before, api, with_can=False):
         base, target, step = carrier_inputs()
         project("acquisition", base)
         project("attached", target)
+        high, up = high_input(target)
+        split, branch = separate_output(high)
+        project("high_input", high)
+        project("separate", split)
+        controls = carrier_controls(exe, root)
+        summary["combined"] = controls
+        for name, independent in [("high_input", False), ("separate", True)]:
+            brief = read(root / name / "brief.json")
+            probe = summary["designs"][name]["thermal"]["sensitivity"]
+            assert probe["status"] == brief["thermal_sensitivity"]["status"]
+            assert ("external_output" in brief) == independent
+            if probe["status"] == "FAIL":
+                assert brief["risk"] == "thermal_mesh_limit_exceeded"
+            assert brief["production"] is False and brief["measured"] is False
+            controls[name] = thermal_controls(root / name, independent)
         save(root / "direct.json", summary)
-        summary["edits"]["attached"] = exchange(
-            exe, root / "acquisition", root / "attached", step, bpe, api
+        # Independent sessions with separate child directories. All edits
+        # must reproduce the complete direct package before rollback counts.
+        from concurrent.futures import ThreadPoolExecutor
+
+        jobs = [
+            ("acquisition", "attached", step),
+            ("attached", "high_input", up),
+            ("high_input", "separate", branch),
+        ]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            runs = {
+                name: pool.submit(
+                    exchange, exe, root / parent, root / name, patch, bpe, api
+                )
+                for parent, name, patch in jobs
+            }
+            for name, future in runs.items():
+                summary["edits"][name] = future.result()
+                save(root / "session-index.json", summary)
+                print("edit", name, flush=True)
+        if before:
+            controls["before"] = rejected_power(
+                before.resolve(), root / "before", high, bpe, api
+            )
+            assert (
+                controls["before"]["input_sha256"]
+                == summary["designs"]["high_input"]["input_sha256"]
+            )
+        strict = deepcopy(high)
+        strict["common"]["max_temperature_rise_c"] = 10
+        controls["lower_limit"] = rejected_power(
+            exe, root / "lower_limit", strict, bpe, api
         )
-        save(root / "session-index.json", summary)
-        summary["combined"] = carrier_controls(exe, root, api, bpe)
+        blocked = read(root / "lower_limit/brief.json")
+        assert (
+            blocked["thermal_search"]["adopted"] is False
+            and blocked["thermal_search"]["limit_k"] == 10
+        )
     else:
         for name in (
             "passive",

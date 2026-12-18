@@ -3,20 +3,46 @@
 //! plating quality or remaining copper, which require separate checks.
 use super::*;
 
-fn load() -> Res<(Value, String)> {
+fn read_book(stem: &str, schema: &str) -> Res<(Value, String)> {
     let dir = crate::catalog::root()?.join("laminate");
-    let data = std::fs::read_to_string(dir.join("heavy.json")).map_err(|e| e.to_string())?;
+    let data =
+        std::fs::read_to_string(dir.join(format!("{stem}.json"))).map_err(|e| e.to_string())?;
     let id = hash(&data);
     require(
-        std::fs::read_to_string(dir.join("heavy.sha256")).is_ok_and(|s| s.trim() == id),
+        std::fs::read_to_string(dir.join(format!("{stem}.sha256"))).is_ok_and(|s| s.trim() == id),
         "heavy stack digest",
     )?;
     let book: Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
     require(
-        book["schema"] == "ThroughLaminateCandidates/1" && book["qualified"] == false,
+        book["schema"] == schema && book["qualified"] == false,
         "heavy process scope",
     )?;
     Ok((book, id))
+}
+
+fn load() -> Res<(Value, String)> {
+    read_book("heavy", "ThroughLaminateCandidates/1")
+}
+
+// Separate layer schedules share the same independently pinned process
+// limits. The extension digest also binds the exact parent process digest.
+pub(in crate::hdi) fn four(copper: &Value) -> V {
+    let (mut book, process) = load()?;
+    let (ext, digest) = read_book("four_heavy", "ThroughLaminateExtension/1")?;
+    require(
+        ext["process_sha256"] == process
+            && ext["source"] == book["source"]
+            && copper.as_array().is_some_and(|v| v.len() == 4),
+        "heavy process lock",
+    )?;
+    for key in ["choices", "scope"] {
+        book[key] = ext[key].clone();
+    }
+    select(
+        &json!({"copper":copper,"min_finished_um":250}),
+        &book,
+        &digest,
+    )
 }
 
 fn select(board: &Value, book: &Value, digest: &str) -> V {
@@ -112,6 +138,11 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
 pub(in crate::hdi) fn apply(board: &mut Value) -> V {
     let (book, digest) = load()?;
     let choice = select(board, &book, &digest)?;
+    install(board, &choice)?;
+    Ok(choice)
+}
+
+pub(in crate::hdi) fn install(board: &mut Value, choice: &Value) -> Res<()> {
     let [line, gap]: [i32; 2] = parse(&choice["line_gap_um"])?;
     let edge: i32 = parse(&choice["edge_um"])?;
     board["line"] = json!(line.max(parse(&board["line"])?));
@@ -120,9 +151,9 @@ pub(in crate::hdi) fn apply(board: &mut Value) -> V {
         require(parse::<i32>(old)? <= edge, "cannot reduce edge")?;
     }
     require(edge >= 400, "stock edge clearance")?;
-    super::stock::apply(board, &choice)?;
+    super::stock::apply(board, choice)?;
     board["rules"]["edge_um"] = json!(edge);
-    Ok(choice)
+    Ok(())
 }
 
 #[cfg(test)]

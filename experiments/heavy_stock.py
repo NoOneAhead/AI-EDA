@@ -11,7 +11,8 @@ def _selection(b, book):
     sup, screen = book["supplier"], book["screen"]
     layers = b["copper"]
     check(
-        b["process"] == "ML" and layers == [70] * 6
+        ((b["process"] == "ML" and layers == [70] * 6)
+         or (b["process"] == "ML23" and layers in ([70, 35, 35, 70], [70] * 4)))
         and book["schema"] == "ThroughLaminateCandidates/1"
         and book["qualified"] is False and sup["vendor"] == "APTPCB"
         and book["source"] == book["sources"]["stack"]["url"]
@@ -55,7 +56,7 @@ def _selection(b, book):
         pressed = sum(core) + sum(layers[1:-1]) + 2 * base
         lo, hi = stock["residual_inner_pct_min_exclusive"], stock["residual_inner_pct_max_inclusive"]
         check(
-            stock["qualified"] is False and stock["layers"] == 6 and len(core) == 5
+            stock["qualified"] is False and stock["layers"] == len(layers) == len(core) + 1
             and all(type(v) is int and 0 < v <= 4000 for v in core)
             and core == core[::-1] and 0 < base <= layers[0]
             and 10 * int((pressed + 5) // 10) == stock["laminated_board_um"]
@@ -89,11 +90,25 @@ def declaration(d, source, root):
     digest = rb.sha(data)
     check(digest == path.with_suffix(".sha256").read_text().strip(), "E_REFERENCE", path)
     book = rb.read(data)
+    if len(b["copper"]) == 4:
+        path = path.with_name("four_heavy.json")
+        raw = path.read_bytes()
+        ext = rb.read(raw)
+        check(ext["process_sha256"] == digest and ext["source"] == book["source"]
+              and ext["schema"] == "ThroughLaminateExtension/1" and ext["qualified"] is False
+              and rb.sha(raw) == path.with_suffix(".sha256").read_text().strip(), "E_HEAVY_PARENT")
+        digest = rb.sha(raw)
+        book.update(choices=ext["choices"], scope=ext["scope"])
+        stock = source["source"]["material"]
+        check(b["copper"] == source["source"]["copper_um"] == d["source"]["copper_um"]
+              and all(source[k] == stock[k] == d[k] for k in
+                      ("laminate", "stock_provenance", "drill_design")), "E_HEAVY_SOURCE")
+    else:
+        stock = source["stock"]
+        check(isinstance(stock, dict) and not any(k in source for k in
+              ("laminate", "stock_provenance", "drill_design")), "E_HEAVY_SOURCE")
     row, through, count = _selection(b, book)
     screen = book["screen"]
-    stock = source["stock"]
-    check(isinstance(stock, dict) and not any(k in source for k in
-          ("laminate", "stock_provenance", "drill_design")), "E_HEAVY_SOURCE")
     plan = stock["drill_design"]
     expected = dict(laminate=row, drill_design=plan, line_gap_um=screen["line_gap_um"],
                     edge_um=screen["trace_to_edge_um"], compatible=count, qualified=False,
@@ -140,10 +155,10 @@ def margins(b, profile, details, info, thermal, policy, ordinary, stressed, fail
     profile["supplier_nominal_margins"] = vendor
     failed.extend("SUPPLIER_" + k for k, v in vendor.items() if v < -tol)
     copper = info["copper_fraction"]
-    check(set(copper) == set(range(1, 7)) and
+    check(set(copper) == set(range(1, row["layers"] + 1)) and
           all(type(v) in (int, float) and isfinite(v) and 0 < v <= 1 for v in copper.values()),
           "E_HEAVY_COPPER")
-    inner = [100 * copper[i] for i in range(2, 6)]
+    inner = [100 * copper[i] for i in range(2, row["layers"])]
     low, high = row["residual_inner_pct_min_exclusive"], row["residual_inner_pct_max_inclusive"]
     ordinary.update(
         annulus_um=(land - tool) / 2 - rules["nominal_radial_tool_ring_um"],

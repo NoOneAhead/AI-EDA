@@ -8,8 +8,7 @@ pub(super) fn condition(
     corner: usize,
     channel: usize,
 ) -> V {
-    let r = &old["intent"];
-    let mut cond = electrical::condition(c, old, corner, true, number(r, "core_ma")?)?;
+    let mut cond = supply::host_loads(c, old, corner)?;
     if let Some(link) = design["port"].get("can") {
         cond["basis"] = json!(format!(
             "{}. {}",

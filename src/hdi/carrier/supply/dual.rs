@@ -38,6 +38,10 @@ pub(super) fn split(c: &Circuit, old: &Value, b: &Book) -> Res<Circuit> {
 
     d.a.nets.insert("VEXT".into(), vec![p.clone()]);
     let cfg = &b.interfaces;
+    let regulator_key = ["base", "candidate"]
+        .into_iter()
+        .find(|k| cfg[*k] == c.a.bom[reg])
+        .ok_or("E_SUPPLY unregistered regulator")?;
     let mut add = |prefix: &str, key: &str, nets: &[&str], roles: &[&str]| -> Res<String> {
         let id = (1..=128)
             .map(|n| format!("{prefix}{n}"))
@@ -48,6 +52,8 @@ pub(super) fn split(c: &Circuit, old: &Value, b: &Book) -> Res<Circuit> {
         rec.screen(150, 80, 250)?;
         require(rec.functions.len() == roles.len(), "generated pin count")?;
         d.a.add(b, &id, mpn, Assignment::ordered(nets))?;
+        // The base card gets its final courtyard from the registered
+        // footprint revision after the original envelope is checked.
         if key == "candidate" {
             let part = d.a.parts.last_mut().ok_or("E_SUPPLY external LDO")?;
             part["package"]["court"] = json!(400);
@@ -71,7 +77,7 @@ pub(super) fn split(c: &Circuit, old: &Value, b: &Book) -> Res<Circuit> {
     };
     let aux = add(
         "U",
-        "candidate",
+        regulator_key,
         &["VIN", "GND", "VIN", "", "VEXT"],
         &["power_in", "ground_in", "input", "nc", "source(3.3V)"],
     )?;

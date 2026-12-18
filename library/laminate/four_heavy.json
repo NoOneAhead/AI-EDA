@@ -1,0 +1,91 @@
+{
+  "schema": "ThroughLaminateExtension/1",
+  "source": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+  "scope": "Four copper layers. APTPCB planning entries 37 and 46, inner copper remaining above 60 percent. Read L1-CU to L4-CU, pressed PP and core without copper. Integer micrometres for simulation. Stock, plating, tolerances, impedance and assembly unverified.",
+  "locator": "Four-copper-layer group. Entries 37 and 46, thickness and finished copper columns. Numbers denote table positions.",
+  "reviewed": "2026-12-18",
+  "process_sha256": "79976d426f86c97c23fc3408a28b688407f64af9142f3e9c97fe79fc14bcc8e3",
+  "qualified": false,
+  "choices": [
+    {
+      "vendor": "APTPCB",
+      "layers": 4,
+      "entry": 37,
+      "nominal_board_um": 600,
+      "laminated_board_um": 490,
+      "finished_board_um": 590,
+      "finished_tolerance_um": 59,
+      "copper_um": [
+        70,
+        35,
+        35,
+        70
+      ],
+      "dielectric_um": [
+        93,
+        130,
+        93
+      ],
+      "pressed_face_um": 92.5,
+      "pp": [
+        [
+          "3313"
+        ],
+        [
+          "3313"
+        ]
+      ],
+      "er": [
+        4.45,
+        4.6,
+        4.45
+      ],
+      "source_outer_base_um": 52.5,
+      "residual_inner_target_pct": 70,
+      "residual_inner_pct_min_exclusive": 60,
+      "residual_inner_pct_max_inclusive": null,
+      "qualified": false
+    },
+    {
+      "vendor": "APTPCB",
+      "layers": 4,
+      "entry": 46,
+      "nominal_board_um": 1600,
+      "laminated_board_um": 1490,
+      "finished_board_um": 1590,
+      "finished_tolerance_um": 159,
+      "copper_um": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "dielectric_um": [
+        305,
+        630,
+        305
+      ],
+      "pressed_face_um": 305,
+      "pp": [
+        [
+          "2116",
+          "7628"
+        ],
+        [
+          "7628",
+          "2116"
+        ]
+      ],
+      "er": [
+        null,
+        4.6,
+        null
+      ],
+      "source_outer_base_um": 52.5,
+      "residual_inner_target_pct": 70,
+      "residual_inner_pct_min_exclusive": 60,
+      "residual_inner_pct_max_inclusive": null,
+      "qualified": false
+    }
+  ]
+}
