@@ -17,6 +17,7 @@ struct Meter {
     bin_um: Option<i32>,
     cluster: bool,
     flight: bool,
+    array_radius: Map<String, i32>,
     shared: Map<usize, Pt>,
     cap: usize,
     work: usize,
@@ -793,6 +794,7 @@ fn trunks(
                 None
             },
             Reverse(b.d.rules.priority.get(k).copied().unwrap_or(0)),
+            Reverse(m.array_radius.get(k).copied().unwrap_or(0)),
             Reverse(bins.get(k).map_or(0, |v| v[0])),
             Reverse(incidence.get(k).copied().unwrap_or(0) * (v.len() - 1)),
             Reverse(if m.profile == Profile::Inward {
@@ -1059,6 +1061,7 @@ fn engine(
         profile,
         cluster: false,
         flight: false,
+        array_radius: Map::new(),
         shared: Map::new(),
         channel: false,
         mixed: false,

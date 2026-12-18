@@ -214,6 +214,19 @@ fn allocate(
             ),
         )
     });
+    if !m.array_radius.is_empty() {
+        // A short fixed lane consumes less of the shared corridor. Leave
+        // the farther reaches to the subsequent multilayer trunk search.
+        order.sort_by_key(|&i| {
+            let k = &paths.names[i];
+            let ids = &b.nets[k];
+            if m.array_radius.contains_key(k) {
+                b.pins[ids[0]].at.taxicab(b.pins[ids[1]].at)
+            } else {
+                i32::MAX
+            }
+        });
+    }
     for i in order {
         paths.place(i, &mut chosen, &mut Set::new(), m, 5, &mut 1900);
     }
@@ -230,7 +243,11 @@ fn allocate(
         }
     }
     build(b, fixed, fans)?;
-    history.push(json!({"mesh":true,"tracks":paths.pool.len(),"groups":paths.names,"unreachable":stalled,"assigned":accepted,"work":m.work-before}));
+    let mut row = json!({"mesh":true,"tracks":paths.pool.len(),"groups":paths.names,"unreachable":stalled,"assigned":accepted,"work":m.work-before});
+    if !m.array_radius.is_empty() {
+        row["short_first_radius_um"] = json!(m.array_radius);
+    }
+    history.push(row);
     Ok(())
 }
 
@@ -411,6 +428,35 @@ fn planes(
     Ok(())
 }
 
+// Use the more exposed end on either array. A common rotation or a
+// reversal of the pin list cannot reverse this rank. Explicit priorities
+// disable both automatic tie breakers. No change to the board's rules.
+fn ordinary_ranks(b: &Board, goals: &domains::Goals) -> Map<String, i32> {
+    let centers =
+        b.d.parts
+            .iter()
+            .map(|p| (p.id.as_str(), p.at))
+            .collect::<Map<_, _>>();
+    b.nets
+        .iter()
+        .filter_map(|(k, ids)| {
+            if goals.required.contains(k)
+                || goals.protected.contains(k)
+                || !domains::augment::eligible(b, k)
+            {
+                return None;
+            }
+            let radius = |i: usize| {
+                let p = &b.pins[i];
+                let (part, _) = p.id.split_once('.')?;
+                let d = p.at.minus(*centers.get(part)?);
+                Some(d.0.abs().max(d.1.abs()))
+            };
+            Some((k.clone(), radius(ids[0])?.max(radius(ids[1])?)))
+        })
+        .collect()
+}
+
 pub(super) fn route(
     b: &Board,
     m: &mut Meter,
@@ -429,6 +475,49 @@ pub(super) fn route(
         && m.work < m.cap
     {
         domains::reserve(b, m, fixed, fans, history, goals)?;
+        if goals.retune
+            && b.d.rules.priority.is_empty()
+            && m.work < m.cap
+            && b.verify(fixed)?
+                .iter()
+                .all(|k| !goals.protected.contains(k))
+        {
+            m.array_radius = ordinary_ranks(b, goals);
+        }
     }
     allocate(b, m, fans, fixed, history)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exposed_end_is_symmetric_and_respects_net_classes() {
+        let chip = |id: &str, x: i32, offset: i32| {
+            json!({"id":id,"at":[x,8000],"mpn":id,"bind":{"A1":"LINK","A2":"BUSY"},
+                "package":{"source":{"scope":"synthetic"},"kind":"LGA","height":1000,
+                "body":[4400,4600],"court":100,"tolerance":0,
+                "lands":{"p":{"size":[400,400],"mask":[500,500],"paste":[400,400],"rect":false}},
+                "sites":[["A1","A","passive",[offset,-500],"p"],["A2","B","passive",[0,1000],"p"]]}})
+        };
+        let q = json!({"size":[20000,16000],"process":"ML23","grid":100,"line":150,"gap":150,
+            "copper":[18,18,18,18],"dielectric":[80,1000,80],"ground":"GND","planes":{},
+            "parts":[chip("L",5000,650),chip("R",15000,-1300)]});
+        let mut b = Board::compile(parse(&q).unwrap(), &library().unwrap()).unwrap();
+        let mut g = domains::Goals::declare(&b, &json!({"bus_domains":{"retune":true}}), true)
+            .unwrap()
+            .unwrap();
+        g.protected.insert("BUSY".into());
+        let expected = Map::from([("LINK".into(), 1300)]);
+        assert_eq!(ordinary_ranks(&b, &g), expected);
+        b.nets.get_mut("LINK").unwrap().reverse();
+        assert_eq!(ordinary_ranks(&b, &g), expected);
+        g.required.insert("LINK".into());
+        assert!(ordinary_ranks(&b, &g).is_empty());
+        g.required.remove("LINK");
+        let i = b.nets["LINK"][0];
+        b.pins[i].array = false;
+        assert!(ordinary_ranks(&b, &g).is_empty());
+    }
 }

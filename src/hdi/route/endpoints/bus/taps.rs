@@ -304,6 +304,7 @@ mod tests {
             bin_um: None,
             cluster: true,
             flight: true,
+            array_radius: Map::new(),
             shared: Map::new(),
             cap,
             work: 0,

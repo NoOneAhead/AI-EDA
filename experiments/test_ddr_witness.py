@@ -25,9 +25,8 @@ def controls(before, after, root=Path(".")):
     x = w.audit(before, root)
     y = w.audit(after, root)
     result = {}
-    route_name = next(
-        k for k in proof.get("changed",y["paths"]) if y["paths"][k]["unused_barrel_um"] > 0
-    )
+    candidates = y["paths"] if "mesh" in proof else proof.get("changed", y["paths"])
+    route_name = next(k for k in candidates if y["paths"][k]["unused_barrel_um"] > 0)
 
     def check(label, expected, change):
         q = deepcopy(after)
@@ -93,6 +92,53 @@ def controls(before, after, root=Path(".")):
         lambda s, c, g: c.update(connected=s["connected"] + 1),
     )
     check("false_budget", "work ledger", lambda s, c, g: g["work"].update({route_name: 0}))
+    if "mesh" in proof:
+        def mesh(diag):
+            return next(r for r in diag["rounds"] if r.get("mesh"))
+
+        def donor(diag):
+            return next(
+                t for row in diag["rounds"] for t in row.get("augment", [])
+                if t["accepted"] and t["trials"]
+            )
+
+        check(
+            "hidden_radius", "mesh radius",
+            lambda s, c, g: mesh(g)["short_first_radius_um"].popitem(),
+        )
+        check(
+            "protected_radius", "mesh radius",
+            lambda s, c, g: mesh(g)["short_first_radius_um"].update({route_name: 1}),
+        )
+        check(
+            "unreported_rejection", "mesh donor debit",
+            lambda s, c, g: donor(g)["trials"].pop(0),
+        )
+        check(
+            "changed_preflight", "mesh preflight",
+            lambda s, c, g: g["rounds"][0].update(expanded=0),
+        )
+        check(
+            "fabricated_slot", "mesh preflight",
+            lambda s, c, g: mesh(g)["assigned"].append(route_name),
+        )
+        check(
+            "hidden_required", "mesh lost connection or timing",
+            lambda s, c, g: g["domains"]["power"].pop(),
+        )
+        check(
+            "invented_open_count", "mesh lost connection or timing",
+            lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
+        )
+        for name, reason, change in (
+            ("claim_return", "mesh return summary", lambda d, r: r["return_screen"].update(verified=True)),
+            ("change_limit", "mesh upstream drift", lambda d, r: d["request"].update(board_limit=100)),
+            ("hide_corner", "mesh upstream drift", lambda d, r: r.update(clock={})),
+        ):
+            trial = deepcopy(after)
+            change(trial["design"], trial["route_screen"])
+            reject(name, reason, lambda: w.compare(before, trial, root), result)
+        return result
     if "assignment" in proof:
 
         def alter(name, reason, fn):
@@ -421,7 +467,7 @@ def verify(baseline, trial, root=Path("."), *, prefix_sha256=None):
     return report
 
 
-def control_layers(baseline, trial, exe):
+def control_layers(baseline, trial, exe, root=Path('.')):
     """Reuse explicit solve requests to isolate the role assignment from trace rules."""
     import time
     from common_024 import run, sha
@@ -436,8 +482,22 @@ def control_layers(baseline, trial, exe):
     board = request["board"]
     count = len(board["copper"])
     active = [level for level in range(2, count + 1) if str(level) not in board["planes"]]
-    options = [("prior", original)]
-    options += [(str(level), dict(request, bus_control_layer=level)) for level in active]
+    ordering = request == original
+    if ordering:
+        ranks = w.radius_by_net(old["design"]["solution"])
+        w.need(ranks and not board["rules"].get("priority"), "ambiguous priority control")
+
+        def explicit(priority):
+            return dict(request, board=dict(board, rules=dict(board["rules"], priority=priority)))
+
+        options = [
+            ("equal", explicit(dict.fromkeys(ranks, 0))),
+            ("radius", explicit(ranks)),
+            ("restore", request),
+        ]
+    else:
+        options = [("prior", original)]
+        options += [(str(level), dict(request, bus_control_layer=level)) for level in active]
     bpe = tokenizer()
     digest = sha(exe)
     rows = {}
@@ -455,7 +515,7 @@ def control_layers(baseline, trial, exe):
             and sol["geometry_drc"] is True,
             "layer sweep debit or geometry",
         )
-        for record in (old, new):
+        for record in ((new,) if ordering else (old, new)):
             if q == record["design"]["request"]:
                 ref = record["design"]["solution"]
                 w.need(
@@ -478,6 +538,32 @@ def control_layers(baseline, trial, exe):
             seconds=seconds,
             **cost(wire, bpe),
         )
+        if ordering:
+            reference = old["design"]["solution"]
+            base = reference["board"]
+            target = q["board"]["rules"].get("priority", {})
+            centers = w.inspect(sol)
+            w.need(
+                sol["board"] == dict(base, rules=dict(base["rules"], priority=target))
+                and sol["pins"] == reference["pins"]
+                and w.digest([sol["key"], sol["routes"]]) == sol["revision"]
+                and centers["remaining"] == sol["open"]
+                and centers["connected_centers"] == len(sol["routes"])
+                and not centers["unevaluated"] and not centers["above"]
+                and diag["domains"]["open_counts_timing_planes_required_total"][:3] == [0, 0, 0]
+                and any("short_first_radius_um" in t for t in diag["rounds"]) == (name == "restore"),
+                "ordering replay",
+            )
+            if name == "equal":
+                w.need(
+                    all(sol[k] == reference[k] for k in ("routes", "expanded", "open", "diagnostic")),
+                    "equal priority did not reproduce original search",
+                )
+            rows[name].update(
+                priority=target, geometry=w.layer_geometry(sol, root),
+                added=sorted(set(reference["open"]) - set(sol["open"])),
+                lost=sorted(set(sol["open"]) - set(reference["open"])),
+            )
     return dict(
         engine=digest,
         trials=rows,
@@ -535,7 +621,7 @@ if __name__ == "__main__":
     parser.add_argument("--repeat", type=Path)
     parser.add_argument("--compact", type=Path)
     parser.add_argument(
-        "--sweep", type=Path, help="also run explicit control layer comparisons with this executable"
+        "--sweep", type=Path, help="also replay explicit layer or priority controls with this executable"
     )
     q = parser.parse_args()
     if bool(q.repeat) != bool(q.compact):
@@ -544,5 +630,5 @@ if __name__ == "__main__":
     if q.repeat:
         report["cold"] = verify_runs(q.trial, q.repeat, q.compact)
     if q.sweep:
-        report["control_trials"] = control_layers(q.baseline, q.trial, q.sweep)
+        report["control_trials"] = control_layers(q.baseline, q.trial, q.sweep, q.root)
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))

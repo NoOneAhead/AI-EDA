@@ -2,7 +2,7 @@
 //! be evicted while all pads, pair traces and matched channels remain hard.
 use super::*;
 mod transfer;
-fn eligible(b: &Board, k: &str) -> bool {
+pub(in crate::hdi::route::endpoints::bus) fn eligible(b: &Board, k: &str) -> bool {
     let v = &b.nets[k];
     if v.len() != 2 {
         return false;

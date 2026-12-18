@@ -1123,6 +1123,114 @@ def compare_layers(before, after, root):
     )
 
 
+def radius_by_net(sol):
+    """Independent, symmetric rank from pad centres. Exclude fixed and declared special nets."""
+    b = sol["board"]
+    domains = sol["diagnostic"]["domains"]
+    blocked = set(domains["power"] + domains["references"])
+    blocked.update(k for a, z, _ in b["pairs"] for k in (a, z))
+    blocked.update(k for pair in b["coupled"] for k in pair["nets"])
+    origins = {p["id"]: p["at"] for p in b["parts"]}
+    terminals = defaultdict(list)
+    for pin in sol["pins"]:
+        k = pin["net"]
+        if k and k not in blocked:
+            terminals[k].append(pin)
+
+    result = {}
+    for k, pins in terminals.items():
+        if len(pins) != 2 or not all(p["array"] for p in pins):
+            continue
+        owners = [p["id"].split(".", 1)[0] for p in pins]
+        if owners[0] == owners[1] or any(
+            p["land"].get("pth_um") or p["land"].get("vip_um") for p in pins
+        ):
+            continue
+        result[k] = max(
+            abs(a - b)
+            for pin, part in zip(pins, owners, strict=True)
+            for a, b in zip(pin["at"], origins[part], strict=True)
+        )
+    return result
+
+
+def compare_mesh(before, after, root):
+    """Same board and preflight. Accept only a strict superset of earlier connections."""
+    a, b = (v["design"] for v in (before, after))
+    old, new = (v["solution"] for v in (a, b))
+    previous, current = (v["route_screen"] for v in (before, after))
+    need(
+        b == dict(a, solution=new)
+        and before == dict(after, design=a, route_screen=previous, elapsed_us=before["elapsed_us"])
+        and current == dict(previous, copper=current["copper"], return_screen=current["return_screen"])
+        and old["pins"] == new["pins"]
+        and old["key"] == new["key"]
+        and not old["board"]["rules"]["priority"]
+        and a["request"]["bus_domains"]["retune"] is True,
+        "mesh upstream drift",
+    )
+    x, y = (audit(doc, root) for doc in (before, after))
+    older, newer = (s["diagnostic"] for s in (old, new))
+    (i,) = [i for i, row in enumerate(older["rounds"]) if row.get("mesh")]
+    first, second = (diag["rounds"][i] for diag in (older, newer))
+    need(
+        all(older[k] == newer[k] for k in ("capture", "captured", "access", "length_pairs"))
+        and older["rounds"][:i] == newer["rounds"][:i]
+        and all(first[k] == second[k] for k in ("mesh", "groups", "unreachable", "tracks"))
+        and 0 < second["work"] <= y["spent"]
+        and set(second["assigned"]) <= set(first["groups"])
+        and len(set(second["assigned"])) == len(second["assigned"]),
+        "mesh preflight",
+    )
+    ranks = radius_by_net(old)
+    need(ranks and second.get("short_first_radius_um") == ranks, "mesh radius")
+    prior, now = (unique(sol["routes"], lambda r: r["net"]) for sol in (old, new))
+    changed = sorted(k for k in prior if now.get(k) != prior[k])
+    timed = set(x["paths"]) | {k for pair in old["board"]["coupled"] for k in pair["nets"]}
+    domain = older["domains"]
+    required = set(domain["power"] + domain["references"])
+    missing, initial = set(y["physical_open"]), set(x["physical_open"])
+    need(
+        not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
+        and missing < initial and prior.keys() < now.keys()
+        and now.keys() - prior.keys() == initial - missing
+        and (initial - missing) <= ranks.keys()
+        and not (missing & required)
+        and timed <= prior.keys() and not timed.intersection(changed)
+        and old["coupled"] == new["coupled"]
+        and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
+        and newer["domains"]["open_counts_timing_planes_required_total"] == [0, 0, 0, len(missing)],
+        "mesh lost connection or timing",
+    )
+    (attempts,) = [row for row in newer["rounds"] if "augment" in row]
+    events = attempts["augment"]
+    need(
+        all(t["work"] == sum(step["cost"] for step in t["trials"]) for t in events)
+        and attempts["cost"] == sum(t["work"] for t in events)
+        and all(t["net"] in now for t in events if t["accepted"]),
+        "mesh donor debit",
+    )
+    risks = new["return_risk"]
+    need(
+        current["return_screen"]
+        == dict(interruptions=risks[0], distant_vias=risks[1], unused_wall_um=risks[2], verified=False),
+        "mesh return summary",
+    )
+    return dict(
+        before=x,
+        after=y,
+        added=sorted(initial - missing),
+        lost=[],
+        changed=changed,
+        changed_required=sorted(required.intersection(changed)),
+        mesh=dict(before=first, after=second, recovered=[t for t in events if t["net"] in initial - missing]),
+        geometry=layer_geometry(new, root),
+        return_risk=[old["return_risk"], risks],
+        holds=after["holds"],
+        scope="Same-board reroute. Nominal geometry only. No electrical, CAM or release qualification.",
+    )
+
+
 def compare(before, after, root=Path(".")):
     """Verify a committed retune, escape or local exchange on the same blocked design."""
 
@@ -1133,6 +1241,8 @@ def compare(before, after, root=Path(".")):
     old, new = a["solution"], b["solution"]
     if "layer_assignment" in b and "layer_assignment" not in a:
         return compare_layers(before, after, root)
+    if any("short_first_radius_um" in row for row in new["diagnostic"]["rounds"]):
+        return compare_mesh(before, after, root)
 
     def request(d):
         q = d["request"]

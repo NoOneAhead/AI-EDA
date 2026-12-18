@@ -143,6 +143,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         profile: Profile::Balanced,
         cluster: false,
         flight: false,
+        array_radius: Map::new(),
         shared: Map::new(),
         channel: false,
         cap: limit.min(per_net * b.nets.len()),
