@@ -313,6 +313,7 @@ fn assemble(q: &Value, corridor: bool) -> V {
         &lib,
         &b.interfaces["mpu"]["limits"],
     )?;
+    let layers = corridor.then(|| hardware::assign(&mut board)).transpose()?;
     let compiled = Board::compile(parse(&board)?, &lib)?;
     verify_ports(&compiled, &design.a)?;
     if r.complete() {
@@ -338,8 +339,11 @@ fn assemble(q: &Value, corridor: bool) -> V {
         ans["electrical_constraints"] = bus::constraints(&compiled, &r)?;
         ans["request"] =
             json!({"op":"solve","solver":"bus","board":board,"detail":true,"board_limit":1500000});
-        if corridor {
-            hardware::routing(&compiled, &mut ans["request"])?;
+        if let Some((control, change)) = layers {
+            hardware::routing(&compiled, &mut ans["request"], control)?;
+            if let Some(plan) = change {
+                ans["layer_assignment"] = plan;
+            }
         }
     }
     Ok(ans)

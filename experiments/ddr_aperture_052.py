@@ -53,6 +53,18 @@ def clearance(a, n, v):
     assert min(x, y, a.b["size"][0] - x, a.b["size"][1] - y) >= 450 + v["anti"] / 2
 
 
+def route_clearance(geom, k, r):
+    for a, z, layer_id in r["lines"]:
+        level = geom.limit(LineString([a, z]), k, layer_id)
+        assert level == 5
+    for v in r["vias"]:
+        clearance(geom, k, v)
+    for a, z in combinations(r["vias"], 2):
+        assert dist(a["at"], z["at"]) >= max(
+            geom.anti + geom.proc["min_line"], geom.tool + geom.proc["hole_gap"]
+        )
+
+
 def crosscheck(sol, names):
     active = {r["net"]: r for r in sol["routes"]}
     channels = {}
@@ -60,15 +72,7 @@ def crosscheck(sol, names):
         r = active[k]
         geom = Audit(sol | dict(routes=[q for n, q in active.items() if n != k]))
 
-        for a, z, layer_id in r["lines"]:
-            level = geom.limit(LineString([a, z]), k, layer_id)
-            assert level == 5
-        for v in r["vias"]:
-            clearance(geom, k, v)
-        for a, z in combinations(r["vias"], 2):
-            assert dist(a["at"], z["at"]) >= max(
-                geom.anti + geom.proc["min_line"], geom.tool + geom.proc["hole_gap"]
-            )
+        route_clearance(geom, k, r)
         heights = [0]
         b = geom.b
         for i, d in enumerate(b["dielectric"]):

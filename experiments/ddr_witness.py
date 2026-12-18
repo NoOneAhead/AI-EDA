@@ -716,8 +716,6 @@ def face_extension(x, y, old, new, req, root):
 
 def face_returns(old, new, changed):
     """L0 only. Uniform through holes cross every reference plane. Count repeated segments."""
-    from shapely import LineString, Point, STRtree
-
     b = new["board"]
     g, planes = b["ground"], set(b["planes"].values())
     physical = new["physics"]
@@ -736,6 +734,15 @@ def face_returns(old, new, changed):
         ),
         "face barrel binding",
     )
+    return_projection(new)
+
+
+def return_projection(new):
+    from shapely import LineString, Point, STRtree
+
+    b = new["board"]
+    g, planes = b["ground"], set(b["planes"].values())
+    current = new["physics"]["barrels"]
     walls = [(r["net"], Point(v["at"])) for r in new["routes"] for v in r["vias"]]
     tracks = [
         LineString([a, z]) for r in new["routes"] if r["net"] not in planes for a, z, _ in r["lines"]
@@ -812,16 +819,21 @@ def relief_work(old, new, x, y):
     """Reconcile the prior routing log and the charges for each late signal."""
     a, b = old["diagnostic"], new["diagnostic"]
     prefix = a["rounds"]
-    tail = b["rounds"][len(prefix):]
-    need(tail and b["rounds"][:len(prefix)] == prefix, "relief prefix")
+    tail = b["rounds"][len(prefix) :]
+    need(tail and b["rounds"][: len(prefix)] == prefix, "relief prefix")
     work = a["work"].copy()
     spent = x["spent"]
     for i, row in enumerate(tail):
         k, charges = row["timing_relief"], row["charges"]
-        need(row["failed_before"] == len(x["failed"]) and k in x["paths"]
-             and k in x["strict_open"] and k in charges
-             and row["accepted"] is (i == len(tail)-1)
-             and (row["change"] is not None) == row["accepted"], "relief outcome")
+        need(
+            row["failed_before"] == len(x["failed"])
+            and k in x["paths"]
+            and k in x["strict_open"]
+            and k in charges
+            and row["accepted"] is (i == len(tail) - 1)
+            and (row["change"] is not None) == row["accepted"],
+            "relief outcome",
+        )
         for n, count in charges.items():
             need(n in work and type(count) is int and count > 0, "relief debit")
             work[n] += count
@@ -846,22 +858,49 @@ def relief_extension(x, y, old, new, root):
     domains = previous["domains"]
     timed = {n for a, z, _ in board["pairs"] for n in (a, z)}
     protected = timed | locked | set(domains["power"] + domains["references"])
-    need(k in recovered and k not in locked and donor not in protected
-         and donor in last["charges"] and change["failed_after"] == len(y["failed"]),
-         "relief protected or unbilled")
+    need(
+        k in recovered
+        and k not in locked
+        and donor not in protected
+        and donor in last["charges"]
+        and change["failed_after"] == len(y["failed"]),
+        "relief protected or unbilled",
+    )
     changed = {k, donor}
-    need(old["pins"] == new["pins"] and old["via"] == new["via"]
-         and previous["layers"] == current["layers"], "relief terminals")
+    need(
+        old["pins"] == new["pins"] and old["via"] == new["via"] and previous["layers"] == current["layers"],
+        "relief terminals",
+    )
     for prev, now in ((old["routes"], new["routes"]), (previous["topology"], current["topology"])):
-        need(len(prev) == len(now) and all(
-             a["net"] == b["net"] and ((a["net"] in changed) == (a != b))
-             for a, b in zip(prev, now, strict=True)), "relief changed scope")
+        need(
+            len(prev) == len(now)
+            and all(
+                a["net"] == b["net"] and ((a["net"] in changed) == (a != b))
+                for a, b in zip(prev, now, strict=True)
+            ),
+            "relief changed scope",
+        )
     rank = domains["open_counts_timing_planes_required_total"]
-    need(current["domains"] == dict(domains, open_counts_timing_planes_required_total=[
-        rank[0] - len(recovered), *rank[1:3], len(new["open"])]), "relief domain inventory")
+    need(
+        current["domains"]
+        == dict(
+            domains,
+            open_counts_timing_planes_required_total=[
+                rank[0] - len(recovered),
+                *rank[1:3],
+                len(new["open"]),
+            ],
+        ),
+        "relief domain inventory",
+    )
     prior, now = [unique(s["routes"], lambda r: r["net"]) for s in (old, new)]
-    need(all(prior[n] == dict(now[n], lines=prior[n]["lines"]) and not now[n].get("width_um")
-             for n in changed), "relief barrel or width changed")
+    need(
+        all(
+            prior[n] == dict(now[n], lines=prior[n]["lines"]) and not now[n].get("width_um")
+            for n in changed
+        ),
+        "relief barrel or width changed",
+    )
     face_scope(board, root)
     face_returns(old, new, changed)
     try:
@@ -871,46 +910,217 @@ def relief_extension(x, y, old, new, root):
     for sol, checks in zip((old, new), traces, strict=True):
         paths, _ = measure_all(sol, changed)
         for n, path in paths.items():
-            need(close(checks[n]["union_centerline_um"] + path["wall_um"], path["total_um"]),
-                 "relief centreline")
+            need(
+                close(checks[n]["union_centerline_um"] + path["wall_um"], path["total_um"]),
+                "relief centreline",
+            )
     need(traces[1][donor]["length_um"] < traces[0][donor]["length_um"], "relief donor length")
     # Reconstruct the layer transfer without trusting the recorded flight values.
     sections = change["section"]
     first, last_layer = change["layers"]
     permitted = previous["layers"]
     lines = prior[k]["lines"]
-    need(first != last_layer and 1 <= last_layer <= len(board["copper"])
-         and (permitted is None or last_layer in permitted)
-         and str(last_layer) not in board["planes"]
-         and sections and len(sections) == len(set(sections)) <= last["charges"][k]
-         and all(type(i) is int and 0 <= i < len(lines) and lines[i][2] == first
-                 for i in sections), "relief section")
+    need(
+        first != last_layer
+        and 1 <= last_layer <= len(board["copper"])
+        and (permitted is None or last_layer in permitted)
+        and str(last_layer) not in board["planes"]
+        and sections
+        and len(sections) == len(set(sections)) <= last["charges"][k]
+        and all(type(i) is int and 0 <= i < len(lines) and lines[i][2] == first for i in sections),
+        "relief section",
+    )
     old_path, new_path = x["paths"][k], y["paths"][k]
     stops = [dict() for _ in range(2)]
     for j, route in enumerate((lines, now[k]["lines"])):
         for via in prior[k]["vias"]:
             pos = via["at"]
-            stops[j][tuple(pos)] = {l for a, z, l in route if pos in (a, z)}
+            stops[j][tuple(pos)] = {level for a, z, level in route if pos in (a, z)}
     ends = {tuple(p) for i in sections for p in lines[i][:2]} & stops[0].keys()
-    need(len(ends) == 2 and all(
-        (first in layers and stops[1][p] == (layers - {first}) | {last_layer})
-        if p in ends else stops[1][p] == layers for p, layers in stops[0].items()
-    ), "relief wall contact")
-    lengths = [old_path["total_um"], old_path["total_um"] + new_path["wall_um"] - old_path["wall_um"],
-               new_path["total_um"]]
-    peers = [(x["paths"][n]["total_um"], t) for a, z, t in board["pairs"] if k in (a,z)
-             for n in [z if a == k else a] if n in x["paths"]]
-    bounds = [math.ceil(max(v-t for v,t in peers)), math.floor(min(v+t for v,t in peers))]
-    need(last["bounds_um"] == bounds and lengths[0] > bounds[1]
-         and bounds[0] <= lengths[-1] <= bounds[1]
-         and lengths[1] <= lengths[-1] + 1e-8
-         and len(change["length_um"]) == 3
-         and all(close(a,b) for a,b in zip(lengths,change["length_um"],strict=True))
-         and change["unused_barrel_um"] == [p["unused_barrel_um"] for p in (old_path,new_path)],
-         "relief flight")
-    return recovered, pairs, sorted(changed), dict(
-        relief=tail, extra=y["spent"] - x["spent"], traces=traces,
-        delay_added_um=lengths[-1]-lengths[1], return_risk=[s["return_risk"] for s in (old,new)])
+    need(
+        len(ends) == 2
+        and all(
+            (first in layers and stops[1][p] == (layers - {first}) | {last_layer})
+            if p in ends
+            else stops[1][p] == layers
+            for p, layers in stops[0].items()
+        ),
+        "relief wall contact",
+    )
+    lengths = [
+        old_path["total_um"],
+        old_path["total_um"] + new_path["wall_um"] - old_path["wall_um"],
+        new_path["total_um"],
+    ]
+    peers = [
+        (x["paths"][n]["total_um"], t)
+        for a, z, t in board["pairs"]
+        if k in (a, z)
+        for n in [z if a == k else a]
+        if n in x["paths"]
+    ]
+    bounds = [math.ceil(max(v - t for v, t in peers)), math.floor(min(v + t for v, t in peers))]
+    need(
+        last["bounds_um"] == bounds
+        and lengths[0] > bounds[1]
+        and bounds[0] <= lengths[-1] <= bounds[1]
+        and lengths[1] <= lengths[-1] + 1e-8
+        and len(change["length_um"]) == 3
+        and all(close(a, b) for a, b in zip(lengths, change["length_um"], strict=True))
+        and change["unused_barrel_um"] == [p["unused_barrel_um"] for p in (old_path, new_path)],
+        "relief flight",
+    )
+    return (
+        recovered,
+        pairs,
+        sorted(changed),
+        dict(
+            relief=tail,
+            extra=y["spent"] - x["spent"],
+            traces=traces,
+            delay_added_um=lengths[-1] - lengths[1],
+            return_risk=[s["return_risk"] for s in (old, new)],
+        ),
+    )
+
+
+def layer_geometry(sol, root):
+    """Check nominal line/via clearances and physical contact extents on every routed net."""
+    from ddr_aperture_052 import route_clearance
+    from ddr_reach_050 import Audit
+    from shapely import Point
+
+    board = sol["board"]
+    face_scope(board, root)
+    z = [None, 0]
+    for a, d, b in zip(board["copper"][:-1], board["dielectric"], board["copper"][1:], strict=True):
+        need((a + b) % 2 == 0, "fractional barrel height")
+        z.append(z[-1] + d + (a + b) // 2)
+    table = unique(sol["physics"]["barrels"], lambda v: (v["net"], tuple(v["at"])))
+    copper = defaultdict(list)
+    for shape, r, level, k, _, kind in Audit(sol).entries:
+        if kind in ("size", "track"):
+            copper[k].append((shape, r, level))
+    runs = sol["routes"]
+    active = set()
+    for run in runs:
+        name = run["net"]
+        world = Audit(dict(sol, routes=[r for r in runs if r["net"] != name]))
+        try:
+            route_clearance(world, name, run)
+        except AssertionError as err:
+            raise ValueError("layer clearance") from err
+        for a, b, layer in run["lines"]:
+            dx, dy = [abs(x - y) for x, y in zip(a, b, strict=True)]
+            need(
+                a != b
+                and (not dx or not dy or dx == dy)
+                and 1 <= layer < len(z)
+                and str(layer) not in board["planes"],
+                "layer trace",
+            )
+            active.add(layer)
+        for via in run["vias"]:
+            point = Point(via["at"])
+            used = {int(level) for level, net in board["planes"].items() if net == name}
+            used.update(
+                level
+                for shape, r, level in copper[name]
+                if point.distance(shape) <= r + via["land"] / 2 + 1e-8
+            )
+            record = table.pop((name, tuple(via["at"])))
+            need(
+                used
+                and record["used"] == [min(used), max(used)]
+                and record["span"] == [1, len(z) - 1]
+                and record["stub_um"] == z[min(used)] + z[-1] - z[max(used)],
+                "layer barrel",
+            )
+    need(not table, "layer extra barrel")
+    return_projection(sol)
+    return dict(
+        signal_layers=sorted(active),
+        nets=len(runs),
+        vias=sol["via"],
+        segments=sum(len(r["lines"]) for r in runs),
+    )
+
+
+def compare_layers(before, after, root):
+    """A fresh solve on the same placement. List every lost connection and new connection."""
+    a, b = (v["design"] for v in (before, after))
+    x, y = (v["solution"] for v in (a, b))
+    old, new = (v["request"] for v in (a, b))
+    previous, current = (v["route_screen"] for v in (before, after))
+    plan = b["layer_assignment"]
+    board = old["board"]
+    ground = board["ground"]
+    n = len(board["copper"])
+    layer = new["bus_control_layer"]
+    kept = sorted(int(level) for level, k in board["planes"].items() if k == ground and int(level) != layer)
+    expected = dict(layer=layer, to="signal", ground_layers=kept, return_path="unverified")
+    expected["from"] = ground
+    need(
+        plan == expected
+        and 2 < layer < n - 1
+        and 2 in kept
+        and n - 1 in kept
+        and board["planes"].get(str(layer)) == ground
+        and all(c["reference"] != layer for c in board["coupled"])
+        and current["selector"] == dict(previous["selector"], control_layer=layer, layer_assignment=plan)
+        and y["physics"]["ground_layers"] == kept,
+        "protected layer assignment",
+    )
+    planes = {level: k for level, k in board["planes"].items() if int(level) != layer}
+    need(
+        new == dict(old, board=dict(board, planes=planes), bus_control_layer=layer)
+        and x["pins"] == y["pins"]
+        and x["key"] != y["key"]
+        and b == dict(a, request=new, solution=y, layer_assignment=plan)
+        and before == dict(after, design=a, route_screen=previous, elapsed_us=before["elapsed_us"])
+        and current
+        == dict(
+            previous,
+            copper=current["copper"],
+            selector=current["selector"],
+            return_screen=current["return_screen"],
+        ),
+        "layer upstream drift",
+    )
+    old_proof, new_proof = (audit(v, root) for v in (before, after))
+    risks = y["return_risk"]
+    need(
+        current["return_screen"]
+        == dict(interruptions=risks[0], distant_vias=risks[1], unused_wall_um=risks[2], verified=False),
+        "layer return summary",
+    )
+    missing = set(new_proof["physical_open"])
+    prior = set(old_proof["physical_open"])
+    domains = x["diagnostic"]["domains"]
+    protected = set(domains["power"] + domains["references"])
+    protected.update(k for c in board["coupled"] for k in c["nets"])
+    need(
+        not missing & protected
+        and not new_proof["failed"]
+        and not new_proof["skipped"]
+        and len(missing) < len(prior)
+        and new_proof["connected"] > old_proof["connected"],
+        "incomplete matched or required net",
+    )
+    geometry = layer_geometry(y, root)
+    need(layer in geometry["signal_layers"], "unused control layer")
+    return dict(
+        before=old_proof,
+        after=new_proof,
+        assignment=plan,
+        added=sorted(prior - missing),
+        lost=sorted(missing - prior),
+        retained_open=sorted(missing & prior),
+        return_risk=[x["return_risk"], risks],
+        geometry=geometry,
+        holds=after["holds"],
+        scope="Declared uniform through holes and nominal geometry. No CAM, flight time, impedance, power, access or release.",
+    )
 
 
 def compare(before, after, root=Path(".")):
@@ -921,6 +1131,8 @@ def compare(before, after, root=Path(".")):
 
     a, b = before["design"], after["design"]
     old, new = a["solution"], b["solution"]
+    if "layer_assignment" in b and "layer_assignment" not in a:
+        return compare_layers(before, after, root)
 
     def request(d):
         q = d["request"]

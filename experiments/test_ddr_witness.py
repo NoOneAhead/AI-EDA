@@ -20,13 +20,13 @@ def reject(label, expected, fn, result):
 
 def controls(before, after, root=Path(".")):
     proof = w.compare(before, after, root)
-    if "channels" in proof["work"]:
+    if "channels" in proof.get("work", {}):
         return face_controls(before, after, root, proof["work"])
     x = w.audit(before, root)
     y = w.audit(after, root)
     result = {}
     route_name = next(
-        k for k in proof["changed"] if y["paths"][k]["unused_barrel_um"] > 0
+        k for k in proof.get("changed",y["paths"]) if y["paths"][k]["unused_barrel_um"] > 0
     )
 
     def check(label, expected, change):
@@ -76,8 +76,11 @@ def controls(before, after, root=Path(".")):
     check(
         "removed_failure",
         "pair inventory",
-        lambda s, c, g: (c["failed_pair_index_delta_um"].pop() if c["failed_pair_index_delta_um"]
-                         else c["failed_pair_index_delta_um"].append([0, 1.0])),
+        lambda s, c, g: (
+            c["failed_pair_index_delta_um"].pop()
+            if c["failed_pair_index_delta_um"]
+            else c["failed_pair_index_delta_um"].append([0, 1.0])
+        ),
     )
     check(
         "false_physical_pass",
@@ -89,37 +92,89 @@ def controls(before, after, root=Path(".")):
         "strict inventory",
         lambda s, c, g: c.update(connected=s["connected"] + 1),
     )
-    check(
-        "false_budget", "work ledger", lambda s, c, g: g["work"].update({route_name: 0})
-    )
+    check("false_budget", "work ledger", lambda s, c, g: g["work"].update({route_name: 0}))
+    if "assignment" in proof:
+
+        def alter(name, reason, fn):
+            q = deepcopy(after)
+            fn(q["design"], q["route_screen"])
+            reject(name, reason, lambda: w.compare(before, q, root), result)
+
+        alter(
+            "claim_verified",
+            "protected layer assignment",
+            lambda d, r: d["layer_assignment"].update(return_path="verified"),
+        )
+        alter(
+            "change_plane",
+            "layer upstream drift",
+            lambda d, r: d["request"]["board"]["planes"].update({"1": "VCC"}),
+        )
+        alter(
+            "changed_selector",
+            "protected layer assignment",
+            lambda d, r: r["selector"].update(control_layer=0),
+        )
+        alter(
+            "claimed_return", "layer return summary", lambda d, r: r["return_screen"].update(verified=True)
+        )
+        alter("changed_power", "layer upstream drift", lambda d, r: d.update(power_tree={}))
+        alter(
+            "different_budget",
+            "layer upstream drift",
+            lambda d, r: d["request"].update(board_limit=d["request"]["board_limit"] + 1),
+        )
+        alter("changed_clock", "layer upstream drift", lambda d, r: r.update(clock={}))
+        check("hidden_open", "physical connectivity", lambda s, c, g: c["physical_open"].clear())
+        check("unmeasured_lengths", "pair inventory", lambda s, c, g: c.update(length_not_checked=1))
+        check(
+            "claim_flight_time",
+            "scope must remain a blocked geometry screen",
+            lambda s, c, g: c.update(flight_time="verified"),
+        )
+        return result
     if "relief" in proof["work"]:
-        check("free_relief", "relief debit", lambda s,c,g: g["rounds"][-1].update(cost=0))
-        check("changed_prefix", "relief prefix", lambda s,c,g: g["rounds"][0].update(hidden=True))
-        check("changed_window", "relief flight", lambda s,c,g: g["rounds"][-1].update(bounds_um=[0,1]))
-        check("lost_transfer", "relief section",
-              lambda s,c,g: g["rounds"][-1]["change"].update(section=[]))
-        check("false_contact", "relief wall contact",
-              lambda s,c,g: g["rounds"][-1]["change"].update(layers=[g["rounds"][-1]["change"]["layers"][0], 1]))
-        check("hidden_wall", "relief flight",
-              lambda s,c,g: g["rounds"][-1]["change"].update(unused_barrel_um=[0,0]))
-        check("protected_donor", "relief protected or unbilled",
-              lambda s,c,g: g["rounds"][-1]["change"].update(straightened=route_name))
-        def hide_returns(s,c,g):
+        check("free_relief", "relief debit", lambda s, c, g: g["rounds"][-1].update(cost=0))
+        check("changed_prefix", "relief prefix", lambda s, c, g: g["rounds"][0].update(hidden=True))
+        check("changed_window", "relief flight", lambda s, c, g: g["rounds"][-1].update(bounds_um=[0, 1]))
+        check(
+            "lost_transfer", "relief section", lambda s, c, g: g["rounds"][-1]["change"].update(section=[])
+        )
+        check(
+            "false_contact",
+            "relief wall contact",
+            lambda s, c, g: g["rounds"][-1]["change"].update(
+                layers=[g["rounds"][-1]["change"]["layers"][0], 1]
+            ),
+        )
+        check(
+            "hidden_wall",
+            "relief flight",
+            lambda s, c, g: g["rounds"][-1]["change"].update(unused_barrel_um=[0, 0]),
+        )
+        check(
+            "protected_donor",
+            "relief protected or unbilled",
+            lambda s, c, g: g["rounds"][-1]["change"].update(straightened=route_name),
+        )
+
+        def hide_returns(s, c, g):
             for v in (s, s["reports"][0]):
-                v.update(return_risk=[0,0,0])
-            s["physics"].update(risk_counts=[0,0,0])
+                v.update(return_risk=[0, 0, 0])
+            s["physics"].update(risk_counts=[0, 0, 0])
 
         check("false_return", "face projection", hide_returns)
-        check("drop_operating_limits", "scope must remain a blocked geometry screen",
-              lambda s,c,g: c.update(flight_time="verified"))
+        check(
+            "drop_operating_limits",
+            "scope must remain a blocked geometry screen",
+            lambda s, c, g: c.update(flight_time="verified"),
+        )
         return result
     check(
         "free_rejected_work",
         "round debit",
         lambda s, c, g: next(
-            r
-            for r in g["rounds"]
-            if r.get("provisional") is False and "local_timing" in r
+            r for r in g["rounds"] if r.get("provisional") is False and "local_timing" in r
         ).update(cost=0),
     )
     check(
@@ -366,12 +421,128 @@ def verify(baseline, trial, root=Path("."), *, prefix_sha256=None):
     return report
 
 
+def control_layers(baseline, trial, exe):
+    """Reuse explicit solve requests to isolate the role assignment from trace rules."""
+    import time
+    from common_024 import run, sha
+    from composition import cost
+    from hardware_037 import tokenizer
+
+    data, old, _ = w.cold(baseline)
+    other, new, _ = w.cold(trial)
+    w.need(data == other, "layer input drift")
+    original = old["design"]["request"]
+    request = new["design"]["request"]
+    board = request["board"]
+    count = len(board["copper"])
+    active = [level for level in range(2, count + 1) if str(level) not in board["planes"]]
+    options = [("prior", original)]
+    options += [(str(level), dict(request, bus_control_layer=level)) for level in active]
+    bpe = tokenizer()
+    digest = sha(exe)
+    rows = {}
+    for name, q in options:
+        wire = []
+        start = time.perf_counter()
+        sol = run(q, exe=exe, wire=wire)
+        seconds = time.perf_counter() - start
+        diag = sol["diagnostic"]
+        pairs = diag["length_pairs"]
+        w.need(
+            sha(exe) == digest
+            and sol["expanded"] == sum(diag["work"].values()) <= q["board_limit"]
+            and max(diag["work"].values()) <= board["budget"]
+            and sol["geometry_drc"] is True,
+            "layer sweep debit or geometry",
+        )
+        for record in (old, new):
+            if q == record["design"]["request"]:
+                ref = record["design"]["solution"]
+                w.need(
+                    all(ref[k] == sol[k] for k in ("key", "revision", "expanded", "routes", "open")),
+                    "explicit solve drift",
+                )
+        rows[name] = dict(
+            control=q["bus_control_layer"],
+            planes=q["board"]["planes"],
+            key=sol["key"],
+            revision=sol["revision"],
+            strict=sol["connected"],
+            physical=len(sol["routes"]),
+            opened=sol["open"],
+            expanded=sol["expanded"],
+            checked=len(pairs),
+            failed=sum(p["delta_um"] > p["max_um"] + 1e-8 for p in pairs),
+            missing_required=diag["domains"]["open_counts_timing_planes_required_total"][2],
+            risk=sol["return_risk"],
+            seconds=seconds,
+            **cost(wire, bpe),
+        )
+    return dict(
+        engine=digest,
+        trials=rows,
+        scope="Separate explicit solves. No inherited electrical or fabrication results.",
+    )
+
+
+def verify_runs(directory, repeat, compact):
+    """Bind the two cold runs and the compact reply to one frozen executable."""
+    from peer_061 import blocked_record
+
+    first_request, first, cold_meta = w.cold(directory)
+    query = json.loads(first_request)
+    budget = query["common"]["budget"]
+    limit = budget["time_s"] * 1_000_000
+    projection = blocked_record(first, detail=True, project_lists=True, max_us=limit)
+    costs = {}
+    for label, path in (("initial", directory), ("repeat", repeat), ("compact", compact)):
+        data, reply, meta = w.cold(path)
+        detail = label != "compact"
+        expected = query.copy()
+        if not detail:
+            w.need(expected.pop("detail") is True, "detail flag")
+        w.need(
+            meta["engine"] == cold_meta["engine"]
+            and json.loads(data) == expected
+            and (not detail or first_request == data)
+            and not (path / "package").exists(),
+            "frozen cold run",
+        )
+        record = blocked_record(
+            reply, detail=detail, max_us=limit, project_lists=True, prior=first if detail else None
+        )
+        w.need(projection == record, "compact projection")
+        cost = json.loads((path / "cost.json").read_bytes())
+        w.need(
+            cost["budget"] == budget
+            and cost["seconds"] <= budget["time_s"]
+            and cost["peak_bytes"] <= budget["rss_mib"] * 1048576
+            and 0 < len(cost["affinity"]) <= budget["logical_cpus"]
+            and cost["request_bytes"] == len(data)
+            and cost["reply_bytes"] == (path / "stdout.json").stat().st_size,
+            "cold measurement",
+        )
+        costs[label] = cost
+    return dict(projection, costs=costs)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("trial", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--prefix-sha256", help="trusted earlier stage checkpoint")
+    parser.add_argument("--repeat", type=Path)
+    parser.add_argument("--compact", type=Path)
+    parser.add_argument(
+        "--sweep", type=Path, help="also run explicit control layer comparisons with this executable"
+    )
     q = parser.parse_args()
+    if bool(q.repeat) != bool(q.compact):
+        parser.error("supply both --repeat and --compact")
     report = verify(q.baseline, q.trial, q.root, prefix_sha256=q.prefix_sha256)
+    if q.repeat:
+        report["cold"] = verify_runs(q.trial, q.repeat, q.compact)
+    if q.sweep:
+        report["control_trials"] = control_layers(q.baseline, q.trial, q.sweep)
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))

@@ -364,6 +364,11 @@ def main():
     p.add_argument("--release-each", nargs="*", default=[])
     opt = p.parse_args()
     r = read(opt.input)
+    blocked = "route_screen" in r
+    if blocked:
+        from ddr_witness import audit
+        audit(r)
+        r = r["design"]["solution"]
     geom = Audit(r)
     slots = {}
     for k in sorted(set(r["open"]) - geom.primary - geom.protected):
@@ -390,8 +395,16 @@ def main():
         removed={},
         qualified=False,
         measured=False,
-        scope="Public through-hole coupon. Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
+        scope=("Blocked board, nominal through holes. " if blocked else "Public through-hole coupon. ")
+        + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
+    if blocked:
+        work, limit = r["diagnostic"]["work"], r["board"]["budget"]
+        result.update(
+            revision=r["revision"],
+            remaining=r["diagnostic"]["remaining"],
+            per_net_left={k: limit - work[k] for k in r["open"]},
+        )
     save(opt.out, result)
     print(
         "fixed",

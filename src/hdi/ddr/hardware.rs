@@ -3,33 +3,41 @@
 use super::*;
 
 // Reuse the same single metered solve as the historical controller work.
-// Keep one inner signal sheet available per strobe group if possible.
-// With no spare inner layer, hold the captured reverse face during data
-// routing. Strobe tuning then competes with fewer unrelated outer tracks.
-// The VREF inputs of *both* arrays must share a net; analogue ground
-// aliases or the BOM labels alone cannot establish the voltage reference.
-pub(super) fn routing(b: &Board, req: &mut Value) -> Res<()> {
-    let groups =
-        b.d.coupled
-            .iter()
-            .filter(|pair| {
-                b.d.pairs
-                    .iter()
-                    .any(|(x, y, _)| pair.nets.contains(x) || pair.nets.contains(y))
-            })
-            .count();
-    let inner = (2..b.n()).filter(|l| !b.d.planes.contains_key(l));
-    let reserve_face =
-        groups > 0 && inner.clone().count() <= groups && !b.d.planes.contains_key(&b.n());
-    let nearest = inner
-        .min_by_key(|&l| {
-            b.d.coupled
-                .iter()
-                .map(|c| l.abs_diff(c.reference))
-                .sum::<usize>()
-        })
-        .ok_or("E_DDR no inner control layer")?;
-    let control = if reserve_face { b.n() } else { nearest };
+// The planner may reuse an interior ground layer on a generated deck.
+// This changes the board key. Recompile before locality and route checks.
+pub(super) fn assign(board: &mut Value) -> Res<(usize, Option<Value>)> {
+    let deck: Deck = parse(board)?;
+    let control = deck.control_layer()?;
+    let Some(prior) = deck.planes.get(&control) else {
+        return Ok((control, None));
+    };
+    require(
+        *prior == deck.ground && deck.coupled.iter().all(|p| p.reference != control),
+        "DDR protected reference",
+    )?;
+    let map = board["planes"]
+        .as_object_mut()
+        .ok_or("E_DDR missing planes")?;
+    map.remove(&control.to_string())
+        .ok_or("E_DDR missing control sheet")?;
+    let retained = deck
+        .planes
+        .iter()
+        .filter_map(|(&l, k)| (k == prior && l != control).then_some(l))
+        .collect::<Vec<_>>();
+    Ok((
+        control,
+        Some(json!({"layer":control,"from":prior,"to":"signal",
+        "ground_layers":retained,"return_path":"unverified"})),
+    ))
+}
+
+// Both arrays must share the actual reference input network.
+pub(super) fn routing(b: &Board, req: &mut Value, control: usize) -> Res<()> {
+    require(
+        (1..=b.n()).contains(&control) && !b.d.planes.contains_key(&control),
+        "DDR control layer unavailable",
+    )?;
     let mut references = Map::<String, Set<String>>::new();
     for p in &b.pins {
         if p.array
@@ -147,6 +155,9 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value, detail: bool) -> V {
         "selector":{"policy":spec["placement_policy"],"candidate":d["candidate"],
             "launch":d["layout"]["launch"],"control_layer":d["request"]["bus_control_layer"],
             "references":d["request"]["bus_domains"]["references"]}});
+    if let Some(change) = d.get("layer_assignment") {
+        report["selector"]["layer_assignment"] = change.clone();
+    }
     let mut status = "review_blocked";
     if started.elapsed().as_secs() < seconds {
         report["attempts"] = json!(1);
@@ -159,6 +170,10 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value, detail: bool) -> V {
                             holds.push("open_or_length".into());
                         }
                         d["routed"] = sol["ok"].clone();
+                        report["return_screen"] = json!({
+                            "interruptions":sol["return_risk"][0],"distant_vias":sol["return_risk"][1],
+                            "unused_wall_um":sol["return_risk"][2],"verified":false
+                        });
                         report["copper"] = evidence;
                     }
                     Err(reason) => {
@@ -221,7 +236,13 @@ mod tests {
                 .is_none()
         );
         let layers = board["copper"].as_array().unwrap().len();
-        assert_eq!(req["bus_control_layer"], layers);
+        let control = req["bus_control_layer"].as_u64().unwrap() as usize;
+        assert!((3..layers - 1).contains(&control));
+        assert_eq!(trial["layer_assignment"]["layer"], control);
+        assert_eq!(
+            trial["layer_assignment"]["ground_layers"],
+            json!([2, layers - 1])
+        );
         let mut alternate = q.clone();
         alternate["stack"] = json!("dual_ground");
         let spare = super::super::assemble(&alternate, true).unwrap();
@@ -229,7 +250,17 @@ mod tests {
         assert_eq!(spare["request"]["board_limit"], req["board_limit"]);
         q["candidate"] = trial["candidate"].clone();
         let legacy = super::super::run(&q).unwrap();
-        assert_eq!(legacy["request"]["board"], *board);
+        let mut baseline = board.clone();
+        baseline["planes"][control.to_string()] = trial["layer_assignment"]["from"].clone();
+        assert_eq!(legacy["request"]["board"], baseline);
+        assert!(legacy.get("layer_assignment").is_none());
+        let mut protected: Deck = parse(&baseline).unwrap();
+        protected.coupled[0].reference = control;
+        assert_eq!(protected.control_layer().unwrap(), layers);
+        let mut missing_return: Deck = parse(&baseline).unwrap();
+        missing_return.planes.insert(2, "supply".to_string());
+        assert_eq!(missing_return.control_layer().unwrap(), layers);
+        assert!(spare.get("layer_assignment").is_none());
         assert_eq!(legacy["request"]["board_limit"], req["board_limit"]);
         assert_eq!(legacy["hard_failures"], trial["hard_failures"]);
         assert!(legacy["request"].get("bus_mesh").is_none());
