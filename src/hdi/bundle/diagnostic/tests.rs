@@ -122,3 +122,28 @@ fn invalid_views_are_refused_before_circuit_search() {
             .contains("compact module")
     );
 }
+
+#[test]
+fn power_view_keeps_the_grid_and_margins_of_a_held_edit() {
+    let mut full = failed("limit20/detail");
+    full["engine"] = json!("module_assembly");
+    full["design"]["mixed_cases"] = Value::Null;
+    full["review"]["power"] = json!({"rail_screen":{"status":"FAIL"},"cases":[
+        {"index":0,"conditions":{"ambient_c":45,"max_rise_c":30,"pitch_um":500,"h_w_m2k":10},
+        "solved":{"hotspot":[900,900]},"converged":true,"ok":false,"status":"limit_exceeded",
+        "rise_k":23.2,"drop_margin_mv":-1.25,"headroom_mv":330.5}
+    ]});
+    let snapshot = Snapshot::capture(&full).unwrap();
+    let view = snapshot.project(&View::Power {}).unwrap();
+    let row = &view["cases"][0];
+    assert_eq!(row["ok"], false);
+    assert_eq!(row["pitch_um"], 500);
+    assert_eq!(row["h_w_m2k"], 10);
+    assert_eq!(row["headroom_mv"], 330.5);
+    assert_eq!(row["drop_margin_mv"], -1.25);
+    assert!(row.get("channel").is_none());
+    full["review"]["power"]["cases"][0]["conditions"]["pitch_um"] = json!(250);
+    assert_ne!(snapshot.digest, Snapshot::capture(&full).unwrap().digest);
+    full["review"]["power"]["cases"][0]["conditions"] = Value::Null;
+    assert!(Snapshot::capture(&full).is_err());
+}

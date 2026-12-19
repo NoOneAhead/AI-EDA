@@ -419,7 +419,34 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
             "DC budget requires complete acquisition cases",
         )?;
     }
-    if let Some(screens) = d.get("physical").or_else(|| d.get("mixed_cases")) {
+    // The load deck comes from verified part models. Its operating points
+    // must follow the actual post-access copper, including on reopen.
+    let module = if d["source"]["op"] == "module_assembly" {
+        brief::modules::transfer::screen::cases(&d["source"])?
+    } else {
+        None
+    };
+    if module.is_some() {
+        require(
+            conditions.is_none()
+                && [
+                    "physical",
+                    "mixed_cases",
+                    "regulation",
+                    "sensor_spec",
+                    "dc_budget",
+                    "power_cases",
+                ]
+                .iter()
+                .all(|k| d.get(k).is_none()),
+            "module rail screen cannot be overridden",
+        )?;
+    }
+    if let Some(screens) = module
+        .as_ref()
+        .or_else(|| d.get("physical"))
+        .or_else(|| d.get("mixed_cases"))
+    {
         let mixed = d.get("mixed_cases");
         if mixed.is_some() {
             require(
@@ -438,7 +465,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
                 && if mixed.is_some() {
                     cases.len() == 2 * parse::<usize>(&d["source"]["analog"]["channels"])?
                 } else {
-                    pending || screens["all_screens_met"].is_boolean()
+                    module.is_some() || pending || screens["all_screens_met"].is_boolean()
                 },
             "power cases",
         )?;
@@ -459,7 +486,13 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
                 let v = trace.case(i, || answers.next())?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
-                if let Some(dc) = budget {
+                if module.is_some() {
+                    pass &= brief::modules::transfer::screen::assess(&d["source"], &mut row, &v)?;
+                    if req.detail {
+                        row["conditions"] = case["conditions"].clone();
+                        row["solved"] = v;
+                    }
+                } else if let Some(dc) = budget {
                     let check = analog::physical::dc_check(dc, analog::physical::pair_mv(&v)?)?;
                     pass &= check["ok"] == true;
                     row["dc"] = check;
@@ -500,6 +533,10 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
                 holds.push("power_or_thermal");
             }
             power = json!({"ok":pass,"cases":rows,"scope":"declared rail screens only"});
+            if module.is_some() {
+                power["rail_screen"] =
+                    brief::modules::transfer::screen::summary(&d["source"], &rows)?;
+            }
         } else {
             power = json!({"status":"input_open"});
         }

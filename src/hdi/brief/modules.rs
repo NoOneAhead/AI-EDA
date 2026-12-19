@@ -411,6 +411,19 @@ pub(super) fn compile(
 }
 
 pub(in crate::hdi) fn material(spec: &Value) -> V {
+    select_material(spec).map_err(|reason| {
+        if spec["op"] == "module_assembly" && spec.get("copper_um").is_some() {
+            format!(
+                "E_MODULE_BOARD copper_um={} laminate_entry={} {reason}",
+                spec["copper_um"], spec["laminate_entry"]
+            )
+        } else {
+            reason
+        }
+    })
+}
+
+fn select_material(spec: &Value) -> V {
     let entry = spec.get("laminate_entry").map(parse::<u64>).transpose()?;
     let m = if spec["layers"] == 2 {
         require(
@@ -447,6 +460,13 @@ pub(in crate::hdi) fn material(spec: &Value) -> V {
 pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
     if spec["op"] == "module_assembly" {
         carrier::project::check_conditions(common, spec)?;
+        if spec.get("copper_um").is_some() {
+            require(
+                spec["layers"] == 4 && spec["plane_policy"] == "bypass",
+                "module copper schedule requires four-layer plane selection",
+            )?;
+            spec["material"] = material(spec)?;
+        }
         spec["common"] = common.clone();
         return Ok(());
     }

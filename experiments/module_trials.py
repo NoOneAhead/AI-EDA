@@ -22,8 +22,8 @@ def patched(original, changes):
     for change in changes:
         op = change["op"]
         if op == "constrain":
-            assert {"op"} < set(change) <= {"op", "electrical", "size_mm", "layers"}
-            for key in ("size_mm","layers"):
+            assert {"op"} < set(change) <= {"op", "electrical", "size_mm", "layers", "copper_um", "laminate_entry"}
+            for key in ("size_mm","layers","copper_um","laminate_entry"):
                 if key in change:
                     q["brief"][key] = deepcopy(change[key])
             if "electrical" in change:
@@ -95,8 +95,8 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         change = log["preview"]["impact"]
         fields = [v["execution"]["brief"] for v in (before, head)]
         assert change.get("board", {}) == {
-            k: dict(before=fields[0][k], after=fields[1][k])
-            for k in ("layers", "size_mm") if fields[0][k] != fields[1][k]
+            k: dict(before=fields[0].get(k), after=fields[1].get(k))
+            for k in ("layers", "size_mm", "copper_um", "laminate_entry") if fields[0].get(k) != fields[1].get(k)
         }
         a, b = (v.get("electrical", {}) for v in fields)
         assert change.get("electrical", {}) == {
@@ -181,6 +181,10 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             fabrication=fab.inspect(d, files, src, identity, cold, True, ".", True),
         )
     modules = module_readback.inspect(brief, d, head)
+    if "rail_screen" in brief.get("electrical", {}):
+        from module_screen import verify_review
+
+        verify_review(d, src, review, head)
     return dict(
         identity=identity,
         modules=modules,
@@ -2305,12 +2309,22 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target, sta
     if "candidate" in refused or "audit" in record:
         notice = refused["candidate"]
         direct = read(target / "build.json")
-        detail = read(target / "blocked.json")
         assert direct["frozen"] == frozen and patched(q, step["changes"]) == read(target / "input.json")
-        for key in ("failure", "risk", "holds", "power", "thermal_search", "open"):
-            assert notice.get(key) == direct["reply"].get(key)
+        if "rail_screen" in notice:
+            detail = {"review": read(target / "package/review.json")}
+            receipt = read(target / "package/receipt.json")
+            assert direct["reply"]["status"] == "structure_only"
+            assert notice["power"] == receipt["power"]
+            assert notice["holds"] == receipt["holds"]
+            assert notice["rail_screen"] == direct["reply"]["rail_screen"]
+            assert notice["risk"] == "engineering_hold"
+        else:
+            detail = read(target / "blocked.json")
+            for key in ("failure", "risk", "holds", "power", "thermal_search", "open"):
+                assert notice.get(key) == direct["reply"].get(key)
+            assert notice["risk"] == "design_blocked"
         assert notice["written"] is False and not notice["artifacts"]
-        assert notice["independent_review"] == "UNKNOWN" and notice["risk"] == "design_blocked"
+        assert notice["independent_review"] == "UNKNOWN"
         assert notice["failure"] == "power_or_thermal" and notice["open"] == []
         assert not {"review", "design", "routes"} & notice.keys()
         query, reply = refused["next"], record["audit"]
@@ -2323,6 +2337,10 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target, sta
         for row, measured in zip(cases, detail["review"]["power"]["cases"], strict=True):
             assert all(row[k] == measured[k] for k in ("index", "status", "rise_k"))
             assert row["hotspot"] == measured["solved"]["hotspot"]
+            if "rail_screen" in notice:
+                assert all(row[k] == measured[k] for k in ("ok", "converged", "headroom_mv", "drop_margin_mv"))
+                assert all(row[k] == measured["conditions"][k] for k in ("ambient_c", "pitch_um", "h_w_m2k"))
+                assert row["limit_k"] == measured["conditions"]["max_rise_c"]
         assert len(cases) == notice["power"]["cases"] and not notice["power"]["ok"]
         assert max(row["rise_k"] for row in cases) == notice["power"]["max_rise_k"]
         assert record["extra"] == record["transport"][offset + 1:-2]
@@ -2924,6 +2942,10 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("rail_grid"):
+        from module_screen import audit
+
+        return audit(root, api)
     if plan.get("layer_edits"):
         from module_layers import audit
 

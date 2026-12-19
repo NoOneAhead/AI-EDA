@@ -216,19 +216,20 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
 fn structural(req: &Request, full: &Value) -> bool {
     let report = &full["review"];
     req.op == "hardware_project"
-        && matches!(
-            full["engine"].as_str(),
-            Some(
-                "analog_capture"
-                    | "can485_design"
-                    | "usb_uart"
-                    | "buck_layout"
-                    | "bga_controller"
-                    | "ddr_controller"
-                    | "phase_bridge"
-                    | "ether_controller"
-            )
-        )
+        && (full["engine"] == "module_assembly" && report["power"]["rail_screen"].is_object()
+            || matches!(
+                full["engine"].as_str(),
+                Some(
+                    "analog_capture"
+                        | "can485_design"
+                        | "usb_uart"
+                        | "buck_layout"
+                        | "bga_controller"
+                        | "ddr_controller"
+                        | "phase_bridge"
+                        | "ether_controller"
+                )
+            ))
         && full["status"] != "time_budget"
         && full["ok"] == false
         && report["ok"] == false
@@ -687,6 +688,16 @@ fn module_surface(design: &Value, review: &Value) -> Value {
         }
         let mut summary = json!({"repairs":repairs,"bridges":count(&trace["bridges"]),
             "planes":design["board"]["planes"]});
+        if let Some(s) = surface.get("spread") {
+            summary["spread_pads"] = json!(
+                s["actions"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|v| &v["pin"])
+                    .collect::<Vec<_>>()
+            );
+        }
         let final_copper = &review["surface_screen"];
         if let Some(issues) = final_copper["openings"].as_object() {
             summary["pending_nets"] = json!(issues.keys().collect::<Vec<_>>());
@@ -907,6 +918,15 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             }
             if full["design"]["cleanup"].get("surface").is_some() {
                 answer["surface_estimate"] = module_surface(&full["design"], &full["review"]);
+            }
+        }
+        if let Some(s) = full["review"]["power"].get("rail_screen") {
+            answer["rail_screen"] = s.clone();
+            if hold {
+                answer["risk"] = json!("engineering_hold");
+                answer["hint"] = json!(
+                    "Review the failing cases. Recheck the load and cooling assumptions, adjust the stack or power topology and rerun."
+                );
             }
         }
         delivery(&mut answer, stored, out);

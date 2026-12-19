@@ -173,10 +173,17 @@ def package(pkg, *, parent=None):
               and final["dft"]["key"] == d["key"] and src["fixture"] == d["fixture"]
               and final["ok"] is True and final["trunks"]["ok"] is True
               and final["bypass"] == receipt["links"], "E_PHASE_FINAL")
+    regulated_screen = receipt.get("engine") == "module_assembly" and (
+        "rail_screen" in receipt["execution"]["brief"].get("electrical", {})
+    )
+    if regulated_screen:
+        from module_screen import verify_review
+
+        verify_review(d, src, review, receipt)
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "usb_uart", "ddr_controller"}
+            and (regulated_screen or receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "usb_uart", "ddr_controller"})
             and held["status"] == d["status"] == "structure_only"
             and d["holds"] == held["holds"]
             and (phase or integrated or memory or receipt["holds"] == held["holds"])

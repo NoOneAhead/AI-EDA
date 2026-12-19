@@ -395,11 +395,22 @@ fn execute(
         spec["coupled"] = json!(req.coupled);
     }
     if q.get("copper_um").is_some() || q.get("laminate_entry").is_some() {
+        if spec["op"] == "module_assembly"
+            && (req.layers != 4 || req.copper_um.is_none() || spec["plane_policy"] != "bypass")
+        {
+            return Err(
+                "E_MODULE_BOARD copper_um requires a four-layer assembly with a bypass plane"
+                    .into(),
+            );
+        }
         require(
             (common.is_some() || stage == "compile")
                 && req.instances.is_some()
                 && req.copper_um.is_some()
-                && spec["op"] == "mixed_capture"
+                && matches!(
+                    spec["op"].as_str(),
+                    Some("mixed_capture" | "module_assembly")
+                )
                 && req.layers == 4,
             "copper schedule requires a structured four-layer project",
         )?;
@@ -408,7 +419,10 @@ fn execute(
             spec["laminate_entry"] = json!(req.laminate_entry.ok_or("E_PROJECT laminate entry")?);
         }
         if stage == "compile" {
-            modules::material(&spec)?;
+            let material = modules::material(&spec)?;
+            if spec["op"] == "module_assembly" {
+                spec["material"] = material;
+            }
         }
     }
     if let Some(c) = common
@@ -760,6 +774,10 @@ fn execute(
                     .reduce(f64::max);
                 ans["power"] =
                     json!({"ok":review["power"]["ok"],"max_rise_k":peak,"cases":rows.len()});
+            }
+            if let Some(screen) = review["power"].get("rail_screen") {
+                ans["power"]["rail_screen"] = screen.clone();
+                ans["rail_screen"] = screen.clone();
             }
             if limits.is_some() && spec["op"] == "bga_controller" {
                 ans["thermal_k"] = ans["power"]["max_rise_k"].clone();

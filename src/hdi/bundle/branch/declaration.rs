@@ -25,6 +25,10 @@ enum Change {
         #[serde(default, deserialize_with = "supplied")]
         layers: Option<usize>,
         #[serde(default, deserialize_with = "supplied")]
+        copper_um: Option<[i32; 4]>,
+        #[serde(default, deserialize_with = "supplied")]
+        laminate_entry: Option<u64>,
+        #[serde(default, deserialize_with = "supplied")]
         size_mm: Option<[serde_json::Number; 2]>,
     },
     Set {
@@ -64,10 +68,16 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
         Change::Constrain {
             electrical,
             layers,
+            copper_um,
+            laminate_entry,
             size_mm,
         } => {
             require(
-                electrical.is_some() || layers.is_some() || size_mm.is_some(),
+                electrical.is_some()
+                    || layers.is_some()
+                    || size_mm.is_some()
+                    || copper_um.is_some()
+                    || laminate_entry.is_some(),
                 "empty module constraints",
             )?;
             if let Some(fields) = electrical {
@@ -78,6 +88,12 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
             }
             if let Some(n) = layers {
                 brief["layers"] = json!(n);
+            }
+            if let Some(foil) = copper_um {
+                brief["copper_um"] = json!(foil);
+            }
+            if let Some(entry) = laminate_entry {
+                brief["laminate_entry"] = json!(entry);
             }
             if let Some(size) = size_mm {
                 brief["size_mm"] = json!(size);
@@ -227,7 +243,7 @@ impl Branch {
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         if let Some(impact) = &mut next.impact {
-            for field in ["size_mm", "layers"] {
+            for field in ["size_mm", "layers", "copper_um", "laminate_entry"] {
                 let before = &parent.index["execution"]["brief"][field];
                 let after = &q["brief"][field];
                 if before != after {
@@ -247,6 +263,11 @@ impl Branch {
                     })
                     .collect::<serde_json::Map<_, _>>();
                 impact["electrical"] = Value::Object(delta);
+            }
+            let from = parent.index["power"].get("rail_screen");
+            let to = next.index["power"].get("rail_screen");
+            if from.is_some() || to.is_some() {
+                impact["rail_screen"] = json!({"before":from,"after":to});
             }
             if let Some(new) = b["source"].get("transfer") {
                 let summary = brief::modules::transfer::summary;
@@ -386,6 +407,9 @@ mod tests {
         for value in [
             json!({"op":"constrain","layers":null,"size_mm":[52,38]}),
             json!({"op":"constrain","layers":-1}),
+            json!({"op":"constrain","copper_um":null}),
+            json!({"op":"constrain","copper_um":[35,70]}),
+            json!({"op":"constrain","laminate_entry":null}),
             json!({"op":"constrain","size_mm":[12]}),
             json!({"op":"constrain","size_mm":["12",45]}),
             json!({"op":"constrain","layers":2,"electrical":null}),

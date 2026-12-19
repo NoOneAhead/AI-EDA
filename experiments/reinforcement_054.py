@@ -97,12 +97,30 @@ def replay_flare(src, extra):
 
     after = recover(src["routes"], stage["before_balance"], trace["after_sha256"])
     before = recover(after, stage["restore"], trace["before_sha256"])
+    replay_profiles(src["board"], before, after, trace, extra["stress"])
+    for old, new in zip(after, src["routes"], strict=True):
+        if old == new:
+            continue
+        key = old["net"]
+        bal = extra["balance"]
+        need(key == new["net"] == bal["net"], "unexpected post-flare route")
+        restored = deepcopy(old)
+        for bridge in bal["bridges"]:
+            for a, z in zip(bridge["points"], bridge["points"][1:]):
+                restored.setdefault("width_um", {})[str(len(restored["lines"]))] = bal[
+                    "width_um"
+                ]
+                restored["lines"].append([a, z, bal["layer"]])
+        need(restored == new, "unreplayed balancing edit")
+
+
+def replay_profiles(b, before, after, trace, stress):
+    """Replay variable widths on the exact pre-probe copper and force pads."""
+    need(canonical(before) == trace["before_sha256"], "stale flare source")
     current = deepcopy(before)
     by_net = {r["net"]: r for r in current}
     changed = set()
-    b = src["board"]
     rules = b["rules"]
-    stress = extra["stress"]
     terminals = {}
     for p in b["parts"]:
         q = p["rot"] // 90
@@ -175,20 +193,6 @@ def replay_flare(src, extra):
         current == after and canonical(current) == trace["after_sha256"],
         "misapplied thermal width transaction",
     )
-    for old, new in zip(after, src["routes"], strict=True):
-        if old == new:
-            continue
-        key = old["net"]
-        bal = extra["balance"]
-        need(key == new["net"] == bal["net"], "unexpected post-flare route")
-        restored = deepcopy(old)
-        for bridge in bal["bridges"]:
-            for a, z in zip(bridge["points"], bridge["points"][1:]):
-                restored.setdefault("width_um", {})[str(len(restored["lines"]))] = bal[
-                    "width_um"
-                ]
-                restored["lines"].append([a, z, bal["layer"]])
-        need(restored == new, "unreplayed balancing edit")
 
 
 def chain(trial, routes, board):

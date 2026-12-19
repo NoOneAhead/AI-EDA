@@ -316,6 +316,81 @@ fn rank(
     Ok(ranked)
 }
 
+// A declared power fixture supplies watts before test access, with no
+// measured hotspot yet. Reuse the local flare profiles, but check the
+// actual bypass contract instead of assuming an oscillator is present.
+pub(in crate::hdi) fn spread_pads(
+    b: &Board,
+    runs: &mut [Run],
+    bypass: &Value,
+    dissipation: &Value,
+) -> V {
+    require(
+        b.n() == 4 && b.d.probes.is_empty() && runs.iter().all(|r| r.probe.is_none()),
+        "pre-access power spreading",
+    )?;
+    let watts: Map<String, f64> = parse(dissipation)?;
+    let limit =
+        b.d.rules
+            .power
+            .as_ref()
+            .and_then(|v| v["spread_max_um"].as_i64())
+            .filter(|w| (2..=1600).contains(w))
+            .unwrap_or(0) as i32;
+    let mut pads: Vec<_> = b
+        .pins
+        .iter()
+        .filter(|p| {
+            p.l == 1
+                && watts.get(&p.id).is_some_and(|w| *w > 0.)
+                && unlocked(b, &p.net)
+                && b.plane(&p.net).is_some()
+        })
+        .collect();
+    pads.sort_by(|a, z| watts[&z.id].total_cmp(&watts[&a.id]).then(a.id.cmp(&z.id)));
+    let mut actions = vec![];
+    let mut tried = 0;
+    let before = hash(&json!(runs).to_string());
+    'next: for pin in pads.into_iter().take(MAX_TRIALS) {
+        let idx = index(runs, &pin.net)?;
+        let world = route::replay(b, runs)?;
+        if !isolated(&world, pin, &Set::new()) {
+            continue;
+        }
+        let mut choices: Vec<_> = (0..runs[idx].lines.len())
+            .filter_map(|i| plan(&world, &runs[idx], i, pin, watts[&pin.id], limit))
+            .collect();
+        choices.sort_by(|a, z| z.saved_squares.total_cmp(&a.saved_squares));
+        for edit in choices {
+            if tried >= MAX_TRIALS || actions.len() >= MAX_EDITS {
+                break 'next;
+            }
+            tried += 1;
+            let mut next = runs.to_vec();
+            if !revise(&mut next[idx], &edit)
+                || !b.verify(&next).is_ok_and(|open| open.is_empty())
+                || !route::power_audit(b, &next).is_ok_and(|r| r["ok"] == true)
+                || fanout::check_bypass(b, &next, bypass).is_err()
+            {
+                continue;
+            }
+            let Ok(report) = compose::process::surface(b, &next) else {
+                continue;
+            };
+            if report["openings"] != json!({}) || report["balance"]["all_within_15"] != true {
+                continue;
+            }
+            runs.clone_from_slice(&next);
+            actions.push(edit);
+            continue 'next;
+        }
+    }
+    Ok(
+        json!({"before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
+        "tried":tried,"actions":actions,"scope":"Pre-probe width selection. Check all final copper, grid and cooling cases."}),
+    )
+}
+
 /// Input includes a fresh thermal route hash bound to the actual solve.
 /// Return a separate candidate. Recheck both voltage order grids and cold
 /// stress margins before replacing any caller-owned copper.

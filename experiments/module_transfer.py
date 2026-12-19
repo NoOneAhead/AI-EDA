@@ -497,6 +497,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         "ac",
         "tolerance",
         "rail_load_ma",
+        "rail_screen",
     }
     mode = t.get("tolerance", "nominal")
     assert mode in ("nominal", "corners", "interval")
@@ -506,7 +507,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         assert t["source_ohm"] > 0 and t["load_ohm"] > 0 and len(t.get("ac", [])) <= 16
         assert t["input"] != t["output"] == tr["output"]
     else:
-        assert set(t) == {"rail_load_ma"}
+        assert set(t) in ({"rail_load_ma"}, {"rail_load_ma", "rail_screen"})
         assert not {"output", "dc_v", "ac", "corners"}.intersection(tr)
     ledger = {}
     digest, conflicts, identities, nodes, fixed, passive, amps, tolerances = network(
@@ -524,6 +525,15 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     result = dict(status="conditional", eir_sha256=digest, rating_conflicts=conflicts)
     if rails:
         result["rails"] = rails
+    assert ("rail_screen" in t) == ("rail_screen" in tr)
+    if "rail_screen" in t:
+        from module_screen import verify_loads
+
+        assert rails and not amps and "input" not in t
+        verify_loads(
+            t, tr["rail_screen"], cards, assignments,
+            dict(spec["composition"]["ir"]["roles"]), fixed, passive, rails
+        )
     if "input" not in t:
         return result
     dc = bias.real

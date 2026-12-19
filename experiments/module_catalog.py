@@ -398,7 +398,10 @@ def verify_measurements(root, inputs, edits):
         )
         if brief[k] == brief[parent]:
             impact = log["preview"]["impact"]
-            assert impact["board"] and "electrical" not in impact
+            if "electrical" in impact:
+                assert set(impact["electrical"]) == {"rail_screen"}
+            else:
+                assert impact["board"]
         for field in ["opened", "restored"]:
             assert log[field]["transfer"] == brief[parent]
         for field in ["committed", "cold", "preview"]:

@@ -84,16 +84,41 @@ impl Snapshot {
         }
         let mut cases = vec![];
         if let Some(rows) = review["power"]["cases"].as_array() {
-            let source = d["mixed_cases"]["cases"]
-                .as_array()
-                .ok_or("E_PACKAGE missing conditions")?;
+            let screened =
+                full["engine"] == "module_assembly" && review["power"]["rail_screen"].is_object();
+            let source = if screened {
+                rows
+            } else {
+                d["mixed_cases"]["cases"]
+                    .as_array()
+                    .ok_or("E_PACKAGE missing conditions")?
+            };
             require(source.len() == rows.len(), "diagnostic case count")?;
             for (index, (row, case)) in rows.iter().zip(source).enumerate() {
                 require(row["index"] == index, "diagnostic case order")?;
-                cases.push(json!({"index":index,"channel":case["channel"],
-                    "ambient_c":case["conditions"]["ambient_c"],"limit_k":case["conditions"]["max_rise_c"],
-                    "rise_k":row["rise_k"],"status":row["status"],"ok":row["combined"]["ok"],
-                    "hotspot":row["solved"]["hotspot"]}));
+                let c = &case["conditions"];
+                let mut status = json!({"index":index,
+                    "ambient_c":c["ambient_c"],"limit_k":c["max_rise_c"],
+                    "rise_k":row["rise_k"],"status":row["status"],
+                    "hotspot":row["solved"]["hotspot"]});
+                if screened {
+                    require(
+                        c["pitch_um"].is_number()
+                            && c["h_w_m2k"].is_number()
+                            && row["ok"].is_boolean(),
+                        "diagnostic grid conditions",
+                    )?;
+                    for key in ["pitch_um", "h_w_m2k"] {
+                        status[key] = c[key].clone();
+                    }
+                    for key in ["ok", "converged", "headroom_mv", "drop_margin_mv"] {
+                        status[key] = row[key].clone();
+                    }
+                } else {
+                    status["channel"] = case["channel"].clone();
+                    status["ok"] = row["combined"]["ok"].clone();
+                }
+                cases.push(status);
             }
         }
         // A board key alone does not bind copper, the request, or the load cases.

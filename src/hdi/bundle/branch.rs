@@ -109,6 +109,10 @@ impl Rejection {
             .unwrap_or_default();
         self.summary = json!({"engine":full["engine"],"written":false,"holds":full["holds"],"production":false,"qualified":false,"measured":false});
         module_failure(full, attempts, false, &mut self.summary);
+        if let Some(check) = full["review"]["power"].get("rail_screen") {
+            self.summary["rail_screen"] = check.clone();
+            self.summary["risk"] = json!("engineering_hold");
+        }
         let mut slot = readonly::Slot::default();
         if diagnostic::attach(full, None, Some(&mut slot), &mut self.summary).is_ok() {
             self.failure = slot.failure;
@@ -166,6 +170,9 @@ impl State {
         if status != "file" {
             if let Some(t) = self.screen.get("precision") {
                 r["precision"] = t.clone();
+            }
+            if let Some(s) = self.index["power"].get("rail_screen") {
+                r["rail_screen"] = s.clone();
             }
             if let Some(t) = self.design["source"].get("transfer") {
                 r["transfer"] = brief::modules::transfer::summary(t);

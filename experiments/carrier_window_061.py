@@ -35,6 +35,17 @@ def check_stitches(expected, brief, base, candidate):
     check(target == index(candidate["coupled"]), "E_PAIR_WINDOW")
 
 
+def stricter_limits(common, supplied):
+    """Only stricter electrical screens on structured development assemblies."""
+    constrained = dict(common)
+    for k in ("dc_path_drop_fraction_max", "max_temperature_rise_c"):
+        v = supplied.get(k)
+        check(type(v) in (int, float) and 0 < v <= common[k], "E_COMMON")
+        constrained[k] = v
+    check(canonical(constrained) == canonical(supplied), "E_COMMON")
+    return constrained
+
+
 def public_common(package=None, *, stitch_base=None):
     # The caller can supply a component root, never a replacement contract.
     from common_024 import __file__ as base
@@ -70,6 +81,11 @@ def public_common(package=None, *, stitch_base=None):
             check(canonical(expected["brief"]) == canonical(brief)
                   and execution_matches(index, expected), "E_COMMON")
             common = expected["common"]
+        elif (index.get("engine") == "module_assembly"
+              and "text" not in brief and "instances" in brief
+              and "rail_screen" in brief.get("electrical", {})
+              and brief == execution.get("brief")):
+            common = stricter_limits(common, execution["common"])
     # Historical hardware_brief reviews carry no proof of per-project overrides.
     for source in (raw, execution):
         check("common" not in source or canonical(source["common"]) == canonical(common), "E_COMMON")

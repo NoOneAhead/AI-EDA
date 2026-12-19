@@ -5,6 +5,7 @@ use crate::{electric, erc::Role};
 use electric::board::{branches, model};
 use std::collections::BTreeMap;
 mod endpoints;
+pub(in crate::hdi) mod screen;
 mod supply;
 
 #[derive(Deserialize, Default, PartialEq)]
@@ -312,7 +313,15 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         spec["op"] == "module_assembly",
         "electrical fixture requires a module assembly",
     )?;
-    let (signal, loads) = supply::fixture(raw)?;
+    let mut fixture = raw.clone();
+    let screen = fixture
+        .as_object_mut()
+        .and_then(|o| o.remove("rail_screen"));
+    let (signal, loads) = supply::fixture(&fixture)?;
+    valid(
+        screen.is_none() || (signal.is_none() && !loads.is_empty()),
+        "rail_screen supports regulated DC loads without a signal source",
+    )?;
     let (m, tolerances) = circuit(&spec["composition"]["ir"], signal.as_ref(), &loads)?;
     let mut select = supply::measures(&m)?;
     let regulated = !select.is_empty();
@@ -323,6 +332,15 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     if let Some(t) = &signal {
         select.push(format!("v:{}", t.output));
     }
+    if screen.is_some() {
+        valid(regulated, "rail_screen requires a regulated supply")?;
+        for part in m["parts"].as_array().ok_or("E_MODULE_MODEL components")? {
+            if part["type"] == "R" {
+                let id = text(part, "id")?;
+                select.extend([format!("i:{id}"), format!("w:{id}")]);
+            }
+        }
+    }
     let dc = solve(&m, &json!({"op":"dc","select":select}))?;
     spec["electrical"] = raw.clone();
     spec["transfer"] = json!({"status":"conditional","devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"]});
@@ -332,6 +350,9 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         report["rail_scope"] = json!(
             "Nominal DC at 25 C, fixed setpoints, explicit loads and positive amplifier output current only. No PCB drops, tolerance of active devices, effective capacitance, transient, stability or thermal qualification."
         );
+    }
+    if let Some(raw) = screen {
+        spec["transfer"]["rail_screen"] = screen::derive(spec, &raw, &m, &dc, &loads)?;
     }
     let Some(t) = signal else {
         spec["transfer"]["scope"] = spec["transfer"]["rail_scope"].clone();

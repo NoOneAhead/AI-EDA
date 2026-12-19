@@ -385,12 +385,18 @@ def substitution(folder, api, cases, exe=None):
 
 def price(folder, api, exe=None, before=None):
     """Time identical, complete CLI requests before/after. Also price the new condition separately."""
+    cases, edits, _ = inputs()
+    targets = {k: k + "_range" for k in cases if k + "_range" in edits}
+    return compare_cost(folder, api, cases, targets, "interval", exe, before)
+
+
+def compare_cost(folder, api, cases, targets, flag, exe=None, before=None):
+    """Compare original calls twice per binary and opt-in calls twice on the new one."""
     from tempfile import TemporaryDirectory
 
     root = folder / "cost.json"
-    cases, edits, _ = inputs()
     frozen = read(folder / "freeze.json")["frozen"]
-    deck = {k: cases[k] for k in cases if k + "_range" in edits}
+    deck = {k: cases[k] for k in targets}
     if exe:
         assert before and api.fingerprint(exe) == frozen
         other = api.fingerprint(before)
@@ -408,7 +414,7 @@ def price(folder, api, exe=None, before=None):
             group = {}
             with TemporaryDirectory(dir="build") as tmp:
                 for k in deck:
-                    name = k + "_range" if stricter else k
+                    name = targets[k] if stricter else k
                     job = cases[name]
                     dest = Path(tmp).resolve().relative_to(Path.cwd()) / k
                     answer, cost = api.measure(binary, job, dest, bpe)
@@ -427,7 +433,7 @@ def price(folder, api, exe=None, before=None):
                         revision=answer["revision"],
                         receipt=sha(dest / "receipt.json"),
                     )
-            blocks.append(dict(engine=sha(binary), interval=stricter, cases=group))
+            blocks.append({"engine": sha(binary), flag: stricter, "cases": group})
         assert other == api.fingerprint(before) and frozen == api.fingerprint(exe)
         save(root, dict(before=other, after=frozen, blocks=blocks))
     study = read(root)
@@ -443,11 +449,11 @@ def price(folder, api, exe=None, before=None):
     ):
         assert (
             record["engine"] == study[program]["executable"]
-            and record["interval"] is strict
+            and record[flag] is strict
         )
         assert record["cases"].keys() == deck.keys()
         for k, r in record["cases"].items():
-            name = k + "_range" if strict else k
+            name = targets[k] if strict else k
             path = folder / name / "package/receipt.json"
             assert r["input_sha256"] == sha256(enc(cases[name])).hexdigest()
             assert r["revision"] == read(path)["revision"] and r["receipt"] == sha(path)

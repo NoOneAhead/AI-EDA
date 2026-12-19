@@ -4,6 +4,7 @@
 use super::*;
 mod elbow;
 pub(super) mod flare;
+pub(in crate::hdi) use flare::spread_pads;
 mod foot;
 mod leaf;
 pub(in crate::hdi) mod mixed;

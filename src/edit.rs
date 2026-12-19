@@ -388,6 +388,9 @@ pub fn error(msg: &str) -> Value {
         "E_AUTO" if msg.contains("exhausted geometric candidates") => {
             "Check the listed part's edge and proximity requirements. Enlarge size_mm or select a smaller compatible package."
         }
+        "E_MODULE_BOARD" if msg.contains("copper_um") => {
+            "Select a compatible four-layer copper_um and laminate_entry from the stack library, or omit both to use the default stack"
+        }
         "E_MODULE_BOARD" => {
             "Set layers to 2 or 4 and size_mm to two dimensions between 12 and 200 mm"
         }

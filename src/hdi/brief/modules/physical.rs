@@ -528,7 +528,11 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
     if spec["layers"] == 2 {
         board::two_layer::apply(&mut q, &spec["material"])?;
     } else {
-        assembly::stock::apply(&mut q["board"], &spec["material"])?;
+        if spec["material"].get("line_gap_um").is_some() {
+            assembly::heavy::install(&mut q["board"], &spec["material"])?;
+        } else {
+            assembly::stock::apply(&mut q["board"], &spec["material"])?;
+        }
         if spec["plane_policy"] == "bypass" {
             q["board"]["rules"]["mask_dam_um"] = json!(100);
         }
@@ -794,10 +798,19 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
                         carrier::compose::process::ground(&updated, &mut balanced, &json!(links))?;
                 }
             }
+            let mut result = json!({"fill":fill,"bridge":bridge,"ground":ground,"trim":trim});
+            if spec["electrical"]["rail_screen"]["spread"] == true {
+                result["spread"] = carrier::thermal_repair::spread_pads(
+                    &updated,
+                    &mut balanced,
+                    &json!(links),
+                    &spec["transfer"]["rail_screen"]["watts"],
+                )?;
+            }
             s["board"] = json!(updated.d);
             s["key"] = json!(updated.key);
             routes = balanced;
-            json!({"fill":fill,"bridge":bridge,"ground":ground,"trim":trim})
+            result
         };
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});

@@ -1166,15 +1166,22 @@ def inspect_planes(source, board, assignments, links, runs):
     fanout = Counter(assignments.values())
     chosen = min(loads, key=lambda k: (-loads[k], -fanout[k], k), default="GND")
     assert board["planes"] == {"2": "GND", "3": chosen}
-    assert board["ground"] == "GND" and board["line"] == 150
+    if "copper_um" in source:
+        assert source["copper_um"] == board["copper"]
+    if max(board["copper"]) > 35:
+        line, gap = read("library/laminate/heavy.json")["screen"]["line_gap_um"]
+        assert "copper_um" in source
+    else:
+        line = gap = 150
+    assert board["ground"] == "GND" and board["line"] == line and board["gap"] == gap
     wider = {}
     for run in runs:
         for index, width in run.get("width_um", {}).items():
-            assert run["net"] == "GND" and 150 <= width <= 1600 and width % 2 == 0
+            assert run["net"] == "GND" and line <= width <= 1600 and width % 2 == 0
             assert 0 <= int(index) < len(run["lines"])
             wider[index] = width
     if wider:
-        assert rules["width_um"] == {"GND": 150}
+        assert rules["width_um"] == {"GND": line}
         terminals = sorted(k for k, net in assignments.items() if net == "GND")
         bound = rules["power"]["paths"][0]["terminals"]
         assert sorted(bound) == terminals
