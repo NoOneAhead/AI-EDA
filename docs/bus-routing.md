@@ -22,6 +22,7 @@
 |[首个可用远端孔](../output/bus-study/window.json)|f2b8bd69 / 25cfb121|104 / 104|90 / 0 / 0|740,077|477|969 / 250 / 239,964|
 |[远端孔居中](../output/bus-study/center.json)|f2b8bd69 / 982a3f34|104 / 104|90 / 0 / 0|740,085|477|969 / 250 / 239,964|
 |[预检供电树重建](../output/bus-study/shelter.json)|f2b8bd69 / 982a3f34|104 / 104|90 / 0 / 0|674,706|477|969 / 250 / 239,964|
+|[引出和回流交换](../output/bus-study/stitch.json)|f2b8bd69 / 3085985b|105 / 105|90 / 0 / 0|675,946|479|976 / 255 / 240,442|
 
 **原地平面方案。** [通用配长](../src/hdi/route/endpoints/bus/timing/relief.rs)按已测邻居求允许长度区间，复用整段换层和补长。只调整普通二端信号，允许把冲突的单条非配长信号绕行拉直。排除电源、参考、时钟差分、特殊孔及变宽线作为让路者。候选须通过整板几何、连通和未舍入的配对检查，保持之前已合格的网与约束。失败尝试仍记账。
 
@@ -465,11 +466,39 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 **独立复核。** [逐网复算与 28 项负控](../output/bus-study/shelter.json)对照旧版四次丢失的必需网络、受保护名单、阶段计费和剩余额度，复算所有发生变化的开销，另验物理连通、间距、孔壁、配长和修订。内部引出是否存在由内核报告，脚本核对端子归属及旧版真实失败。[限额与工艺对照](../output/bus-study/shelter-priority.json)中，上限 676,751 步退回 103 网原铜，676,752 步可接回 BA0。两次平移和改名均通过。重求解的平面残铜约束 86 到 92 µm 保持 104 网，93 µm 降至 103。固定铜图的连续余量另算，88 µm 通过、89 µm 失败。[五次分层](../output/bus-study/shelter-controls.json)和[五次单字段修改](../output/bus-study/shelter-screen.json)与原版分别同铜。[四通道 ADC、CAN 和 RS485 组合回归](../output/bus-study/shelter-composition.json)复用原两层项目，收据和 26 个文件逐字节一致。
 
-[简报对称冷算](../output/bus-study/shelter-cost.json)新旧每次均为 1 调用，输入 919 字节 / 298 Token，输出 1,985 字节 / 649 Token。各两次平均耗时为旧 5.828 秒、新 5.711 秒，样本少且有并行任务，不能据此判断稳定提速。详细验收每次输入 933 字节 / 302 Token，输出从 928,556 字节 / 350,148 Token 降到 928,007 字节 / 349,917 Token。两次新程序耗时 5.757、5.379 秒。相对 `888afd7a`，通用 Rust 含测试 +83/−9 行，板型专用 0 行。独立复核和测试 +127/−8 行。格式和全目标离线 Clippy 通过。Rust 全量 761 通过、0 失败、1 忽略，区域图 11 项通过。复验时沿用下方脚本，以 `shelter` 和 `shelter-compact` 为输入，在新目录冷算，用 `center` 作前版并附加 `--sweep`。前版原始窗口限额仍用 `center` 的程序回放。
+[简报对称冷算](../output/bus-study/shelter-cost.json)新旧每次均为 1 调用，输入 919 字节 / 298 Token，输出 1,985 字节 / 649 Token。各两次平均耗时为旧 5.828 秒、新 5.711 秒，样本少且有并行任务，不能据此判断稳定提速。详细验收每次输入 933 字节 / 302 Token，输出从 928,556 字节 / 350,148 Token 降到 928,007 字节 / 349,917 Token。两次新程序耗时 5.757、5.379 秒。相对 `888afd7a`，通用 Rust 含测试 +83/−9 行，板型专用 0 行。独立复核和测试 +127/−8 行。格式和全目标离线 Clippy 通过。Rust 全量 761 通过、0 失败、1 忽略，区域图 11 项通过。复验这一步的原限额时，使用 `283eb0ae` 的程序，以 `shelter` 和 `shelter-compact` 为输入，在新目录冷算，用 `center` 作前版并附加 `--sweep`。前版原始窗口限额仍用 `center` 的程序回放。
+
+## 接回一条被时钟回流孔挡住的控制线
+
+**可用产物。** [原始请求](../output/bus-study/stitch/input.json)未改。[首次求解](../output/bus-study/stitch/stdout.json)与[重复冷算](../output/bus-study/stitch-repeat/stdout.json)连通 105/110，90 对配长保持通过。板图摘要 `f2b8bd69`，铜图摘要 `3085985b`，2,380 段、479 孔，新增 CS_N。A10、A12、A7、A8、BA2 仍开路。[简报](../output/bus-study/stitch-compact/stdout.json)继续保留阻断，未写工程包。冻结程序 SHA-256 为 `db67f134415750d5606db0217b791f2b3ef1df9a144a4a680c37e7366c94cea2`。只把从原需求自动冷算的结果计作开发进展，定位堵点时手工构造的局部铜图不参与验收。
+
+[引出与回流交换](../src/hdi/route/endpoints/bus/domains/augment/stitch.rs)复用现有阵列端点、供电树、通孔、计量、网格和整板检查。先在原铜图上找远端出口，再沿一排间距相同的已占用引出孔查找无支线的独立地孔。检查能否缩短另一条引出，把空出的原孔交给地网，并满足原先依赖此孔的每一对差分线的距离限制。邻线和供电树只重接冲突段及相邻拐点。限制在一到四个相邻的直线引出、同面阵列脚和普通贯孔。未按网名、位号或绝对坐标分支。
+
+**真实代价。** 普通信号尝试占用供电树已有孔位时，为局部修补保留单网额度的 1/32。MPU 让路的失败尝试仍计费，节约 937 步。后续整体交换用 2,177 步，净增 1,240 步。恢复 RESET_N、A11、A4 后还需重接 CKE 和 MPU。保留原有配长铜图时尝试 1,200 步未接通。随后沿基线[平移矩形配长段](../src/hdi/route/endpoints/bus/domains/augment/stitch/passage.rs)，形状、层别、两端和总长不变。复核后才提交整组变化。试验中的 DQ4 在 L6 平移 1,600 µm，CS_N 的两端路径长 22,877.17 µm。原板、候选和失败账本分别保留。正式同修订独立 L3、实物和认证口径不变。
+
+**独立复核与工程风险。** [铜图重建和 34 项负控](../output/bus-study/stitch.json)回查了引出孔归属、真实接触层、回流孔对、配长段平移、逐网花费、全部 226 个地脚到平面的路径及 136 对 MPU 端子。时钟回流距离从 1,600 µm 增到 2,400 µm，恰好触及上限。投影中断段从 969 增至 976，远地孔从 250 增至 255，信号未用孔壁从 239,964 增至 240,442 µm。复用铜箔和孔壁电阻网络，16 对 MPU 端子的模型电阻增加，最大增加 4.0804 mΩ，最大值由 542.2855 增至 546.3659 mΩ。这是标称铜截面下的端子对计算，未验证真实负载压降和温升。时钟最快角点 400.008 MHz 仍超过 400 MHz。
+
+**对照结果。** [限额、工艺、改名与平移](../output/bus-study/stitch-priority.json)均用同一程序。
+
+* 把时钟回流半径单独收紧到 2,399 µm，固定的 105 网铜图报 `E_HDI pair return`，原 104 网铜图仍可用。按新约束冷算保留原 104 网的全部线段和孔位，因板规则变化得到新的修订。恢复 2,400 µm 后重现 105 网原修订和诊断。
+* 整板上限 675,945 步时，最后一次内层搜索耗费 874 步失败，整组退回 `982a3f34`。上限 675,946 步时该次搜索耗费 875 步成功。两次均在同一单网 30,000 步内，未用失败后回充预算的方式重试。
+* 改名、整节距平移后，所有走线与孔位随声明一致变换。平移 137、−83 µm 后，BOOT6 的相对走线不同，目标和引出链仍按预期变换，三次均保留 105 网。最初改名对照误把错误说明中的旧网名当成常量。复核脚本现同时变换失败说明的网名，仍逐字段比较诊断和实际走线。
+* 平面残铜要求调到 86 至 92 µm，重新求解均为 105 网。93 µm 时失去 BA0，保住 CS_N。固定 105 网铜图在 88 µm 通过，89 µm 拒绝。控制层恢复自动分配后从等优先级的 97 网和显式半径的 98 网恢复到 105 网。
+* [分层复验](../output/bus-study/stitch-controls.json)为 87、79、105、96、92 网。其余四种分层与上版同铜。[五个单字段变更](../output/bus-study/stitch-screen.json)为 99、98、96、95、76 网，与上版同铜。[两层四通道 ADC 加 CAN、RS485](../output/bus-study/stitch-composition.json)的收据及 26 个文件仍逐字节相同。
+
+**调用成本。** [四次对称冷算](../output/bus-study/stitch-cost.json)每次 1 调用，输入 919 字节 / 298 Token，输出均为 1,985 字节，649 增至 653 Token。旧程序平均 5.494 秒，新程序平均 5.540 秒，未测出提速。详细验收输入 933 字节 / 302 Token，输出由 928,007 字节 / 349,917 Token 增至 930,734 字节 / 351,005 Token，新程序两次耗时 6.077、5.639 秒。对称组首次运行的计量脚本在第四项启动前传错程序路径，修复后重新执行整组。未把中断组混入统计。
+
+**下一步的依据。** [逐网移除](../output/bus-study/stitch-donor.json)在 81 个非配长、非差分网络中，仅移除 A3 时能看到 BA2 的单网路径。两网仍同时需要两个相同的狭小孔区。区域图按不同网络至少 754 µm 的孔距限制每区一个孔，无法让两网共同通过。[表层容量复核](../output/bus-study/stitch-surface.json)释放全部 65 条普通信号时，A7 所在的 11 个阵列端子争 10 个单孔区，每区包围盒对角线不足 20 µm。不能把区域图没有发现矛盾的其余网络计为连通。
+
+[区域图回归](../experiments/test_ddr_witness.py)在释放 A3 的基础上分别加放 14 条非平面供电网，保留每一个供电端子的回接要求。13 种仍有两网共争一个孔区。释放 MPU 时，A3、BA2、MPU 各自单独可达，但都必须经过同一组两个单孔区。独立重建邻接图并删去这两区，三网分别断开。这个结论仅适用于本次释放范围和区域模型。
+
+另对 40 条固定网络逐一做两组对照。全部移除一条网的铜和孔，只有 CK、CK_N、GND、DM0 或 DQ10 能消除 A7 的已知缺口，前三者未按普通双端信号计入回接。保留原孔和内层铜，只移开一条网的顶层线，仅 DM0 或 DQ10 各自能消除缺口。用铜图副本实删线段得到相同结果。此处未证明配长线可以合法改道，未把诊断开销算作求解步数。
+
+相对 `283eb0ae`，通用 Rust 含测试 +733/−3 行，板型专用 Rust 0 行，独立复核、区域图及反例 +451/−23 行。复用既有 `hardware_project`、板图、铜图、冷算及两层组合回归。格式、全目标离线 Clippy 通过，Rust 全量 763 通过、0 失败、1 忽略，独立区域图测试 13 项通过。
 
 ## 从仓库复验
 
-使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/center/input.json)和[默认简报输入](../output/bus-study/center-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
+使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/stitch/input.json)和[默认简报输入](../output/bus-study/stitch-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -497,8 +526,10 @@ python -B experiments/test_ddr_witness.py "$study/tree" "$study/taplink" --repea
 python -B experiments/test_ddr_witness.py "$study/taplink" "$study/swap" --repeat "$study/swap-repeat" --compact "$study/swap-compact"
 python -B experiments/test_ddr_witness.py "$study/swap" "$study/guarded" --repeat "$study/guarded-repeat" --compact "$study/guarded-compact"
 python -B experiments/test_ddr_witness.py "$study/guarded" "$study/window" --repeat "$study/window-repeat" --compact "$study/window-compact"
-python -B experiments/test_ddr_witness.py "$study/guarded" "$study/center" --repeat "$study/center-repeat" --compact "$study/center-compact" --sweep $exe
-python -B experiments/test_ddr_witness.py "$study/timing" "$study/center" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/guarded" "$study/center" --repeat "$study/center-repeat" --compact "$study/center-compact"
+python -B experiments/test_ddr_witness.py "$study/center" "$study/shelter" --repeat "$study/shelter-repeat" --compact "$study/shelter-compact"
+python -B experiments/test_ddr_witness.py "$study/shelter" "$study/stitch" --repeat "$study/stitch-repeat" --compact "$study/stitch-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/timing" "$study/stitch" --sweep $exe
 python -B experiments/ddr_reach_050.py --input "$study/layers/stdout.json" --out build/bus-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N
 python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out build/bus-mesh-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2
 python -B experiments/ddr_reach_050.py --input "$study/defer/stdout.json" --out build/bus-defer-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2 CKE
@@ -514,6 +545,8 @@ python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out b
 python -B experiments/ddr_reach_050.py --input "$study/swap/stdout.json" --out build/bus-swap-support.json --support-cuts
 python -B experiments/ddr_reach_050.py --input "$study/center/stdout.json" --out build/bus-center-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
 python -B experiments/ddr_reach_050.py --input "$study/center/stdout.json" --out build/bus-center-surface.json --surface-cuts
+python -B experiments/ddr_reach_050.py --input "$study/stitch/stdout.json" --out build/bus-stitch-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
+python -B experiments/ddr_reach_050.py --input "$study/stitch/stdout.json" --out build/bus-stitch-surface.json --surface-cuts
 python -B -m unittest test_ddr_witness.DonorCuts -v
 ```
 
@@ -531,16 +564,18 @@ assert recovery_budget(previous, checkpoint) == read(d/"tail-cost.json")["ledger
 earlier, rejected = [read(d/name/"stdout.json") for name in ("defer", "trim")]
 reject("unprotected_reduction", "lost fallback site", lambda: w.compare(earlier, rejected), {})
 for label in ("initial", "repeat", "compact"):
-    case = "center-compact" if label == "compact" else "center"
+    case = "stitch-compact" if label == "compact" else "stitch"
     cold(exe, read(d/case/"input.json"), Path("build/bus-replay")/label)
-actual = replay_board_edits(d/"guarded", d/"guarded-screen.json", exe)
-assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"center-screen.json")["rows"]]
+actual = replay_board_edits(d/"shelter", d/"shelter-screen.json", exe)
+assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"stitch-screen.json")["rows"]]
+assert read("build/bus-stitch-donor.json") == read(d/"stitch-donor.json")
+assert read("build/bus-stitch-surface.json") == read(d/"stitch-surface.json")
 assert read("build/bus-center-donor.json") == read(d/"center-donor.json")
 assert read("build/bus-center-surface.json") == read(d/"center-surface.json")
 assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
 assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
-python -B experiments/test_ddr_witness.py "$study/guarded" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
+python -B experiments/test_ddr_witness.py "$study/shelter" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
 ```
 
 从 `66641f15` 至本轮分层方案，通用总线路由及测试 +340/−2 行，DDR 接入及测试 +66/−31 行，独立复核与反例 +552/−22 行。复用结构化板图、总线搜索、计量、简报、冷算与铜几何检查。没有加入新板型入口、题目关键词、预填坐标或固定走线路径。
@@ -561,7 +596,7 @@ python -B experiments/test_ddr_witness.py "$study/guarded" build/bus-replay/init
 
 ## 下一阶段的可执行计划
 
-1. **优先提前保护出口。** 在 BA1 耗尽预算前检查受限端子与钻孔区的容量。比较早期预留和原顺序，要求 CS_N 与所有已接信号均能接回。A7 单独试验时钟回流孔的候选分配。对 BA2 与 A3 做双孔区联合重选，先验工艺间距、平面回接和远端出口。对 103 网原铜也复算，防止牺牲已有信号。维持单网 30,000 步、整板 1,500,000 步、零人工改板，至少保住 104 网和 90 对配长。失败全计费并恢复原铜。
+1. **优先搜索阵列表层出口。** A7 先检查只改变一条配长线的局部表层段，保留钻孔、配长与所有已接端子。BA2 先用区域容量排除只释放 A3 和一条供电树的选择，再寻找其他可回接的引出组合。对比时钟回流距离和 MPU 端子对电阻，单列风险变化。维持单网 30,000 步、整板 1,500,000 步、零人工改板。要求保住已有 105 网和 90 对配长，失败计费并恢复原铜。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。

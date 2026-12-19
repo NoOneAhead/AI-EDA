@@ -4,6 +4,7 @@ use super::*;
 pub(in crate::hdi::route::endpoints::bus) mod branches;
 mod enclosure;
 mod portal;
+mod stitch;
 mod transfer;
 pub(in crate::hdi::route::endpoints::bus) fn eligible(b: &Board, k: &str) -> bool {
     let v = &b.nets[k];

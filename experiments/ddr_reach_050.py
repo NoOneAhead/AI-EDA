@@ -288,7 +288,7 @@ def restoration(geom, access, graph, via, donor, targets):
     return record
 
 
-def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=(), focus=None):
+def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=(), focus=None, omit_face=None):
     b = geom.b
     levels = [
         level_id
@@ -303,6 +303,8 @@ def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=
     region = box(d, d, b["size"][0] - d, b["size"][1] - d)
 
     def filterentry(a):
+        if omit_face is not None and a[3] == omit_face and a[2] == 1 and a[5] == "track":
+            return False
         return a[4] == 0 or a[3] not in cut
 
     arr = [i for i in geom.entries if filterentry(i)]
@@ -490,7 +492,7 @@ def surface_trials(sol, geom, signals, slots):
     frozen = {n for n in signals if sol["diagnostic"]["work"][n] >= limit}
     targets = sorted({geom.pins[pin]["net"] for pin in slots})
 
-    def sample(free, focus=None):
+    def sample(free, focus=None, omit_face=None):
         keys = []
         for k in sorted(free | set(targets)):
             pins = [p for p in sol["pins"] if p["net"] == k]
@@ -501,7 +503,7 @@ def surface_trials(sol, geom, signals, slots):
             if all(mask/2 + geom.proc["mask_bridge"] >= pad/2 + geom.gap for p in pins
                    for mask, pad in zip(p["land"]["mask"], p["land"]["size"], strict=True)):
                 keys.extend(p["id"] for p in pins)
-        return solve(geom, keys, free, surface=targets, focus=focus)
+        return solve(geom, keys, free, surface=targets, focus=focus, omit_face=omit_face)
 
     active = sample(signals - frozen)
     groups = {k: {active["owners"][p] for p in entry["witness"]["pins"]} & signals
@@ -537,7 +539,29 @@ def surface_trials(sol, geom, signals, slots):
                 break
         paths[name] = dict(pin=pin, steps=steps, final=current,
                            omitted=sorted(cut-set(current["owners"].values())))
-    return dict(min_separation_um=separation(geom), targets=targets, frozen=sorted(frozen), active=active,
+    # If a cut persists with every ordinary signal released, determine
+    # which fixed copper matters. Rebuild the graph with one additional
+    # owner absent. Separately remove only its top traces, with all its
+    # drilled holes and internal conductors still present.
+    details = {}
+    scarce = [k for k, case in active["cases"].items() if case["deficit"]]
+    if not frozen and scarce:
+        trials = {}
+        for owner in sorted({r["net"] for r in sol["routes"]} - signals):
+            whole = sample(signals | {owner})
+            face = sample(signals, omit_face=owner)
+            trials[owner] = dict(
+                counted=owner in whole["owners"].values(),
+                removed={k: whole["cases"][k]["deficit"] for k in scarce},
+                top_traces_only={k: face["cases"][k]["deficit"] for k in scarce},
+            )
+        details["fixed_owners"] = dict(
+            trials=trials, targets=scarce,
+            scope="One additional owner at a time on the fully released surface. "
+                  "Whole-run removals count eligible two-terminal owners. Top-trace removals "
+                  "do not require the removed trace to be rerouted. Zero deficit is inconclusive.",
+        )
+    return dict(**details, min_separation_um=separation(geom), targets=targets, frozen=sorted(frozen), active=active,
                 all_ordinary=sample(signals) if frozen else None,
                 local=local, extensions=extensions, paths=paths,
                 scope="Optimistic polygon regions. Release all ordinary signals with work left, then allow "

@@ -37,21 +37,26 @@ class DonorCuts(unittest.TestCase):
         self.archived_regions("tree")
 
     def test_link_and_swap_donor_regions(self):
-        for name in ("taplink", "swap", "center"):
+        for name in ("taplink", "swap", "center", "stitch"):
             with self.subTest(name=name):
                 self.archived_regions(name)
 
     def test_access_components_and_hall_bounds(self):
+        for name in ("center", "stitch"):
+            with self.subTest(name=name):
+                self.surface_bound(name)
+
+    def surface_bound(self, name):
         """Recompute the contact sets and exhaust every subset of contested terminals."""
         from itertools import combinations
         from common_024 import read, sha
         from ddr_reach_050 import Audit, single_site
 
         root = Path(__file__).resolve().parents[1] / "output/bus-study"
-        source = root / "center/stdout.json"
+        source = root / name / "stdout.json"
         sol = read(source)["design"]["solution"]
         geom = Audit(sol)
-        data = read(root / "center-surface.json")
+        data = read(root / f"{name}-surface.json")
         self.assertEqual(sha(source), data["source"])
         self.assertEqual(sol["revision"], data["revision"])
         model = data["surface"]
@@ -59,10 +64,14 @@ class DonorCuts(unittest.TestCase):
         locked = {k for k in full if sol["diagnostic"]["work"][k] == sol["board"]["budget"]}
         self.assertEqual(sorted(locked), model["frozen"])
         self.assertEqual(sorted(full-locked), model["active"]["released"])
-        self.assertEqual(sorted(full), model["all_ordinary"]["released"])
+        trials = [model["active"], *model["local"].values(), *(r["final"] for r in model["paths"].values())]
+        if locked:
+            self.assertEqual(sorted(full), model["all_ordinary"]["released"])
+            trials.append(model["all_ordinary"])
+        else:
+            self.assertIsNone(model["all_ordinary"])
         self.assertEqual(model["targets"], sol["open"])
-        for trial in [model["active"], model["all_ordinary"], *model["local"].values(),
-                      *(r["final"] for r in model["paths"].values())]:
+        for trial in trials:
             owners = trial["owners"]
             self.assertEqual(owners, {p: geom.pins[p]["net"] for p in trial["face_regions"]})
             faces = {pin: set(map(tuple, zones)) for pin, zones in trial["face_regions"].items()}
@@ -103,6 +112,44 @@ class DonorCuts(unittest.TestCase):
                 self.assertEqual(area, -winner[1])
             self.assertEqual(sorted(cut), trial["final"]["released"])
             self.assertEqual(sorted(cut-set(trial["final"]["owners"].values())), trial["omitted"])
+
+    def test_surface_barriers_keep_drilled_holes(self):
+        """Delete top segments on copies and compare with the obstacle-filter implementation."""
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, solve
+
+        root = Path(__file__).resolve().parents[1] / "output/bus-study"
+        source = root / "stitch/stdout.json"
+        sol = read(source)["design"]["solution"]
+        data = read(root / "stitch-surface.json")
+        self.assertEqual(sha(source), data["source"])
+        geometry = Audit(sol)
+        model = data["surface"]
+        sample = model["fixed_owners"]
+        self.assertFalse(model["frozen"])
+        self.assertEqual(sample["targets"], sorted(k for k, case in model["active"]["cases"].items()
+                                                   if case["deficit"]))
+        released = set(model["active"]["released"])
+        self.assertEqual(set(sample["trials"]), {r["net"] for r in sol["routes"]}-released)
+        slots = sorted(model["active"]["owners"])
+        for name, record in sample["trials"].items():
+            with self.subTest(owner=name):
+                copy = deepcopy(sol["routes"])
+                wire, = [r for r in copy if r["net"] == name]
+                wire["lines"] = [s for s in wire["lines"] if s[2] != 1]
+                region = Audit(dict(sol, routes=copy))
+                check = solve(region, slots, released, surface=sample["targets"])
+                self.assertEqual(record["top_traces_only"], {k: row["deficit"] for k, row in check["cases"].items()})
+                pins = [p for p in sol["pins"] if p["net"] == name]
+                counted = len(pins) == 2 and all(
+                    p["l"] == 1 and all(m+2*geometry.proc["mask_bridge"] >= size+2*geometry.gap
+                                       for m, size in zip(p["land"]["mask"], p["land"]["size"], strict=True))
+                    for p in pins)
+                self.assertEqual(counted, record["counted"])
+                missing = Audit(dict(sol, routes=[r for r in copy if r["net"] != name]))
+                contacts = slots + ([p["id"] for p in pins] if counted else [])
+                check = solve(missing, contacts, released | {name}, surface=sample["targets"])
+                self.assertEqual(record["removed"], {k: row["deficit"] for k, row in check["cases"].items()})
 
     def test_rectangular_peer_cannot_be_omitted(self):
         """A relaxation that counted only array-to-array signals missed a displaced owner."""
@@ -232,7 +279,6 @@ class DonorCuts(unittest.TestCase):
         from itertools import combinations
         from common_024 import read, sha
         from ddr_reach_050 import Audit, launch_cuts
-        import networkx as nx
 
         store = Path(__file__).resolve().parents[1] / "output/bus-study"
         record = read(store / "swap-joint.json")
@@ -259,8 +305,30 @@ class DonorCuts(unittest.TestCase):
             for pair in combinations(sorted(ordinary), 2):
                 if all(any(s <= set(pair) for s in cuts[pin]) for pin in (a, z)):
                     expected.add((pair, n))
+        self.check_joint_cases(audit, names, summary["groups"], expected)
+
+    def test_tree_after_shared_escape(self):
+        """Keep every tree load when testing a second release on the new copper."""
+        from common_024 import read
+        from ddr_reach_050 import Audit, joint_worker
+
+        root = Path(__file__).resolve().parents[1] / "output/bus-study"
+        sol = read(root / "stitch/stdout.json")["design"]["solution"]
+        audit = Audit(sol)
+        pairs = [tuple(sorted(("A3", tree))) for tree in sorted(audit.primary - audit.sheets)]
+        groups = [joint_worker(sol, (pair, ["BA2"])) for pair in pairs]
+        names = {k: [p["id"] for p in sol["pins"] if p["net"] == k]
+                 for k in audit.primary | {"BA2", "A3"}}
+        self.check_joint_cases(audit, names, groups, {(pair, "BA2") for pair in pairs})
+        for row in groups:
+            expected = "two_site_conflict" if "MPU" in row["donors"] else "single_site_conflict"
+            self.assertEqual(row["cases"]["BA2"]["status"], expected, row["donors"])
+
+    def check_joint_cases(self, audit, names, groups, expected):
+        import networkx as nx
+
         seen = []
-        for group in summary["groups"]:
+        for group in groups:
             pair = tuple(group["donors"])
             self.assertEqual(group["min_separation_um"], max(audit.tool + audit.proc["hole_gap"],
                              audit.diameter + audit.gap, audit.anti + audit.proc["min_line"]))
@@ -498,7 +566,37 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "retry" in proof:
+        if "stitch" in proof:
+            def swap(d):
+                return d["rounds"][-1]["stitch_exchange"][0]
+
+            def remap(d):
+                return next(r for r in d["rounds"] if "remap" in r)
+
+            check("withdraw_commit", "stitch commit", lambda s, c, d: swap(d).update(accepted=False))
+            check("false_target", "stitch terminals", lambda s, c, d: swap(d).update(pin=swap(d)["pull"]))
+            check("hidden_detour", "stitch domains", lambda s, c, d: swap(d)["patches"].pop())
+            check("wrong_far_hole", "stitch endpoint", lambda s, c, d: swap(d).update(far=swap(d)["entry"]))
+            check("reverse_launches", "stitch chain", lambda s, c, d: swap(d)["row"].reverse())
+            check("false_return", "stitch pull", lambda s, c, d: swap(d)["return"].reverse())
+            check("wrong_timing_index", "stitch timing section",
+                  lambda s, c, d: swap(d)["slides"][0].update(index=-1))
+            check("unpaid_lane", "stitch translation",
+                  lambda s, c, d: swap(d)["slides"][0]["lane"][0].__setitem__(0, 0))
+            check("missing_local_share", "stitch reserve",
+                  lambda s, c, d: remap(d)["repair_reserved"].clear())
+            check("missing_supply_retry", "stitch remap",
+                  lambda s, c, d: remap(d)["remap"][-1]["trials"].pop())
+            check("changed_prior_exchange", "stitch prefix", lambda s, c, d: d["rounds"][-2].update(cost=0))
+            check("false_direct_win", "stitch cost", lambda s, c, d: swap(d)["direct"].update(issue=None))
+            check("unpaid_exchange", "stitch cost", lambda s, c, d: d["rounds"][-1].update(cost=0))
+
+            def shift(d):
+                fees = d["rounds"][-1]["charges"]
+                fees[swap(d)["net"]] -= 1
+                fees[swap(d)["slides"][0]["net"]] += 1
+            check("reassign_cost", "stitch ledger", lambda s, c, d: shift(d))
+        elif "retry" in proof:
             def skip(d):
                 return next(r for r in d["rounds"] if "unavailable_trunks" in r)
 
@@ -1383,6 +1481,111 @@ def window_limits(request, earlier, final, exe, digest, bpe):
     return rows
 
 
+def return_limits(request, earlier, final, exe):
+    """Tighten only the active pair's return radius, recheck both boards, reroute, then undo."""
+    import math
+    import time
+    from common_024 import run, sha
+    from composition import cost
+    from hardware_037 import tokenizer
+
+    bpe = tokenizer()
+    engine = sha(exe)
+    board = request["board"]
+    (entry,) = [r for r in final["diagnostic"]["rounds"][-1]["stitch_exchange"] if r["accepted"]]
+    _, moved = entry["return"]
+    routed = {r["net"]: r for r in final["routes"]}
+    candidates = []
+    for j, c in enumerate(board["coupled"]):
+        for holes in zip(*(routed[k]["vias"] for k in c["nets"]), strict=True):
+            if max(math.dist(moved, v["at"]) for v in holes) == c["stitch"]:
+                candidates.append(j)
+    (index,) = candidates
+    tight = deepcopy(request)
+    spec = tight["board"]["coupled"][index]
+    spec["stitch"] -= 1
+    rows = []
+
+    def measure(q, mode):
+        wire = []
+        start = time.perf_counter()
+        res = run(q, exe=exe, wire=wire, strict=False)
+        seconds = time.perf_counter()-start
+        w.need(sha(exe) == engine, "return engine")
+        rows.append(dict(mode=mode, request=w.digest(q), revision=res.get("revision"), error=res.get("error"),
+                         connected=res.get("connected"), open=res.get("open"), expanded=res.get("expanded"),
+                         cost=dict(seconds=seconds, **cost(wire, bpe))))
+        return res
+
+    for src in [earlier, final]:
+        check = measure(dict(op="check", board=tight["board"], routes=src["routes"]),
+                        "fixed_" + src["revision"][:8])
+        if src is earlier:
+            w.need(check["geometry_drc"] and check["open"] == src["open"], "old stitch")
+        else:
+            w.need(check.get("code") == "E_HDI" and check.get("error") == "E_HDI pair return", "new stitch")
+    for q, ref, label in [(tight, earlier, "tightened"), (request, final, "restored")]:
+        sol = measure(q, label)
+        check = w.inspect(sol)
+        w.need(sol["geometry_drc"] and not sol["qualified"] and not sol["measured"]
+               and sol["routes"] == ref["routes"] and sol["return_risk"] == ref["return_risk"]
+               and sol["open"] == ref["open"] == check["remaining"] and not check["above"]
+               and not check["unevaluated"] and sol["pins"] == ref["pins"]
+               and sol["revision"] == w.digest([sol["key"], sol["routes"]])
+               and sum(sol["diagnostic"]["work"].values()) == sol["expanded"] <= q["board_limit"]
+               and max(sol["diagnostic"]["work"].values()) <= board["budget"], "stitch reroute")
+        if label == "restored":
+            w.need(sol["revision"] == ref["revision"] and sol["diagnostic"] == ref["diagnostic"],
+                   "return rollback")
+        else:
+            w.need(sol["key"] != ref["key"] and sol["board"]["coupled"][index]["stitch"] == spec["stitch"],
+                   "stale return constraint")
+    return dict(engine=engine, pair=spec["nets"], tightened_um=spec["stitch"], rows=rows)
+
+
+def stitch_limits(request, earlier, final, exe, digest, bpe):
+    """Stop inside the final search and verify that all owners revert together."""
+    from common_024 import run, sha
+    from composition import cost
+    import time
+
+    rows = []
+    diag = final["diagnostic"]
+    stage = diag["rounds"][-1]
+    prior = diag["rounds"][-2]["expanded"]
+    for limit in (final["expanded"]-1, final["expanded"]):
+        wire = []
+        started = time.perf_counter()
+        sol = run(dict(request, board_limit=limit), exe=exe, wire=wire)
+        seconds = time.perf_counter()-started
+        result = sol["diagnostic"]
+        last = result["rounds"][-1]
+        base = final if limit == final["expanded"] else earlier
+        ledger = dict(diag["work"])
+        for net, amount in stage["charges"].items():
+            ledger[net] -= amount
+        for net, amount in last["charges"].items():
+            ledger[net] += amount
+        w.need(sha(exe) == digest and sol["geometry_drc"] and not sol["qualified"]
+               and result["rounds"][:-1] == diag["rounds"][:-1] and result["work"] == ledger
+               and sum(ledger.values()) == sol["expanded"] == last["expanded"] <= limit
+               and max(ledger.values()) <= request["board"]["budget"]
+               and sum(last["charges"].values()) == last["cost"] == sol["expanded"]-prior
+               and all(sol[k] == base[k] for k in ("key", "pins", "routes", "revision", "connected", "open",
+                                                   "return_risk", "coupled", "board"))
+               and w.digest([sol["key"], sol["routes"]]) == sol["revision"]
+               and w.inspect(sol)["remaining"] == base["open"], "stitch rollback")
+        if base is final:
+            w.need(last == stage, "stitch threshold")
+        else:
+            failed, = last["stitch_exchange"]
+            w.need(not failed["accepted"] and failed["issue"] and failed["slides"][0]["issue"]
+                   and failed["direct"] == stage["stitch_exchange"][0]["direct"], "stitch abort")
+        rows.append(dict(limit=limit, connected=sol["connected"], revision=sol["revision"],
+                         stage=last, cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
 def resolve_web(request, final, exe, digest, bpe):
     """Vary one process floor and reroute, independently of the fixed-copper checks."""
     import math
@@ -1392,7 +1595,7 @@ def resolve_web(request, final, exe, digest, bpe):
     floor = read("library/hdi/index.json")["entries"][request["board"]["process"]]["min_line"]
     rows = []
     from shapely import LineString, Point
-    (base,) = [t for t in final["diagnostic"]["rounds"][-1]["access_windows"] if t["accepted"]]
+    (base,) = [t for r in final["diagnostic"]["rounds"] for t in r.get("access_windows", []) if t["accepted"]]
     for value in range(floor, floor+8):
         q = deepcopy(request)
         q["board"]["rules"]["plane_web_um"] = value
@@ -1483,10 +1686,12 @@ def translated_swaps(request, final, exe, digest, bpe, root):
     import time
 
     stage = final["diagnostic"]["rounds"][-1]
-    kind = "access_windows" if "access_windows" in stage else "escape_swaps"
+    kind = next(k for k in ("stitch_exchange", "access_windows", "escape_swaps") if k in stage)
     event = next(r for r in stage[kind] if r["accepted"])
     pitch = request["board"]["coupled"][0]["via_pitch_um"]
-    names = {event[k]: event[k] + "_wire" for k in ("net", "donor")}
+    donor = (next(p["net"] for p in final["pins"] if p["id"] == event["pull"])
+             if kind == "stitch_exchange" else event["donor"])
+    names = {k: k + "_wire" for k in (event["net"], donor)}
     original = {r["net"]: r for r in final["routes"]}
     rows = []
     for dx, dy, rename in ((pitch, -pitch, {}), (137, -83, {}), (0, 0, names)):
@@ -1520,7 +1725,19 @@ def translated_swaps(request, final, exe, digest, bpe, root):
                                   vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
         different = sorted(k for k in expected if expected[k] != actual.get(k))
         (choice,) = [r for r in diag["rounds"][-1][kind] if r["accepted"]]
-        if kind == "access_windows":
+        if kind == "stitch_exchange":
+            planned = deepcopy(event)
+            for field in ("entry", "far"):
+                planned[field] = move(event[field])
+            planned["return"] = list(map(move, event["return"]))
+            for old, name in rename.items():
+                issue = planned["direct"]["issue"]
+                if issue and issue.startswith(f"blocked {old} on L"):
+                    planned["direct"]["issue"] = issue.replace(f"blocked {old} on L", f"blocked {name} on L", 1)
+            for trial in planned["slides"]:
+                a, z, level = trial["lane"]
+                trial["lane"] = [move(a), move(z), level]
+        elif kind == "access_windows":
             planned = deepcopy(event)
             for field in ("entry", "exit", "back"):
                 planned[field] = move(planned[field])
@@ -1539,9 +1756,10 @@ def translated_swaps(request, final, exe, digest, bpe, root):
             planned = dict(event, **{k: move(event[k]) for k in
                                       ("launch", "replacement", "exit", "shifted", "guide", "site")})
         for k in ("net", "donor"):
-            planned[k] = rename.get(planned[k], planned[k])
+            if k in planned:
+                planned[k] = rename.get(planned[k], planned[k])
         w.need(expected.keys() == actual.keys() and choice == planned
-               and not set(different) & {choice["net"], choice["donor"]}
+               and not set(different) & {choice["net"], rename.get(donor, donor)}
                and (dx % pitch or dy % pitch or not different), "translated swap")
         rows.append(dict(shift_um=[dx, dy], parts=len(query["board"]["parts"]), rename=rename,
                          request_sha256=w.digest(query), key=sol["key"], revision=sol["revision"],
@@ -1658,7 +1876,13 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
-        if "access_windows" in final["diagnostic"]["rounds"][-1]:
+        if "stitch_exchange" in final["diagnostic"]["rounds"][-1]:
+            result["return_limits"] = return_limits(request, old["design"]["solution"], final, exe)
+            result["stitch_limits"] = stitch_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+            result["web"] = web_checks(request, final, exe, digest, bpe)
+            result["rerouted"] = resolve_web(request, final, exe, digest, bpe)
+            result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
+        elif "access_windows" in final["diagnostic"]["rounds"][-1]:
             earlier = old["design"]["solution"]
             if any("unavailable_trunks" in row for row in final["diagnostic"]["rounds"]):
                 ref = w.cold(root / "output/bus-study/guarded")[1]

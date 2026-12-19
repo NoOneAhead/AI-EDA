@@ -2237,6 +2237,183 @@ def retry_proof(old, new, root, ranks, required):
                       "Availability of internal fanouts is reported by the solver.")
 
 
+def stitch_proof(old, new, prior, now, changed):
+    """Rebuild first-hole ownership and the translated timing section from the two copper graphs."""
+
+    board = new["board"]
+    x, y = old["diagnostic"], new["diagnostic"]
+    before, after = x["rounds"], y["rounds"]
+    stage = after[-1]
+    events = stage["stitch_exchange"]
+    need(len(events) == 1 and events[0]["accepted"] and len(after) == 1+len(before), "stitch commit")
+    e = events[0]
+    target = e["net"]
+    pins = {p["id"]: p for p in new["pins"]}
+    ground = board["ground"]
+    protected = {k for c in board["coupled"] for k in c["nets"]}
+    timed = {k for a, z, _ in board["pairs"] for k in (a, z)}
+    supplies = set(x["domains"]["power"] + x["domains"]["references"])
+    row = e["row"]
+    pull = e["pull"]
+    source = e["pin"]
+    need(row and all(i in pins and pins[i]["array"] for i in row+[source, pull])
+         and pins[source]["net"] == target and now.keys()-prior.keys() == {target}, "stitch terminals")
+    signals = [pins[i]["net"] for i in row+[pull]]
+    (slide,) = e["slides"]
+    k = slide["net"]
+    moved = set(signals+[target])
+    need(len(moved) == len(row)+2 and not moved & (protected | supplies | timed)
+         and k in timed-protected and not set(e["patches"]) & (protected | timed)
+         and (moved | set(e["patches"]) | {ground, k}) == set(changed) | {target}
+         and set(changed) & timed == {k} and len(set(e["patches"])) == len(e["patches"]),
+         "stitch domains")
+
+    def holes(runs, net):
+        return {tuple(v["at"]) for v in runs[net]["vias"]}
+
+    def touches(net, pin, site, runs):
+        p = pins[pin]
+        return any(l == p["l"] and {tuple(p["at"]), site} == {tuple(a), tuple(z)}
+                   for a, z, l in runs[net]["lines"])
+
+    old_gnd, new_gnd = map(tuple, e["return"])
+    cursor = tuple(e["entry"])
+    line = [cursor]
+    need(holes(now, target) == {cursor, tuple(e["far"])} and len(now[target]["vias"]) == 2
+         and touches(target, source, cursor, now), "stitch endpoint")
+    for pin, net in zip(row+[pull], signals, strict=True):
+        out = holes(prior, net) - holes(now, net)
+        take = holes(now, net) - holes(prior, net)
+        if pin == pull:
+            need(out == {new_gnd} and line[-1] == old_gnd, "stitch pull")
+            cursor = new_gnd
+        need(out == {cursor} and len(take) == 1 and touches(net, pin, next(iter(take)), now),
+             "stitch chain")
+        if pin == pull:
+            short = next(iter(take))
+            need(touches(net, pin, short, prior) and
+                 any(l == pins[pin]["l"] and {tuple(a), tuple(z)} == {short, cursor}
+                     for a, z, l in prior[net]["lines"]), "stitch pull")
+        else:
+            need(touches(net, pin, cursor, prior), "stitch chain")
+            cursor = next(iter(take))
+            line.append(cursor)
+    steps = {tuple(y-x for x, y in zip(a, z)) for a, z in zip(line, line[1:])}
+    pitch = board["coupled"][0]["via_pitch_um"]
+    need(len(steps) == 1 and sorted(map(abs, next(iter(steps)))) == [0, pitch]
+         and all(holes(prior, net) == holes(now, net) for net in e["patches"]), "stitch pitch")
+    need(prior[ground]["lines"] == now[ground]["lines"]
+         and holes(prior, ground)-holes(now, ground) == {old_gnd}
+         and holes(now, ground)-holes(prior, ground) == {new_gnd}, "stitch ground")
+    returns = []
+    for spec in board["coupled"]:
+        for a, z in zip(*(now[n]["vias"] for n in spec["nets"]), strict=True):
+            def distance(site):
+                return max(math.dist(site, v["at"]) for v in (a, z))
+            if distance(old_gnd) <= spec["stitch"]:
+                need(distance(new_gnd) <= spec["stitch"], "stitch radius")
+                returns.append(dict(pair=spec["nets"], before_um=distance(old_gnd),
+                                    after_um=distance(new_gnd), limit_um=spec["stitch"]))
+    power_pins = [p for p in new["pins"] if p["net"] == ground]
+    planes = [plane_distances(r[ground], power_pins) for r in (prior, now)]
+    need(returns and planes[0] == planes[1] and len(planes[1]) == len(power_pins), "stitch return")
+
+    pos = slide["index"]
+    lines = prior[k]["lines"]
+    shifted = now[k]["lines"]
+    sections = [r[pos:pos+5] for r in (lines, shifted)]
+    need(0 <= pos <= len(lines)-5 and prior[k] == dict(now[k], lines=lines)
+         and lines[:pos] == shifted[:pos] and lines[pos+5:] == shifted[pos+5:]
+         and all(len(r) == 5 and all(a[1] == z[0] for a, z in zip(r, r[1:])) for r in sections),
+         "stitch timing section")
+    delta = {tuple(y-x for x, y in zip(a[1], z[1])) for a, z in zip(*sections)}
+    # The outer end of the fifth segment must stay put.
+    shifts = [tuple(y-x for x, y in zip(a[1], z[1])) for a, z in zip(*sections)]
+    a, z = sections
+    need(a[0][0] == z[0][0] and shifts[-1] == (0, 0) and len(delta) == 2
+         and shifts[:4] == [shifts[0]]*4 and 0 in shifts[0]
+         and max(map(abs, shifts[0])) in (pitch, 2*pitch)
+         and {l for r in sections for _, _, l in r} == {slide["lane"][2]}
+         and slide["lane"] in now[signals[-2]]["lines"]
+         and tree_distances(old, prior[k]) == tree_distances(new, now[k]), "stitch translation")
+    paths = {}
+    for net in sorted(moved | set(e["patches"])):
+        prev = tree_distances(old, prior[net]) if net in prior else {}
+        nxt = tree_distances(new, now[net])
+        paths[net] = dict(pairs=len(nxt), longest_um=max(nxt.values()),
+                          worst_delta_um=max((nxt[p]-w for p, w in prev.items()), default=None))
+    resistance = {}
+    for net in sorted(set(e["patches"]) & supplies):
+        prev, r0 = pair_mohm(old, prior[net])
+        nxt, r1 = pair_mohm(new, now[net])
+        need(prev.keys() == nxt.keys(), "stitch power terminals")
+        delta = {p: nxt[p]-v for p, v in prev.items()}
+        resistance[net] = dict(pairs=len(prev), increased=sum(v > 1e-7 for v in delta.values()),
+                               before_max_mohm=round(max(prev.values()), 6),
+                               after_max_mohm=round(max(nxt.values()), 6),
+                               worst_delta_mohm=round(max(delta.values()), 6),
+                               residual_below_1e_7=max(r0, r1) < 1e-7)
+    ledger = stitch_debit(old, new, changed, target)
+    return dict(added=target, row=line, pull_to=short, ground_terminals=len(power_pins),
+                nominal_resistance=resistance,
+                returns=returns, translated=k, shift_um=shifts[0], paths=paths, **ledger)
+
+
+def stitch_debit(old, new, changed, target):
+    from collections import Counter
+
+    x, y = old["diagnostic"], new["diagnostic"]
+    before = x["rounds"]
+    after, stage = y["rounds"][:-1], y["rounds"][-1]
+    (i,) = [j for j, r in enumerate(before) if "remap" in r]
+    a, b = before[i], after[i]
+    kept = b["repair_reserved"]
+    need(len(kept) == 1 and set(kept) <= set(x["domains"]["power"])-set(x["domains"]["planes"])
+         and all(w == old["board"]["budget"]//32 for w in kept.values())
+         and a["tree_reserved"] == b["tree_reserved"] and not kept.keys() & a["tree_reserved"].keys()
+         and len(a["remap"]) == len(b["remap"]), "stitch reserve")
+    savings = Counter()
+    for prev, current in zip(a["remap"], b["remap"], strict=True):
+        need(prev["net"] == current["net"] and len(prev["trials"]) == len(current["trials"]),
+             "stitch remap")
+        delta = 0
+        for p, q in zip(prev["trials"], current["trials"]):
+            if p == q:
+                continue
+            group = set(p["trial"]["group"])
+            need(group == kept.keys() and not p["accepted"] and not q["accepted"]
+                 and p["trial"]["at"] == q["trial"]["at"] and group == set(q["trial"]["group"])
+                 and 0 < q["work"] <= p["work"], "stitch remap")
+            delta += p["work"] - q["work"]
+            savings[next(iter(group))] += p["work"] - q["work"]
+        need(prev["work"]-current["work"] == delta, "stitch remap")
+    saved = savings.total()
+    need(savings == kept and a["work"]-b["work"] == saved, "stitch reserve")
+    for j, r in enumerate(before):
+        if j == i:
+            continue
+        expected = dict(r)
+        if j > i:
+            for key in ("expanded", "previous_work"):
+                if key in r:
+                    expected[key] -= saved
+            if "relaunch" in r:
+                expected["held"] = r["held"] | kept
+        need(after[j] == expected, "stitch prefix")
+    e = stage["stitch_exchange"][0]
+    charges = stage["charges"]
+    need(charges.keys() == set(changed) | {target} and min(charges.values()) > 0
+         and stage["cost"] == sum(charges.values()) == new["expanded"]-old["expanded"]+saved
+         and stage["expanded"] == new["expanded"] and e["direct"]["issue"]
+         and 0 < e["direct"]["cost"] < stage["cost"] and e["slides"][0]["issue"] is None
+         and 0 < e["slides"][0]["cost"] <= stage["cost"]-e["direct"]["cost"], "stitch cost")
+    bill = Counter(x["work"])
+    bill.subtract(savings)
+    bill.update(charges)
+    need(bill == y["work"], "stitch ledger")
+    return dict(reserved=kept, charges=charges, added_work=stage["cost"]-saved)
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2257,8 +2434,9 @@ def compare_mesh(before, after, root):
     (i,) = [i for i, row in enumerate(older["rounds"]) if row.get("mesh")]
     first, second = (diag["rounds"][i] for diag in (older, newer))
     junction = "supply_junctions" in newer["rounds"][-1]
+    stitch = "stitch_exchange" in newer["rounds"][-1]
     def preflight(diag):
-        return [r for r in diag["rounds"][:i] if not junction or "remap" not in r]
+        return [r for r in diag["rounds"][:i] if not (junction or stitch) or "remap" not in r]
     need(
         all(older[k] == newer[k] for k in ("capture", "captured", "access", "length_pairs"))
         and preflight(older) == preflight(newer)
@@ -2288,7 +2466,7 @@ def compare_mesh(before, after, root):
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
-        and timed <= prior.keys() and not timed.intersection(changed)
+        and timed <= prior.keys() and (stitch or not timed.intersection(changed))
         and old["coupled"] == new["coupled"]
         and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
         and newer["domains"]["open_counts_timing_planes_required_total"] == [0, 0, 0, len(missing)],
@@ -2303,7 +2481,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if pruning and any("unavailable_trunks" in r for r in newer["rounds"]):
+    if stitch:
+        extra["stitch"] = stitch_proof(old, new, prior, now, changed)
+    elif pruning and any("unavailable_trunks" in r for r in newer["rounds"]):
         extra["retry"] = retry_proof(old, new, root, ranks, required)
     elif pruning:
         extra["enclosure"] = enclosure_proof(old, new, root)

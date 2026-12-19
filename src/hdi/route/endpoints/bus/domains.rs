@@ -830,16 +830,51 @@ pub(super) fn reserve(
     if goals.remap && m.work < m.cap {
         // Only automatic ordinary-array recovery can use this reserve.
         // Keep all work available for incomplete matched nets or supply trees.
-        let keep = if complete_trees
+        let automatic = complete_trees
             && goals.retune
             && b.d.rules.priority.is_empty()
-            && pending.iter().all(|k| !goals.protected.contains(k))
-        {
+            && pending.iter().all(|k| !goals.protected.contains(k));
+        let keep = if automatic {
             junction::reserve(b, m, runs, goals)
         } else {
             Map::new()
         };
+        // Keep a small allowance for local detours around a displaced
+        // return barrel. Only trees that would exhaust this share during
+        // remap need protection through the recursive exchange.
+        let mut local = Map::new();
+        if automatic && goals.transfer && m.flight {
+            for r in runs.iter() {
+                let k = &r.net;
+                if r.vias.len() >= 2
+                    && goals.power.contains(k)
+                    && !goals.planes.contains(k)
+                    && !m.held.contains_key(k)
+                {
+                    let fuel = (m.per_net / 32).min(m.left(k));
+                    if fuel > 0 {
+                        local.insert(k.clone(), fuel);
+                    }
+                }
+            }
+            m.held.extend(local.clone());
+        }
         remap::retry(b, m, runs, fans, trace, goals)?;
+        local.retain(|k, _| {
+            if m.left(k) > 0 {
+                m.held.remove(k);
+                false
+            } else {
+                true
+            }
+        });
+        // relaunch releases all holds before local recovery. Connected
+        // trees cannot enter its list of unresolved signal candidates.
+        if !local.is_empty()
+            && let Some(stage) = trace.last_mut()
+        {
+            stage["repair_reserved"] = json!(local);
+        }
         for k in keep.keys() {
             m.held.remove(k);
         }
