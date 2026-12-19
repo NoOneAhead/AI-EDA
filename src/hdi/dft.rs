@@ -487,6 +487,65 @@ impl Search<'_> {
         }))
     }
 
+    // Retry provisional straight contacts only after coverage has been
+    // established. Every other accepted contact stays fixed. Restoring
+    // the run from the input also removes the previous probe stub.
+    fn refine_contacts(
+        &mut self,
+        b: &Board,
+        runs: &mut [Run],
+        original: &[Run],
+        points: &mut Vec<Point>,
+        wanted: &Set<String>,
+    ) -> Res<Vec<Value>> {
+        let mut trials = vec![];
+        let mut bends = vec![];
+        for i in 0..self.additions.len() {
+            if self.additions[i]["surface_review"] != "unresolved"
+                || self.checks >= self.budget
+                || self.rejected >= 128
+            {
+                continue;
+            }
+            let k: String = parse(&self.additions[i]["net"])?;
+            let j = original
+                .iter()
+                .position(|r| r.net == k)
+                .ok_or("probe run")?;
+            let mut deck = b.d.clone();
+            require(
+                deck.probes.remove(&k) && runs[j].net == k && original[j].probe.is_none(),
+                "probe retry state",
+            )?;
+            let bare = Board::compile(deck, self.library)?;
+            let mut trial = runs.to_vec();
+            trial[j] = original[j].clone();
+            let retained = audit(&bare, &trial, self.nominal, wanted);
+            if bends.is_empty() {
+                bends = offsets(true);
+            }
+            let previous = self.checks;
+            let next = self.attempt(&bare, &trial, &k, &retained, &bends)?;
+            self.blocked.remove(&k);
+            let mut replaced = false;
+            if let Some((updated, copper)) = next {
+                let new = self.additions.pop().ok_or("missing probe record")?;
+                let contacts = audit(&updated, &copper, self.nominal, wanted);
+                if new.get("surface_review").is_none()
+                    && updated.key == b.key
+                    && missing(wanted, &contacts).is_empty()
+                {
+                    self.additions[i] = new;
+                    runs[j] = copper[j].clone();
+                    *points = contacts;
+                    replaced = true;
+                }
+            }
+            trials.push(json!({"net":k,"checks":self.checks-previous,"replaced":replaced}));
+        }
+        Ok(trials)
+    }
+
     fn attempt(
         &mut self,
         b: &Board,
@@ -523,6 +582,7 @@ impl Search<'_> {
         // invariant when adding copper so its electrothermal audit can be rerun.
         let width = b.width(k);
         let mut rays = Rays::default();
+        let retry = self.additions.iter().any(|p| p["net"] == k);
         let mut fallback = None;
         let mut limit = self.budget;
         let mut deferred = 0;
@@ -571,7 +631,7 @@ impl Search<'_> {
                     runs: candidate,
                     mut edit,
                     clear,
-                }) = self.contact(&world, runs, idx, l, line, fallback.is_some())?
+                }) = self.contact(&world, runs, idx, l, line, retry || fallback.is_some())?
                 else {
                     continue;
                 };
@@ -649,6 +709,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     let wanted = targets(&b, nets)?;
     let original = b.key.clone();
+    let original_runs = allow_walk.then(|| routes.clone());
     let mut r = routes;
     let mut sections = crate::physics::Cache::default();
     let start = screen(&b, &r, q, &mut sections)?;
@@ -718,6 +779,13 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             }
         }
     }
+    let surface_start = search.checks;
+    let mut improvements = vec![];
+    if let Some(original) = original_runs
+        && missing(&wanted, &points).is_empty()
+    {
+        improvements = search.refine_contacts(&b, &mut r, &original, &mut points, &wanted)?;
+    }
     let end = if search.additions.is_empty() {
         start
     } else {
@@ -757,8 +825,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         }
     }
     if let Some(start) = walk_start {
-        result["walk_search"] = json!({"max_length_um":MAX_BEND_LENGTH,"step_um":walk::step(&b),"checks":search.checks-start,
+        result["walk_search"] = json!({"max_length_um":MAX_BEND_LENGTH,"step_um":walk::step(&b),"checks":surface_start-start,
         "survey_checks":survey,"order_net_shortest_um":order});
+    }
+    if !improvements.is_empty() {
+        result["surface_search"] =
+            json!({"checks":search.checks-surface_start,"trials":improvements});
     }
     if let Some(pressure) = fixture.drill_pressure {
         result["drill_rejections"] = json!(search.drill_rejections);

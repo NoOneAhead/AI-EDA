@@ -167,6 +167,17 @@ impl Survey {
                 }
             }
         }
+        // A diagonal can leave a partial slit even if the closest sampled
+        // chord is covered. Include the complete strip in both comparisons.
+        for [i, j] in slot_guard::exposed_pairs(&shapes, gap)? {
+            let (a, z) = (shapes[i], shapes[j]);
+            s.slits.insert((a.min(z), a.max(z)));
+            for k in [i, j] {
+                if let Kind::Trace(edge) = v[k].1 {
+                    s.traces.insert(edge);
+                }
+            }
+        }
         if v.len() >= 3 {
             for cells in pocket::diagonal::sealed(&shapes)? {
                 for &Feature(g, kind) in v {
@@ -210,16 +221,24 @@ fn chains(r: &Run, seeds: &Set<usize>, ports: &Set<Pt>) -> Vec<(Vec<usize>, Pt, 
             if ports.contains(&joint) {
                 continue;
             }
-            let mut next = r
+            let next: Vec<_> = r
                 .lines
                 .iter()
                 .copied()
                 .enumerate()
                 .filter(|(i, e)| !keys.contains(i) && e.2 == l)
-                .filter_map(|(i, e)| opposite(e, joint).map(|pt| (i, pt)));
-            if let (Some((k, new)), None) = (next.next(), next.next()) {
+                .filter_map(|(i, e)| opposite(e, joint).map(|pt| (i, pt)))
+                .take(4 - keys.len())
+                .collect();
+            // Tree growth can visit the very same stroke from either end.
+            // Replace all copies together, never cross a real branch or
+            // exceed the existing three-stroke limit. Widths are uniform.
+            if let Some(&(_, new)) = next.first()
+                && keys.len() + next.len() <= 3
+                && next.iter().all(|&(_, pt)| pt == new)
+            {
                 let mut more = keys.clone();
-                more.push(k);
+                more.extend(next.into_iter().map(|(k, _)| k));
                 more.sort_unstable();
                 todo.push((more, end, new));
             }
@@ -640,6 +659,27 @@ fn search(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coincident_strokes_are_one_direction_but_split_routes_and_anchors_stop_search() {
+        let (a, b, c, d) = (Pt(0, 0), Pt(500, 0), Pt(900, 400), Pt(900, -400));
+        let mut r = Run {
+            lines: vec![(a, b, 1), (b, c, 1), (c, b, 1), (b, d, 4)],
+            ..Run::default()
+        };
+        let connected = |r: &Run, points: Set<Pt>| {
+            chains(r, &Set::from([0]), &points)
+                .iter()
+                .any(|(v, _, _)| v == &[0, 1, 2])
+        };
+        assert!(connected(&r, Set::from([a, c])));
+        assert!(!connected(&r, Set::from([a, b, c])));
+        r.lines[2] = (b, d, 1);
+        assert!(!connected(&r, Set::from([a, c, d])));
+        r.lines[2] = (c, b, 1);
+        r.lines.push((b, c, 1));
+        assert!(!connected(&r, Set::from([a, c])));
+    }
 
     #[test]
     fn arm_seed_exchanges_same_two_steps_and_preserves_the_barrel() {

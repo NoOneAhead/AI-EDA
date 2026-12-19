@@ -39,6 +39,15 @@ impl Openings {
 
 /// Sample the same-net surface before access placement. Several seeds can
 /// identify the same closed void. Their count is not the CAM defect count.
+pub(super) fn exposed_pairs(shapes: &[Shape], gap: i32) -> Res<Vec<[usize; 2]>> {
+    Ok(
+        bridge::inspect(shapes, gap, &mut bridge::Budget::default())?
+            .into_iter()
+            .map(|h| h.pair)
+            .collect(),
+    )
+}
+
 pub(super) fn survey(world: &World<'_>, name: &str) -> Res<Openings> {
     let b = world.b;
     let mut budget = bridge::Budget::default();

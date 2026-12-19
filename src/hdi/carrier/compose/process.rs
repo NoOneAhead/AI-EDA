@@ -144,7 +144,34 @@ fn relevant(
 }
 
 pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
-    pocket::safe(b, runs, links)?;
+    refine(b, runs, links, false)
+}
+
+/// The generic assembly path has no carrier clock pair. Only refine the
+/// return net after a ground bridge has enabled its width allowance.
+pub(in crate::hdi) fn ground(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
+    require(
+        b.n() == 4 && b.d.rules.power.is_some() && b.d.planes.values().any(|n| n == &b.d.ground),
+        "ground refinement requires a plane",
+    )?;
+    refine(b, runs, links, true)
+}
+
+fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V {
+    let guard = |r: &[Run]| {
+        if !ground_only {
+            return pocket::safe(b, r, links);
+        }
+        require(
+            b.verify(r)?.is_empty() && route::power_audit(b, r)?["ok"] == true,
+            "ground refinement DRC or power",
+        )?;
+        if !links.as_array().is_some_and(Vec::is_empty) {
+            fanout::check_bypass(b, r, links)?;
+        }
+        Ok(())
+    };
+    guard(runs)?;
     require(
         (b.n() == 4 || (b.n() == 2 && board::two_layer::accepts(b.d.through_um)))
             && b.d.probes.is_empty()
@@ -162,6 +189,7 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
     for idx in 0..runs.len() {
         let name = runs[idx].net.clone();
         if !initial.contains_key(&name)
+            || (ground_only && name != b.d.ground)
             || ["OSCIN", "OSCOUT"].contains(&name.as_str())
             || b.d.locked.contains(&name)
         {
@@ -216,7 +244,7 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
                             && wider.is_none_or(|(layer, stroke)| {
                                 after.fills_removed(&issues, layer, stroke)
                             })
-                            && pocket::safe(b, &trial, links).is_ok()
+                            && guard(&trial).is_ok()
                         {
                             let mut edit = json!({"net":name,"edge":i,"after":after});
                             if split {
@@ -232,13 +260,13 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
             break;
         }
     }
-    let balance = if b.n() == 4 {
+    let balance = if !ground_only && b.n() == 4 {
         copper_bridge::balance_power(b, runs, links)?
     } else {
-        // No inner return plane. Do not add plane-dependent balancing bridges.
+        // No inner plane, or an earlier search has already installed the bridge.
         json!({"changed":false,"after":copper_bridge::surface(b,runs)?})
     };
-    pocket::safe(b, runs, links)?;
+    guard(runs)?;
     let after = survey(b, runs)?;
     for (net, opening) in &after {
         require(

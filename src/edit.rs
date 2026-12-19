@@ -385,6 +385,12 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_LIMIT" => {
             "Check source bias, loads and feedback against the reported limit before rerouting"
         }
+        "E_AUTO" if msg.contains("exhausted geometric candidates") => {
+            "Check the listed part's edge and proximity requirements. Enlarge size_mm or select a smaller compatible package."
+        }
+        "E_MODULE_BOARD" => {
+            "Set layers to 2 or 4 and size_mm to two dimensions between 12 and 200 mm"
+        }
         "E_MODULE_POWER" if msg.contains(" tie=") => {
             "Bind both listed device pins to the same non-NC net required by the component card"
         }
@@ -435,6 +441,14 @@ pub fn error(msg: &str) -> Value {
             })
         });
     let mut result = json!({"status":"error","error":msg,"code":code,"location":location.or(target),"hint":hint});
+    if code == "E_AUTO"
+        && let (Some(tried), Some(attempts)) = (
+            field("tried=").and_then(|n| n.parse::<usize>().ok()),
+            field("attempts=").and_then(|n| n.parse::<usize>().ok()),
+        )
+    {
+        result["placement"] = json!({"tried":tried,"attempts":attempts});
+    }
     if code == "E_MODULE_POWER"
         && let (Some(a), Some(b), Some(net), Some(other)) = (
             field("terminal="),

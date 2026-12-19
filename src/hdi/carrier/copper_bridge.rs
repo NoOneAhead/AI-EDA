@@ -228,7 +228,7 @@ pub(in crate::hdi) fn explore(
     bypass: &Value,
     lookahead: bool,
 ) -> Res<(Vec<Run>, Value)> {
-    search(b, runs, lookahead, 0, |paths| {
+    search(b, runs, lookahead, 0, false, |paths| {
         fanout::check_links(b, paths, bypass).map(|_| ())
     })
 }
@@ -240,6 +240,7 @@ fn search(
     runs: &[Run],
     lookahead: bool,
     pair_keepout: i32,
+    adapt: bool,
     domain: impl Fn(&[Run]) -> Res<()>,
 ) -> Res<(Vec<Run>, Value)> {
     let k = &b.d.ground;
@@ -287,7 +288,7 @@ fn search(
         return decline(runs, "only back-side ground additions permitted");
     }
     let board_area = f64::from(b.d.size.0) * f64::from(b.d.size.1);
-    let search = Search {
+    let mut search = Search {
         w: &w,
         layer,
         ground: &runs[idx],
@@ -300,58 +301,92 @@ fn search(
     let mut best = fill;
     let mut actions = vec![];
     let mut history = vec![];
-    for (step, max_path, seeded) in [
-        (2000, 20000, false),
-        (1000, 30000, false),
-        (500, 30000, false),
-        (750, 24000, false),
-        (1750, 28000, false),
-        (1500, 30000, false),
-        (500, 30000, true),
-    ] {
-        if seeded && !lookahead {
+    let mut best_width = search.width;
+    let mut widths = vec![search.width];
+    if adapt {
+        // At least two barrels must fit inside each candidate width.
+        let mut lands = search
+            .ground
+            .vias
+            .iter()
+            .map(|v| v.land)
+            .collect::<Vec<_>>();
+        lands.sort_unstable();
+        if let Some(&second) = lands.get(1) {
+            let lo = (second.max(b.width(k)) + 1) & !1;
+            if lo < search.width {
+                for i in [4, 6, 8, 2, 5, 7, 1, 3] {
+                    let step = ((search.width - lo) * i / 8) & !1;
+                    let width = search.width - step;
+                    if !widths.contains(&width) {
+                        widths.push(width);
+                    }
+                }
+            }
+        }
+    }
+    for width in widths {
+        if area::within(best) {
             break;
         }
-        if !seeded && area::within(best) {
-            continue;
-        }
-        let (pool, stats) = search.generate(step, max_path);
-        let target = (fill[1 - i] - fill[i]) * board_area;
-        let (paths, seeds) = if seeded {
-            search.seeded(pool, target)
-        } else {
-            (search.select(pool, target), Value::Null)
-        };
-        let mut trial = runs.to_vec();
-        let r = &mut trial[idx];
-        let mut details = vec![];
-        for link in paths {
-            details
-                .push(json!({"anchors":link.names,"length_um":link.length,"points":link.points}));
-            for pts in link.points.windows(2) {
-                r.width_um.insert(r.lines.len(), search.width);
-                r.lines.push((pts[0], pts[1], layer));
+        search.width = width;
+        for (step, max_path, seeded) in [
+            (2000, 20000, false),
+            (1000, 30000, false),
+            (500, 30000, false),
+            (750, 24000, false),
+            (1750, 28000, false),
+            (1500, 30000, false),
+            (500, 30000, true),
+        ] {
+            if seeded && !lookahead {
+                break;
             }
-        }
-        let mut note =
-            json!({"step_um":step,"max_path_um":max_path,"bridges":details.len(),"search":stats});
-        if seeded {
-            note["lookahead"] = seeds;
-        }
-        if details.is_empty() || r.lines.len() > 880 {
-            note["reason"] = json!("empty or oversized patch");
-        } else if let Err(e) = check(b, &trial, &domain) {
-            note["reason"] = json!(e);
-        } else {
-            let now = area::fills(&route::replay(b, &trial)?, 5, 0)?;
-            note["after"] = area::metric(now);
-            if (now[0] - now[1]).abs() < (best[0] - best[1]).abs() {
-                chosen = trial;
-                actions = details;
-                best = now;
+            if !seeded && area::within(best) {
+                continue;
             }
+            let (pool, stats) = search.generate(step, max_path);
+            let target = (fill[1 - i] - fill[i]) * board_area;
+            let (paths, seeds) = if seeded {
+                search.seeded(pool, target)
+            } else {
+                (search.select(pool, target), Value::Null)
+            };
+            let mut trial = runs.to_vec();
+            let r = &mut trial[idx];
+            let mut details = vec![];
+            for link in paths {
+                details.push(
+                    json!({"anchors":link.names,"length_um":link.length,"points":link.points}),
+                );
+                for pts in link.points.windows(2) {
+                    r.width_um.insert(r.lines.len(), search.width);
+                    r.lines.push((pts[0], pts[1], layer));
+                }
+            }
+            let mut note = json!({"step_um":step,"max_path_um":max_path,"bridges":details.len(),"search":stats});
+            if adapt {
+                note["width_um"] = json!(width);
+            }
+            if seeded {
+                note["lookahead"] = seeds;
+            }
+            if details.is_empty() || r.lines.len() > 880 {
+                note["reason"] = json!("empty or oversized patch");
+            } else if let Err(e) = check(b, &trial, &domain) {
+                note["reason"] = json!(e);
+            } else {
+                let now = area::fills(&route::replay(b, &trial)?, 5, 0)?;
+                note["after"] = area::metric(now);
+                if (now[0] - now[1]).abs() < (best[0] - best[1]).abs() {
+                    best_width = width;
+                    chosen = trial;
+                    actions = details;
+                    best = now;
+                }
+            }
+            history.push(note);
         }
-        history.push(note);
     }
     let changed = chosen != runs;
     let sensitivity = match area::uncertainty(&route::replay(b, &chosen)?, best) {
@@ -361,7 +396,7 @@ fn search(
     let report = json!({"board":b.key,"status":if changed{"candidate_requires_cold_audit"}else{"baseline_retained"},
         "changed":changed,"before_sha256":hash(&json!(runs).to_string()),"after_sha256":hash(&json!(chosen).to_string()),
         "before":area::metric(fill),"after":area::metric(best),"added_area_mm2":(best[i]-fill[i])*board_area/1e6,
-        "layer":layer,"net":k,"width_um":search.width,"search":history,"bridges":actions,"sensitivity":sensitivity,
+        "layer":layer,"net":k,"width_um":best_width,"search":history,"bridges":actions,"sensitivity":sensitivity,
         "scope":"Nominal outer copper coverage only. Perturbations are sensitivity cases. Repeat all cold solver, electrical, DFT and CAM checks. No production or thermal signoff."});
     Ok((chosen, report))
 }
@@ -393,7 +428,15 @@ pub(in crate::hdi) fn balance(
     initial: &[Run],
     lib: &Value,
 ) -> Res<(Board, Vec<Run>, Value)> {
-    balance_impl(old, initial, lib, 0)
+    balance_impl(old, initial, lib, 0, false)
+}
+
+pub(in crate::hdi) fn adaptive(
+    old: &Board,
+    initial: &[Run],
+    lib: &Value,
+) -> Res<(Board, Vec<Run>, Value)> {
+    balance_impl(old, initial, lib, 0, true)
 }
 
 /// GND on both internal layers. The additional 8h exclusion is a search guard only.
@@ -429,27 +472,11 @@ pub(in crate::hdi) fn balance_reference(
         "unsupported shared reference",
     )?;
     let gap = (8. * f64::from(d.dielectric[2]) * scale).ceil() as i32 + 2 * old.proc.etch;
-    balance_impl(old, initial, lib, gap.max(d.gap + 50))
+    balance_impl(old, initial, lib, gap.max(d.gap + 50), false)
 }
 
-fn balance_impl(
-    old: &Board,
-    initial: &[Run],
-    lib: &Value,
-    pair_keepout: i32,
-) -> Res<(Board, Vec<Run>, Value)> {
-    require(
-        old.n() == 4
-            && old.d.locked.is_empty()
-            && old.d.pairs.is_empty()
-            && (old.d.coupled.is_empty() || pair_keepout > 0)
-            && old.d.rules.power.is_none()
-            && old.d.rules.width_um.is_empty()
-            && old.d.probes.is_empty()
-            && initial.iter().all(|r| r.probe.is_none())
-            && old.verify(initial)?.is_empty(),
-        "ground bridges require unlocked, single-ended pre-probe copper",
-    )?;
+/// Rebuild the exact ground-only spread allowance during cold verification.
+pub(in crate::hdi) fn bridge_deck(old: &Board) -> Res<Deck> {
     let mut deck = old.d.clone();
     let gnd = &old.d.ground;
     let names: Vec<_> = old
@@ -463,8 +490,32 @@ fn balance_impl(
     deck.rules.power = Some(
         json!({"paths":[{"net":gnd,"terminals":names,"vias":1}],"neck_max_um":0,"spread_max_um":1600}),
     );
+    Ok(deck)
+}
+
+fn balance_impl(
+    old: &Board,
+    initial: &[Run],
+    lib: &Value,
+    pair_keepout: i32,
+    adapt: bool,
+) -> Res<(Board, Vec<Run>, Value)> {
+    require(
+        old.n() == 4
+            && old.d.locked.is_empty()
+            && old.d.pairs.is_empty()
+            && (old.d.coupled.is_empty() || pair_keepout > 0)
+            && old.d.rules.power.is_none()
+            && old.d.rules.width_um.is_empty()
+            && old.d.probes.is_empty()
+            && initial.iter().all(|r| r.probe.is_none())
+            && old.verify(initial)?.is_empty(),
+        "ground bridges require unlocked, single-ended pre-probe copper",
+    )?;
+    let gnd = &old.d.ground;
+    let deck = bridge_deck(old)?;
     let b = Board::compile(deck, lib)?;
-    let (runs, trace) = search(&b, initial, true, pair_keepout, |proposed| {
+    let (runs, trace) = search(&b, initial, true, pair_keepout, adapt, |proposed| {
         protected(gnd, initial, proposed)?;
         if pair_keepout > 0 {
             pair::review(&b, proposed)?;
@@ -515,7 +566,7 @@ pub(in crate::hdi) fn balance_power(b: &Board, runs: &mut Vec<Run>, bypass: &Val
         }
         Ok(())
     };
-    let (next, mut evidence) = search(b, prior, true, 0, guard)?;
+    let (next, mut evidence) = search(b, prior, true, 0, false, guard)?;
     require(
         evidence["changed"] == (next.as_slice() != prior),
         "bridge edit not reported",

@@ -41,9 +41,13 @@ pub(super) fn compile(
             .ok_or("E_PROJECT material")?;
         assembly::stock::stock(entry)?
     };
+    let mut spec = json!({"op":"module_assembly","size_um":size,"layers":layers,
+        "composition":{"instances":instances,"ir":ir},"material":material});
+    if layers == 4 {
+        spec["plane_policy"] = json!("bypass");
+    }
     Ok((
-        json!({"op":"module_assembly","size_um":size,"layers":layers,
-        "composition":{"instances":instances,"ir":ir},"material":material}),
+        spec,
         ir["hierarchy"].clone(),
         json!({"scope":"physical connectivity and manufacturing review"}),
     ))
@@ -499,13 +503,35 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
             .map(|(x, y, r, _)| (x, y, r))
             .collect::<Vec<_>>()
     );
-    if links.len() > 1 && spec["layers"] == 4 {
+    if links.len() > 1 && spec["layers"] == 4 && spec.get("plane_policy").is_none() {
         q["board"]["planes"] = json!({"2":"GND"});
+    } else if !links.is_empty() && spec["plane_policy"] == "bypass" {
+        // Allocate the internal pair to the return and the rail serving
+        // the most local bypass requirements, then prefer greater fanout.
+        let (_, _, _, rail) = a
+            .nets
+            .iter()
+            .map(|(net, pins)| {
+                let loads = links
+                    .iter()
+                    .filter(|(_, lead, _, _)| pins.contains(lead))
+                    .count();
+                (loads, pins.len(), std::cmp::Reverse(net), net)
+            })
+            .filter(|(loads, ..)| *loads > 0)
+            .max()
+            .ok_or("E_MODULE_POWER missing bypass rail")?;
+        q["board"]["planes"] = json!({"2":"GND","3":rail});
+    } else if spec["plane_policy"] == "bypass" {
+        q["board"]["planes"] = json!({"2":"GND","3":"GND"});
     }
     if spec["layers"] == 2 {
         board::two_layer::apply(&mut q, &spec["material"])?;
     } else {
         assembly::stock::apply(&mut q["board"], &spec["material"])?;
+        if spec["plane_policy"] == "bypass" {
+            q["board"]["rules"]["mask_dam_um"] = json!(100);
+        }
     }
     if let Some(common) = spec.get("common") {
         carrier::project::check_rules(common, spec, &q["board"])?;
@@ -547,6 +573,10 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         part.at = placed.at;
         part.rot = placed.rot;
     }
+    if spec["plane_policy"] == "bypass" && actual.rules.power.is_some() {
+        let bare = Board::compile(expected, &library()?)?;
+        expected = carrier::copper_bridge::bridge_deck(&bare)?;
+    }
     expected.probes = actual.probes.clone();
     let tests = &spec["composition"]["ir"]["test"];
     require(
@@ -568,6 +598,8 @@ const ROUTE_LIMIT: usize = 350000;
 // within one shared placement and routing budget. Keep the best partial board.
 fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Value, Vec<Value>)> {
     let mut positions: usize = parse(&plan["placement"]["budget"])?;
+    let original_positions = positions;
+    let mut blocked = None;
     let mut remaining = ROUTE_LIMIT;
     let step: usize = parse(&plan["placement"]["step"])?;
     let beam: usize = parse(&plan["placement"]["beam"])?;
@@ -581,15 +613,27 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
         plan["placement"]["step"] = json!(grid);
         plan["placement"]["beam"] = json!(width);
         plan["placement"]["budget"] = json!(positions);
-        let placed = match arrange::arrange(&plan) {
+        let mut meter = arrange::SearchBudget::default();
+        let attempt = arrange::measured(&plan, &mut meter, blocked.is_some());
+        positions = positions
+            .checked_sub(meter.tried)
+            .ok_or("E_MODULE placement budget")?;
+        let placed = match attempt {
             Ok(v) => v,
+            Err(e) if meter.blocked.is_some() => {
+                log.push(
+                    json!({"step_um":grid,"beam":width,"error":e,"blocked":meter.blocked,
+                    "tried":meter.tried,"spread":blocked.is_some(),"positions_remaining":positions}),
+                );
+                blocked = meter.blocked;
+                continue;
+            }
             Err(e) if best.is_some() => {
                 log.push(json!({"step_um":grid,"beam":width,"error":e}));
                 break;
             }
             Err(e) => return Err(e),
         };
-        positions -= parse::<usize>(&placed["tried"])?;
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
         if links.is_empty() || (links.len() == 1 && log.is_empty()) {
@@ -647,6 +691,10 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
             let rank = 2 * open + usize::from(!bypass) + usize::from(!pass);
             let mut row = json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
                 "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass});
+            if blocked.is_some() {
+                row["spread"] = json!(true);
+                row["placement_tried"] = json!(meter.tried);
+            }
             if growth > 0 {
                 row["tree_round"] = json!(growth);
             }
@@ -679,7 +727,14 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
             break;
         }
     }
-    let mut answer = best.ok_or("E_MODULE no placement")?;
+    let mut answer = best.ok_or_else(|| match blocked {
+        Some(part) => format!(
+            "E_AUTO terminal={part} tried={} attempts={} exhausted geometric candidates",
+            original_positions - positions,
+            log.len()
+        ),
+        None => "E_MODULE no placement".to_owned(),
+    })?;
     answer["expanded"] = json!(ROUTE_LIMIT - remaining);
     Ok((answer, log))
 }
@@ -703,7 +758,7 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
     if repair.get("prior_open").is_some() {
         cleanup = json!({"initial":cleanup,"recovery":repair});
     }
-    if s["ok"] == true && spec["layers"] == 2 {
+    if s["ok"] == true && (spec["layers"] == 2 || spec["plane_policy"] == "bypass") {
         let board = Board::compile(parse(&s["board"])?, &lib)?;
         let mut routes: Vec<Run> = parse(&s["routes"])?;
         if !links.is_empty() {
@@ -714,7 +769,36 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
                 routes = trial;
             }
         }
-        let surface = carrier::fill::repair(&board, &mut routes)?;
+        let surface = if board.n() == 2 {
+            carrier::fill::repair(&board, &mut routes)?
+        } else {
+            let mut trial = routes.clone();
+            let mut trim = carrier::seams::repair::outer(&board, &mut trial, |_| true)?;
+            if links.is_empty()
+                || carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok()
+            {
+                trim["retained"] = json!(true);
+                routes = trial;
+            } else {
+                trim["retained"] = json!(false);
+            }
+            let fill = carrier::fill::repair_unconstrained_outer(&board, &mut routes, &Set::new())?;
+            let (updated, balanced, bridge) =
+                carrier::copper_bridge::adaptive(&board, &routes, &lib)?;
+            let mut balanced = balanced;
+            let mut ground = Value::Null;
+            if !links.is_empty() {
+                carrier::fanout::check_bypass(&updated, &balanced, &json!(links))?;
+                if updated.d.rules.power.is_some() {
+                    ground =
+                        carrier::compose::process::ground(&updated, &mut balanced, &json!(links))?;
+                }
+            }
+            s["board"] = json!(updated.d);
+            s["key"] = json!(updated.key);
+            routes = balanced;
+            json!({"fill":fill,"bridge":bridge,"ground":ground,"trim":trim})
+        };
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
     }
@@ -748,6 +832,67 @@ mod tests {
         compile(i, [40000, 28000], 2, resolve(i).unwrap())
             .unwrap()
             .0
+    }
+
+    #[test]
+    fn four_layers_follow_connected_rails_and_preserve_legacy_policy() {
+        let raw: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/regulated.json"
+        ))
+        .unwrap();
+        let mut parts = raw["brief"]["instances"].clone();
+        for item in parts.as_array_mut().unwrap() {
+            for net in item["bind"].as_object_mut().unwrap().values_mut() {
+                if *net == "VIN" {
+                    *net = json!("FEED");
+                }
+            }
+        }
+        let (mut spec, _, _) =
+            compile(&parts, [52000, 38000], 4, resolve(&parts).unwrap()).unwrap();
+        let (a, links) = assemble(&spec).unwrap();
+        let q = plan(&spec, &a, &links).unwrap();
+        assert_eq!(q["board"]["planes"], json!({"2":"GND","3":"FEED"}));
+        assert_eq!(q["board"]["rules"]["mask_dam_um"], 100);
+        spec.as_object_mut().unwrap().remove("plane_policy");
+        let legacy = rebuild(&spec).unwrap();
+        assert!(legacy.get("plane_policy").is_none());
+        let old = plan(&legacy, &a, &links).unwrap();
+        assert_eq!(old["board"]["planes"], json!({"2":"GND"}));
+        assert!(old["board"]["rules"].get("mask_dam_um").is_none());
+    }
+
+    #[test]
+    fn placement_retries_charge_all_failed_seats_and_reject_bad_constraints() {
+        let raw: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/regulated.json"
+        ))
+        .unwrap();
+        let parts = &raw["brief"]["instances"];
+        let (spec, _, _) = compile(parts, [20000, 18000], 4, resolve(parts).unwrap()).unwrap();
+        let (a, links) = assemble(&spec).unwrap();
+        let lib = library().unwrap();
+        let mut q = plan(&spec, &a, &links).unwrap();
+        let (result, history) = search(q.clone(), &a, &links, &lib).unwrap();
+        assert_eq!(result["ok"], true);
+        let spent = history[0]["tried"].as_u64().unwrap();
+        assert!(spent > 0 && history[0]["blocked"].is_string());
+        assert_eq!(history[1]["spread"], true);
+        assert_eq!(
+            history[1]["positions_remaining"].as_u64().unwrap()
+                + spent
+                + history[1]["placement_tried"].as_u64().unwrap(),
+            1200000
+        );
+        q["placement"]["budget"] = json!(spent + 1);
+        let error = search(q.clone(), &a, &links, &lib).unwrap_err();
+        assert!(error.contains("E_BUDGET"), "{error}");
+        q["placement"]["beam"] = json!(0);
+        assert!(
+            search(q, &a, &links, &lib)
+                .unwrap_err()
+                .contains("placement limits")
+        );
     }
 
     #[test]

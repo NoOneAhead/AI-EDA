@@ -208,10 +208,11 @@ pub(super) fn compile(
     layers: usize,
     policy: &Value,
 ) -> Res<(Value, Value, Value)> {
-    require(
-        matches!(layers, 2 | 4) && size.iter().all(|x| (12000..=200000).contains(x)),
-        "module assembly envelope",
-    )?;
+    if !matches!(layers, 2 | 4) || !size.iter().all(|x| (12000..=200000).contains(x)) {
+        return Err(format!(
+            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2 or 4 layers and 12000..200000 um per side"
+        ));
+    }
     let ir = resolve(instances)?;
     let scope = &ir["hierarchy"]["instances"];
     if scope
@@ -485,6 +486,10 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         parse(&q["layers"])?,
         &policy,
     )?;
+    if q.get("plane_policy").is_none() {
+        // Preserve the original deck of archived four-layer assemblies.
+        spec.as_object_mut().unwrap().remove("plane_policy");
+    }
     if let Some(t) = q.get("electrical") {
         transfer::apply(&mut spec, t)?;
     }

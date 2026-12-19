@@ -1,0 +1,10 @@
+ref,x_um,y_um,face,ccw_after_mirror
+J1,5400,19000,T,90
+buffer_C1,17300,19000,T,0
+buffer_U1,12150,17095,T,0
+inlet_J1,46600,19000,T,90
+ldo_CP,42400,15055,T,270
+ldo_CQ,37900,17730,T,180
+ldo_U2,41400,18680,T,180
+shaper_C1,9450,12540,T,270
+shaper_R1,6475,14460,T,0

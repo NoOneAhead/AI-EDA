@@ -674,6 +674,33 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 // Bind the three potentially unbounded failure lists to the full
 // diagnostic. Encode f64 bits as unsigned integers so hashes are
 // independent of cross-language decimal formatting.
+fn module_surface(design: &Value, review: &Value) -> Value {
+    let cleanup = &design["cleanup"];
+    let surface = &cleanup["surface"];
+    let count = |v: &Value| v.as_array().map_or(0, Vec::len);
+    if let Some(trace) = surface.get("bridge") {
+        let mut repairs = count(&cleanup["simplify"]["seams"]["edits"])
+            + count(&surface["fill"]["actions"])
+            + count(&surface["ground"]["edits"]);
+        if surface["trim"]["retained"] == true {
+            repairs += count(&surface["trim"]["edits"]);
+        }
+        let mut summary = json!({"repairs":repairs,"bridges":count(&trace["bridges"]),
+            "planes":design["board"]["planes"]});
+        let final_copper = &review["surface_screen"];
+        if let Some(issues) = final_copper["openings"].as_object() {
+            summary["pending_nets"] = json!(issues.keys().collect::<Vec<_>>());
+            summary["outer_balance"] = final_copper["balance"]["all_within_15"].clone();
+        } else {
+            summary["status"] = json!("UNKNOWN");
+            summary["reason"] = final_copper["reason"].clone();
+        }
+        return summary;
+    }
+    json!({"repairs":surface["actions"].as_array().map(Vec::len),
+        "held":surface["held"].as_array().map(Vec::len)})
+}
+
 fn route_summary(report: &Value) -> V {
     let Some(c) = report.get("copper") else {
         return Ok(report.clone());
@@ -878,11 +905,8 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             if let Some(t) = full["design"]["source"].get("transfer") {
                 answer["transfer"] = brief::modules::transfer::summary(t);
             }
-            if let Some(surface) = full["design"]["cleanup"].get("surface") {
-                answer["surface_estimate"] = json!({
-                    "repairs":surface["actions"].as_array().map(Vec::len),
-                    "held":surface["held"].as_array().map(Vec::len)
-                });
+            if full["design"]["cleanup"].get("surface").is_some() {
+                answer["surface_estimate"] = module_surface(&full["design"], &full["review"]);
             }
         }
         delivery(&mut answer, stored, out);

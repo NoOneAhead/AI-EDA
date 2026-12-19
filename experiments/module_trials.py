@@ -22,8 +22,13 @@ def patched(original, changes):
     for change in changes:
         op = change["op"]
         if op == "constrain":
-            assert set(change) == {"op", "electrical"} and change["electrical"]
-            q["brief"].setdefault("electrical", {}).update(deepcopy(change["electrical"]))
+            assert {"op"} < set(change) <= {"op", "electrical", "size_mm", "layers"}
+            for key in ("size_mm","layers"):
+                if key in change:
+                    q["brief"][key] = deepcopy(change[key])
+            if "electrical" in change:
+                assert change["electrical"]
+                q["brief"].setdefault("electrical", {}).update(deepcopy(change["electrical"]))
             continue
         if op == "add":
             assert not any(x["id"] == change["instance"]["id"] for x in rows)
@@ -88,7 +93,12 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             and index["execution"] == head["execution"]
         )
         change = log["preview"]["impact"]
-        a, b = (v["execution"]["brief"].get("electrical", {}) for v in (before, head))
+        fields = [v["execution"]["brief"] for v in (before, head)]
+        assert change.get("board", {}) == {
+            k: dict(before=fields[0][k], after=fields[1][k])
+            for k in ("layers", "size_mm") if fields[0][k] != fields[1][k]
+        }
+        a, b = (v.get("electrical", {}) for v in fields)
         assert change.get("electrical", {}) == {
             k: dict(before=a.get(k), after=b.get(k))
             for k in a.keys() | b.keys() if a.get(k) != b.get(k)
@@ -2914,6 +2924,10 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("layer_edits"):
+        from module_layers import audit
+
+        return audit(root, api)
     if plan.get("supply_graph"):
         from module_supply import audit
 

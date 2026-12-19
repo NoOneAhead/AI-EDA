@@ -1148,6 +1148,46 @@ def _supply_graph(cards, assignments, roles):
     return supplies, required
 
 
+def inspect_planes(source, board, assignments, links, runs):
+    from collections import Counter
+
+    policy = source.get("plane_policy")
+    rules = board["rules"]
+    if policy is None:
+        # Original four-layer materialisations reserved only the return
+        # layer and only on boards having multiple bypass links.
+        expected = {"2": "GND"} if source["layers"] == 4 and len(links) > 1 else {}
+        assert board["planes"] == expected
+        assert "power" not in rules and not rules.get("width_um")
+        return None
+    assert policy == "bypass" and source["layers"] == 4
+    assert rules["mask_dam_um"] == 100
+    loads = Counter(assignments[lead] for _, lead, *_ in links)
+    fanout = Counter(assignments.values())
+    chosen = min(loads, key=lambda k: (-loads[k], -fanout[k], k), default="GND")
+    assert board["planes"] == {"2": "GND", "3": chosen}
+    assert board["ground"] == "GND" and board["line"] == 150
+    wider = {}
+    for run in runs:
+        for index, width in run.get("width_um", {}).items():
+            assert run["net"] == "GND" and 150 <= width <= 1600 and width % 2 == 0
+            assert 0 <= int(index) < len(run["lines"])
+            wider[index] = width
+    if wider:
+        assert rules["width_um"] == {"GND": 150}
+        terminals = sorted(k for k, net in assignments.items() if net == "GND")
+        bound = rules["power"]["paths"][0]["terminals"]
+        assert sorted(bound) == terminals
+        assert rules["power"] == dict(
+            neck_max_um=0,
+            spread_max_um=1600,
+            paths=[dict(net="GND", terminals=bound, vias=1)],
+        )
+    else:
+        assert not rules.get("width_um") and "power" not in rules
+    return dict(bypass_per_net=dict(loads), supply_plane=chosen, ground_spread_um=wider)
+
+
 def inspect(brief, live, receipt):
     cards, positions, roles, anchors, logical = declarations(brief, live)
     assignments = rb.assign(logical)
@@ -1208,6 +1248,9 @@ def inspect(brief, live, receipt):
         bypass_upper_um=paths_um,
         probes=sorted(v["net"] for v in live["contacts"]),
     )
+    planes = inspect_planes(source, live["board"], assignments, links, live["routes"])
+    if planes:
+        evidence["planes"] = planes
     if "electrical" in brief:
         from module_transfer import verify
 

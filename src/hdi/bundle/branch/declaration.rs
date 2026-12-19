@@ -9,11 +9,23 @@ struct Patch {
     changes: Vec<Change>,
 }
 
+// A null field cannot silently clear a physical constraint or fixture.
+fn supplied<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
+    de: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(de).map(Some)
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Change {
     Constrain {
-        electrical: std::collections::BTreeMap<String, Value>,
+        #[serde(default, deserialize_with = "supplied")]
+        electrical: Option<std::collections::BTreeMap<String, Value>>,
+        #[serde(default, deserialize_with = "supplied")]
+        layers: Option<usize>,
+        #[serde(default, deserialize_with = "supplied")]
+        size_mm: Option<[serde_json::Number; 2]>,
     },
     Set {
         id: String,
@@ -44,12 +56,31 @@ fn find(rows: &[Value], id: &str) -> Res<usize> {
         .ok_or_else(|| format!("E_MODULE absent instance {id}"))
 }
 
-fn apply(rows: &mut Vec<Value>, fixture: &mut Value, change: Change) -> Res<()> {
+fn apply(brief: &mut Value, change: Change) -> Res<()> {
+    let rows = brief["instances"]
+        .as_array_mut()
+        .ok_or("E_MODULE declaration required")?;
     match change {
-        Change::Constrain { electrical } => {
-            require(!electrical.is_empty(), "empty electrical update")?;
-            for (k, v) in electrical {
-                (*fixture)[k] = v;
+        Change::Constrain {
+            electrical,
+            layers,
+            size_mm,
+        } => {
+            require(
+                electrical.is_some() || layers.is_some() || size_mm.is_some(),
+                "empty module constraints",
+            )?;
+            if let Some(fields) = electrical {
+                require(!fields.is_empty(), "empty electrical update")?;
+                for (k, v) in fields {
+                    brief["electrical"][k] = v;
+                }
+            }
+            if let Some(n) = layers {
+                brief["layers"] = json!(n);
+            }
+            if let Some(size) = size_mm {
+                brief["size_mm"] = json!(size);
             }
         }
         Change::Set { id, param, value } => {
@@ -145,15 +176,8 @@ impl Branch {
         )?;
         parent.verify_modules()?;
         let mut q = parent.index["execution"].clone();
-        let rows = q["brief"]["instances"]
-            .as_array_mut()
-            .ok_or("E_MODULE declaration required")?;
-        let mut fixture = parent.index["execution"]["brief"]["electrical"].clone();
         for change in step.changes {
-            apply(rows, &mut fixture, change)?;
-        }
-        if !fixture.is_null() {
-            q["brief"]["electrical"] = fixture;
+            apply(&mut q["brief"], change)?;
         }
         require(q != parent.index["execution"], "no module changes")?;
         let req: Request = parse(&q)?;
@@ -203,6 +227,13 @@ impl Branch {
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         if let Some(impact) = &mut next.impact {
+            for field in ["size_mm", "layers"] {
+                let before = &parent.index["execution"]["brief"][field];
+                let after = &q["brief"][field];
+                if before != after {
+                    impact["board"][field] = json!({"before":before,"after":after});
+                }
+            }
             let (from, to) = (
                 &parent.index["execution"]["brief"]["electrical"],
                 &q["brief"]["electrical"],
@@ -301,6 +332,70 @@ mod tests {
     }
 
     #[test]
+    fn board_and_load_changes_are_atomic() {
+        let q: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/regulated.json"
+        ))
+        .unwrap();
+        let mut branch = Branch::begin(&q).unwrap();
+        let parent = branch.current.index.clone();
+        let mut step = json!({"from":parent["revision"],"changes":[{"op":"constrain","layers":3,"size_mm":[38,52],"electrical":{"rail_load_ma":{"REF":6,"V33":80}}}]});
+        let reject = branch.advance(&step, true, None, false).unwrap();
+        assert_eq!(reject["status"], "rejected");
+        assert!(reject.to_string().contains("E_MODULE_BOARD"));
+        assert_eq!(branch.current.index, parent);
+        step["changes"][0]["layers"] = json!(4);
+        step["changes"][0]["size_mm"] = json!([12, 12]);
+        let failed = branch.advance(&step, true, None, false).unwrap();
+        assert_eq!(failed["diagnostic"]["code"], "E_AUTO");
+        assert_eq!(failed["diagnostic"]["placement"]["attempts"], 3);
+        assert_eq!(branch.current.index, parent);
+        step["changes"][0]["size_mm"] = json!([38, 52]);
+        let preview = branch.advance(&step, true, None, false).unwrap();
+        let impact = &preview["impact"];
+        assert_eq!(impact["board"]["layers"], json!({"before":2,"after":4}));
+        assert_eq!(
+            impact["board"]["size_mm"],
+            json!({"before":[52,38],"after":[38,52]})
+        );
+        assert_eq!(impact["bom"], json!([]));
+        assert_eq!(impact["nets"], json!([]));
+        assert_eq!(impact["routes_unchanged"], false);
+        assert_eq!(
+            impact["transfer"]["after"]["rails"]["REF"]["external_ma"],
+            6.
+        );
+        let receipt = branch
+            .advance(&step, false, preview["revision"].as_str(), false)
+            .unwrap();
+        assert_eq!(receipt["preview_reused"], true);
+        assert_eq!(
+            branch.current.design["board"]["copper"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
+        let mut live = Live(Some(branch));
+        let returned = live.request(&receipt["next"]).unwrap();
+        assert_eq!(returned["revision"], parent["revision"]);
+    }
+
+    #[test]
+    fn malformed_constraint_fields_cannot_erase_a_requirement() {
+        for value in [
+            json!({"op":"constrain","layers":null,"size_mm":[52,38]}),
+            json!({"op":"constrain","layers":-1}),
+            json!({"op":"constrain","size_mm":[12]}),
+            json!({"op":"constrain","size_mm":["12",45]}),
+            json!({"op":"constrain","layers":2,"electrical":null}),
+            json!({"op":"constrain","budget":100}),
+        ] {
+            assert!(parse::<Change>(&value).is_err(), "{value}");
+        }
+    }
+
+    #[test]
     fn fixture_and_part_change_are_atomic() {
         let q: Value = serde_json::from_slice(include_bytes!(
             "../../../../output/composition-modules/transfer/cascade/input.json"
@@ -346,9 +441,9 @@ mod tests {
             json!({"id":"x","bind":1}),
             json!({"id":"x","bind":{},"params":false}),
         ] {
-            let mut rows = vec![];
-            assert!(apply(&mut rows, &mut Value::Null, Change::Add { instance }).is_err());
-            assert!(rows.is_empty());
+            let mut brief = json!({"instances":[]});
+            assert!(apply(&mut brief, Change::Add { instance }).is_err());
+            assert_eq!(brief["instances"], json!([]));
         }
         assert!(parse::<Patch>(&json!({"from":"root","changes":[],"shifts":[]})).is_err());
     }

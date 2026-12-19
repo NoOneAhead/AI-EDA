@@ -621,6 +621,52 @@ impl Scene<'_> {
         })
     }
 
+    // Optional retry cost. Leave room around a placed endpoint for its
+    // still unplaced neighbour. This affects ranking, never legality.
+    fn room(&self, s: &State, i: usize, seat: Seat) -> i64 {
+        let own = &self.poses[i][seat.r];
+        let mut pressure = 0;
+        for &(a, z, _, limit) in &self.near {
+            for (known, unplaced) in [(a, z), (z, a)] {
+                if s[unplaced.0].is_some() {
+                    continue;
+                }
+                let Some(center) = self.at(s, known) else {
+                    continue;
+                };
+                let first = &self.poses[unplaced.0][0];
+                let span = first.body.hi.minus(first.body.lo);
+                let reserve = limit.min(span.0.max(span.1));
+                let probe = Shape::circle(center, 0);
+                let distance = |j: usize, other: Seat| {
+                    let pose = &self.poses[j][other.r];
+                    if pose.face != first.face || j == known.0 {
+                        return reserve;
+                    }
+                    probe.clearance(pose.body.shifted(other.at)).floor() as i32
+                };
+                let free = if known.0 == i {
+                    let Pt(x, y) = center;
+                    let Pt(w, h) = self.d.size;
+                    s.iter()
+                        .enumerate()
+                        .filter_map(|(j, p)| p.map(|other| distance(j, other)))
+                        .min()
+                        .unwrap_or(reserve)
+                        .min(x)
+                        .min(y)
+                        .min(w - x)
+                        .min(h - y)
+                } else if own.face == first.face {
+                    distance(i, seat)
+                } else {
+                    reserve
+                };
+                pressure += i64::from((reserve - free).max(0));
+            }
+        }
+        pressure * 40
+    }
     fn score(&self, s: &State, i: usize) -> Option<i64> {
         let seat = s[i]?;
         let u = &self.poses[i][seat.r];
@@ -817,7 +863,7 @@ pub(super) fn solve(
     lib: &Value,
     step: i32,
     beam: usize,
-    budget: usize,
+    meter: &mut SearchBudget,
     corridor: i32,
     escapes: &Map<String, i32>,
 ) -> Res<Value> {
@@ -836,7 +882,6 @@ pub(super) fn solve(
     // Keep fallback seats if an ideal landing is mechanically blocked.
     type Cost = (usize, usize, i64);
     let mut states = vec![(Cost::default(), vec![None; n])];
-    let mut tested = 0usize;
     for _ in 0..n {
         let first = &states[0].1;
         let i = (0..n)
@@ -849,10 +894,10 @@ pub(super) fn solve(
         for (cost, mut state) in states {
             for r in 0..scene.poses[i].len() {
                 for at in scene.seats(&state, i, r) {
-                    tested += 1;
-                    if tested > budget {
-                        return Err(format!("E_BUDGET arrange {id} tested={tested}"));
+                    if meter.tried == meter.limit {
+                        return Err(format!("E_BUDGET arrange {id} tested={}", meter.tried));
                     }
+                    meter.tried += 1;
                     let seat = Seat { r, at };
                     if !scene.legal(&state, i, seat) {
                         continue;
@@ -865,7 +910,13 @@ pub(super) fn solve(
                         let value = (
                             cost.0 + usize::from(!aligned),
                             cost.1 + usize::from(crowded),
-                            cost.2 + score,
+                            cost.2
+                                + score
+                                + if meter.spread {
+                                    scene.room(&state, i, seat)
+                                } else {
+                                    0
+                                },
                         );
                         if next.len() < beam
                             || value
@@ -885,8 +936,10 @@ pub(super) fn solve(
             }
         }
         if next.is_empty() {
+            meter.blocked = Some(id.to_owned());
             return Err(format!(
-                "E_AUTO {id} exhausted geometric candidates after {tested} trials"
+                "E_AUTO {id} exhausted geometric candidates after {} trials",
+                meter.tried
             ));
         }
         states = next;
@@ -913,7 +966,7 @@ pub(super) fn solve(
     };
     Ok(
         json!({"status":"placed","ok":true,"qualified":false,"routed":false,
-        "board":b.d,"order":order,"tried":tested,"beam":beam,"step_um":step,
+        "board":b.d,"order":order,"tried":meter.tried,"beam":beam,"step_um":step,
         "mounts":b.holes,"cost":cost,"rejected":rejected,"key":b.key}),
     )
 }

@@ -180,7 +180,25 @@ struct Settings {
     escape_um: Map<String, i32>,
 }
 
+#[derive(Default)]
+pub(super) struct SearchBudget {
+    limit: usize,
+    pub tried: usize,
+    pub blocked: Option<String>,
+    spread: bool,
+}
+
 pub(super) fn arrange(q: &Value) -> Res<Value> {
+    measured(q, &mut SearchBudget::default(), false)
+}
+
+// Only an exhausted geometric frontier admits a new placement attempt.
+// Malformed decks and exhausted budgets keep their original error.
+pub(super) fn measured(q: &Value, meter: &mut SearchBudget, spread: bool) -> Res<Value> {
+    *meter = SearchBudget {
+        spread,
+        ..SearchBudget::default()
+    };
     let lib = library()?;
     let mut board = q["board"].clone();
     let parts = board["parts"].as_array_mut().ok_or("E_HDI_INPUT parts")?;
@@ -241,5 +259,6 @@ pub(super) fn arrange(q: &Value) -> Res<Value> {
     if grouped {
         return search::groups::solve(d, &lib, step, beam, budget, corridor, &q["groups"]);
     }
-    search::solve(d, &lib, step, beam, budget, corridor, &opt.escape_um)
+    meter.limit = budget;
+    search::solve(d, &lib, step, beam, meter, corridor, &opt.escape_um)
 }

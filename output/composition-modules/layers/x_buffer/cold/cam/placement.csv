@@ -1,0 +1,5 @@
+ref,x_um,y_um,face,ccw_after_mirror
+amp_C1,10000,4000,T,0
+amp_U1,5635,6650,T,270
+io_J,5000,14000,T,90
+power_J1,35000,14000,T,90
