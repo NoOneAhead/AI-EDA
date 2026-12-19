@@ -5,6 +5,7 @@ use crate::{electric, erc::Role};
 use electric::board::{branches, model};
 use std::collections::BTreeMap;
 mod endpoints;
+mod supply;
 
 #[derive(Deserialize, Default, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -68,13 +69,18 @@ fn validate(t: &Transfer) -> Res<()> {
     Ok(())
 }
 
-fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
+fn circuit(
+    ir: &Value,
+    t: Option<&Transfer>,
+    loads: &supply::Loads,
+) -> Res<(Value, BTreeMap<String, f64>)> {
     let mut tolerances = BTreeMap::new();
     let mut devices = json!({});
     let mut parts = Vec::new();
     let mut ports = Set::new();
     let mut supplies = Map::new();
     let mut ratings = vec![];
+    let mut required = vec![];
     for (key, role) in parse::<Vec<(String, String)>>(&ir["roles"])? {
         let (id, pad) = key.split_once('.').ok_or("E_MODULE_MODEL terminal")?;
         let pad = pad
@@ -92,7 +98,7 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
                 parts.push(json!({"id":format!("@rail/{net}"),"type":"V","p":net,"n":"GND","value":v,"supply":true}));
             }
             Role::Ground if net == "GND" => (),
-            Role::Output if net == t.input => (),
+            Role::Output if t.is_some_and(|s| net == s.input) => (),
             _ => {
                 return Err(format!(
                     "E_MODULE_MODEL terminal={key} net={net} unmodelled driver or role"
@@ -116,12 +122,29 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
             .ok_or_else(|| format!("E_MODULE_MODEL terminal={id} no behavioral model for {mpn}"))?;
         devices[mpn] = json!({"device":card.digest,"model":model["sha256"],"level":model["level"],"scope":model["scope"]});
         let pins = &card.pins;
+        let mut outputs = vec![];
         for (label, role) in pins {
             let pin_net = net(label)?;
-            if pin_net == "-" || (*role == Role::Output && pin_net == t.input) {
+            if *role == Role::Nc {
+                if pin_net != "-" {
+                    return Err(format!(
+                        "E_MODULE_NET terminal={id}.{label} net={pin_net} must be NC"
+                    ));
+                }
+                continue;
+            }
+            if pin_net == "-" || (*role == Role::Output && t.is_some_and(|s| pin_net == s.input)) {
                 return Err(format!(
                     "E_MODULE_MODEL terminal={id}.{label} unusable fixture connection on {pin_net}"
                 ));
+            }
+            if let Role::Source(mv) = role {
+                if pin_net == "GND" || supplies.insert(pin_net, f64::from(*mv) / 1000.).is_some() {
+                    return Err(format!(
+                        "E_MODULE_POWER terminal={id}.{label} net={pin_net} conflicting regulated output"
+                    ));
+                }
+                outputs.push((pin_net, *mv));
             }
         }
         let descriptor = card.package.as_bytes();
@@ -138,7 +161,7 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
                 value.is_string() && *value == params["nominal"],
                 "nominal device/model mismatch",
             )?;
-            if t.tolerance != Tolerance::Nominal {
+            if t.is_some_and(|s| s.tolerance != Tolerance::Nominal) {
                 let tol = params["tolerance"]
                     .as_f64()
                     .filter(|x| *x > 0. && *x < 1.)
@@ -170,6 +193,11 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
                 .filter(|(_, role)| *role == Role::PowerIn)
                 .map(|(pin, _)| net(pin))
                 .collect::<Res<Vec<_>>>()?;
+            if !outputs.is_empty() {
+                supply::regulator(id, &stages, &outputs, &rails)?;
+                parts.extend(stages);
+                continue;
+            }
             if stages.is_empty()
                 || !stages
                     .iter()
@@ -180,18 +208,12 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
                 ));
             }
             for p in &stages {
-                if p["type"] == "amp"
-                    && !(rails.len() == 1
-                        && p["n"] == "GND"
-                        && p["min_v"] == 0.
-                        && supplies
-                            .get(rails[0])
-                            .is_some_and(|v| p["max_v"].as_f64() == Some(*v)))
-                {
-                    return Err(format!(
-                        "E_MODULE_MODEL terminal={id} amplifier model needs grounded return and {} V rail",
-                        p["max_v"]
-                    ));
+                if p["type"] == "amp" {
+                    valid(
+                        rails.len() == 1 && p["n"] == "GND" && p["min_v"] == 0.,
+                        "single-supply amplifier with grounded return",
+                    )?;
+                    required.push((id, rails[0], number(p, "max_v")?, text(p, "id")?.to_owned()));
                 }
             }
             parts.extend(stages);
@@ -201,16 +223,30 @@ fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
         ports.contains("GND"),
         "external measurement needs connector ground",
     )?;
-    for signal in [&t.input, &t.output] {
-        if !ports.contains(signal.as_str()) || supplies.contains_key(signal.as_str()) {
+    // Resolve after walking the entire BOM. A regulator may sort after its loads.
+    let mut sourced = Map::<&str, Vec<String>>::new();
+    for (id, net, volts, amp) in required {
+        sourced.entry(net).or_default().push(amp);
+        if supplies.get(net) != Some(&volts) {
             return Err(format!(
-                "E_MODULE_MODEL net={signal} expected connector signal"
+                "E_MODULE_MODEL terminal={id} amplifier model needs grounded return and {volts} V rail"
             ));
         }
     }
-    parts.push(json!(["@stimulus","V","@source","GND",t.bias_v,{"ac":1}]));
-    parts.push(json!(["@series", "R", "@source", t.input, t.source_ohm]));
-    parts.push(json!(["@load", "R", t.output, "GND", t.load_ohm]));
+    supply::account(&mut parts, sourced)?;
+    supply::drive(&mut parts, &ports, loads)?;
+    if let Some(t) = t {
+        for signal in [&t.input, &t.output] {
+            if !ports.contains(signal.as_str()) || supplies.contains_key(signal.as_str()) {
+                return Err(format!(
+                    "E_MODULE_MODEL net={signal} expected connector signal"
+                ));
+            }
+        }
+        parts.push(json!(["@stimulus","V","@source","GND",t.bias_v,{"ac":1}]));
+        parts.push(json!(["@series", "R", "@source", t.input, t.source_ohm]));
+        parts.push(json!(["@load", "R", t.output, "GND", t.load_ohm]));
+    }
     Ok((
         json!({"ground":"GND","parts":parts,"devices":devices,"conflicts":ratings}),
         tolerances,
@@ -250,8 +286,12 @@ fn display(x: f64) -> Res<f64> {
 }
 
 pub(in crate::hdi) fn summary(t: &Value) -> Value {
-    let mut out = json!({"status":t["status"],"output":t["output"],"dc_v":t["dc_v"],"ac":t["ac"],
-        "rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)});
+    let mut out = json!({"status":t["status"],"rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)});
+    for key in ["output", "dc_v", "ac", "rails"] {
+        if let Some(value) = t.get(key) {
+            out[key] = value.clone();
+        }
+    }
     if let Some(c) = t.get("corners") {
         out["corners"] = endpoints::summary(c);
     }
@@ -272,12 +312,32 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         spec["op"] == "module_assembly",
         "electrical fixture requires a module assembly",
     )?;
-    let t: Transfer = parse(raw).map_err(|e| format!("E_MODULE_MODEL fixture {e}"))?;
-    validate(&t)?;
-    let (m, tolerances) = circuit(&spec["composition"]["ir"], &t)?;
-    let out = format!("v:{}", t.output);
-    let dc = solve(&m, &json!({"op":"dc","select":[out]}))?;
-    let bias = number(&dc["metrics"], &out)?;
+    let (signal, loads) = supply::fixture(raw)?;
+    let (m, tolerances) = circuit(&spec["composition"]["ir"], signal.as_ref(), &loads)?;
+    let mut select = supply::measures(&m)?;
+    let regulated = !select.is_empty();
+    if regulated {
+        // No ideal output without its physical input, ground, ties and bypass parts.
+        super::physical::assemble(spec)?;
+    }
+    if let Some(t) = &signal {
+        select.push(format!("v:{}", t.output));
+    }
+    let dc = solve(&m, &json!({"op":"dc","select":select}))?;
+    spec["electrical"] = raw.clone();
+    spec["transfer"] = json!({"status":"conditional","devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"]});
+    if regulated {
+        let report = &mut spec["transfer"];
+        report["rails"] = supply::report(&m, &loads, &dc)?;
+        report["rail_scope"] = json!(
+            "Nominal DC at 25 C, fixed setpoints, explicit loads and positive amplifier output current only. No PCB drops, tolerance of active devices, effective capacitance, transient, stability or thermal qualification."
+        );
+    }
+    let Some(t) = signal else {
+        spec["transfer"]["scope"] = spec["transfer"]["rail_scope"].clone();
+        return Ok(());
+    };
+    let bias = number(&dc["metrics"], &format!("v:{}", t.output))?;
     check(&t.output, "dc_v", bias, t.dc_v)?;
     let mut curve = Vec::new();
     for band in &t.ac {
@@ -295,10 +355,13 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         check(&t.output, &format!("gain_db@{f}Hz"), gain, band.gain_db)?;
         curve.push(json!({"hz":f,"gain_db":display(gain)?,"phase_deg":display(number(&ac["metrics"],"phase_deg")?)?}));
     }
-    spec["electrical"] = raw.clone();
-    spec["transfer"] = json!({"status":"conditional","output":t.output,"dc_v":display(bias)?,"ac":curve,
-        "devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"],
-        "scope":"Nominal DC bias and small-signal voltage transfer from the source at 25 C. Other passive connector pins open. No PCB parasitics, dynamic amplifier response, tolerance or hardware qualification."});
+    let result = &mut spec["transfer"];
+    result["output"] = json!(t.output);
+    result["dc_v"] = json!(display(bias)?);
+    result["ac"] = json!(curve);
+    result["scope"] = json!(
+        "Nominal DC bias and small-signal voltage transfer from the source at 25 C. Other passive connector pins open. No PCB parasitics, dynamic amplifier response, tolerance or hardware qualification."
+    );
     if t.tolerance != Tolerance::Nominal {
         let result = &mut spec["transfer"];
         result["corners"] = endpoints::measure(&m, &t, &tolerances)?;

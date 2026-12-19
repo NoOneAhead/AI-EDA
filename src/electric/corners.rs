@@ -24,7 +24,10 @@ pub(crate) struct Corners {
 fn axes(c: &Circuit, tolerances: &BTreeMap<String, f64>) -> Res<Vec<Axis>> {
     let mut axes = Vec::new();
     for (index, p) in c.parts.iter().enumerate() {
-        if !matches!(p.kind, Kind::V | Kind::Load | Kind::Amp | Kind::R | Kind::C) {
+        if !matches!(
+            p.kind,
+            Kind::V | Kind::Load | Kind::Ldo | Kind::Amp | Kind::R | Kind::C
+        ) {
             return Err(format!("E_MODEL unsupported linear branch {}", p.id));
         }
         if let Some(&tol) = tolerances.get(&p.id) {

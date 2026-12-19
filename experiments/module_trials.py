@@ -2914,6 +2914,10 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("supply_graph"):
+        from module_supply import audit
+
+        return audit(root, api)
     if "pattern_edits" in plan:
         from module_patterns import audit
 

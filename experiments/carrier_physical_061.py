@@ -8,22 +8,37 @@ from itertools import groupby
 from math import dist
 from pathlib import Path
 import json
+import re
 import shapely as sh
 import readback_034 as rb
 
 check = rb.check
 
 
-def canonical(x):
-    return rb.sha(
-        json.dumps(
-            x,
-            ensure_ascii=False,
-            sort_keys=True,
-            allow_nan=False,
-            separators=(",", ":"),
-        ).encode()
+def serialized(x):
+    raw = json.dumps(
+        x, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")
     )
+    if "e-0" not in raw:
+        return raw
+
+    # Rust's locked f64 writer uses fixed notation down to 1e-5 and
+    # single-digit negative exponents below that. Never rewrite strings.
+    def numeric(m):
+        value = m[0]
+        if value.startswith('"'):
+            return value
+        if value.endswith("e-05"):
+            from decimal import Decimal
+
+            return format(Decimal(value), "f")
+        return value.replace("e-0", "e-")
+
+    return re.sub(r'"(?:[^"\\]|\\.)*"|-?\d(?:\.\d+)?e-0[5-9]', numeric, raw)
+
+
+def canonical(x):
+    return rb.sha(serialized(x).encode())
 
 
 def document(path):

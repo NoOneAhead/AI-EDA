@@ -1,0 +1,25 @@
+{
+  "mpn": "C2012X7R1C225K085AB",
+  "manufacturer": "TDK",
+  "title": "Multilayer Ceramic Chip Capacitors",
+  "url": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_commercial_general_en.pdf",
+  "page": 37,
+  "section": "20260831 part list, X7R, 2.2 uF, C2012, thickness 0.85 +/- 0.15 mm",
+  "case_specification": {
+    "url": "https://product.tdk.com/info/en/catalog/spec/mlccspec_commercial_general_midvoltage_en.pdf",
+    "page": 3,
+    "section": "GC11010023, case size C2012, 0.85 mm thickness row"
+  },
+  "units": "um",
+  "nominal": [
+    2000,
+    1250,
+    850
+  ],
+  "plus_minus": [
+    200,
+    200,
+    150
+  ],
+  "scope": "Transcribed mechanical limits only. The digest identifies this note. No effective capacitance, stability or procurement qualification."
+}

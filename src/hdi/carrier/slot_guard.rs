@@ -1,6 +1,7 @@
 //! Extra screen for a proposed copper revision only. Never a CAM verdict.
 use super::*;
 mod bridge;
+pub(super) use bridge::covered;
 #[cfg(test)]
 mod tests;
 

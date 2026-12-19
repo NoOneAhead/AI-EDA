@@ -329,7 +329,9 @@ def verify_measurements(root, inputs, edits):
         result = source["transfer"]
         wire = read(folder / "build.json")["reply"]
         brief[k] = {
-            field: result[field] for field in ["status", "output", "dc_v", "ac"]
+            field: result[field]
+            for field in ("status", "output", "dc_v", "ac", "rails")
+            if field in result
         }
         brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
         if "corners" in result:
@@ -353,8 +355,16 @@ def verify_measurements(root, inputs, edits):
         assert checked["status"] == independent["status"] == "conditional"
         assert independent["rating_conflicts"] == checked["rating_conflicts"]
         assert independent.get("corners") == checked.get("corners")
-        assert isclose(independent["dc_v"], checked["dc_v"], abs_tol=1e-9)
-        for measured, archived in zip(checked["ac"], independent["ac"], strict=True):
+        if "rails" in checked:
+            from module_transfer import compare_rails
+
+            compare_rails(independent["rails"], checked["rails"])
+        assert ("dc_v" in independent) == ("dc_v" in checked)
+        if "dc_v" in checked:
+            assert isclose(independent["dc_v"], checked["dc_v"], abs_tol=1e-9)
+        for measured, archived in zip(
+            checked.get("ac", []), independent.get("ac", []), strict=True
+        ):
             for field in ("hz", "gain_db", "phase_deg"):
                 assert isclose(measured[field], archived[field], abs_tol=1e-7)
         if k in ("ladder", "cascade", "three"):

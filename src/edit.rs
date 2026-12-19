@@ -385,6 +385,15 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_LIMIT" => {
             "Check source bias, loads and feedback against the reported limit before rerouting"
         }
+        "E_MODULE_POWER" if msg.contains(" tie=") => {
+            "Bind both listed device pins to the same non-NC net required by the component card"
+        }
+        "E_MODULE_POWER" if msg.contains("conflicting") => {
+            "Keep one source for this rail. Give independent outputs distinct nets even at equal voltage"
+        }
+        "E_MODULE_POWER" if msg.contains("upstream supply") => {
+            "Trace each regulator input to an external supply and remove supply loops"
+        }
         "E_MODULE_POWER" => {
             "Check supply and ground connector roles against the device supply_mv range"
         }
@@ -426,6 +435,16 @@ pub fn error(msg: &str) -> Value {
             })
         });
     let mut result = json!({"status":"error","error":msg,"code":code,"location":location.or(target),"hint":hint});
+    if code == "E_MODULE_POWER"
+        && let (Some(a), Some(b), Some(net), Some(other)) = (
+            field("terminal="),
+            field("tie="),
+            field("net="),
+            field("peer_net="),
+        )
+    {
+        result["tie"] = json!({"terminals":[a,b],"nets":[net,other]});
+    }
     if code == "E_MODULE_LIMIT"
         && let Some((context, tail)) = msg.split_once(" outside ")
         && let Some((key, x)) = context

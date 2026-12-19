@@ -111,7 +111,45 @@ fn ordinal(ir: &Value, pin: &str) -> Res<String> {
     Ok(format!("{id}.{index}"))
 }
 
-fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
+struct DerivedRail {
+    pin: String,
+    net: String,
+    mv: u32,
+    inputs: Vec<String>,
+}
+
+// A sealed source role is a regulated output, not another external input.
+// Only promote it once every input can be traced back to a supplied net.
+// Input voltage windows are checked separately at their bypass contracts.
+fn energize(sources: &mut Map<String, u32>, mut pending: Vec<DerivedRail>) -> Res<()> {
+    while !pending.is_empty() {
+        let Some(i) = pending
+            .iter()
+            .position(|p| p.inputs.iter().all(|net| sources.contains_key(net)))
+        else {
+            let first = &pending[0];
+            let missing = first
+                .inputs
+                .iter()
+                .find(|n| !sources.contains_key(*n))
+                .unwrap();
+            return Err(format!(
+                "E_MODULE_POWER terminal={} net={} missing or cyclic upstream supply {missing}",
+                first.pin, first.net
+            ));
+        };
+        let p = pending.remove(i);
+        if p.net == "GND" || sources.insert(p.net.clone(), p.mv).is_some() {
+            return Err(format!(
+                "E_MODULE_POWER terminal={} net={} conflicting sources",
+                p.pin, p.net
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
     assemble_with_ports(spec, None)
 }
 
@@ -157,12 +195,15 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
         Ok(())
     };
+    let mut derived = vec![];
     let mut consumers = Map::new();
     let mut bypass = Map::new();
     let mut capacitors = Map::new();
     for (id, row) in ir["bom"].as_object().ok_or("E_MODULE component list")? {
         let mpn = text(row, "mpn")?;
-        let d = crate::catalog::query(mpn, None)?;
+        let device = crate::catalog::load(mpn, false)?;
+        let mut d = device.raw.clone();
+        d["sha256"] = json!(device.digest);
         require(d["sha256"] == row["sha256"], "stale module device")?;
         if let Some(card) = analog.parts.remove(mpn) {
             if !card.matches_device(&d)? || book.parts.contains_key(mpn) {
@@ -182,6 +223,8 @@ pub(in crate::hdi) fn assemble_with_ports(
         let mut nets = Set::new();
         let mut overrides = vec![];
         let mut power = Set::new();
+        let mut supply_inputs = vec![];
+        let mut regulators = vec![];
         let devices = d["pins"].as_array().ok_or("E_MODULE pins")?;
         for (i, p) in devices.iter().enumerate() {
             let label = text(p, "name")?;
@@ -192,14 +235,13 @@ pub(in crate::hdi) fn assemble_with_ports(
             )?;
             let net = text(pin, "net")?;
             let term = format!("{id}.{}", i + 1);
-            let gpio = p["role"] == "gpio";
-            let role = if gpio {
-                Role::Gpio
-            } else {
-                Role::parse(text(p, "role")?)?
-            };
+            let role = device.pins[i].1;
+            let gpio = role == Role::Gpio;
+            if role == Role::Nc && net != "-" {
+                return Err(format!("E_MODULE_NET terminal={term} {label} must be NC"));
+            }
             if net == "-" {
-                if !matches!(role, Role::Passive | Role::Gpio | Role::Io) {
+                if !matches!(role, Role::Passive | Role::Gpio | Role::Io | Role::Nc) {
                     return Err(format!("E_MODULE_NET terminal={term} {label} cannot be NC"));
                 }
                 pins.pin(i + 1, "")?;
@@ -245,7 +287,21 @@ pub(in crate::hdi) fn assemble_with_ports(
             match role {
                 Role::PowerIn => {
                     let range: [u32; 2] = parse(&d["supply_mv"])?;
+                    supply_inputs.push(net.to_owned());
                     consumers.insert(term, (net.to_owned(), range));
+                    power.insert(label);
+                }
+                Role::Source(mv) => {
+                    if host.is_some()
+                        || d["parameters"]["vout_mv"] != mv
+                        || !card.matches_device(&d)?
+                    {
+                        return Err(format!(
+                            "E_MODULE_POWER terminal={term} unsupported regulated source"
+                        ));
+                    }
+                    regulators.push((term.clone(), net.to_owned(), mv));
+                    consumers.insert(term, (net.to_owned(), [mv, mv]));
                     power.insert(label);
                 }
                 Role::GroundIn if net != "GND" => {
@@ -260,6 +316,19 @@ pub(in crate::hdi) fn assemble_with_ports(
             }
             nets.insert(net);
             pins.pin(i + 1, net)?;
+        }
+        for (pin, net, mv) in regulators {
+            if supply_inputs.is_empty() {
+                return Err(format!(
+                    "E_MODULE_POWER terminal={pin} missing regulated supply input"
+                ));
+            }
+            derived.push(DerivedRail {
+                pin,
+                net,
+                mv,
+                inputs: supply_inputs.clone(),
+            });
         }
         if nets.len() <= 1 {
             return Err(format!(
@@ -277,11 +346,13 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
         for pair in d["constraints"]["tie"].as_array().into_iter().flatten() {
             let [a, b]: [String; 2] = parse(pair)?;
-            require(
-                row["pins"][&a]["net"].is_string()
-                    && row["pins"][&a]["net"] == row["pins"][&b]["net"],
-                "supply tie mismatch",
-            )?;
+            let first = text(&row["pins"][&a], "net")?;
+            let second = text(&row["pins"][&b], "net")?;
+            if first == "-" || first != second {
+                return Err(format!(
+                    "E_MODULE_POWER terminal={id}.{b} net={second} tie={id}.{a} peer_net={first} supply tie mismatch"
+                ));
+            }
         }
         for rule in d["constraints"]["bypass"].as_array().into_iter().flatten() {
             let label = text(rule, "pin")?;
@@ -305,6 +376,7 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
     }
     require(roles.is_empty(), "unknown terminal role")?;
+    energize(&mut sources, derived)?;
     for (net, term) in outputs {
         if sources.contains_key(&net) {
             return Err(format!(
@@ -676,6 +748,29 @@ mod tests {
         compile(i, [40000, 28000], 2, resolve(i).unwrap())
             .unwrap()
             .0
+    }
+
+    #[test]
+    fn regulated_sources_must_be_rooted_and_unique() {
+        let feed = |name: &str, from: &str| DerivedRail {
+            pin: format!("{name}.1"),
+            net: name.to_owned(),
+            mv: 3300,
+            inputs: vec![from.to_owned()],
+        };
+        let root = Map::from([("VIN".to_owned(), 5000)]);
+        let mut ok = root.clone();
+        energize(&mut ok, vec![feed("B", "A"), feed("A", "VIN")]).unwrap();
+        assert_eq!(ok["B"], 3300);
+        for bad in [
+            vec![feed("A", "X")],
+            vec![feed("A", "B"), feed("B", "A")],
+            vec![feed("A", "A")],
+            vec![feed("VIN", "VIN")],
+            vec![feed("A", "VIN"), feed("A", "VIN")],
+        ] {
+            assert!(energize(&mut root.clone(), bad).is_err());
+        }
     }
 
     #[test]

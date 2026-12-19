@@ -180,10 +180,20 @@ def counterexample(parent, q, reply, source):
             parent, [change("interval"), *unfold(parent, "last")]
         )
         cards["last_R1"] = rb.device("ERA6AEB103V")[0]
+    ledger = {}
     _, _, _, nodes, fixed, parts, amps, tol = tx.network(
-        t, board["source"], cards, pins, roles, data["supplies_mv"]
+        t, board["source"], cards, pins, roles, data["supplies_mv"], regulated=ledger
     )
     metric = reply["violation"]
+    if metric["metric"].startswith("demand_a:"):
+        ident = metric["metric"].split(":", 1)[1]
+        results = []
+        tx._solve(nodes, fixed, parts, amps, t, 0, results)
+        rows = tx.rail_conditions(ledger, results[0][1], parts, amps, t, overload=ident)
+        (rail,) = [row for row in rows.values() if row["id"] == ident]
+        assert metric["range"] == [0.0, rail["limit_ma"] / 1000.0]
+        assert isclose(metric["actual"], rail["modeled_ma"] / 1000.0, abs_tol=1e-10)
+        return
     y, bounds = metric["actual"], metric["range"]
     assert not bounds[0] <= y <= bounds[1]
     if "corner" in reply:
@@ -299,7 +309,10 @@ def verify(folder, api, cases, edits, misses):
     catalog.check_edits(
         folder, api, summary, plan, edits, checks, allow_constraints=True
     )
-    catalog.verify_measurements(folder, cases, edits)
+    measured = {k: q for k, q in cases.items() if "electrical" in q["brief"]}
+    catalog.verify_measurements(
+        folder, measured, {k: v for k, v in edits.items() if k in measured}
+    )
     assert controls(folder, api, frozen, cases, misses) == summary["denied"]
     return dict(checks=checks, cold_files=repeat(folder, api, cases, summary["cases"]))
 

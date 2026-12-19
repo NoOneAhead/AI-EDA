@@ -354,5 +354,30 @@
     "document_sha256": "cd91e8b78b1b1404383d9a3857296189dc30a9863d226083cd91177a4d36b9a3",
     "manufacturer_url": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c2012x7r1c105k125aa.pdf",
     "page": 1
+  },
+  "C2012X7R1C225K085AB": {
+    "package": "C0805",
+    "family": "chip",
+    "dimensions": [
+      [
+        1800,
+        2000,
+        2200
+      ],
+      [
+        1050,
+        1250,
+        1450
+      ],
+      [
+        700,
+        850,
+        1000
+      ]
+    ],
+    "source": "library/system/evidence/C2012X7R1C225K085AB.json",
+    "document_sha256": "6a796f4857d65d6cf2c67ea2b7d43c59896e9fb96f831b787b11ef54b46f3a36",
+    "manufacturer_url": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_commercial_general_en.pdf",
+    "page": 37
   }
 }

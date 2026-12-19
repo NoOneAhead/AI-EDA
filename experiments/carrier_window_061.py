@@ -324,12 +324,16 @@ def controller_records(required, root, source):
     return records
 
 
-def module_device(library, name, interface):
-    """Use local, independently digested data for the device and all three body bounds."""
+def module_path(library, name):
     check(name.isascii() and name and name.replace("-", "").replace("_", "").isalnum(), "E_MPN")
-    path = next((base / (name + ".json") for base in
+    return next((base / (name + ".json") for base in
                  (library, library / "power/devices", library / "system/devices", library / "options/devices")
                  if (base / (name + ".json")).is_file()), None)
+
+
+def module_device(library, name, interface):
+    """Use local, independently digested data for the device and all three body bounds."""
+    path = module_path(library, name)
     if path:
         part = rb.reference(path)
         if name in interface["envelope_um"]:
@@ -379,10 +383,21 @@ def catalog_records(required, library, *, expanded=False):
     interface = book["interfaces"]
     cards = {name: book["parts"][name] for name in required & book["parts"].keys()}
     if expanded:
-        analog = rb.reference(library / "analog/parts.json")["parts"]
-        for name in required & analog.keys():
-            card = analog[name]
-            part = rb.reference(library / (name + ".json"))
+        available = rb.reference(library / "analog/parts.json")["parts"].copy()
+        for section, imported in interface["imports"].items():
+            if section == "analog" or not required.intersection(imported):
+                continue
+            check(section in ("can485", "bga"), "E_CARRIER_IMPORT")
+            bank = rb.reference(library / section / "parts.json")["parts"]
+            for name in required.intersection(imported):
+                check(name not in available, "E_CARRIER_SHADOW", name)
+                available[name] = bank[name]
+        for name in required & available.keys():
+            card = available[name]
+            path = module_path(library, name)
+            check(path is not None, "E_CARRIER_DEVICE", name)
+            part = rb.reference(path)
+            check(part["mpn"] == name, "E_CARRIER_DEVICE", name)
             same_package = part["package"] == card["package"]
             if not same_package:
                 from delivery_042 import mm

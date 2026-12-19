@@ -34,16 +34,9 @@ pub(super) fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Opti
     if !(1..gap).contains(&(top - bottom)) {
         return None;
     }
-    // Bounded geometry search only. Independent CAM examines continuous intervals.
-    let steps = (hi - lo).min(512);
-    for i in 0..=steps {
-        let x = lo + ((hi - lo) as i64 * i64::from(i) / i64::from(steps)) as i32;
-        let ray = Shape::stroke(xy(Pt(x, bottom)), xy(Pt(x, top)), 0);
-        if !all.iter().any(|&s| s != a && s != b && s.touches(ray)) {
-            return Some((xy(Pt(lo, bottom)), xy(Pt(hi, top))));
-        }
-    }
-    None
+    // A stroke elsewhere on the same axis can be tangent to every
+    // shortest join without covering its interior. Check the union.
+    (!slot_guard::covered(pad, line, all)).then(|| (xy(Pt(lo, bottom)), xy(Pt(hi, top))))
 }
 
 fn primitives(b: &Board, r: &Run, l: usize) -> Res<Vec<Shape>> {
@@ -743,6 +736,13 @@ mod tests {
                 Some((xy(-500, 300), xy(500, 325)))
             );
             assert!(parallel_slot(trace, pad, &all, 25).is_none());
+            // A shared tree branch touches the complete outer boundary,
+            // leaving the whole central slit open except at the elbows.
+            all.push(Shape::stroke(xy(-550, 400), xy(500, 400), 150));
+            assert_eq!(
+                parallel_slot(pad, trace, &all, 150),
+                Some((xy(-500, 300), xy(500, 325)))
+            );
             all.push(Shape::stroke(xy(-500, 310), xy(500, 310), 150));
             assert!(parallel_slot(trace, pad, &all, 150).is_none());
         }

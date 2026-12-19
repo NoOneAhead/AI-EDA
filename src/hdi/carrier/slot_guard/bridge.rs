@@ -315,6 +315,25 @@ impl Strip<'_> {
     }
 }
 
+/// For a candidate parallel slot, retain it unless the complete strip is
+/// proved covered. Bound this local test by the original sampling work.
+pub(in crate::hdi::carrier) fn covered(a: Shape, b: Shape, shapes: &[Shape]) -> bool {
+    let mut budget = Budget {
+        clips: MAX_CLIPS.saturating_sub(512 * shapes.len()),
+        ..Budget::default()
+    };
+    let pair = [a, b].map(|s| shapes.iter().position(|x| *x == s).unwrap_or(usize::MAX));
+    matches!(
+        Strip {
+            shapes,
+            pair,
+            budget: &mut budget
+        }
+        .inspect(a, b),
+        Ok(None)
+    )
+}
+
 pub(super) fn inspect(
     shapes: &[Shape],
     gap: i32,

@@ -85,6 +85,39 @@ fn dc(c: &Circuit, s: &State, q: &Value, checks: &mut Vec<Value>) -> Res<Value> 
                 "no reverse operation",
             ));
             w = vin * (d.aux - i) + u * i;
+            if let Some(ids) = d.opt.get("amp_loads") {
+                // The ideal amplifier stamp only constrains its output. At a
+                // fixed regulated voltage, account for positive output current
+                // separately. Sinking current returns to ground. Leave raw MNA
+                // branch measurements intact.
+                let mut demand = 0.;
+                let mut seen = std::collections::BTreeSet::new();
+                for key in ids.as_array().ok_or("E_MODEL amplifier loads")? {
+                    let ref_id = name(key)?;
+                    let index = c
+                        .parts
+                        .iter()
+                        .position(|p| p.id == ref_id && p.kind == Amp && p.n == d.n)
+                        .filter(|&j| seen.insert(j))
+                        .ok_or("E_MODEL missing or repeated amplifier")?;
+                    demand += (-s.currents[index].0).max(0.);
+                }
+                let total = demand - i;
+                let loss = w + (vin - u) * demand;
+                if !loss.is_finite() || !total.is_finite() {
+                    return Err("E_NUMERIC regulator power".into());
+                }
+                data[format!("amp_draw_a:{id}")] = json!(demand);
+                data[format!("demand_a:{id}")] = json!(total);
+                data[format!("loss_w:{id}")] = json!(loss);
+                checks.push(check(
+                    &format!("demand_a:{id}"),
+                    total,
+                    Some(0.),
+                    Some(num(&d.opt["rated_a"], "A")?),
+                    "regulated load including amplifier sourcing",
+                ));
+            }
         }
         if !w.is_finite() {
             return Err("E_NUMERIC power".into());

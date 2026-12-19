@@ -247,8 +247,10 @@ def declarations(brief, live, *, attached=False):
                 kinds[key] = role
                 if net == "-":
                     nc.append(key)
-                    assert site[2] == "unused"
+                    assert role in ("nc", "passive", "gpio", "io")
+                    assert site[2] == ("nc" if role == "nc" else "unused")
                 else:
+                    assert role != "nc"
                     binding[str(i)] = net
                     nets[net].append(key)
                     expected = {
@@ -1092,22 +1094,64 @@ def attachment(brief, live, source):
     )
 
 
+def _supply_graph(cards, assignments, roles):
+    """Trace each powered pad back to an explicitly supplied connector."""
+    supplies, upstream, driven = {}, {}, set()
+    required = set()
+    for pin, role in roles.items():
+        net = assignments[pin]
+        owner, number = pin.rsplit(".", 1)
+        card = cards[owner]
+        original = card["pins"][int(number) - 1]["role"]
+        if role in ("ground", "ground_in"):
+            assert net == "GND"
+        if role == "output":
+            assert net not in driven and net != "GND"
+            driven.add(net)
+        if role == "power_in":
+            required.add(pin)
+        v = re.fullmatch(r"source\((\d+(?:\.\d+)?)V\)", role)
+        if not v:
+            continue
+        assert net not in supplies and net != "GND"
+        supplies[net] = round(float(v[1]) * 1000)
+        if role == original:
+            assert card["parameters"]["vout_mv"] == supplies[net]
+            inputs = [
+                assignments[owner + "." + str(p["number"])]
+                for p in card["pins"]
+                if p["role"] == "power_in"
+            ]
+            assert inputs
+            upstream[net] = inputs
+            required.add(pin)
+        else:
+            assert original == "passive" and card["parameters"]["type"] == "connector"
+    assert driven.isdisjoint(supplies)
+    if required:
+        assert "ground" in roles.values()
+    traced = set()
+
+    def trace(net, seen):
+        assert net in supplies and net not in seen
+        if net not in traced:
+            for other in upstream.get(net, []):
+                trace(other, seen | {net})
+            traced.add(net)
+
+    for pin in required:
+        net = assignments[pin]
+        trace(net, set())
+        if roles[pin] == "power_in":
+            lo, hi = cards[pin.split(".")[0]]["supply_mv"]
+            assert lo <= supplies[net] <= hi
+    return supplies, required
+
+
 def inspect(brief, live, receipt):
     cards, positions, roles, anchors, logical = declarations(brief, live)
     assignments = rb.assign(logical)
-    supplies = {}
-    for pin, role in roles.items():
-        v = re.fullmatch(r"source\((\d+(?:\.\d+)?)V\)", role)
-        if v:
-            net = assignments[pin]
-            assert net not in supplies and net != "GND"
-            supplies[net] = round(float(v[1]) * 1000)
-    required = {pin for pin, role in roles.items() if role == "power_in"}
-    for pin, role in roles.items():
-        if role == "output":
-            assert assignments[pin] not in {"GND", *supplies}
-        if role == "ground_in":
-            assert assignments[pin] == "GND"
+    supplies, required = _supply_graph(cards, assignments, roles)
     need = {
         (ref, row["pin"], row["value"])
         for ref, card in cards.items()
@@ -1137,8 +1181,8 @@ def inspect(brief, live, receipt):
             == "GND"
         )
         net = assignments[pin]
-        lo, hi = device["supply_mv"]
-        assert net == assignments[cap] and lo <= supplies[net] <= hi
+        assert net == assignments[cap] and net in supplies
+        assert roles[pin] == "power_in" or roles[pin].startswith("source(")
         (run,) = [r for r in live["routes"] if r["net"] == net]
         upper = paths.top(run, positions[cap], positions[pin])
         span = dist(positions[cap], positions[pin])

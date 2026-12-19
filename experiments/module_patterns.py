@@ -135,8 +135,9 @@ def study(root, api, exe, before):
     return audit(root, api)
 
 
-def compare(root, api, exe, before):
-    jobs, _ = sweep()
+def compare(root, api, exe, before, jobs=None):
+    if jobs is None:
+        jobs, _ = sweep()
     plan = read(root / "freeze.json")
     assert plan["before"] == api.fingerprint(before) and plan[
         "frozen"
@@ -155,15 +156,9 @@ def compare(root, api, exe, before):
     save(root / "comparison.json", dict(records=records, blocks=blocks))
 
 
-def audit(root, api):
-    assert __debug__
-    cases, edits, misses = inputs()
-    result = ranges.verify(root, api, cases, edits, misses)
+def check_comparison(root, jobs):
     plan = read(root / "freeze.json")
-    assert plan["frozen"]["library_json"] == plan["before"]["library_json"]
-    jobs, pairs = sweep()
-    assert pairs == plan["pattern_edits"]
-    assert plan["pattern_jobs"] == {k: digest(q) for k, q in jobs.items()}
+    assert plan["before"]["library_json"] == plan["frozen"]["library_json"]
     comparison = read(root / "comparison.json")
     groups = comparison["records"]
     assert set(groups) == {"before", "frozen"}
@@ -194,6 +189,19 @@ def audit(root, api):
                 "cam",
             }
             assert set(rec["checks"].values()) == {"PASS"}
+    return groups
+
+
+def audit(root, api):
+    assert __debug__
+    cases, edits, misses = inputs()
+    result = ranges.verify(root, api, cases, edits, misses)
+    plan = read(root / "freeze.json")
+    assert plan["frozen"]["library_json"] == plan["before"]["library_json"]
+    jobs, pairs = sweep()
+    assert pairs == plan["pattern_edits"]
+    assert plan["pattern_jobs"] == {k: digest(q) for k, q in jobs.items()}
+    groups = check_comparison(root, jobs)
     differences = {}
     for child, parent in pairs.items():
         assert groups["before"][parent]["board"] == groups["frozen"][parent]["board"]
