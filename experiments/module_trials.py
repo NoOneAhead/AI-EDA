@@ -1694,9 +1694,223 @@ def _check_layers(live, q):
         assert all(v["last"] == 2 for r in live["routes"] for v in r["vias"])
 
 
+def _two_face_loads(base):
+    """Alternate operating points, never substitutions for the frozen dual request."""
+    host, = [r for r in base["brief"]["instances"] if r["module"] == "spi_host"]
+    probes = {}
+    for ma in (10, 20):
+        step = dict(op="set", id=host["id"], param="external_ma", value=ma)
+        probes[f"load{ma}"] = patched(base, [step])
+    for label, voltage, tolerance in [("rail410", 4.1, 0.02), ("rail425", 4.25, 0.05)]:
+        changes = [
+            dict(op="set", id=row["id"], param=param, value=value)
+            for row in base["brief"]["instances"]
+            for param, value in [("supply_v", voltage), ("input_tolerance", tolerance)]
+        ]
+        probes[label] = patched(base, changes)
+    return probes
+
+
+def _two_face_foil(root, api, exe=None, bpe=None):
+    """Replay both accepted board geometry and a rejected width proposal as sensitivities."""
+    from math import isclose
+
+    path = root / "dual"
+    detail = read(path / "blocked.json")
+    live, review = detail["design"], detail["review"]
+    deck = live["solution"]
+    event = live["thermal_search"]
+    assert not event["adopted"] and not detail["artifacts"] and not detail["open"]
+    assert event["original"] == module_readback.canonical(deck["routes"])
+    (trial,) = [x for x in event["trials"] if "max_rise_k" in x]
+    assert not trial["ok"] and trial["holds"]
+    # The installed routes remain unchanged. Reconstruct exactly the rejected trial.
+    widened = deepcopy(deck["routes"])
+    for edit in trial["widths"]:
+        (r,) = [r for r in widened if r["net"] == edit["net"]]
+        idx = str(edit["edge"])
+        widths = r.setdefault("width_um", {})
+        assert widths.get(idx, deck["board"]["rules"]["width_um"][r["net"]]) == edit["from_um"]
+        assert edit["from_um"] < edit["to_um"] <= deck["board"]["rules"]["power"]["spread_max_um"]
+        widths[idx] = edit["to_um"]
+    assert module_readback.canonical(widened) == trial["proposed"]
+    original = review["candidate"]
+    output = path / "foil.json"
+    frozen = read(root / "freeze.json")["frozen"]
+    if exe:
+        assert frozen == api.fingerprint(exe)
+        record = dict(frozen=frozen)
+    else:
+        record = read(output)
+        assert record["frozen"] == frozen
+
+    def measure(key, q):
+        digest = sha256(enc(q)).hexdigest()
+        if exe:
+            answer, cost = api.measure(exe, q, None, bpe)
+            record[key] = dict(request_sha256=digest, reply=answer, cost=cost)
+        assert record[key]["request_sha256"] == digest
+        return record[key]["reply"]
+
+    fixture = measure(
+        "access", dict(op="power_access", board=deck["board"], routes=widened, detail=True,
+                       repair=True, fixture=original["fixture"], budget=original["budget"],
+                       search_reserve_um=original["search_reserve_um"])
+    )
+    assert fixture["ok"] and not fixture["open"] and fixture["board"] == original["board"]
+    c = live["mixed_cases"]["cases"][event["case"]]["conditions"]
+    for name, target, peak in [
+        ("original", original, event["initial_max_rise_k"]),
+        ("widened", fixture, trial["max_rise_k"]),
+    ]:
+        q = dict(op="rail_audit", board=target["board"], routes=target["routes"], conditions=c)
+        nominal = measure(name + "_nominal", q)
+        result = dict(measure(name, dict(q, foil_sensitivity_um=[70, 105])))
+        sensitivity = result.pop("foil_sensitivity")
+        assert result == nominal and result["converged"] and not result["ok"]
+        assert isclose(result["max_rise_k"], peak, abs_tol=1e-6)
+        assert sensitivity["manufacturing"] == "UNKNOWN" and not sensitivity["qualified"]
+        for foil, row in zip((70, 105), sensitivity["rows"], strict=True):
+            assert row["foil_um"] == foil and row["core_um"] == 1600 - 2 * foil
+            assert row["converged"] and abs(row["balance_w"]) < 1e-7
+    invalid = [dict(q, foil_sensitivity_um=seq) for seq in ([105, 70], [70, 70], [140], [])]
+    invalid.append(dict(q, board=dict(q["board"], copper=[105, 105], dielectric=[1390])))
+    if exe:
+        record["rejected"] = []
+        for case in invalid:
+            wire = []
+            start = perf_counter()
+            bad = run(case, exe=exe, strict=False, wire=wire)
+            assert bad.get("error") and not bad.get("ok")
+            record["rejected"].append(dict(
+                reason=bad["error"], seconds=perf_counter() - start,
+                input_sha256=sha256(enc(case)).hexdigest(), **api.cost(wire, bpe),
+            ))
+        assert frozen == api.fingerprint(exe)
+        save(output, record)
+    for case, rejection in zip(invalid, record["rejected"], strict=True):
+        assert rejection["input_sha256"] == sha256(enc(case)).hexdigest()
+        assert rejection["reason"] == (
+            "E_HDI two-face foil sensitivity scope" if "foil_sensitivity_um" in case else "E_HDI stack"
+        )
+
+
+def _two_face_mesh(root, api, exe=None, bpe=None):
+    """Check the rejected width trial at the same finer pitches as delivered designs."""
+    path = root / "dual"
+    live = read(path / "blocked.json")["design"]
+    record = read(path / "foil.json")
+    fixture = record["access"]["reply"]
+    case = live["thermal_search"]["case"]
+    conditions = live["mixed_cases"]["cases"][case]["conditions"]
+    frozen = read(root / "freeze.json")["frozen"]
+    output = path / "mesh.json"
+    rows = {} if exe else read(output)
+    assert record["frozen"] == frozen
+    for pitch in (250, 400):
+        key = str(pitch)
+        q = dict(
+            op="rail_audit", board=fixture["board"], routes=fixture["routes"],
+            conditions=dict(conditions, pitch_um=pitch, plane_refinement=2),
+            foil_sensitivity_um=[70, 105],
+        )
+        digest = sha256(enc(q)).hexdigest()
+        if exe:
+            assert api.fingerprint(exe) == frozen
+            result, cost = api.measure(exe, q, None, bpe)
+            rows[key] = dict(request_sha256=digest, reply=result, cost=cost, frozen=frozen)
+        assert rows[key]["request_sha256"] == digest and rows[key]["frozen"] == frozen
+        result = rows[key]["reply"]
+        sensitivity = result["foil_sensitivity"]
+        assert not result["ok"] and result["max_rise_k"] > conditions["max_rise_c"]
+        assert not sensitivity["qualified"] and not sensitivity["measured"]
+        assert sensitivity["manufacturing"] == "UNKNOWN"
+        assert [(v["foil_um"], v["core_um"]) for v in sensitivity["rows"]] == [
+            (70, 1460), (105, 1390)
+        ]
+        for r in [result, *sensitivity["rows"]]:
+            assert r["converged"] and abs(r["balance_w"]) < 1e-7 and r["max_rise_k"] > 0
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        save(output, rows)
+
+
+def _two_face_project(binary, folder, q, api, bpe, fingerprint):
+    from module_contacts import project_try
+
+    reply = project_try(binary, folder, q, api, bpe, fingerprint)
+    cost = read(folder / "build.json")["cost"]
+    budget = q["common"]["budget"]
+    assert cost["seconds"] < budget["time_s"]
+    assert cost.get("peak_rss_sampled", 0) < budget["rss_mib"] * 2**20
+    result = dict(written=reply["written"], cost=cost, risk=reply["risk"])
+    assert reply["independent_review"] == "UNKNOWN"
+    if reply["written"]:
+        pkg = folder / "package"
+        live = read(pkg / "design.json")
+        board = live["board"]
+        assert read(pkg / "request.json") == q["brief"]
+        _check_layers(live, q)
+        audit = api.audit(pkg, folder / "independent.json")
+        assert reply["revision"] == audit["revision"]
+        save(folder / "audit.json", audit)
+        result.update(
+            revision=audit["revision"],
+            parts=len(board["parts"]),
+            nets=len(live["schematic"]["nets"]),
+            independent_s=audit["seconds"],
+            checks={k: v["status"] for k, v in audit["checks"].items()},
+        )
+    else:
+        result.update(open=reply.get("open"), failure=reply.get("failure"))
+        if result["open"] is not None:
+            detail, expense = api.measure(binary, dict(q, detail=True), None, bpe)
+            assert detail["open"] == result["open"] and not detail["written"]
+            assert detail["failure"] == result["failure"] and not detail["artifacts"]
+            save(folder / "blocked.json", detail)
+            if not result["open"]:
+                assert detail["power"] == reply["power"]
+                result["power"] = reply["power"]
+            d = detail["design"]
+            sol = d["solution"]
+            assert sol["open"] == result["open"] and d["nets"] == len(d["schematic"]["nets"])
+            assert d["nets"] == sol["connected"] + len(sol["open"])
+            assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
+            assert not sol["board"]["planes"] and sol["board"]["copper"] == [35, 35]
+            result.update(
+                detail_cost=expense,
+                nets=d["nets"],
+                connected=sol["connected"],
+                parts=d["parts"],
+                board=sol["key"],
+            )
+    print(folder.name, result.get("checks", result.get("open")), flush=True)
+    return result
+
+
+def _two_face_topologies(q, api):
+    split, _ = separate_output(q)
+    order = [r["id"] for r in q["brief"]["instances"]]
+    split["brief"]["instances"].sort(key=lambda r: order.index(r["id"]))
+    return {"split80": split, "quad_two": api.second_bank(q)}
+
+
+def _compare_topologies(root, api, exe, bpe):
+    frozen = read(root / "freeze.json")["frozen"]
+    assert api.fingerprint(exe) == frozen
+    probes = _two_face_topologies(read(root / "dual/input.json"), api)
+    plan = {k: sha256(enc(q)).hexdigest() for k, q in probes.items()}
+    save(root / "topologies.json", dict(frozen=frozen, inputs=plan))
+    results = {}
+    for key, q in probes.items():
+        assert sha256(enc(q)).hexdigest() == plan[key]
+        results[key] = _two_face_project(exe, root / key, q, api, bpe, frozen)
+    assert api.fingerprint(exe) == frozen
+    return results
+
+
 def two_face_study(exe, root, before, api):
     """One executable, fixed inputs, independent fabrication readback, and cold edit replay."""
-    from module_contacts import project_try
 
     if root.exists() or not __debug__:
         raise ValueError("use a fresh destination and enable assertions")
@@ -1706,57 +1920,18 @@ def two_face_study(exe, root, before, api):
     frozen = api.fingerprint(exe)
     plan = {k: sha256(enc(v)).hexdigest() for k, v in cases.items()}
     assert len(set(plan.values())) == len(plan)
+    loads = _two_face_loads(cases["dual"])
+    alternatives = {k: sha256(enc(v)).hexdigest() for k, v in loads.items()}
     save(
-        root / "freeze.json", dict(frozen=frozen, inputs=plan, tokenizer=bpe.name if bpe else None)
+        root / "freeze.json",
+        dict(frozen=frozen, inputs=plan, alternatives=alternatives, tokenizer=bpe.name if bpe else None),
     )
     summary = dict(frozen=frozen, cases={}, edits={}, refusals={})
     prior = api.fingerprint(before) if before else None
 
     def project(binary, folder, q):
-        reply = project_try(binary, folder, q, api, bpe, frozen if binary == exe else prior)
-        cost = read(folder / "build.json")["cost"]
-        budget = q["common"]["budget"]
-        assert cost["seconds"] < budget["time_s"]
-        assert cost.get("peak_rss_sampled", 0) < budget["rss_mib"] * 2**20
-        result = dict(written=reply["written"], cost=cost, risk=reply["risk"])
-        assert reply["independent_review"] == "UNKNOWN"
-        if reply["written"]:
-            pkg = folder / "package"
-            live = read(pkg / "design.json")
-            board = live["board"]
-            assert read(pkg / "request.json") == q["brief"]
-            _check_layers(live, q)
-            audit = api.audit(pkg, folder / "independent.json")
-            assert reply["revision"] == audit["revision"]
-            save(folder / "audit.json", audit)
-            result.update(
-                revision=audit["revision"],
-                parts=len(board["parts"]),
-                nets=len(live["schematic"]["nets"]),
-                independent_s=audit["seconds"],
-                checks={k: v["status"] for k, v in audit["checks"].items()},
-            )
-        else:
-            result.update(open=reply.get("open"), failure=reply.get("failure"))
-            if result["open"]:
-                detail, expense = api.measure(binary, dict(q, detail=True), None, bpe)
-                assert detail["open"] == result["open"] and not detail["written"]
-                save(folder / "blocked.json", detail)
-                d = detail["design"]
-                sol = d["solution"]
-                assert sol["open"] == result["open"] and d["nets"] == len(d["schematic"]["nets"])
-                assert d["nets"] == sol["connected"] + len(sol["open"])
-                assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
-                assert not sol["board"]["planes"] and sol["board"]["copper"] == [35, 35]
-                result.update(
-                    detail_cost=expense,
-                    nets=d["nets"],
-                    connected=sol["connected"],
-                    parts=d["parts"],
-                    board=sol["key"],
-                )
-        print(folder.name, result.get("checks", result.get("open")), flush=True)
-        return result
+        fingerprint = frozen if binary == exe else prior
+        return _two_face_project(binary, folder, q, api, bpe, fingerprint)
 
     def reject(binary, q):
         wire = []
@@ -1786,8 +1961,25 @@ def two_face_study(exe, root, before, api):
     summary["compile_cost"] = cost
     control = deepcopy(cases["dual"])
     control["brief"]["layers"] = 4
-    summary["control"] = project(exe, root / "four", control)
-    summary["quad"] = project(exe, root / "quad_check", api.second_bank(control))
+    from concurrent.futures import ThreadPoolExecutor
+
+    # Keep the supply/load contrasts separate from the original twenty cases.
+    # The second worker runs only the four-layer regression controls.
+    def controls():
+        return (
+            project(exe, root / "four", control),
+            project(exe, root / "quad_check", api.second_bank(control)),
+        )
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compare = pool.submit(controls)
+        if summary["cases"]["dual"].get("open") == [] or summary["cases"]["dual"]["written"]:
+            summary["alternatives"] = {}
+            for name, q in loads.items():
+                assert sha256(enc(q)).hexdigest() == alternatives[name]
+                summary["alternatives"][name] = project(exe, root / name, q)
+        summary["control"], summary["quad"] = compare.result()
+
     for parent in ("buffer", "bus"):
         child = parent + "_filter"
         target = cases[child]["brief"]["instances"]
@@ -1848,6 +2040,21 @@ def two_face_study(exe, root, before, api):
         summary.update(probe_delta=probes, trace_delta=traces)
     assert api.fingerprint(exe) == frozen
     save(root / "summary.json", summary)
+    if summary["cases"]["dual"].get("failure") == "power_or_thermal":
+        _two_face_foil(root, api, exe, bpe)
+        _two_face_mesh(root, api, exe, bpe)
+    if "alternatives" in summary:
+        summary["topologies"] = _compare_topologies(root, api, exe, bpe)
+        save(root / "summary.json", summary)
+    if all(summary.get("alternatives", {}).get(k, {}).get("written") for k in ("load10", "load20")):
+        host, = [r for r in loads["load10"]["brief"]["instances"] if r["module"] == "spi_host"]
+        changes = [dict(op="set", id=host["id"], param="external_ma", value=20)]
+        assert patched(loads["load10"], changes) == loads["load20"]
+        summary["edits"]["load20"] = exchange(
+            exe, root / "load10", root / "load20", dict(changes=changes), bpe, api
+        )
+        assert api.fingerprint(exe) == frozen
+        save(root / "summary.json", summary)
 
 
 def two_face_check(root, api):
@@ -1857,6 +2064,21 @@ def two_face_check(root, api):
     cases = two_face_inputs()
     assert set(cases) == set(plan["inputs"]) == set(summary["cases"])
     groups = [(k, q, summary["cases"][k], plan["frozen"]) for k, q in cases.items()]
+    if "alternatives" in plan and summary["cases"]["dual"].get("open") == []:
+        assert "alternatives" in summary
+    if "alternatives" in summary:
+        loads = _two_face_loads(cases["dual"])
+        assert set(loads) == set(summary["alternatives"]) == set(plan["alternatives"])
+        for k, q in loads.items():
+            assert sha256(enc(q)).hexdigest() == plan["alternatives"][k]
+            groups.append((k, q, summary["alternatives"][k], plan["frozen"]))
+        topo = read(root / "topologies.json")
+        assert topo["frozen"] == plan["frozen"]
+        probes = _two_face_topologies(cases["dual"], api)
+        assert set(probes) == set(topo["inputs"]) == set(summary["topologies"])
+        for k, q in probes.items():
+            assert sha256(enc(q)).hexdigest() == topo["inputs"][k]
+            groups.append((k, q, summary["topologies"][k], plan["frozen"]))
     control = read("examples/composition/request.json")
     assert control["brief"] == dict(cases["dual"]["brief"], layers=4)
     groups += [
@@ -1898,10 +2120,15 @@ def two_face_check(root, api):
         else:
             assert not (folder / "package").exists() and not reply["artifacts"]
             assert reply.get("open") == expected["open"]
-            if expected["open"]:
+            if expected["open"] is not None:
                 detail = read(folder / "blocked.json")
-                if key == "dual":
+                assert reply["failure"] == detail["failure"] == expected["failure"]
+                if key == "dual" and expected["open"]:
                     _check_ports(read(folder / "ports.json"), detail, program)
+                if not expected["open"]:
+                    assert reply["power"] == expected["power"] == detail["power"]
+                    assert detail["power"]["ok"] is False and not detail["artifacts"]
+                    assert detail["review"]["candidate"]["open"] == []
                 d = detail["design"]
                 s = d["solution"]
                 assert s["open"] == expected["open"] and s["key"] == expected["board"]
@@ -1909,11 +2136,19 @@ def two_face_check(root, api):
                 assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
                 assert not s["board"]["planes"] and s["board"]["copper"] == [35, 35]
             results[key] = dict(open=expected["open"])
+    if summary["cases"]["dual"].get("failure") == "power_or_thermal":
+        _two_face_foil(root, api)
+        _two_face_mesh(root, api)
+    parents = {**summary["cases"], **summary.get("alternatives", {})}
+    expected_edits = {"buffer_filter", "bus_filter"}
+    if all(parents.get(k, {}).get("written") for k in ("load10", "load20")):
+        expected_edits.add("load20")
+    assert set(summary["edits"]) == expected_edits
     for key, row in summary["edits"].items():
         proof = audit_edit(root / key)
         assert proof["fabrication"]["identity"]["revision"] == row["revision"]
         assert (
             row["restored"]
-            == summary["cases"][read(root / key / "edit/session.json")["parent"]]["revision"]
+            == parents[read(root / key / "edit/session.json")["parent"]]["revision"]
         )
     return results

@@ -703,6 +703,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option
                 let split = d["port"]["external_output"].is_object();
                 if review["ok"] == true
                     && (split
+                        || spec["layers"] == 2
                         || spec.get("copper_um").is_some()
                         || d["thermal_search"]["adopted"] == true)
                 {

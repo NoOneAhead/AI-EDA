@@ -438,6 +438,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
                         | "joule_map"
                         | "detail"
                         | "surface"
+                        | "foil_sensitivity_um"
                         | "feedback"
                 )
             })
@@ -449,7 +450,47 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let b = Board::compile(parse(&q["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&q["routes"])?;
     require(b.verify(&runs)?.is_empty(), "PI needs complete board")?;
+    if let Some(probe) = q.get("foil_sensitivity_um") {
+        let gauges: Vec<i32> = parse(probe)?;
+        require(
+            b.n() == 2
+                && q["conditions"]["heat_model"] == "slices"
+                && ["feedback", "surface", "matrices", "joule_map"]
+                    .iter()
+                    .all(|&k| q.get(k).is_none())
+                && (1..=3).contains(&gauges.len())
+                && gauges.windows(2).all(|p| p[0] < p[1])
+                && gauges.iter().all(|&t| t > b.d.copper[0] && t <= 105),
+            "two-face foil sensitivity scope",
+        )?;
+        return foil_sensitivity(b, &runs, q, &gauges);
+    }
     audit(&b, &runs, q)
+}
+
+// First solve the verified input unchanged. Each hypothetical foil pair
+// gets a cold solve and a separate identity. No modeled stack is exported
+// or used in the nominal status, geometry checks or material selection.
+fn foil_sensitivity(mut b: Board, runs: &[Run], q: &Value, gauges: &[i32]) -> V {
+    let mut result = audit(&b, runs, q)?;
+    let total = b.d.copper.iter().chain(&b.d.dielectric).sum::<i32>();
+    let base = b.key.clone();
+    let mut rows = vec![];
+    for &t in gauges {
+        b.d.copper.fill(t);
+        b.d.dielectric[0] = total - 2 * t;
+        b.key = hash(&json!(["foil_sensitivity", base, t]).to_string());
+        let r = audit(
+            &b,
+            runs,
+            &json!({"op":"rail_audit","conditions":q["conditions"]}),
+        )?;
+        rows.push(json!({"foil_um":t,"core_um":b.d.dielectric[0],"max_rise_k":r["max_rise_k"],
+            "hotspot":r["hotspot"],"copper_w":r["copper_w"],"converged":r["converged"],"balance_w":r["balance_w"]}));
+    }
+    result["foil_sensitivity"] = json!({"rows":rows,"scope":"Model only. Same copper outlines, bores, wall plating, loads and nominal overall thickness. No stock, etching or fabrication approval.",
+        "qualified":false,"measured":false,"manufacturing":"UNKNOWN"});
+    Ok(result)
 }
 pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     audit_with_ports(b, runs, q, None)

@@ -572,6 +572,15 @@ pub(in crate::hdi) fn layout(
                 let mut repairs = vec![];
                 let original = json!({"failed":v["missed"],"open":v["open"]});
                 repair::try_cut(&board, &mut v, &mut repairs, &mut trials)?;
+                if board.n() == 2 && v["ok"] != true {
+                    fanout::joint::repair(
+                        &board,
+                        &mut v,
+                        &json!(job.links),
+                        &mut repairs,
+                        &mut trials,
+                    )?;
+                }
                 if !repairs.is_empty() {
                     let mut counts: Map<String, usize> = parse(&v["counts"])?;
                     for trial in &repairs {

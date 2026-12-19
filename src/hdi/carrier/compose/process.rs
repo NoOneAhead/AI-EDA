@@ -78,7 +78,7 @@ fn proposals(b: &Board, r: &Run, i: usize) -> Vec<Run> {
 pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
     pocket::safe(b, runs, links)?;
     require(
-        b.n() == 4
+        (b.n() == 4 || (b.n() == 2 && board::two_layer::accepts(b.d.through_um)))
             && b.d.probes.is_empty()
             && b.d.coupled.is_empty()
             && b.d.pairs.is_empty()
@@ -139,7 +139,12 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
             break;
         }
     }
-    let balance = copper_bridge::balance_power(b, runs, links)?;
+    let balance = if b.n() == 4 {
+        copper_bridge::balance_power(b, runs, links)?
+    } else {
+        // No inner return plane. Do not add plane-dependent balancing bridges.
+        json!({"changed":false,"after":copper_bridge::surface(b,runs)?})
+    };
     pocket::safe(b, runs, links)?;
     let after = survey(b, runs)?;
     for (net, opening) in &after {

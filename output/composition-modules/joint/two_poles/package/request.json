@@ -1,0 +1,1 @@
+{"instances":[{"bind":{"GND":"GND","P":"IN","Q":"OUT"},"id":"io","module":"header","requires":"=1.0.0"},{"bind":{"GND":"GND","IN":"MID","OUT":"OUT"},"id":"stage","module":"rc","requires":"=1.0.0"},{"bind":{"GND":"GND","IN":"IN","OUT":"MID"},"id":"filter","module":"rc","requires":"=1.0.0"}],"layers":2,"op":"hardware_brief","size_mm":[40,28],"stage":"review"}

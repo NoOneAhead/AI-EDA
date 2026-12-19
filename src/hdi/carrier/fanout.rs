@@ -3,6 +3,7 @@
 use super::*;
 use std::{cmp::Reverse, collections::BinaryHeap};
 type Key = (Pt, usize);
+pub(super) mod joint;
 
 fn through(p: &Pin) -> bool {
     p.land.as_ref().is_some_and(|a| a.pth_um.is_some())
@@ -57,6 +58,14 @@ pub(in crate::hdi) fn path(
     seek(w, start, end, top, left, &[])
 }
 
+fn ends(p: &Pin, bottom: usize, top: bool) -> Vec<Key> {
+    if through(p) && !top {
+        vec![(p.at, 1), (p.at, bottom)]
+    } else {
+        vec![(p.at, p.l)]
+    }
+}
+
 // A shared supply can terminate at any earlier, explicit tree node.
 // Keep the ordinary pin target, including both faces of a through pad.
 fn seek(
@@ -67,18 +76,32 @@ fn seek(
     left: &mut usize,
     extra: &[Key],
 ) -> Option<Run> {
+    let bottom = w.b.n();
+    let roots = ends(start, bottom, top);
+    let mut goals = end.map(|pin| ends(pin, bottom, false)).unwrap_or_default();
+    goals.extend_from_slice(extra);
+    traverse(w, &start.net, &roots, &goals, top, left, w.b.d.grid)
+}
+
+// A frontier may contain explicit line ends, pads and barrel contacts. The
+// search lattice is independent of the manufacturing deck and terminal sites.
+fn traverse(
+    w: &World,
+    key: &str,
+    roots: &[Key],
+    goals: &[Key],
+    top: bool,
+    left: &mut usize,
+    step: i32,
+) -> Option<Run> {
     let b = w.b;
-    let key = &start.net;
-    let step = b.d.grid;
     let width = b.width(key);
     let mut q = BinaryHeap::new();
     let mut seen = Map::new();
     let bottom = b.n();
-    for side in [1, bottom] {
-        if side == start.l || through(start) && !top {
-            q.push(Reverse((0, 0, (start.at, side))));
-            seen.insert((start.at, side), ((start.at, side), 0));
-        }
+    for &site in roots {
+        q.push(Reverse((0, 0, site)));
+        seen.insert(site, (site, 0));
     }
     while let Some(Reverse((_, cost, (p, l)))) = q.pop() {
         if seen[&(p, l)].1 != cost {
@@ -86,10 +109,8 @@ fn seek(
         }
         *left = left.checked_sub(1)?;
         let clear = |a: Pt, z: Pt| a == z || w.clear(key, Shape::stroke(a, z, width), l);
-        if let Some(dst) = end {
-            for (at, face) in std::iter::once((dst.at, if through(dst) { l } else { dst.l }))
-                .chain(extra.iter().copied())
-            {
+        if !goals.is_empty() {
+            for &(at, face) in goals {
                 if l != face || p.taxicab(at) > step * 10 {
                     continue;
                 }
@@ -124,12 +145,11 @@ fn seek(
             } {
                 return;
             }
-            let estimate = end.map_or(0, |t| {
-                let initial = metric(z, t.at) + if k == t.l || through(t) { 0 } else { step * 7 };
-                extra.iter().fold(initial, |best, &(p, l)| {
-                    best.min(metric(z, p) + if k == l { 0 } else { step * 7 })
-                })
-            });
+            let estimate = goals
+                .iter()
+                .map(|&(pt, face)| metric(z, pt) + if k == face { 0 } else { step * 7 })
+                .min()
+                .unwrap_or(0);
             seen.insert((z, k), ((p, l), new));
             q.push(Reverse((new + estimate * 5 / 4, new, (z, k))));
         };
@@ -150,7 +170,7 @@ fn seek(
             };
             push(p.plus(d), l, metric(Pt(0, 0), d) + bend);
         }
-        if !top && end.is_some() {
+        if !top && !goals.is_empty() {
             push(p, if l == 1 { bottom } else { 1 }, step * 12);
         }
     }

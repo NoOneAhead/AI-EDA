@@ -111,7 +111,10 @@ fn fit(b: &Board, runs: &mut [Run], pin: &Pin, at: Pt, c: &Value) -> V {
         })
         .map(|p| p.net.as_str())
         .collect();
-    let radius = 2 * (path::RADIUS + b.d.gap);
+    // With no planes the spreading path is the surface rail itself. Extend
+    // the bounded search along both faces, respecting every existing gap.
+    let reach = if b.n() == 2 { 4 } else { 1 };
+    let radius = reach * 2 * (path::RADIUS + b.d.gap);
     let mut order = Vec::new();
     for (k, r) in runs.iter().enumerate() {
         if !rails.contains(r.net.as_str()) {
@@ -119,14 +122,17 @@ fn fit(b: &Board, runs: &mut [Run], pin: &Pin, at: Pt, c: &Value) -> V {
         }
         for (i, &(u, v, layer)) in r.lines.iter().enumerate() {
             let dist = u.d2(at).min(v.d2(at));
-            if layer == 1 && dist <= i64::from(radius).pow(2) && b.trace_width(r, i) < limit {
+            if (layer == 1 || b.n() == 2)
+                && dist <= i64::from(radius).pow(2)
+                && b.trace_width(r, i) < limit
+            {
                 order.push((dist, k, i));
             }
         }
     }
     order.sort();
     let mut log = vec![];
-    for (_, k, i) in order.into_iter().take(EDGE_BUDGET) {
+    for (_, k, i) in order.into_iter().take(EDGE_BUDGET * reach as usize) {
         let run = &runs[k];
         let (u, v, l) = run.lines[i];
         let old = b.trace_width(run, i);
@@ -299,7 +305,7 @@ pub(in crate::hdi) fn recover(
     let b = Board::compile(parse(&d["solution"]["board"])?, &library()?)?;
     let original: Vec<Run> = parse(&d["solution"]["routes"])?;
     if prior <= limit
-        || b.n() != 4
+        || !(b.n() == 4 || (b.n() == 2 && board::two_layer::accepts(b.d.through_um)))
         || !b.d.probes.is_empty()
         || !b.d.locked.is_empty()
         || !b.d.pairs.is_empty()
@@ -318,7 +324,10 @@ pub(in crate::hdi) fn recover(
     require(Instant::now() < deadline, "thermal retry budget")?;
     let initial = physics::rail::audit(&b, &original, &json!({"conditions":c}))?;
     let mut winner = None;
-    for pass in 0..MAX_PASSES {
+    // Two-layer candidates can use the width-only pass. Do not pretend a
+    // via has an inner reference or accept a trial with failed load cases.
+    let first = if b.n() == 2 { MAX_PASSES - 1 } else { 0 };
+    for pass in first..MAX_PASSES {
         if Instant::now() >= deadline {
             break;
         }

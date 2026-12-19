@@ -1,0 +1,6 @@
+ref,x_um,y_um,face,ccw_after_mirror
+filter_C1,9600,15270,T,180
+filter_R1,9625,17270,T,0
+io_J,5000,14000,T,90
+stage_C1,9600,13270,T,180
+stage_R1,12200,14245,T,270
