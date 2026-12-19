@@ -109,6 +109,99 @@ pub(in crate::hdi) fn pair_ohms(b: &Board, r: &Run) -> Res<Vec<f64>> {
     pair_matrix(g.rhs.len(), &edges, &pins)
 }
 
+// Face copper to the nearest barrel touching a declared plane. Keep the
+// two faces separate and reuse the rail graph's half-micron intersections.
+// This measures lead length only, excluding spreading in the sheet itself.
+pub(in crate::hdi) fn plane_leads(b: &Board, r: &Run) -> Res<Vec<f64>> {
+    let pins = &b.nets[&r.net];
+    require(
+        b.plane(&r.net).is_some() && r.lines.len() <= 900 && r.vias.len() <= 900,
+        "plane lead scope",
+    )?;
+    let pads = pins
+        .iter()
+        .map(|&i| (b.pins[i].at, b.pins[i].l))
+        .collect::<Vec<_>>();
+    let layers: Set<_> = pads.iter().map(|p| p.1).collect();
+    let mut sources = vec![];
+    for (k, v) in b.barrels(std::slice::from_ref(r)) {
+        if k != r.net
+            || !b
+                .d
+                .planes
+                .iter()
+                .any(|(l, net)| net == k && (v.first..=v.last).contains(l))
+        {
+            continue;
+        }
+        for &l in layers.range(v.first..=v.last) {
+            sources.push((v.at, l));
+        }
+    }
+    lead_lengths(r, &pads, &sources)
+}
+
+fn lead_lengths(r: &Run, pads: &[Point], sources: &[Point]) -> Res<Vec<f64>> {
+    use std::{cmp::Reverse, collections::BinaryHeap};
+    let mut graph = Net::default();
+    let ports = pads.iter().map(|&p| graph.id(p)).collect::<Vec<_>>();
+    let roots = sources.iter().map(|&p| graph.id(p)).collect::<Vec<_>>();
+    let segments = graph.segments(r)?;
+    let mut adj = vec![vec![]; graph.node.len()];
+    for (a, z) in segments {
+        let len = (a.0.d2(z.0) as f64).sqrt() * 0.5;
+        let (i, j) = (graph.node[&a], graph.node[&z]);
+        adj[i].push((j, len));
+        adj[j].push((i, len));
+    }
+    let mut queue = BinaryHeap::new();
+    let mut best = vec![f64::INFINITY; adj.len()];
+    for id in roots {
+        best[id] = 0.;
+        queue.push(Reverse((0_u64, id)));
+    }
+    // IEEE-754 bits order the nonnegative finite distances exactly.
+    while let Some(Reverse((bits, i))) = queue.pop() {
+        if bits != best[i].to_bits() {
+            continue;
+        }
+        for &(j, d) in &adj[i] {
+            let via = best[i] + d;
+            if via < best[j] {
+                best[j] = via;
+                queue.push(Reverse((via.to_bits(), j)));
+            }
+        }
+    }
+    let lengths = ports.iter().map(|&i| best[i]).collect::<Vec<_>>();
+    require(
+        lengths.iter().all(|x| x.is_finite()),
+        "no face path to a plane barrel",
+    )?;
+    Ok(lengths)
+}
+
+#[cfg(test)]
+#[test]
+fn surface_distance_splits_overlaps_and_keeps_faces_separate() {
+    let route = Run {
+        lines: vec![
+            (Pt(0, 0), Pt(5, 5), 1),
+            (Pt(4, 4), Pt(0, 0), 1),
+            (Pt(0, 5), Pt(5, 0), 1),
+            (Pt(0, 0), Pt(5, 0), 4),
+        ],
+        ..Default::default()
+    };
+    let pads = [(Pt(0, 5), 1), (Pt(3, 3), 1), (Pt(5, 0), 4)];
+    let sources = [(Pt(0, 0), 1), (Pt(4, 4), 1), (Pt(0, 0), 4)];
+    let lengths = lead_lengths(&route, &pads, &sources).unwrap();
+    assert!((lengths[0] - 4. * std::f64::consts::SQRT_2).abs() < 1e-9);
+    assert!((lengths[1] - std::f64::consts::SQRT_2).abs() < 1e-9);
+    assert_eq!(lengths[2], 5.);
+    assert!(lead_lengths(&route, &pads, &sources[..2]).is_err());
+}
+
 fn pair_matrix(size: usize, edges: &[(usize, usize, f64)], pins: &[usize]) -> Res<Vec<f64>> {
     let mut cols = vec![vec![0.; pins.len()]];
     for &id in &pins[1..] {

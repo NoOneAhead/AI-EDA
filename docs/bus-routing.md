@@ -669,6 +669,36 @@ foreach ($case in "original", "single", "triple") {
 }
 ```
 
+## 用平面换孔释放另一个引出位置
+
+现有 `hardware_project` 以相同输入冷算，在原始、单对收紧、三对收紧下均由 108 网增至 **109/110**。三组都新增 A10，只剩 A12，未写制造包。程序 SHA-256 为 `e79145bd700e770c51d5b010326a74120df6f4eed34a089c7d0f2416b2f70de2`，比较程序为上一节的 `3dfd1420…`。保留原有 90 对配长、优先级、单网 30,000 和整板 1,500,000 步上限。三组都来自同一块板，不计为三种新板型。
+
+|回流约束与独立报告|详细冷算与简报|修订前缀|总展开|线段 / 孔|投影中断 / 远地孔 / 未用孔壁 µm|
+|---|---|---|---:|---:|---:|
+|[原始](../output/development/exchange/original.json)|[详细](../output/development/exchange/cold-after/original/stdout.json) · [简报](../output/development/exchange/cold-after/original-compact/stdout.json)|`282e34c8`|694,542|2,503 / 486|1,001 / 266 / 243,531|
+|[单对](../output/development/exchange/single.json)|[详细](../output/development/exchange/cold-after/single/stdout.json) · [简报](../output/development/exchange/cold-after/single-compact/stdout.json)|`02a87a43`|681,679|2,503 / 486|1,001 / 266 / 243,531|
+|[三对](../output/development/exchange/triple.json)|[详细](../output/development/exchange/cold-after/triple/stdout.json) · [简报](../output/development/exchange/cold-after/triple-compact/stdout.json)|`e62c44fa`|681,217|2,499 / 489|1,002 / 254 / 242,427|
+
+[通用布线器](../src/hdi/route/endpoints/bus/domains/augment/stitch/relay/exchange.rs)依据引脚、平面和现有通孔生成候选，沿用供电支路的预算账本和整板提交条件。只有请求启用供电转移时才试两张平面之间的换孔。先核对开孔工艺，重建失去连接的引线。借助[电源网络](../src/hdi/physics/rail/ports.rs)的交点分割，计算各焊盘在本面到平面孔的最短路径，任何一脚变长就拒绝，再以总长选孔。其他受影响的供电和参考网络逐对比较端口电阻。另一端合并换层支路，允许重布无分叉的普通信号线段，须保留端点和层，长度不得增加。
+
+独立复核从改动前后的铜图重新建图，确认原有配长网络、差分对和 90 项配长结果保持。VDDR 的 67 个端子和 GND 的 226 个端子均未变长，其中 12 个合计缩短 20.508 mm。V18 的 153 对和 REF_DDR 的 45 对等温端口电阻均未增加。WE_N、WAKE_N 的四对端点路径均未变长。原始和单对组的 A10 含有效孔壁长 50.899 mm，三对组为 51.230 mm。
+
+每组详细冷算两次，除计时字段外一致，简报与详细修订一致。三组各拒绝 33 项篡改。每次只撤回六个旧网中的一个都会碰撞，单独删掉一段参考电压线则新增断路。将整板预算设为表中总展开减一，各自精确恢复上一节对应的 108 网修订，失败搜索仍计费。达到表中预算后重新得到 109 网。等优先级、显式半径、自动排序分别得到 97、98、109 网。改名和按孔距平移保持相对几何，平移 137、−83 µm 后仅 BOOT6 变化。
+
+[同输入简报对照](../output/development/exchange/cost.json)按旧、新、新、旧串行，每次 1 次调用，输入 919 B / 298 Token，旧输出 1,985 B / 659 Token，新输出 1,986 B / 650 Token。两次平均耗时 6.72、6.81 秒，样本不足以确认吞吐变化。原始详细验收输入 933 B / 302 Token，输出 941,636 B / 355,428 Token，耗时 6.681、6.566 秒。收紧两组的逐次成本见各报告的 `cold.costs`。
+
+风险仍在。每组回流投影中断增加 7，远地孔增加 6，未用孔壁减少 792 µm。表层引线距离没有计入平面扩散，等温电阻无法证明带载温升。下一步从 A12 两端枚举可恢复的移孔链，验证同时接通后能否守住配长、供电和回流。离线手调可行性不计入自动成绩。时钟快角、阻抗、飞行时间、CAM、实物仍缺完整验证，冻结 L3 不变。
+
+相对 `f58fb3bf`，通用 Rust 含测试 +733/−52 行，板型专用代码 0 行，独立验证及反例 +174/−14 行。Rust 全量 810 通过、0 失败、1 忽略。以下命令复用同一见证程序。附加 `--sweep $exe` 可用冻结程序复跑控制试验。
+
+```powershell
+foreach ($case in "original", "single", "triple") {
+    $base = "output/development/relay/cold-after/$case"
+    $trial = "output/development/exchange/cold-after/$case"
+    python -B experiments/test_ddr_witness.py $base $trial --repeat "$trial-repeat" --compact "$trial-compact"
+}
+```
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/pivot/input.json)和[默认简报输入](../output/bus-study/pivot-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。

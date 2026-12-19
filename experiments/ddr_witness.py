@@ -2811,6 +2811,116 @@ def relay_proof(old, new, prior, now, changed, before, after):
                 charges=cost, cost=stage["cost"])
 
 
+def exchange_proof(old, new, prior, now, changed, before, after):
+    """Rebuild both plane graphs, the two supply port matrices and each displaced signal."""
+    from collections import Counter
+    import networkx as nx
+
+    left, right = (s["diagnostic"] for s in (old, new))
+    stage = right["rounds"][-1]
+    events = stage["plane_exchange"]
+    accepted = [e for e in events if e["accepted"] is True]
+    need(right["rounds"][:-1] == left["rounds"], "plane exchange prefix")
+    need(len(accepted) == 1 and events[-1] is accepted[0] and all(
+        type(e["accepted"]) is bool and e["accepted"] != bool(e.get("issue")) for e in events),
+        "plane exchange commit")
+    event = accepted[0]
+    net, step = event["net"], event["transfer"]
+    one, two = step["planes"]
+    x, y, root = map(tuple, step["sites"])
+    rail, start, stop, layer = event["rail"]
+    bend = step["bend"]
+    chords = [event[key] for key in ("shoulder", "passage")]
+    moved = {one, two, rail, bend, *(c["net"] for c in chords)}
+    domains = left["domains"]
+    need(set(changed) == moved and len(moved) == 6 and set(now)-set(prior) == {net}
+         and moved & set(domains["power"] + domains["references"]) == {one, two, rail, bend}
+         and moved & set(domains["planes"]) == {one, two} and layer not in map(int, old["board"]["planes"])
+         and before["paths"] == after["paths"], "plane exchange owners")
+
+    def holes(items, name):
+        return {tuple(h["at"]) for h in items[name]["vias"]}
+
+    def edges(items, k):
+        return Counter((min(tuple(a), tuple(z)), max(tuple(a), tuple(z)), level)
+                       for a, z, level in items[k]["lines"])
+
+    def ends(segments, face):
+        graph = nx.Graph()
+        for a, z, level in segments.elements():
+            need(level == face, "plane exchange chord layer")
+            graph.add_edge(a, z)
+        need(graph and nx.is_tree(graph) and max(dict(graph.degree).values()) == 2,
+             "plane exchange chord")
+        return {p for p, n in graph.degree if n == 1}
+
+    def total(segments):
+        return round(sum(math.dist(a, z) for a, z, _ in segments.elements()))
+
+    pins = [p for p in old["pins"] if p["net"] == net]
+    pins.sort(key=lambda p: p["id"] != event["pin"])
+    need(len(pins) == 2 and pins[0]["id"] == event["pin"] and pins[0]["l"] == pins[1]["l"]
+         and len(holes(now, net)) == 2 and x in holes(now, net), "plane exchange pin")
+    z, = holes(now, net) - {x}
+    pitch = next(c["via_pitch_um"] for c in old["board"]["coupled"] if c.get("via_pitch_um"))
+    need(all({2*abs(a-b) for a, b in zip(p["at"], site)} == {pitch}
+             and any(p["l"] == level and {tuple(u), tuple(v)} == {tuple(p["at"]), site}
+                     for u, v, level in now[net]["lines"]) for p, site in zip(pins, (x, z)))
+         and ends(Counter({e: n for e, n in edges(now, net).items() if e[2] != pins[0]["l"]}), layer)
+         == {x, z}, "plane exchange escape")
+    need(all(holes(prior, k)-holes(now, k) == {a} and holes(now, k)-holes(prior, k) == {b}
+             for k, a, b in ((one, x, y), (two, y, root)))
+         and math.dist(x, y) == pitch and all(prior[k]["vias"] == now[k]["vias"]
+                                               for k in moved - {rail, one, two}),
+         "plane exchange transfer")
+    start, stop = tuple(start), tuple(stop)
+    need(holes(prior, rail) - holes(now, rail) == {z} and not holes(now, rail)-holes(prior, rail)
+         and {start, stop} <= holes(now, rail)
+         and any({a, b} == {start, z} and lev != layer for a, b, lev in edges(prior, rail))
+         and ends(edges(now, rail)-edges(prior, rail), layer) == {start, stop},
+         "plane exchange supply")
+    lost, gained = (edges(a, bend)-edges(b, bend) for a, b in ((prior, now), (now, prior)))
+    need(lost.total() == gained.total() == 2 and all(root in e[:2] for e in lost)
+         and all(root not in e[:2] for e in gained)
+         and sorted((math.dist(a, z), lev) for a, z, lev in lost.elements())
+         == sorted((math.dist(a, z), lev) for a, z, lev in gained.elements()), "plane exchange bend")
+
+    leads, signals = {}, {}
+    for k, value in zip((one, two), step["leads_um"], strict=True):
+        pads = [p for p in old["pins"] if p["net"] == k]
+        a, b = [plane_distances(items[k], pads) for items in (prior, now)]
+        changes = {name: b[name]-v for name, v in a.items()}
+        need(a.keys() == b.keys() and max(changes.values()) <= 1e-6 and round(sum(b.values())) == value,
+             "plane exchange lead")
+        leads[k] = dict(pads=len(pads), improved=sum(d < -1e-6 for d in changes.values()),
+                        worst_delta_um=max(changes.values()), saved_um=-sum(changes.values()))
+    sites = [t for t in event["sites"] if "leads_um" in t]
+    need(sites and min(sites, key=lambda t: t["leads_um"]) ==
+         dict(site=list(root), leads_um=step["leads_um"][-1]), "plane exchange site")
+    for claim in chords:
+        k = claim["net"]
+        old_lines, new_lines = edges(prior, k), edges(now, k)
+        removed, added = old_lines-new_lines, new_lines-old_lines
+        need(ends(removed, layer) == ends(added, layer) == set(map(tuple, claim["ends"]))
+             and total(added) == claim["after_um"] <= claim["before_um"] == total(removed),
+             "plane exchange recovery")
+        a, b = tree_distances(old, prior[k]), tree_distances(new, now[k])
+        worst = max(b[name]-v for name, v in a.items())
+        need(a.keys() == b.keys() and worst <= 1e-6, "plane exchange signal paths")
+        signals[k] = dict(pairs=len(a), worst_delta_um=worst, saved_um=total(removed)-total(added))
+
+    power = {k: power_delta(old, new, prior[k], now[k]) for k in (rail, bend)}
+    need(all(v["residual_below_1e_7"] and not v["increased"] for v in power.values()),
+         "plane exchange resistance")
+    cost = {k: n-left["work"][k] for k, n in right["work"].items() if n != left["work"][k]}
+    need(stage["charges"] == cost and all(type(v) is int and v > 0 for v in cost.values())
+         and moved | {net} <= cost.keys() and sum(cost.values()) == stage["cost"] == sum(t["work"] for t in events)
+         and old["expanded"]+stage["cost"] == stage["expanded"] == new["expanded"], "plane exchange ledger")
+    return dict(net=net, power=power, leads=leads, signals=signals, active_layer=layer,
+                added=measure_all(new, {net})[0][net], projected=projected_span(new, net),
+                charges=cost, cost=stage["cost"])
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2835,6 +2945,7 @@ def compare_mesh(before, after, root):
     pivot = "pair_pivot" in newer["rounds"][-1]
     fanout = "fanout_exchange" in newer["rounds"][-1]
     relay = "relay" in newer["rounds"][-1]
+    exchange = "plane_exchange" in newer["rounds"][-1]
     bridge = fanout and "fanout_exchange" in older["rounds"][-1]
 
     def preflight(diag):
@@ -2861,7 +2972,7 @@ def compare_mesh(before, after, root):
     link = "rail_links" in newer["rounds"][-1]
     pruning = any("enclosure" in step for row in newer["rounds"]
                   for t in row.get("augment", []) for step in t["trials"]) and old["routes"] == new["routes"]
-    shortening = not relay and (bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1]))
+    shortening = not (relay or exchange) and (bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1]))
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -2885,7 +2996,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if relay:
+    if exchange:
+        extra["exchange"] = exchange_proof(old, new, prior, now, changed, x, y)
+    elif relay:
         extra["relay"] = relay_proof(old, new, prior, now, changed, x, y)
     elif bridge:
         extra["bridge"] = bridge_proof(old, new, prior, now, changed)

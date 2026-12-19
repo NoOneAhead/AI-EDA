@@ -5,6 +5,7 @@ use super::pivot::{axial, dot, hole, scaled, touches};
 use super::*;
 
 mod delay;
+mod exchange;
 mod shove;
 
 fn simple(b: &Board, r: &Run) -> bool {
@@ -23,7 +24,7 @@ fn allowed(b: &Board, m: &Meter, l: usize) -> bool {
 // or skipping a fork would change the service to the other loads.
 fn contract(r: &mut Run, at: Pt, face: usize, pitch: i32) -> Option<(Pt, Pt, usize)> {
     let (i, a, _) = edge(r, at, Some(face))?;
-    if !hole(r, a) || at.taxicab(a) != pitch || !axial(a.minus(at)) {
+    if !hole(r, a) || !((at.taxicab(a) == pitch && axial(a.minus(at))) || straight(at, a, pitch)) {
         return None;
     }
     r.lines.remove(i);
@@ -63,7 +64,9 @@ fn swaps(b: &Board, runs: &[Run], g: &Goals, p: &Pin, h: i32) -> Vec<Swap> {
                 {
                     continue;
                 }
-                if contract(&mut r.clone(), to, p.l, 2 * h).is_some() {
+                if edge(r, to, Some(p.l)).is_some_and(|(_, a, _)| axial(a.minus(to)))
+                    && contract(&mut r.clone(), to, p.l, 2 * h).is_some()
+                {
                     out.push(Swap {
                         rail,
                         mv: Move {
@@ -84,6 +87,11 @@ fn path(w: &World, m: &mut Meter, k: &str, ends: [Pt; 2], layer: usize) -> Res<R
     require(allowed(w.b, m, layer), "excluded routing layer")?;
     cluster::search_grid(w, k, ends, &[layer], m, None, None)
         .ok_or_else(|| format!("no planar path for {k} on L{layer}"))
+}
+
+enum Choice {
+    Relay(Swap),
+    Exchange(exchange::Pair),
 }
 
 struct Repair<'a> {
@@ -264,64 +272,86 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         return;
     }
     let h = pitch / 2;
-    let start = m.work;
-    let spent = m.spent.clone();
-    let mut attempts = vec![];
-    'target: for k in open.clone() {
-        if m.left(&k) == 0
-            || !open.contains(&k)
-            || !eligible(b, &k)
-            || runs.iter().any(|r| r.net == k)
-        {
+    for transfer in [false, true] {
+        if transfer && !g.transfer {
             continue;
         }
-        let pins = &b.nets[&k];
-        for (u, v) in [(pins[0], pins[1]), (pins[1], pins[0])] {
-            let [p, q] = [&b.pins[u], &b.pins[v]];
-            if p.l != q.l || !allowed(b, m, p.l) {
+        let start = m.work;
+        let spent = m.spent.clone();
+        let mut attempts = vec![];
+        'target: for k in open.clone() {
+            if m.left(&k) == 0
+                || !open.contains(&k)
+                || !eligible(b, &k)
+                || runs.iter().any(|r| r.net == k)
+            {
                 continue;
             }
-            let fix = Repair {
-                b,
-                g,
-                pins: [p, q],
-                h,
-            };
-            for step in swaps(b, runs, g, p, h) {
-                if m.left(&k) == 0 {
-                    continue 'target;
+            let pins = &b.nets[&k];
+            for (u, v) in [(pins[0], pins[1]), (pins[1], pins[0])] {
+                let [p, q] = [&b.pins[u], &b.pins[v]];
+                if p.l != q.l || !allowed(b, m, p.l) {
+                    continue;
                 }
-                let mut trial = runs.clone();
-                let prior = m.work;
-                let mut trace = json!({"net":k,"pin":p.id,"accepted":false,"shift":runs[step.mv.index].net,"via":[step.mv.from,step.mv.to]});
-                match fix.repair(&mut trial, m, step, &mut trace) {
-                    Ok(left) if !left.contains(&k) && left.iter().all(|x| open.contains(x)) => {
-                        trace["accepted"] = json!(true);
-                        *runs = trial;
-                        *open = left;
+                let fix = Repair {
+                    b,
+                    g,
+                    pins: [p, q],
+                    h,
+                };
+                let offers = if transfer {
+                    exchange::options(&fix, runs)
+                } else {
+                    swaps(b, runs, g, p, h)
+                        .into_iter()
+                        .map(Choice::Relay)
+                        .collect()
+                };
+                for step in offers {
+                    if m.left(&k) == 0 {
+                        continue 'target;
                     }
-                    Ok(_) => trace["issue"] = json!("no strict gain"),
-                    Err(reason) => trace["issue"] = json!(reason),
-                }
-                trace["work"] = json!(m.work - prior);
-                attempts.push(trace);
-                if !open.contains(&k) {
-                    continue 'target;
+                    let mut trial = runs.clone();
+                    let prior = m.work;
+                    let mut trace = json!({"net":k,"pin":p.id,"accepted":false});
+                    let result = match step {
+                        Choice::Relay(step) => {
+                            trace["shift"] = json!(runs[step.mv.index].net);
+                            trace["via"] = json!([step.mv.from, step.mv.to]);
+                            fix.repair(&mut trial, m, step, &mut trace)
+                        }
+                        Choice::Exchange(step) => step.apply(&fix, m, &mut trial, &mut trace),
+                    };
+                    match result {
+                        Ok(left) if !left.contains(&k) && left.iter().all(|x| open.contains(x)) => {
+                            trace["accepted"] = json!(true);
+                            *runs = trial;
+                            *open = left;
+                        }
+                        Ok(_) => trace["issue"] = json!("no strict gain"),
+                        Err(reason) => trace["issue"] = json!(reason),
+                    }
+                    trace["work"] = json!(m.work - prior);
+                    attempts.push(trace);
+                    if !open.contains(&k) {
+                        continue 'target;
+                    }
                 }
             }
         }
-    }
-    if m.work > start {
-        let charges = m
-            .spent
-            .iter()
-            .filter_map(|(k, &n)| {
-                let used = n - spent.get(k).copied().unwrap_or(0);
-                (used > 0).then_some((k, used))
-            })
-            .collect::<Map<_, _>>();
-        history.push(
-            json!({"relay":attempts,"charges":charges,"cost":m.work-start,"expanded":m.work}),
-        );
+        if m.work > start {
+            let charges = m
+                .spent
+                .iter()
+                .filter_map(|(k, &n)| {
+                    let used = n - spent.get(k).copied().unwrap_or(0);
+                    (used > 0).then_some((k, used))
+                })
+                .collect::<Map<_, _>>();
+            let key = if transfer { "plane_exchange" } else { "relay" };
+            history.push(
+                json!({(key):attempts,"charges":charges,"cost":m.work-start,"expanded":m.work}),
+            );
+        }
     }
 }

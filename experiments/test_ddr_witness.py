@@ -799,7 +799,34 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "relay" in proof:
+        if "exchange" in proof:
+            def step(d):
+                return d["rounds"][-1]["plane_exchange"][-1]
+
+            def transfer(d):
+                return step(d)["transfer"]
+
+            check("plane_prefix", "plane exchange prefix", lambda s, c, d: d["rounds"][-2].update(cost=1))
+            check("plane_rejected", "plane exchange commit", lambda s, c, d: step(d).update(accepted=False))
+            check("plane_wrong_owner", "plane exchange owners", lambda s, c, d: transfer(d).update(bend=step(d)["net"]))
+            check("plane_wrong_pin", "plane exchange pin", lambda s, c, d: step(d).update(pin=""))
+            check("plane_wrong_transfer", "plane exchange transfer",
+                  lambda s, c, d: transfer(d)["sites"].__setitem__(1, [0, 0]))
+            check("plane_missing_supply", "plane exchange supply",
+                  lambda s, c, d: step(d)["rail"].__setitem__(1, [0, 0]))
+            check("plane_wrong_layer", "plane exchange chord layer",
+                  lambda s, c, d: step(d)["rail"].__setitem__(3, 0))
+            check("plane_wrong_lead", "plane exchange lead",
+                  lambda s, c, d: transfer(d)["leads_um"].__setitem__(1, 0))
+            check("plane_missing_site", "plane exchange site", lambda s, c, d: step(d).update(sites=[]))
+            check("plane_false_shoulder", "plane exchange recovery",
+                  lambda s, c, d: step(d)["shoulder"].update(after_um=1))
+            check("plane_false_passage", "plane exchange recovery",
+                  lambda s, c, d: step(d)["passage"]["ends"].__setitem__(0, [0, 0]))
+            check("plane_unbilled", "plane exchange ledger", lambda s, c, d: step(d).update(work=0))
+            check("plane_free_rail", "plane exchange ledger",
+                  lambda s, c, d: d["rounds"][-1]["charges"].pop(step(d)["rail"][0]))
+        elif "relay" in proof:
             def step(d):
                 return d["rounds"][-1]["relay"][-1]
 
@@ -2267,12 +2294,19 @@ def partial_fanout(request, old, new, exe, digest, bpe, *, cell=False):
     from composition import cost
     stage = new["diagnostic"]["rounds"][-1]
     relay = "relay" in stage
-    event, = [e for e in stage["relay" if relay else "fanout_exchange"] if e["accepted"]]
+    exchange = "plane_exchange" in stage
+    kind = "plane_exchange" if exchange else "relay" if relay else "fanout_exchange"
+    event, = [e for e in stage[kind] if e["accepted"]]
     net = {p["id"]: p["net"] for p in new["pins"]}
     old_runs = {r["net"]: r for r in old["routes"]}
     ground = new["board"]["ground"]
     rows = []
-    if relay:
+    if exchange:
+        ground, a, z, layer = event["rail"]
+        join = next(line[:2] for r in new["routes"] if r["net"] == ground for line in r["lines"]
+                    if line[2] == layer and a in line[:2] and line not in old_runs[ground]["lines"])
+        owners = [r["net"] for r in new["routes"] if r["net"] in old_runs and old_runs[r["net"]] != r] + [None]
+    elif relay:
         ground = event["bridge"][0]
         bridge, = [level_id for r in new["routes"] if r["net"] == ground for level_id in r["lines"]
                    if level_id not in old_runs[ground]["lines"]]
@@ -2304,7 +2338,7 @@ def partial_fanout(request, old, new, exe, digest, bpe, *, cell=False):
         if owner is None:
             w.need(result["geometry_drc"] and not result["qualified"]
                    and result["open"] == sorted([*new["open"], ground]), "undetected ground break")
-        elif relay:
+        elif relay or exchange:
             w.need(result.get("code") == "E_HDI" and result["error"].startswith(
                 ("E_HDI via conflict ", "E_HDI spacing ")), "undetected relay conflict")
         elif cell:
@@ -2355,10 +2389,11 @@ def stitch_limits(request, earlier, final, exe, digest, bpe):
         if base is final:
             w.need(last == stage, "stitch threshold")
         else:
-            if "relay" in stage:
+            if "relay" in stage or "plane_exchange" in stage:
+                kind = "plane_exchange" if "plane_exchange" in stage else "relay"
                 w.need(last["cost"] == stage["cost"]-1 and all(
-                    not row["accepted"] and row["issue"] for row in last["relay"])
-                    and sum(row["work"] for row in last["relay"]) == last["cost"], "relay abort")
+                    not row["accepted"] and row["issue"] for row in last[kind])
+                    and sum(row["work"] for row in last[kind]) == last["cost"], "relay abort")
             elif "fanout_exchange" in stage:
                 chosen, = [e for e in stage["fanout_exchange"] if e["accepted"]]
                 expected = dict(chosen, accepted=False, issue="blocked exterior", trunk_cost=chosen["trunk_cost"]-1)
@@ -2483,10 +2518,12 @@ def translated_swaps(request, final, exe, digest, bpe, root):
     import time
 
     stage = final["diagnostic"]["rounds"][-1]
-    kind = next(k for k in ("relay", "fanout_exchange", "pair_pivot", "stitch_exchange", "access_windows", "escape_swaps") if k in stage)
+    kind = next(k for k in ("plane_exchange", "relay", "fanout_exchange", "pair_pivot", "stitch_exchange", "access_windows", "escape_swaps") if k in stage)
     event = next(r for r in stage[kind] if r["accepted"])
     pitch = request["board"]["coupled"][0]["via_pitch_um"]
-    if kind == "relay":
+    if kind == "plane_exchange":
+        donor = event["shoulder"]["net"]
+    elif kind == "relay":
         donor = event["shift"]
     elif kind in ("fanout_exchange", "stitch_exchange"):
         pin = event["surface" if kind == "fanout_exchange" else "pull"]
@@ -2527,7 +2564,16 @@ def translated_swaps(request, final, exe, digest, bpe, root):
                                   vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
         different = sorted(k for k in expected if expected[k] != actual.get(k))
         (choice,) = [r for r in diag["rounds"][-1][kind] if r["accepted"]]
-        if kind == "relay":
+        if kind == "plane_exchange":
+            planned = deepcopy(event)
+            planned["shoulder"]["net"] = rename.get(donor, donor)
+            planned["rail"][1:3] = list(map(move, event["rail"][1:3]))
+            for key in ("shoulder", "passage"):
+                planned[key]["ends"] = list(map(move, event[key]["ends"]))
+            planned["transfer"]["sites"] = list(map(move, event["transfer"]["sites"]))
+            for candidate in planned["sites"]:
+                candidate["site"] = move(candidate["site"])
+        elif kind == "relay":
             planned = deepcopy(event)
             planned["shift"] = rename.get(donor, donor)
             planned["via"] = list(map(move, event["via"]))
@@ -2701,9 +2747,10 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     if ordering:
         final = new["design"]["solution"]
         stage = final["diagnostic"]["rounds"][-1]
-        if "relay" in stage:
+        if "relay" in stage or "plane_exchange" in stage:
             earlier = old["design"]["solution"]
-            result["relay_limits"] = stitch_limits(request, earlier, final, exe, digest, bpe)
+            key = "exchange_limits" if "plane_exchange" in stage else "relay_limits"
+            result[key] = stitch_limits(request, earlier, final, exe, digest, bpe)
             result["partial"] = partial_fanout(request, earlier, final, exe, digest, bpe)
             result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
         elif "fanout_exchange" in stage:
