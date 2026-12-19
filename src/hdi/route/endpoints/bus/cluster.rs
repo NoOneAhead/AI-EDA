@@ -327,6 +327,9 @@ pub(super) fn search_layer(
 pub(super) enum Grid<'a> {
     Terminals([&'a Pin; 2]),
     Exterior(usize),
+    // Resolve narrow planar exits between displaced launches. Only use
+    // on the local leg, never on the full board or for drilling.
+    Aperture(usize),
     Detour(i32),
     Tree(i32, &'a Set<Pt>),
 }
@@ -352,8 +355,10 @@ pub(super) fn search_grid(
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let h = (pitch / 2).max(b.d.line + b.d.gap);
-    let exterior = matches!(grid, Some(Grid::Exterior(_)));
-    let half = if exterior {
+    let fine = matches!(grid, Some(Grid::Aperture(_)));
+    let half = if fine {
+        (h / 16).max(1)
+    } else if matches!(grid, Some(Grid::Exterior(_))) {
         h / 4
     } else if matches!(grid, Some(Grid::Terminals(_))) {
         h / 2
@@ -372,14 +377,14 @@ pub(super) fn search_grid(
     };
     let (x, y) = match grid {
         Some(Grid::Terminals([p, q])) => timing::refine(w, p, q, lattice(b, a, z), h),
-        Some(Grid::Exterior(_)) => {
+        Some(Grid::Exterior(_) | Grid::Aperture(_)) => {
             // The two exits may open into different regions of the same
             // surface. Refine the exterior as well as the array, keeping
             // the declared per-net and board limits for the entire walk.
             let axis = |x: i32, y: i32| {
-                let margin = 32 * h;
+                let margin = if fine { 4 * h } else { 32 * h };
                 let mut vs = Vec::new();
-                let step = (h / 4).max(1);
+                let step = half.max(1);
                 let mut c = x.min(y) - margin;
                 while c <= x.max(y) + margin {
                     vs.push(c);
@@ -424,7 +429,7 @@ pub(super) fn search_grid(
     })
     .min(7500);
     let mut left = match grid {
-        Some(Grid::Exterior(limit)) => m.left(k).min(limit),
+        Some(Grid::Exterior(limit) | Grid::Aperture(limit)) => m.left(k).min(limit),
         _ => quota,
     };
     while let Some(Reverse((_, cost, node, prev, first, count))) = heap.pop() {

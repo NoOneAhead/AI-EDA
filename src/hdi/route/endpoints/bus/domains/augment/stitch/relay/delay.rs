@@ -71,7 +71,7 @@ impl Cell {
     }
 }
 
-fn same(b: &Board, prior: &Run, new: &Run) -> bool {
+pub(super) fn same(b: &Board, prior: &Run, new: &Run) -> bool {
     new.vias == prior.vias
         && matches!((b.flight_length(prior),b.flight_length(new)),(Ok(a),Ok(z)) if (a-z).abs()<1e-6)
 }

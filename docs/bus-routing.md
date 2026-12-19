@@ -864,3 +864,36 @@ python -B experiments/test_ddr_witness.py "$study/fanout3" build/bus-replay/stro
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。
+
+## 从两端交换相邻引出孔，完成全部 110 网
+
+**原始、单对和三对收紧的同一块八层板均达到 110/110，90 项配长全部通过。** 公开组正式 L3 仍为 6/10，新增定向 L3 为 0。上一节及更早版本的断路与配长失败保留。本节未交付原理图和制造包，无法计入 L1、L2 或 L3。400 MHz 快角达 400.008 MHz，控制器频率和 DDR 时钟周期仍有两项明确冲突。飞行时间、阻抗、供电、测试接入和 CAM 仍缺完整验证。未申请生产或认证。
+
+在 Windows 上冻结开发程序 SHA-256 `8eb806715b7aa5825eb1a69d6eb3d6d29abbbfafb3419380b173703c1e7f9ce0`，沿用上一节的三个请求，均通过 `hardware_project` 从完整声明重新布局布线，未导入已布铜线或手动坐标。每组 2 次详细冷算除计时外一致，单独启动的默认简报对应相同修订。每网 30,000 步、全板 1,500,000 步，原时间、峰值内存、核数和零人工修改限制均保持。
+
+|回流约束与独立报告|详细冷算与简报|修订前缀|总展开|线段 / 孔|投影中断 / 远地孔 / 未用孔壁 µm|
+|---|---|---|---:|---:|---:|
+|[原始](../output/development/chain/original.json)|[详细](../output/development/chain/cold-after/original/stdout.json) · [简报](../output/development/chain/cold-after/original-compact/stdout.json)|`46bcb2ef`|697,415|2,560 / 489|1,016 / 268 / 245,903|
+|[单对](../output/development/chain/single.json)|[详细](../output/development/chain/cold-after/single/stdout.json) · [简报](../output/development/chain/cold-after/single-compact/stdout.json)|`aa2cb395`|684,552|2,560 / 489|1,016 / 268 / 245,903|
+|[三对](../output/development/chain/triple.json)|[详细](../output/development/chain/cold-after/triple/stdout.json) · [简报](../output/development/chain/cold-after/triple-compact/stdout.json)|`47896f5d`|684,090|2,556 / 492|1,017 / 256 / 244,799|
+
+[通用算法](../src/hdi/route/endpoints/bus/domains/augment/stitch/relay/cascade.rs)复用端点识别、网格搜索、过孔工艺和供电比较。在两端枚举互不重复的相邻引出孔，保留通向板内的出口。遇到交叉线时先尝试缩短引出和互换远端过孔，必要时只改受阻的供电支路。按线宽、间距和焊盘半径算拐角退让。移动配长线后利用已有补偿段还原总长，再复算受到影响的支路。局部细网格只用于最后的短接头。搜索失败照常计费，整板验证后才提交。
+
+本例新增 A12（含有效孔壁 15.531 mm），同时改变 13 条旧网，每组增加 2,873 步。早期方案使个别平面引线变长而被拒。仅选较短的邻线会堵死出口，另一次同时重算电源支路后仍找不到通道，花费 4,876 步。随后加入半节距的临时出口保护。离线几何试拼只用于定位问题，不作自动验证依据。
+
+- [独立重建](../experiments/ddr_witness.py)逐段核对孔位继承、换层、位移方向和配长，按原始铜线和有效孔壁重算。DQ1、DQ5、DQ11 分层长度与有效孔壁均保持。226 个地端到平面孔的最短引线均未变长，MPU 等温网络 136 对端口电阻均未增加，最大值从 538.657 降至 526.766 mΩ。这两项没有覆盖平面扩散、工作温升或电源完整性。
+- A1、A4、A2 普通信号分别增长约 0.097、0.331、1.263 mm。每组投影中断增加 15 处、远地孔增加 2 个、未用孔壁增加 2,372 µm。保留这些回流代价，不将几何配长等同于飞行时间合格。
+- 每组分别拒绝 42 项篡改。单独撤回 13 条旧网中任意一条均碰撞，单独切断新跨层路径的内部线段则新增 A4 断路。删去孔中心旁的 200 µm 短段后端点仍落在孔盘内，不能用作断路反例。预算减一步分别恢复上一节的三份 109 网修订，失败计费可逐网复核。
+- 等优先级、显式半径、自动排序分别连通 97、98、110 网。改名和按节距平移保持相对几何，平移 137、−83 µm 后仅 BOOT6 发生变化。三组用同一块板验证参数变化，另见[跨板型组合](catalog-projects.md)。
+
+[同输入简报开销](../output/development/chain/cost.json)按旧、新、新、旧分别单次冷启动。输入均为 919 B / 298 Token，输出从 1,986 B / 650 Token 变为 1,966 B / 642 Token，均时从 5.99 秒变为 6.21 秒。两次重复不足以推断稳态速度。原始详细验收每次输入 933 B / 302 Token，输出 945,988 B / 357,236 Token，用时 7.440 和 6.672 秒。其余两组的各次耗时、峰值内存和字节数见对应报告的 `cold.costs`，没有测量外部模型推理开销。
+
+相对 `693255ad`，通用 Rust 含测试 增加 1,223、删除 30 行，板型专用代码 0 行，独立验证及反例 增加 250、删除 21 行。Rust 全量 811 通过，0 失败，1 项历史消融试验忽略。使用已有验收环境运行以下命令。添加 `--sweep $exe` 会重新运行逐网回退、平移、改名和预算边界。
+
+```powershell
+foreach ($case in "original", "single", "triple") {
+    $base = "output/development/exchange/cold-after/$case"
+    $trial = "output/development/chain/cold-after/$case"
+    python -B experiments/test_ddr_witness.py $base $trial --repeat "$trial-repeat" --compact "$trial-compact"
+}
+```

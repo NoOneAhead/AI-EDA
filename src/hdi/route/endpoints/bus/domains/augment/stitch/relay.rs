@@ -4,6 +4,7 @@
 use super::pivot::{axial, dot, hole, scaled, touches};
 use super::*;
 
+mod cascade;
 mod delay;
 mod exchange;
 mod shove;
@@ -92,6 +93,7 @@ fn path(w: &World, m: &mut Meter, k: &str, ends: [Pt; 2], layer: usize) -> Res<R
 enum Choice {
     Relay(Swap),
     Exchange(exchange::Pair),
+    Cascade(cascade::Plan),
 }
 
 struct Repair<'a> {
@@ -272,8 +274,8 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         return;
     }
     let h = pitch / 2;
-    for transfer in [false, true] {
-        if transfer && !g.transfer {
+    for key in ["relay", "plane_exchange", "launch_chain"] {
+        if key != "relay" && !g.transfer {
             continue;
         }
         let start = m.work;
@@ -299,13 +301,13 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                     pins: [p, q],
                     h,
                 };
-                let offers = if transfer {
-                    exchange::options(&fix, runs)
-                } else {
-                    swaps(b, runs, g, p, h)
+                let offers = match key {
+                    "launch_chain" => cascade::options(&fix, runs),
+                    "plane_exchange" => exchange::options(&fix, runs),
+                    _ => swaps(b, runs, g, p, h)
                         .into_iter()
                         .map(Choice::Relay)
-                        .collect()
+                        .collect(),
                 };
                 for step in offers {
                     if m.left(&k) == 0 {
@@ -321,6 +323,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                             fix.repair(&mut trial, m, step, &mut trace)
                         }
                         Choice::Exchange(step) => step.apply(&fix, m, &mut trial, &mut trace),
+                        Choice::Cascade(step) => step.apply(&fix, m, &mut trial, &mut trace),
                     };
                     match result {
                         Ok(left) if !left.contains(&k) && left.iter().all(|x| open.contains(x)) => {
@@ -348,7 +351,6 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                     (used > 0).then_some((k, used))
                 })
                 .collect::<Map<_, _>>();
-            let key = if transfer { "plane_exchange" } else { "relay" };
             history.push(
                 json!({(key):attempts,"charges":charges,"cost":m.work-start,"expanded":m.work}),
             );

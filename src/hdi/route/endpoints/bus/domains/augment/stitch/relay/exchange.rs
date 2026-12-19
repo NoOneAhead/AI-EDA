@@ -32,7 +32,7 @@ fn compare(old: &[f64], next: &[f64], plane: bool) -> Res<i64> {
     Ok(next.iter().sum::<f64>().round() as i64)
 }
 
-fn check(b: &Board, m: &mut Meter, old: &Run, next: &Run) -> Res<i64> {
+pub(super) fn check(b: &Board, m: &mut Meter, old: &Run, next: &Run) -> Res<i64> {
     require(old.net == next.net, "supply identity")?;
     compare(
         &profile(b, m, old)?,

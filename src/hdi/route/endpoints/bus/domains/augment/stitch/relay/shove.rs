@@ -13,7 +13,7 @@ fn adjacent(r: &Run, i: usize, p: Pt, l: usize) -> Option<(usize, Pt)> {
 
 // Line order is immaterial on ordinary signals. A slide must neither
 // collapse a shoulder nor reverse it past the next corner.
-fn slide(r: &Run, i: usize, delta: Pt) -> Option<Run> {
+pub(super) fn slide(r: &Run, i: usize, delta: Pt) -> Option<Run> {
     let (a, z, l) = r.lines[i];
     let mut next = r.clone();
     for p in [a, z] {

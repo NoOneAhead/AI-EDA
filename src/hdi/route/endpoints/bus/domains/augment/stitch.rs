@@ -329,7 +329,7 @@ fn returns(b: &Board, runs: &[Run], old: Pt, new: Pt) -> Option<ReturnPlan> {
     used.then_some(plan)
 }
 
-fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<(Move, ReturnPlan)> {
+fn short_moves(b: &Board, runs: &[Run], g: &Goals, h: i32) -> Vec<Move> {
     let mut out = vec![];
     for (index, r) in runs.iter().enumerate().filter(|(_, r)| ordinary(b, g, r)) {
         for &pin in &b.nets[&r.net] {
@@ -345,23 +345,25 @@ fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<(Move, Retu
                 })
             {
                 let from = if a == to { z } else { a };
-                if r.vias.iter().any(|v| v.at == from)
-                    && let Some(plan) = returns(b, runs, old, from)
-                {
-                    out.push((
-                        Move {
-                            index,
-                            pin,
-                            from,
-                            to,
-                        },
-                        plan,
-                    ));
+                if r.vias.iter().any(|v| v.at == from) {
+                    out.push(Move {
+                        index,
+                        pin,
+                        from,
+                        to,
+                    });
                 }
             }
         }
     }
     out
+}
+
+fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<(Move, ReturnPlan)> {
+    short_moves(b, runs, g, h)
+        .into_iter()
+        .filter_map(|mv| returns(b, runs, old, mv.from).map(|plan| (mv, plan)))
+        .collect()
 }
 
 struct Trial<'a> {

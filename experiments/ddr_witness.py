@@ -342,7 +342,12 @@ def audit(doc, root=Path(".")):
         and sol["geometry_drc"] is True
         and screen["geometry_drc"] is True
         and sol["qualified"] is False
-        and sol["ok"] is sol["measured"] is False
+        and sol["measured"] is d["ok"] is False
+        and sol["ok"] is d["routed"] is (not sol["open"])
+        and d["holds"] == doc["holds"] == [
+            *d["hard_failures"], *(["open_or_length"] if sol["open"] else []),
+            "flight_time_impedance_power_access_and_cam_unverified"]
+        and doc["reason"] == ("geometry_blocked" if sol["open"] else "review_blocked")
         and d["strict_length_rules"] is True
         and screen["flight_time"] == screen["impedance"] == "unverified",
         "scope must remain a blocked geometry screen",
@@ -2921,14 +2926,150 @@ def exchange_proof(old, new, prior, now, changed, before, after):
                 charges=cost, cost=stage["cost"])
 
 
+def chain_proof(old, new, prior, now, changed, before, after):
+    """Reconstruct a completed two-ended chain from both sets of copper."""
+    left, right = (s["diagnostic"] for s in (old, new))
+    stage = right["rounds"][-1]
+    events = stage["launch_chain"]
+    accepted = [e for e in events if e["accepted"] is True]
+    need(right["rounds"][:-1] == left["rounds"], "chain prefix")
+    need(len(accepted) == 1 and accepted[0] is events[-1] and all(
+        type(t["accepted"]) is bool and t["accepted"] != bool(t.get("issue")) for t in events),
+        "chain commit")
+    event = accepted[0]
+    net, layer = event["net"], event["layer"]
+    pins = {p["id"]: p for p in old["pins"] if p["net"] == net}
+    pitch = next(c["via_pitch_um"] for c in old["board"]["coupled"] if c.get("via_pitch_um"))
+
+    def holes(items, name):
+        return {tuple(h["at"]) for h in items[name]["vias"]}
+
+    def edge(k, a, z, l):
+        return any(lev == l and {tuple(u), tuple(v)} == {tuple(a), tuple(z)}
+                   for u, v, lev in now[k]["lines"])
+
+    sides = event["sides"]
+    exits = {tuple(side["launch"]) for side in sides}
+    need(len(pins) == len(sides) == len(exits) == 2 and {s["pin"] for s in sides} == set(pins)
+         and event["pin"] in pins and holes(now, net) == exits and set(now)-set(prior) == {net}
+         and layer not in map(int, new["board"]["planes"]), "chain endpoints")
+    for side in sides:
+        p = pins[side["pin"]]
+        start = tuple(side["launch"])
+        need({2*abs(a-b) for a, b in zip(p["at"], start)} == {pitch}
+             and edge(net, p["at"], start, p["l"]) and layer != p["l"]
+             and any(list(start) in e[:2] and e[2] == layer for e in now[net]["lines"]),
+             "chain launch")
+        for donor, owner in zip(side["members"], side["members"][1:]):
+            inherited = (holes(now, donor)-holes(prior, donor)) & (holes(prior, owner)-holes(now, owner))
+            need(start in holes(prior, donor)-holes(now, donor) and len(inherited) == 1
+                 and math.dist(start, next(iter(inherited))) == pitch, "chain inheritance")
+            start, = inherited
+        need(start in holes(prior, side["members"][-1])-holes(now, side["members"][-1]),
+             "chain terminal")
+    transfer, = [s for s in sides if "transition" in s]
+    folded, = [s for s in sides if "exchange" in s]
+    move = transfer["transition"]
+    plane, rail = move["plane"], transfer["members"][-1]
+    swap = folded["exchange"]
+    over, u, v, old_level, new_level = folded["overpass"]
+    channel = event["channel"]
+    matched = {channel["track"], folded["tangent"][0], move["slide"][0]}
+    domains = left["domains"]
+    moved = set(changed)
+    expected = ({over, plane} | matched | {k for k, _, _ in channel["slides"]} |
+                set(swap["nets"]) | {k for s in sides for k in s["members"]})
+    need(moved == expected and net not in moved and matched == moved & set(before["paths"])
+         and moved & set(domains["power"] + domains["references"]) == {rail, plane}
+         and moved & set(domains["planes"]) == {plane}
+         and not moved & {k for c in old["board"]["coupled"] for k in c["nets"]},
+         "chain owners")
+    for k in matched:
+        prev, cur = (p["paths"][k] for p in (before, after))
+        need(prior[k]["vias"] == now[k]["vias"] and prev["via"] == cur["via"]
+             and prev["layer_um"].keys() == cur["layer_um"].keys()
+             and all(close(cur["layer_um"][l], v) for l, v in prev["layer_um"].items())
+             and close(prev["total_um"], cur["total_um"]), "chain length")
+    need(channel["layer"] == layer == channel["clearance"][2]
+         and channel["track"] in matched and len(matched) == 3
+         and any(e[2] == layer and e not in prior[channel["track"]]["lines"]
+                 for e in now[channel["track"]]["lines"]), "chain passage")
+
+    def moved_line(k, index, vec, exact):
+        source, target = prior[k]["lines"], now[k]["lines"]
+        need(type(index) is int and 0 <= index < min(len(source), len(target)), "chain line index")
+        a, z, face = source[index]
+        p, q, lev = target[index]
+        axes = [j for j in (0, 1) if a[j] == z[j]]
+        need(face == lev and len(axes) == 1 and [j for j, v in enumerate(vec) if v] == axes
+             and all(point[axes[0]]-a[axes[0]] == vec[axes[0]] for point in (p, q)), "chain normal shift")
+        if exact:
+            need({tuple(x) for x in [p, q]} == {tuple(u+v for u, v in zip(x, vec)) for x in (a, z)},
+                 "chain translation")
+
+    k, j, axis, distance = folded["tangent"]
+    need(distance > 0 and sum(abs(v) for v in axis) == 1, "chain normal shift")
+    moved_line(k, j, [v*distance for v in axis], False)
+    moved_line(*move["slide"], True)
+    for k, j, amount in channel["slides"]:
+        a, z, face = prior[k]["lines"][j]
+        if tuple(a) not in holes(prior, k):
+            a, z = z, a
+        need(tuple(a) in holes(prior, k) and amount > 0 and face == layer and any(
+            edge(k, a, p, face) and math.dist(p, a) == amount and
+            edge(k, p, [u+v-t for u, v, t in zip(z, p, a)], face)
+            for line in now[k]["lines"] if a in line[:2] for p in line[:2] if p != a), "chain shoulder")
+    a, z, face = channel["clearance"]
+    start = transfer["launch"]
+    need(2 * math.dist(start, a) == 2 * math.dist(a, z) == pitch
+         and sum((u-v)*(w-v) for u, v, w in zip(start, a, z)) == 0, "chain lane")
+
+    for k, site, target in zip(swap["nets"], swap["vias"], swap["vias"][::-1], strict=True):
+        need(tuple(site) in holes(prior, k)-holes(now, k)
+             and tuple(target) in holes(now, k)-holes(prior, k)
+             and any(target in e[:2] and e[2] == swap["layer"] for e in now[k]["lines"]), "chain swap")
+    need(holes(now, over) == holes(prior, over) | {tuple(u)}
+         and tuple(v) in holes(prior, over) and tuple(u) not in holes(prior, over)
+         and new_level != old_level and str(new_level) not in old["board"]["planes"]
+         and all(any(x in e[:2] and e[2] == new_level for e in now[over]["lines"]) for x in [u, v])
+         and any(u in e[:2] and e[2] == old_level for e in now[over]["lines"]), "chain overpass")
+    need(holes(now, rail)-holes(prior, rail) == {tuple(move["via"])}
+         and len(holes(prior, rail)-holes(now, rail)) == 1
+         and prior[plane]["vias"] == now[plane]["vias"], "chain supply holes")
+    pads = [p for p in old["pins"] if p["net"] == plane]
+    a, b = (plane_distances(items[plane], pads) for items in (prior, now))
+    delta = {name: b[name]-v for name, v in a.items()}
+    need(a.keys() == b.keys() and max(delta.values()) <= 1e-6, "chain plane")
+    leads = dict(pads=len(pads), improved=sum(v < -1e-6 for v in delta.values()),
+                 worst_delta_um=max(delta.values()), saved_um=-sum(delta.values()))
+    ports = power_delta(old, new, prior[rail], now[rail])
+    need(ports["residual_below_1e_7"] and not ports["increased"], "chain port resistance")
+    signals = {}
+    for k in sorted(moved - {rail, plane}):
+        prev, cur = tree_distances(old, prior[k]), tree_distances(new, now[k])
+        need(prev.keys() == cur.keys(), "chain signal terminals")
+        worst = max(cur[name]-v for name, v in prev.items())
+        signals[k] = dict(pairs=len(prev), worst_delta_um=round(worst, 6))
+    cost = {k: n-left["work"][k] for k, n in right["work"].items() if n != left["work"][k]}
+    need(stage["charges"] == cost and all(type(v) is int and v > 0 for v in cost.values())
+         and moved | {net} <= cost.keys() and sum(cost.values()) == stage["cost"] == sum(t["work"] for t in events)
+         and old["expanded"]+stage["cost"] == stage["expanded"] == new["expanded"], "chain ledger")
+    return dict(net=net, active_layer=layer, power={rail: ports}, leads={plane: leads},
+                signals=signals, matched=sorted(matched), added=measure_all(new, {net})[0][net],
+                projected=projected_span(new, net), charges=cost, cost=stage["cost"])
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
     old, new = (v["solution"] for v in (a, b))
     previous, current = (v["route_screen"] for v in (before, after))
+    closed = old["open"] and not new["open"]
+    holds = [k for k in before["holds"] if not closed or k != "open_or_length"]
     need(
-        b == dict(a, solution=new)
-        and before == dict(after, design=a, route_screen=previous, elapsed_us=before["elapsed_us"])
+        b == dict(a, solution=new, holds=holds, routed=bool(closed) or a["routed"])
+        and after == dict(before, design=b, route_screen=current, elapsed_us=after["elapsed_us"],
+                          holds=holds, reason="review_blocked" if closed else before["reason"])
         and current == dict(previous, copper=current["copper"], return_screen=current["return_screen"])
         and old["pins"] == new["pins"]
         and old["key"] == new["key"]
@@ -2946,6 +3087,7 @@ def compare_mesh(before, after, root):
     fanout = "fanout_exchange" in newer["rounds"][-1]
     relay = "relay" in newer["rounds"][-1]
     exchange = "plane_exchange" in newer["rounds"][-1]
+    chain = "launch_chain" in newer["rounds"][-1]
     bridge = fanout and "fanout_exchange" in older["rounds"][-1]
 
     def preflight(diag):
@@ -2972,7 +3114,7 @@ def compare_mesh(before, after, root):
     link = "rail_links" in newer["rounds"][-1]
     pruning = any("enclosure" in step for row in newer["rounds"]
                   for t in row.get("augment", []) for step in t["trials"]) and old["routes"] == new["routes"]
-    shortening = not (relay or exchange) and (bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1]))
+    shortening = not (relay or exchange or chain) and (bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1]))
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -2980,7 +3122,7 @@ def compare_mesh(before, after, root):
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
-        and timed <= prior.keys() and (stitch or pivot or fanout or relay or not timed.intersection(changed))
+        and timed <= prior.keys() and (stitch or pivot or fanout or relay or chain or not timed.intersection(changed))
         and (not pivot or not (timed - paired).intersection(changed))
         and (pivot or old["coupled"] == new["coupled"])
         and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
@@ -2996,7 +3138,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if exchange:
+    if chain:
+        extra["chain"] = chain_proof(old, new, prior, now, changed, x, y)
+    elif exchange:
         extra["exchange"] = exchange_proof(old, new, prior, now, changed, x, y)
     elif relay:
         extra["relay"] = relay_proof(old, new, prior, now, changed, x, y)
