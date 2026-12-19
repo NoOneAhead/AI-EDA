@@ -184,7 +184,13 @@ impl State {
             {
                 let pending = report["pending"].as_object().map_or(0, |v| v.len())
                     + report["unknown"].as_array().map_or(0, Vec::len);
-                r["surface_estimate"] = json!({"pending_nets":pending,"probe_repairs":report["repairs"].as_array().map_or(0,Vec::len)});
+                let actions = report["repairs"].as_array().map_or(&[][..], Vec::as_slice);
+                let exits = actions.iter().filter(|a| a["kind"] == "pad_exit").count();
+                r["surface_estimate"] =
+                    json!({"pending_nets":pending,"probe_repairs":actions.len()-exits});
+                if exits > 0 {
+                    r["surface_estimate"]["exit_repairs"] = json!(exits);
+                }
                 if pending > 0 {
                     r["risk"] = json!("surface_review");
                     r["hint"] = json!(
@@ -374,6 +380,7 @@ impl Branch {
         meter: &mut local::Meter,
         trace: &mut fabrication::EditReview,
         projection: &mut Option<accuracy::Projection>,
+        rejected: &mut Rejection,
     ) -> Res<(State, Value)> {
         let d = &self.current.design;
         let lib = library()?;
@@ -454,6 +461,25 @@ impl Branch {
         let start = Instant::now();
         let (next, mut paths, mut delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
         let surface = if self.provenance["engine"] == "module_assembly" {
+            let moved = step.shifts.iter().map(|s| s.id.as_str()).collect();
+            if let Some(conflict) = dft::motion::conflict(&next, &paths, &moved, &d["fixture"])? {
+                meter.blocked = Some(parse(&conflict["net"])?);
+                rejected.summary = json!({"risk":"fixture_conflict","probe_conflict":conflict,
+                    "written":false,"artifacts":[],"qualified":false,"measured":false,"production":false,
+                    "hint":"Keep the fixture fixed. Reduce the translation or move away from the contact."});
+                // Offer a smaller preview, never submit a different displacement.
+                if let [shift] = step.shifts.as_slice() {
+                    let Pt(dx, dy) = shift.delta_um;
+                    let smaller = Pt(dx / 2, dy / 2);
+                    if smaller != Pt(0, 0) {
+                        let mut suggestion = raw.clone();
+                        suggestion["shifts"][0]["delta_um"] = json!(smaller);
+                        rejected.summary["next"] =
+                            json!({"op":"review_move","step":suggestion,"preview":true});
+                    }
+                }
+                return Err("E_HDI fixed probe clearance".into());
+            }
             local::probe::inspect(&next, &runs, &mut paths, &d["bypass"], meter, &mut delta)?
         } else {
             None
@@ -572,7 +598,14 @@ impl Branch {
         let mut rejected = Rejection::default();
         let mut origin = None;
         let attempt = if let Some(step) = &step {
-            self.attempt(step, raw, &mut meter, &mut trace, &mut projection)
+            self.attempt(
+                step,
+                raw,
+                &mut meter,
+                &mut trace,
+                &mut projection,
+                &mut rejected,
+            )
         } else {
             self.recompile(raw, preview, expected.is_some(), solution, &mut rejected)
                 .map(|(b, result)| {
@@ -629,6 +662,10 @@ impl Branch {
                         next["revision"] = r["revision"].clone();
                         r["next"] = next;
                         self.failure = Some(snapshot);
+                    } else if rejected.summary["risk"] == "fixture_conflict"
+                        && rejected.summary["next"].is_object()
+                    {
+                        r["next"] = rejected.summary["next"].take();
                     }
                     rejected.summary.as_object_mut().unwrap().remove("next");
                     r["candidate"] = rejected.summary;

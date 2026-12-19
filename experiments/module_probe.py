@@ -289,9 +289,10 @@ def session(log, api, path, head, offsets=STEPS, *, budget=3000):
                 assert v[k] == log["opened"][k]
 
 
-def inspect_child(folder, label, trial, saved, api):
-    proof = trials.audit_edit(folder, label)
-    log = read(folder / label / "session.json")
+def inspect_child(folder, label, trial, saved, api, *, log=None, parent_root=None):
+    if log is None:
+        log = read(folder / label / "session.json")
+    proof = trials.audit_edit(folder, label, log=log, parent_root=parent_root)
     assert proof["identity"] == read(folder / label / "independent.json")["identity"]
     assert saved["checks"] == trials._edit_checks(proof)
     assert saved["files"] == len(read(folder / label / "cold/receipt.json")["entries"])

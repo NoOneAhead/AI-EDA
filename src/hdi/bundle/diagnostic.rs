@@ -231,7 +231,46 @@ pub(super) fn attach(
             return Ok(());
         }
     };
-    let default = if snapshot.cases.is_empty() {
+    // Connect the next read to the actual blocking nets, even when a
+    // solved thermal case is also available on the incomplete candidate.
+    let access = &full["review"]["candidate"];
+    let mut targets = vec![];
+    if full["engine"] == "module_assembly" {
+        let pending = if access["status"] == "missing_access" {
+            if let Some(names) = access["missing"].as_array() {
+                let reasons: Map<_, _> = names
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .take(MAX_NETS)
+                    .map(|k| (k, &access["blocked"][k]))
+                    .collect();
+                blocked["access"] = json!({"missing":names.len(),"reasons":reasons,
+                    "checks":access["checks"],"budget":access["budget"],"face":access["fixture"]["face"],
+                    "reserve_um":access["search_reserve_um"]});
+                blocked["hint"] = json!(
+                    "Inspect missing test contacts. Change the placement or outline while preserving fixture tolerances."
+                );
+            }
+            &access["missing"]
+        } else {
+            &full["open"]
+        };
+        if let Some(nets) = pending.as_array() {
+            targets = nets
+                .iter()
+                .filter_map(Value::as_str)
+                .filter(|&k| snapshot.pads.contains_key(k))
+                .take(MAX_NETS)
+                .map(String::from)
+                .collect();
+        }
+    }
+    let selected = View::Ports {
+        nets: Some(targets),
+    };
+    let default = if snapshot.project(&selected).is_ok() {
+        selected
+    } else if snapshot.cases.is_empty() {
         View::Ports { nets: None }
     } else {
         View::Power {}

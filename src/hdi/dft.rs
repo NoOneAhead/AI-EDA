@@ -2,6 +2,7 @@
 //! A successful result is conditional on the declared 2D fixture assumptions.
 use super::*;
 mod drill;
+pub(super) mod motion;
 mod walk;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -135,9 +136,9 @@ impl Fixture {
             }
         }
         for pin in &b.pins {
-            if pin.l == l
+            if let Some(a) = &pin.land
+                && (pin.l == l || a.pth_um.is_some())
                 && pin.id.rsplit_once('.').map(|p| p.0) != bare
-                && let Some(a) = &pin.land
                 && (pin.shape().too_close(cone, 0) || a.shape(pin.at, a.mask).too_close(cone, 0))
             {
                 return false;
@@ -310,6 +311,31 @@ fn anchors(b: &Board, r: &Run, f: &Fixture) -> Vec<(usize, Pt)> {
     a.into_iter().collect()
 }
 
+// Existing component leads also conduct across the board. A mounted
+// component does not make the annulus on its back an exposed test point.
+// Only use it to start an ordinary trace to a separately checked contact.
+fn back_pads(b: &Board, r: &Run, f: &Fixture, primary: &[(usize, Pt)]) -> Vec<(usize, Pt)> {
+    let mut pads = Set::new();
+    for (i, barrel) in b.fixed_barrels() {
+        let p = &b.pins[*i];
+        if p.net != r.net
+            || p.at != barrel.at
+            || !p.land.as_ref().is_some_and(|v| v.pth_um.is_some())
+        {
+            continue;
+        }
+        let l = if p.l == 1 { b.n() } else { 1 };
+        if f.allows(l, b.n())
+            && barrel.layers().contains(&l)
+            && !barrel.nfp.contains(&l)
+            && primary.binary_search(&(l, p.at)).is_err()
+        {
+            pads.insert((l, p.at));
+        }
+    }
+    pads.into_iter().collect()
+}
+
 fn certify(b: &Board, r: &[Run], q: &Value) -> V {
     screen(b, r, q, &mut crate::physics::Cache::default())
 }
@@ -473,6 +499,11 @@ impl Search<'_> {
             return Ok(None);
         }
         let mut edit = json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added});
+        if let Some(terminal) = b.nets[k].iter().map(|&i| &b.pins[i]).find(|pin| {
+            pin.at == a && pin.l != l && pin.land.as_ref().is_some_and(|land| land.pth_um.is_some())
+        }) {
+            edit["from_terminal"] = json!(terminal.id);
+        }
         if path.len() == 3 {
             edit["bend"] = json!(path[1]);
         }
@@ -586,8 +617,15 @@ impl Search<'_> {
         let mut fallback = None;
         let mut limit = self.budget;
         let mut deferred = 0;
-        'search: for &(turn, d) in paths {
-            for &(l, a) in &seeds {
+        // Keep precedence and cost for existing exits. The second pass
+        // consumes the same global allowance and repeats every guard.
+        let rear = back_pads(b, r, f, &seeds);
+        let passes = [&seeds, &rear]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .flat_map(|s| paths.iter().map(move |path| (path, s)));
+        'search: for (&(turn, d), sources) in passes {
+            for &(l, a) in sources {
                 if self.checks >= limit || self.rejected >= 128 || deferred >= 8 {
                     if fallback.is_some() {
                         break 'search;
@@ -659,7 +697,7 @@ impl Search<'_> {
         }
         self.blocked.insert(
             k.into(),
-            if seeds.is_empty() {
+            if seeds.is_empty() && rear.is_empty() {
                 "no_anchor"
             } else {
                 "search_exhausted"
@@ -850,6 +888,63 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opposite_component_land_needs_a_real_barrel_and_free_access() {
+        let root = "output/composition-modules/probe-motion/dual_50_36/blocked.json";
+        let stored: Value = serde_json::from_slice(&fs::read(root).unwrap()).unwrap();
+        let d = &stored["detail"]["design"];
+        let candidate = &stored["detail"]["review"]["candidate"];
+        let mut q = json!({"op":"power_access","board":d["board"],"routes":d["routes"],
+            "fixture":candidate["fixture"],"nets":candidate["nets"],"detail":true,"repair":true,
+            "search_reserve_um":candidate["search_reserve_um"]});
+        let cold = run(&q, None).unwrap();
+        assert_eq!(cold["ok"], true);
+        assert_eq!(
+            cold["routes"].as_array().unwrap().len(),
+            d["routes"].as_array().unwrap().len()
+        );
+        let edit = cold["added"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["net"] == "REF")
+            .unwrap();
+        assert_eq!(edit["layer"], 2);
+        assert_eq!(edit["from_terminal"], "header_J.2");
+        let b = Board::compile(parse(&d["board"]).unwrap(), &library().unwrap()).unwrap();
+        let runs: Vec<Run> = parse(&d["routes"]).unwrap();
+        let r = runs.iter().find(|r| r.net == "REF").unwrap();
+        let f: Fixture = parse(&candidate["fixture"]).unwrap();
+        let origins = back_pads(&b, r, &f, &anchors(&b, r, &f));
+        assert_eq!(origins, vec![(2, parse(&edit["from"]).unwrap())]);
+        assert!(back_pads(&b, r, &f, &origins).is_empty());
+        for (before, after) in d["routes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(cold["routes"].as_array().unwrap())
+        {
+            assert_eq!(before["vias"], after["vias"]);
+            assert!(
+                after["lines"]
+                    .as_array()
+                    .unwrap()
+                    .starts_with(before["lines"].as_array().unwrap())
+            );
+        }
+        let mut limited = q.clone();
+        limited["budget"] = json!(1);
+        assert_eq!(run(&limited, None).unwrap()["ok"], false);
+        q["fixture"]["face"] = json!("top");
+        let denied = run(&q, None).unwrap();
+        assert_eq!(denied["missing"], json!(["REF"]));
+        assert_eq!(denied["status"], "missing_access");
+        q["fixture"]["face"] = json!("both");
+        q["fixture"]["no_access"] = json!([[2, edit["from"], [14000, 14000]]]);
+        let denied = run(&q, None).unwrap();
+        assert_eq!(denied["missing"], json!(["REF"]));
+    }
 
     #[test]
     fn blocked_ray_is_local_and_inclusive() {

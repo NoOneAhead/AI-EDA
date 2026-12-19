@@ -1,7 +1,9 @@
 //! Keep fixture centres fixed when a moved pad exposes a same-net gap next
 //! to a probe lead. Only the attachment of a single straight T branch may
-//! slide. The host trace, its width and both end points stay unchanged.
+//! slide without changing its host. For a gap at a pad exit, a different
+//! repair can shorten the adjoining untapped end of a straight trace.
 use super::*;
+mod elbow;
 use crate::hdi::carrier::{fanout, slot_guard};
 
 const MAX_PATHS: usize = 32;
@@ -132,12 +134,32 @@ pub(in crate::hdi) fn inspect(
         };
         let mut accepted = None;
         let start = m.work;
-        if b.d.probes.contains(&net)
-            && !b.d.locked.contains(&net)
+        let free = !b.d.locked.contains(&net)
             && !b.d.rules.width_um.contains_key(&net)
             && b.plane(&net).is_none()
-            && let Some(t) = tee(&runs[i], &before[i])
             && !openings.slits.is_empty()
+            && runs[i].width_um.is_empty()
+            && before[i].width_um.is_empty();
+        if free && m.work < m.cap && m.work - base < MAX_PATHS {
+            for option in elbow::choices(b, &runs[i], &before[i], &openings) {
+                if m.work == m.cap || m.work - base >= MAX_PATHS {
+                    break;
+                }
+                m.step()?;
+                let mut candidate = runs[i].clone();
+                let action = option.apply(&mut candidate, m.work - start);
+                let saved = std::mem::replace(&mut runs[i], candidate);
+                if clear(b, runs, &net, bypass) {
+                    accepted = Some(action);
+                    break;
+                }
+                runs[i] = saved;
+            }
+        }
+        if free
+            && accepted.is_none()
+            && b.d.probes.contains(&net)
+            && let Some(t) = tee(&runs[i], &before[i])
         {
             let original = runs[i].lines[t.index];
             for variant in paths_for(&t, b.d.grid, b.d.gap) {
@@ -163,7 +185,12 @@ pub(in crate::hdi) fn inspect(
             .ok_or("E_ECO missing edit detail")?;
         row["expanded"] = json!(parse::<usize>(&row["expanded"])? + m.work - start);
         if let Some(action) = accepted {
-            let added = action["new"].as_array().unwrap().len();
+            // Two pad-exit strokes were already counted during local routing.
+            let added = if action["kind"] == "pad_exit" {
+                1
+            } else {
+                action["new"].as_array().unwrap().len()
+            };
             row["added"] = json!(parse::<usize>(&row["added"])? + added);
             row["segments_replaced"] = json!(parse::<usize>(&row["segments_replaced"])? + 1);
             row["length_delta_um"] = json!(runs[i].length() - before[i].length());
