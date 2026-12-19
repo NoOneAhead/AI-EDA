@@ -92,7 +92,7 @@ fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
 }
 
 impl Branch {
-    pub(super) fn recompile(&self, raw: &Value) -> Res<(Branch, Value)> {
+    pub(super) fn recompile(&self, raw: &Value, live: bool) -> Res<(Branch, Value)> {
         let step: Patch = parse(raw)?;
         self.check(&step.from)?;
         let parent = &self.current;
@@ -116,7 +116,14 @@ impl Branch {
             apply(rows, change)?;
         }
         require(q != parent.index["execution"], "no module changes")?;
-        let mut branch = Self::begin(&q)?;
+        // Replay and unguarded edits always start cold. Never take geometry
+        // from a client, a prior preview, or a different history branch.
+        let mut previous = parent
+            .layout
+            .as_ref()
+            .filter(|_| live)
+            .map(|layout| carrier::mixed::Previous { layout, hit: false });
+        let mut branch = Self::begin_with_layout(&q, previous.as_mut())?;
         require(
             branch.library_hash == self.library_hash,
             "footprints changed",
@@ -138,6 +145,9 @@ impl Branch {
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         let mut result = next.report("candidate");
         result["recompiled"] = json!(true);
+        if previous.is_some_and(|p| p.hit) {
+            result["layout_reused"] = json!(true);
+        }
         Ok((branch, result))
     }
 }

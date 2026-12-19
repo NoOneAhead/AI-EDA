@@ -13,6 +13,8 @@ pub(in crate::hdi) const REVIEW_GAPS: &[&str] = &[
 ];
 
 mod attachment;
+mod previous;
+pub(in crate::hdi) use previous::{Layout, Previous};
 mod can;
 
 fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
@@ -451,7 +453,7 @@ fn controller(q: &Value) -> V {
     }
 }
 
-pub(in crate::hdi) fn run(q: &Value) -> V {
+pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) -> V {
     let deadline = if let Some(common) = q.get("common") {
         Some(
             Instant::now()
@@ -482,7 +484,16 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
             }
         };
         screen(&mut d, &c, &old)?;
-        let result = compose::layout(&d["request"], &c.bypass, &lib, deadline);
+        // Rebuild and screen the circuit first. Every placement and routing
+        // input must match and only the first candidate can use the parent.
+        let same = previous
+            .take()
+            .filter(|_| variants.is_empty() && deadline.is_some())
+            .and_then(|p| p.candidate(&d["request"], &c.bypass, &lib));
+        let result = match same {
+            Some(v) => Ok(v),
+            None => compose::layout(&d["request"], &c.bypass, &lib, deadline),
+        };
         let solution = match result {
             Ok(v) => v,
             Err(err) => {

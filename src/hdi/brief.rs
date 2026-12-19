@@ -320,16 +320,27 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    execute(q, out, None, None)
+    execute(q, out, None, None, None)
 }
 
 /// Project builds use the approved assembly revisions. Historic brief and package
 /// requests remain reproducible with their original library views.
-pub(super) fn project(q: &Value, common: &Value, deadline: Option<Instant>) -> V {
-    execute(q, None, Some(common), deadline)
+pub(super) fn project(
+    q: &Value,
+    common: &Value,
+    deadline: Option<Instant>,
+    previous: Option<&mut carrier::mixed::Previous<'_>>,
+) -> V {
+    execute(q, None, Some(common), deadline, previous)
 }
 
-fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option<Instant>) -> V {
+fn execute(
+    q: &Value,
+    out: Option<&Path>,
+    common: Option<&Value>,
+    cutoff: Option<Instant>,
+    previous: Option<&mut carrier::mixed::Previous<'_>>,
+) -> V {
     let limits = common
         .map(|c| -> Res<[f64; 2]> {
             Ok([
@@ -482,7 +493,7 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option
             Some("ether_controller") => ether::run(&spec),
             Some("rmii_port") => ether::phy::run(&spec),
             Some("module_assembly") => modules::physical::run(&spec),
-            Some("mixed_capture") => carrier::mixed::run(&spec),
+            Some("mixed_capture") => carrier::mixed::run(&spec, previous),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),

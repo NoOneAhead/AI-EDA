@@ -41,12 +41,12 @@ def patched(original, changes):
     return q
 
 
-def audit_edit(root):
+def audit_edit(root, session='edit'):
     """Verify the branch hash, original and updated declarations, artwork and undo."""
-    log = read(root / "edit/session.json")
+    log = read(root / session / "session.json")
     assert log["parent"].isascii() and log["parent"].isidentifier()
     parent = root.parent / log["parent"] / "package"
-    cold = root / "edit/cold"
+    cold = root / session / "cold"
     old, _, before, _ = fab.geo.package(parent)
     for key in ("opened", "restored"):
         branch_048.bound_files(log[key], parent)
@@ -166,8 +166,8 @@ def audit_edit(root):
     )
 
 
-def exchange(exe, parent, root, step, bpe, api):
-    folder = root / "edit"
+def exchange(exe, parent, root, step, bpe, api, session="edit"):
+    folder = root / session
     folder.mkdir(parents=True)
     parent_index = read(parent / "package/receipt.json")
     q = read(parent / "input.json")
@@ -213,7 +213,7 @@ def exchange(exe, parent, root, step, bpe, api):
     log["cold"], log["cost"] = api.measure(exe, replay, folder / "cold", bpe)
     save(folder / "session.json", log)
     t = perf_counter()
-    proof = audit_edit(root)
+    proof = audit_edit(root, session)
     elapsed = perf_counter() - t
     save(folder / "independent.json", proof)
     checks = proof["fabrication"]
@@ -2057,6 +2057,85 @@ def two_face_study(exe, root, before, api):
         save(root / "summary.json", summary)
 
 
+def _reject_parent_overload(root, api, exe=None):
+    target = root / "load20"
+    base = read(target / "edit/session.json")
+    package = root / base["parent"]
+    q = read(package / "input.json")
+    step = deepcopy(base["step"])
+    (change,) = step["changes"]
+    change["value"] = 80
+    assert patched(q, step["changes"]) == read(root / "dual/input.json")
+    assert read(root / "dual/build.json")["reply"]["failure"] == "power_or_thermal"
+    output = target / "reuse/rejected.json"
+    frozen = read(target / "reuse/result.json")["frozen"]
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        with subprocess.Popen(
+            [exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+        ) as proc:
+            try:
+                client = branch_048.Client(proc)
+                opened = client.call(dict(op="review_open", package=q))
+                rejected = client.call(dict(op="review_move", step=step, preview=True))
+                current = client.call(dict(op="review_read", revision=step["from"]))
+                client.call(dict(op="review_close", revision=step["from"]))
+            finally:
+                proc.stdin.close()
+        assert api.fingerprint(exe) == frozen
+        save(output, dict(
+            frozen=frozen, step=step, opened=opened, rejected=rejected, current=current,
+            transport=client.rows, mcp=api.pipe_cost(client.rows),
+        ))
+    record = read(output)
+    assert record["step"] == step and record["frozen"] == frozen
+    refused = record["rejected"]
+    assert not refused["ok"] and not refused["committed"]
+    assert refused["status"] == "rejected" and "review not ready" in refused["rejection"]
+    assert refused["head"] == step["from"]
+    for label in ("opened", "rejected", "current"):
+        branch_048.bound_files(record[label], package / "package")
+
+
+def compare_parent_layout(root, api, exe=None):
+    """Repeat the same guarded edit with a second program, preserving both sessions."""
+    target = root / "load20"
+    old = read(target / "edit/session.json")
+    original = read(root / "summary.json")
+    output = target / "reuse/result.json"
+    if exe:
+        frozen = api.fingerprint(exe)
+        assert frozen["library_json"] == original["frozen"]["library_json"]
+        index = exchange(
+            exe, root / old["parent"], target, old["step"], hardware_037.tokenizer(), api,
+            session="reuse",
+        )
+        assert api.fingerprint(exe) == frozen
+        save(output, dict(frozen=frozen, result=index))
+    report = read(output)
+    actual = read(target / "reuse/session.json")
+    assert report["frozen"]["library_json"] == original["frozen"]["library_json"]
+    assert actual["parent"] == old["parent"] and actual["step"] == old["step"]
+    for label in ("opened", "preview", "committed", "restored", "cold"):
+        assert actual[label]["revision"] == old[label]["revision"]
+        assert actual[label].get("layout_reused", False) == (label in ("preview", "committed"))
+    for a, b in zip(old["transport"], actual["transport"], strict=True):
+        assert a["op"] == b["op"] and a["query_bytes"] == b["query_bytes"]
+    assert report["result"]["mcp"] == actual["mcp"]
+    assert report["result"]["cold"] == actual["cost"]
+    for field in ("revision", "restored", "impact", "files", "checks"):
+        assert report["result"][field] == original["edits"]["load20"][field]
+    for f in (target / "edit/cold").rglob("*"):
+        if f.is_file():
+            copy = target / "reuse/cold" / f.relative_to(target / "edit/cold")
+            assert copy.read_bytes() == f.read_bytes()
+    if not exe:
+        proof = audit_edit(target, "reuse")
+        assert proof["fabrication"]["identity"]["revision"] == report["result"]["revision"]
+    _reject_parent_overload(root, api, exe)
+    return report
+
+
 def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
@@ -2139,6 +2218,8 @@ def two_face_check(root, api):
     if summary["cases"]["dual"].get("failure") == "power_or_thermal":
         _two_face_foil(root, api)
         _two_face_mesh(root, api)
+    if (root / "load20/reuse").exists():
+        compare_parent_layout(root, api)
     parents = {**summary["cases"], **summary.get("alternatives", {})}
     expected_edits = {"buffer_filter", "bus_filter"}
     if all(parents.get(k, {}).get("written") for k in ("load10", "load20")):

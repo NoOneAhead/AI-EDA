@@ -147,6 +147,7 @@ mod tests {
             undo: None,
             preview: None,
             current: State {
+                layout: None,
                 index: json!({"revision":"current","parent":"previous"}),
                 design: json!({"board":{"parts":parts,"rules":{"fixed":["P0"]}}}),
                 files: Files::new(),

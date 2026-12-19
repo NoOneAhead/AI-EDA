@@ -416,6 +416,14 @@ fn prepare(req: &Request) -> V {
 }
 
 fn prepare_until(req: &Request, deadline: Option<Instant>) -> V {
+    prepare_project(req, deadline, None)
+}
+
+fn prepare_project(
+    req: &Request,
+    deadline: Option<Instant>,
+    previous: Option<&mut carrier::mixed::Previous<'_>>,
+) -> V {
     if let Some(view) = &req.diagnostic {
         require(
             req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail,
@@ -448,7 +456,7 @@ fn prepare_until(req: &Request, deadline: Option<Instant>) -> V {
                     if plan["spec"]["max_dc_fraction"].is_number() {
                         input["portfolio"] = json!({"adc_choice":"auto"});
                     }
-                    let mut review = brief::project(&input, common, deadline)?;
+                    let mut review = brief::project(&input, common, deadline, previous)?;
                     review["earlier_attempts"] = if plan["engine"] == "mixed_capture" {
                         let variants = review["design"]["variants"]
                             .as_array()

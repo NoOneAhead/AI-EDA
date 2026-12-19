@@ -80,6 +80,7 @@ impl Preview {
     }
 }
 struct State {
+    layout: Option<carrier::mixed::Layout>,
     index: Value,
     design: Value,
     files: Files,
@@ -105,6 +106,7 @@ impl State {
             design,
             files,
             artwork,
+            layout: None,
             screen: impact::screen(&full["review"]),
             impact: None,
         })
@@ -162,13 +164,20 @@ impl State {
 
 impl Branch {
     fn begin(package: &Value) -> Res<Self> {
+        Self::begin_with_layout(package, None)
+    }
+
+    fn begin_with_layout(
+        package: &Value,
+        previous: Option<&mut carrier::mixed::Previous<'_>>,
+    ) -> Res<Self> {
         let (req, mut full) = if package["op"] == "stack_search" {
             let (_, solution) = lamination::search(package)?;
             let proposal = solution.ok_or("E_PACKAGE no valid stack to edit")?;
             (proposal.req, proposal.full)
         } else {
             let req: Request = parse(package)?;
-            let full = prepare(&req)?;
+            let full = prepare_project(&req, None, previous)?;
             (req, full)
         };
         require(
@@ -194,7 +203,7 @@ impl Branch {
             full["spec"]["max_input_error_mv"].is_null(),
             "precision review requires post-edit ADC reassessment",
         )?;
-        let state = State::assemble(&req, &full)?;
+        let mut state = State::assemble(&req, &full)?;
         let h = hash(&library()?.to_string());
         // Keep no stale branch copper or solver reports in the common header.
         let mut provenance = json!({});
@@ -223,6 +232,12 @@ impl Branch {
             provenance["load_digest"] = json!(hash(&state.design["mixed_cases"].to_string()));
         } else if req.op == "hardware_project" {
             provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
+        }
+        if req.op == "hardware_project"
+            && req.brief["instances"].is_array()
+            && provenance["engine"] == "mixed_capture"
+        {
+            state.layout = carrier::mixed::Layout::extract(&mut full["design"], &h);
         }
         Ok(Self {
             req,
@@ -419,10 +434,11 @@ impl Branch {
         let attempt = if let Some(step) = &step {
             self.attempt(step, raw, &mut meter, &mut trace)
         } else {
-            self.recompile(raw).map(|(b, result)| {
-                origin = Some((b.req, b.provenance));
-                (b.current, result)
-            })
+            self.recompile(raw, preview || expected.is_some())
+                .map(|(b, result)| {
+                    origin = Some((b.req, b.provenance));
+                    (b.current, result)
+                })
         };
         let mut result = match attempt {
             Ok((candidate, mut result)) => {
