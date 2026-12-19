@@ -359,6 +359,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             }
         }
     }
+    let mut sheltered = Map::new();
     for round in 1..=4 {
         if open.is_empty() || m.work >= m.cap {
             break;
@@ -385,6 +386,30 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         }
         if victims.is_empty() {
             break;
+        }
+        // With only ordinary gaps, losing a required tree is a strict
+        // regression. Trunks cannot recreate it without every terminal.
+        // On rejection the copper and denial order are unchanged. With
+        // no search debit, wider prefixes necessarily include this tree.
+        if defer_direct
+            && let Some(goals) = &domains
+            && goals.rank(&open)[..3] == [0, 0, 0]
+        {
+            let unavailable = victims
+                .intersection(&goals.required)
+                .filter_map(|k| {
+                    b.nets[k]
+                        .iter()
+                        .find(|&&i| !trunk_tap(b, &m, &fans, k, i))
+                        .map(|&i| (k, &b.pins[i].id))
+                })
+                .collect::<Map<_, _>>();
+            if !unavailable.is_empty() {
+                sheltered = shelter(&m, &runs);
+                rounds.push(json!({"unavailable_trunks":unavailable,"victims":victims,
+                    "round":round,"sheltered":sheltered,"remaining":open,"expanded":m.work}));
+                break;
+            }
         }
         let keep = runs
             .iter()
@@ -465,8 +490,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         } else {
             Map::new()
         };
+        for (k, &spent) in &sheltered {
+            m.held.entry(k.clone()).or_insert(m.per_net - spent);
+        }
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
-        for k in keep.keys() {
+        for k in keep.keys().chain(sheltered.keys()) {
             m.held.remove(k);
         }
     }
@@ -740,6 +768,48 @@ fn reconnect_scope(
         *runs = trial;
     }
     Ok(())
+}
+
+// After pruning an impossible retry, avoid immediately spending the
+// reclaimed work by tearing down expensive array routes in the recursive
+// exchange. Restore their full remaining allowance for local repairs.
+fn shelter(m: &Meter, runs: &[Run]) -> Map<String, usize> {
+    runs.iter()
+        .filter_map(|r| {
+            let k = &r.net;
+            let spent = *m.spent.get(k)?;
+            (m.array_radius.contains_key(k)
+                && !m.held.contains_key(k)
+                && spent >= m.per_net.div_ceil(2)
+                && spent < m.per_net)
+                .then(|| (k.clone(), spent))
+        })
+        .collect()
+}
+
+#[test]
+fn shelter_preserves_other_reservations_and_debits() {
+    let mut m = meter(200, 31);
+    let mut runs = Vec::new();
+    for (k, cost) in [
+        ("early", 15),
+        ("used", 16),
+        ("busy", 17),
+        ("full", 31),
+        ("other", 25),
+    ] {
+        m.spend(k, cost);
+        if k != "other" {
+            m.array_radius.insert(k.into(), 1);
+        }
+        runs.push(Run {
+            net: k.into(),
+            ..Run::default()
+        });
+    }
+    m.held.insert("busy".into(), 4);
+    assert_eq!(shelter(&m, &runs), Map::from([("used".into(), 16)]));
+    assert_eq!((m.work, m.left("used"), m.left("busy")), (104, 15, 10));
 }
 
 // Keep the original error format and all length_pairs. Compare violations

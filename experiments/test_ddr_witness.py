@@ -418,7 +418,7 @@ def controls(before, after, root=Path(".")):
     check(
         "different_revision",
         "copper identity",
-        lambda s, c, g: s.update(routes=list(reversed(s["routes"])) if "enclosure" in proof
+        lambda s, c, g: s.update(routes=list(reversed(s["routes"])) if "enclosure" in proof or "retry" in proof
                                  else before["design"]["solution"]["routes"]),
     )
     check("signed_partial_wall", "through wall required", fake_via)
@@ -498,7 +498,24 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "enclosure" in proof:
+        if "retry" in proof:
+            def skip(d):
+                return next(r for r in d["rounds"] if "unavailable_trunks" in r)
+
+            check("missing_victim", "retry prefix", lambda s, c, d: skip(d)["victims"].clear())
+            check("wrong_supply_pin", "retry owner",
+                  lambda s, c, d: skip(d)["unavailable_trunks"].update(dict.fromkeys(skip(d)["unavailable_trunks"], "")))
+            check("false_shelter", "retry shelter", lambda s, c, d: skip(d)["sheltered"].popitem())
+            check("wrong_prefix_cost", "retry prefix", lambda s, c, d: skip(d).update(expanded=0))
+            check("hidden_access", "retry debit", lambda s, c, d: d["rounds"][-1].update(cost=1))
+            check("changed_retry_tail", "retry suffix", lambda s, c, d: d["rounds"][-2].update(cost=1))
+            check("lost_window", "retry windows", lambda s, c, d: d["rounds"][-1]["access_windows"].pop())
+            def redistribute(s, c, d):
+                first, second = skip(d)["sheltered"]
+                d["work"][first] -= 1
+                d["work"][second] += 1
+            check("redistributed_debit", "retry ledger", redistribute)
+        elif "enclosure" in proof:
             def probe(d):
                 return next(t for r in d["rounds"] for a in r.get("augment", [])
                             for t in a["trials"] if "enclosure" in t)
@@ -1319,7 +1336,17 @@ def window_limits(request, earlier, final, exe, digest, bpe):
     trial = chosen["attempts"][-1]
     last = trial["windows"][-1]["links"][-1]
     # The single-layer search receives one third of the available balance.
-    cap = earlier["expanded"] + sum(sum(e["charges"].values()) for e in events[:i+1]) + 2*last["cost"]
+    prefix = final["diagnostic"]["rounds"][:-1]
+    spent = prefix[-1]["expanded"]
+    initial = dict(final["diagnostic"]["work"])
+    for e in events:
+        for k, debit in e["charges"].items():
+            initial[k] -= debit
+    w.need(spent == sum(initial.values()) and min(initial.values()) >= 0, "window prefix work")
+    if not any("unavailable_trunks" in r for r in prefix):
+        w.need(prefix == earlier["diagnostic"]["rounds"] and initial == earlier["diagnostic"]["work"],
+               "window baseline")
+    cap = spent + sum(sum(e["charges"].values()) for e in events[:i+1]) + 2*last["cost"]
     rows = []
     for limit, ref in [(cap-1, earlier), (cap, final)]:
         wire = []
@@ -1329,14 +1356,14 @@ def window_limits(request, earlier, final, exe, digest, bpe):
         diag = sol["diagnostic"]
         step = diag["rounds"][-1]
         observed = step["access_windows"]
-        bill = dict(earlier["diagnostic"]["work"])
+        bill = dict(initial)
         for row in observed:
             for k, cost0 in row["charges"].items():
                 bill[k] += cost0
-        w.need(sha(exe) == digest and diag["rounds"][:-1] == earlier["diagnostic"]["rounds"]
+        w.need(sha(exe) == digest and diag["rounds"][:-1] == prefix
                and observed[:i] == events[:i] and bill == diag["work"]
                and sol["expanded"] == step["expanded"] == sum(bill.values()) <= limit
-               and step["cost"] == sol["expanded"]-earlier["expanded"]
+               and step["cost"] == sol["expanded"]-spent
                and max(bill.values()) <= request["board"]["budget"]
                and sol["revision"] == w.digest([sol["key"], sol["routes"]])
                and all(sol[k] == ref[k] for k in ("board", "pins", "routes", "revision", "key", "open",
@@ -1632,7 +1659,13 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     if ordering:
         final = new["design"]["solution"]
         if "access_windows" in final["diagnostic"]["rounds"][-1]:
-            result["window_limits"] = window_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+            earlier = old["design"]["solution"]
+            if any("unavailable_trunks" in row for row in final["diagnostic"]["rounds"]):
+                ref = w.cold(root / "output/bus-study/guarded")[1]
+                w.need("window" in w.compare(ref, old, root) and "retry" in w.compare(old, new, root),
+                       "window rollback source")
+                earlier = ref["design"]["solution"]
+            result["window_limits"] = window_limits(request, earlier, final, exe, digest, bpe)
             result["web"] = web_checks(request, final, exe, digest, bpe)
             result["rerouted"] = resolve_web(request, final, exe, digest, bpe)
             result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)

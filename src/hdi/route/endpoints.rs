@@ -723,6 +723,17 @@ fn classify(b: &Board) -> Profile {
         Profile::Balanced
     }
 }
+// The retry driver must use exactly the same terminal requirements as
+// the builder. A verified tree can exist without individual fanouts.
+fn trunk_tap(b: &Board, m: &Meter, fans: &Map<usize, Run>, k: &str, i: usize) -> bool {
+    fans.get(&i).is_some_and(|f| {
+        m.shared.contains_key(&i)
+            || (m.mixed && bus::fixed(&b.pins[i]))
+            || f.vias.last().is_some_and(|v| v.drill == Drill::Through)
+            || (b.plane(k).is_some() && !f.lines.is_empty())
+    })
+}
+
 type Obstacles = Map<String, Map<String, usize>>;
 fn trunks(
     b: &Board,
@@ -741,14 +752,7 @@ fn trunks(
         .keys()
         .filter(|k| {
             (!focus || priority.contains(k) || b.plane(k).is_some())
-                && b.nets[*k].iter().all(|i| {
-                    fans.get(i).is_some_and(|f| {
-                        m.shared.contains_key(i)
-                            || (m.mixed && bus::fixed(&b.pins[*i]))
-                            || f.vias.last().is_some_and(|v| v.drill == Drill::Through)
-                            || (b.plane(k).is_some() && !f.lines.is_empty())
-                    })
-                })
+                && b.nets[*k].iter().all(|&i| trunk_tap(b, m, fans, k, i))
         })
         .collect::<Vec<_>>();
     let shared = &m.shared.clone();

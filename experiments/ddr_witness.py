@@ -2153,6 +2153,90 @@ def enclosure_proof(old, new, root):
                 scope="Fixed copper, one face, fixed tip set. No new holes. No claim about other escapes.")
 
 
+def retry_proof(old, new, root, ranks, required):
+    """Reconcile the skipped trials against the previous build's phase counters."""
+    from collections import Counter
+    from common_024 import read
+
+    archive = read(root / "output/bus-study/retry-ledger.json")
+    x, y = old["diagnostic"], new["diagnostic"]
+    saved = old["expanded"] - new["expanded"]
+    need(saved > 0 and archive["revision"] == old["revision"] and archive["diagnostic"] == digest(x)
+         and new == dict(old, expanded=new["expanded"], diagnostic=y,
+                         reports=[dict(r, expanded=new["expanded"]) for r in old["reports"]])
+         and y == dict(x, remaining=x["remaining"]+saved, work=y["work"], rounds=y["rounds"]),
+         "retry scope")
+    prior, now = x["rounds"], y["rounds"]
+    i = next(j for j, row in enumerate(prior) if "victims" in row)
+    skip = now[i]
+    lost = set(skip["unavailable_trunks"])
+    balance = Counter(archive["balance"])
+    gaps = set(prior[i-1]["before"])
+    need(now[:i] == prior[:i] and not prior[i-1]["adopted"] and skip["round"] == 1
+         and skip["remaining"] == prior[i-1]["before"] and gaps <= ranks.keys()
+         and lost == required.intersection(skip["victims"]) and lost and gaps.isdisjoint(required)
+         and skip["victims"] == prior[i]["victims"]
+         and skip["expanded"] == prior[i-1]["expanded"] == balance.total(),
+         "retry prefix")
+    pins = {p["id"]: p["net"] for p in old["pins"]}
+    need(all(pins.get(pin) == k for k, pin in skip["unavailable_trunks"].items()), "retry owner")
+    budget = old["board"]["budget"]
+    held = {k: balance[k] for k in ranks.keys()-gaps if budget <= 2*balance[k] < 2*budget}
+    need(held and skip["sheltered"] == held, "retry shelter")
+    trials = archive["retry"]
+    need(len(trials) == 4, "retry archive")
+    ledger = Counter(x["work"])
+    for j, charges in enumerate(trials, start=i):
+        row = prior[j]
+        balance.update(charges)
+        need(not row["adopted"] and lost <= set(row["victims"]) and lost <= set(row["remaining"])
+             and charges.keys().isdisjoint(lost) and min(charges.values()) > 0
+             and row["expanded"] == balance.total() and max(balance.values()) <= budget, "retry archive")
+        ledger.subtract(charges)
+
+    a, b = prior[i+len(trials):], now[i+1:]
+    need(len(a) == len(b) and a[1] == b[1] and a[2].get("relaunch")
+         and [(t["net"], t["accepted"]) for t in a[0]["augment"]]
+         == [(t["net"], t["accepted"]) for t in b[0]["augment"]], "retry decisions")
+    savings = {"trunks": balance.total()-skip["expanded"]}
+    for j, (before, after) in enumerate(zip(a, b, strict=True)):
+        if not j:
+            key = "augment"
+            def items(r):
+                return [(s["net"], s["cost"]) for t in r[key] for s in t["trials"]]
+            need(held.keys().isdisjoint(k for k, _ in items(after)), "retry shelter")
+        elif "direct_access" in before:
+            key = "direct_access"
+            def items(r):
+                return [(s["net"], s["expanded"]) for s in r[key]]
+            need(all(not s["connected"] for s in after[key]) and
+                 [s["net"] for s in before[key]] == [s["net"] for s in after[key]], "retry direct")
+        elif "access_windows" in before:
+            key = "access_windows"
+            def items(r):
+                return [pair for e in r[key] for pair in e["charges"].items()]
+            need([e for e in after[key] if e["donor"] not in held] == before[key]
+                 and all(not e["accepted"] and not e["attempts"] for e in after[key] if e["donor"] in held),
+                 "retry windows")
+        else:
+            need(after == dict(before, expanded=before["expanded"]-sum(savings.values())) if "expanded" in before
+                 else after == before, "retry suffix")
+            continue
+        for r, sign in [(before, -1), (after, 1)]:
+            bill = items(r)
+            need(sum(w for k, w in bill) == r["cost"] and all(w >= 0 for k, w in bill), "retry debit")
+            for k, cost in bill:
+                ledger[k] += sign * cost
+        savings[key] = before["cost"] - after["cost"]
+        if "expanded" in before:
+            need(after["expanded"] == before["expanded"]-sum(savings.values()), "retry suffix")
+    need(sum(savings.values()) == saved and ledger == y["work"], "retry ledger")
+    return dict(saved=saved, stages=savings, skipped=skip, previous_attempts=len(trials),
+                balance_after={k: budget-ledger[k] for k in held},
+                scope="Verifies previous failed trees, owners, stage totals and per-net deltas. "
+                      "Availability of internal fanouts is reported by the solver.")
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2219,7 +2303,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if pruning:
+    if pruning and any("unavailable_trunks" in r for r in newer["rounds"]):
+        extra["retry"] = retry_proof(old, new, root, ranks, required)
+    elif pruning:
         extra["enclosure"] = enclosure_proof(old, new, root)
     elif "access_windows" in newer["rounds"][-1]:
         extra["window"] = remote_access(old, new, prior, now, changed)
