@@ -12,3 +12,4 @@ output/v*/** -text !eol whitespace=cr-at-eol
 output/composition/** -text !eol whitespace=cr-at-eol
 output/composition-process/** -text !eol whitespace=cr-at-eol
 output/composition-modules/** -text !eol whitespace=cr-at-eol
+output/development/** -text !eol whitespace=cr-at-eol

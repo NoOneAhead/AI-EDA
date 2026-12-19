@@ -454,7 +454,7 @@ def audit(root, manifest, *, generation=53):
     if generation >= 60:
         import transport_060 as wire
 
-        edit["transport"] = wire.audit(branch_dir, pkg, q)
+        edit["transport"] = wire.audit(branch_dir, pkg, q, generation=generation)
     margins = thermal(
         (root / manifest["heat"]).parent, proof("heat"), idx, src, trial, exe, routes
     )

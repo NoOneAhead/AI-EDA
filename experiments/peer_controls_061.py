@@ -40,9 +40,23 @@ def rejection_plan(files, usage, *, family=None, generation=None):
     }
     thermal = {"thermal", "transfer"}.intersection(files)
     if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
-        need(not thermal and "edit" not in files, "unexpected external thermal or edit")
+        precision_edit = (
+            family == "precision" and generation is not None and generation >= 72
+            and "recheck" not in files
+        )
+        need(not thermal and ("edit" in files) == precision_edit, "unexpected external thermal or edit")
         plan["stale_signal" if family == "usb_uart" else f"stale_{family}_copper"] = "stale electrical"
-        if "recheck" not in files:
+        if precision_edit:
+            plan.update(
+                changed_precision="stale edit",
+                foreign_mesh="precision mesh binding",
+                missing_current="precision mesh currents",
+                changed_mesh_port="precision circuit solve",
+                changed_series="precision channel replay",
+                changed_precision_model="precision model or assessment digest",
+                bad_precision_state="precision rollback or preview",
+            )
+        if "recheck" not in files and not precision_edit:
             plan["unreported_edit"] = "unreported edit attempt"
     elif len(thermal) != 1:
         raise ValueError("ambiguous thermal evidence")
@@ -405,6 +419,7 @@ def controls(directory, *, scratch=None, generation=None):
             read(work / "manufacturing.json"),
             dict(status="PASS"),
             read(work / "edit.json") if "edit" in contract["files"] else None,
+            generation=generation,
         )
         need(
             explicit["structural"] == FAIL
@@ -459,7 +474,7 @@ def controls(directory, *, scratch=None, generation=None):
                 changed(f"stale_{family}_copper", "electrical", item)
             if "unreported_edit" in plan:
                 save(work / "edit.json", {"status": FAIL})
-                reject("unreported_edit", lambda: needs_edit(work, read(work / "origin.json")))
+                reject("unreported_edit", lambda: needs_edit(work, read(work / "origin.json"), generation))
         elif "transfer" in contract["files"]:
             from interface_erc_062 import check_pressure
             from can_evidence_047 import canonical
@@ -518,6 +533,13 @@ def controls(directory, *, scratch=None, generation=None):
             edit = read(work / "edit.json")
             edit["transport"]["restored"] = edit["child"]
             changed("wrong_rollback", "edit", edit)
+            if "changed_precision" in plan:
+                from precision_edit import controls as precision_controls
+
+                edit = read(work / "edit.json")
+                edit["post_edit"]["child"]["screen"]["guaranteed"] = True
+                changed("changed_precision", "edit", edit)
+                precision_controls(work / "branch", contract["engine"], reject)
     need(rejected == plan, "incomplete fault exercises")
     need(sha(directory / "contract.json") == index, "modified original")
     return dict(

@@ -157,13 +157,24 @@ def brief(report):
     )
 
 
-def replay_cli_cost(audit, recipe, receipt):
+def replay_cli_cost(audit, recipe, receipt, generation=None):
     """Bind the cold replay bytes to the same branch as the committed MCP edit."""
-    from wire_guard_060 import COMMON, STATE, offline, parse, same, state
+    from wire_guard_060 import COMMON, STATE, REPORT, offline, parse, same, state
 
     request_text, response_text = audit["replay_cli"]
     response = parse(response_text)
     updated = audit["updated"]
+    fields = (STATE - COMMON) | {"written", "ok", "status"}
+    if generation is not None and generation >= 72:
+        extra = REPORT.copy()
+        if "max_input_error_mv" in receipt["design_spec"]:
+            extra.add("precision")
+        if "rail_cases" in updated:
+            extra.add("rail_cases")
+        fields |= extra
+        need(isinstance(response, dict)
+             and all(k in response and same(response.get(k), updated.get(k)) for k in extra),
+             "changed edit replay fields")
     need(
         same(parse(request_text), recipe)
         and recipe["expected"] == receipt["revision"]
@@ -171,7 +182,7 @@ def replay_cli_cost(audit, recipe, receipt):
         and updated["committed"] is True
         and updated["ok"] is True
         and isinstance(response, dict)
-        and set(response) == (STATE - COMMON) | {"written", "ok", "status"}
+        and set(response) == fields
         and response["status"] == "replayed"
         and response["written"] is True
         and response["ok"] is True,
@@ -236,6 +247,7 @@ def project_costs(paths, checked, *, generation=None):
                         audit,
                         checked(directory / "branch/replay.json"),
                         checked(directory / "branch/cold/receipt.json"),
+                        generation,
                     )
                 )
             result[key]["edit_replay_cli"] = totals([replay], *fields)
@@ -401,7 +413,7 @@ def peer_detail(directory, key, checked, current, verify_file, *, generation):
     report = docs["origin"]
     edit = facts["records"]["M12"]
     need(
-        edit["status"] == (edit_gap(report) or PASS)
+        edit["status"] == (edit_gap(report, generation) or PASS)
         and ("edit" in docs) == (edit["status"] == PASS),
         "inconsistent transaction evidence",
     )

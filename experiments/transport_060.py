@@ -169,7 +169,7 @@ def parse(raw):
     return data
 
 
-def pair(number, frames, query, error, row):
+def pair(number, frames, query, error, row, *, denial=None):
     body, reply = frames
     request = dict(
         jsonrpc="2.0",
@@ -208,7 +208,9 @@ def pair(number, frames, query, error, row):
     data = parse(part["text"])
     if error:
         op = query["op"]
-        if op == "review_open":
+        if denial is not None:
+            expected = denial
+        elif op == "review_open":
             expected = "E_HDI close the current review before opening another"
         elif "file" in query:
             expected = "E_PACKAGE unknown file"
@@ -245,7 +247,7 @@ def mutation_order(before, base, moves, failed):
     )
 
 
-def audit(folder, package, q, *, frames=None, record=None):
+def audit(folder, package, q, *, frames=None, record=None, generation=None):
     """Cross-check wire bytes, original cold package, edited cold replay and undo."""
     if frames is None:
         frames = read(folder / "transport.json")
@@ -368,7 +370,7 @@ def audit(folder, package, q, *, frames=None, record=None):
                 need(reads[key] == data, "preview or rollback changed content")
             reads[key] = data
     need(restored and at == base, "rollback missing")
-    extra.verify(folder, package, q, frames, record)
+    extra.verify(folder, package, q, frames, record, generation=generation)
     return dict(
         frames=len(plan),
         rejected=rejected,

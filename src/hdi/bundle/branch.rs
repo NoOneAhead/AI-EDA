@@ -162,6 +162,9 @@ impl State {
             r["scope"] = self.index["scope"].clone();
         }
         if status != "file" {
+            if let Some(t) = self.screen.get("precision") {
+                r["precision"] = t.clone();
+            }
             if let Some(t) = self.design["source"].get("transfer") {
                 r["transfer"] = brief::modules::transfer::summary(t);
             }
@@ -236,14 +239,40 @@ impl Branch {
             ),
             "branch unsupported for this electrical model",
         )?;
-        require(
-            full["spec"]["max_input_error_mv"].is_null(),
-            "precision review requires post-edit ADC reassessment",
-        )?;
         let mut state = State::assemble(&req, &full)?;
+        let mut model = None;
+        if !full["spec"]["max_input_error_mv"].is_null() {
+            require(
+                req.op == "hardware_project" && full["engine"] == "analog_capture",
+                "precision review requires a project with load limits",
+            )?;
+            let mut basis = analog::edit_basis(
+                &full["spec"],
+                req.common.as_ref().ok_or("E_PROJECT common")?,
+            )?;
+            for field in [
+                "book_lands",
+                "laminate",
+                "stock_provenance",
+                "drill_design",
+                "electrical",
+                "conditions",
+                "mode",
+            ] {
+                require(
+                    full["design"][field] == basis[field],
+                    "precision source changed",
+                )?;
+            }
+            model = Some(basis["model_sha256"].clone());
+            state.screen["precision"] = accuracy::edit(&mut basis, &state.design)?;
+        }
         let h = hash(&library()?.to_string());
         // Keep no stale branch copper or solver reports in the common header.
         let mut provenance = json!({});
+        if let Some(digest) = model {
+            provenance["precision_model"] = digest;
+        }
         for k in [
             "engine",
             "spec",
@@ -327,6 +356,19 @@ impl Branch {
             self.library_hash == hash(&lib.to_string()),
             "footprints changed",
         )?;
+        let basis = if let Some(digest) = self.provenance.get("precision_model") {
+            let model = analog::edit_basis(
+                &self.provenance["spec"],
+                self.req.common.as_ref().ok_or("E_PROJECT common")?,
+            )?;
+            require(
+                &model["model_sha256"] == digest,
+                "precision model dependency changed",
+            )?;
+            Some(model)
+        } else {
+            None
+        };
         if let Some(dc) = self.provenance.get("dc_budget") {
             require(
                 d["dc_budget"] == *dc
@@ -412,8 +454,22 @@ impl Branch {
         full["power"] = review["power"].clone();
         full["access"] = review["access"].clone();
         full["review"] = review;
-        full["design"] = changed;
+        let mut assessment = None;
+        if let Some(mut source) = basis {
+            let report = accuracy::edit(&mut source, &changed)?;
+            require(
+                report["status"] == "conditional",
+                &format!("precision edit outside limits {report}"),
+            )?;
+            assessment = Some(report);
+            full["design"] = source;
+        } else {
+            full["design"] = changed;
+        }
         let mut state = State::assemble(&self.req, &full)?;
+        if let Some(t) = assessment {
+            state.screen["precision"] = t;
+        }
         let prev = &self.current.index;
         require(
             state.index["projection"]["schematic_sha256"] == prev["projection"]["schematic_sha256"]

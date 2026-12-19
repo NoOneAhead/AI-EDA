@@ -104,6 +104,55 @@ pub(super) fn validate(conditions: &Value) -> Res<()> {
 pub(super) fn assess(d: &Value, conditions: &Value) -> V {
     batch(d, conditions, &[])
 }
+
+/// Evaluate the live post-DFT copper using the same two meshes as
+/// precision_review. Keep the terminal voltages needed for replay, without
+/// retaining the full field solutions or any non-deterministic timings.
+pub(super) fn edit(source: &mut Value, d: &Value) -> V {
+    for k in ["schematic", "recommended_conditions", "package_revisions"] {
+        require(d[k] == source[k], "precision edit model or binding changed")?;
+    }
+    require(
+        d["board"]["planes"] == source["request"]["board"]["planes"]
+            && d["board"]["rules"]["near"] == source["request"]["placement"]["near"],
+        "precision edit changed bypass or plane rules",
+    )?;
+    source["solution"] = json!({"board":d["board"],"routes":d["routes"],"key":d["key"]});
+    source["key"] = d["key"].clone();
+    let mut result = assess(source, &json!({"detail":true}))?;
+    require(
+        result["board"] == d["key"] && result["status"] != "unknown",
+        "precision edit did not converge",
+    )?;
+    for row in result["meshes"]
+        .as_array_mut()
+        .ok_or("E_PRECISION missing meshes")?
+    {
+        let rail = &mut row["rail"];
+        require(
+            rail["converged"] == true && rail["board"] == d["key"],
+            "precision mesh binding",
+        )?;
+        rail.as_object_mut().unwrap().retain(|k, _| {
+            matches!(
+                k.as_str(),
+                "board"
+                    | "port_volts"
+                    | "port_matrix"
+                    | "converged"
+                    | "max_rise_k"
+                    | "ok"
+                    | "thermal_margin_k"
+            )
+        });
+    }
+    let brief = json!({"status":result["status"],"limit_mv":result["limit_mv"],
+        "worst_mv":result["worst_mv"],"margin_uv":result["margin_uv"],"grid_delta_uv":result["estimated_grid_delta_uv"],
+        "reference_delta_uv":result["reference_delta_uv"],"ripple_verified":false,"guaranteed":false});
+    source["edited_accuracy"] = result;
+    Ok(brief)
+}
+
 fn batch(d: &Value, conditions: &Value, cases: &[Conditions]) -> V {
     let c = parse_conditions(conditions)?;
     let b = Board::compile(parse(&d["solution"]["board"])?, &library()?)?;

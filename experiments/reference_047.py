@@ -69,9 +69,8 @@ def solve(rail):
     return z, volts, checks
 
 
-def check(a):
-    assert len(a["meshes"]) == 2 and not a["qualified"] and not a["ripple_verified"]
-    cond, design = a["conditions"], a["design"]
+def channel_errors(design, wire, cond, v):
+    """Enumerate independent signs at both input endpoints on a solved mesh."""
     e = design["electrical"]
     c = e["converter"]
     bias_na = c["bias_mv_typ"] * 1e6 / e["filter"]["total_r_max_ohm"]
@@ -79,6 +78,30 @@ def check(a):
     gain = c["gain_fraction"]
     ref = e["reference"]
     base = ref["static_ppm"] * 1e-6 + ref["required_mv_pp"] * 1e-3 / ref["v"]
+    g = sum(v[f"UR.{k}"] for k in (3, 4, 5, 8)) / 4
+    delta = v["U1.30"] - v["UR.6"] - v["U1.29"] + g
+    dev = base + abs(delta) / ref["v"] + cond.get("extra_ref_ppm", 0) * 1e-6
+    errors = []
+    assert len(wire) == design["channels"]
+    for i, ohm in enumerate(wire, 1):
+        r = e["filter"]["total_r_max_ohm"] + ohm
+        tau_us = r * e["filter"]["c_max_f"] * 1e6
+        flat = sum(c[k] for k in ("offset_mv", "psrr_mv", "cmrr_mv"))
+        flat += (c["inl_mv"] + 0.5 * c["lsb_mv"]) * (1+dev) / (1+base)
+        flat += (hi-lo) * 1e3 * np.exp(-e["schedule"]["min_delay_us"] / tau_us)
+        flat += abs(v[f"J{i}.2"] - v["U1.1"]) * 1e3
+        flat += (bias_na + cond.get("extra_leak_na", 0)) * r * 1e-6
+        # Enumerate both endpoints and independent sign corners.
+        worst = max(abs((vin * 1e3 + f) * (1+h) / (1+t) - vin * 1e3)
+                    for vin in (lo, hi) for f in (flat, -flat)
+                    for h in (gain, -gain) for t in (dev, -dev))
+        errors.append(worst)
+    return delta, errors
+
+
+def check(a):
+    assert len(a["meshes"]) == 2 and not a["qualified"] and not a["ripple_verified"]
+    cond, design = a["conditions"], a["design"]
     evidence = []
     for row in a["meshes"]:
         rail = row["rail"]
@@ -91,26 +114,11 @@ def check(a):
         p = row["pulse"]
         assert max(abs(pp-p["ripple_mv_pp"]), abs(high-p["end_on_mv"]),
                    abs(low-p["before_rise_mv"])) < 1e-7
-        g = sum(v[f"UR.{k}"] for k in (3, 4, 5, 8)) / 4
-        delta = v["U1.30"] - v["UR.6"] - v["U1.29"] + g
+        wire = [ch["series_ohm"] for ch in row["channels"]]
+        delta, errors = channel_errors(design, wire, cond, v)
         assert abs(delta * 1e6 - row["reference_delta_uv"]) < 0.01
-        dev = base + abs(delta) / ref["v"] + cond.get("extra_ref_ppm", 0) * 1e-6
-        errors = []
-        assert len(row["channels"]) == design["channels"]
-        for i, ch in enumerate(row["channels"], 1):
-            r = e["filter"]["total_r_max_ohm"] + ch["series_ohm"]
-            tau_us = r * e["filter"]["c_max_f"] * 1e6
-            flat = sum(c[k] for k in ("offset_mv", "psrr_mv", "cmrr_mv"))
-            flat += (c["inl_mv"] + 0.5 * c["lsb_mv"]) * (1+dev) / (1+base)
-            flat += (hi-lo) * 1e3 * np.exp(-e["schedule"]["min_delay_us"] / tau_us)
-            flat += abs(v[f"J{i}.2"] - v["U1.1"]) * 1e3
-            flat += (bias_na + cond.get("extra_leak_na", 0)) * r * 1e-6
-            # Enumerate both endpoints and independent sign corners.
-            worst = max(abs((vin * 1e3 + f) * (1+h) / (1+t) - vin * 1e3)
-                        for vin in (lo, hi) for f in (flat, -flat)
-                        for h in (gain, -gain) for t in (dev, -dev))
+        for worst, ch in zip(errors, row["channels"], strict=True):
             assert abs(worst - ch["error_mv"]) < 1e-5
-            errors.append(worst)
         evidence.append(dict(factor=row["factor"], checks=residual, z_ohm=z.tolist(),
                              max_matrix_error_ohm=err, reference_uv=delta*1e6,
                              ripple_pp_mv=pp, channel_errors_mv=errors))

@@ -435,6 +435,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
                         | "routes"
                         | "conditions"
                         | "matrices"
+                        | "electric_nets"
                         | "joule_map"
                         | "detail"
                         | "surface"
@@ -455,9 +456,15 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
         require(
             b.n() == 2
                 && q["conditions"]["heat_model"] == "slices"
-                && ["feedback", "surface", "matrices", "joule_map"]
-                    .iter()
-                    .all(|&k| q.get(k).is_none())
+                && [
+                    "feedback",
+                    "surface",
+                    "matrices",
+                    "electric_nets",
+                    "joule_map",
+                ]
+                .iter()
+                .all(|&k| q.get(k).is_none())
                 && (1..=3).contains(&gauges.len())
                 && gauges.windows(2).all(|p| p[0] < p[1])
                 && gauges.iter().all(|&t| t > b.d.copper[0] && t <= 105),
@@ -697,14 +704,39 @@ fn evaluate(
     let mut steps = vec![];
     let detail = q["detail"] == true;
     let matrices = q["matrices"] == true;
-    let electrical = matrices || (ports.is_some() && q["electric_matrices"] == true);
+    // Select the output only. All rails still participate in the coupled
+    // solution and the thermal grid is never exported through this view.
+    let mut selected = Set::new();
+    if let Some(names) = q.get("electric_nets") {
+        let names = names.as_array().ok_or("E_RAIL electric_nets array")?;
+        require(
+            q["op"] == "rail_audit"
+                && !matrices
+                && ports.is_none()
+                && (1..=8).contains(&names.len())
+                && names.iter().all(|v| {
+                    v.as_str()
+                        .is_some_and(|n| nets.contains_key(n) && selected.insert(n))
+                }),
+            "electric_nets requires 1..8 distinct loaded nets without a full matrix request",
+        )?;
+    }
+    let export = |name: &str| selected.is_empty() || selected.contains(name);
+    let electrical =
+        matrices || !selected.is_empty() || (ports.is_some() && q["electric_matrices"] == true);
     require(!electrical || detail, "conductor export needs detail")?;
     require(
         !matrices || detail && size <= 60000,
         "matrix export needs detail, max 60000 cells",
     )?;
     require(
-        !electrical || nets.values().map(|g| g.graph.branches.len()).sum::<usize>() <= 150000,
+        !electrical
+            || nets
+                .iter()
+                .filter(|(name, _)| export(name))
+                .map(|(_, g)| g.graph.branches.len())
+                .sum::<usize>()
+                <= 150000,
         "matrix edge budget",
     )?;
     let assemble = |extra: &[usize]| -> Res<_> {
@@ -768,7 +800,7 @@ fn evaluate(
             .as_ref()
             .map_or_else(|| m.center(hot), |g| g.point(hot));
         let thermal_node = json!([pt, l, c.ambient_c + peak]);
-        let last = (matrices || ports.is_some()).then(|| temperature.clone());
+        let last = (electrical || ports.is_some()).then(|| temperature.clone());
         let dt = if let Some(grid) = &mut contact {
             grid.update(rise, c.ambient_c, damping, &mut temperature)?
         } else {
@@ -867,6 +899,9 @@ fn evaluate(
                 }
                 if let Some(last) = last.filter(|_| electrical) {
                     for (name, row) in nets.keys().zip(&mut step.reports) {
+                        if !export(name) {
+                            continue;
+                        }
                         let g = &nets[name];
                         row["conductance_s"] = json!(g.graph.edges(&last)?);
                         row["nodes"] = json!(g.graph.ports);
@@ -986,6 +1021,52 @@ fn evaluate(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn selected_conductors_only_change_the_export() {
+        let part = |id: &str, x: i32, positive: &str, ground: &str| {
+            json!({"id":id,"mpn":id,"at":[x,6000],"bind":{"1":"P","2":"G"},
+                "package":{"kind":"SMD","body":[1200,3200],"height":900,"court":200,"tolerance":40,
+                "source":{"type":"synthetic"},"sites":[["1","P",positive,[0,-1000],"pad"],["2","G",ground,[0,1000],"pad"]],
+                "lands":{"pad":{"size":[500,500],"mask":[600,600],"paste":[500,500]}}}})
+        };
+        let trace =
+            |net: &str, y: i32| json!({"net":net,"lines":[[[3000,y],[9000,y],1]],"vias":[]});
+        let mut q = json!({"op":"rail_audit","board":{"size":[12000,12000],"line":180,"grid":100,"gap":180,
+            "budget":2000,"copper":[35,35],"dielectric":[1530],"through_um":[390,350,740],"min_finished_um":250,
+            "process":"ML23","planes":{},"ground":"G","parts":[part("SRC",3000,"source","source"),part("LOAD",9000,"power","ground")]},
+            "routes":[trace("P",5000),trace("G",7000)],"detail":true,
+            "conditions":{"basis":"test","ambient_c":25,"h_w_m2k":10,"max_rise_c":30,"max_drop_fraction":0.05,"pitch_um":500,
+                "watts":{"LOAD.1":0.01},"loads":[{"source":["SRC.1","SRC.2"],"sink":["LOAD.1","LOAD.2"],"amps":0.01,"voltage_v":3.3}]}});
+        let baseline = run(&q).unwrap();
+        assert!(baseline["conductors"][0].get("nodes").is_none());
+        q["matrices"] = json!(true);
+        let all = run(&q).unwrap();
+        q["electric_nets"] = json!(["G"]);
+        assert!(run(&q).is_err());
+        q["matrices"] = json!(false);
+        let view = run(&q).unwrap();
+        assert!(view.get("heat_system").is_none());
+        assert_eq!(view["conductors"][0]["net"], "G");
+        assert_eq!(view["conductors"][0], all["conductors"][0]);
+        assert!(view["conductors"][0]["conductance_s"].is_array());
+        assert_eq!(view["conductors"][1], baseline["conductors"][1]);
+        for k in ["max_rise_k", "port_volts", "terminals", "copper_w"] {
+            assert_eq!(view[k], baseline[k]);
+        }
+        q["detail"] = json!(false);
+        assert!(run(&q).is_err());
+        q["detail"] = json!(true);
+        for invalid in [
+            json!("P"),
+            json!([]),
+            json!(["G", "G"]),
+            json!(["P", "X"]),
+            json!([1]),
+        ] {
+            q["electric_nets"] = invalid;
+            assert!(run(&q).is_err());
+        }
+    }
     #[test]
     fn octilinear_half_pitch_and_partial_overlap() {
         let mut g = Net::default();

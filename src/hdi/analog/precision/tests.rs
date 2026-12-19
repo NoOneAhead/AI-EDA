@@ -100,3 +100,39 @@ fn escape_reserve_validates_geometry_before_placement() {
         }
     }
 }
+
+#[test]
+fn precision_edit_reconstructs_the_model_and_rejects_changed_constraints() {
+    let mut spec = case();
+    let common = json!({"max_temperature_rise_c":30,"dc_path_drop_fraction_max":0.03});
+    assert!(edit_basis(&spec, &common).is_err());
+    spec["stage"] = json!("route");
+    let model = edit_basis(&spec, &common).unwrap();
+    assert_eq!(edit_basis(&spec, &common).unwrap(), model);
+    assert_eq!(model["stage"], "edit");
+    assert!(model["request"]["placement"]["near"].is_array());
+    assert!(model.get("solution").is_none());
+    let mut reduced = common.clone();
+    reduced["max_temperature_rise_c"] = json!(29.);
+    assert_ne!(
+        edit_basis(&spec, &reduced).unwrap()["model_sha256"],
+        model["model_sha256"]
+    );
+    for key in [
+        "schematic",
+        "recommended_conditions",
+        "package_revisions",
+        "board",
+    ] {
+        let mut changed = model.clone();
+        changed["board"] = model["request"]["board"].clone();
+        changed["board"]["rules"]["near"] = model["request"]["placement"]["near"].clone();
+        changed[key] = Value::Null;
+        let mut live = model.clone();
+        let error = accuracy::edit(&mut live, &changed).unwrap_err();
+        assert!(error.contains("precision edit"), "{error}");
+        assert_eq!(live, model);
+    }
+    spec["max_input_error_mv"] = json!(0.01);
+    assert!(edit_basis(&spec, &common).is_err());
+}

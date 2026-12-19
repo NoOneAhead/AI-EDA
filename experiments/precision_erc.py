@@ -390,9 +390,9 @@ def evidence(q, src, book, spec):
     return report
 
 
-def audit(pkg, mutate=True, root=Path(".")):
+def audit(pkg, mutate=True, root=Path("."), *, parent=None):
     root = Path(root)
-    d, src, idx, proof = carrier.package(Path(pkg))
+    d, src, idx, proof = carrier.package(Path(pkg), parent=parent)
     spec = idx["design_spec"]
     check(
         idx["engine"] == "analog_capture"

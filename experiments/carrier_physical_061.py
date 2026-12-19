@@ -30,7 +30,7 @@ def document(path):
     return rb.read(Path(path).read_bytes())
 
 
-def package(pkg):
+def package(pkg, *, parent=None):
     pkg = Path(pkg)
     receipt = document(pkg / "receipt.json")
     indexed = receipt["entries"]
@@ -40,7 +40,8 @@ def package(pkg):
         name = file.relative_to(pkg).as_posix()
         if name != "receipt.json" and file.is_file():
             actual[name] = rb.sha(file.read_bytes())
-    check(indexed == actual and receipt["schema"] == "ReviewPackage/1", "E_PACKAGE")
+    schema = "ReviewPackage/1" if parent is None else "ReviewBranch/1"
+    check(indexed == actual and receipt["schema"] == schema, "E_PACKAGE")
     revision = rb.sha(
         rb.encode(
             [
@@ -54,6 +55,23 @@ def package(pkg):
             ]
         )
     )
+    if parent is not None:
+        check(
+            parent["schema"] == "ReviewPackage/1"
+            and receipt["parent"] == parent["revision"]
+            and len(receipt["moves"]) == 1
+            and receipt["moves"][0]["from"] == parent["revision"]
+            and receipt["physical_revision"] == revision
+            and all(receipt.get(k) == parent.get(k) for k in (
+                "engine", "books", "base_spec", "design_spec", "brief_digest",
+                "execution", "execution_digest", "policy_digest", "engineering_hold"
+            )),
+            "E_EDIT_PARENT",
+        )
+        revision = canonical([
+            schema, parent["revision"], receipt["moves"][0],
+            receipt["library_sha256"], revision
+        ])
     check(
         receipt["revision"] == revision
         and indexed["request.json"] == receipt["brief_digest"]

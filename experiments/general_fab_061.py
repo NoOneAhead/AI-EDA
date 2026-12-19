@@ -722,9 +722,9 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     return answer
 
 
-def audit(pkg, mutate=True, root=".", require_pressure=False):
+def audit(pkg, mutate=True, root=".", require_pressure=False, *, parent=None):
     folder = Path(pkg)
-    d, src, receipt, identity = geo.package(folder)
+    d, src, receipt, identity = geo.package(folder, parent=parent)
     files = rb.contents(folder / "cam")
     check(rb.sha(files["manifest.json"]) == identity["manifest_sha256"], "E_MANIFEST")
     request = document(folder / "request.json")
@@ -741,7 +741,7 @@ def audit(pkg, mutate=True, root=".", require_pressure=False):
             "E_OUTLINE",
         )
     answer = inspect(d, files, src, identity, folder, mutate, root, require_pressure)
-    check(geo.package(folder)[3] == identity, "E_BOARD_CHANGED")
+    check(geo.package(folder, parent=parent)[3] == identity, "E_BOARD_CHANGED")
     return answer
 
 

@@ -117,6 +117,22 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
             project[field] = item.clone();
         }
     }
+    if let Some(assessment) = d.get("edited_accuracy") {
+        require(
+            assessment["board"] == *key
+                && d["solution"]["routes"] == current["routes"]
+                && d["solution"]["board"] == current["board"]
+                && assessment["ok"] == true
+                && assessment["qualified"] == false
+                && assessment["guaranteed"] == false
+                && assessment["ripple_verified"] == false,
+            "post-edit precision binding",
+        )?;
+        // The physical revision includes design.json. Bind both the model
+        // and full mesh results while keeping raw evidence in source.json.
+        project["precision"] = json!({"model_sha256":d["model_sha256"],
+            "assessment_sha256":hash(&assessment.to_string())});
+    }
     if d["source"]["op"] == "module_assembly" {
         for k in [
             "source",

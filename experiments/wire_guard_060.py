@@ -373,7 +373,7 @@ def check_track(board, r, z, pins):
     return seen, cut, added, len(moved), lower, upper
 
 
-def delta(old, new, step):
+def delta(old, new, step, *, precision=None, evidence=None):
     pins = pads(old["board"], step)
     expected = {s["id"]: s["delta_um"] for s in step["shifts"]}
     oldparts = old["board"]["parts"]
@@ -394,6 +394,7 @@ def delta(old, new, step):
                 key=new["key"],
                 board=new["board"],
                 routes=new["routes"],
+                **({"precision": precision} if precision is not None else {}),
             ),
             new,
         ),
@@ -407,6 +408,8 @@ def delta(old, new, step):
         if not same(r, z):
             changed.append(r["net"])
         s, c, a, v, m, n = check_track(old["board"], r, z, pins)
+        if s and evidence is not None:
+            evidence[r["net"]] = (c, a, m, n)
         seen.update(s)
         cut += c
         added += a
@@ -548,6 +551,97 @@ def rejection(old, step, item):
     return None
 
 
+REPORT = {"receipt_sha256", "design_sha256", "independent_review"}
+
+
+def current_record(record, generation):
+    return ("design_sha256" in record["opened"] if generation is None else generation >= 72)
+
+
+def revision_screen(folder, precision):
+    review = parse((folder / "review.json").read_bytes())
+    power = review["power"]
+    cases = power.get("cases")
+    def extremum(values, reduce):
+        return reduce(values) if values and all(v is not None for v in values) else None
+
+    out = dict(
+        artifact=review["artifact"]["status"], access=review["access"]["status"],
+        power_ok=power["ok"], cases=len(cases) if cases is not None else None,
+        max_rise_k=extremum([c.get("rise_k") for c in cases or []], max),
+        min_thermal_margin_k=extremum(
+            [c.get("solved", {}).get("thermal_margin_k") for c in cases or []], min
+        ),
+    )
+    if precision is not None:
+        out["precision"] = precision
+    return out
+
+
+def impact(old, new, start, end, before, after, evidence):
+    from itertools import zip_longest
+    from math import dist
+
+    board, parts = old["board"], []
+    rules = board["rules"]
+    for a, b in zip(board["parts"], new["board"]["parts"], strict=True):
+        if a != b:
+            parts.append(dict(id=a["id"], mpn=a["mpn"], from_um=a["at"], to_um=b["at"],
+                              window_um=rules.get("window", {}).get(a["id"])))
+    links = []
+    for kind in ("bypass", "clock"):
+        x, y = (r.get("links", {}).get(kind, []) for r in (start, end))
+        links.extend(dict(kind=kind, before=a, after=b)
+                     for a, b in zip_longest(x, y) if a != b)
+    changed = sorted(key for key in start["entries"].keys() | end["entries"].keys()
+                     if start["entries"].get(key) != end["entries"].get(key))
+    nets = []
+
+    def length(r):
+        return sum(round(dist(a, b)) for a, b, _ in r["lines"])
+
+    for a, b in zip(old["routes"], new["routes"], strict=True):
+        name = a["net"]
+        if name not in evidence:
+            continue
+        cut, added, lo, hi = evidence[name]
+        nets.append(dict(
+            net=name, changed=not same(a, b), segments_replaced=cut, added=added,
+            length_delta_um=length(b) - length(a),
+            default_width_um=rules.get("width_um", {}).get(name, board["line"]),
+            spacing_um=rules.get("clearance", {}).get(name, board["gap"]),
+            moved_vias=[{"index": i, "from": v["at"], "to": w["at"]}
+                        for i, (v, w) in enumerate(zip(a["vias"], b["vias"], strict=True))
+                        if v["at"] != w["at"]],
+        ))
+    return {
+        "from": start["revision"], "parts": parts, "nets": nets,
+        "constraints": dict(rules_unchanged=True, fixture_unchanged=True, changed_links=links),
+        "screen": dict(before=before, after=after, opens=len(new["open"]),
+                       schematic_held=end["projection"]["held"]),
+        "artifacts": dict(changed=changed, logical_schematic_unchanged=True),
+        "risks": {k: end[k] for k in ("holds", "evidence_gaps")},
+    }
+
+
+def verify_impact(item, expected, evidence, step, revision):
+    actual = dict(item["impact"])
+    nets = []
+    spent = 0
+    for raw in actual["nets"]:
+        row = dict(raw)
+        work = row.pop("expanded")
+        _, _, lo, hi = evidence[row["net"]]
+        need(integer(work) and lo <= work <= hi, "per-net work")
+        spent += work
+        nets.append(row)
+    actual["nets"] = nets
+    follow = (dict(op="review_undo", revision=revision) if item["committed"]
+              else dict(op="review_move", step=step, expected=revision))
+    need(same(actual, expected) and spent == item["expanded"] and same(item["next"], follow),
+         "edit impact or next action")
+
+
 def state(item, r):
     expected = {
         "scope": SCOPE,
@@ -565,7 +659,7 @@ def state(item, r):
     need(same({k: item[k] for k in expected}, expected), "branch metadata")
 
 
-def verify(folder, package, q, frames, record, *, bpe=None):
+def verify(folder, package, q, frames, record, *, bpe=None, generation=None):
     """Call after transport_060.audit has matched the sequence and file bytes."""
     origin = parse((package / "receipt.json").read_bytes())
     edited = parse((folder / "cold/receipt.json").read_bytes())
@@ -602,7 +696,23 @@ def verify(folder, package, q, frames, record, *, bpe=None):
         )
         pair.append(d)
     old, new = pair
-    expected, changed, interval = delta(old, new, move)
+    modern = current_record(record, generation)
+    precision = None
+    if modern and "max_input_error_mv" in origin["design_spec"]:
+        from precision_edit import exact_hashes
+
+        cold = folder / "cold"
+        exact_hashes(cold, parse((cold / "source.json").read_bytes()), new)
+        precision = new["precision"]
+    evidence = {}
+    expected, changed, interval = delta(old, new, move, precision=precision, evidence=evidence)
+    if modern:
+        before = revision_screen(package, record["opened"].get("precision"))
+        after = revision_screen(folder / "cold", record["updated"].get("precision"))
+        movement = impact(old, new, origin, edited, before, after, evidence)
+        need((precision is not None) == ("precision" in before) == ("precision" in after),
+             "unexpected precision screen")
+        need(same(record["preview"]["impact"], record["updated"]["impact"]), "changed preview")
     need(
         obstruction(old["board"], old["routes"], move) is None,
         "commit with known obstruction",
@@ -721,6 +831,24 @@ def verify(folder, package, q, frames, record, *, bpe=None):
             elif op == "review_close":
                 keys = COMMON | {"revision"}
                 need(active == origin, "close modified")
+            if modern and op != "review_close" and "file" not in call:
+                keys |= REPORT
+                pkg = package if target == origin else folder / "cold"
+                need(item["independent_review"] == "UNKNOWN"
+                     and item["receipt_sha256"] == sha(pkg / "receipt.json")
+                     and item["design_sha256"] == target["entries"]["design.json"],
+                     "compact revision")
+                if precision is not None:
+                    keys.add("precision")
+                    report = before if target == origin else after
+                    need(same(item["precision"], report["precision"]), "precision state")
+                if op == "review_move" and item["ok"]:
+                    if after["cases"]:
+                        keys.add("rail_cases")
+                        need(same(item["rail_cases"], dict(solved=after["cases"], reused=0)),
+                             "unconfirmed edit reuse")
+                    keys |= {"impact", "next"}
+                    verify_impact(item, movement, evidence, move, edited["revision"])
             need(set(item) == keys, "state fields")
             if op != "review_close":
                 state(item, target)

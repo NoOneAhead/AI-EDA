@@ -286,6 +286,38 @@ pub(super) fn project(q: &Value, limits: [f64; 2]) -> V {
     let e = electrical::screen(&r, &book)?;
     build(r, book, e, None, Some(limits))
 }
+
+/// Recreate the declared electrical model and all manufacturing dependencies
+/// without running either placement or routing. A local edit may move a part,
+/// but cannot migrate to a new part definition, load model or reference.
+pub(in crate::hdi) fn edit_basis(spec: &Value, common: &Value) -> V {
+    let mut r: Request = parse(spec)?;
+    validate(&r, None)?;
+    require(
+        r.front_end.is_none() && r.stage.as_deref().is_none_or(|s| s == "route"),
+        "precision edit requires project conditions",
+    )?;
+    r.stage = Some("netlist".into());
+    r.detail = true;
+    let limits = [
+        number(common, "max_temperature_rise_c")?,
+        number(common, "dc_path_drop_fraction_max")?,
+    ];
+    let book = records()?;
+    let e = electrical::screen(&r, &book)?;
+    let mut source = build(r, book, e, None, Some(limits))?;
+    require(
+        source["ok"] == true && source["status"] == "netlist",
+        "precision budget changed",
+    )?;
+    // Keep the generating constraints and complete packages for independent replay.
+    let dependency = hash(&source.to_string());
+    source["model_sha256"] = json!(dependency);
+    source["stage"] = json!("edit");
+    source["status"] = json!("review_only");
+    Ok(source)
+}
+
 fn build(
     r: Request,
     book: Book,

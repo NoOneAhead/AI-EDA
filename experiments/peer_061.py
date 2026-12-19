@@ -18,18 +18,20 @@ REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4), 65: (
 REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False, "ether_controller": False}
 
 
-def edit_gap(report):
+def edit_gap(report, generation=None):
     family = report["family"]
     need(family in REQUIRE_EDIT, "undeclared edit capability")
+    if family == "precision" and generation is not None and generation >= 72:
+        return UNKNOWN if report["engineering_hold"] else None
     if report["engineering_hold"] and family != "precision":
         return UNKNOWN
     return None if REQUIRE_EDIT[family] else UNSUPPORTED
 
 
-def needs_edit(directory, report):
+def needs_edit(directory, report, generation=None):
     from os.path import lexists
 
-    gap = edit_gap(report)
+    gap = edit_gap(report, generation)
     if not gap:
         return True
     need(
@@ -109,7 +111,7 @@ def ratings(app, bom):
     return app["status"]
 
 
-def edit_evidence(directory, pkg, receipt, design, engine, exe, root):
+def edit_evidence(directory, pkg, receipt, design, engine, exe, root, generation=None):
     """The same live MCP sequence and independent cold replay as the controller."""
     import transport_060 as wire
     from contract_051 import replay as audit_child
@@ -131,7 +133,11 @@ def edit_evidence(directory, pkg, receipt, design, engine, exe, root):
         "foreign replay file",
     )
     data = audit_child(b, receipt, design, engine, lib)
-    if "dc_budget" in design:
+    if "max_input_error_mv" in receipt["design_spec"]:
+        from precision_edit import audit as audit_precision
+
+        data["post_edit"] = audit_precision(b, pkg, engine, exe, root)
+    elif "dc_budget" in design:
         edited = read(b / "cold/design.json")
         board = read(b / "cold/review.json")
         need(
@@ -143,7 +149,7 @@ def edit_evidence(directory, pkg, receipt, design, engine, exe, root):
 
         data["post_edit"] = edit_power(b, design, edited, board, engine, exe)
     edit_recipe(read(b / "replay.json"), read(b / "summary.json"), child, req, data)
-    transport = wire.audit(b, pkg, req)
+    transport = wire.audit(b, pkg, req, generation=generation)
     need(
         transport["restored"] == data["parent"]
         and transport["edited"] == data["child"],
@@ -160,7 +166,7 @@ def edit_evidence(directory, pkg, receipt, design, engine, exe, root):
     )
 
 
-def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
+def score(items, origin_report, electrical, manufacturing, geometry, edit=None, *, generation=None):
     connected = manufacturing["l2"]["status"]
     need((connected == PASS) == manufacturing["connected"], "connection grade")
     app = electrical["application"]
@@ -228,7 +234,7 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
             "factory grade",
         )
         record(k, check["status"], "manufacturing", check["failures"] + check["gaps"])
-    gap = edit_gap(origin_report)
+    gap = edit_gap(origin_report, generation)
     need((edit is None) == bool(gap), "edit does not match declared capability")
     if gap == UNSUPPORTED:
         record("M12", gap, "origin", "review_open does not support this electrical model")
@@ -245,6 +251,15 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
             and edit["unchanged"] > 0,
             "edit does not match this project",
         )
+        if origin_report["family"] == "precision":
+            post = edit["post_edit"]
+            need(
+                post["status"] == "conditional"
+                and post["parent"]["revision"] == edit["parent"]
+                and post["child"]["revision"] == edit["child"]
+                and all(post[k] == PASS for k in ("structural", "bypass", "manufacturing")),
+                "incomplete precision replay",
+            )
         record(
             "M12",
             PASS,
@@ -714,12 +729,12 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         else FAIL
     )
     edit = None
-    if needs_edit(directory, report):
-        edit = edit_evidence(directory, pkg, receipt, d, engine, exe, root)
+    if needs_edit(directory, report, generation):
+        edit = edit_evidence(directory, pkg, receipt, d, engine, exe, root, generation)
         bind("edit", edit)
     if exe is None:
         fab = manufacturing()
-    result = score(d["schematic"]["bom"], report, elec, fab, drc, edit)
+    result = score(d["schematic"]["bom"], report, elec, fab, drc, edit, generation=generation)
     proof = dict(
         project=project,
         engine=engine,
@@ -738,27 +753,19 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
     return proof
 
 
-def project_messages(raw, job, summary, idx, package, engine):
-    """Replay the actual inspect stream; file details do not count as a normal call."""
-    from peer_origin_061 import semantic_signature
+def inspect_calls(raw):
+    """Count and bind the full inspect stream while consuming its calls in order."""
     from transport_060 import pair
-    from wire_guard_060 import Transfer, offline, parse, same, positive, integer
-    from hashlib import sha256
+    from wire_guard_060 import Transfer, offline, positive, integer
 
-    need(raw["engine"] == engine, "foreign MCP trace")
-    if idx.get("engine") == "ether_controller":
-        from peer_origin_061 import controller_summary, reply_register
-
-        need(job.get("detail", False) is False and reply_register(summary, idx, job), "invalid compact controller reply")
-        controller_summary(summary, idx, job)
     it = enumerate(zip(raw["frames"], raw["rows"], strict=True), 1)
     meter = Transfer(offline())
 
-    def invoke(q, error=False):
+    def invoke(q, error=False, *, denial=None):
         entry = next(it, None)
         need(entry is not None, "missing MCP frame")
         number, (frames, row) = entry
-        item = pair(number, frames, q, error, row)
+        item = pair(number, frames, q, error, row, denial=denial)
         need(
             row["op"] == q["op"]
             and row["error"] is error
@@ -774,6 +781,22 @@ def project_messages(raw, job, summary, idx, package, engine):
         )
         return item
 
+    return invoke, it
+
+
+def project_messages(raw, job, summary, idx, package, engine):
+    """Replay the actual inspect stream; file details do not count as a normal call."""
+    from peer_origin_061 import semantic_signature
+    from wire_guard_060 import parse, same, integer
+    from hashlib import sha256
+
+    need(raw["engine"] == engine, "foreign MCP trace")
+    if idx.get("engine") == "ether_controller":
+        from peer_origin_061 import controller_summary, reply_register
+
+        need(job.get("detail", False) is False and reply_register(summary, idx, job), "invalid compact controller reply")
+        controller_summary(summary, idx, job)
+    invoke, it = inspect_calls(raw)
     opened = invoke(job)
     digest = opened["receipt_sha256"]
     reader = dict(
@@ -962,3 +985,108 @@ def replay(folder, public, *, generation):
             if public["original"][k] != r["status"]
         },
     )
+
+
+def edit_study(folder, *, write=False):
+    """Targeted development replay. Reuse public protocols without issuing a release grade."""
+    import acceptance_stages as stages
+    import precision_edit
+    from contract_052 import budget
+    from peer_controls_061 import verify_controls
+    from peer_origin_061 import inventory
+
+    need(__debug__, "enabled independent checks")
+    plan = read(folder / "freeze.json")
+    engine = plan["frozen"]["executable"]
+    prior = read("output/composition-modules/transfer/freeze.json")["frozen"]
+    need(plan["previous"] == prior and plan["frozen"]["library_json"] == prior["library_json"]
+         and plan["frozen"]["library_files"] == prior["library_files"], "unmatched libraries")
+    generation = 72
+    paths = {str(n): folder / str(n) for n in (1, 2, 3)}
+    previous = Path("output/v0.71.0/project71")
+    original = {"1": previous / "peers/1", "2": previous, "3": previous / "peers/3"}
+    results = {}
+    for key, root in paths.items():
+        cold = root / "cold"
+        runs = read(cold / "cold.json")
+        job = cold_052.request(int(key), read(PUBLIC))
+        pkg = cold / "initial/package"
+        receipt = read(pkg / "receipt.json")
+        need(
+            runs["engine"] == engine and str(runs["project"]) == key
+            and runs["public"] == sha(PUBLIC) and runs["contract"] == sha("docs/acceptance-v1.md")
+            and runs["within_budget"] is runs["repeated"] is True
+            and budget(runs, cold, job, receipt, engine), "edit study budget or cold runs",
+        )
+        need(
+            receipt["revision"] == read(original[key] / "cold/initial/package/receipt.json")["revision"]
+            and inventory(pkg) == inventory(cold / "repeat/package") == receipt["entries"],
+            "parent changed or cold files differ",
+        )
+        detail = read(root / "edit.json")
+        result = dict(cold_files=len(receipt["entries"]), edit_sha256=sha(root / "edit.json"),
+                      parent=detail["parent"], child=detail["child"], changed=detail["changed"],
+                      unchanged=detail["unchanged"])
+        if key == "2":
+            # The primary controller has a separate six-group procedure.
+            # Repeat its M12 transaction here without copying forward its grades.
+            proof = edit_evidence(root, pkg, receipt, read(pkg / "design.json"), engine,
+                                  None, Path("."), generation)
+            need(detail == json.loads(enc(proof)), "unbound controller transaction")
+        else:
+            proof = assess(root, int(key), engine, generation=generation)
+            need(proof["records"]["M12"]["status"] == PASS, "missing edit")
+            verify_controls(root, read(root / "negative.json"), proof, read(root / "manufacturing.json"),
+                            runs["runs"][0]["usage"], generation=generation)
+            result["levels"] = stages.levels(proof["records"], proof["connected"], proof["structural"])
+        result["M12"] = PASS
+        results[key] = result
+    screen = read(paths["3"] / "edit.json")["post_edit"]
+    cost = stages.totals(
+        [row["matrix"]["cost"] for k in ("parent", "child") for row in screen[k]["meshes"]],
+        "request_bytes", "reply_bytes", "input_tokens", "output_tokens", "wall_s",
+    )
+    report = dict(
+        scope="Development transactions on three public inputs. No change to release counts.",
+        engine=engine, projects=results,
+        cost=stages.project_costs(paths, read, generation=generation),
+        historical_cost=stages.project_costs(original, read, generation=71),
+        independent_mesh_export=cost,
+        guards=precision_edit.guards(folder / "guards", paths["3"], engine, prior["executable"]),
+        hardware=None, production=None, certification=None,
+    )
+    if write:
+        need(not (folder / "summary.json").exists(), "existing transaction archive")
+        save(folder / "summary.json", report)
+    need(report == read(folder / "summary.json"), "transaction archive replay")
+    return report
+
+
+def capture_edit_study(folder, exe, before):
+    """Use one build for both peer projects and the primary controller transaction."""
+    import composition
+    import precision_edit
+
+    need(__debug__ and not folder.exists(), "fresh development folder")
+    plan = dict(
+        frozen=composition.fingerprint(exe), previous=composition.fingerprint(before),
+        scope="Targeted transaction study on three unmodified public requests. No release or blind grades.",
+    )
+    save(folder / "freeze.json", plan)
+    engine = plan["frozen"]["executable"]
+    for n in (3, 1, 2):
+        root = folder / str(n)
+        if n == 2:
+            cold_052.run(n, exe, root / "cold")
+            pkg = root / "cold/initial/package"
+            evidence = edit_evidence(
+                root, pkg, read(pkg / "receipt.json"), read(pkg / "design.json"),
+                engine, exe, Path("."), 72,
+            )
+            save(root / "edit.json", evidence)
+        else:
+            generate_peer(root, n, exe, generation=72)
+        measure_project(root, exe)
+        need(composition.fingerprint(exe) == plan["frozen"], "project executable or data changed")
+    precision_edit.guards(folder / "guards", folder / "3", engine, sha(before), exe=exe, before=before)
+    return edit_study(folder, write=True)

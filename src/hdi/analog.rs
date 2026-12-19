@@ -10,7 +10,7 @@ pub(super) use converters::check_knowledge;
 mod electrical;
 pub(super) mod physical;
 mod precision;
-pub(super) use precision::recover;
+pub(super) use precision::{edit_basis, recover};
 #[cfg(test)]
 mod tests;
 
