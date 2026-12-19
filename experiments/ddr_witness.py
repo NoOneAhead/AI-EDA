@@ -2752,9 +2752,9 @@ def relay_proof(old, new, prior, now, changed, before, after):
          and holes(prior, rail) - holes(now, rail) == {tuple(second)}
          and holes(now, rail) == holes(prior, rail) - {tuple(second)}
          and {tuple(start), tuple(stop)} <= holes(now, rail)
-         and edge(prior, rail, start, second, pin["level_id"])
+         and edge(prior, rail, start, second, pin["l"])
          and any(level_id == layer and second in [a, z] for a, z, level_id in prior[rail]["lines"])
-         and edge(now, net, pin["at"], first, pin["level_id"])
+         and edge(now, net, pin["at"], first, pin["l"])
          and len(holes(now, net)) == 3 and {tuple(center), tuple(first)} <= holes(now, net),
          "relay holes")
     need(all(prior[k]["vias"] == now[k]["vias"] for k in moved - {rail, peer})

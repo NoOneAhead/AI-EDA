@@ -30,6 +30,14 @@ class DonorCuts(unittest.TestCase):
         self.assertFalse(single_site((0, 1, 3, 5), 5))
         self.assertFalse(single_site((0, 1, 3, 5), 4))
 
+    def test_archived_relay_copper(self):
+        from common_024 import read
+
+        root = Path(__file__).resolve().parents[1]
+        store = root / "output/development/relay"
+        report = w.verify_dirs(store / "cold-before/original", store / "cold-after/original", root)
+        self.assertEqual(json.loads(json.dumps(report["relay"])), read(store / "original.json")["relay"])
+
     def test_archived_donor_regions(self):
         self.archived_regions("relay")
 
