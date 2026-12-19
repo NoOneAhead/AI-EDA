@@ -664,9 +664,28 @@ def shared_pair(graph, terminals, via, spacing):
     return []
 
 
+def through_sites(view, ends):
+    # A terminal may join several accessible regions of the same net.
+    # A shared stem of a multi-terminal tree occupies a site only once.
+    if len(ends) == 2:
+        starts, goals = ends.values()
+        paths = nx.multi_source_dijkstra_path(view, sorted(starts), weight=None) if starts else {}
+        ways = [paths[v] for v in goals if v in paths]
+        return min(ways, key=lambda row: (len(row), row)) if ways else None
+    tree = view.copy()
+    pins = [("pin", key) for key in sorted(ends)]
+    tree.add_nodes_from(pins)
+    for pin in pins:
+        tree.add_edges_from((pin, zone) for zone in ends[pin[1]])
+    paths = nx.single_source_shortest_path(tree, pins[0])
+    if any(pin not in paths for pin in pins):
+        return None
+    return list(dict.fromkeys(node for pin in pins[1:] for node in paths[pin]))
+
+
 def exclusion_tree(graph, terminals, small, limit=128):
     """A bounded disjunction proof. At least one owner must avoid a single-site region."""
-    if any(len(ends) != 2 for ends in terminals.values()):
+    if any(len(ends) < 2 for ends in terminals.values()):
         return None
     remaining = limit
 
@@ -678,12 +697,10 @@ def exclusion_tree(graph, terminals, small, limit=128):
         taken = {}
         for name, ends in terminals.items():
             view = nx.restricted_view(graph, [("tap", j) for owner, j in banned if owner == name], [])
-            starts, goals = ends.values()
-            paths = nx.multi_source_dijkstra_path(view, sorted(starts), weight=None) if starts else {}
-            ways = [paths[v] for v in goals if v in paths]
-            if not ways:
+            path = through_sites(view, ends)
+            if path is None:
                 return dict(missing=name)
-            for tag, j in min(ways, key=lambda row: (len(row), row)):
+            for tag, j in path:
                 if tag != "tap" or j not in small:
                     continue
                 if j in taken:
@@ -789,7 +806,23 @@ def support_debits(sol, name):
                 rejected_augment=trials, rejected_work=sum(t["cost"] for t in trials))
 
 
-def joint_trials(geom, sol, pins, ordinary, *, alternatives=False):
+def displaced_trials(geom, groups, ordinary, tried):
+    """Open an alternative at a displaced owner's terminal, keeping every load."""
+    choices = {}
+    for row in groups:
+        donors = set(row["donors"])
+        for target, case in row["cases"].items():
+            blocked = {n for conflict in case["conflicts"] for n in conflict["nets"]} & donors
+            for name in sorted(blocked):
+                for pin in row["terminals"][name]:
+                    for cut in launch_cuts(geom, pin, ordinary):
+                        triple = tuple(sorted(donors | cut))
+                        if len(triple) == 3 and target not in tried.get(triple, ()):
+                            choices.setdefault(triple, set()).add(target)
+    return [(triple, sorted(keys)) for triple, keys in sorted(choices.items())]
+
+
+def joint_trials(geom, sol, pins, ordinary, *, alternatives=False, displaced=False):
     """All qualifying pairs, optionally with triples that expose a second launch or are minimal."""
     from concurrent.futures import ProcessPoolExecutor
     from functools import partial
@@ -814,9 +847,15 @@ def joint_trials(geom, sol, pins, ordinary, *, alternatives=False):
         for key, cuts in needs.items():
             for sites in sorted({tuple(sorted(a | b)) for a in cuts for b in cuts if len(a | b) == 3}):
                 extra.setdefault(sites, []).append(key)
-    with ProcessPoolExecutor(max_workers=4) as pool:
-        groups = list(pool.map(partial(joint_worker, sol), trials + sorted(extra.items()), chunksize=2))
     details = {}
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        worker = partial(joint_worker, sol)
+        groups = list(pool.map(worker, trials + sorted(extra.items()), chunksize=2))
+        if displaced:
+            tasks = displaced_trials(geom, groups[:len(trials)], ordinary, extra)
+            details.update(displaced=list(pool.map(worker, tasks, chunksize=2)),
+                           displaced_scope="Additional triples opening a launch at a competing displaced terminal. "
+                                           "Only recorded single-site conflicts seed this search.")
     if alternatives:
         details.update(alternatives=groups[len(trials):],
                        alternative_scope="Minimal triples or unions of two minimal access cuts for the same target. "
@@ -841,7 +880,7 @@ def main():
     p.add_argument("--release-each", nargs="*", default=[])
     p.add_argument("--donor-cuts", action="store_true",
                    help="also remove each ordinary signal in turn and check shared mandatory drill regions")
-    p.add_argument("--joint-cuts", nargs="?", const="pairs", choices=("pairs", "alternatives"),
+    p.add_argument("--joint-cuts", nargs="?", const="pairs", choices=("pairs", "alternatives", "displaced"),
                    help="check ordinary release pairs and optionally selected three-net alternatives")
     p.add_argument("--support-cuts", action="store_true",
                    help="remove each supply or reference in turn and test whether its terminals can return")
@@ -891,7 +930,8 @@ def main():
         opt.release_each.extend(sorted(names - signals - geom.protected - set(opt.release_each)))
     if opt.joint_cuts:
         assert blocked
-        result["joint"] = joint_trials(geom, r, slots, signals, alternatives=opt.joint_cuts == "alternatives")
+        result["joint"] = joint_trials(geom, r, slots, signals, alternatives=opt.joint_cuts != "pairs",
+                                       displaced=opt.joint_cuts == "displaced")
     if opt.donor_cuts:
         result["ordinary"] = sorted(signals)
         opt.release_each.extend(sorted(signals - set(opt.release_each)))

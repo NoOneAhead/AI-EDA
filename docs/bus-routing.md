@@ -537,11 +537,61 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 相对 `8156af29`，通用总线 Rust 含测试 +1,058/−0 行，板型专用 Rust 0 行，独立复核及对照 +466/−29 行。沿用原有 `hardware_project` 和同一套见证、区域图、冷算及回归工具。未增加板型或新设计入口。首次 Clippy 检出参数过多，合并形状与层号后，格式和离线全目标 Clippy 均通过。全量 Rust 765 通过、0 失败、1 忽略。区域图 15 项测试通过。本轮联合回接复核和旧版 193 组双网复核均重算到原文件的逐字节摘要。
 
+## 在简报中收紧差分回流距离
+
+**可用产物。** 从[原始简报](../output/bus-study/pivot-compact/input.json)出发，只在 `brief` 里加一个字段，就能在 [`hardware_project`](../output/bus-study/joined-compact/input.json) 中要求 CK 两孔到同一地孔的距离各不超过 1,789 µm。
+
+```json
+{"coupled":[{"nets":["CK","CK_N"],"stitch":1789}]}
+```
+
+[`nets` 与 `stitch`](../src/hdi/pair.rs)沿用板图字段，距离以 µm 计。网对允许反序声明，原有极性、引脚和线距不变。未列出的网对保持原规则。当前简报接入范围为 DDR 控制器。空表、重复网、无对应关系的网对、零半径、放宽原上限和夹带其他字段均拒绝。布局保留原器件避让范围，选层前将约束写入板图。求解器读取生成的板图，不需要外部修改铜图。
+
+冻结 Windows 程序 SHA-256 为 `3d9fc496e3a047d905443f04ee0ae5e267c6d889183ec5a74e090e9b33cc2e70`。以下两个设计分别从简报冷算两次，再以默认简报核对同一程序和修订。
+
+|设计声明|板 / 铜摘要|严格连通|配长通过|展开|线段 / 孔|投影中断段 / 远地孔 / 信号未用孔壁 µm|
+|---|---|---:|---:|---:|---:|---|
+|[只收紧 CK](../output/bus-study/joined/stdout.json)|a166b37f / 6ee44ef3|106/110|90/90|663,898|2,432 / 480|980 / 256 / 239,650|
+|[再收紧两组 DQS](../output/bus-study/strobes/stdout.json)|83be2de7 / 62fad190|106/110|90/90|663,408|2,426 / 483|981 / 244 / 238,546|
+
+**独立复核。** [回流孔迁移](../src/hdi/route/endpoints/bus/domains/augment/stitch.rs)优先用直接满足要求的孔位。若没有直接候选，先检查是否有对应的[孔对转向](../src/hdi/route/endpoints/bus/domains/augment/stitch/pivot.rs)可以让两孔留在新地孔的覆盖范围内。只允许一对需要补偿，原先共用这个地孔的其余孔对必须保持可用。两个动作在同一铜图副本上重接，保持原工艺参数。最终通过整板复核才一起提交。
+
+[单对复核和 11 项反例](../output/bus-study/joined.json)从实际孔位重算，原位置需要 1,600 µm，只迁移地孔会需要 2,400 µm，连同孔对一起调整后需要 1,788.85 µm。新板图在 1,789 和 2,399 µm 冷算均接回 CS_N、A7，旧程序在相同底层请求下均为 104 网。最终所有走线和孔位与原 2,400 µm 设计逐项相同。约束改变，板图和铜图修订也随之改变。恢复原声明后，除耗时外完整结果与原程序相同。
+
+[边界和回滚](../output/bus-study/joined-sweep.json)保留 1,788 µm 时固定铜图的 `E_HDI pair return` 和从头求解的 104 网。1,789 µm 方案中，先前步骤消耗 660,906 步，联合重接共 2,992 步，其中转向花费 815 步。CKE 两次合计 60 步。转向明细已包含在整组计费中。
+
+|整板上限|结果|阻断或提交位置|
+|---:|---:|---|
+|660,906|103 网|更早的出口搜索已变化，另失去 BA0|
+|663,082|104 网|迁移过程中最后一段尚未接上|
+|663,083|104 网|迁移完成，余额不足以启动转向|
+|663,897|104 网|转向完成四段，第五段失败|
+|663,898|106 网|整组通过，剩余预算为零|
+
+三次 104 网的铜图均恢复为 `6e4f2db8`，预算未返还。未提交违反半径要求的 105 网中间状态。初次复验把耗尽预算的剩余步数与宽预算结果直接比较，现明确校验剩余为零，其余诊断仍逐项一致。另一次反例在上游身份检查已被拒绝，补测了虚构摘要对板图重算的拒绝。
+
+**工程风险。** [第二份简报](../output/bus-study/strobes-compact/input.json)反序声明两组 DQS 的网名，各自要求 1,132 µm。[独立复核和 6 项反例](../output/bus-study/strobes.json)测得 DQS0、DQS1 的最大距离分别由 2,262.74、2,400 µm 降至 1,131.37 µm。时钟和两组数据选通的主干配长与耦合指标不变。实际改变 GND、V18、BOOT2、BOOT10、RAS_N 五网。地孔从 79 增至 81，226 个地脚到平面孔的表层最短路径长度保持不变。V18 的 153 对端子标称模型电阻均未升高，最大值从 465.7780 降到 461.6631 mΩ。RAS_N 增长 468.63 µm。整板投影中断段增一，未测实际压降和温升。
+
+[两组 DQS 的下界对照](../output/bus-study/strobes-sweep.json)对每组分别收紧 1 µm，固定铜图均被拒绝。两组同时收紧至 1,131 µm 从头求解，物理连通 95 网，严格连通 77 网，配长通过 15 对、超差 57 对、未测 18 对。这个断点只描述当前搜索结果。两份主方案均仍有 A10、A12、A8、BA2 开路，最快角点 400.008 MHz 仍超限。未交付 DDR 工程包、制造输出或独立 CAM 回读，未提高冻结成绩。
+
+**下一步的依据。** 在[单对](../output/bus-study/joined-joint.json)和[三对](../output/bus-study/strobes-joint.json)铜图上分别检查 14 组双网、16 组原三网和 33 组新增三网让路。新增组合取自争孔网络自身端子的备选引出。两份铜图的新增组合均有 25 组直接争孔、8 组经分支排除。起初 A8 有两组未决，都需要让 WAKE_N 改道。将三端 WAKE_N 的共用支线只计一次，保留全部端子后，两组也出现冲突。独立复核每板新增分支的 117 个断开终点。观察范围仅限这些候选和区域模型，其他让路组合仍未定。
+
+**成本与回归。** [同一原始简报对称冷算](../output/bus-study/joined-cost.json)按旧、新、新、旧的顺序，每次 1 调用、输入 919 字节 / 298 Token、输出 1,985 字节 / 642 Token。旧程序平均 6.294 秒，新程序 6.097 秒。各两次，不据此认定提速。1,789 µm 的完整底层 `solve` 请求按相同编码需 136,868 字节 / 51,874 Token，简报直接传入约束后不必回传这份板图。下表的变更设计与对称组分开计量。详细复核及简报期间有其他任务并发。
+
+|声明|调用|输入字节 / Token|输出字节 / Token|秒|
+|---|---:|---|---|---|
+|CK 简报|1|968 / 317|1,986 / 642|14.972|
+|CK 详细|各 1|982 / 321|933,418 / 352,178|6.559、7.284|
+|三对简报|1|1,050 / 353|1,986 / 644|17.038|
+|三对详细|各 1|1,064 / 357|934,792 或 934,793 / 352,639|7.559、19.819|
+
+[两层四通道 ADC 加 CAN、RS485](../output/bus-study/joined-composition.json)的收据和 26 个文件逐字节不变，复用了原有组合板工程包回归。相对 `ff4ef39b`，通用布线和差分规则 Rust 含测试 +227/−22 行，简报与工程入口 +11/−0 行，DDR 接入 +14/−0 行，独立复核及对照 +470/−25 行。未增加板型。格式、离线全目标 Clippy 通过，Rust 全量 768 通过、0 失败、1 忽略，独立区域图测试 16 项通过。
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/pivot/input.json)和[默认简报输入](../output/bus-study/pivot-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
 
-下列命令对当前铜图复算优先级、分层、工艺和回滚。旧版 105 网扫描用 `8156af29` 的程序，在 `shelter` 对 `stitch`、`timing` 对 `stitch` 时追加 `--sweep`。若已单独构建该程序，可将其路径放入环境变量 `AIEDA_STITCH_EXE`，同时复算两版简报成本。旧程序和本机调试副本均不随数据提交。
+下列命令对当前铜图复算优先级、分层、工艺和回滚。新增的 `--return-edit` 只用于复核约束变化，日常设计仍调用 `hardware_project`。重放 `ff4ef39b` 的原始回流扫描需使用当时程序，比较本轮成本时将该程序路径放入 `AIEDA_PIVOT_EXE`。旧版 105 网扫描用 `8156af29` 的程序，在 `shelter` 对 `stitch`、`timing` 对 `stitch` 时追加 `--sweep`。若已单独构建该程序，可将其路径放入环境变量 `AIEDA_STITCH_EXE`，同时复算两版简报成本。旧程序和本机调试副本均不随数据提交。
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -574,6 +624,8 @@ python -B experiments/test_ddr_witness.py "$study/center" "$study/shelter" --rep
 python -B experiments/test_ddr_witness.py "$study/shelter" "$study/stitch" --repeat "$study/stitch-repeat" --compact "$study/stitch-compact"
 python -B experiments/test_ddr_witness.py "$study/stitch" "$study/pivot" --repeat "$study/pivot-repeat" --compact "$study/pivot-compact" --sweep $exe
 python -B experiments/test_ddr_witness.py "$study/timing" "$study/pivot" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/pivot" "$study/joined" --return-edit --repeat "$study/joined-repeat" --compact "$study/joined-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/joined" "$study/strobes" --return-edit --repeat "$study/strobes-repeat" --compact "$study/strobes-compact" --sweep $exe
 python -B experiments/ddr_reach_050.py --input "$study/layers/stdout.json" --out build/bus-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N
 python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out build/bus-mesh-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2
 python -B experiments/ddr_reach_050.py --input "$study/defer/stdout.json" --out build/bus-defer-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2 CKE
@@ -594,6 +646,9 @@ python -B experiments/ddr_reach_050.py --input "$study/stitch/stdout.json" --out
 python -B experiments/ddr_reach_050.py --input "$study/pivot/stdout.json" --out build/bus-pivot-donor.json --release-each A18 CAP_VBB_MPU CAP_VDD_RTC CAP_VDD_SRAM_CORE CAP_VDD_SRAM_MPU CORE GND INT_LDO LDO2 MPU REF_DDR SYS V18 V33 VDDR VIN --donor-cuts
 python -B experiments/ddr_reach_050.py --input "$study/pivot/stdout.json" --out build/bus-pivot-joint.json --joint-cuts alternatives
 python -B experiments/ddr_reach_050.py --input "$study/pivot/stdout.json" --out build/bus-pivot-surface.json --surface-cuts
+foreach ($case in @("joined", "strobes")) {
+    python -B experiments/ddr_reach_050.py --input "$study/$case/stdout.json" --out "build/bus-$case-joint.json" --joint-cuts displaced
+}
 python -B -m unittest test_ddr_witness.DonorCuts -v
 ```
 
@@ -615,9 +670,17 @@ reject("unprotected_reduction", "lost fallback site", lambda: w.compare(earlier,
 for label in ("initial", "repeat", "compact"):
     case = "pivot-compact" if label == "compact" else "pivot"
     cold(exe, read(d/case/"input.json"), Path("build/bus-replay")/label)
-combo = read(d/"pivot-composition.json")
+for case in ("joined", "strobes"):
+    assert read(f"build/bus-{case}-joint.json") == read(d/f"{case}-joint.json")
+    for suffix in ("", "-repeat", "-compact"):
+        name = case + suffix
+        cold(exe, read(d/name/"input.json"), Path("build/bus-replay")/name)
+combo = read(d/"joined-composition.json")
 bundle = compare_package(Path(combo["input"]), exe, Path("build/bus-replay/package"))
 assert all(combo[k] == bundle[k] for k in ("input_sha256", "receipt_sha256", "entries_verified"))
+if old := os.getenv("AIEDA_PIVOT_EXE"):
+    print(compact_cost(d/"pivot-compact", Path("build/bus-replay/compact"), Path(old).resolve(), exe,
+                       Path("build/bus-replay/return-cost")))
 if old := os.getenv("AIEDA_STITCH_EXE"):
     print(compact_cost(d/"stitch-compact", d/"pivot-compact", Path(old).resolve(), exe,
                        Path("build/bus-replay/cost")))
@@ -641,6 +704,8 @@ assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
 assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
 python -B experiments/test_ddr_witness.py "$study/stitch" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
+python -B experiments/test_ddr_witness.py "$study/pivot" build/bus-replay/joined --return-edit --repeat build/bus-replay/joined-repeat --compact build/bus-replay/joined-compact
+python -B experiments/test_ddr_witness.py build/bus-replay/joined build/bus-replay/strobes --return-edit --repeat build/bus-replay/strobes-repeat --compact build/bus-replay/strobes-compact
 ```
 
 从 `66641f15` 至本轮分层方案，通用总线路由及测试 +340/−2 行，DDR 接入及测试 +66/−31 行，独立复核与反例 +552/−22 行。复用结构化板图、总线搜索、计量、简报、冷算与铜几何检查。没有加入新板型入口、题目关键词、预填坐标或固定走线路径。
@@ -661,7 +726,7 @@ python -B experiments/test_ddr_witness.py "$study/stitch" build/bus-replay/initi
 
 ## 下一阶段的可执行计划
 
-1. **联合选择回流孔和孔对。** 将回流孔迁移与差分孔转向放在同一候选中，先按目标工艺检验最终几何，再决定是否提交。以 1,789、2,399 µm 冷算能保住 106 网为第一项检验，并保持对现有固定铜图 1,788 µm 的拒绝。接着针对 A10、A12、A8、BA2，优先尝试能打开已知争用区域的其他让路组合，复查所有端子回接、时钟配对和供电。维持单网 30,000 步、整板 1,500,000 步、零人工改板。保住已有 106 网和 90 对配长，失败计费并恢复原铜。
+1. **寻找能打开争用孔区的实际改线。** 先从 A8 的两组多端回接反例取出必经孔区和造成封锁的相邻铜，优先试移开这些铜，再按同一条件筛选 A10、A12、BA2。保留多端供电、地脚和控制线的完整回接要求。以新旧两份布线声明对照，保住 106 网和 90 对配长，单网 30,000 步、整板 1,500,000 步、零人工改板。先判回流和工艺是否允许，再进行重接。只有整板复核后才能计入新增连通，失败计费并回滚。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。

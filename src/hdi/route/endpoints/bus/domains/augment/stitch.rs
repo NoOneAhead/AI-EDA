@@ -260,29 +260,71 @@ fn chains(b: &Board, runs: &[Run], g: &Goals, p: &Pin, h: i32) -> Vec<Vec<Move>>
     all
 }
 
-// A return can serve more than one differential launch. Retain all
-// original stitch radii even where another return might be usable.
-fn returns(b: &Board, runs: &[Run], old: Pt, new: Pt) -> bool {
+// A return can serve several launches. Only one of them may need
+// to turn, and the exact pair must still use this return afterwards.
+#[derive(Clone, Copy, Default)]
+enum ReturnPlan {
+    #[default]
+    Direct,
+    Turn {
+        sites: [Pt; 2],
+        ground: Pt,
+        limit2: i64,
+    },
+}
+impl ReturnPlan {
+    fn include(&mut self, sites: [Pt; 2], ground: Pt, limit2: i64) -> bool {
+        if sites.iter().all(|&pt| pt.d2(ground) <= limit2) {
+            return true;
+        }
+        if !matches!(self, Self::Direct) {
+            return false;
+        }
+        *self = Self::Turn {
+            sites,
+            ground,
+            limit2,
+        };
+        true
+    }
+
+    fn allows(self, from: Pt, corner: Pt, to: Pt) -> bool {
+        match self {
+            Self::Direct => true,
+            Self::Turn {
+                sites,
+                ground,
+                limit2,
+            } => {
+                (sites == [from, corner] || sites == [corner, from])
+                    && corner.d2(ground).max(to.d2(ground)) <= limit2
+            }
+        }
+    }
+}
+
+fn returns(b: &Board, runs: &[Run], old: Pt, new: Pt) -> Option<ReturnPlan> {
     let mut used = false;
+    let mut plan = ReturnPlan::Direct;
     for c in &b.d.coupled {
         let [Some(a), Some(z)] = c.nets.each_ref().map(|k| runs.iter().find(|r| r.net == *k))
         else {
             continue;
         };
+        let limit2 = i64::from(c.stitch).pow(2);
         for (x, y) in a.vias.iter().zip(&z.vias) {
-            let close = |p: Pt| p.d2(x.at).max(p.d2(y.at)) <= i64::from(c.stitch).pow(2);
-            if close(old) {
+            if old.d2(x.at).max(old.d2(y.at)) <= limit2 {
                 used = true;
-                if !close(new) {
-                    return false;
+                if !plan.include([x.at, y.at], new, limit2) {
+                    return None;
                 }
             }
         }
     }
-    used
+    used.then_some(plan)
 }
 
-fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<Move> {
+fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<(Move, ReturnPlan)> {
     let mut out = vec![];
     for (index, r) in runs.iter().enumerate().filter(|(_, r)| ordinary(b, g, r)) {
         for &pin in &b.nets[&r.net] {
@@ -298,13 +340,18 @@ fn pulls(b: &Board, runs: &[Run], g: &Goals, old: Pt, h: i32) -> Vec<Move> {
                 })
             {
                 let from = if a == to { z } else { a };
-                if r.vias.iter().any(|v| v.at == from) && returns(b, runs, old, from) {
-                    out.push(Move {
-                        index,
-                        pin,
-                        from,
-                        to,
-                    });
+                if r.vias.iter().any(|v| v.at == from)
+                    && let Some(plan) = returns(b, runs, old, from)
+                {
+                    out.push((
+                        Move {
+                            index,
+                            pin,
+                            from,
+                            to,
+                        },
+                        plan,
+                    ));
                 }
             }
         }
@@ -321,7 +368,14 @@ struct Trial<'a> {
     h: i32,
 }
 impl Trial<'_> {
-    fn apply(&self, runs: &mut Vec<Run>, m: &mut Meter, event: &mut Value) -> Res<Vec<String>> {
+    fn apply(
+        &self,
+        runs: &mut Vec<Run>,
+        m: &mut Meter,
+        event: &mut Value,
+        open: &[String],
+        plan: ReturnPlan,
+    ) -> Res<Vec<String>> {
         let Self {
             g,
             b,
@@ -379,7 +433,19 @@ impl Trial<'_> {
                 b.flight_length(r)?;
             }
         }
-        b.verify(runs)
+        if matches!(plan, ReturnPlan::Direct) {
+            return b.verify(runs);
+        }
+        // This copy has no valid return until the matching turn completes.
+        // Only the final, fully checked group may escape to the caller.
+        let mut left = open.to_vec();
+        left.retain(|k| *k != signal.net);
+        let count = left.len();
+        let mut nested = vec![];
+        pivot::search(b, m, runs, &mut left, g, &mut nested, plan);
+        event["joint_turn"] = json!(nested);
+        require(left.len() < count, "joint turn incomplete")?;
+        Ok(left)
     }
 }
 
@@ -427,7 +493,27 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
             }
             for row in chains(b, runs, g, p, h) {
                 let end = row.last().unwrap().to;
-                let offers = pulls(b, runs, g, end, h);
+                let mut offers = pulls(b, runs, g, end, h);
+                // Preserve direct choices first. Reject a speculative move
+                // before routing when no legal quarter turn can cover it.
+                let direct = offers
+                    .iter()
+                    .any(|(_, plan)| matches!(plan, ReturnPlan::Direct));
+                offers.retain(|&(_, plan)| match plan {
+                    ReturnPlan::Direct => true,
+                    ReturnPlan::Turn { .. } => {
+                        !direct
+                            && g.transfer
+                            && open.iter().any(|n| {
+                                n != &k
+                                    && m.left(n) > 0
+                                    && eligible(b, n)
+                                    && b.nets[n]
+                                        .iter()
+                                        .any(|&id| pivot::possible(b, runs, &b.pins[id], plan))
+                            })
+                    }
+                });
                 if offers.is_empty() {
                     continue;
                 }
@@ -437,7 +523,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                 };
                 signal.lines.push((p.at, row[0].from, p.l));
                 signal.vias.push(b.via(row[0].from, None));
-                for pull in offers {
+                for (pull, plan) in offers {
                     if row.iter().any(|e| e.index == pull.index) {
                         continue;
                     }
@@ -455,7 +541,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                     };
                     let mut event = json!({"entry":row[0].from,"far":signal.vias[0].at,"return":[end,pull.from],"net":k,"accepted":false,"pin":p.id,
                         "row":row.iter().map(|e|&b.pins[e.pin].id).collect::<Vec<_>>(),"pull":b.pins[pull.pin].id});
-                    match trial.apply(&mut next, m, &mut event) {
+                    match trial.apply(&mut next, m, &mut event, open, plan) {
                         Ok(left) if !left.contains(&k) && left.iter().all(|n| open.contains(n)) => {
                             *runs = next;
                             *open = left;
@@ -482,6 +568,27 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
             .collect::<Map<_, _>>();
         history.push(json!({"stitch_exchange":attempts,"charges":charges,"cost":m.work-start,"expanded":m.work}));
     }
+}
+
+#[test]
+fn moved_return_checks_the_actual_pair_and_both_new_holes() {
+    let mut plan = ReturnPlan::Direct;
+    let [a, corner, tip] = [Pt(-8, 0), Pt(0, 0), Pt(0, 8)];
+    let ground = Pt(6, 0);
+    assert!(plan.include([a, corner], ground, 100));
+    assert!(plan.allows(a, corner, tip));
+    assert!(!plan.allows(a, corner, Pt(0, 9)));
+    assert!(!plan.allows(corner, a, tip));
+    assert!(!plan.allows(Pt(8, 0), corner, tip));
+    assert!(plan.include([Pt(6, 4), Pt(6, -4)], ground, 16));
+    assert!(!plan.include([Pt(6, 4), Pt(6, -4)], ground, 15));
+}
+
+#[test]
+fn moved_return_accepts_the_existing_radius_boundary() {
+    let mut plan = ReturnPlan::Direct;
+    assert!(plan.include([Pt(7, -11), Pt(7, 1)], Pt(15, -5), 100));
+    assert!(matches!(plan, ReturnPlan::Direct));
 }
 
 #[test]

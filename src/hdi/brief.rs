@@ -22,6 +22,8 @@ struct Brief {
     #[serde(default)]
     text: String,
     instances: Option<Value>,
+    #[serde(default)]
+    coupled: Vec<pair::ReturnLimit>,
     copper_um: Option<[u16; 4]>,
     laminate_entry: Option<u64>,
     size_mm: [f64; 2],
@@ -364,6 +366,14 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>, cutoff: Option
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if q.get("coupled").is_some() {
+        require(
+            spec["op"] == "ddr_controller",
+            "unsupported pair return limits",
+        )?;
+        pair::check_limits(&req.coupled)?;
+        spec["coupled"] = json!(req.coupled);
+    }
     if q.get("copper_um").is_some() || q.get("laminate_entry").is_some() {
         require(
             (common.is_some() || stage == "compile")

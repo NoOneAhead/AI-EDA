@@ -368,13 +368,27 @@ class DonorCuts(unittest.TestCase):
         ends.pop("z")
         self.assertIsNone(exclusion_tree(graph, ends, small))
 
+    def test_tree_stem_occupies_one_site(self):
+        import networkx as nx
+        from ddr_reach_050 import exclusion_tree
+
+        g = nx.Graph()
+        left, right, branch = (1, 0), (1, 1), (1, 2)
+        g.add_edges_from((("tap", 0), zone) for zone in (left, right, branch))
+        tree = {"tap_net": {"in": [left], "out": [right], "load": [branch]}}
+        small = {0: (0, 0, 1, 1)}
+        self.assertIsNone(exclusion_tree(g, tree, small))
+        tree["other"] = {"source": [left], "sink": [branch]}
+        proof = exclusion_tree(g, tree, small)
+        self.assertEqual({x["missing"] for x in proof["exclude"]}, set(tree))
+
     def test_joint_cuts(self):
         """Rebuild incidence graphs and remove each candidate articulation independently."""
-        for name, alternatives in (("swap", False), ("pivot", True)):
+        for name in ("swap", "pivot", "joined", "strobes"):
             with self.subTest(name=name):
-                self.archived_joint(name, alternatives)
+                self.archived_joint(name, name != "swap", name in ("joined", "strobes"))
 
-    def archived_joint(self, name, alternatives):
+    def archived_joint(self, name, alternatives, displaced):
         from itertools import combinations
         from common_024 import read, sha
         from ddr_reach_050 import Audit, launch_cuts
@@ -406,6 +420,7 @@ class DonorCuts(unittest.TestCase):
                     expected.add((pair, n))
         self.check_joint_cases(audit, names, summary["groups"], expected)
         self.assertEqual("alternatives" in summary, alternatives)
+        self.assertEqual("displaced" in summary, displaced)
         if alternatives:
             extra = set()
             for n, options in summary["minimum_releases"].items():
@@ -414,6 +429,18 @@ class DonorCuts(unittest.TestCase):
                     if set(triple) in enabled or any(a | b == set(triple) for a, b in combinations(enabled, 2)):
                         extra.add((triple, n))
             self.check_joint_cases(audit, names, summary["alternatives"], extra)
+            if displaced:
+                more = set()
+                for row in summary["groups"]:
+                    release = set(row["donors"])
+                    for net, case in row["cases"].items():
+                        blockers = {n for c in case["conflicts"] for n in c["nets"]} & release
+                        actions = [set(s)-release for n in blockers for pin in names[n]
+                                   for s in launch_cuts(audit, pin, ordinary)]
+                        for donor in ordinary-release:
+                            if {donor} in actions:
+                                more.add((tuple(sorted(release | {donor})), net))
+                self.check_joint_cases(audit, names, summary["displaced"], more-extra)
 
     def test_tree_after_shared_escape(self):
         """Keep every tree load when testing a second release on the new copper."""
@@ -1294,6 +1321,250 @@ def check_prefix(report, before, after, expected):
     revision = w.digest([old["key"], first])
     w.need(count and checkpoint(report, revision, rows) == expected, "face checkpoint")
     return dict(sha256=expected, revision=revision, expanded=rows[-1]["expanded"])
+
+
+def additional_controls(before, after, rules, root):
+    proof = w.additional_returns(before, after, rules, root)
+    proof["geometry"] = w.layer_geometry(after["design"]["solution"], root)
+    errors = {}
+
+    def check(label, expected, change):
+        doc = deepcopy(after)
+        change(doc)
+        reject(label, expected, lambda: w.additional_returns(before, doc, rules, root), errors)
+
+    check("hidden_return", "return screen",
+          lambda d: d["route_screen"]["return_screen"].update(distant_vias=0))
+    check("replaced_board", "return upstream",
+          lambda d: d["design"]["solution"].update(key=before["design"]["solution"]["key"]))
+    check("invented_board", "board identity", lambda d: d["design"]["solution"].update(key="0"*64))
+    check("extra_edit", "return upstream", lambda d: d["design"]["request"]["board"].update(grid=1))
+    check("missing_pair", "return timing", lambda d: d["design"]["solution"]["coupled"].pop())
+    reject("duplicate", "return list",
+           lambda: w.additional_returns(before, after, rules+rules[-1:], root), errors)
+    return dict(rejected=errors, **proof)
+
+
+def additional_sweep(baseline, trial, exe, root):
+    """Fixed copper and a fresh project one micrometre below the observed pair boundary."""
+    import time
+    from common_024 import run, sha
+    from composition import cost
+    from hardware_037 import tokenizer
+
+    raw, before, _ = w.cold(baseline)
+    edited, after, _ = w.cold(trial)
+    engine, bpe = sha(exe), tokenizer()
+    query = json.loads(edited)
+    new_rules = query["brief"]["coupled"][len(json.loads(raw)["brief"]["coupled"]):]
+    report = w.additional_returns(before, after, query["brief"]["coupled"], root)
+    sol = after["design"]["solution"]
+    request = sol["board"]
+    rows = []
+
+    def measure(q):
+        wire = []
+        start = time.perf_counter()
+        result = run(q, exe=exe, wire=wire, strict=False)
+        seconds = time.perf_counter()-start
+        w.need(sha(exe) == engine, "multiple return engine")
+        return result, dict(request=w.digest(q), cost=dict(seconds=seconds, **cost(wire, bpe)))
+
+    for rule in new_rules:
+        observed, = [v for v in report["pairs"][1] if set(v["nets"]) == set(rule["nets"])]
+        w.need(rule["stitch"]-1 < max(observed["return_um"]) <= rule["stitch"], "observed boundary")
+        board = deepcopy(request)
+        changed, = [v for v in board["coupled"] if set(v["nets"]) == set(rule["nets"])]
+        changed["stitch"] -= 1
+        verdict, bill = measure(dict(op="check", board=board, routes=sol["routes"]))
+        w.need(verdict.get("error") == "E_HDI pair return", "fixed strobe limit")
+        rule["stitch"] -= 1
+        rows.append(dict(**bill, error=verdict["error"], applied=rule))
+
+    narrower, bill = measure(query)
+    facts = w.audit(narrower, root)
+    changed = narrower["design"]["solution"]
+    expected = deepcopy(request)
+    for rule in new_rules:
+        item, = [r for r in expected["coupled"] if set(r["nets"]) == set(rule["nets"])]
+        item["stitch"] = rule["stitch"]
+    w.need(expected == changed["board"] and changed["pins"] == sol["pins"]
+           and narrower["holds"] == after["holds"], "narrowed return board")
+    check = w.inspect(changed)
+    w.need(check["remaining"] == changed["open"] and len(check["above"]) == len(facts["failed"])
+           and len(check["unevaluated"]) == len(facts["skipped"]), "narrowed return timing")
+    return dict(engine=engine, fixed=rows, cold=dict(**bill, revision=changed["revision"], open=changed["open"],
+                expanded=facts["spent"], strict=facts["connected"], physical=facts["physical_connected"],
+                timing={k: len(facts[k]) for k in ("passed", "failed", "skipped")}, risk=changed["return_risk"]))
+
+
+def verify_joint(baseline, trial, root=Path(".")):
+    raw, before, original = w.cold(baseline)
+    edited, after, final = w.cold(trial)
+    a, b = map(json.loads, (raw, edited))
+    rules = b["brief"]["coupled"]
+    w.need(b == dict(a, brief=dict(a["brief"], coupled=rules)), "only return limits may change")
+    if "coupled" in a["brief"]:
+        previous = a["brief"]["coupled"]
+        w.need(rules[:len(previous)] == previous, "preserve earlier rules")
+        return dict(baseline=original, trial=final, declared=rules, input_sha256=w.sha256(edited).hexdigest(),
+                    **additional_controls(before, after, rules, root))
+    rule, = rules
+    proof = w.joint_return(before, after, rule, root)
+    proof["geometry"] = w.layer_geometry(after["design"]["solution"], root)
+    rejected = {}
+
+    def check(name, reason, change):
+        q = deepcopy(after)
+        sol = q["design"]["solution"]
+        row = sol["diagnostic"]["rounds"][-1]
+        event = row["stitch_exchange"][0]
+        change(sol, row, event)
+        reject(name, reason, lambda: w.joint_return(before, q, rule, root), rejected)
+
+    check("accept_intermediate", "joint turn", lambda s, r, e: e.pop("joint_turn"))
+    check("wrong_return", "joint exchange", lambda s, r, e: e["return"].reverse())
+    check("wrong_pair", "joint turn",
+          lambda s, r, e: e["joint_turn"][0]["pair_pivot"][0]["near"].reverse())
+    check("double_count", "joint debit", lambda s, r, e: r.update(cost=r["cost"]+e["joint_turn"][0]["cost"]))
+    check("missing_charge", "joint debit", lambda s, r, e: r["charges"].popitem())
+    check("wrong_trial", "joint turn", lambda s, r, e: e["joint_turn"][0].update(expanded=r["expanded"]-1))
+    check("same_revision", "joint copper", lambda s, r, e: s.update(revision=before["design"]["solution"]["revision"]))
+    check("changed_copper", "joint copper", lambda s, r, e: s["routes"].reverse())
+    check("wrong_pin", "joint upstream", lambda s, r, e: s["pins"][0].update(at=[0, 0]))
+    check("wrong_budget", "work ledger", lambda s, r, e: s["diagnostic"].update(remaining=0))
+    reject("wrong_radius", "joint upstream",
+           lambda: w.joint_return(before, after, dict(rule, stitch=rule["stitch"]-1), root), rejected)
+    return dict(baseline=original, trial=final, declared=rule, input_sha256=w.sha256(edited).hexdigest(),
+                rejected=rejected, **proof)
+
+
+def joint_sweep(baseline, trial, exe, root=Path(".")):
+    """Replay the edited project, explicit router checkpoints and malformed requests."""
+    import time
+    from common_024 import run, sha, read
+    from composition import cost
+    from hardware_037 import tokenizer
+
+    raw, source, original = w.cold(baseline)
+    edited, after, _ = w.cold(trial)
+    if "coupled" in json.loads(raw)["brief"]:
+        return additional_sweep(baseline, trial, exe, root)
+    template = json.loads(edited)
+    before = source["design"]["solution"]
+    final = after["design"]["solution"]
+    q = after["design"]["request"]
+    selected, = template["brief"]["coupled"]
+    debit = w.joint_debit(before, final)
+    engine, bpe = sha(exe), tokenizer()
+    prior = read(baseline.parent / (baseline.name+"-priority.json"))
+    old = {r["radius_um"]: r for r in prior["return_limits"]["rows"] if "connected" in r}
+    radius = selected["stitch"]
+    w.need(prior["engine"] == original["engine"] and old[radius]["request"] == w.digest(q), "old radius source")
+    restore = max(old)
+    rows, caps, invalid = [], [], []
+
+    def measured(request):
+        wire = []
+        started = time.perf_counter()
+        result = run(request, exe=exe, strict=False, wire=wire)
+        seconds = time.perf_counter()-started
+        w.need(sha(exe) == engine, "joint control engine")
+        return result, dict(request=w.digest(request), cost=dict(seconds=seconds, **cost(wire, bpe)))
+
+    def project(rules):
+        return dict(template, brief=dict(template["brief"], coupled=rules))
+
+    for r in sorted({radius-1, *old}):
+        rule = dict(selected, stitch=r)
+        spec = project([rule]) if r != restore else json.loads(raw)
+        answer, entry = measured(spec)
+        sol = answer["design"]["solution"]
+        facts = w.audit(answer, root)
+        request = answer["design"]["request"]
+        fixed, check = measured(dict(op="check", board=request["board"], routes=before["routes"]))
+        w.need(not facts["failed"] and not facts["skipped"] and answer["holds"] == source["holds"],
+               "return sweep timing")
+        if r in old:
+            previous = old[r]
+            w.need(previous["request"] == w.digest(request) and fixed.get("geometry_drc")
+                   and fixed["open"] == before["open"] and not fixed["qualified"], "replayed radius")
+            if r == restore:
+                w.need(answer == dict(source, elapsed_us=answer["elapsed_us"]), "joint restore")
+            else:
+                w.joint_return(source, answer, rule, root)
+                w.need(set(previous["open"])-set(sol["open"]) == {debit["exchange"], debit["turn"]},
+                       "joint gain")
+                if r == radius:
+                    w.need(answer == dict(after, elapsed_us=answer["elapsed_us"]), "joint cold replay")
+            entry.update(previous=previous)
+        else:
+            expected = deepcopy(q)
+            row, = [c for c in expected["board"]["coupled"] if set(c["nets"]) == set(selected["nets"])]
+            row["stitch"] = r
+            w.need(request == expected and fixed.get("error") == "E_HDI pair return"
+                   and sol["open"] == old[radius]["open"]
+                   and w.digest([final["key"], sol["routes"]]) == old[radius]["revision"], "return lower bound")
+        rows.append(dict(**entry, radius_um=r, revision=sol["revision"], connected=sol["connected"],
+                         expanded=sol["expanded"], open=sol["open"], checked=len(facts["passed"]),
+                         fixed=dict(**check, error=fixed.get("error"))))
+
+    diag = final["diagnostic"]
+    exchange = before["diagnostic"]["rounds"][-2]["charges"]
+    ledger = {k: v-debit["charges"].get(k, 0) for k, v in diag["work"].items()}
+    top = final["expanded"]
+    middle = top-debit["turn_cost"]
+    for budget in (debit["prefix"], middle-1, middle, top-1, top):
+        sol, entry = measured(dict(q, board_limit=budget))
+        history = sol["diagnostic"]
+        last = history["rounds"][-1]
+        stats = w.inspect(sol)
+        w.need(sol["board"] == final["board"] and sol["pins"] == final["pins"] and sol["key"] == final["key"]
+               and sol["geometry_drc"] and not sol["qualified"] and not sol["measured"]
+               and w.digest([sol["key"], sol["routes"]]) == sol["revision"]
+               and budget == sol["expanded"] == sum(history["work"].values()) and history["remaining"] == 0
+               and all(0 <= x <= q["board"]["budget"] for x in history["work"].values())
+               and stats["remaining"] == sol["open"] and stats["connected_centers"] == sol["connected"]
+               and not stats["above"] and not stats["unevaluated"], "joint cap audit")
+        same_prefix = history["rounds"][:-1] == diag["rounds"][:-1]
+        if budget != debit["prefix"]:
+            w.need(same_prefix and last["cost"] == budget-debit["prefix"] == sum(last["charges"].values())
+                   and history["work"] == {k: v+last["charges"].get(k, 0) for k, v in ledger.items()},
+                   "joint cap ledger")
+            if budget == top:
+                w.need(all(sol[k] == final[k] for k in ("revision", "routes", "open"))
+                       and history == dict(diag, remaining=0), "joint commit")
+            else:
+                event, = last["stitch_exchange"]
+                w.need(not event["accepted"] and event["issue"] and sol["revision"] == old[radius]["revision"]
+                       and sol["open"] == old[radius]["open"], "joint rollback")
+                if budget == middle-1:
+                    w.need("joint_turn" not in event and event["slides"][-1]["issue"], "abort exchange")
+                elif budget == middle:
+                    w.need(event["joint_turn"] == [] and last["charges"] == exchange, "abort before turn")
+                else:
+                    from collections import Counter
+                    inner, = event["joint_turn"]
+                    w.need(Counter(exchange)+Counter(inner["charges"]) == last["charges"], "nested rollback debit")
+                    turn, = inner["pair_pivot"]
+                    w.need(not turn["accepted"] and turn["issue"] and 0 < turn["joined"]
+                           < before["diagnostic"]["rounds"][-1]["pair_pivot"][0]["joined"]
+                           and inner["cost"] == sum(inner["charges"].values()) == debit["turn_cost"]-1
+                           and inner["expanded"] == budget, "abort turn")
+        caps.append(dict(**entry, budget=budget, same_prefix=same_prefix, connected=sol["connected"],
+                         revision=sol["revision"], open=sol["open"], stage=last))
+
+    for label, changes in (
+        ("empty", []), ("duplicate", [selected, dict(selected, nets=selected["nets"][::-1])]),
+        ("unknown", [dict(selected, nets=["UNBOUND", selected["nets"][1]])]),
+        ("zero", [dict(selected, stitch=0)]), ("looser", [dict(selected, stitch=restore+1)]),
+        ("extra_field", [dict(selected, pitch=999)]),
+    ):
+        answer, entry = measured(project(changes))
+        w.need(answer.get("error") and not answer.get("written") and "route_screen" not in answer,
+               "invalid pair rule")
+        invalid.append(dict(**entry, case=label, error=answer["error"]))
+    return dict(engine=engine, prior=original["engine"], radii=rows, budgets=caps, rejected=invalid)
 
 
 def verify(baseline, trial, root=Path("."), *, prefix_sha256=None):
@@ -2480,12 +2751,17 @@ if __name__ == "__main__":
     parser.add_argument(
         "--sweep", type=Path, help="also replay explicit layer or priority controls with this executable"
     )
+    parser.add_argument("--return-edit", action="store_true", help="verify tightened common-return rules")
     q = parser.parse_args()
     if bool(q.repeat) != bool(q.compact):
         parser.error("supply both --repeat and --compact")
-    report = verify(q.baseline, q.trial, q.root, prefix_sha256=q.prefix_sha256)
+    if q.return_edit and q.prefix_sha256:
+        parser.error("a return edit cannot also specify a face checkpoint")
+    report = (verify_joint(q.baseline, q.trial, q.root) if q.return_edit else
+              verify(q.baseline, q.trial, q.root, prefix_sha256=q.prefix_sha256))
     if q.repeat:
         report["cold"] = verify_runs(q.trial, q.repeat, q.compact)
     if q.sweep:
-        report["control_trials"] = control_layers(q.baseline, q.trial, q.sweep, q.root)
+        sweep = joint_sweep if q.return_edit else control_layers
+        report["control_trials"] = sweep(q.baseline, q.trial, q.sweep, q.root)
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))

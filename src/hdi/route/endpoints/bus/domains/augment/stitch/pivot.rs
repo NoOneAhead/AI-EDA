@@ -150,6 +150,12 @@ impl Exchange {
     }
 }
 
+pub(super) fn possible(b: &Board, runs: &[Run], pin: &Pin, plan: ReturnPlan) -> bool {
+    turn::find(b, runs, pin)
+        .iter()
+        .any(|t| plan.allows(t.from, t.corner, t.to))
+}
+
 pub(in crate::hdi::route::endpoints::bus) fn run(
     b: &Board,
     m: &mut Meter,
@@ -157,6 +163,18 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
     open: &mut Vec<String>,
     g: &Goals,
     history: &mut Vec<Value>,
+) {
+    search(b, m, runs, open, g, history, ReturnPlan::Direct)
+}
+
+pub(super) fn search(
+    b: &Board,
+    m: &mut Meter,
+    runs: &mut Vec<Run>,
+    open: &mut Vec<String>,
+    g: &Goals,
+    history: &mut Vec<Value>,
+    plan: ReturnPlan,
 ) {
     if !g.transfer
         || !g.retune
@@ -186,7 +204,9 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                 continue;
             }
             for pivot in turn::find(b, runs, p) {
-                if m.layers.as_ref().is_some_and(|s| !s.contains(&pivot.layer)) {
+                if !plan.allows(pivot.from, pivot.corner, pivot.to)
+                    || m.layers.as_ref().is_some_and(|s| !s.contains(&pivot.layer))
+                {
                     continue;
                 }
                 for offer in offers(b, runs, g, far, pivot.h) {
@@ -234,6 +254,9 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                             *runs = next;
                             row["accepted"] = json!(true);
                             trials.push(row);
+                            if matches!(plan, ReturnPlan::Turn { .. }) {
+                                break 'target;
+                            }
                             continue 'target;
                         }
                         Err(e) => row["issue"] = json!(e),

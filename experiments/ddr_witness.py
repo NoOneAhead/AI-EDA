@@ -2237,6 +2237,18 @@ def retry_proof(old, new, root, ranks, required):
                       "Availability of internal fanouts is reported by the solver.")
 
 
+def power_delta(old, new, before, after):
+    prev, r0 = pair_mohm(old, before)
+    nxt, r1 = pair_mohm(new, after)
+    need(prev.keys() == nxt.keys(), "stitch power terminals")
+    delta = {p: nxt[p]-v for p, v in prev.items()}
+    return dict(pairs=len(prev), increased=sum(v > 1e-7 for v in delta.values()),
+                before_max_mohm=round(max(prev.values()), 6),
+                after_max_mohm=round(max(nxt.values()), 6),
+                worst_delta_mohm=round(max(delta.values()), 6),
+                residual_below_1e_7=max(r0, r1) < 1e-7)
+
+
 def stitch_proof(old, new, prior, now, changed):
     """Rebuild first-hole ownership and the translated timing section from the two copper graphs."""
 
@@ -2344,15 +2356,7 @@ def stitch_proof(old, new, prior, now, changed):
                           worst_delta_um=max((nxt[p]-w for p, w in prev.items()), default=None))
     resistance = {}
     for net in sorted(set(e["patches"]) & supplies):
-        prev, r0 = pair_mohm(old, prior[net])
-        nxt, r1 = pair_mohm(new, now[net])
-        need(prev.keys() == nxt.keys(), "stitch power terminals")
-        delta = {p: nxt[p]-v for p, v in prev.items()}
-        resistance[net] = dict(pairs=len(prev), increased=sum(v > 1e-7 for v in delta.values()),
-                               before_max_mohm=round(max(prev.values()), 6),
-                               after_max_mohm=round(max(nxt.values()), 6),
-                               worst_delta_mohm=round(max(delta.values()), 6),
-                               residual_below_1e_7=max(r0, r1) < 1e-7)
+        resistance[net] = power_delta(old, new, prior[net], now[net])
     ledger = stitch_debit(old, new, changed, target)
     return dict(added=target, row=line, pull_to=short, ground_terminals=len(power_pins),
                 nominal_resistance=resistance,
@@ -2675,6 +2679,131 @@ def compare_mesh(before, after, root):
         holds=after["holds"],
         scope="Same-board reroute. Nominal geometry only. No electrical, CAM or release qualification.",
     )
+
+
+def additional_returns(before, after, rules, root=Path(".")):
+    """Check simultaneous radius edits, differential geometry and every displaced terminal."""
+    from copy import deepcopy
+
+    a, b = before["design"], after["design"]
+    old, new = a["solution"], b["solution"]
+    expected = deepcopy(a["request"])
+    declared = {frozenset(r["nets"]): r["stitch"] for r in rules}
+    need(len(declared) == len(rules) and all(r.keys() == {"nets", "stitch"} for r in rules), "return list")
+    tightened = []
+    for pair in expected["board"]["coupled"]:
+        value = declared.pop(frozenset(pair["nets"]), pair["stitch"])
+        need(type(value) is int and 0 < value <= pair["stitch"], "return bound")
+        if value < pair["stitch"]:
+            tightened.append(pair["nets"])
+        pair["stitch"] = value
+    need(not declared and len(tightened) > 1 and b == dict(a, request=expected, solution=new)
+         and new["pins"] == old["pins"] and new["key"] != old["key"] and new["revision"] != old["revision"]
+         and after == dict(before, design=b, route_screen=after["route_screen"], elapsed_us=after["elapsed_us"])
+         and after["route_screen"] == dict(before["route_screen"], copper=after["route_screen"]["copper"],
+                                            return_screen=after["route_screen"]["return_screen"]), "return upstream")
+    x, y = audit(before, root), audit(after, root)
+    need(x["paths"] == y["paths"] and not y["failed"] and not y["skipped"] and old["open"] == new["open"]
+         and old["coupled"] == new["coupled"] and x["connected"] == y["connected"] == y["physical_connected"],
+         "return timing")
+    first, last = [{r["net"]: r for r in s["routes"]} for s in (old, new)]
+    ground = new["board"]["ground"]
+    changed = sorted(k for k in first if first[k] != last.get(k))
+    need(first.keys() == last.keys() and ground in changed, "return owners")
+    pairs = []
+    for doc, sol, routes in ((before, old, first), (after, new, last)):
+        return_projection(sol)
+        interruptions, distant, stub = sol["return_risk"]
+        need(doc["route_screen"]["return_screen"] == dict(interruptions=interruptions, distant_vias=distant,
+             unused_wall_um=stub, verified=False), "return screen")
+        pairs.append([dict(nets=spec["nets"], **check_pivot_pair(sol, spec, routes))
+                      for spec in sol["board"]["coupled"]])
+    for original, revised in zip(*pairs, strict=True):
+        if original["nets"] in tightened:
+            need(max(original["return_um"]) > revised["limit_um"] >= max(revised["return_um"]),
+                 "return improvement")
+    pins = [p for p in new["pins"] if p["net"] == ground]
+    planes = [plane_distances(r[ground], pins) for r in (first, last)]
+    need(planes[0] == planes[1], "ground escape")
+    paths, power = {}, {}
+    for name in changed:
+        if name == ground:
+            continue
+        pre, post = [tree_distances(s, r[name]) for s, r in ((old, first), (new, last))]
+        need(pre.keys() == post.keys(), "return endpoints")
+        paths[name] = dict(pairs=len(pre), before_max_um=max(pre.values()), after_max_um=max(post.values()),
+                           worst_delta_um=max(post[p]-v for p, v in pre.items()))
+        if name in new["diagnostic"]["domains"]["power"]:
+            power[name] = power_delta(old, new, first[name], last[name])
+    return dict(board=new["key"], revision=new["revision"], prior_revision=old["revision"],
+                connected=y["connected"], open=new["open"], checked=len(new["board"]["pairs"]),
+                expanded=new["expanded"], budget=y["budget"], changed=changed, paths=paths, power=power,
+                ground_terminals=len(pins), ground_vias=[len(r[ground]["vias"]) for r in (first, last)],
+                pairs=pairs, risk=[old["return_risk"], new["return_risk"]], holds=after["holds"],
+                scope="Geometry and nominal pair resistance only. No loading, thermal or impedance result.")
+
+
+def joint_debit(original, sol):
+    """The nested turn is a sub-total. Count its work once, including shared nets."""
+    from collections import Counter
+
+    exchange, turn = original["diagnostic"]["rounds"][-2:]
+    prior, joined = sol["diagnostic"]["rounds"][-2:]
+    need("stitch_exchange" in joined and len(joined["stitch_exchange"]) == 1, "missing joint return")
+    event = dict(joined["stitch_exchange"][0])
+    nested = event.pop("joint_turn", [])
+    need(exchange["stitch_exchange"] == [event] and event["accepted"], "joint exchange")
+    need(nested == [dict(turn, expanded=joined["expanded"])]
+         and turn["pair_pivot"][0]["accepted"], "joint turn")
+    charges = Counter(exchange["charges"]) + Counter(turn["charges"])
+    need(joined["charges"] == dict(charges) and all(type(x) is int and x > 0 for x in charges.values())
+         and joined["cost"] == sum(charges.values()) == exchange["cost"] + turn["cost"]
+         and joined["expanded"] == sol["expanded"] == prior["expanded"] + joined["cost"], "joint debit")
+    return dict(prefix=prior["expanded"], cost=joined["cost"], charges=dict(charges),
+                exchange=event["net"], turn=turn["pair_pivot"][0]["net"], turn_cost=turn["cost"])
+
+
+def joint_return(before, after, limit, root=Path(".")):
+    """Bind a declared radius change to the same placed board and both original accepted geometry edits."""
+    from copy import deepcopy
+
+    a, b = before["design"], after["design"]
+    old, new = a["solution"], b["solution"]
+    q = deepcopy(a["request"])
+    rules = q["board"]["coupled"]
+    match = [i for i, r in enumerate(rules) if set(r["nets"]) == set(limit["nets"])]
+    need(len(match) == 1 and limit.keys() == {"nets", "stitch"} and type(limit["stitch"]) is int
+         and 0 < limit["stitch"] < rules[match[0]]["stitch"], "joint declaration")
+    spec = rules[match[0]]
+    spec["stitch"] = limit["stitch"]
+    need(q == b["request"] and b == dict(a, request=q, solution=new)
+         and old["pins"] == new["pins"] and old["key"] != new["key"]
+         and after == dict(before, design=b, route_screen=after["route_screen"], elapsed_us=after["elapsed_us"])
+         and after["route_screen"] == dict(before["route_screen"], copper=after["route_screen"]["copper"]),
+         "joint upstream")
+    need(old["routes"] == new["routes"] and old["open"] == new["open"]
+         and old["coupled"] == new["coupled"] and new["revision"] != old["revision"], "joint copper")
+    debit = joint_debit(old, new)
+    x, y = audit(before, root), audit(after, root)
+    need(x["paths"] == y["paths"] and not y["failed"] and not y["skipped"]
+         and x["physical_connected"] == y["connected"] == y["physical_connected"], "joint timing")
+    return_projection(new)
+    pair = check_pivot_pair(new, new["board"]["coupled"][match[0]], {r["net"]: r for r in new["routes"]})
+    event = new["diagnostic"]["rounds"][-1]["stitch_exchange"][0]
+    move, = event["joint_turn"][0]["pair_pivot"]
+    ground = next(r for r in new["routes"] if r["net"] == new["board"]["ground"])
+    old_hole, now = event["return"]
+    first, corner, tip = move["near"]
+    radii = [max(math.dist(h, p) for p in pts) for h, pts in
+             ((old_hole, [first, corner]), (now, [first, corner]), (now, [corner, tip]))]
+    need(set(move["pair"]) == set(spec["nets"]) and debit["turn"] != debit["exchange"]
+         and now in [v["at"] for v in ground["vias"]]
+         and max(radii[0], radii[2]) <= spec["stitch"] < radii[1], "joint return geometry")
+    return dict(board=new["key"], revision=new["revision"], prior_revision=old["revision"],
+                connected=y["connected"], open=new["open"], checked=len(new["board"]["pairs"]),
+                routes_sha256=digest(new["routes"]), expanded=new["expanded"], budget=y["budget"],
+                debit=debit, pair=pair, return_before_intermediate_after_um=radii, risk=new["return_risk"],
+                holds=after["holds"], scope="Same traces and pins under a tighter return rule. Geometry only.")
 
 
 def compare(before, after, root=Path(".")):

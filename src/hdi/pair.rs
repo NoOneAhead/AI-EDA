@@ -43,6 +43,81 @@ impl Pair {
         Ok([[pin(0, 0)?, pin(0, 1)?], [pin(1, 0)?, pin(1, 1)?]])
     }
 }
+// Generated boards retain their own pin assignment and pair geometry.
+// Only a tighter common-return radius can be supplied by the brief.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ReturnLimit {
+    nets: [String; 2],
+    stitch: i32,
+}
+
+pub(super) fn check_limits(limits: &[ReturnLimit]) -> Res<()> {
+    let mut seen = Set::new();
+    require(
+        !limits.is_empty()
+            && limits.iter().all(|r| {
+                (1..=10000).contains(&r.stitch) && r.nets.iter().all(|k| ident(k) && seen.insert(k))
+            }),
+        "unique differential nets and positive stitch radius required",
+    )
+}
+
+pub(super) fn tighten(rows: &Value, limits: &[ReturnLimit]) -> V {
+    check_limits(limits)?;
+    let mut adjusted = rows.clone();
+    let pairs = adjusted
+        .as_array_mut()
+        .ok_or("E_PAIR missing coupled rules")?;
+    for limit in limits {
+        let [a, b] = &limit.nets;
+        let row = pairs
+            .iter_mut()
+            .find(|r| {
+                let n = &r["nets"];
+                (n[0] == *a && n[1] == *b) || (n[0] == *b && n[1] == *a)
+            })
+            .ok_or("E_PAIR unknown differential pair")?;
+        require(
+            limit.stitch <= parse::<i32>(&row["stitch"])?,
+            "pair return relaxation",
+        )?;
+        row["stitch"] = json!(limit.stitch);
+    }
+    Ok(adjusted)
+}
+
+#[test]
+fn return_limits_preserve_polarity_and_reject_partial_application() {
+    let source = json!([
+        {"nets":["P","N"],"stitch":1500,"pitch":260},
+        {"nets":["T","B"],"stitch":1200,"pitch":280}
+    ]);
+    let apply = |v: Value| -> V { tighten(&source, &parse::<Vec<ReturnLimit>>(&v)?) };
+    let one = json!({"nets":["N","P"],"stitch":1300});
+    let mut target = source.clone();
+    target[0]["stitch"] = json!(1300);
+    assert_eq!(apply(json!([one])).unwrap(), target);
+    target[1]["stitch"] = json!(1100);
+    assert_eq!(
+        apply(json!([one,{"nets":["T","B"],"stitch":1100}])).unwrap(),
+        target
+    );
+    for bad in [
+        json!([]),
+        json!([one, one]),
+        json!([one,{"nets":["P","N"],"stitch":1200}]),
+        json!([one,{"nets":["T","Z"],"stitch":1100}]),
+        json!([one,{"nets":["T","B"],"stitch":1201}]),
+        json!([{"nets":["P","N"],"stitch":0}]),
+        json!([{"nets":["P","P"],"stitch":1000}]),
+        json!([{"nets":["P","N"],"stitch":1100,"pitch":200}]),
+    ] {
+        assert!(apply(bad).is_err());
+        assert_eq!(source[0]["stitch"], 1500);
+    }
+}
+
 pub fn validate(b: &Board) -> Res<()> {
     let mut used = Set::new();
     for c in &b.d.coupled {

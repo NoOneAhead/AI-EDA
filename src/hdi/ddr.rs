@@ -30,6 +30,8 @@ struct Request {
     boot: String,
     stage: String,
     #[serde(default)]
+    coupled: Vec<pair::ReturnLimit>,
+    #[serde(default)]
     detail: bool,
     #[serde(default)]
     coupon: Option<String>,
@@ -235,6 +237,10 @@ pub(super) fn run(q: &Value) -> V {
 
 fn assemble(q: &Value, corridor: bool) -> V {
     let mut r: Request = parse(q)?;
+    require(
+        q.get("coupled").is_none() || (r.stage == "place" && !r.coupled.is_empty()),
+        "return limits need a placed board",
+    )?;
     let b = book()?;
     let selected = requirements(&r, &b)?;
     let lib = library()?;
@@ -305,6 +311,11 @@ fn assemble(q: &Value, corridor: bool) -> V {
         return Ok(ans);
     }
     let mut board = bus::board(&design, &r)?;
+    // Keep the original component keepout even when a closer ground
+    // return is requested. Bind the new limits before choosing route layers.
+    let tightened = (!r.coupled.is_empty())
+        .then(|| pair::tighten(&board["coupled"], &r.coupled))
+        .transpose()?;
     let placement = place::arrange(
         &mut board,
         &design,
@@ -313,6 +324,9 @@ fn assemble(q: &Value, corridor: bool) -> V {
         &lib,
         &b.interfaces["mpu"]["limits"],
     )?;
+    if let Some(pairs) = tightened {
+        board["coupled"] = pairs;
+    }
     let layers = corridor.then(|| hardware::assign(&mut board)).transpose()?;
     let compiled = Board::compile(parse(&board)?, &lib)?;
     verify_ports(&compiled, &design.a)?;

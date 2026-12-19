@@ -397,6 +397,7 @@ fn plan_project(req: &Request) -> V {
                         k.as_str(),
                         "op" | "text"
                             | "instances"
+                            | "coupled"
                             | "size_mm"
                             | "layers"
                             | "stage"
