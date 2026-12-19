@@ -3,7 +3,7 @@
 use super::*;
 use std::{cmp::Reverse, collections::BinaryHeap};
 type Key = (Pt, usize);
-pub(super) mod joint;
+pub(in crate::hdi) mod joint;
 
 fn through(p: &Pin) -> bool {
     p.land.as_ref().is_some_and(|a| a.pth_um.is_some())
@@ -216,6 +216,7 @@ fn traverse(
     None
 }
 
+#[derive(Clone)]
 struct Router<'a> {
     w: World<'a>,
     copper: Map<String, Run>,
@@ -405,70 +406,120 @@ pub(super) fn route_with(
             limit: 350000,
             first: &Set::new(),
             grow: false,
+            prefix: None,
         },
     )
 }
 
-pub(in crate::hdi) struct Trial<'a> {
+// A trial may reuse only the immutable bypass prefix on the same
+// board. The per-net limits retain the costs of that prefix, while the
+// board budget charges actual work just once for the entire placement.
+pub(in crate::hdi) struct Prefix<'a> {
+    links: &'a [(String, String, i32, i32)],
+    router: Router<'a>,
+    rows: Vec<Value>,
+    linked: Set<usize>,
+}
+pub(in crate::hdi) struct Trial<'a, 'b> {
     pub limit: usize,
     pub first: &'a Set<String>,
     pub grow: bool,
+    pub prefix: Option<&'a mut Option<Prefix<'b>>>,
 }
-pub(in crate::hdi) fn budgeted(
-    b: &Board,
-    bypass: &[(String, String, i32, i32)],
+pub(in crate::hdi) fn budgeted<'b>(
+    b: &'b Board,
+    bypass: &'b [(String, String, i32, i32)],
     rear: bool,
     priority: &Set<String>,
     ties: &[(String, String, i32, i32)],
     narrow_first: bool,
-    Trial { limit, first, grow }: Trial<'_>,
+    Trial {
+        limit,
+        first,
+        grow,
+        prefix,
+    }: Trial<'_, 'b>,
 ) -> V {
-    let mut router = Router {
-        w: World::new(b)?,
-        counts: Map::new(),
-        remain: limit,
-        missed: vec![],
-        prelinked: Set::new(),
-        copper: b
-            .nets
-            .keys()
-            .map(|k| {
-                (
-                    k.clone(),
-                    Run {
-                        net: k.clone(),
-                        ..Run::default()
-                    },
-                )
-            })
-            .collect(),
-    };
     let find = |name: &str| {
         b.pins
             .iter()
             .position(|p| p.id == name)
             .ok_or_else(|| format!("E_CARRIER absent pin {name}"))
     };
-    let mut rows = vec![];
-    let mut linked = Set::new();
-    for (cap, lead, radius, limit) in bypass {
-        let (i, j) = (find(cap)?, find(lead)?);
-        let (start, end) = (&b.pins[i], &b.pins[j]);
-        let distance = (start.at.d2(end.at) as f64).sqrt();
+    let (mut router, rows, linked) = if let Some(Some(saved)) = prefix.as_deref() {
         require(
-            start.l == 1 && end.l == 1 && start.net == end.net && distance <= f64::from(*radius),
-            "local bypass centers",
+            std::ptr::eq(saved.router.w.b, b) && saved.links == bypass,
+            "different bypass prefix",
         )?;
-        let n = router.join(j, Some(i), true)?;
-        if n.is_some() {
-            linked.insert(j);
-            router.prelinked.extend([(i, j), (j, i)]);
-        }
-        rows.push(
-            json!({"from":cap,"to":lead,"net":start.net,"center_um":distance,"trace_um":n,
+        let mut router = saved.router.clone();
+        router.remain = limit;
+        (router, saved.rows.clone(), saved.linked.clone())
+    } else {
+        let mut router = Router {
+            w: World::new(b)?,
+            counts: Map::new(),
+            remain: limit,
+            missed: vec![],
+            prelinked: Set::new(),
+            copper: b
+                .nets
+                .keys()
+                .map(|k| {
+                    (
+                        k.clone(),
+                        Run {
+                            net: k.clone(),
+                            ..Run::default()
+                        },
+                    )
+                })
+                .collect(),
+        };
+        let mut rows = vec![];
+        let mut linked = Set::new();
+        for (cap, lead, radius, limit) in bypass {
+            let (i, j) = (find(cap)?, find(lead)?);
+            let (start, end) = (&b.pins[i], &b.pins[j]);
+            let distance = (start.at.d2(end.at) as f64).sqrt();
+            require(
+                start.l == 1
+                    && end.l == 1
+                    && start.net == end.net
+                    && distance <= f64::from(*radius),
+                "local bypass centers",
+            )?;
+            let n = router.join(j, Some(i), true)?;
+            if n.is_some() {
+                linked.insert(j);
+                router.prelinked.extend([(i, j), (j, i)]);
+            }
+            rows.push(
+                json!({"from":cap,"to":lead,"net":start.net,"center_um":distance,"trace_um":n,
             "radius_um":radius,"trace_limit_um":limit,"ok":n.is_some_and(|t|t<=i64::from(*limit))}),
-        );
-    }
+            );
+        }
+        if prefix.is_some() && rows.iter().any(|v| v["ok"] != true) {
+            // The required top connection is determined solely by the placement
+            // and this prefix. Signal order and downstream tree growth cannot
+            // change it. Keep all spent work and the actual partial copper.
+            let runs = router.copper.into_values().collect::<Vec<_>>();
+            let open = b.verify(&runs)?;
+            return Ok(
+                json!({"ok":false,"connected":b.nets.len()-open.len(),"open":open,
+            "missed":router.missed,"expanded":limit-router.remain,"counts":router.counts,
+            "reserved":[],"routes":runs,"bypass":rows,"clock":[],"stopped":"bypass"}),
+            );
+        }
+        if let Some(slot) = prefix {
+            *slot = Some(Prefix {
+                links: bypass,
+                router: router.clone(),
+                rows: rows.clone(),
+                linked: linked.clone(),
+            });
+        }
+        (router, rows, linked)
+    };
     for (a, z, _, _) in ties {
         let (i, j) = (find(a)?, find(z)?);
         let (p, q) = (&b.pins[i], &b.pins[j]);

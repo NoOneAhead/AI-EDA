@@ -185,6 +185,8 @@ pub(super) struct SearchBudget {
     limit: usize,
     pub tried: usize,
     pub blocked: Option<String>,
+    pub perimeter: bool,
+    pub guide: Option<(String, String)>,
     spread: bool,
 }
 
@@ -196,6 +198,8 @@ pub(super) fn arrange(q: &Value) -> Res<Value> {
 // Malformed decks and exhausted budgets keep their original error.
 pub(super) fn measured(q: &Value, meter: &mut SearchBudget, spread: bool) -> Res<Value> {
     *meter = SearchBudget {
+        guide: meter.guide.take(),
+        perimeter: meter.perimeter,
         spread,
         ..SearchBudget::default()
     };

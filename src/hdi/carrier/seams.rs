@@ -344,6 +344,34 @@ fn plane_escape(b: &Board, r: &Run, i: usize, arm: (usize, Pt, usize), out: &mut
     }
 }
 
+// Near a second trace, the admissible interval can lie entirely
+// between the standard offsets. Include the measured clearance deficit
+// as a trial; all affected layers still pass the full board check.
+fn via_offsets(b: &Board, r: &Run, i: usize, private: bool) -> Vec<i32> {
+    let mut steps = vec![5, 10, 25, b.d.grid];
+    if !private {
+        return steps;
+    }
+    let via = &r.vias[i];
+    let mut offsets = Set::new();
+    for l in [1, b.n()] {
+        if !via.layers().contains(&l) || via.nfp.contains(&l) {
+            continue;
+        }
+        let disc = Shape::circle(via.at, via.pad(l));
+        for Feature(s, _) in features(b, r, l) {
+            if !disc.touches(s) && disc.too_close(s, b.d.gap) {
+                let short = (f64::from(b.d.gap) - disc.clearance(s)).ceil() as i32;
+                if short > 0 && short <= b.d.gap && !steps.contains(&short) {
+                    offsets.insert(short);
+                }
+            }
+        }
+    }
+    steps.extend(offsets.into_iter().take(4));
+    steps
+}
+
 fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
     use eco::local::paths;
     let mut out = vec![];
@@ -445,7 +473,7 @@ fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
                 {
                     return out;
                 }
-                for step in [5, 10, 25, b.d.grid] {
+                for step in via_offsets(b, r, i, private) {
                     for (dx, dy) in [
                         (1, 0),
                         (-1, 0),

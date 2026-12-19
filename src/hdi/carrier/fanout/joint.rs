@@ -2,7 +2,7 @@
 //! vias and reconnect the portions of ground displaced by the signal.
 use super::*;
 mod multiple;
-pub(in crate::hdi) use multiple::repair as multiple;
+pub(in crate::hdi) use multiple::{modules, repair as multiple};
 
 fn groups(b: &Board, r: &Run) -> Vec<Vec<Key>> {
     let mut neighbors = Map::<Key, Vec<Key>>::new();

@@ -561,6 +561,49 @@ fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
     Some(joint.plus(Pt(f(r.0, s.0), f(r.1, s.1))))
 }
 
+// The rounded end of an offset stroke can leave a sliver where two
+// parallel edges just touch. Start in the first uncovered cell beside
+// that rim. A seed alone never proves the surrounding copper is closed.
+fn tangent_seeds(a: Shape, b: Shape, items: &[Shape]) -> Vec<Pt> {
+    if a.radius <= STEP || b.radius <= STEP || a.diagonal != 0 || b.diagonal != 0 {
+        return vec![];
+    }
+    let vertical = a.lo.0 == a.hi.0;
+    let axes = |p: Pt| if vertical { Pt(p.1, p.0) } else { p };
+    let ends = |s: Shape| (axes(s.lo), axes(s.hi));
+    let (p, q) = ends(a);
+    let (u, v) = ends(b);
+    if p.1 != q.1
+        || u.1 != v.1
+        || p.0 == q.0
+        || u.0 == v.0
+        || (p.1 - u.1).abs() != a.radius + b.radius
+        || p.0.max(u.0) >= q.0.min(v.0)
+    {
+        return vec![];
+    }
+    let mut out = vec![];
+    for (x, y, lo, hi, r) in [(p, q, u, v, a.radius), (u, v, p, q, b.radius)] {
+        let level = x.1 + (lo.1 - x.1).signum() * (r - STEP);
+        let edge = (f64::from(STEP) * f64::from(2 * r - STEP)).sqrt().ceil() as i32;
+        for (end, sign) in [(x.0, -1), (y.0, 1)] {
+            let along = end + sign * (edge + STEP);
+            if !(lo.0..=hi.0).contains(&along) {
+                continue;
+            }
+            let pt = axes(Pt(along, level));
+            if !covered(items, pt)
+                && items
+                    .iter()
+                    .any(|&m| m != a && m != b && m.too_close(Shape::circle(pt, 0), 2 * STEP))
+            {
+                out.push(pt);
+            }
+        }
+    }
+    out
+}
+
 /// Candidate-only centres for two-face copper additions. The bounded flood
 /// already used by the diagonal checker resolves the same-net void outline.
 /// A missed seed is not a pass; CAM independently checks the final union.
@@ -594,6 +637,14 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
                 joined_excluded.extend(r.cells.iter().copied());
                 regions.push(r.cells);
                 continue;
+            }
+            for seed in tangent_seeds(a, b, items) {
+                if let Some(r) =
+                    gridded(items, seed, &mut cost, &mut joined_excluded, Grid::Joined)?
+                {
+                    joined_excluded.extend(r.cells.iter().copied());
+                    regions.push(r.cells);
+                }
             }
             let rim = rim_seeds(a, b, items);
             let mut fine = !rim.is_empty();
@@ -650,6 +701,23 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tangent_capsule_sliver_requires_a_closed_rim_in_both_orientations() {
+        for turn in [0, 90, 180, 270] {
+            let end = Pt(0, 0);
+            let axis = Shape::stroke(Pt(-395, 150).rotate(turn), Pt(605, 150).rotate(turn), 150);
+            let lip = Shape::stroke(end, Pt(455, 0).rotate(turn), 150);
+            let incline = Shape::stroke(end, Pt(-1025, -1025).rotate(turn), 150);
+            let via = Shape::circle(Pt(-395, 150).rotate(turn), 740);
+            let s = [axis, lip, incline, via];
+            assert!(!tangent_seeds(axis, lip, &s).is_empty());
+            assert!(!sealed(&s).unwrap().is_empty());
+            assert!(sealed(&s[..3]).unwrap().is_empty());
+            let gap = Shape::stroke(Pt(-395, 160).rotate(turn), Pt(605, 160).rotate(turn), 150);
+            assert!(tangent_seeds(gap, lip, &s).is_empty());
+        }
+    }
+
     #[test]
     fn oblique_corner_with_a_nearly_tangent_land() {
         for turn in [0, 90, 180, 270] {

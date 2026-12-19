@@ -428,7 +428,9 @@ impl Board {
     pub fn n(&self) -> usize {
         self.d.copper.len()
     }
-    pub fn compile(d: Deck, lib: &Value) -> Res<Self> {
+    /// Effective process for both placement and final copper, including
+    /// the supplier window chosen by this actual stack and drill schedule.
+    pub(super) fn process(d: &Deck, lib: &Value) -> Res<Process> {
         let mut proc: Process = parse(&lib["entries"][&d.process])?;
         let n = d.copper.len();
         if n == 2 && two_layer::accepts(d.through_um) {
@@ -439,6 +441,11 @@ impl Board {
                 .max(parse::<i32>(&rule["drill_spacing_min_um"])?);
             proc.mask_bridge = proc.mask_bridge.max(parse::<i32>(&rule["dam_min_um"])?);
         }
+        Ok(proc)
+    }
+    pub fn compile(d: Deck, lib: &Value) -> Res<Self> {
+        let proc = Self::process(&d, lib)?;
+        let n = d.copper.len();
         require(
             d.stack_allowed()
                 && matches!(d.rules.probe_opening(), 560 | 600)
@@ -765,6 +772,7 @@ pub struct Mark {
     pub via: Option<usize>,
     pub mask: Option<Shape>,
 }
+#[derive(Clone)]
 pub struct World<'a> {
     pub b: &'a Board,
     pub marks: Vec<Mark>,
@@ -792,12 +800,38 @@ impl<'a> World<'a> {
         for (i, p) in b.pins.iter().enumerate() {
             let a = p.land.as_ref().unwrap();
             let m = a.shape(p.at, a.mask);
-            require(
-                w.clear_site("", p.shape(), p.l, Some(i))
-                    && w.near(m, p.l, dam)
-                        .all(|(_, o)| o.mask.is_none_or(|u| !m.too_close(u, dam))),
-                &format!("pad/bridge {}", p.id),
-            )?;
+            let clear = w.clear_site("", p.shape(), p.l, Some(i));
+            if !clear
+                || w.near(m, p.l, dam)
+                    .any(|(_, o)| o.mask.is_some_and(|u| m.too_close(u, dam)))
+            {
+                let mut cause = "boundary or exclusion".to_string();
+                for other in w.marks.iter().filter(|mark| mark.l == p.l) {
+                    let Some(j) = other.pin else { continue };
+                    let gap = b.d.gap.max(b.spacing(&other.k));
+                    if !clear && p.shape().too_close(other.s, gap) {
+                        cause = format!(
+                            "copper {} clearance_um={:.1} minimum={gap}",
+                            b.pins[j].id,
+                            p.shape().clearance(other.s)
+                        );
+                        break;
+                    } else if let Some(mask) = other.mask
+                        && m.too_close(mask, dam)
+                    {
+                        cause = format!(
+                            "mask {} clearance_um={:.1} minimum={dam}",
+                            b.pins[j].id,
+                            m.clearance(mask)
+                        );
+                        break;
+                    }
+                }
+                return Err(format!(
+                    "E_HDI pad/bridge {} at {:?} layer {} {cause}",
+                    p.id, p.at, p.l
+                ));
+            }
             w.add(Mark {
                 k: p.net.clone(),
                 s: p.shape(),

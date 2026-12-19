@@ -604,6 +604,7 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
     let mut positions: usize = parse(&plan["placement"]["budget"])?;
     let original_positions = positions;
     let mut blocked = None;
+    let mut guide = None;
     let mut remaining = ROUTE_LIMIT;
     let step: usize = parse(&plan["placement"]["step"])?;
     let beam: usize = parse(&plan["placement"]["beam"])?;
@@ -618,6 +619,8 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
         plan["placement"]["beam"] = json!(width);
         plan["placement"]["budget"] = json!(positions);
         let mut meter = arrange::SearchBudget::default();
+        meter.guide = guide.clone();
+        meter.perimeter = blocked.is_some() && width < beam;
         let attempt = arrange::measured(&plan, &mut meter, blocked.is_some());
         positions = positions
             .checked_sub(meter.tried)
@@ -668,10 +671,13 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
         // set without changing widths or spending a second search budget.
         let mut todo =
             std::collections::VecDeque::from([(true, Set::new(), 0u8), (false, Set::new(), 0u8)]);
+
+        let mut prefix = None;
         while let Some((narrow, mut first, growth)) = todo.pop_front() {
             if remaining == 0 {
                 break;
             }
+            let reused = prefix.is_some();
             let mut v = carrier::fanout::budgeted(
                 &b,
                 links,
@@ -683,11 +689,39 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
                     limit: remaining,
                     first: &first,
                     grow: growth > 0,
+                    prefix: Some(&mut prefix),
                 },
             )?;
+            let initial: usize = parse(&v["expanded"])?;
             remaining = remaining
-                .checked_sub(parse::<usize>(&v["expanded"])?)
+                .checked_sub(initial)
                 .ok_or("E_MODULE fanout exceeded route budget")?;
+            let start = remaining;
+            let mut repairs = vec![];
+            // Preserve ordinary tree growth while the remaining endpoint
+            // orders and growth rounds look affordable. Revisit branches
+            // earlier on a constrained pose, or when we risk running out.
+            let future = 2 * todo.len() + usize::from(3 - growth) + usize::from(first.is_empty());
+            let congested =
+                blocked.is_some() || guide.is_some() || b.n() == 4 || remaining < initial * future;
+            let open_before = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
+            // Prefer growing a lone missing tree. A split final placement
+            // has no later pose to try if reordering displaced a single peer.
+            let displaced =
+                !first.is_empty() && (open_before > 2 || (meter.perimeter && first.len() > 1));
+            let early = growth == 0
+                && remaining >= 2 * initial
+                && (b.n() == 4 || open_before == 2 || displaced);
+            if narrow && congested && (growth == 1 || early) {
+                carrier::fanout::joint::modules(
+                    &b,
+                    &mut v,
+                    &json!(links),
+                    &mut remaining,
+                    &mut repairs,
+                    growth > 0 || b.n() == 4,
+                )?;
+            }
             let open = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
             let runs: Vec<Run> = parse(&v["routes"])?;
             let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
@@ -695,15 +729,48 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
             let rank = 2 * open + usize::from(!bypass) + usize::from(!pass);
             let mut row = json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
                 "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass});
+            if reused {
+                let counted: Map<String, usize> = parse(&v["counts"])?;
+                row["reused_expanded"] = json!(
+                    counted
+                        .values()
+                        .sum::<usize>()
+                        .checked_sub(initial)
+                        .ok_or("E_MODULE reused prefix budget")?
+                );
+            }
             if blocked.is_some() {
                 row["spread"] = json!(true);
                 row["placement_tried"] = json!(meter.tried);
+                if meter.perimeter {
+                    row["perimeter"] = placed["perimeter"].clone();
+                }
+            }
+            if !repairs.is_empty() {
+                row["initial_expanded"] = v["expanded"].clone();
+                row["expanded"] = json!(initial + start - remaining);
+                row["negotiated"] = json!(repairs);
             }
             if growth > 0 {
                 row["tree_round"] = json!(growth);
             }
+            // Bypass links are solved before any signal priorities. A
+            // failed mandatory link is invariant under every remaining
+            // permutation of this placement. Save the first actual result
+            // for diagnostics and give the unused work to the next pose.
+            let blocked_link = v["bypass"]
+                .as_array()
+                .and_then(|links| links.iter().find(|a| a["ok"] == false));
+            if let Some(pair) = &guide {
+                row["guide"] = json!(pair);
+            }
+            if let Some(link) = blocked_link {
+                guide = Some((parse(&link["from"])?, parse(&link["to"])?));
+                row["blocked_bypass"] = link.clone();
+                todo.clear();
+            }
             log.push(row);
-            if open > 0 && remaining > 0 {
+            if blocked_link.is_none() && open > 0 && remaining > 0 {
                 if first.is_empty() {
                     todo.push_front((narrow, parse(&v["open"])?, 0));
                 } else if narrow && b.n() == 2 && growth < 3 {
@@ -749,7 +816,7 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
     let lib = library()?;
     let (mut answer, history) = search(q, &a, &links, &lib)?;
     let mut repair = json!({});
-    if answer["open"].as_array().is_some_and(|v| !v.is_empty()) {
+    if answer["stopped"] != "bypass" && answer["open"].as_array().is_some_and(|v| !v.is_empty()) {
         route::stitch::finish(
             &mut answer,
             &lib,
@@ -773,11 +840,15 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
                 routes = trial;
             }
         }
-        let surface = if board.n() == 2 {
-            carrier::fill::repair(&board, &mut routes)?
-        } else {
+        let two = board.n() == 2;
+        let mut trim = Value::Null;
+        if !two
+            || cleanup["seams"]["held"]
+                .as_array()
+                .is_some_and(|v| !v.is_empty())
+        {
             let mut trial = routes.clone();
-            let mut trim = carrier::seams::repair::outer(&board, &mut trial, |_| true)?;
+            trim = carrier::seams::repair::assembly_outer(&board, &mut trial)?;
             if links.is_empty()
                 || carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok()
             {
@@ -786,6 +857,13 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
             } else {
                 trim["retained"] = json!(false);
             }
+        }
+        let surface = if two {
+            if !trim.is_null() {
+                cleanup["trim"] = trim;
+            }
+            carrier::fill::repair(&board, &mut routes)?
+        } else {
             let fill = carrier::fill::repair_unconstrained_outer(&board, &mut routes, &Set::new())?;
             let (updated, balanced, bridge) =
                 carrier::copper_bridge::adaptive(&board, &routes, &lib)?;
@@ -845,6 +923,136 @@ mod tests {
         compile(i, [40000, 28000], 2, resolve(i).unwrap())
             .unwrap()
             .0
+    }
+
+    #[test]
+    fn supplier_mask_is_enforced_during_placement() {
+        let source = spec(include_str!(
+            "../../../../examples/composition/regulated.json"
+        ));
+        let (a, links) = assemble(&source).unwrap();
+        let mut q = plan(&source, &a, &links).unwrap();
+        let lib = library().unwrap();
+        let placed = arrange::arrange(&q).unwrap();
+        let deck: Deck = parse(&placed["board"]).unwrap();
+        let process = Board::process(&deck, &lib).unwrap();
+        let generic: Process = parse(&lib["entries"][&deck.process]).unwrap();
+        assert!(process.mask_bridge > generic.mask_bridge);
+        q["board"]["rules"]["mask_dam_um"] = json!(process.mask_bridge - 1);
+        let mut meter = arrange::SearchBudget::default();
+        let err = arrange::measured(&q, &mut meter, false).unwrap_err();
+        assert!(err.contains("mask dam"), "{err}");
+        assert_eq!(meter.tried, 0);
+    }
+
+    #[test]
+    fn prefix_retains_net_cost_and_never_crosses_a_board_or_link_change() {
+        use carrier::fanout::{Prefix, Trial, budgeted};
+        let source = spec(include_str!(
+            "../../../../examples/composition/regulated.json"
+        ));
+        let (a, links) = assemble(&source).unwrap();
+        let lib = library().unwrap();
+        let placed = arrange::arrange(&plan(&source, &a, &links).unwrap()).unwrap();
+        let board = || Board::compile(parse(&placed["board"]).unwrap(), &lib).unwrap();
+        let b = board();
+        let other = board();
+        let mut changed = links.clone();
+        changed[0].3 = 0;
+        fn try_it<'a>(board: &'a Board, links: &'a [Link], slot: &mut Option<Prefix<'a>>) -> V {
+            budgeted(
+                board,
+                links,
+                false,
+                &Set::new(),
+                &[],
+                true,
+                Trial {
+                    limit: ROUTE_LIMIT,
+                    first: &Set::new(),
+                    grow: false,
+                    prefix: Some(slot),
+                },
+            )
+        }
+        let mut slot = None;
+        let first = try_it(&b, &links, &mut slot).unwrap();
+        assert!(slot.is_some());
+        let second = try_it(&b, &links, &mut slot).unwrap();
+        assert_eq!(first["routes"], second["routes"]);
+        assert_eq!(first["counts"], second["counts"]);
+        assert!(first["expanded"].as_u64().unwrap() > second["expanded"].as_u64().unwrap());
+        assert!(try_it(&other, &links, &mut slot).is_err());
+        assert!(try_it(&b, &changed, &mut slot).is_err());
+        let mut empty = None;
+        let rejected = try_it(&b, &changed, &mut empty).unwrap();
+        assert!(empty.is_none());
+        assert_eq!(rejected["stopped"], "bypass");
+        assert_eq!(rejected["bypass"][0]["ok"], false);
+        let runs: Vec<Run> = parse(&rejected["routes"]).unwrap();
+        assert_eq!(json!(b.verify(&runs).unwrap()), rejected["open"]);
+    }
+
+    #[test]
+    fn negotiated_signal_only_uses_unreserved_work_and_copper() {
+        let raw: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/controller.json"
+        ))
+        .unwrap();
+        let parts = &raw["brief"]["instances"];
+        let (spec, _, _) = compile(parts, [28000, 28000], 4, resolve(parts).unwrap()).unwrap();
+        let (a, links) = assemble(&spec).unwrap();
+        let lib = library().unwrap();
+        let (answer, history) = search(plan(&spec, &a, &links).unwrap(), &a, &links, &lib).unwrap();
+        let last = history.last().unwrap();
+        let repairs = last["negotiated"].as_array().unwrap();
+        assert_eq!(repairs.last().unwrap()["accepted"], true);
+        let used: usize = repairs
+            .iter()
+            .map(|v| parse::<usize>(&v["expanded"]).unwrap())
+            .sum();
+        assert_eq!(
+            last["expanded"],
+            parse::<usize>(&last["initial_expanded"]).unwrap() + used
+        );
+        let b = Board::compile(parse(&answer["board"]).unwrap(), &lib).unwrap();
+        let runs: Vec<Run> = parse(&answer["routes"]).unwrap();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        // Use the original, narrow-first order for a one-node negative control.
+        let mut prefix = None;
+        let initial = carrier::fanout::budgeted(
+            &b,
+            &links,
+            false,
+            &Set::new(),
+            &[],
+            true,
+            carrier::fanout::Trial {
+                limit: ROUTE_LIMIT,
+                first: &Set::new(),
+                grow: false,
+                prefix: Some(&mut prefix),
+            },
+        )
+        .unwrap();
+        let top: Vec<Run> = parse(&initial["routes"]).unwrap();
+        for r in &runs {
+            if b.plane(&r.net).is_some() {
+                assert_eq!(
+                    json!(r),
+                    json!(top.iter().find(|c| c.net == r.net).unwrap())
+                );
+            }
+        }
+        assert_eq!(initial["ok"], false);
+        let mut seed = initial.clone();
+        let mut left = 1;
+        let mut log = vec![];
+        carrier::fanout::joint::modules(&b, &mut seed, &json!(links), &mut left, &mut log, true)
+            .unwrap();
+        assert_eq!(left, 0);
+        assert_eq!(seed, initial);
+        assert_eq!(log[0]["accepted"], false);
     }
 
     #[test]

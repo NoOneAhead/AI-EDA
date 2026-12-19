@@ -1,5 +1,5 @@
-//! Optional pre-probe surface cleanup. Only remove 1..=3 neighbouring
-//! strokes and reconnect through a retained endpoint on the very same face.
+//! Optional pre-probe surface cleanup. Replace 1..=3 adjacent strokes
+//! on a single face. A slide may also prune a fully retraced dead end.
 //! Hints are conservative search aids. CAM must check the resulting union.
 use super::*;
 
@@ -450,6 +450,115 @@ fn inset_elbows(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32, width: i32) -> S
     out
 }
 
+// Between crowded pads, moving a whole leg can collide with a via.
+// Slide just the diagonal between the two parallel approaches. The
+// axial length is conserved and the contacts stay at both endpoints.
+fn slide_diagonal(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32) -> Set<Plan> {
+    let mut out = Set::new();
+    if s.slits.is_empty() {
+        return out;
+    }
+    for (removed, p, q) in chains(r, &s.traces, ports) {
+        if removed.len() < 2 {
+            continue;
+        }
+        let l = r.lines[removed[0]].2;
+        let d = q.minus(p);
+        let short = d.0.abs().min(d.1.abs());
+        let extra = d.0.abs().max(d.1.abs()) - short;
+        if short == 0 || extra < 2 * gap {
+            continue;
+        }
+        let dir = |n| {
+            if d.0.abs() > d.1.abs() {
+                Pt(d.0.signum() * n, 0)
+            } else {
+                Pt(0, d.1.signum() * n)
+            }
+        };
+        let old: Vec<_> = removed.iter().map(|&i| r.lines[i]).collect();
+        // A via opposite a pad can leave only a narrow interval for
+        // the elbow. Include the actual shortage beside its original
+        // axial approach, in addition to the coarse interior samples.
+        let mut stops = Set::from([gap, extra - gap, extra / 2]);
+        for &edge in &old {
+            let Some(end) = opposite(edge, p) else {
+                continue;
+            };
+            let offset = p.taxicab(end);
+            if p.plus(dir(offset)) != end {
+                continue;
+            }
+            for &(x, y) in s.slits.iter().take(8) {
+                let shift = (f64::from(gap) - x.clearance(y)).ceil() as i32;
+                for stop in [offset - shift, offset + shift] {
+                    if (gap..=extra - gap).contains(&stop) {
+                        stops.insert(stop);
+                    }
+                }
+            }
+        }
+        // A rooted tree can contain a shorter coincident stem from a
+        // previous terminal. Keep every port and branch. Prune one
+        // backtrack only if it would otherwise leave a dangling tip.
+        let attach = |p: Pt, end: Pt, cut: &mut Vec<usize>| {
+            let within = |to: Pt, joint: Pt| {
+                let a = joint.taxicab(p);
+                a > 0 && joint != to && a + joint.taxicab(to) == p.taxicab(to)
+            };
+            r.lines
+                .iter()
+                .enumerate()
+                .filter(|(i, e)| e.2 == l && !removed.contains(i))
+                .filter_map(|(i, &e)| opposite(e, p).map(|x| (i, x)))
+                .find(|&(_, x)| {
+                    within(end, x)
+                        && old.iter().any(|&e| {
+                            opposite(e, p)
+                                .is_some_and(|y| (p.0 == y.0 || p.1 == y.1) && within(y, x))
+                        })
+                })
+                .map_or(p, |(i, x)| {
+                    if cut.len() == removed.len()
+                        && !ports.contains(&p)
+                        && r.lines
+                            .iter()
+                            .filter(|&&e| e.2 == l && opposite(e, p).is_some())
+                            .count()
+                            == 2
+                    {
+                        cut.push(i);
+                    }
+                    x
+                })
+        };
+        for dist in stops {
+            let a = p.plus(dir(dist));
+            let z = q.minus(dir(extra - dist));
+            let added = vec![(p, a, l), (a, z, l), (z, q, l)];
+            if length(&added) != length(&old) || added == old {
+                continue;
+            }
+            let mut added = added;
+            let mut cut = removed.clone();
+            added[0].0 = attach(p, a, &mut cut);
+            added[2].1 = attach(q, z, &mut cut);
+            cut.sort_unstable();
+            let prev: Vec<_> = cut.iter().map(|&i| r.lines[i]).collect();
+            out.insert(Plan {
+                delta: length(&added) - length(&prev),
+                removed: cut,
+                added,
+                foot: false,
+            });
+            if out.len() == CAP {
+                return out;
+            }
+        }
+    }
+    out
+}
+
 fn compatible(old: &Run, p: &Plan, w: &World<'_>) -> bool {
     let l = p.added[0].2;
     let width = w.b.width(&old.net);
@@ -475,14 +584,18 @@ fn digest(r: &Run) -> String {
 }
 
 pub(in crate::hdi) fn outer(b: &Board, runs: &mut [Run], charge: impl FnMut(&str) -> bool) -> V {
-    search(b, runs, charge, None)
+    search(b, runs, charge, None, false)
+}
+
+pub(in crate::hdi) fn assembly_outer(b: &Board, runs: &mut [Run]) -> V {
+    search(b, runs, |_| true, None, true)
 }
 
 // Opt-in sibling of the append-only fill. Do not touch the protected
 // routes, holes, widths or branches. Keep the original bus search intact.
 pub(in crate::hdi) fn trim_outer(b: &Board, runs: &mut [Run], extra: &Set<String>) -> V {
     let blocked = fill::outer_guard(b, runs, extra)?;
-    let mut report = search(b, runs, |_| true, Some(&blocked))?;
+    let mut report = search(b, runs, |_| true, Some(&blocked), false)?;
     report["protected"] = json!(blocked);
     Ok(report)
 }
@@ -539,6 +652,7 @@ fn search(
     runs: &mut [Run],
     mut charge: impl FnMut(&str) -> bool,
     trim: Option<&Set<String>>,
+    slide: bool,
 ) -> V {
     require(
         b.d.probes.is_empty()
@@ -593,7 +707,12 @@ fn search(
                 } else {
                     Set::new()
                 };
-                for plan in plans.into_iter().chain(extra) {
+                let slides = if slide && tried + plans.len() + extra.len() < CAP {
+                    slide_diagonal(&runs[idx], &start, &ports, b.d.gap)
+                } else {
+                    Set::new()
+                };
+                for plan in plans.into_iter().chain(extra).chain(slides) {
                     if tried >= CAP || !charge(&net) {
                         held.push(json!({"net":net,"layer":l,"reason":"budget","remaining":start.count()}));
                         break 'faces;
@@ -659,6 +778,91 @@ fn search(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn diagonal_slide_preserves_endpoints_length_and_branch_points() {
+        let [p, u, v, q] = [Pt(0, 0), Pt(0, 800), Pt(200, 1000), Pt(200, 1600)];
+        let r = Run {
+            lines: vec![(p, u, 1), (u, v, 1), (v, q, 1)],
+            ..Run::default()
+        };
+        let line = Shape::stroke(p, u, 150);
+        let pad = Shape::rect(q, Pt(300, 1200));
+        let survey = Survey {
+            traces: Set::from([0]),
+            slits: Set::from([(line, pad)]),
+            ..Survey::default()
+        };
+        let planes = slide_diagonal(&r, &survey, &Set::from([p, q]), 150);
+        let mut found = false;
+        for m in planes {
+            assert_eq!(m.delta, 0);
+            assert_eq!(r.length(), replace(&r, &m.removed, &m.added).length());
+            if m.removed.len() == 3 {
+                found = true;
+                assert!(m.added.iter().any(|&edge| opposite(edge, p).is_some()));
+                assert!(m.added.iter().any(|&edge| opposite(edge, q).is_some()));
+            }
+        }
+        assert!(found);
+        assert!(slide_diagonal(&r, &survey, &Set::from([p, u, q]), 150).is_empty());
+    }
+
+    #[test]
+    fn approach_shift_includes_the_actual_slit_shortage() {
+        // Neither the midpoint nor an end sample fits the open corridor.
+        let [p, u, v, q] = [Pt(0, 0), Pt(720, 0), Pt(820, 100), Pt(1520, 100)];
+        let r = Run {
+            lines: vec![(p, u, 1), (u, v, 1), (v, q, 1)],
+            ..Run::default()
+        };
+        let arm = Shape::stroke(p, u, 150);
+        let pad = Shape::rect(q, Pt(1200, 300));
+        let survey = Survey {
+            traces: Set::from([0]),
+            slits: Set::from([(arm, pad)]),
+            ..Survey::default()
+        };
+        assert_eq!(arm.clearance(pad), 125.0);
+        let plans = slide_diagonal(&r, &survey, &Set::from([p, q]), 150);
+        let slide = plans
+            .iter()
+            .find(|m| {
+                m.removed.len() == 3 && m.added.iter().any(|&e| opposite(e, p) == Some(Pt(695, 0)))
+            })
+            .unwrap();
+        assert_eq!(
+            r.length(),
+            replace(&r, &slide.removed, &slide.added).length()
+        );
+        assert_eq!(Shape::stroke(p, Pt(695, 0), 150).clearance(pad), 150.0);
+
+        let mut branch = r.clone();
+        let join = Pt(100, 0);
+        branch.lines.push((join, p, 1));
+        let ports = Set::from([join, q]);
+        let slides = slide_diagonal(&branch, &survey, &ports, 150);
+        let short = slides.iter().find(|m| m.removed.len() == 4).unwrap();
+        let reduced = replace(&branch, &short.removed, &short.added);
+        assert_eq!(short.delta, -200);
+        assert_eq!(
+            topology(&branch.lines, 1, &ports),
+            topology(&reduced.lines, 1, &ports)
+        );
+        assert!(simple_tree(&reduced.lines));
+        let anchored = Set::from([p, join, q]);
+        assert!(
+            slide_diagonal(&branch, &survey, &anchored, 150)
+                .iter()
+                .all(|m| m.removed.len() <= 3)
+        );
+        branch.lines.push((p, Pt(0, -400), 1));
+        assert!(
+            slide_diagonal(&branch, &survey, &ports, 150)
+                .iter()
+                .all(|m| m.removed.len() <= 3)
+        );
+    }
 
     #[test]
     fn coincident_strokes_are_one_direction_but_split_routes_and_anchors_stop_search() {

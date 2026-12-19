@@ -114,7 +114,7 @@ fn endpoints(a: Ref, b: Ref, i: usize) -> Option<(Ref, Ref)> {
 
 impl<'a> Scene<'a> {
     fn new(d: &'a Deck, lib: &Value, step: i32, corridor: i32, capacity: usize) -> Res<Self> {
-        let mut process: Process = parse(&lib["entries"][&d.process])?;
+        let mut process = Board::process(d, lib)?;
         // Match Board::mask_dam during candidate generation, including
         // the within-package check before spending the placement budget.
         if let Some(dam) = d.rules.mask_dam_um {
@@ -858,6 +858,95 @@ fn share_patterns(scene: &mut Scene) -> bool {
     changed
 }
 
+// Only rank alternatives after an observed mandatory connection failed.
+// A clear L or 45-degree path is a preference, never electrical evidence.
+struct Guide {
+    a: Ref,
+    z: Ref,
+    net: String,
+    layer: usize,
+}
+impl Scene<'_> {
+    fn guide(&self, pair: &(String, String)) -> Res<Guide> {
+        let resolve = |name: &str| {
+            self.poses
+                .iter()
+                .enumerate()
+                .find_map(|(i, poses)| {
+                    poses[0]
+                        .pins
+                        .iter()
+                        .enumerate()
+                        .find(|(_, p)| p.id == name)
+                        .map(|(k, p)| ((i, Some(k)), p))
+                })
+                .ok_or_else(|| format!("E_AUTO absent pin {name}"))
+        };
+        let (a, p) = resolve(&pair.0)?;
+        let (z, q) = resolve(&pair.1)?;
+        require(
+            !p.net.is_empty() && p.net == q.net && p.l == q.l && a.0 != z.0,
+            "distinct same-face connection",
+        )?;
+        Ok(Guide {
+            a,
+            z,
+            net: p.net.clone(),
+            layer: p.l,
+        })
+    }
+    fn detour(&self, s: &State, i: usize, guide: &Guide) -> i64 {
+        let (Some(a), Some(z)) = (self.at(s, guide.a), self.at(s, guide.z)) else {
+            return 0;
+        };
+        let width = self
+            .d
+            .rules
+            .width_um
+            .get(&guide.net)
+            .copied()
+            .unwrap_or(self.d.line);
+        let space = spacing(self.d, &guide.net);
+        let placed = i == guide.a.0 || i == guide.z.0;
+        let mut best = i64::MAX;
+        for path in eco::local::paths(a, z, guide.layer) {
+            let mut count = 0i64;
+            for (j, seat) in s.iter().enumerate() {
+                let Some(seat) = seat else { continue };
+                // Once both ends are placed, score only a new obstacle.
+                if !placed && j != i {
+                    continue;
+                }
+                let pose = &self.poses[j][seat.r];
+                for pin in &pose.pins {
+                    if pin.net == guide.net
+                        || (pin.l != guide.layer
+                            && !pin.land.as_ref().is_some_and(|v| v.pth_um.is_some()))
+                    {
+                        continue;
+                    }
+                    let shape = pin.shape().shifted(seat.at);
+                    let gap = space.max(spacing(self.d, &pin.net));
+                    if path
+                        .iter()
+                        .any(|&(x, y, _)| shape.too_close(Shape::stroke(x, y, width), gap))
+                    {
+                        count += 1
+                    }
+                }
+                if count >= best {
+                    break;
+                }
+            }
+            if count == 0 {
+                return 0;
+            }
+            best = best.min(count);
+        }
+        best.min(4) * 500_000
+    }
+}
+
 pub(super) fn solve(
     d: Deck,
     lib: &Value,
@@ -869,6 +958,7 @@ pub(super) fn solve(
 ) -> Res<Value> {
     let mut scene = Scene::new(&d, lib, step, corridor, 2048)?;
     let shared = share_patterns(&mut scene);
+    let guide = meter.guide.as_ref().map(|p| scene.guide(p)).transpose()?;
     for (poses, p) in scene.poses.iter_mut().zip(&d.parts) {
         if let Some(&reserve) = escapes.get(&p.id) {
             for pose in poses {
@@ -881,72 +971,102 @@ pub(super) fn solve(
     // Prefer aligned shunt stations before comparing placement cost.
     // Keep fallback seats if an ideal landing is mechanically blocked.
     type Cost = (usize, usize, i64);
-    let mut states = vec![(Cost::default(), vec![None; n])];
+    // The last split beam keeps its centred candidates alongside
+    // seats that release space in the middle. Both debit the same meter.
+    let lanes = 1 + usize::from(meter.perimeter);
+    let mut states = vec![vec![(Cost::default(), vec![None; n])]; lanes];
     for _ in 0..n {
-        let first = &states[0].1;
+        let first = &states.iter().flatten().next().unwrap().1;
         let i = (0..n)
             .filter(|&i| first[i].is_none())
             .max_by_key(|&i| (scene.rank(first, i), std::cmp::Reverse(i)))
             .unwrap();
         let id = &d.parts[i].id;
         order.push(id.clone());
-        let mut next = vec![];
-        for (cost, mut state) in states {
-            for r in 0..scene.poses[i].len() {
-                for at in scene.seats(&state, i, r) {
-                    if meter.tried == meter.limit {
-                        return Err(format!("E_BUDGET arrange {id} tested={}", meter.tried));
-                    }
-                    meter.tried += 1;
-                    let seat = Seat { r, at };
-                    if !scene.legal(&state, i, seat) {
-                        continue;
-                    }
-                    state[i] = Some(seat);
-                    if let Some(score) = scene.score(&state, i) {
-                        let aligned =
-                            scene.opposed_shunt(&state, i, &scene.poses[i][r]) == Some(at);
-                        let crowded = shared && scene.crowded(&state, i, seat);
-                        let value = (
-                            cost.0 + usize::from(!aligned),
-                            cost.1 + usize::from(crowded),
-                            cost.2
-                                + score
-                                + if meter.spread {
-                                    scene.room(&state, i, seat)
-                                } else {
-                                    0
-                                },
-                        );
-                        if next.len() < beam
-                            || value
-                                < next.last().map(|row: &(Cost, State)| row.0).unwrap_or((
-                                    usize::MAX,
-                                    usize::MAX,
-                                    i64::MAX,
-                                ))
-                        {
-                            next.push((value, state.clone()));
-                            next.sort();
-                            next.truncate(beam);
+        // Separate opposing headers towards the corners. Leave an
+        // unopposed connector free to follow its signal destinations.
+        let separate = meter.perimeter
+            && d.rules.edge.get(id).is_some_and(|options| {
+                options.iter().any(|(side, _, _)| {
+                    let opposite = match side.as_str() {
+                        "left" => "right",
+                        "right" => "left",
+                        "top" => "bottom",
+                        _ => "top",
+                    };
+                    d.rules.edge.iter().any(|(other, edges)| {
+                        other != id && edges.iter().any(|(s, _, _)| s == opposite)
+                    })
+                })
+            });
+        for (lane, pool) in states.iter_mut().enumerate() {
+            let mut next = vec![];
+            for (cost, mut state) in pool.drain(..) {
+                for r in 0..scene.poses[i].len() {
+                    for at in scene.seats(&state, i, r) {
+                        if meter.tried == meter.limit {
+                            return Err(format!("E_BUDGET arrange {id} tested={}", meter.tried));
                         }
+                        meter.tried += 1;
+                        let seat = Seat { r, at };
+                        if !scene.legal(&state, i, seat) {
+                            continue;
+                        }
+                        state[i] = Some(seat);
+                        if let Some(score) = scene.score(&state, i) {
+                            let aligned =
+                                scene.opposed_shunt(&state, i, &scene.poses[i][r]) == Some(at);
+                            let crowded = shared && scene.crowded(&state, i, seat);
+                            let value = (
+                                cost.0 + usize::from(!aligned),
+                                cost.1 + usize::from(crowded),
+                                cost.2 + score
+                                    - if lane > 0 && separate {
+                                        120 * i64::from(at.taxicab(center(Pt(0, 0), d.size)))
+                                    } else {
+                                        0
+                                    }
+                                    + guide.as_ref().map_or(0, |g| scene.detour(&state, i, g))
+                                    + if meter.spread {
+                                        scene.room(&state, i, seat)
+                                    } else {
+                                        0
+                                    },
+                            );
+                            if next.len() < beam
+                                || value
+                                    < next.last().map(|row: &(Cost, State)| row.0).unwrap_or((
+                                        usize::MAX,
+                                        usize::MAX,
+                                        i64::MAX,
+                                    ))
+                            {
+                                next.push((value, state.clone()));
+                                next.sort();
+                                next.truncate(beam);
+                            }
+                        }
+                        state[i] = None;
                     }
-                    state[i] = None;
                 }
             }
+            *pool = next;
         }
-        if next.is_empty() {
+        if states.iter().all(Vec::is_empty) {
             meter.blocked = Some(id.to_owned());
             return Err(format!(
                 "E_AUTO {id} exhausted geometric candidates after {} trials",
                 meter.tried
             ));
         }
-        states = next;
     }
     let mut chosen = None;
     let mut rejected = vec![];
-    for (cost, state) in states {
+    for (lane, (cost, state)) in states
+        .into_iter()
+        .enumerate()
+        .flat_map(|(i, rows)| rows.into_iter().map(move |r| (i, r)))
+    {
         let mut copy = d.clone();
         for (i, seat) in state.into_iter().enumerate() {
             let s = seat.unwrap();
@@ -955,18 +1075,20 @@ pub(super) fn solve(
         }
         match Board::compile(copy, lib) {
             Ok(b) => {
-                chosen = Some((cost.2, b));
+                chosen = Some((cost.2, b, lane));
                 break;
             }
             Err(e) => rejected.push(e),
         }
     }
-    let Some((cost, b)) = chosen else {
+    let Some((cost, b, lane)) = chosen else {
         return Err(format!("E_AUTO board check {}", rejected.join(" | ")));
     };
-    Ok(
-        json!({"status":"placed","ok":true,"qualified":false,"routed":false,
+    let mut output = json!({"status":"placed","ok":true,"qualified":false,"routed":false,
         "board":b.d,"order":order,"tried":meter.tried,"beam":beam,"step_um":step,
-        "mounts":b.holes,"cost":cost,"rejected":rejected,"key":b.key}),
-    )
+        "mounts":b.holes,"cost":cost,"rejected":rejected,"key":b.key});
+    if meter.perimeter {
+        output["perimeter"] = json!(lane > 0);
+    }
+    Ok(output)
 }

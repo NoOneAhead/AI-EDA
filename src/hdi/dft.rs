@@ -709,6 +709,10 @@ impl Search<'_> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    solve(q, out, false)
+}
+
+pub(super) fn solve(q: &Value, out: Option<&Path>, refine: bool) -> V {
     let Request {
         op,
         board,
@@ -747,7 +751,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     let wanted = targets(&b, nets)?;
     let original = b.key.clone();
-    let original_runs = allow_walk.then(|| routes.clone());
+    let original_runs = (allow_walk || (refine && repair && b.n() == 2)).then(|| routes.clone());
     let mut r = routes;
     let mut sections = crate::physics::Cache::default();
     let start = screen(&b, &r, q, &mut sections)?;

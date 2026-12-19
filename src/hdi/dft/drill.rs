@@ -89,6 +89,18 @@ impl Pressure {
                 let stress = free - shift - f64::from(self.tool_plus_um) / 2.0;
                 if nominal.min(stress) < minimum {
                     minimum = nominal.min(stress);
+                    // An isolated component pin still owns a plated
+                    // drill. Use its manufacturing identifier only in the
+                    // witness. A bare mounting hole keeps its null owner.
+                    let isolated = (owner == Some(""))
+                        .then(|| {
+                            b.fixed_barrels()
+                                .iter()
+                                .find(|(_, v)| v.at == hole)
+                                .map(|(i, _)| format!("!{}", b.pins[*i].id))
+                        })
+                        .flatten();
+                    let owner = isolated.as_deref().or(owner);
                     worst = json!({
                         "net":net,"at":at,"layer":layer,"selected":chosen,
                         "hole_at":hole,"hole_net":owner,"tool_um":tool,
@@ -106,6 +118,42 @@ impl Pressure {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unconnected_plated_pin_has_a_unique_drill_witness_without_a_logical_net() {
+        let report: Value = serde_json::from_slice(
+            &std::fs::read("output/composition-modules/bands/pins/PA1_60/blocked.json").unwrap(),
+        )
+        .unwrap();
+        let d = &report["design"];
+        let b = Board::compile(parse(&d["board"]).unwrap(), &library().unwrap()).unwrap();
+        let (idx, hole) = b
+            .fixed_barrels()
+            .iter()
+            .find(|(i, _)| b.pins[*i].net.is_empty())
+            .unwrap();
+        let f = Fixture::default();
+        let pressure = Pressure {
+            xy_each_um: 50,
+            tool_plus_um: 75,
+        };
+        // A retained point directly over a hole must fail the clearance
+        // check even when the hole is not part of any electrical net.
+        let r = Run {
+            net: b.d.ground.clone(),
+            probe: Some((hole.at, 1)),
+            ..Run::default()
+        };
+        let wanted = Set::from([r.net.clone()]);
+        let evidence = pressure.report(&f, &b, &[r], &[], &wanted);
+        let w = &evidence["worst"];
+        let isolated = format!("!{}", b.pins[*idx].id);
+        assert_eq!(w["hole_net"], isolated);
+        assert_eq!(w["selected"], false);
+        assert_eq!(w["clear"], false);
+        assert_eq!(w["distance_squared_um2"], 0);
+        assert!(!b.nets.contains_key(&isolated));
+    }
 
     #[test]
     fn drill_pressure_distinguishes_half_diameters_and_bounds() {

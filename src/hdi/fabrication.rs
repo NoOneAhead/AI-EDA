@@ -350,7 +350,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
         request["nets"] = v.clone();
     }
     trace.mark("contract");
-    let mut access = dft::run(&request, None)?;
+    let mut access = dft::solve(&request, None, d["source"]["op"] == "module_assembly")?;
     let board = Board::compile(parse(&access["board"])?, &library()?)?;
     let pins = terminals(s, &board)?;
     let runs: Vec<Run> = parse(&access["routes"])?;

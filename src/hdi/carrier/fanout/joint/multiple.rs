@@ -1,4 +1,4 @@
-//! Bounded repair of several incomplete trees on two surface layers.
+//! Bounded repair of incomplete trees on the two outside faces.
 //! Only complete, verified boards leave the search. A failed trial is local.
 use super::*;
 use std::{collections::VecDeque, time::Instant};
@@ -13,22 +13,60 @@ struct Policy {
     rails: bool,
 }
 
+#[derive(Clone, Copy)]
+enum Scope<'a> {
+    Capture(Instant),
+    Modules(usize, &'a Set<String>),
+}
+
+impl Scope<'_> {
+    fn expired(self) -> bool {
+        matches!(self,Self::Capture(end) if Instant::now()>=end)
+    }
+    fn budget(self) -> usize {
+        match self {
+            Self::Capture(_) => BOARD_SEARCH,
+            Self::Modules(cap, _) => cap,
+        }
+    }
+    fn check(self, b: &Board, runs: &[Run], links: &Value) -> V {
+        match self {
+            Self::Capture(_) => check_links(b, runs, links),
+            Self::Modules(..) => check_bypass(b, runs, links),
+        }
+    }
+    fn frozen(self, b: &Board, k: &str, rails: bool) -> bool {
+        if let Self::Modules(_, protected) = self
+            && (protected.contains(k) || b.plane(k).is_some())
+        {
+            return true;
+        }
+        if matches!(self, Self::Modules(..)) && rails {
+            b.d.locked.contains(k) || b.d.probes.contains(k)
+        } else {
+            fixed(b, k)
+        }
+    }
+}
+
 fn fixed(b: &Board, k: &str) -> bool {
     b.d.rules.priority.contains_key(k) || b.d.locked.contains(k) || b.d.probes.contains(k)
 }
 
 // Bypass bonds are laid before the rest of each tree. Find a sufficient
 // immutable prefix by rechecking real top-layer paths, not by counting pins.
-fn reserve(b: &Board, runs: &[Run], links: &Value, rails: bool) -> Res<Vec<Run>> {
+fn reserve(b: &Board, runs: &[Run], links: &Value, rails: bool, scope: Scope<'_>) -> Res<Vec<Run>> {
     let mut keep = runs.to_vec();
     for (i, r) in runs.iter().enumerate() {
         let key = &r.net;
-        if fixed(b, key) || (!rails && key != &b.d.ground && b.d.rules.width_um.contains_key(key)) {
+        if scope.frozen(b, key, rails)
+            || (!rails && key != &b.d.ground && b.d.rules.width_um.contains_key(key))
+        {
             continue;
         }
         keep[i].vias.clear();
         keep[i].lines.clear();
-        if check_links(b, &keep, links).is_ok() {
+        if scope.check(b, &keep, links).is_ok() {
             continue;
         }
         let mut lo = 0usize;
@@ -36,7 +74,7 @@ fn reserve(b: &Board, runs: &[Run], links: &Value, rails: bool) -> Res<Vec<Run>>
         while lo + 1 < hi {
             let m = (lo + hi) / 2;
             keep[i].lines = r.lines[..m].to_vec();
-            if check_links(b, &keep, links).is_ok() {
+            if scope.check(b, &keep, links).is_ok() {
                 hi = m;
             } else {
                 lo = m;
@@ -44,7 +82,7 @@ fn reserve(b: &Board, runs: &[Run], links: &Value, rails: bool) -> Res<Vec<Run>>
         }
         keep[i].lines = r.lines[..hi].to_vec();
     }
-    check_links(b, &keep, links)?;
+    scope.check(b, &keep, links)?;
     Ok(keep)
 }
 
@@ -79,9 +117,9 @@ fn attempt(
     keys: &[String],
     policy: Policy,
     work: &mut Work,
-    end: Instant,
+    scope: Scope<'_>,
 ) -> Res<Vec<String>> {
-    let keep = reserve(b, runs, links, policy.rails)?;
+    let keep = reserve(b, runs, links, policy.rails, scope)?;
     let mut todo = VecDeque::new();
     let mut settled = Set::new();
     for key in keys {
@@ -93,12 +131,12 @@ fn attempt(
     }
     let mut blocked = Set::new();
     while let Some(i) = todo.pop_front() {
-        if work.steps.len() >= MAX_STEPS || work.expanded == BOARD_SEARCH || Instant::now() >= end {
+        if work.steps.len() >= MAX_STEPS || work.expanded == scope.budget() || scope.expired() {
             break;
         }
         let key = runs[i].net.clone();
         let prior = *work.counts.get(&key).unwrap_or(&0);
-        let cap = (b.d.budget - prior).min(BOARD_SEARCH - work.expanded);
+        let cap = (b.d.budget - prior).min(scope.budget() - work.expanded);
         if cap == 0 {
             break;
         }
@@ -116,6 +154,8 @@ fn attempt(
         let start = groups(b, &next).len();
         let step = if prior > 0 {
             policy.step * 3 / 4
+        } else if matches!(scope, Scope::Modules(..)) && start > 2 && cap < b.d.budget / 4 {
+            policy.step.max(b.d.line + b.d.gap)
         } else {
             policy.step
         };
@@ -127,6 +167,9 @@ fn attempt(
         let after = groups(b, &next).len();
         let used = cap - left;
         let mut marker = json!({"net":key,"start":start,"after":after,"used":used});
+        if matches!(scope, Scope::Modules(..)) {
+            marker["step_um"] = json!(step);
+        }
         work.expanded += used;
         work.counts.insert(key, prior + used);
         if start == after {
@@ -151,7 +194,7 @@ fn attempt(
         for (j, r) in runs.iter_mut().enumerate() {
             if j != i && trim(b, &post, r) {
                 require(
-                    !fixed(b, &r.net) && !settled.contains(&j),
+                    !scope.frozen(b, &r.net, policy.rails) && !settled.contains(&j),
                     "reserved route changed",
                 )?;
                 displaced.push(r.net.clone());
@@ -160,13 +203,13 @@ fn attempt(
                 }
             }
         }
-        check_links(b, runs, links)?;
+        scope.check(b, runs, links)?;
         blocked.clear();
         settled.insert(i);
         marker["displaced"] = json!(displaced);
         work.steps.push(marker);
     }
-    check_links(b, runs, links)?;
+    scope.check(b, runs, links)?;
     b.verify(runs)
 }
 
@@ -229,7 +272,15 @@ pub(in crate::hdi) fn repair(
         *left -= 1;
         let mut work = Work::default();
         let mut trial = source.clone();
-        let result = attempt(b, &mut trial, links, &keys, policy, &mut work, end);
+        let result = attempt(
+            b,
+            &mut trial,
+            links,
+            &keys,
+            policy,
+            &mut work,
+            Scope::Capture(end),
+        );
         let mut note = json!({"step_um":policy.step,"conflict_price":policy.price,"mutable_rails":policy.rails,"expanded":work.expanded,"steps":work.steps,"counts":work.counts,"accepted":false});
         match result {
             Ok(open) if open.is_empty() && Instant::now() < end => {
@@ -244,6 +295,116 @@ pub(in crate::hdi) fn repair(
                 break;
             }
             Ok(open) => note["open"] = json!(open),
+            Err(e) => note["reason"] = json!(e),
+        }
+        history.push(note);
+    }
+    Ok(())
+}
+
+// Reuse the same displacement search on ordinary module assemblies.
+// This path has no elapsed-time exit. Debit the remaining board nodes,
+// including attempts discarded on a failed electrical or geometry check.
+pub(in crate::hdi) fn modules(
+    b: &Board,
+    v: &mut Value,
+    links: &Value,
+    left: &mut usize,
+    history: &mut Vec<Value>,
+    deep: bool,
+) -> Res<()> {
+    if *left == 0
+        || !matches!(b.n(), 2 | 4)
+        || v["ok"] == true
+        || !b.d.coupled.is_empty()
+        || !b.d.pairs.is_empty()
+        || !b.d.locked.is_empty()
+        || !b.d.probes.is_empty()
+        || !b.d.rules.width_um.is_empty()
+        || !v["clock"].as_array().is_some_and(Vec::is_empty)
+        || !v["bypass"]
+            .as_array()
+            .is_some_and(|rows| !rows.is_empty() && rows.iter().all(|x| x["ok"] == true))
+    {
+        return Ok(());
+    }
+    let keys: Vec<String> = parse(&v["open"])?;
+    if keys.iter().any(|k| b.plane(k).is_some()) || !(1..=6).contains(&keys.len()) {
+        return Ok(());
+    }
+    let source: Vec<Run> = parse(&v["routes"])?;
+    if source.len() != b.nets.len()
+        || source.iter().any(|r| {
+            !r.width_um.is_empty() || r.lines.len() + r.vias.len() > 384 || r.probe.is_some()
+        })
+        || b.verify(&source)? != keys
+        || check_bypass(b, &source, links).is_err()
+    {
+        return Ok(());
+    }
+    let quick = Policy {
+        step: b.d.line + b.d.gap,
+        price: 16,
+        rails: false,
+    };
+    let balanced = Policy {
+        step: 2 * b.d.grid,
+        price: 32,
+        rails: false,
+    };
+    let mut protected = Set::new();
+    // Short early attempts may continue only when they found exactly
+    // one new blocking net to preserve. Later, tree growth and boards
+    // with reference planes can use the full three policies.
+    let initial = *left;
+    for policy in [
+        balanced,
+        quick,
+        Policy {
+            step: b.d.grid,
+            price: 120,
+            rails: true,
+        },
+    ] {
+        let spent = initial - *left;
+        if *left == 0 || (!deep && (spent >= 50000 || protected.len() < history.len())) {
+            break;
+        }
+        let mut trial = source.clone();
+        let mut work = Work::default();
+        let limit = (*left).min(if deep {
+            60000
+        } else {
+            25000.min(50000 - spent)
+        });
+        let mode = Scope::Modules(limit, &protected);
+        let result = attempt(b, &mut trial, links, &keys, policy, &mut work, mode);
+        *left = left
+            .checked_sub(work.expanded)
+            .ok_or("E_MODULE contour budget")?;
+        let mut note = json!({"protected":protected,"start":keys,"step_um":policy.step,"conflict_price":policy.price,
+            "mutable_rails":policy.rails,"limit":limit,"expanded":work.expanded,"counts":work.counts,"steps":work.steps,"accepted":false});
+        match result {
+            Ok(open) if open.is_empty() => {
+                check_bypass(b, &trial, links)?;
+                note["accepted"] = json!(true);
+                note["open"] = json!([]);
+                v["ok"] = json!(true);
+                v["missed"] = json!([]);
+                v["open"] = json!([]);
+                v["connected"] = json!(b.nets.len());
+                v["routes"] = json!(trial);
+                history.push(note);
+                break;
+            }
+            Ok(open) => {
+                if open.len() == 1 && !keys.contains(&open[0]) {
+                    protected.insert(open[0].clone());
+                } else if !deep {
+                    protected.clear();
+                }
+                note["open"] = json!(open);
+            }
             Err(e) => note["reason"] = json!(e),
         }
         history.push(note);
@@ -306,6 +467,7 @@ mod tests {
                 &before,
                 &links,
                 log.last().unwrap()["mutable_rails"] == true,
+                Scope::Capture(Instant::now()),
             )
             .unwrap();
             let mut unchanged = 0;
