@@ -33,7 +33,10 @@ def _passive(card, params, limits, ref, conflicts):
     assert params["nominal"] == label
     kind = card["package"][0]
     assert kind in {"R", "C"}
-    number = nominal(label.removesuffix("F"))[0]
+    if kind == "R" and re.fullmatch(r"\d+(?:\.\d+)?R", label):
+        number = float(label[:-1])
+    else:
+        number = nominal(label.removesuffix("F") if kind == "C" else label)[0]
     assert number > 0
     rating = {k: params[k] for k in ("rated_w", "rated_v") if k in params}
     if "rated_w" in rating and "rated_w_70c" in limits:
@@ -44,7 +47,7 @@ def _passive(card, params, limits, ref, conflicts):
     return kind, number, rating
 
 
-def _solve(nodes, fixed, passive, amps, t, hz):
+def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
     # Use a Norton equivalent at the input. Ideal voltage drivers have no
     # output impedance in these models, so eliminate their output KCL rows.
     order = sorted(nodes - fixed.keys())
@@ -84,6 +87,10 @@ def _solve(nodes, fixed, passive, amps, t, hz):
     v = np.linalg.solve(m, rhs)
     assert np.all(np.isfinite(v)) and np.allclose(m @ v, rhs, rtol=1e-9, atol=1e-10)
     values = {**fixed, **dict(zip(order, v, strict=True))}
+    if capture is not None:
+        sign, _ = np.linalg.slogdet(m)
+        assert sign != 0
+        capture.append((complex(sign), values))
     if not hz:
         for ref, p, n, kind, num, ratings in passive:
             voltage = abs(values[p] - values[n])
@@ -96,27 +103,165 @@ def _solve(nodes, fixed, passive, amps, t, hz):
     return complex(values[t["output"]])
 
 
-def verify(t, spec, cards, assignments, roles, supplies_mv):
+def endpoints(passive, tolerances, solve, frequencies):
+    """One complete independent solve per frequency per vertex, including DC."""
+    from itertools import product
+
+    axes = []
+    for ref, _p, _n, kind, nominal, _ratings in sorted(
+        passive, key=lambda row: (row[3], row[0])
+    ):
+        tol = tolerances[ref]
+        assert 0 < tol < 1
+        axes.append(
+            dict(
+                id=ref,
+                unit="F" if kind == "C" else "Ohm",
+                nominal=nominal,
+                tolerance=tol,
+            )
+        )
+    assert 1 <= len(axes) <= 12
+    values = []
+    for vector in product((-1, 1), repeat=len(axes)):
+        factors = {
+            a["id"]: 1 + direction * a["tolerance"]
+            for direction, a in zip(reversed(vector), axes, strict=True)
+        }
+        parts = [
+            (ref, p, n, kind, factors[ref] * v, rating)
+            for ref, p, n, kind, v, rating in passive
+        ]
+        values.append(
+            [solve(parts, 0).real]
+            + [20 * log10(abs(solve(parts, f))) for f in frequencies]
+        )
+    assert np.isfinite(values).all()
+    return axes, values
+
+
+def envelope(axes, rows, t, recorded):
+    n = 2 ** len(axes)
+    bands = t.get("ac", [])
+    count = 2 ** sum(a["unit"] == "Ohm" for a in axes)
+    assert n == recorded["vertices"] == len(rows)
+    assert recorded["ac_solves"] == n * len(bands) and recorded["dc_solves"] == count
+    assert ("interval" in recorded) == (t["tolerance"] == "interval")
+    if "interval" not in recorded:
+        assert "Interior extrema are not covered" in recorded["scope"]
+    for a, b in zip(axes, recorded["axes"], strict=True):
+        assert a["id"] == b["id"] and a["unit"] == b["unit"]
+        for field in ("nominal", "tolerance"):
+            assert isclose(a[field], b[field], rel_tol=1e-13)
+    bounds = [t["dc_v"], *(b["gain_db"] for b in bands)]
+    spans = [recorded["dc_v"], *recorded["gain_db"]]
+    ids = [recorded["masks"]["dc_v"], *recorded["masks"]["gain_db"]]
+    ranges = []
+    for values, target, actual, masks in zip(
+        zip(*rows, strict=True), bounds, spans, ids, strict=True
+    ):
+        ends = [min(values), max(values)]
+        assert target[0] <= ends[0] <= ends[1] <= target[1]
+        for idx, x, reported in zip(masks, ends, actual, strict=True):
+            assert type(idx) is int and 0 <= idx < n
+            assert isclose(values[idx], x, rel_tol=1e-9, abs_tol=1e-9)
+            assert isclose(reported, x, rel_tol=1e-9, abs_tol=1e-9)
+        ranges.append(ends)
+    return dict(
+        vertices=n,
+        dc_v=ranges[0],
+        gain_db=ranges[1:],
+        axes=axes,
+        independent_solves=n * (1 + len(bands)),
+    )
+
+
+def _power_profile(axes, source, terminals, voltages, report):
+    """Calculate Thevenin resistance independently on every resistor edge."""
+    from math import isfinite
+
+    powers = {}
+    for bit, a in enumerate(axes):
+        ref = a["id"]
+        p, n, limits = terminals[ref]
+        if "rated_w" not in limits:
+            continue
+        assert a["unit"] == "Ohm"
+        claim = report[ref]
+        lo = a["nominal"] * (1 - a["tolerance"])
+        hi = a["nominal"] * (1 + a["tolerance"])
+        peak = 0.0
+        step = 1 << bit
+        for left, v in enumerate(voltages):
+            if left & step:
+                continue
+            right = voltages[left | step]
+            u0 = (v[p] - v[n]).real
+            u1 = (right[p] - right[n]).real
+            peak = max(peak, u0 * u0 / lo, u1 * u1 / hi)
+            i0, i1 = u0 / lo, u1 / hi
+            if i0 != i1:
+                resistance = (u1 - u0) / (i0 - i1)
+                if lo < resistance < hi:
+                    peak = max(peak, (u0 + resistance * i0) ** 2 / (4 * resistance))
+        assert isfinite(peak) and peak <= limits["rated_w"] == claim["limit_w"]
+        assert isclose(peak, claim["peak_w"], rel_tol=1e-8, abs_tol=1e-15)
+        mask = claim["other_endpoints"]
+        assert type(mask) is int and 0 <= mask < len(voltages) and not mask & step
+        assert lo - 1e-12 * hi <= claim["ohm"] <= hi + 1e-12 * hi
+        actual = source(mask, ref, claim["ohm"])
+        replay = abs(actual[p] - actual[n]) ** 2 / claim["ohm"]
+        assert isclose(peak, replay, rel_tol=1e-8, abs_tol=1e-15)
+        powers[ref] = peak
+    assert powers.keys() == report.keys()
+    return powers
+
+
+def continuous(axes, samples, t, recorded, passive, point):
+    """Check projections against reduced nodal determinants without using native pivots."""
+    assert recorded["dc_fixed_sign"] is True
+    assert recorded["guard_db"] == 1e-8
+    lines = list(zip(*samples, strict=True))
+    dc = lines[0]
+    assert len(dc) == (1 << len(axes)) and all(s == dc[0][0] for s, _ in dc)
+    terminals = {ref: (p, n, limits) for ref, p, n, _, _, limits in passive}
+    power = _power_profile(
+        axes, point, terminals, [values for _, values in dc], recorded["power"]
+    )
+    out = []
+    for entries, band, report in zip(
+        lines[1:], t.get("ac", []), recorded["ac"], strict=True
+    ):
+        assert report["hz"] == band["hz"]
+        directions = [
+            complex(*report[k]) for k in ["numerator_axis", "denominator_axis"]
+        ]
+        assert all(isclose(abs(z), 1.0, rel_tol=1e-12) for z in directions)
+        lower, upper = float("inf"), 0.0
+        for sign, values in entries:
+            d = sign / entries[0][0]
+            h = values[t["output"]]
+            proj = (d * directions[1].conjugate()).real
+            assert proj > 0
+            lower = min(lower, (d * h * directions[0].conjugate()).real)
+            upper = max(upper, abs(h) / proj)
+        assert 0 < lower <= upper * (1 + 1e-10)
+        spans = [20 * log10(lower) - 1e-8, 20 * log10(upper) + 1e-8]
+        assert band["gain_db"][0] <= spans[0] <= spans[1] <= band["gain_db"][1]
+        assert np.allclose(spans, report["gain_db"], rtol=1e-10, atol=1e-9)
+        out.append(spans)
+    return dict(gain_db=out, peak_w=power, power_replays=len(power))
+
+
+def network(t, spec, cards, assignments, roles, supplies_mv):
     from module_readback import device
 
-    assert t == spec["electrical"]
-    assert set(t) <= {
-        "input",
-        "output",
-        "source_ohm",
-        "load_ohm",
-        "bias_v",
-        "dc_v",
-        "ac",
-    }
-    assert t["source_ohm"] > 0 and t["load_ohm"] > 0 and len(t.get("ac", [])) <= 16
-    tr = spec["transfer"]
-    assert tr["status"] == "conditional" and tr["output"] == t["output"]
-    assert tr["scope"] and t["input"] != t["output"]
+    mode = t.get("tolerance", "nominal")
     records = rb.reference("library/analog/parts.json")["parts"]
     nodes = set(assignments.values())
     pins, passive, amps, conflicts = set(), [], [], []
     branch, identities = [], {}
+    tolerances = {}
     supplies = {k: v / 1000 for k, v in supplies_mv.items()}
     for key, role in spec["composition"]["ir"]["roles"]:
         assert roles[key] == role
@@ -158,6 +303,8 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
                 card, model["parameters"], limits, ref, conflicts
             )
             p, n = mapping.values()
+            if mode != "nominal":
+                tolerances[ref] = model["parameters"]["tolerance"]
             passive.append((ref, p, n, kind, num, rating))
             branch.append(
                 dict(
@@ -198,7 +345,6 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
                     )
                 branch.append(z)
     assert {"GND", t["input"], t["output"]} <= pins - supplies.keys()
-    assert tr["rating_conflicts"] == conflicts and tr["devices"] == identities
     branch.extend(
         [
             ["@stimulus", "V", "@source", "GND", float(t["bias_v"]), {"ac": 1}],
@@ -209,8 +355,41 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     digest = canonical(
         dict(ground="GND", parts=branch, devices=identities, conflicts=conflicts)
     )
+    return (
+        digest,
+        conflicts,
+        identities,
+        nodes,
+        {"GND": 0.0, **supplies},
+        passive,
+        amps,
+        tolerances,
+    )
+
+
+def verify(t, spec, cards, assignments, roles, supplies_mv):
+    assert t == spec["electrical"]
+    assert set(t) <= {
+        "input",
+        "output",
+        "source_ohm",
+        "load_ohm",
+        "bias_v",
+        "dc_v",
+        "ac",
+        "tolerance",
+    }
+    mode = t.get("tolerance", "nominal")
+    assert mode in ("nominal", "corners", "interval")
+    assert t["source_ohm"] > 0 and t["load_ohm"] > 0 and len(t.get("ac", [])) <= 16
+    tr = spec["transfer"]
+    assert tr["status"] == "conditional" and tr["output"] == t["output"]
+    assert tr["scope"] and t["input"] != t["output"]
+    digest, conflicts, identities, nodes, fixed, passive, amps, tolerances = network(
+        t, spec, cards, assignments, roles, supplies_mv
+    )
+    assert tr["rating_conflicts"] == conflicts and tr["devices"] == identities
     assert digest == tr["eir_sha256"]
-    fixed = {"GND": 0.0, **supplies}
     dc = _solve(nodes, fixed, passive, amps, t, 0).real
     assert isclose(dc, tr["dc_v"], rel_tol=1e-8, abs_tol=1e-9)
     lo, hi = t["dc_v"]
@@ -226,10 +405,52 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         assert lo <= db <= hi and isclose(db, row["gain_db"], abs_tol=1e-7)
         assert abs((row["phase_deg"] - angle + 180) % 360 - 180) < 1e-6
         bands.append(dict(hz=hz, gain_db=db, phase_deg=angle))
-    return dict(
+    result = dict(
         status="conditional",
         eir_sha256=digest,
         dc_v=dc,
         ac=bands,
         rating_conflicts=conflicts,
     )
+    assert ("corners" in tr) == (mode != "nominal")
+    if mode != "nominal":
+        records = [] if mode == "interval" else None
+
+        def solve(parts, hz):
+            if records is not None and not hz:
+                records.append([])
+            bias = dict.fromkeys(fixed, 0.0) if hz else fixed
+            return _solve(
+                nodes,
+                bias,
+                parts,
+                amps,
+                t,
+                hz,
+                None if records is None else records[-1],
+            )
+
+        axes, rows = endpoints(passive, tolerances, solve, [b["hz"] for b in bands])
+        result["corners"] = envelope(axes, rows, t, tr["corners"])
+        if mode == "interval":
+
+            def point(mask, ref, ohm):
+                values = {
+                    a["id"]: a["nominal"]
+                    * (1 + a["tolerance"] * (1 if mask & (1 << i) else -1))
+                    for i, a in enumerate(axes)
+                }
+                values[ref] = ohm
+                trial = [
+                    (k, p, n, kind, values[k], rating)
+                    for k, p, n, kind, _, rating in passive
+                ]
+                log = []
+                _solve(nodes, fixed, trial, amps, t, 0, log)
+                return log[0][1]
+
+            test = continuous(
+                axes, records, t, tr["corners"]["interval"], passive, point
+            )
+            result["corners"]["interval"] = test
+    return result

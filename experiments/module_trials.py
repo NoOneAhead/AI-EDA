@@ -21,6 +21,10 @@ def patched(original, changes):
     rows = q["brief"]["instances"]
     for change in changes:
         op = change["op"]
+        if op == "constrain":
+            assert set(change) == {"op", "electrical"} and change["electrical"]
+            q["brief"].setdefault("electrical", {}).update(deepcopy(change["electrical"]))
+            continue
         if op == "add":
             assert not any(x["id"] == change["instance"]["id"] for x in rows)
             rows.append(deepcopy(change["instance"]))
@@ -84,6 +88,11 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             and index["execution"] == head["execution"]
         )
         change = log["preview"]["impact"]
+        a, b = (v["execution"]["brief"].get("electrical", {}) for v in (before, head))
+        assert change.get("electrical", {}) == {
+            k: dict(before=a.get(k), after=b.get(k))
+            for k in a.keys() | b.keys() if a.get(k) != b.get(k)
+        }
         for key in ("bom", "nets"):
             a, b = old["schematic"][key], d["schematic"][key]
             assert change[key] == sorted(
@@ -2905,6 +2914,10 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if "catalog_edits" in plan and "misses" in plan:
+        from module_ranges import audit
+
+        return audit(root, api)
     if "catalog_edits" in plan:
         from module_catalog import audit
 

@@ -12,6 +12,9 @@ struct Patch {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Change {
+    Constrain {
+        electrical: std::collections::BTreeMap<String, Value>,
+    },
     Set {
         id: String,
         param: String,
@@ -41,8 +44,14 @@ fn find(rows: &[Value], id: &str) -> Res<usize> {
         .ok_or_else(|| format!("E_MODULE absent instance {id}"))
 }
 
-fn apply(rows: &mut Vec<Value>, change: Change) -> Res<()> {
+fn apply(rows: &mut Vec<Value>, fixture: &mut Value, change: Change) -> Res<()> {
     match change {
+        Change::Constrain { electrical } => {
+            require(!electrical.is_empty(), "empty electrical update")?;
+            for (k, v) in electrical {
+                (*fixture)[k] = v;
+            }
+        }
         Change::Set { id, param, value } => {
             let i = find(rows, &id)?;
             if rows[i].get("mpn").is_some() {
@@ -139,8 +148,12 @@ impl Branch {
         let rows = q["brief"]["instances"]
             .as_array_mut()
             .ok_or("E_MODULE declaration required")?;
+        let mut fixture = parent.index["execution"]["brief"]["electrical"].clone();
         for change in step.changes {
-            apply(rows, change)?;
+            apply(rows, &mut fixture, change)?;
+        }
+        if !fixture.is_null() {
+            q["brief"]["electrical"] = fixture;
         }
         require(q != parent.index["execution"], "no module changes")?;
         let req: Request = parse(&q)?;
@@ -189,10 +202,25 @@ impl Branch {
             "artifacts":{"changed":changed_keys(&parent.index["entries"],&next.index["entries"])},
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
-        if let (Some(old), Some(new)) = (a["source"].get("transfer"), b["source"].get("transfer")) {
-            let summary = brief::modules::transfer::summary;
-            if let Some(impact) = &mut next.impact {
-                impact["transfer"] = json!({"before":summary(old),"after":summary(new)});
+        if let Some(impact) = &mut next.impact {
+            let (from, to) = (
+                &parent.index["execution"]["brief"]["electrical"],
+                &q["brief"]["electrical"],
+            );
+            if from != to {
+                let delta = changed_keys(from, to)
+                    .into_iter()
+                    .map(|k| {
+                        let edit = json!({"before":from[&k], "after":to[&k]});
+                        (k, edit)
+                    })
+                    .collect::<serde_json::Map<_, _>>();
+                impact["electrical"] = Value::Object(delta);
+            }
+            if let Some(new) = b["source"].get("transfer") {
+                let summary = brief::modules::transfer::summary;
+                let old = a["source"].get("transfer").map(summary);
+                impact["transfer"] = json!({"before":old,"after":summary(new)});
             }
         }
         let mut result = next.report("candidate");
@@ -273,13 +301,53 @@ mod tests {
     }
 
     #[test]
+    fn fixture_and_part_change_are_atomic() {
+        let q: Value = serde_json::from_slice(include_bytes!(
+            "../../../../output/composition-modules/transfer/cascade/input.json"
+        ))
+        .unwrap();
+        let mut b = Branch::begin(&q).unwrap();
+        let base = b.current.index.clone();
+        let mut step = json!({"from":base["revision"],"changes":[{"op":"constrain","electrical":{"tolerance":"corners"}}]});
+        let declined = b.advance(&step, true, None, false).unwrap();
+        assert_eq!(declined["status"], "rejected");
+        assert!(declined.to_string().contains("gain_db@10000Hz"));
+        assert_eq!(b.current.index, base);
+        assert!(b.preview.is_none() && b.undo.is_none());
+        step["changes"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"op":"set","id":"R1","param":"mpn","value":"ERA6AEB472V"}));
+        let preview = b.advance(&step, true, None, false).unwrap();
+        assert_eq!(preview["status"], "candidate", "{preview}");
+        let impact = &preview["impact"];
+        assert_eq!(
+            impact["electrical"],
+            json!({"tolerance":{"before":null,"after":"corners"}})
+        );
+        assert_eq!(impact["transfer"]["after"]["corners"]["vertices"], 8);
+        assert_eq!(impact["bom"], json!(["R1"]));
+        assert_eq!(impact["nets"], json!([]));
+        let revision = preview["revision"].as_str().unwrap();
+        let applied = b.advance(&step, false, Some(revision), false).unwrap();
+        assert_eq!(applied["preview_reused"], true);
+        assert_eq!(
+            b.current.index["execution"]["brief"]["electrical"]["tolerance"],
+            "corners"
+        );
+        let mut live = Live(Some(b));
+        let restored = live.request(&applied["next"]).unwrap();
+        assert_eq!(restored["revision"], base["revision"]);
+    }
+
+    #[test]
     fn malformed_add_cannot_poison_later_bind_or_set() {
         for instance in [
             json!({"id":"x","bind":1}),
             json!({"id":"x","bind":{},"params":false}),
         ] {
             let mut rows = vec![];
-            assert!(apply(&mut rows, Change::Add { instance }).is_err());
+            assert!(apply(&mut rows, &mut Value::Null, Change::Add { instance }).is_err());
             assert!(rows.is_empty());
         }
         assert!(parse::<Patch>(&json!({"from":"root","changes":[],"shifts":[]})).is_err());

@@ -1,8 +1,19 @@
-//! Nominal terminal-to-terminal measurements from the expanded, sealed BOM.
+//! Terminal-to-terminal measurements from the expanded, sealed BOM.
 //! No client-supplied model, simulation branches, ratings or pass flags.
 use super::*;
 use crate::{electric, erc::Role};
 use electric::board::{branches, model};
+use std::collections::BTreeMap;
+mod endpoints;
+
+#[derive(Deserialize, Default, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum Tolerance {
+    #[default]
+    Nominal,
+    Corners,
+    Interval,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -15,6 +26,8 @@ struct Transfer {
     dc_v: [f64; 2],
     #[serde(default)]
     ac: Vec<Band>,
+    #[serde(default)]
+    tolerance: Tolerance,
 }
 
 #[derive(Deserialize)]
@@ -55,7 +68,8 @@ fn validate(t: &Transfer) -> Res<()> {
     Ok(())
 }
 
-fn circuit(ir: &Value, t: &Transfer) -> V {
+fn circuit(ir: &Value, t: &Transfer) -> Res<(Value, BTreeMap<String, f64>)> {
+    let mut tolerances = BTreeMap::new();
     let mut devices = json!({});
     let mut parts = Vec::new();
     let mut ports = Set::new();
@@ -124,6 +138,15 @@ fn circuit(ir: &Value, t: &Transfer) -> V {
                 value.is_string() && *value == params["nominal"],
                 "nominal device/model mismatch",
             )?;
+            if t.tolerance != Tolerance::Nominal {
+                let tol = params["tolerance"]
+                    .as_f64()
+                    .filter(|x| *x > 0. && *x < 1.)
+                    .ok_or_else(|| {
+                        format!("E_MODULE_MODEL terminal={id} no initial tolerance for {mpn}")
+                    })?;
+                tolerances.insert(id.clone(), tol);
+            }
             let mut p = json!({"id":id,"mpn":mpn,"p":net(&pins[0].0)?,"n":net(&pins[1].0)?,"type":kind,"value":value});
             for k in ["rated_v", "rated_w"] {
                 if let Some(limit) = params.get(k) {
@@ -188,8 +211,21 @@ fn circuit(ir: &Value, t: &Transfer) -> V {
     parts.push(json!(["@stimulus","V","@source","GND",t.bias_v,{"ac":1}]));
     parts.push(json!(["@series", "R", "@source", t.input, t.source_ohm]));
     parts.push(json!(["@load", "R", t.output, "GND", t.load_ohm]));
-    Ok(json!({"ground":"GND","parts":parts,"devices":devices,"conflicts":ratings}))
+    Ok((
+        json!({"ground":"GND","parts":parts,"devices":devices,"conflicts":ratings}),
+        tolerances,
+    ))
 }
+
+fn rating_error(c: &Value) -> String {
+    let metric = c["metric"].as_str().unwrap_or("unknown");
+    let id = metric.split_once(':').map_or("fixture", |(_, id)| id);
+    format!(
+        "E_MODULE_LIMIT terminal={id} {metric}={} outside {}",
+        c["actual"], c["range"]
+    )
+}
+
 fn solve(m: &Value, q: &Value) -> V {
     let result = electric::run(m, q).map_err(|e| {
         if e.starts_with("E_BUDGET") || e.starts_with("E_TIMEOUT") {
@@ -199,13 +235,7 @@ fn solve(m: &Value, q: &Value) -> V {
         }
     })?;
     if result["status"] != "pass" {
-        let c = &result["checks"][0];
-        let metric = text(c, "metric")?;
-        let id = metric.split_once(':').map_or("fixture", |(_, id)| id);
-        return Err(format!(
-            "E_MODULE_LIMIT terminal={id} {metric}={} outside {}",
-            c["actual"], c["range"]
-        ));
+        return Err(rating_error(&result["checks"][0]));
     }
     Ok(result)
 }
@@ -220,8 +250,12 @@ fn display(x: f64) -> Res<f64> {
 }
 
 pub(in crate::hdi) fn summary(t: &Value) -> Value {
-    json!({"status":t["status"],"output":t["output"],"dc_v":t["dc_v"],"ac":t["ac"],
-        "rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)})
+    let mut out = json!({"status":t["status"],"output":t["output"],"dc_v":t["dc_v"],"ac":t["ac"],
+        "rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)});
+    if let Some(c) = t.get("corners") {
+        out["corners"] = endpoints::summary(c);
+    }
+    out
 }
 
 fn check(net: &str, measure: &str, value: f64, [lo, hi]: [f64; 2]) -> Res<()> {
@@ -240,7 +274,7 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     )?;
     let t: Transfer = parse(raw).map_err(|e| format!("E_MODULE_MODEL fixture {e}"))?;
     validate(&t)?;
-    let m = circuit(&spec["composition"]["ir"], &t)?;
+    let (m, tolerances) = circuit(&spec["composition"]["ir"], &t)?;
     let out = format!("v:{}", t.output);
     let dc = solve(&m, &json!({"op":"dc","select":[out]}))?;
     let bias = number(&dc["metrics"], &out)?;
@@ -265,6 +299,19 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     spec["transfer"] = json!({"status":"conditional","output":t.output,"dc_v":display(bias)?,"ac":curve,
         "devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"],
         "scope":"Nominal DC bias and small-signal voltage transfer from the source at 25 C. Other passive connector pins open. No PCB parasitics, dynamic amplifier response, tolerance or hardware qualification."});
+    if t.tolerance != Tolerance::Nominal {
+        let result = &mut spec["transfer"];
+        result["corners"] = endpoints::measure(&m, &t, &tolerances)?;
+        result["scope"] = if t.tolerance == Tolerance::Interval {
+            json!(
+                "DC ratings and small-signal voltage transfer over the initial R/C ranges at 25 C. Constant fixture, rails and active models. Numerical model only. No board parasitics, drift or hardware qualification."
+            )
+        } else {
+            json!(
+                "DC ratings and small-signal transfer at nominal and initial R/C endpoints at 25 C. Other passive connector pins open. Fixed source, load, rails and active models. No board parasitics, drift, interior bounds or hardware qualification."
+            )
+        };
+    }
     Ok(())
 }
 
@@ -348,5 +395,96 @@ mod tests {
             let e = compile(&q).unwrap_err();
             assert!(e.starts_with(code), "{key} {e}");
         }
+    }
+
+    #[test]
+    fn independent_vertices_bind_ratings_and_caps_to_physical_instances() {
+        let mut q = request("ladder", "IN");
+        q["brief"]["electrical"]["tolerance"] = json!("corners");
+        let mut spec = compile(&q).unwrap();
+        let trial = &spec["transfer"]["corners"];
+        assert_eq!(trial["vertices"], 16);
+        assert_eq!(trial["dc_solves"], 8);
+        assert_eq!(trial["ac_solves"], 16);
+        assert_eq!(trial["axes"][0]["id"], "C1");
+        assert_eq!(trial["axes"][0]["unit"], "F");
+        for (i, delta) in [(0usize, 0.01), (1, -0.01)] {
+            let r = 4700. * (1. - delta);
+            let load = r * 1e5 / (r + 1e5);
+            let dc = load / (50. + 11000. * (1. + delta) + load);
+            assert!((trial["dc_v"][i].as_f64().unwrap() - dc).abs() < 1e-12);
+        }
+        constrain(&mut spec, &q["common"]).unwrap();
+        spec["detail"] = json!(true);
+        let saved: Value = serde_json::from_str(&spec.to_string()).unwrap();
+        assert_eq!(saved, spec);
+        assert_eq!(rebuild(&saved).unwrap(), saved);
+        let mut bad = q.clone();
+        bad["brief"]["electrical"]["dc_v"] = json!([0.286, 0.31]);
+        let why = compile(&bad).unwrap_err();
+        let error = crate::edit::error(&why);
+        assert_eq!(error["code"], "E_MODULE_LIMIT");
+        assert_eq!(error["corner"]["largest_step"]["id"], "R3");
+        assert_eq!(error["corner"]["high"], json!(["R1", "R2"]));
+        bad["brief"]["electrical"]["tolerance"] = json!("nominal");
+        assert!(compile(&bad).unwrap()["transfer"].get("corners").is_none());
+        for mode in [
+            json!(false),
+            Value::Null,
+            json!({"R1":0.001}),
+            json!("typical"),
+        ] {
+            bad["brief"]["electrical"]["tolerance"] = mode;
+            assert!(compile(&bad).unwrap_err().starts_with("E_MODULE_MODEL"));
+        }
+    }
+
+    #[test]
+    fn passive_limits_inside_the_box_cannot_be_inferred_from_endpoints() {
+        let mut q = request("twin-t", "IN");
+        q["brief"]["electrical"]["dc_v"] = json!([0.8, 0.9]);
+        q["brief"]["electrical"]["ac"] = json!([{"hz":1600,"gain_db":[-100.,-30.]}]);
+        q["brief"]["electrical"]["tolerance"] = json!("corners");
+        assert_eq!(compile(&q).unwrap()["transfer"]["corners"]["vertices"], 256);
+        q["brief"]["electrical"]["tolerance"] = json!("interval");
+        let diagnostic = crate::edit::error(&compile(&q).unwrap_err());
+        assert_eq!(diagnostic["code"], "E_MODULE_LIMIT", "{diagnostic}");
+        assert_eq!(diagnostic["violation"]["hz"], 1600.);
+        assert!(diagnostic["violation"]["actual"].as_f64().unwrap() < 1e-5);
+        assert!(diagnostic["interior"]["evaluations"].as_u64().unwrap() <= 256);
+        let values = diagnostic["interior"]["values_si"].as_object().unwrap();
+        assert!(
+            values
+                .values()
+                .all(|v| (9900.0..10100.).contains(&v.as_f64().unwrap()))
+        );
+        assert_eq!(values.len(), 4);
+    }
+
+    #[test]
+    fn continuous_screen_reconstructs_thevenin_peak_and_reopens() {
+        let mut q = request("ladder", "IN");
+        let b = &mut q["brief"];
+        b["instances"] = json!([b["instances"][0],{"id":"R1","mpn":"CRCW080533R0FKEA","bind":{"1":"IN","2":"OUT"}}]);
+        let fixture = &mut b["electrical"];
+        fixture["source_ohm"] = json!(16.);
+        fixture["load_ohm"] = json!(17.165);
+        fixture["ac"] = json!([]);
+        fixture["bias_v"] = json!((4_f64 * 33.165 * 0.2500005).sqrt());
+        fixture["tolerance"] = json!("corners");
+        assert!(compile(&q).is_ok());
+        q["brief"]["electrical"]["tolerance"] = json!("interval");
+        let why = crate::edit::error(&compile(&q).unwrap_err());
+        assert_eq!(why["violation"]["metric"], "power_w:R1", "{why}");
+        assert!((why["interior"]["values_si"]["R1"].as_f64().unwrap() - 33.165).abs() < 1e-9);
+        q["brief"]["electrical"]["bias_v"] = json!(5.);
+        let mut spec = compile(&q).unwrap();
+        let r = &spec["transfer"]["corners"]["interval"]["power"]["R1"];
+        assert!((r["peak_w"].as_f64().unwrap() - 25. / (4. * 33.165)).abs() < 1e-12);
+        constrain(&mut spec, &q["common"]).unwrap();
+        spec["detail"] = json!(true);
+        let saved: Value = serde_json::from_str(&spec.to_string()).unwrap();
+        assert_eq!(spec, saved);
+        assert_eq!(rebuild(&saved).unwrap(), saved);
     }
 }

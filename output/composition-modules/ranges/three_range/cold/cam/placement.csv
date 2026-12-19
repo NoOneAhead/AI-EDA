@@ -1,0 +1,8 @@
+ref,x_um,y_um,face,ccw_after_mirror
+fast_C1,9350,12970,T,180
+fast_R1,13850,11995,T,90
+io_J,4750,11700,T,90
+last_C1,8975,10345,T,90
+last_R1,11200,10620,T,270
+slow_C1,9350,14970,T,180
+slow_R1,11925,13945,T,90

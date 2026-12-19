@@ -1,0 +1,160 @@
+{
+  "op": "hardware_project",
+  "brief": {
+    "op": "hardware_brief",
+    "stage": "review",
+    "layers": 2,
+    "size_mm": [
+      48,
+      32
+    ],
+    "instances": [
+      {
+        "id": "io",
+        "module": "header",
+        "requires": "=1.0.0",
+        "bind": {
+          "P": "IN",
+          "Q": "OUT",
+          "GND": "GND"
+        }
+      },
+      {
+        "id": "R1",
+        "mpn": "CRCW080510K0FKEA",
+        "bind": {
+          "1": "IN",
+          "2": "LOW"
+        }
+      },
+      {
+        "id": "R2",
+        "mpn": "CRCW080510K0FKEA",
+        "bind": {
+          "1": "LOW",
+          "2": "OUT"
+        }
+      },
+      {
+        "id": "C1",
+        "mpn": "C0805C103F5GACTU",
+        "bind": {
+          "1": "LOW",
+          "2": "GND"
+        }
+      },
+      {
+        "id": "C2",
+        "mpn": "C0805C103F5GACTU",
+        "bind": {
+          "1": "LOW",
+          "2": "GND"
+        }
+      },
+      {
+        "id": "C3",
+        "mpn": "C0805C103F5GACTU",
+        "bind": {
+          "1": "IN",
+          "2": "HIGH"
+        }
+      },
+      {
+        "id": "C4",
+        "mpn": "C0805C103F5GACTU",
+        "bind": {
+          "1": "HIGH",
+          "2": "OUT"
+        }
+      },
+      {
+        "id": "R3",
+        "mpn": "CRCW080510K0FKEA",
+        "bind": {
+          "1": "HIGH",
+          "2": "GND"
+        }
+      },
+      {
+        "id": "R4",
+        "mpn": "CRCW080510K0FKEA",
+        "bind": {
+          "1": "HIGH",
+          "2": "GND"
+        }
+      }
+    ],
+    "electrical": {
+      "input": "IN",
+      "output": "OUT",
+      "bias_v": 1.0,
+      "source_ohm": 50,
+      "load_ohm": 100000,
+      "dc_v": [
+        0.8,
+        0.9
+      ],
+      "ac": [
+        {
+          "hz": 100,
+          "gain_db": [
+            -3,
+            0
+          ]
+        },
+        {
+          "hz": 1500,
+          "gain_db": [
+            -50,
+            -20
+          ]
+        },
+        {
+          "hz": 1600,
+          "gain_db": [
+            -100,
+            -30
+          ]
+        },
+        {
+          "hz": 2000,
+          "gain_db": [
+            -25,
+            -10
+          ]
+        },
+        {
+          "hz": 10000,
+          "gain_db": [
+            -5,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "common": {
+    "ambient_c": [
+      0,
+      45
+    ],
+    "outline": "rect",
+    "solder_mask": "both",
+    "finish": "ENIG",
+    "max_temperature_rise_c": 30,
+    "minimum_trace_gap_mm": [
+      0.15,
+      0.15
+    ],
+    "min_finished_via_mm": 0.25,
+    "dc_path_drop_fraction_max": 0.03,
+    "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+    "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+    "budget": {
+      "time_s": 1800,
+      "rss_mib": 8192,
+      "logical_cpus": 8,
+      "manual_edits": 0
+    }
+  }
+}

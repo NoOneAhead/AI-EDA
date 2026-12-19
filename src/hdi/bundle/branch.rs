@@ -586,6 +586,11 @@ impl Branch {
                 r["ok"] = json!(false);
                 r["committed"] = json!(false);
                 r["rejection"] = json!(reason);
+                if reason.starts_with("E_MODULE_") {
+                    let mut d = crate::edit::error(&reason);
+                    d.as_object_mut().unwrap().remove("error");
+                    r["diagnostic"] = d;
+                }
                 r["blocked"] = json!(meter.blocked);
                 if !rejected.summary.is_null() {
                     if let Some(snapshot) = rejected.failure {

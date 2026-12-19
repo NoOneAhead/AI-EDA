@@ -1,5 +1,6 @@
 //! Electrical analysis is opt-in. No simulation state is stored in the physical board.
 pub(crate) mod board;
+pub(crate) mod corners;
 pub(crate) mod ir;
 mod lab;
 pub(crate) mod matrix;

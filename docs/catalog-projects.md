@@ -149,3 +149,5 @@ python -B -c "from pathlib import Path as P; import composition as a, module_cat
 python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/transfer
 python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; print(c.study(P('build/transfer/repeat'),a,P('build/transfer/bias.exe').resolve(),transfer=True))"
 ```
+
+后续[初始容差、反例与约束修改](initial-tolerance.md)在同一入口扩展 R/C 端点和连续区间复核，保留本节标称归档。

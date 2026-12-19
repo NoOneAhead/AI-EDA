@@ -146,6 +146,29 @@ pub struct Factor {
     pivots: Vec<Pivot>,
 }
 impl Factor {
+    /// Unit phase of det(A), including the sign of the permutation of rows.
+    /// Avoid forming the determinant magnitude across widely different units.
+    pub(super) fn orientation(&self) -> Res<Z> {
+        let mut visited = vec![false; self.pivots.len()];
+        let mut phase = Z::ONE;
+        for (i, p) in self.pivots.iter().enumerate() {
+            if !visited[i] {
+                let mut j = i;
+                visited[j] = true;
+                while self.pivots[j].row != i {
+                    j = self.pivots[j].row;
+                    visited[j] = true;
+                    phase = -phase;
+                }
+            }
+            phase = phase * (p.d / Z(p.d.abs(), 0.));
+        }
+        if !phase.finite() || (phase.abs() - 1.).abs() > 1e-10 {
+            return Err("E_NUMERIC invalid determinant phase".into());
+        }
+        Ok(phase / Z(phase.abs(), 0.))
+    }
+
     fn decompose(m: &Matrix, labels: &[String]) -> Res<Self> {
         let n = m.a.len();
         let mut a = m.a.clone();

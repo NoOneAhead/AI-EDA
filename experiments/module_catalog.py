@@ -332,6 +332,15 @@ def verify_measurements(root, inputs, edits):
             field: result[field] for field in ["status", "output", "dc_v", "ac"]
         }
         brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
+        if "corners" in result:
+            c = result["corners"]
+            ext = {key: c[key] for key in ("vertices", "dc_v", "gain_db")}
+            if "interval" in c:
+                ext.update(
+                    dc_interval=True,
+                    interval_gain_db=[row["gain_db"] for row in c["interval"]["ac"]],
+                )
+            brief[k]["corners"] = ext
         assert wire["transfer"] == brief[k]
         index = read(folder / "package/receipt.json")
         independent = read(folder / "independent.json")["readback"]["modules"][
@@ -343,6 +352,7 @@ def verify_measurements(root, inputs, edits):
         )
         assert checked["status"] == independent["status"] == "conditional"
         assert independent["rating_conflicts"] == checked["rating_conflicts"]
+        assert independent.get("corners") == checked.get("corners")
         assert isclose(independent["dc_v"], checked["dc_v"], abs_tol=1e-9)
         for measured, archived in zip(checked["ac"], independent["ac"], strict=True):
             for field in ("hz", "gain_db", "phase_deg"):
@@ -437,6 +447,36 @@ def without_fixture(root, api, exe=None):
         } == {"design.json", "source.json", "request.json"}
 
 
+def check_edits(root, api, summary, plan, edits, checks, *, allow_constraints=False):
+    for key, (parent, changes) in edits.items():
+        assert plan["catalog_edits"][key] == [parent, changes]
+        saved = summary["edits"][key]
+        log = read(root / key / "edit/session.json")
+        assert log["step"]["changes"] == changes and log["parent"] == parent
+        assert (
+            log["committed"]["preview_reused"]
+            and log["committed"]["revision"] == saved["revision"]
+        )
+        assert (
+            log["restored"]["revision"]
+            == saved["restored"]
+            == summary["cases"][parent]["revision"]
+        )
+        assert log["preview"]["impact"] == saved["impact"]
+        assert saved["impact"]["bom"] or (
+            allow_constraints and saved["impact"]["electrical"]
+        )
+        assert log["cost"] == saved["cold"] and saved["mcp"] == api.pipe_cost(
+            log["transport"]
+        )
+        assert saved["files"] == len(
+            read(root / key / "edit/cold/receipt.json")["entries"]
+        )
+        evidence = trials.audit_edit(root / key)
+        assert saved["checks"] == trials._edit_checks(evidence)
+        checks[f"edit/{key}"] = saved["checks"]
+
+
 def audit(root, api):
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     transfer = "electrical" in read(root / "ladder/input.json")["brief"]
@@ -459,30 +499,7 @@ def audit(root, api):
         api,
         [(name, q, summary["cases"][name], frozen) for name, q in inputs.items()],
     )
-    for key, (parent, changes) in edits.items():
-        assert plan["catalog_edits"][key] == [parent, changes]
-        saved = summary["edits"][key]
-        log = read(root / key / "edit/session.json")
-        assert log["step"]["changes"] == changes and log["parent"] == parent
-        assert (
-            log["committed"]["preview_reused"]
-            and log["committed"]["revision"] == saved["revision"]
-        )
-        assert (
-            log["restored"]["revision"]
-            == saved["restored"]
-            == summary["cases"][parent]["revision"]
-        )
-        assert log["preview"]["impact"] == saved["impact"] and saved["impact"]["bom"]
-        assert log["cost"] == saved["cold"] and saved["mcp"] == api.pipe_cost(
-            log["transport"]
-        )
-        assert saved["files"] == len(
-            read(root / key / "edit/cold/receipt.json")["entries"]
-        )
-        evidence = trials.audit_edit(root / key)
-        assert saved["checks"] == trials._edit_checks(evidence)
-        checks[f"edit/{key}"] = saved["checks"]
+    check_edits(root, api, summary, plan, edits, checks)
     refused = read(root / "refusals.json")
     for key, q, code, pin in (electrical_controls if transfer else controls)(inputs):
         row = refused.pop(key)

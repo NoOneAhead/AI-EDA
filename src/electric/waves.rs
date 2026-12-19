@@ -339,6 +339,19 @@ pub fn tran(
     Ok((m, old))
 }
 
+pub(super) fn response(u: Z, v: Z) -> Res<(f64, f64)> {
+    if v.abs() == 0. {
+        return Err("E_NUMERIC zero AC reference".into());
+    }
+    let h = u / v;
+    let g = h.abs();
+    let deg = h.1.atan2(h.0).to_degrees();
+    if !g.is_finite() {
+        return Err("E_NUMERIC gain".into());
+    }
+    Ok((g, deg))
+}
+
 pub fn ac(
     c: &Circuit,
     q: &Value,
@@ -379,15 +392,7 @@ pub fn ac(
         let r = solver.run(c, mode(None), None, limit)?;
         let u = at(&r.x, probe);
         let v = input.map_or(Z::ONE, |p| at(&r.x, p));
-        if v.abs() == 0. {
-            return Err("E_NUMERIC zero AC reference".into());
-        }
-        let h = u / v;
-        let g = h.abs();
-        let deg = h.1.atan2(h.0).to_degrees();
-        if !g.is_finite() {
-            return Err("E_NUMERIC gain".into());
-        }
+        let (g, deg) = response(u, v)?;
         let i = branch.map(|j| r.currents[j]);
         let zin = if input.is_some() {
             i.filter(|z| z.abs() > 0.).map(|z| (v / (-z)).abs())

@@ -379,6 +379,9 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_MODEL" => {
             "Check the grounded connector fixture, catalog models, supply rails and declared ports"
         }
+        "E_MODULE_UNRESOLVED" => {
+            "Interior behavior remains unbounded. Inspect the declared limits, model conditioning and initial component tolerances."
+        }
         "E_MODULE_LIMIT" => {
             "Check source bias, loads and feedback against the reported limit before rerouting"
         }
@@ -423,6 +426,70 @@ pub fn error(msg: &str) -> Value {
             })
         });
     let mut result = json!({"status":"error","error":msg,"code":code,"location":location.or(target),"hint":hint});
+    if code == "E_MODULE_LIMIT"
+        && let Some((context, tail)) = msg.split_once(" outside ")
+        && let Some((key, x)) = context
+            .split_whitespace()
+            .next_back()
+            .and_then(|s| s.split_once('='))
+        && let Ok(value) = x.parse::<f64>()
+        && value.is_finite()
+        && let Some(limits) = tail.split_whitespace().next()
+        && let Ok([lo, hi]) = serde_json::from_str::<[Option<f64>; 2]>(limits)
+    {
+        let mut reading = json!({"metric":key,"actual":value,"range":[lo,hi]});
+        if let Some((metric, f)) = key.split_once('@')
+            && let Some(hz) = f.strip_suffix("Hz").and_then(|v| v.parse::<f64>().ok())
+        {
+            reading["metric"] = json!(metric);
+            reading["hz"] = json!(hz);
+        }
+        result["violation"] = reading;
+    }
+    if matches!(code, "E_MODULE_LIMIT" | "E_MODULE_MODEL")
+        && let Some(mask) = count("corner=")
+        && field("low=").is_some()
+        && field("high=").is_some()
+    {
+        let ids = |k| {
+            field(k)
+                .unwrap_or("")
+                .split(',')
+                .filter(|id| !id.is_empty())
+                .collect::<Vec<_>>()
+        };
+        result["corner"] = json!({"mask":mask,"low":ids("low="),"high":ids("high=")});
+        if let Some(id) = field("flip=")
+            && let Some(y) = field("alternate=")
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| v.is_finite())
+        {
+            result["corner"]["largest_step"] = json!({"id":id,"alternate":y});
+            result["hint"] = json!(
+                "Inspect the indicated R/C tolerance, then change the component or network and rerun. The alternate flips one endpoint only."
+            );
+        }
+    }
+    if code == "E_MODULE_LIMIT"
+        && let Some(values) = field("interior=")
+    {
+        let mut point = json!({});
+        for pair in values.split(',') {
+            if let Some((id, num)) = pair.split_once(':')
+                && let Ok(x) = num.parse::<f64>()
+                && x.is_finite()
+            {
+                point[id] = json!(x);
+            }
+        }
+        result["interior"] = json!({"values_si":point,"unspecified":"nominal"});
+        if let Some(cost) = count("evaluations=") {
+            result["interior"]["evaluations"] = json!(cost);
+        }
+        result["hint"] = json!(
+            "Recheck the interior values in ohms and farads. Change the network or component specification and rerun the interval check."
+        );
+    }
     if let Some(v) = field("frontier=") {
         result["near_frontier"] = json!(v.split(',').filter(|s| !s.is_empty()).collect::<Vec<_>>());
     }
