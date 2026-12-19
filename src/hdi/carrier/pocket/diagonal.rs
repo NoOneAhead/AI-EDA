@@ -59,11 +59,11 @@ struct Region {
     cells: Vec<Pt>,
 }
 
-// Eight-way flood on a 4 um lattice. A cell may be excluded only if one
-// primitive covers the entire cell. All other cells are retained, including
+// Eight-way flood on a 4 um lattice. The regular search excludes a cell
+// if one primitive covers it. All other cells are retained, including
 // boundary cells with their centres in copper. A 3 um radius bounds a cell.
 fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res<Option<Region>> {
-    gridded(s, seed, cost, excluded, false)
+    gridded(s, seed, cost, excluded, Grid::Regular)
 }
 
 // A 4 um cell can straddle two nearest copper features near a local
@@ -82,15 +82,45 @@ fn small_cell(s: &[Shape], p: Pt) -> bool {
     })
 }
 
+// A tangency may be thinner than a coarse cell. Partition the 4 um
+// square into 1 um squares. A convex primitive containing all four
+// corners covers a tile, even when adjacent tiles use different copper.
+fn tiled(items: &[Shape], p: Pt) -> bool {
+    let near: Vec<_> = items
+        .iter()
+        .filter(|s| s.too_close(Shape::circle(p, 0), GUARD + 1))
+        .collect();
+    if near.len() < 2 {
+        return false;
+    }
+    let half = STEP / 2;
+    (-half..half).all(|x| {
+        (-half..half).all(|y| {
+            near.iter().any(|s| {
+                [Pt(x, y), Pt(x + 1, y), Pt(x, y + 1), Pt(x + 1, y + 1)]
+                    .into_iter()
+                    .all(|d| s.touches(Shape::circle(p.plus(d), 0)))
+            })
+        })
+    })
+}
+
+enum Grid {
+    Regular,
+    Fine,
+    Joined,
+}
+
 fn gridded(
     s: &[Shape],
     seed: Pt,
     cost: &mut Cost,
     excluded: &mut Set<Pt>,
-    fine: bool,
+    grid: Grid,
 ) -> Res<Option<Region>> {
     // A 1 um square lies within radius 1. Keep separate exclusion sets at
     // the two resolutions. The same MAX_CELLS and MAX_VISITS apply to both.
+    let fine = matches!(grid, Grid::Fine);
     let (step, guard) = if fine { (1, 1) } else { (STEP, GUARD) };
     if excluded.contains(&seed) || covered(s, seed) {
         return Ok(None);
@@ -111,7 +141,8 @@ fn gridded(
             } else {
                 full(g, p)
             }
-        }) {
+        }) || (matches!(grid, Grid::Joined) && covered(s, p) && tiled(s, p))
+        {
             continue;
         }
         let pt = Shape::circle(p, 0);
@@ -497,6 +528,39 @@ fn elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
     ))
 }
 
+// Adjacent diagonal strokes can leave the only accessible corner of a
+// pocket beside a barrel. Offset the common endpoint along the inward
+// bisector, accounting for the two stroke radii independently.
+fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
+    if a.diagonal == 0 || a.diagonal != -b.diagonal || a.radius <= 0 || b.radius <= 0 {
+        return None;
+    }
+    let (p, q) = a.ends();
+    let (x, y) = b.ends();
+    let joint = [p, q].into_iter().find(|&v| v == x || v == y)?;
+    let dir = |u: Pt, v: Pt| {
+        let t = if u == joint { v } else { u };
+        let d = t.minus(joint);
+        Pt(d.0.signum(), d.1.signum())
+    };
+    let r = dir(p, q);
+    let s = dir(x, y);
+    if !items.iter().any(|g| {
+        g.lo == g.hi
+            && g.radius > 0
+            && g.too_close(a, LIMIT as i32)
+            && g.too_close(b, LIMIT as i32)
+            && (g.touches(a) || g.touches(b))
+    }) {
+        return None;
+    }
+    let f = |i: i32, j: i32| {
+        (f64::from(i * (b.radius + 2 * STEP) + j * (a.radius + 2 * STEP)) * FRAC_1_SQRT_2).round()
+            as i32
+    };
+    Some(joint.plus(Pt(f(r.0, s.0), f(r.1, s.1))))
+}
+
 /// Candidate-only centres for two-face copper additions. The bounded flood
 /// already used by the diagonal checker resolves the same-net void outline.
 /// A missed seed is not a pass; CAM independently checks the final union.
@@ -505,6 +569,9 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
     let mut regions = Vec::new();
     let mut excluded = Set::new();
     let mut fine_excluded = Set::new();
+    // A coarse path may leak across a narrow metal overlap. Its prior
+    // exclusions cannot rule out a region using the tiled coverage test.
+    let mut joined_excluded = Set::new();
     for (i, &a) in items.iter().enumerate() {
         for &b in &items[..i] {
             if !a.too_close(b, LIMIT as i32) {
@@ -519,6 +586,14 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
             };
             if let Some(seed) = elbow(a, b, items) {
                 seeds.push(seed);
+            }
+            if let Some(seed) = diagonal_elbow(a, b, items)
+                && let Some(r) =
+                    gridded(items, seed, &mut cost, &mut joined_excluded, Grid::Joined)?
+            {
+                joined_excluded.extend(r.cells.iter().copied());
+                regions.push(r.cells);
+                continue;
             }
             let rim = rim_seeds(a, b, items);
             let mut fine = !rim.is_empty();
@@ -555,7 +630,13 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
                 &mut excluded
             };
             for seed in seeds {
-                if let Some(r) = gridded(items, seed, &mut cost, cache, fine)? {
+                if let Some(r) = gridded(
+                    items,
+                    seed,
+                    &mut cost,
+                    cache,
+                    if fine { Grid::Fine } else { Grid::Regular },
+                )? {
                     cache.extend(r.cells.iter().copied());
                     regions.push(r.cells);
                     break;
@@ -569,6 +650,39 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn oblique_corner_with_a_nearly_tangent_land() {
+        for turn in [0, 90, 180, 270] {
+            for sign in [1, -1] {
+                let point = |x, y| Pt(sign * x, y).rotate(turn).plus(Pt(917, 193));
+                let wire = |a, z| Shape::stroke(a, z, 150);
+                let joint = point(0, 0);
+                let mut shapes = [
+                    wire(point(-1100, 1100), joint),
+                    wire(joint, point(150, 150)),
+                    wire(point(150, 150), point(150, 475)),
+                    wire(point(150, 475), point(25, 600)),
+                    Shape::circle(point(25, 600), 740),
+                ];
+                // The solder land overlaps one diagonal by about 3 um.
+                assert!(!sealed(&shapes).unwrap().is_empty());
+                shapes.reverse();
+                assert!(!sealed(&shapes).unwrap().is_empty());
+                shapes[0] = Shape::circle(point(25, 616), 740);
+                assert!(sealed(&shapes).unwrap().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn a_gap_between_covered_tiles_is_not_solid_copper() {
+        let p = Pt(0, 0);
+        let left = Shape::rect(Pt(-2, 0), Pt(4, 8));
+        let right = Shape::rect(Pt(2, 0), Pt(4, 8));
+        assert!(tiled(&[left, right], p));
+        assert!(!tiled(&[left, right.shifted(Pt(1, 0))], p));
+    }
+
     #[test]
     fn round_land_and_staggered_parallel_run_close_a_crescent() {
         for (dx, dy, flip) in [(1, 1, false), (-1, 1, false), (1, -1, true), (-1, -1, true)] {

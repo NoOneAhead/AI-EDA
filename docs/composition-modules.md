@@ -1,5 +1,7 @@
 # 两层模块的实际交付与可撤销修改
 
+[两层四通道的空腔修复与独立温场复算](#两层四通道的空腔修复与独立温场复算) 5 V、10 mA 和 20 mA 四通道开发板均已生成工程并通过六项独立复核，80 mA 仍超温。双路改四路完成冷算和撤销。
+
 [两层分轨和四通道采集的多网重布](#两层分轨和四通道采集的多网重布) 已将两种 5 V、80 mA 设计分别接通至 30/30、37/37 网，均仍超温。分轨 10 mA 工程通过六项独立复核，修改后 23 个文件冷算一致，撤销恢复父修订。
 
 [两层采集板的联合重布与电热复验](#两层采集板的联合重布与电热复验)已接通原始双通道板。5 V、80 mA 仍超温，三个不同供电或负载的对照有独立回读。后续[复用父修订布局](#在模块修改中复用父修订布局)缩短了负载修改的预览和提交时间。
@@ -480,3 +482,70 @@ python -B experiments/composition.py --modules --two-layer --exe target/composit
 ```
 
 相对 `2d8aecde` 按文件计入测试，通用项目和修改会话 +164/−43 行，混合采集工艺筛选 +49/−6 行，Python 验证 +127/−20 行。没有新增板名或器件坐标分支。Rust 全量回归 784 项通过、0 项失败、原有 1 项忽略。公开验收和实物等级不变。下一项验收要求在同一输入下清除独立回读发现的封闭空腔，并重做修改、冷算和撤销。
+
+## 两层四通道的空腔修复与独立温场复算
+
+[10 mA 工程](../output/composition-modules/corner/quad10/package/receipt.json)和[20 mA 工程](../output/composition-modules/corner/quad20/package/receipt.json)都通过 M09、M10、M11、L2、几何与 CAM 六项独立检查。两个工况共用同一套布线。各有 60 件、213 个端子、37 个网络、4 个探点。保持两层 35/35 µm、88 × 52 mm、5 V ±5%、45 °C 最高环境温度和 30 K 温升限值。外部负载是两份设计的不同输入。
+
+[程序与六份输入的摘要](../output/composition-modules/corner/freeze.json)绑定 SHA-256 `ee4e790aa75d8c349425c85c07ebd3a6992d7ea3fcc93f19818611d466dadcda`。对比 `8f43fcc0` 的六份相同声明，器件库、模块、求解预算和独立制造检查器均未改变。定向复验四路三个负载点、双路共用及分轨供电、双路加 CAN。前轮全组结果仍归属前轮程序。
+
+![独立回读的底层铜图，左侧标出改线前的封闭空腔，右侧为同位置改线后](quad-copper.svg)
+
+图中画出 [改线前](../output/composition-modules/screen/quad10/package/cam/L2.gbr)和[改线后](../output/composition-modules/corner/quad10/package/cam/L2.gbr)的同一底层窗口。根据实际 Gerber 正片图元及钻孔记录绘制，橙色来自独立铜面合并后的空腔边界。原有内核把这处角落当成开口，造成了 M09 缺证。
+
+- 两条斜线与圆形过孔焊盘围合时，新增从拐角内侧找空腔的步骤。4 µm 网格中，窄的铜重叠处可能误判为可通过。对疑似重叠的网格再细分为 1 µm 方格。只有每个小方格的四角都被某一个凸铜图元覆盖，才把整个网格判作铜。原有访问和区域预算不变，新增旋转、镜像、相切附近和真实留缝的回归用例。
+- 局部原型先尝试小偏移，独立几何检查仍发现约 1,322 µm² 的残余空腔。对已经发现封闭空腔的普通信号，先试较大的允许偏移，继续核对异网间距、连通、探点和最终铜图。四路板本次预筛 595 个提案，做了 128 次完整检查。没有按网名、器件位置或样题写生产分支。
+- 两份四路工程各自与旧工程对比，只有 `UART1_TX` 的线段由 20 段变成 22 段，其他 36 个网络未动。焊盘、孔位、夹具、探点、原理图和工况不变。[原 M09 UNKNOWN](../output/composition-modules/screen/quad10/independent.json)保留。双路对照的 NRST 也有局部走线变化，分轨对照逐字节复现前次收据，两者六项全过。
+
+### 产物与证据
+
+| 设计 | 500 µm 最高温升 | 250 / 400 µm 复算 | 证据与限制 |
+|---|---:|---:|---|
+| [四路 10 mA](../output/composition-modules/corner/quad10/input.json) | 16.44 K | 19.13 / 17.17 K | [六项 PASS](../output/composition-modules/corner/quad10/audit.json)，[三档独立热复算](../output/composition-modules/corner/quad10/thermal-network.json) |
+| [四路 20 mA](../output/composition-modules/corner/quad20/input.json) | 22.12 K | 25.88 / 23.12 K | [六项 PASS](../output/composition-modules/corner/quad20/audit.json)，[三档独立热复算](../output/composition-modules/corner/quad20/thermal-network.json) |
+| [四路 80 mA](../output/composition-modules/corner/quad_two/blocked.json) | 116.27 K，加宽试算 56.27 K | 本程序未另算 | 37/37 网，超限，无制造包 |
+| [双路加 CAN](../output/composition-modules/corner/can/blocked.json) | 90.36 K | 未算 | 33/33 网，超限，无制造包 |
+
+四路 10、20 mA 均加宽 161 段供电铜，重新评估八个工况。取最高温升工况，沿用 `module_heat.solve` 从成品 Gerber 和钻孔文件重建热网络、独立解温场。两板各三次，对应网格的热点单元相同，最高温升差的绝对值均小于 0.000001 K。复核与内核共用功耗条件、焦耳损耗分布及边界假设。它能发现同网格求解不一致，不能证明网格收敛或真实板温。两板的主机电平、基准、噪声、启动时序、装配和上板性能仍需验证。
+
+可从 [10 mA 可编辑原理图](../output/composition-modules/corner/quad10/package/schematic.json)、[板源](../output/composition-modules/corner/quad10/package/design.json)、[BOM](../output/composition-modules/corner/quad10/package/cam/BOM.csv)、[制造文件清单](../output/composition-modules/corner/quad10/package/cam/manifest.json) 和 [20 mA 工程目录](../output/composition-modules/corner/quad20/package/)逐级检查。简报仍按生成时点报告独立状态 UNKNOWN，事后复核独立存档并绑定收据。
+
+### 修改复验与成本
+
+在 [双路 10 mA 父工程](../output/composition-modules/corner/load10/package/receipt.json)上，先用 `bind` 将 CS 扩展为 CS1 至 CS4，再用 `add` 添加第二个 `sar_pair` 实例，绑定 CS3、CS4、IN3、IN4。没有给定器件坐标或走线。[会话记录](../output/composition-modules/corner/quad10/edit/session.json)显示 BOM 增加 14 个位号，影响 12 个网络。拓扑修改重新生成布局布线。预览、提交和冷算的分支修订均为 `9bb9980f06dc`。分支收据保留父修订和操作记录，物理修订为 `478dcbb70765`。23 个文件逐字节复现同声明直接生成的工程。[独立修改复核](../output/composition-modules/corner/quad10/edit/independent.json)六项 PASS，撤销恢复父修订 `a835ce1b04e6`。
+
+同六份输入的简报调用合计由 311.93 秒增至 321.04 秒。六次修改会话由 166.78 秒降至 154.99 秒，其中本次预览 70.86 秒，提交 70.75 秒。独立冷算 83.45 秒。程序相同的调用按相同方式计量，两次运行的编译及并行负载未隔离。下表使用 `o200k_base`，热复算行包括在本地脚本与内核之间交换的焦耳损耗数据，未送入日常简报。调用秒为各次墙钟之和，独立秒为另外运行的制造回读或温场复算时间。
+
+| 调用 | 次数 | 字节入 / 出 | Token 入 / 出 | 调用秒 | 独立秒 |
+|---|---:|---:|---:|---:|---:|
+| 修复前六份简报 | 6 | 7,135 / 7,050 | 2,480 / 2,238 | 311.927 | 10.655 |
+| 修复前两份阻断详情 | 2 | 2,597 / 1,033,935 | 911 / 405,955 | 100.622 | — |
+| 修复前其中四路 10 mA | 1 | 1,241 / 1,486 | 435 / 483 | 82.863 | 2.555 |
+| 修复前其中四路 20 mA | 1 | 1,241 / 1,486 | 435 / 490 | 82.220 | 2.642 |
+| 修复后六份简报 | 6 | 7,135 / 7,056 | 2,480 / 2,228 | 321.039 | 12.443 |
+| 修复后两份阻断详情 | 2 | 2,597 / 1,034,184 | 911 / 406,056 | 84.868 | — |
+| 修复后其中四路 10 mA | 1 | 1,241 / 1,488 | 435 / 483 | 92.294 | 3.523 |
+| 修复后其中四路 20 mA | 1 | 1,241 / 1,488 | 435 / 480 | 92.650 | 3.566 |
+| 四路 10 mA 热复算 | 3 | 320,907 / 1,068,494 | 129,873 / 1,005,059 | 3.644 | 4.620 |
+| 四路 20 mA 热复算 | 3 | 320,928 / 1,067,998 | 129,873 / 1,004,836 | 3.625 | 4.061 |
+| 修复前双路改四路 | 6 | 3,020 / 9,139 | 1,105 / 3,262 | 166.778833 | — |
+| 修复前修改冷算 | 1 | 1,531 / 882 | 557 / 358 | 119.011 | 3.797 |
+| 修复后双路改四路 | 6 | 3,020 / 9,143 | 1,106 / 3,261 | 154.988294 | — |
+| 修复后修改冷算 | 1 | 1,531 / 882 | 558 / 354 | 83.449 | 2.764 |
+
+复算方法沿用本页前述的 Windows 开发构建设置、单线程环境和 Python 依赖路径。完整求解要求新目录。归档复核会重读线路、收据、Gerber、钻孔、修改分支，并核对热计算的输入摘要与结果。重求独立温场使用最后一条命令。
+
+```powershell
+cargo test --locked --offline --bin aieda hdi::carrier::pocket::diagonal
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/corner
+python -B experiments/composition.py --audit-edit output/composition-modules/corner/quad10
+python -B -c "from pathlib import Path; import composition as api, module_trials as trials; trials.compare_corners(Path('build/corner-repeat'), api, Path('target/composition/release/aieda.exe').resolve())"
+```
+
+相对 `8f43fcc0`，按文件计入测试，通用空腔检测 +120/−6 行，混合采集候选排序 +8/−1 行，Python 验证与复用 +178/−47 行。Rust 全量回归 786 通过、0 失败，原有 1 项忽略。新增实验不进入公开十题。公开 L3 仍为 6/10，完整修改回滚仍为 2 块。USB、BGA、综合板的制造缺证及 DDR 未连通记录保留，盲题封存。L4、实物与认证单列。本轮只同步开发分支。
+
+### 接下来的验收顺序
+
+1. 以双路改四路为同输入对照，拆分预览、带期望修订的提交与冷算耗时。优先减少验证相同输入时重复的布局和工艺搜索，保留过期修订拒绝、独立冷算和逐文件比较。把求解开销与日常简报 Token 分开衡量。
+2. 保持 5 V、80 mA 和 30 K 上限，比较带有来源的供电拓扑与铜面散热路径。在输入上下限和所有负载下复算压降、热点、细网格和制造。只有各项同时通过才改变原板结论。
+3. CAN 板先分辨发热器件与可散热的供电触点，保留总功耗并重新评估驱动工况，消除窄缝后再做同一修订的独立复核。用没有参与本轮调参的声明检查迁移效果。

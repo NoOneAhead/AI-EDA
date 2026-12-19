@@ -145,7 +145,14 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
                     if !near(prior, b, i, &issues) {
                         continue;
                     }
-                    for proposal in generate(b, prior, i) {
+                    let mut options = generate(b, prior, i);
+                    // Small offsets can leave an enclosed sliver beside the
+                    // same barrel. Try larger excursions first for signals,
+                    // keeping the original clearance and full replay checks.
+                    if !issues.cavities.is_empty() && !b.d.rules.width_um.contains_key(&name) {
+                        options.reverse();
+                    }
+                    for proposal in options {
                         if tried >= 384 || screened >= 6_000 {
                             break 'next;
                         }

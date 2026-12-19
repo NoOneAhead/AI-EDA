@@ -2415,10 +2415,181 @@ def compare_parent_layout(root, api, exe=None):
     return report
 
 
+def _corner_thermal(root, key, api, exe=None):
+    """Independent thermal network from CAM with native loss data and shared terminal powers."""
+    import module_heat as heat
+
+    folder = root / key
+    package = folder / "package"
+    live, src, review = [read(package / (s + ".json")) for s in ("design", "source", "review")]
+    frozen = read(root / "freeze.json")["frozen"]
+    receipt = read(package / "receipt.json")
+    data = src["thermal_sensitivity"]
+    idx = data["case"]
+    assert not data["mesh_qualified"]
+    solved = review["power"]["cases"][idx]["solved"]
+    conditions = live["mixed_cases"]["cases"][idx]["conditions"]
+    grids = [dict(
+        pitch_um=conditions["pitch_um"], plane_refinement=conditions["plane_refinement"],
+        max_rise_k=solved["max_rise_k"], hotspot=solved["hotspot"],
+    ), *data["rows"]]
+    path = folder / "thermal-network.json"
+    if exe:
+        assert api.fingerprint(exe) == frozen and not path.exists()
+        rows = []
+        bpe = hardware_037.tokenizer()
+    else:
+        rows = read(path)
+    for i, grid in enumerate(grids):
+        q = heat.request(live, idx, grid)
+        query = dict(q, joule_map=True)
+        stamp = dict(
+            input_sha256=sha256(enc(query)).hexdigest(), case=idx,
+            receipt_sha256=sha(package / "receipt.json"), frozen=frozen,
+        )
+        if exe:
+            answer, cost = api.measure(exe, query, None, bpe)
+            assert abs(grid["max_rise_k"] - answer["max_rise_k"]) < 1e-6
+            rows.append(dict(stamp=stamp, cost=cost, reference=heat.solve(package, q, answer)))
+        assert rows[i]["stamp"] == stamp
+        ref = rows[i]["reference"]
+        assert ref["revision"] == receipt["revision"] and ref["board"] == live["key"]
+        assert ref["pitch_um"] == grid["pitch_um"] and ref["subdivisions"] == 8
+        assert ref["hotspot"] == grid["hotspot"][:2] and ref["same_cell"]
+        assert abs(ref["peak_k"] - grid["max_rise_k"]) < 1e-5 and abs(ref["balance_w"]) < 1e-7
+    assert len(rows) == len(grids) == 3
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        save(path, rows)
+
+
+CORNER_CONTROL = ("quad10", "quad20", "quad_two", "load10", "split10", "can")
+
+
+def compare_corners(root, api, exe):
+    """Repeat only the affected topology, both controls, the refusal and the live edit."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    if root.exists() or not __debug__:
+        raise ValueError("use a fresh destination and enable assertions")
+    bpe = hardware_037.tokenizer()
+    old = Path("output/composition-modules/screen")
+    frozen = api.fingerprint(exe)
+    assert frozen["library_json"] == read(old / "freeze.json")["frozen"]["library_json"]
+    keys = CORNER_CONTROL
+    inputs = {k: read(old / k / "input.json") for k in keys}
+    plan = dict(frozen=frozen, inputs={k: sha256(enc(q)).hexdigest() for k, q in inputs.items()},
+                tokenizer=bpe.name if bpe else None, reference=old.as_posix())
+    save(root / "freeze.json", plan)
+
+    def project(key):
+        result = _two_face_project(exe, root / key, inputs[key], api, bpe, frozen)
+        save(root / key / "result.json", result)
+        return result
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = dict(zip(keys, pool.map(project, keys), strict=True))
+    assert api.fingerprint(exe) == frozen
+    save(root / "continuity.json", _tree_evidence(root, inputs))
+    summary = dict(frozen=frozen, cases=results, edits={})
+    save(root / "summary.json", summary)
+    for key in ("quad10", "quad20"):
+        if results[key]["written"]:
+            _corner_thermal(root, key, api, exe)
+    if pair := _bank_edit(results):
+        parent, child = pair
+        step = _bank_step(inputs[parent], inputs[child])
+        summary["edits"][child] = exchange(exe, root / parent, root / child, step, bpe, api)
+        assert api.fingerprint(exe) == frozen
+        save(root / "summary.json", summary)
+
+
+def _audit_projects(root, api, groups):
+    planned = read(root / "freeze.json")["inputs"]
+    results = {}
+    for key, q, expected, program in groups:
+        folder = root / key
+        assert q == read(folder / "input.json")
+        if key in planned:
+            assert sha256(enc(q)).hexdigest() == planned[key]
+        build = read(folder / "build.json")
+        assert build["frozen"] == program and build["cost"] == expected["cost"]
+        reply = build["reply"]
+        assert reply["written"] == expected["written"] and reply["independent_review"] == "UNKNOWN"
+        assert reply["risk"] == expected["risk"]
+        if reply["written"]:
+            live = read(folder / "package/design.json")
+            assert len(live["board"]["parts"]) == expected["parts"]
+            assert len(live["schematic"]["nets"]) == expected["nets"]
+            _check_layers(live, q)
+            assert q["brief"] == read(folder / "package/request.json")
+            report = api.audit(folder / "package")
+            assert report["revision"] == reply["revision"] == expected["revision"]
+            assert report["checks"] == read(folder / "audit.json")["checks"]
+            assert {k: v["status"] for k, v in report["checks"].items()} == expected["checks"]
+            assert (
+                read(folder / "independent.json")["fabrication"]["identity"]["revision"]
+                == report["revision"]
+            )
+            results[key] = expected["checks"]
+        else:
+            assert not (folder / "package").exists() and not reply["artifacts"]
+            assert reply.get("open") == expected["open"]
+            if expected["open"] is not None:
+                detail = read(folder / "blocked.json")
+                assert reply["failure"] == detail["failure"] == expected["failure"]
+                if key == "dual" and expected["open"]:
+                    _check_ports(read(folder / "ports.json"), detail, program)
+                if not expected["open"]:
+                    assert reply["power"] == expected["power"] == detail["power"]
+                    assert detail["power"]["ok"] is False and not detail["artifacts"]
+                    assert detail["review"]["candidate"]["open"] == []
+                d = detail["design"]
+                s = d["solution"]
+                assert s["open"] == expected["open"] and s["key"] == expected["board"]
+                assert s["connected"] == expected["connected"] == d["nets"] - len(s["open"])
+                assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
+                assert not s["board"]["planes"] and s["board"]["copper"] == [35, 35]
+            results[key] = dict(open=expected["open"])
+    return results
+
+
+def _corner_archive(root, api, plan, summary):
+    old = Path("output/composition-modules/screen")
+    assert plan["reference"] == old.as_posix()
+    assert plan["frozen"]["library_json"] == read(old / "freeze.json")["frozen"]["library_json"]
+    inputs = {k: read(old / k / "input.json") for k in plan["inputs"]}
+    assert set(inputs) == set(summary["cases"]) == set(CORNER_CONTROL)
+    assert read(root / "continuity.json") == _tree_evidence(root, inputs)
+    groups = []
+    for key, q in inputs.items():
+        assert sha256(enc(q)).hexdigest() == plan["inputs"][key]
+        result = summary["cases"][key]
+        assert result == read(root / key / "result.json")
+        groups.append((key, q, result, plan["frozen"]))
+        if key in ("quad10", "quad20") and result["written"]:
+            _corner_thermal(root, key, api)
+            before, after = [read(base / key / "package/design.json") for base in (old, root)]
+            assert before["board"] == after["board"] and before["schematic"] == after["schematic"]
+            assert all(before[f] == after[f] for f in ("mixed_cases", "contacts", "fixture"))
+            left, right = [{r["net"]: r for r in d["routes"]} for d in (before, after)]
+            assert left.keys() == right.keys()
+            changed, = [k for k, r in left.items() if r != right[k]]
+            assert left[changed]["lines"] != right[changed]["lines"]
+            assert dict(left[changed], lines=right[changed]["lines"]) == right[changed]
+            prior = read(old / key / "audit.json")["checks"]["M09"]
+            assert prior["status"] == "UNKNOWN" and prior["gaps"] == ["ENCLOSED_SAME_NET_CAVITY"]
+    return _audit_projects(root, api, groups)
+
+
 def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if "reference" in plan:
+        results = _corner_archive(root, api, plan, summary)
+        _verify_transactions(root, summary, api, include_controls=False)
+        return results
     cases = two_face_inputs()
     assert set(cases) == set(plan["inputs"]) == set(summary["cases"])
     groups = [(k, q, summary["cases"][k], plan["frozen"]) for k, q in cases.items()]
@@ -2459,58 +2630,19 @@ def two_face_check(root, api):
             (key, cases[src], old[src], old["frozen"])
             for key, src in (("before", "bus_filter"), ("before_load", "buffer_load"))
         ]
-    results = {}
-    for key, q, expected, program in groups:
-        folder = root / key
-        assert q == read(folder / "input.json")
-        if key in cases:
-            assert sha256(enc(q)).hexdigest() == plan["inputs"][key]
-        build = read(folder / "build.json")
-        assert build["frozen"] == program and build["cost"] == expected["cost"]
-        reply = build["reply"]
-        assert reply["written"] == expected["written"] and reply["independent_review"] == "UNKNOWN"
-        assert reply["risk"] == expected["risk"]
-        if reply["written"]:
-            live = read(folder / "package/design.json")
-            assert len(live["board"]["parts"]) == expected["parts"]
-            assert len(live["schematic"]["nets"]) == expected["nets"]
-            _check_layers(live, q)
-            assert q["brief"] == read(folder / "package/request.json")
-            report = api.audit(folder / "package")
-            assert report["revision"] == reply["revision"] == expected["revision"]
-            assert report["checks"] == read(folder / "audit.json")["checks"]
-            assert {k: v["status"] for k, v in report["checks"].items()} == expected["checks"]
-            assert (
-                read(folder / "independent.json")["fabrication"]["identity"]["revision"]
-                == report["revision"]
-            )
-            results[key] = expected["checks"]
-        else:
-            assert not (folder / "package").exists() and not reply["artifacts"]
-            assert reply.get("open") == expected["open"]
-            if expected["open"] is not None:
-                detail = read(folder / "blocked.json")
-                assert reply["failure"] == detail["failure"] == expected["failure"]
-                if key == "dual" and expected["open"]:
-                    _check_ports(read(folder / "ports.json"), detail, program)
-                if not expected["open"]:
-                    assert reply["power"] == expected["power"] == detail["power"]
-                    assert detail["power"]["ok"] is False and not detail["artifacts"]
-                    assert detail["review"]["candidate"]["open"] == []
-                d = detail["design"]
-                s = d["solution"]
-                assert s["open"] == expected["open"] and s["key"] == expected["board"]
-                assert s["connected"] == expected["connected"] == d["nets"] - len(s["open"])
-                assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
-                assert not s["board"]["planes"] and s["board"]["copper"] == [35, 35]
-            results[key] = dict(open=expected["open"])
+    results = _audit_projects(root, api, groups)
     if summary["cases"]["dual"].get("failure") == "power_or_thermal":
         _two_face_foil(root, api)
         _two_face_mesh(root, api)
     if (root / "load20/reuse").exists():
         compare_parent_layout(root, api)
+    _verify_transactions(root, summary, api, include_controls=True)
+    return results
+
+
+def _verify_transactions(root, summary, api, *, include_controls):
     parents = {**summary["cases"], **summary.get("alternatives", {}), **summary.get("topologies", {})}
-    expected_edits = {"buffer_filter", "bus_filter"}
+    expected_edits = {"buffer_filter", "bus_filter"} if include_controls else set()
     if all(parents.get(k, {}).get("written") for k in ("load10", "load20")):
         expected_edits.add("load20")
     if "order" in summary:
@@ -2533,4 +2665,3 @@ def two_face_check(root, api):
             row["restored"]
             == parents[read(root / key / "edit/session.json")["parent"]]["revision"]
         )
-    return results

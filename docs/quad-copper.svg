@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="604" viewBox="0 0 1180 604">
+<title>四通道板底层实际铜图对照</title>
+<desc>同一声明，修复前的串口走线围住一处空腔。修改后独立回读 M09 通过。按相同坐标和比例绘制，孔径来自钻孔文件。</desc>
+<defs><clipPath id="frame"><rect width="550" height="344" rx="8"/></clipPath></defs>
+<rect width="1180" height="604" rx="18" fill="#f2f5f8"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" fill="#16283a">
+<text x="32" y="45" font-weight="bold" font-size="27">两层四通道采集板的底层铜图</text>
+<text x="1148" y="43" text-anchor="end" font-size="17" fill="#425971">5 V · 10 mA　/　Gerber L2　/　同一视窗</text>
+<path d="M32 68H1148" stroke="#c9d5df"/>
+<g transform="translate(32,119)">
+<text x="0" y="-17" font-size="20" font-weight="bold">改线前</text>
+<text x="88" y="-17" font-size="17" fill="#425971" font-family="Consolas, monospace">5335cb6e27b4</text>
+<text x="550" y="-17" text-anchor="end" font-size="17" font-weight="bold" fill="#a45516">M09　UNKNOWN</text>
+<g clip-path="url(#frame)">
+<rect width="550" height="344" fill="#102132"/>
+<path d="M-253.000 310.000 L287.000 310.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M287.000 310.000 L341.000 256.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<circle cx="341.000" cy="256.000" r="44.400" fill="#627a91"/>
+<path d="M527.000 424.000 L527.000 262.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M527.000 262.000 L275.000 10.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<circle cx="275.000" cy="10.000" r="44.400" fill="#627a91"/>
+<path d="M455.000 292.000 L455.000 544.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M455.000 292.000 L455.000 532.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M95.000 22.000 L275.000 202.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M275.000 202.000 L293.000 184.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M293.000 184.000 L293.000 145.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M293.000 145.000 L278.000 130.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<circle cx="95.000" cy="22.000" r="44.400" fill="#4ed2c5"/>
+<circle cx="278.000" cy="130.000" r="44.400" fill="#4ed2c5"/>
+<circle cx="437.000" cy="-62.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="341.000" cy="256.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="527.000" cy="424.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="275.000" cy="10.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="95.000" cy="22.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="278.000" cy="130.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<path d="M280.904,174.305 280.179,174.347 279.453,174.376 278.726,174.394 278.000,174.400 277.274,174.394 276.547,174.376 275.821,174.347 275.096,174.305 274.372,174.251 273.648,174.186 272.926,174.109 272.205,174.020 271.485,173.919 270.767,173.807 270.052,173.683 269.338,173.547 268.627,173.399 267.918,173.240 267.212,173.069 266.508,172.887 265.808,172.693 265.111,172.488 264.418,172.272 263.728,172.044 263.042,171.805 262.360,171.554 261.682,171.293 261.009,171.020 260.340,170.737 259.676,170.442 259.017,170.137 258.362,169.821 257.713,169.495 257.070,169.157 256.432,168.810 255.800,168.452 255.174,168.083 254.554,167.705 253.940,167.316 253.333,166.917 252.732,166.509 252.138,166.090 251.551,165.662 250.971,165.225 250.888,165.160 275.000,189.272 284.000,180.272 284.000,173.992 283.795,174.020 283.074,174.109 282.352,174.186 281.628,174.251 280.904,174.305Z" fill="#ffb435"/>
+</g>
+<text x="0" y="34" transform="translate(0,344)" font-size="18">橙色标出封闭空腔，面积约 16,790 µm²。</text></g>
+<g transform="translate(598,119)">
+<text x="0" y="-17" font-size="20" font-weight="bold">改线后</text>
+<text x="88" y="-17" font-size="17" fill="#425971" font-family="Consolas, monospace">478dcbb70765</text>
+<text x="550" y="-17" text-anchor="end" font-size="17" font-weight="bold" fill="#006659">M09　PASS</text>
+<g clip-path="url(#frame)">
+<rect width="550" height="344" fill="#102132"/>
+<path d="M-253.000 310.000 L287.000 310.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M287.000 310.000 L341.000 256.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<circle cx="341.000" cy="256.000" r="44.400" fill="#627a91"/>
+<path d="M527.000 424.000 L527.000 262.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M527.000 262.000 L275.000 10.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<circle cx="275.000" cy="10.000" r="44.400" fill="#627a91"/>
+<path d="M455.000 292.000 L455.000 544.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M455.000 292.000 L455.000 532.000" stroke-width="18.000" stroke="#627a91" stroke-linecap="round"/>
+<path d="M95.000 22.000 L95.000 58.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M275.000 202.000 L293.000 184.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M293.000 184.000 L293.000 145.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M293.000 145.000 L278.000 130.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M95.000 58.000 L239.000 202.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<path d="M239.000 202.000 L275.000 202.000" stroke-width="18.000" stroke="#4ed2c5" stroke-linecap="round"/>
+<circle cx="95.000" cy="22.000" r="44.400" fill="#4ed2c5"/>
+<circle cx="278.000" cy="130.000" r="44.400" fill="#4ed2c5"/>
+<circle cx="437.000" cy="-62.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="341.000" cy="256.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="527.000" cy="424.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="275.000" cy="10.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="95.000" cy="22.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+<circle cx="278.000" cy="130.000" r="23.400" fill="#08131f" stroke="#b7cede" stroke-width="1"/>
+</g>
+<text x="0" y="34" transform="translate(0,344)" font-size="18">独立回读无封闭空腔，其他 36 个网络未改线。</text></g>
+<path d="M32 526H1148" stroke="#c9d5df"/>
+<circle cx="39" cy="563" r="7" fill="#4ed2c5"/>
+<text x="55" y="569" font-size="17">UART1_TX</text>
+<circle cx="201" cy="563" r="7" fill="#627a91"/>
+<text x="217" y="569" font-size="17">其他网络</text>
+<circle cx="372" cy="563" r="7" fill="#08131f"/>
+<text x="388" y="569" font-size="17">钻孔</text>
+<path d="M1026 555v12m0 -6h120m0 -6v12" stroke="#16283a" stroke-width="2"/>
+<text x="1008" y="568" font-size="17" text-anchor="end">1 mm</text>
+</g></svg>
