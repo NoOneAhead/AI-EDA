@@ -382,9 +382,67 @@ class DonorCuts(unittest.TestCase):
         proof = exclusion_tree(g, tree, small)
         self.assertEqual({x["missing"] for x in proof["exclude"]}, set(tree))
 
+    def test_reference_cuts(self):
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, launch_cuts
+        from ddr_aperture_052 import route_clearance
+        from shapely import LineString, Point
+
+        store = Path(__file__).resolve().parents[1] / "output/bus-study"
+        record = read(store/"span-reference.json")
+        source = store/"span/stdout.json"
+        sol = read(source)["design"]["solution"]
+        rows = record["reference"]["trials"]
+        self.assertEqual((sha(source), sol["revision"]), (record["source"], record["revision"]))
+        self.assertEqual(record["reference"]["engine"], read(store/"span/cost.json")["engine"])
+        audit = Audit(sol)
+        ordinary = {r["net"] for r in sol["routes"]} - audit.primary - audit.protected - audit.sheets
+        names = {n: [key for key, pin in audit.pins.items() if pin["net"] == n] for n in ordinary | set(sol["open"])}
+        levels = {i for i in range(1, len(audit.b["copper"])+1) if str(i) not in audit.b["planes"]}
+        self.assertCountEqual(levels, [t["add"][2] for t in rows])
+        for t in rows:
+            a, z, layer = t["add"]
+            original = next(r for r in sol["routes"] if r["net"] == t["net"])
+            self.assertIn(t["net"], sol["diagnostic"]["domains"]["references"])
+            self.assertTrue({tuple(a), tuple(z)} <= {tuple(h["at"]) for h in original["vias"]})
+            self.assertCountEqual([p for i in t["remove"] for p in original["lines"][i][:2]],
+                                  [a, z, t["corner"], t["corner"]])
+            expected = sorted({k or "obstacle" for _, k in audit.conflicts(LineString([a, z]), t["net"], layer)})
+            self.assertEqual(t["conflicts"], expected)
+            if expected:
+                self.assertNotIn("geometry_drc", t)
+
+        choice, = [t for t in rows if t.get("geometry_drc")]
+        self.assertEqual(choice["opened"], sol["open"])
+        trial = deepcopy(sol)
+        edited = next(r for r in trial["routes"] if r["net"] == choice["net"])
+        original = deepcopy(edited)
+        for i in sorted(choice["remove"], reverse=True):
+            edited["lines"].pop(i)
+        edited["lines"].append(choice["add"])
+        self.assertEqual(w.digest(trial["routes"]), choice["routes"])
+        free = Audit(dict(sol, routes=[r for r in sol["routes"] if r["net"] != choice["net"]]))
+        route_clearance(free, edited["net"], edited)
+        self.assertEqual(w.power_delta(sol, trial, original, edited), choice["resistance"])
+        self.assertEqual(choice["resistance"]["increased"], 0)
+        after = Audit(trial)
+        exposed = {p for n in sol["open"] for p in names[n] if launch_cuts(audit, p, ordinary) != [frozenset()]
+                   and launch_cuts(after, p, ordinary) == [frozenset()]}
+        self.assertTrue(exposed)
+        self.assertEqual(exposed, choice["probes"].keys())
+        for pin, item in choice["probes"].items():
+            target = after.pins[pin]["net"]
+            self.assertTrue(any(list(pt) == choice["corner"] and not list(after.conflicts(leg, target, 1))
+                                and not list(after.conflicts(Point(pt), target, 0)) for pt, leg in after.patterns(pin)))
+            self.assertCountEqual(names[target], [pin, item["peer"]])
+            cuts = launch_cuts(after, item["peer"], ordinary)
+            self.assertEqual(item["cuts"], list(map(sorted, cuts)))
+            self.check_joint_cases(after, names, item["single_releases"],
+                                   {(tuple(c), target) for c in cuts if len(c) == 1})
+
     def test_joint_cuts(self):
         """Rebuild incidence graphs and remove each candidate articulation independently."""
-        for name in ("swap", "pivot", "joined", "strobes", "fanout"):
+        for name in ("swap", "pivot", "joined", "strobes", "fanout", "span"):
             with self.subTest(name=name):
                 self.archived_joint(name, name != "swap", name not in ("swap", "pivot"))
 
@@ -733,7 +791,25 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "fanout" in proof:
+        if "bridge" in proof:
+            def chosen(d):
+                return d["rounds"][-1]["fanout_exchange"][-1]
+
+            def bridge(d):
+                return chosen(d)["bridge"]
+
+            check("changed_attempt", "bridge prefix", lambda s, c, d: d["rounds"][-2].update(cost=1))
+            check("rejected_bridge", "bridge commit", lambda s, c, d: bridge(d).update(accepted=False))
+            check("fake_plane", "bridge owners", lambda s, c, d: bridge(d).update(plane=chosen(d)["net"]))
+            check("fake_site", "bridge cell", lambda s, c, d: bridge(d).update(site=bridge(d)["old"][0]))
+            check("wrong_face", "bridge cell", lambda s, c, d: bridge(d).update(layer=0))
+            check("fake_diagonal", "bridge cell", lambda s, c, d: bridge(d)["parallel"].reverse())
+            check("unpaid_plane", "bridge ledger", lambda s, c, d: d["rounds"][-1]["charges"].update(
+                {bridge(d)["plane"]: d["rounds"][-1]["charges"][bridge(d)["plane"]]-1}))
+            check("false_charge", "bridge ledger", lambda s, c, d: (chosen(d).update(trunk_cost=1),
+                                                                     bridge(d).update(trunk_cost=1)))
+            check("double_bill", "bridge commit", lambda s, c, d: chosen(d).update(trunk_cost=2*bridge(d)["trunk_cost"]))
+        elif "fanout" in proof:
             def exchange(diag):
                 return next(t for t in diag["rounds"][-1]["fanout_exchange"] if t["accepted"])
 
@@ -2159,7 +2235,7 @@ def pivot_return_limits(request, earlier, final, exe, digest, bpe):
     return dict(pair=spec["nets"], minimum_um=limits, rows=rows)
 
 
-def partial_fanout(request, old, new, exe, digest, bpe):
+def partial_fanout(request, old, new, exe, digest, bpe, *, cell=False):
     """Revert one owner at a time, or drop the bridge without restoring the old spokes."""
     import time
     from common_024 import run, sha
@@ -2169,11 +2245,19 @@ def partial_fanout(request, old, new, exe, digest, bpe):
     old_runs = {r["net"]: r for r in old["routes"]}
     ground = new["board"]["ground"]
     rows = []
-    for owner in (ground, net[event["supply"]], net[event["entry"]], event["matched"], None):
+    if cell:
+        t = event["bridge"]
+        ground = t["plane"]
+        join = [t["old"][0], t["parallel"][0]]
+        owners = (ground, None)
+    else:
+        join = event["return_bridge"]
+        owners = (ground, net[event["supply"]], net[event["entry"]], event["matched"], None)
+    for owner in owners:
         routes = deepcopy(new["routes"])
         if owner is None:
             trace = next(r for r in routes if r["net"] == ground)
-            bridge, = [line for line in trace["lines"] if line[:2] == event["return_bridge"]
+            bridge, = [line for line in trace["lines"] if line[:2] == join
                        and line not in old_runs[ground]["lines"]]
             trace["lines"].remove(bridge)
         else:
@@ -2187,6 +2271,10 @@ def partial_fanout(request, old, new, exe, digest, bpe):
         if owner is None:
             w.need(result["geometry_drc"] and not result["qualified"]
                    and result["open"] == sorted([*new["open"], ground]), "undetected ground break")
+        elif cell:
+            x, y = t["site"]
+            expected = f'E_HDI via conflict {event["net"]} Pt({x}, {y})'
+            w.need(result.get("code") == "E_HDI" and result["error"] == expected, "undetected via collision")
         else:
             w.need(result.get("code") == "E_HDI" and result["error"].startswith("E_HDI spacing "),
                    "undetected partial exchange")
@@ -2233,10 +2321,12 @@ def stitch_limits(request, earlier, final, exe, digest, bpe):
         else:
             if "fanout_exchange" in stage:
                 chosen, = [e for e in stage["fanout_exchange"] if e["accepted"]]
-                failed = last["fanout_exchange"][-1]
-                w.need(not any(t["accepted"] for t in last["fanout_exchange"])
-                       and failed == dict(chosen, accepted=False, issue="blocked exterior",
-                                          trunk_cost=chosen["trunk_cost"]-1)
+                expected = dict(chosen, accepted=False, issue="blocked exterior", trunk_cost=chosen["trunk_cost"]-1)
+                if "bridge" in chosen:
+                    expected["bridge"] = dict(chosen["bridge"], accepted=False, issue="blocked exterior",
+                                              trunk_cost=expected["trunk_cost"])
+                w.need(last["fanout_exchange"] == [*stage["fanout_exchange"][:-1], expected]
+                       and not any(t["accepted"] for t in last["fanout_exchange"])
                        and last["cost"] == stage["cost"]-1, "fanout abort")
             elif "pair_pivot" in stage:
                 failed, = last["pair_pivot"]
@@ -2399,6 +2489,10 @@ def translated_swaps(request, final, exe, digest, bpe, root):
             planned = deepcopy(event)
             for field in ("tap", "promoted", "return_bridge"):
                 planned[field] = list(map(move, event[field]))
+            if "bridge" in event:
+                for field in ("old", "parallel"):
+                    planned["bridge"][field] = list(map(move, event["bridge"][field]))
+                planned["bridge"]["site"] = move(event["bridge"]["site"])
         elif kind == "pair_pivot":
             planned = deepcopy(event)
             for field in ("near", "exit"):
@@ -2560,6 +2654,25 @@ def control_layers(baseline, trial, exe, root=Path(".")):
         stage = final["diagnostic"]["rounds"][-1]
         if "fanout_exchange" in stage:
             earlier = old["design"]["solution"]
+            if "fanout_exchange" in earlier["diagnostic"]["rounds"][-1]:
+                # The earlier design has the longer escape already. Reproduce the common
+                # pre-exchange copper from the same request, without using a saved board.
+                prior = final["diagnostic"]["rounds"][-2]["expanded"]
+                wire = []
+                start = time.perf_counter()
+                prefix = run(dict(request, board_limit=prior), exe=exe, wire=wire)
+                seconds = time.perf_counter()-start
+                win, = [e for e in stage["fanout_exchange"] if e["accepted"]]
+                w.need(sha(exe) == digest and prefix["expanded"] == prior and prefix["geometry_drc"]
+                       and prefix["diagnostic"]["rounds"] == final["diagnostic"]["rounds"][:-1]
+                       and prefix["open"] == sorted([*final["open"], win["net"]])
+                       and prefix["diagnostic"]["work"] == {
+                           k: v-stage["charges"].get(k, 0) for k, v in final["diagnostic"]["work"].items()}
+                       and w.digest([prefix["key"], prefix["routes"]]) == prefix["revision"], "bridge rollback base")
+                result["prefix"] = dict(limit=prior, revision=prefix["revision"], connected=prefix["connected"],
+                                        cost=dict(seconds=seconds, **cost(wire, bpe)))
+                result["partial_bridge"] = partial_fanout(request, earlier, final, exe, digest, bpe, cell=True)
+                earlier = prefix
             result["fanout_limits"] = stitch_limits(request, earlier, final, exe, digest, bpe)
             result["partial"] = partial_fanout(request, earlier, final, exe, digest, bpe)
             result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
@@ -2746,26 +2859,48 @@ def compact_cost(older, newer, first, second, root):
                       "No inference about steady-state speed.")
 
 
-def compare_package(template, exe, output):
+def package_evidence(template, output, engine, bill, *, readback=False):
+    """Bind delivery and optional independent checks to the declared stack and the same revision."""
+    from common_024 import read, sha
+
+    original = template.parent/"package"
+    receipt = output/"receipt.json"
+    w.need(sha(receipt) == sha(original/"receipt.json"), "package receipt")
+    index = read(receipt)
+    files = index["entries"]
+    w.need(files and all(sha(output/name) == value == sha(original/name) for name, value in files.items()),
+           "package mismatch")
+    result = dict(input=template.as_posix(), input_sha256=sha(template), engine=engine,
+                  receipt_sha256=sha(receipt), entries_verified=len(files), all_identical=True, cost=bill)
+    if readback:
+        from composition import audit
+        wire = read(template)["brief"]
+        live = read(output/"design.json")
+        stack = live["board"]["copper"]
+        cam_layers = {name for name in files if name.startswith("cam/L") and name.endswith(".gbr")}
+        w.need(wire == index["execution"]["brief"] and wire["layers"] == len(stack)
+               and wire.get("copper_um", stack) == stack
+               and cam_layers == {f"cam/L{i+1}.gbr" for i in range(len(stack))}, "package stack")
+        proof = audit(output)
+        w.need(proof["revision"] == index["revision"] and not live["open"]
+               and proof["artwork"]["nets"] == len(live["routes"]), "package readback")
+        result.update(layers=len(stack), copper_um=stack, parts=len(live["board"]["parts"]),
+                      nets=len(live["routes"]), revision=index["revision"], independent=proof)
+    return result
+
+
+def compare_package(template, exe, output, *, readback=False):
     """Regenerate a separate hardware project and compare the receipt and all listed files."""
     from common_024 import read, sha
     from hardware_037 import call, tokenizer
     from composition import cost
 
-    original = template.parent/"package"
     engine = sha(exe)
     wire = []
     w.need(not output.exists(), "package output exists")
     reply, bill = call(exe, read(template), output, wire=wire)
-    receipt = output/"receipt.json"
-    w.need(sha(exe) == engine and reply["written"] and sha(receipt) == sha(original/"receipt.json"),
-           "package receipt")
-    files = read(receipt)["entries"]
-    w.need(files and all(sha(output/name) == value == sha(original/name) for name, value in files.items()),
-           "package mismatch")
-    return dict(input=template.as_posix(), input_sha256=sha(template), engine=engine,
-                receipt_sha256=sha(receipt), entries_verified=len(files), all_identical=True,
-                cost={**bill, **cost(wire, tokenizer())})
+    w.need(sha(exe) == engine and reply["written"], "package generation")
+    return package_evidence(template, output, engine, {**bill, **cost(wire, tokenizer())}, readback=readback)
 
 
 def verify_runs(directory, repeat, compact):

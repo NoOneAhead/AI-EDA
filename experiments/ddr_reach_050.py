@@ -873,6 +873,78 @@ def joint_trials(geom, sol, pins, ordinary, *, alternatives=False, displaced=Fal
     )
 
 
+def reference_elbows(sol, geom, targets):
+    """Surface elbows between two existing through barrels that cover a candidate drill site."""
+    from itertools import combinations
+    wanted = defaultdict(set)
+    for pin in targets:
+        p = geom.pins[pin]
+        for at, _ in geom.patterns(pin):
+            wanted[(at, p["l"])].add(pin)
+    for r in sol["routes"]:
+        name = r["net"]
+        if name not in sol["diagnostic"]["domains"]["references"] or name in geom.protected | geom.sheets:
+            continue
+        holes = {tuple(v["at"]) for v in r["vias"]}
+        legs = defaultdict(list)
+        for i, (a, b, layer) in enumerate(r["lines"]):
+            for u, v in [(a, b), (b, a)]:
+                if (tuple(u), layer) in wanted and tuple(u) not in holes and tuple(v) in holes:
+                    legs[(tuple(u), layer)].append((i, v))
+        for (corner, level), ends in legs.items():
+            for (i, a), (j, z) in combinations(ends, 2):
+                if (corner not in [(a[0], z[1]), (z[0], a[1])]
+                        or abs(a[0]-z[0]) != geom.pitch or abs(a[1]-z[1]) != geom.pitch):
+                    continue
+                for layer in range(1, len(geom.b["copper"])+1):
+                    if str(layer) in geom.b["planes"]:
+                        continue
+                    hits = sorted({k or "obstacle" for _, k in geom.conflicts(LineString([a, z]), name, layer)})
+                    yield dict(net=name, corner=corner, remove=[i, j], add=[a, z, layer],
+                               pins=sorted(wanted[(corner, level)]), conflicts=hits)
+
+
+def reference_trials(sol, geom, targets, ordinary, exe):
+    """Probe a reference reroute without dropping a load or claiming the new signal."""
+    import time
+    from common_024 import run
+    from composition import cost
+    from ddr_witness import digest, power_delta
+    from hardware_037 import tokenizer
+
+    engine = sha(exe)
+    bpe = tokenizer()
+    rows = list(reference_elbows(sol, geom, targets))
+    for row in rows:
+        if row["conflicts"]:
+            continue
+        old = next(r for r in sol["routes"] if r["net"] == row["net"])
+        new = dict(old, lines=[line for i, line in enumerate(old["lines"]) if i not in row["remove"]] + [row["add"]])
+        trial = dict(sol, routes=[new if r is old else r for r in sol["routes"]])
+        wire = []
+        start = time.perf_counter()
+        check = run(dict(op="check", board=sol["board"], routes=trial["routes"]), exe=exe, strict=False, wire=wire)
+        row["cost"] = dict(seconds=time.perf_counter()-start, **cost(wire, bpe))
+        assert sha(exe) == engine
+        row.update(routes=digest(trial["routes"]), geometry_drc=check.get("geometry_drc"),
+                   opened=check.get("open"), error=check.get("error"))
+        if not row["geometry_drc"] or row["opened"] != sol["open"]:
+            continue
+        row["resistance"] = power_delta(sol, trial, old, new)
+        view = Audit(trial)
+        row["probes"] = {}
+        for pin in row["pins"]:
+            if launch_cuts(view, pin, ordinary) != [frozenset()] or launch_cuts(geom, pin, ordinary) == [frozenset()]:
+                continue
+            target = view.pins[pin]["net"]
+            peer, = [key for key, p in view.pins.items() if key != pin and p["net"] == target]
+            cuts = launch_cuts(view, peer, ordinary)
+            choices = [joint_worker(trial, (sorted(cut), [target])) for cut in cuts if len(cut) == 1]
+            row["probes"][pin] = dict(peer=peer, cuts=list(map(sorted, cuts)), single_releases=choices)
+    return dict(engine=engine, trials=rows, scope="One reference elbow at a time. Check changed copper then "
+                "probe single-net releases for newly exposed terminals. No board edits or solver credit.")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--input", required=True, type=Path)
@@ -882,6 +954,8 @@ def main():
                    help="also remove each ordinary signal in turn and check shared mandatory drill regions")
     p.add_argument("--joint-cuts", nargs="?", const="pairs", choices=("pairs", "alternatives", "displaced"),
                    help="check ordinary release pairs and optionally selected three-net alternatives")
+    p.add_argument("--reference-cuts", type=Path, metavar="EXE",
+                   help="check alternative reference elbows and openings with the given executable")
     p.add_argument("--support-cuts", action="store_true",
                    help="remove each supply or reference in turn and test whether its terminals can return")
     p.add_argument("--surface-cuts", action="store_true", help="bound first-hole capacity on released copper")
@@ -922,6 +996,9 @@ def main():
         + "Distinct centres in 44 finite surface patterns. Optimistic polygon channels ignore new via compatibility, DRC and displaced net restoration.",
     )
     signals = names - geom.primary - geom.protected - geom.sheets
+    if opt.reference_cuts:
+        assert blocked and slots
+        result["reference"] = reference_trials(r, geom, slots, signals, opt.reference_cuts.resolve())
     if opt.surface_cuts:
         assert blocked and slots
         result["surface"] = surface_trials(r, geom, signals, slots)

@@ -2,6 +2,8 @@
 
 截至本次开发分支复验，[公开成绩](validation-071.md)保持 L3 正式 6/10，定向通过待复验 0。L1、L2 各 9/10，L4 为 0/10。原合同 3 FAIL、6 UNKNOWN、1 UNSUPPORTED。两块公开板有完整修改及回滚记录。本实验继续使用[第 11 题原始请求](../output/bus-study/layers/input.json)，保留全部 110 网和 90 对约束。板子仍有开路，未交付工程包，继续 FAIL。
 
+最新冷算见[缩短 A8 并保留地脚路径](#缩短-a8-并保留地脚路径)。本次也校正了文中交付回归的层数。此前多处把 [quad5](../output/composition-modules/routing-study/recovery/quad5/input.json) 标为两层。其声明、板图和 Gerber 均为四层。原始回执、数据与各次用时保留。
+
 ## 从同一份需求到不同铜版
 
 |档案|板 / 铜摘要前八位|严格 / 物理连通|配长通过 / 超差 / 未测|展开|过孔|投影中断段 / 远地孔 / 信号未用孔壁 µm|
@@ -145,7 +147,7 @@
 
 配长和分层程序均用不同目录连续做两次详细冷算，只允许最外层耗时变化。简报额外输出层用途和回流压力，增加 43 个输出 Token。完整程序 SHA-256 见每行成本文件的 `engine`。耗时为单次观测，未估计稳态加速比。五次额外显式求解合计 26.340 秒，输入 684,350 字节、259,375 Token，输出 3,381,280 字节、1,261,964 Token。[跨板回归](../output/bus-study/composition.json)用同一程序重建四路 ADC 加双总线板，26 份交付文件及回执逐字节一致。
 
-本次排序程序 SHA-256 为 `eaa8a46efae2126b121bc573b693dfba8c98a096e375df189cf6333c60ba0c17`。相比上一步日常响应字节持平，少 1 个 Token，单次耗时增加 0.946 秒。[同一程序跨板复验](../output/bus-study/mesh-composition.json)重建四路 ADC、CAN、RS485 两层板，26 份文件与回执均逐字节一致。单次 101.683 秒，输入 2,002 字节 / 720 Token，输出 1,999 字节 / 652 Token。
+本次排序程序 SHA-256 为 `eaa8a46efae2126b121bc573b693dfba8c98a096e375df189cf6333c60ba0c17`。相比上一步日常响应字节持平，少 1 个 Token，单次耗时增加 0.946 秒。[同一程序跨板复验](../output/bus-study/mesh-composition.json)重建四路 ADC、CAN、RS485 四层板，26 份文件与回执均逐字节一致。单次 101.683 秒，输入 2,002 字节 / 720 Token，输出 1,999 字节 / 652 Token。
 
 |新程序额外显式验证|调用数|输入字节 / Token|输出字节 / Token|秒|
 |---|---:|---|---|---:|
@@ -185,7 +187,7 @@
 
 [剩余端点](../output/bus-study/exit-reach.json)在 44 种引出模板下可同时匹配的孔心仍是 7 个，6 个受保护孔心都还可钻。BA2 的 U2.M3 失去朝一个共享孔心的表面引出选项，仍有其他孔心可选。这里记录新增连接的取舍。前一步仅缩短线段时仍要求逐端点保留所有选项。A0、A10、A12、A6、A7、A8、A3、BA0、BA2、CS_N 仍开路，固定其他铜时独立区域图未找到任何通路。不据此推断所有重布方案均不可行。
 
-**重选程序** SHA-256 为 `4103e3fe540ed710e68a9ca8f7f3524848fb483d9784d989bc345de9675672b2`。同输入简报多 2 字节，Token 数持平，单次多 0.488 秒。两次详细冷算的铜修订、账本、网表和诊断一致。另一组介质由 97 网增至 98 网，其他四组无新增也无丢失。保留 440 µm 孔盘组的配长失败。四路 ADC 加 CAN 和 RS485 的两层板重算后 26 份文件和回执逐字节一致。
+**重选程序** SHA-256 为 `4103e3fe540ed710e68a9ca8f7f3524848fb483d9784d989bc345de9675672b2`。同输入简报多 2 字节，Token 数持平，单次多 0.488 秒。两次详细冷算的铜修订、账本、网表和诊断一致。另一组介质由 97 网增至 98 网，其他四组无新增也无丢失。保留 440 µm 孔盘组的配长失败。四路 ADC 加 CAN 和 RS485 的四层板重算后 26 份文件和回执逐字节一致。
 
 |重选程序额外验证|调用数|输入字节 / Token|输出字节 / Token|秒|
 |---|---:|---|---|---:|
@@ -193,7 +195,7 @@
 |[优先级修改与恢复](../output/bus-study/exit-priority.json)|3|411,086 / 155,890|2,077,189 / 775,794|21.378|
 |[相邻限额回放](../output/bus-study/exit-priority.json)|2|273,734 / 103,746|1,391,665 / 519,902|11.044|
 |[几何单项变更](../output/bus-study/exit-screen.json)|5|684,338 / 259,370|3,373,671 / 1,258,665|28.408|
-|[两层组合板](../output/bus-study/exit-composition.json)|1|2,002 / 720|1,999 / 652|111.985|
+|[四层组合板](../output/bus-study/exit-composition.json)|1|2,002 / 720|1,999 / 652|111.985|
 
 ## 保留实孔重排供电支线
 
@@ -250,9 +252,9 @@
 |[优先级修改与恢复](../output/bus-study/relay-priority.json)|3|411,086 / 155,890|2,085,868 / 778,935|34.116|
 |[限额与候选回放](../output/bus-study/relay-priority.json)|4|547,468 / 207,492|2,818,335 / 1,052,578|53.588|
 |[几何单项变更](../output/bus-study/relay-screen.json)|5|684,338 / 259,370|3,382,119 / 1,261,620|71.387|
-|[两层组合板](../output/bus-study/relay-composition.json)|1|2,002 / 720|2,000 / 652|228.469|
+|[四层组合板](../output/bus-study/relay-composition.json)|1|2,002 / 720|2,000 / 652|228.469|
 
-同一程序重建四路 ADC、CAN、RS485 两层组合板，26 个交付文件与回执逐字节相同。另一组介质相对重选程序由 98 网增至 99 网，相对保护孔位程序由 97 网增至 99 网。其余四项无新增或丢失，间距试验仍缺必需网，440 µm 孔盘组仍有配长失败。未更改正式题库、实物层级或发布基线。
+同一程序重建四路 ADC、CAN、RS485 四层组合板，26 个交付文件与回执逐字节相同。另一组介质相对重选程序由 98 网增至 99 网，相对保护孔位程序由 97 网增至 99 网。其余四项无新增或丢失，间距试验仍缺必需网，440 µm 孔盘组仍有配长失败。未更改正式题库、实物层级或发布基线。
 
 ## 从实际供电树重接阵列端点
 
@@ -267,7 +269,7 @@
 |[首次尝试后释放额度](../output/bus-study/early/stdout.json)|101|765,122|后续交换耗尽 V18 预算，铜与上一版相同|
 |[全程预留](../output/bus-study/held/stdout.json)|100|742,652|主干选择排除了暂无余量的阻挡网，接通 A6，同时丢失 CKE、RAS_N，拒绝|
 
-**先恢复主干排序，再检查跨条件回归。** [按阶段预留](../output/bus-study/junction.json)在早期孔位替换和后期信号交换时分别识别供电接点，最多保留单网限额的三分之一，中间的主干排序使用正常余量。同一声明首次在原预算内达到 102 网。[优先级及回滚](../output/bus-study/junction-priority.json)和[两层组合板](../output/bus-study/junction-composition.json)通过。但[控制层](../output/bus-study/junction-controls.json)改为 L6 时仍有一条配长网未完成，严格连通从 96 降到 95，丢失 A5、A13、WE_N。[间距](../output/bus-study/junction-screen.json)改为 100 µm 时 A18 供电树尚未完成，严格连通仍为 96，失去 A0、A4、RAS_N，换得 A3、CAS_N、WE_N。保留对照并修正早期预留条件。
+**先恢复主干排序，再检查跨条件回归。** [按阶段预留](../output/bus-study/junction.json)在早期孔位替换和后期信号交换时分别识别供电接点，最多保留单网限额的三分之一，中间的主干排序使用正常余量。同一声明首次在原预算内达到 102 网。[优先级及回滚](../output/bus-study/junction-priority.json)和[四层组合板](../output/bus-study/junction-composition.json)通过。但[控制层](../output/bus-study/junction-controls.json)改为 L6 时仍有一条配长网未完成，严格连通从 96 降到 95，丢失 A5、A13、WE_N。[间距](../output/bus-study/junction-screen.json)改为 100 µm 时 A18 供电树尚未完成，严格连通仍为 96，失去 A0、A4、RAS_N，换得 A3、CAS_N、WE_N。保留对照并修正早期预留条件。
 
 **保护配长与必需供电。** 只在自动控制线排序、参与本阶段的供电树已接通且受保护网络全通时，才允许早期孔位替换预留额度。后续信号交换前从实际铜重新判断，并在这一轮搜索后归还。保持结构化入口、工艺、器件、板修订、30,000 步单网额度与 1,500,000 步整板上限。未增加中文分支、指定位置或走线。
 
@@ -283,7 +285,7 @@
 
 最终程序 SHA-256 为 `6a736d7a8dc49a3d5bbb277794a78f98078e1d671cc92aed4db428f9cda65c2c`。两次详细冷算各 1 次调用，输入 933 字节 / 302 Token，输出 914,957 字节 / 344,767 Token，分别耗时 6.027、5.654 秒，只有最外层耗时不同。默认简报单次 5.661 秒。显式等权、半径权重、撤回修改分别连通 97、98、102 网。
 
-[控制层复验](../output/bus-study/tree-controls.json)的原地层方案与 L3、L5、L6、L8 信号层方案依次接通 87、79、102、96、92 网。除 L5 获得 A6 外，其余铜版与 101 网程序一致，L6 退化已消除。[五项几何对照](../output/bus-study/tree-screen.json)依次连通 99、98、96、95、76 网，铜版全部与 101 网程序一致。第一项介质组合的展开从 744,959 增至 751,540，未获得新连接。另有两组间距仍缺必需网，440 µm 孔盘组仍有 76 对配长超差。[两层组合板](../output/bus-study/tree-composition.json)使用相同程序重建四路 ADC、CAN 和 RS485 设计，26 份交付文件及回执逐字节一致。
+[控制层复验](../output/bus-study/tree-controls.json)的原地层方案与 L3、L5、L6、L8 信号层方案依次接通 87、79、102、96、92 网。除 L5 获得 A6 外，其余铜版与 101 网程序一致，L6 退化已消除。[五项几何对照](../output/bus-study/tree-screen.json)依次连通 99、98、96、95、76 网，铜版全部与 101 网程序一致。第一项介质组合的展开从 744,959 增至 751,540，未获得新连接。另有两组间距仍缺必需网，440 µm 孔盘组仍有 76 对配长超差。[四层组合板](../output/bus-study/tree-composition.json)使用相同程序重建四路 ADC、CAN 和 RS485 设计，26 份交付文件及回执逐字节一致。
 
 |额外验证|调用数|输入字节 / Token|输出字节 / Token|秒|
 |---|---:|---:|---:|---:|
@@ -291,7 +293,7 @@
 |优先级修改和恢复|3|411,086 / 155,890|2,090,755 / 780,838|16.460|
 |相邻限额|2|273,734 / 103,746|1,417,131 / 529,347|13.114|
 |单项几何变更|5|684,338 / 259,370|3,383,520 / 1,262,119|35.610|
-|两层组合板|1|2,002 / 720|1,990 / 650|141.606|
+|四层组合板|1|2,002 / 720|1,990 / 650|141.606|
 
 [同机串行](../output/bus-study/tree-cost.json)按 99、101、102、102、101、99 网程序顺序复算相同简报。每次 1 个调用，输入 919 字节 / 298 Token，输出均为 1,984 字节。三份程序两次平均分别耗时 5.203、5.553、5.371 秒，输出分别为 649、653、650 Token。与起点相比，平均多 0.167 秒和 1 个 Token。各两次样本只用于结算本次成本。
 
@@ -327,7 +329,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 - 上限 768,526 步时第 6 层展开 162 个状态，继续在第 8 层尝试 25 步，实际用 768,227 步。A0 没有写入，A2 和其他铜全部退回 `b0d89897`。上限 768,527 步时第 6 层展开 163 个状态，实际用 768,203 步，完整恢复 `48acc250`。
 - 把 173 个器件平移 (+800, −800) µm，反向平移后 103 网全部逐段一致。平移 (+137, −83) µm 时只有 BOOT6 走线不同，少 9 步，投影少 1 段。把参与交换的两网改名后，忽略名称，全板铜一致。三项均 103 网连通、90 对配长通过。这些是同板扰动，未增加独立板型数。
 - [控制层复算](../output/bus-study/swap-controls.json)依次连通 87、79、103、96、92 网，只有第 5 层方案改变。[两组介质、两组间距和一组孔盘](../output/bus-study/swap-screen.json)依次连通 99、98、96、95、76 网，与前两份程序的五张对照铜版逐一一致。第一组多扣 4 步。两组间距的必需网和 440 µm 孔盘的 76 项配长失败仍保留。
-- [供电版](../output/bus-study/taplink-composition.json)和[联合版](../output/bus-study/swap-composition.json)各用本版程序重建两层 MCU、四路 ADC、CAN、RS485 模块组合。26 个交付文件和回执均与原包逐字节一致。此项仅验证交付回归。
+- [供电版](../output/bus-study/taplink-composition.json)和[联合版](../output/bus-study/swap-composition.json)各用本版程序重建四层 MCU、四路 ADC、CAN、RS485 模块组合。26 个交付文件和回执均与原包逐字节一致。此项仅验证交付回归。
 
 **代价和下一处瓶颈。** 比补线版多 4 孔、11 个投影中断段、3 个远地孔及 3.642 mm 未用孔壁。A10、A12、A7、A8、BA0、BA2、CS_N 仍开路。在两个版本中只看这七网，按每端 44 种引出方式可同时分配不同孔心的端子数从 5 降为 2。六个端子各失去一个孔心，其中三个端子失去最后一个。14 端中 11 端没有现成引出孔。此项是固定铜上的局部指标，保留前版便于比较其他方案。
 
@@ -377,13 +379,13 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 |[补线优先级与恢复](../output/bus-study/taplink-priority.json)|3|411,086 / 155,890|2,092,471 / 781,549|17.775|
 |补线限额|3|410,601 / 155,619|2,133,785 / 797,198|16.138|
 |[补线工艺对照](../output/bus-study/taplink-screen.json)|5|684,338 / 259,370|3,383,520 / 1,262,119|28.766|
-|补线两层组合|1|2,002 / 720|1,993 / 651|114.928|
+|补线四层组合|1|2,002 / 720|1,993 / 651|114.928|
 |联合控制层|5|684,350 / 259,375|3,411,668 / 1,273,744|58.543|
 |联合优先级与恢复|3|411,086 / 155,890|2,097,131 / 783,325|24.053|
 |联合限额|2|273,734 / 103,746|1,430,917 / 534,760|18.892|
 |联合工艺对照|5|684,338 / 259,370|3,384,694 / 1,262,551|38.475|
 |平移及改名|3|410,624 / 155,626|2,151,490 / 804,087|17.963|
-|联合两层组合|1|2,002 / 720|1,990 / 650|157.735|
+|联合四层组合|1|2,002 / 720|1,990 / 650|157.735|
 
 ## 在补孔结束后检查同层出口
 
@@ -403,7 +405,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 五次少用 30,023 步。可参与搜索的线网增加后，RAS_N 多用 7 步。GND 的剩余额度从 10 增至 23,325，VDDR 从 18,979 增至 25,687。CKE 后续换孔仍成功。对[旧分层的初版试验](../output/bus-study/guarded-rejection.json)，87 网总数虽相同，接回 A2 却失去 WE_N，风险也上升。已限定在差分和配长相关网络全部通过时才启用，旧分层完整恢复原铜及 1,215,473 步。
 
-[相邻限额和坐标对照](../output/bus-study/guarded-priority.json)中，738,510 步上限下，末次交换失败，实际用 738,211 步，恢复 102 网原铜。738,511 步上限成功，实际用 738,187 步。上限影响搜索时给各层的额度。两次平移与一次改名都保住 103 网。等优先级、显式半径、恢复自动分配分别为 97、98、103 网。[分层复验](../output/bus-study/guarded-controls.json)为 87、79、103、96、92 网。[单字段修改](../output/bus-study/guarded-screen.json)为 99、98、96、95、76 网。上述十次都与上版逐项同铜。[四通道采集、CAN 和 RS485 两层组合回归](../output/bus-study/guarded-composition.json)的收据及 26 个文件逐字节相同。
+[相邻限额和坐标对照](../output/bus-study/guarded-priority.json)中，738,510 步上限下，末次交换失败，实际用 738,211 步，恢复 102 网原铜。738,511 步上限成功，实际用 738,187 步。上限影响搜索时给各层的额度。两次平移与一次改名都保住 103 网。等优先级、显式半径、恢复自动分配分别为 97、98、103 网。[分层复验](../output/bus-study/guarded-controls.json)为 87、79、103、96、92 网。[单字段修改](../output/bus-study/guarded-screen.json)为 99、98、96、95、76 网。上述十次都与上版逐项同铜。[四通道采集、CAN 和 RS485 四层组合回归](../output/bus-study/guarded-composition.json)的收据及 26 个文件逐字节相同。
 
 [对称顺序冷算](../output/bus-study/guarded-cost.json)中，新旧默认简报均为每次 1 调用，输入 919 字节 / 298 Token，输出 1,985 字节 / 651 Token。各两次均值为旧 5.229 秒、新 5.232 秒，未测出耗时改善。详细验收每次输入 933 字节 / 302 Token，输出从 921,323 字节 / 347,250 Token 增至 922,089 字节 / 347,592 Token，两次耗时 6.174、5.637 秒。各组控制另记在原始文件。复用现有端点、平面回接、预算、整板验证和独立多边形检查。相对 `17c3bfa0`，通用 Rust 含测试 +174/−44 行，板型专用代码 0 行，独立复核与控制 +149/−10 行。格式、离线全目标 Clippy 通过，Rust 758 通过、0 失败、1 忽略。
 
@@ -432,7 +434,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 91 和 92 µm 时孔到线刚好达到 104 µm 下限。93 µm 时两条替代引出分别探测 136 个孔位，均无合法远端候选，BA0 回到未连接。该边界只适用于当前算法和这组输入。默认请求不变。未将这些试验条件作为厂商承诺或实测能力。
 
-上限 742,130 步时，最后一次 L5 搜索只获 1,028 步，其他候选也失败，实际用 741,722 步，恢复 103 网原铜。上限 742,131 步时可用 1,029 步，实际用 740,085 步，提交 104 网。两次平移和改名保持 104 网，非整节距平移后另有 BOOT6 相对路径变化。[层分配对照](../output/bus-study/center-controls.json)依次为 87、79、104、96、92 网，等优先级、显式半径、恢复默认依次为 97、98、104 网。[五个单字段输入](../output/bus-study/center-screen.json)与上版各自同铜，仍有必需网开路以及配长未测的反例。[四通道采集加 CAN 和 RS485 的两层板](../output/bus-study/center-composition.json)收据和 26 个文件保持一致。
+上限 742,130 步时，最后一次 L5 搜索只获 1,028 步，其他候选也失败，实际用 741,722 步，恢复 103 网原铜。上限 742,131 步时可用 1,029 步，实际用 740,085 步，提交 104 网。两次平移和改名保持 104 网，非整节距平移后另有 BOOT6 相对路径变化。[层分配对照](../output/bus-study/center-controls.json)依次为 87、79、104、96、92 网，等优先级、显式半径、恢复默认依次为 97、98、104 网。[五个单字段输入](../output/bus-study/center-screen.json)与上版各自同铜，仍有必需网开路以及配长未测的反例。[四通道采集加 CAN 和 RS485 的四层板](../output/bus-study/center-composition.json)收据和 26 个文件保持一致。
 
 **工程风险。** RTC_POR_N 总长由 42.322 增至 67.664 mm，BA0 总长 40.982 mm，最长地端子表面回接距离从 4.091 增至 4.754 mm。回流投影中断段、远地孔、信号未用孔壁从 965 / 248 / 239,174 µm 升至 969 / 250 / 239,964 µm。MPU 和 DDR 时钟角点仍失败，400.008 MHz 超过 400 MHz 上限。未完成飞行时间、阻抗、供电、探测接入和 CAM，未测实物。独立复核限于标称铜图及搜索证据。
 
@@ -465,7 +467,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 [开发对照](../output/bus-study/shelter-study.json)保留三种失败。为所有已连普通信号在重试期间预留三分之一额度，最后只有 99 网。只跳过重试而继续允许随意拆线，也是 99 网。从每轮名单里删去缺少引出的候选，仍尝试其余网络，为 101 网。此表只记录本机插桩显式试验，未作验收。
 
-**独立复核。** [逐网复算与 28 项负控](../output/bus-study/shelter.json)对照旧版四次丢失的必需网络、受保护名单、阶段计费和剩余额度，复算所有发生变化的开销，另验物理连通、间距、孔壁、配长和修订。内部引出是否存在由内核报告，脚本核对端子归属及旧版真实失败。[限额与工艺对照](../output/bus-study/shelter-priority.json)中，上限 676,751 步退回 103 网原铜，676,752 步可接回 BA0。两次平移和改名均通过。重求解的平面残铜约束 86 到 92 µm 保持 104 网，93 µm 降至 103。固定铜图的连续余量另算，88 µm 通过、89 µm 失败。[五次分层](../output/bus-study/shelter-controls.json)和[五次单字段修改](../output/bus-study/shelter-screen.json)与原版分别同铜。[四通道 ADC、CAN 和 RS485 组合回归](../output/bus-study/shelter-composition.json)复用原两层项目，收据和 26 个文件逐字节一致。
+**独立复核。** [逐网复算与 28 项负控](../output/bus-study/shelter.json)对照旧版四次丢失的必需网络、受保护名单、阶段计费和剩余额度，复算所有发生变化的开销，另验物理连通、间距、孔壁、配长和修订。内部引出是否存在由内核报告，脚本核对端子归属及旧版真实失败。[限额与工艺对照](../output/bus-study/shelter-priority.json)中，上限 676,751 步退回 103 网原铜，676,752 步可接回 BA0。两次平移和改名均通过。重求解的平面残铜约束 86 到 92 µm 保持 104 网，93 µm 降至 103。固定铜图的连续余量另算，88 µm 通过、89 µm 失败。[五次分层](../output/bus-study/shelter-controls.json)和[五次单字段修改](../output/bus-study/shelter-screen.json)与原版分别同铜。[四通道 ADC、CAN 和 RS485 组合回归](../output/bus-study/shelter-composition.json)复用原四层项目，收据和 26 个文件逐字节一致。
 
 [简报对称冷算](../output/bus-study/shelter-cost.json)新旧每次均为 1 调用，输入 919 字节 / 298 Token，输出 1,985 字节 / 649 Token。各两次平均耗时为旧 5.828 秒、新 5.711 秒，样本少且有并行任务，不能据此判断稳定提速。详细验收每次输入 933 字节 / 302 Token，输出从 928,556 字节 / 350,148 Token 降到 928,007 字节 / 349,917 Token。两次新程序耗时 5.757、5.379 秒。相对 `888afd7a`，通用 Rust 含测试 +83/−9 行，板型专用 0 行。独立复核和测试 +127/−8 行。格式和全目标离线 Clippy 通过。Rust 全量 761 通过、0 失败、1 忽略，区域图 11 项通过。复验这一步的原限额时，使用 `283eb0ae` 的程序，以 `shelter` 和 `shelter-compact` 为输入，在新目录冷算，用 `center` 作前版并附加 `--sweep`。前版原始窗口限额仍用 `center` 的程序回放。
 
@@ -485,7 +487,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 * 整板上限 675,945 步时，最后一次内层搜索耗费 874 步失败，整组退回 `982a3f34`。上限 675,946 步时该次搜索耗费 875 步成功。两次均在同一单网 30,000 步内，未用失败后回充预算的方式重试。
 * 改名、整节距平移后，所有走线与孔位随声明一致变换。平移 137、−83 µm 后，BOOT6 的相对走线不同，目标和引出链仍按预期变换，三次均保留 105 网。最初改名对照误把错误说明中的旧网名当成常量。复核脚本现同时变换失败说明的网名，仍逐字段比较诊断和实际走线。
 * 平面残铜要求调到 86 至 92 µm，重新求解均为 105 网。93 µm 时失去 BA0，保住 CS_N。固定 105 网铜图在 88 µm 通过，89 µm 拒绝。控制层恢复自动分配后从等优先级的 97 网和显式半径的 98 网恢复到 105 网。
-* [分层复验](../output/bus-study/stitch-controls.json)为 87、79、105、96、92 网。其余四种分层与上版同铜。[五个单字段变更](../output/bus-study/stitch-screen.json)为 99、98、96、95、76 网，与上版同铜。[两层四通道 ADC 加 CAN、RS485](../output/bus-study/stitch-composition.json)的收据及 26 个文件仍逐字节相同。
+* [分层复验](../output/bus-study/stitch-controls.json)为 87、79、105、96、92 网。其余四种分层与上版同铜。[五个单字段变更](../output/bus-study/stitch-screen.json)为 99、98、96、95、76 网，与上版同铜。[四层四通道 ADC 加 CAN、RS485](../output/bus-study/stitch-composition.json)的收据及 26 个文件仍逐字节相同。
 
 **调用成本。** [四次对称冷算](../output/bus-study/stitch-cost.json)每次 1 调用，输入 919 字节 / 298 Token，输出均为 1,985 字节，649 增至 653 Token。旧程序平均 5.494 秒，新程序平均 5.540 秒，未测出提速。详细验收输入 933 字节 / 302 Token，输出由 928,007 字节 / 349,917 Token 增至 930,734 字节 / 351,005 Token，新程序两次耗时 6.077、5.639 秒。对称组首次运行的计量脚本在第四项启动前传错程序路径，修复后重新执行整组。未把中断组混入统计。
 
@@ -495,7 +497,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 另对 40 条固定网络逐一做两组对照。全部移除一条网的铜和孔，只有 CK、CK_N、GND、DM0 或 DQ10 能消除 A7 的已知缺口，前三者未按普通双端信号计入回接。保留原孔和内层铜，只移开一条网的顶层线，仅 DM0 或 DQ10 各自能消除缺口。用铜图副本实删线段得到相同结果。此处未证明配长线可以合法改道，未把诊断开销算作求解步数。
 
-相对 `283eb0ae`，通用 Rust 含测试 +733/−3 行，板型专用 Rust 0 行，独立复核、区域图及反例 +451/−23 行。复用既有 `hardware_project`、板图、铜图、冷算及两层组合回归。格式、全目标离线 Clippy 通过，Rust 全量 763 通过、0 失败、1 忽略，独立区域图测试 13 项通过。
+相对 `283eb0ae`，通用 Rust 含测试 +733/−3 行，板型专用 Rust 0 行，独立复核、区域图及反例 +451/−23 行。复用既有 `hardware_project`、板图、铜图、冷算及四层组合回归。格式、全目标离线 Clippy 通过，Rust 全量 763 通过、0 失败、1 忽略，独立区域图测试 13 项通过。
 
 ## 孔位相互遮挡的复核
 
@@ -527,7 +529,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 * 固定新铜图，将共用回流孔半径改为 1,788 µm 报 `E_HDI pair return`，1,789 µm 通过。改为 1,789 或 2,399 µm 后从头求解均为 104 网，缺 CS_N 和 A7。先接 CS_N 需要移动回流孔，[候选筛选](../src/hdi/route/endpoints/bus/domains/augment/stitch.rs)此时按未转向的孔对检查，旧 105 网铜图要求至少 2,400 µm。恢复 2,400 µm 后冷算回到 106 网。固定铜图满足更紧约束，现有搜索仍无法从头找到它。
 * 重命名 A7 和 A5，或把整板器件平移 800、−800 µm，全部走线和孔位跟随变换。改为平移 137、−83 µm，仅 BOOT6 的相对走线改变。三次均为 106 网，90 对配长通过。
 * 固定新铜图的平面残铜要求在 88 µm 通过，89 µm 时检出两处冲突。重新求解 86 至 92 µm 均为 106 网，93 µm 时失去 BA0。等优先级 97 网，显式半径 98 网，恢复自动排序后 106 网。
-* [五种分层](../output/bus-study/pivot-controls.json)为 87、79、106、96、92 网，四种非目标分层保持上版铜图。[五次单字段变更](../output/bus-study/pivot-screen.json)为 99、98、96、95、76 网，均与上版相同。[两层四通道 ADC 加 CAN、RS485](../output/bus-study/pivot-composition.json)用同一程序重算，收据与 26 个文件逐字节一致。该次回归复查工程包一致性，没有重新进行独立制造验证。
+* [五种分层](../output/bus-study/pivot-controls.json)为 87、79、106、96、92 网，四种非目标分层保持上版铜图。[五次单字段变更](../output/bus-study/pivot-screen.json)为 99、98、96、95、76 网，均与上版相同。[四层四通道 ADC 加 CAN、RS485](../output/bus-study/pivot-composition.json)用同一程序重算，收据与 26 个文件逐字节一致。该次回归复查工程包一致性，没有重新进行独立制造验证。
 
 **调用成本。** [对称串行冷算](../output/bus-study/pivot-cost.json)使用旧、新、新、旧次序。每次 1 调用，输入 919 字节 / 298 Token，输出均为 1,985 字节，653 降至 642 Token。旧程序平均 6.137 秒，新程序 6.068 秒。每个程序仅两次，不判定速度提升。详细验收每次输入 933 字节 / 302 Token，输出由 930,734 字节 / 351,005 Token 增至 933,573 字节 / 352,222 Token。两次耗时 7.009、8.917 秒。同期另跑的默认简报用时 12.605 秒，因耗时字段多一位为 1,986 字节。详细验收和组合板回归未计入对称组。
 
@@ -585,7 +587,7 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 |三对简报|1|1,050 / 353|1,986 / 644|17.038|
 |三对详细|各 1|1,064 / 357|934,792 或 934,793 / 352,639|7.559、19.819|
 
-[两层四通道 ADC 加 CAN、RS485](../output/bus-study/joined-composition.json)的收据和 26 个文件逐字节不变，复用了原有组合板工程包回归。相对 `ff4ef39b`，通用布线和差分规则 Rust 含测试 +227/−22 行，简报与工程入口 +11/−0 行，DDR 接入 +14/−0 行，独立复核及对照 +470/−25 行。未增加板型。格式、离线全目标 Clippy 通过，Rust 全量 768 通过、0 失败、1 忽略，独立区域图测试 16 项通过。
+[四层四通道 ADC 加 CAN、RS485](../output/bus-study/joined-composition.json)的收据和 26 个文件逐字节不变，复用了原有组合板工程包回归。相对 `ff4ef39b`，通用布线和差分规则 Rust 含测试 +227/−22 行，简报与工程入口 +11/−0 行，DDR 接入 +14/−0 行，独立复核及对照 +470/−25 行。未增加板型。格式、离线全目标 Clippy 通过，Rust 全量 768 通过、0 失败、1 忽略，独立区域图测试 16 项通过。
 
 ## 通过两端换孔接通 A8
 
@@ -614,13 +616,34 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 详细验收与日常调用分账。单对详细请求 982 字节 / 321 Token，响应 938,174 字节 / 354,034 Token，两次耗时 11.669、11.602 秒。三对详细请求 1,064 字节 / 357 Token，响应 939,548 字节 / 354,491 Token，两次耗时 11.136、11.744 秒。两份简报分别耗时 11.590、11.922 秒，三对简报输入 1,050 字节 / 353 Token，响应 1,986 字节 / 652 Token。同期有并行回归。恢复 2,400 µm 原声明，程序依然接通 107 网，铜图与单对收紧方案相同，693,286 步，板规则不同，修订不同。
 
-[两层四通道 ADC、CAN、RS485](../output/bus-study/fanout-composition.json)收据与 26 个文件逐字节相同，仅复验交付包一致性。相对 `7f299343`，通用总线搜索和单元测试 +628/−7 行，板型专用 Rust 0 行，独立验证与对照 +164/−11 行。复用既有总线入口、布线网格、通孔、间距、计量、冷算和负控。未增加板型。格式、全目标离线 Clippy、Rust 全量 770 通过、0 失败、1 忽略，区域图 16 项通过，补充最新铜图后单独重跑争孔回归通过。
+[四层四通道 ADC、CAN、RS485](../output/bus-study/fanout-composition.json)收据与 26 个文件逐字节相同，仅复验交付包一致性。相对 `7f299343`，通用总线搜索和单元测试 +628/−7 行，板型专用 Rust 0 行，独立验证与对照 +164/−11 行。复用既有总线入口、布线网格、通孔、间距、计量、冷算和负控。未增加板型。格式、全目标离线 Clippy、Rust 全量 770 通过、0 失败、1 忽略，区域图 16 项通过，补充最新铜图后单独重跑争孔回归通过。
+
+## 缩短 A8 并保留地脚路径
+
+**可用产物。** 开发程序 SHA-256 为 `72f188adbaac3481b4a1b31a3bc99e33108753a9645fb9b1240cd715e2f3aded`。沿用上一轮的输入文件、`hardware_project`、工艺、布局和 90 对配长规则。两组各冷算两遍，除运行时间外同组详细响应相同，简报与详细结果的修订一致。两组的物理和严格连通均为 107/110，90 对已测且通过，A10、A12、BA2 仍开路。DDR 请求保持 `written=false`，没有制造包。
+
+|声明与简报|详细结果|修订前缀|线段 / 通孔|总展开|回流投影中断 / 远地孔 / 未用孔壁 µm|
+|---|---|---|---:|---:|---:|
+|[单对](../output/bus-study/span-compact/input.json) · [简报](../output/bus-study/span-compact/stdout.json)|[首次](../output/bus-study/span/stdout.json) · [重复](../output/bus-study/span-repeat/stdout.json)|`69f144ae`|2,458 / 483|666,733|987 / 258 / 241,232|
+|[三对](../output/bus-study/span3-compact/input.json) · [简报](../output/bus-study/span3-compact/stdout.json)|[首次](../output/bus-study/span3/stdout.json) · [重复](../output/bus-study/span3-repeat/stdout.json)|`fcda3eef`|2,452 / 486|666,243|988 / 246 / 240,128|
+
+**选路。** [外侧搜索](../src/hdi/route/endpoints/bus/domains/augment/stitch/fanout/exterior.rs)在已有换孔步骤中检查同一平面网的两个平行斜接。如果两条斜线接入同一段直线，且相邻焊盘同网、同面、允许修改，就尝试在焊盘行内连接，空出斜线中点。按到两端的曼哈顿距离之和选一个位置，检查通孔工艺和间距后才启动细网格搜索。试探最多用单网预算的八分之一，也受整板和该网剩余额度限制。路径须用到该孔，并通过整板验证。失败时保留实际开销，用剩余预算重试原铜图。
+
+**独立复核。** [单对](../output/bus-study/span.json)及[三对](../output/bus-study/span3.json)均与上轮 107 网结果比对。只有 GND 的一段线和 A8 改变。计算各地脚经表层铜到最近接地孔的最短距离，226 项均保持，最大值仍为 5,559.80 µm。A8 平面路径从 39.836 降至 18.775 mm，有效孔壁从 5.850 降至 3.164 mm，合计从 45.686 降至 21.939 mm，缩短 51.98%。通孔从 5 个减至 3 个，未用孔壁从 2,060 降至 1,582 µm。主干搜索从 16,396 降到 2,705 步，地线修改另扣 1 步，整板净省 13,690 步。每组各拒绝 29 项反例。此前接通 A8 时变长的 3 个地脚仍须关注。
+
+**回滚。** [单对限额](../output/bus-study/span-sweep.json)为 666,732 / 666,733，[三对限额](../output/bus-study/span3-sweep.json)为 666,242 / 666,243。少一步时支出 2,834 步，恢复现场重新算出的 106 网修订，达到限额后恢复新 107 网修订。单独恢复旧地线会与 A8 的新孔相撞，删掉新地线则间距通过、GND 开路。等优先级、显式半径、自动排序依次接通 97、98、107 网。改网名及平移一个孔距均保持相对几何，平移 137、−83 µm 后只改变 BOOT6。[五项单字段变更](../output/bus-study/span-screen.json)仍为 99、98、96、95、76 网。默认 2,400 µm 声明另算 679,596 步，与单对收紧版同铜，规则和修订不同。
+
+**工程风险和下一步。** [按新铜图复算的 10 组双网和 38 组三网让路试验](../output/bus-study/span-joint.json)仍有 45 组争用单孔，1 组单独不可达，2 组经分支排除。[独立参考网试验](../output/bus-study/span-reference.json)按已有贯孔、节距和待引出焊盘查找直角折线。保留全部端子，把折线替换成两孔间的斜线。五个信号层中，L1 遇到焊盘，L5、L6、L8 分别遇到 WE_N、CS_N、A6。只有 L3 通过几何复核。REF_DDR 的 45 对端子模型电阻均未增加，最大值从 544.571 降至 539.930 mΩ。A12 的 U2.N7 出口可用，但 U1.E3 端释放 A0 会争孔，释放 A2 仍不可达。下一步联动搜索另一端的供电引出和相邻信号，先排除背面焊盘阻焊间距冲突，逐端子检查供电和接地路径，再评估新增连通。此项仅在铜图副本上试验，未进入自动布线结果。时钟角落、飞行时间、阻抗、供电与 CAM 未通过全项验收，实物和认证单列。
+
+**成本。** [单对同输入串行冷算](../output/bus-study/span-cost.json)采用旧、新、新、旧顺序，各 1 次调用。输入 968 B / 317 Token，响应均为 1,985 B，652 降至 647 Token。旧程序 7.147 和 6.088 秒，新程序 6.902 和 6.730 秒。平均耗时增加约 0.20 秒，小样本未证明加速。三对简报输入 1,050 B / 353 Token，输出 1,986 B / 650 Token，耗时 24.211 秒。详细验收另计，单对请求 982 B / 321 Token，响应 936,962 B / 353,568 Token，耗时 7.982、8.476 秒。三对请求 1,064 B / 357 Token，响应 938,336 或 938,337 B / 354,031 Token，耗时 8.545、15.638 秒。详细验收和三对简报与其他任务并发。
+
+[同程序四层组合板](../output/bus-study/span-composition.json)回执和 26 个文件与原包逐字节一致。声明层数、实际铜厚和 Gerber 文件逐一核对，另行复核连通、几何、CAM 和 M09～M11。相对 `ab4301e9`，复用原有网格、工艺检查、预算、冷算和独立读图，通用总线 Rust 含测试 +231/−34 行，板型专用 Rust 0 行，独立验证含测试 +306/−22 行。没有增加板型。格式和离线全目标 Clippy 通过，Rust 全量 771 通过、0 失败、1 忽略，区域图 17 项通过。
 
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/pivot/input.json)和[默认简报输入](../output/bus-study/pivot-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
 
-下列命令对当前铜图复算优先级、分层、工艺和回滚。新增的 `--return-edit` 只用于复核约束变化，日常设计仍调用 `hardware_project`。比较换孔前后成本时，将 `7f299343` 的旧程序放入 `AIEDA_JOINED_EXE`。重放之前的回流扫描时，用该旧程序在两条 `--return-edit` 命令后附加 `--sweep $env:AIEDA_JOINED_EXE`。重放 `ff4ef39b` 的原始扫描时，将当时程序路径放入 `AIEDA_PIVOT_EXE`，在 `stitch` 对 `pivot` 和 `timing` 对 `pivot` 时追加 `--sweep $env:AIEDA_PIVOT_EXE`。旧版 105 网扫描用 `8156af29` 的程序，在 `shelter` 对 `stitch`、`timing` 对 `stitch` 时追加 `--sweep`。若已单独构建该程序，可将其路径放入环境变量 `AIEDA_STITCH_EXE`，同时复算两版简报成本。旧程序和本机调试副本均不随数据提交。
+下列命令对当前铜图复算优先级、分层、工艺和回滚。新增的 `--return-edit` 只用于复核约束变化，日常设计仍调用 `hardware_project`。比较地线调整前后成本时，将 `ab4301e9` 的程序路径放入 `AIEDA_FANOUT_EXE`。复验旧的 107 网回滚时，在 `joined` 对 `fanout` 与 `strobes` 对 `fanout3` 两行末尾附加 `--sweep $env:AIEDA_FANOUT_EXE`。比较换孔前后成本时，将 `7f299343` 的旧程序放入 `AIEDA_JOINED_EXE`。重放之前的回流扫描时，用该旧程序在两条 `--return-edit` 命令后附加 `--sweep $env:AIEDA_JOINED_EXE`。重放 `ff4ef39b` 的原始扫描时，将当时程序路径放入 `AIEDA_PIVOT_EXE`，在 `stitch` 对 `pivot` 和 `timing` 对 `pivot` 时追加 `--sweep $env:AIEDA_PIVOT_EXE`。旧版 105 网扫描用 `8156af29` 的程序，在 `shelter` 对 `stitch`、`timing` 对 `stitch` 时追加 `--sweep`。若已单独构建该程序，可将其路径放入环境变量 `AIEDA_STITCH_EXE`，同时复算两版简报成本。旧程序和本机调试副本均不随数据提交。
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -655,8 +678,12 @@ python -B experiments/test_ddr_witness.py "$study/stitch" "$study/pivot" --repea
 python -B experiments/test_ddr_witness.py "$study/timing" "$study/pivot"
 python -B experiments/test_ddr_witness.py "$study/pivot" "$study/joined" --return-edit --repeat "$study/joined-repeat" --compact "$study/joined-compact"
 python -B experiments/test_ddr_witness.py "$study/joined" "$study/strobes" --return-edit --repeat "$study/strobes-repeat" --compact "$study/strobes-compact"
-python -B experiments/test_ddr_witness.py "$study/joined" "$study/fanout" --repeat "$study/fanout-repeat" --compact "$study/fanout-compact" --sweep $exe
-python -B experiments/test_ddr_witness.py "$study/strobes" "$study/fanout3" --repeat "$study/fanout3-repeat" --compact "$study/fanout3-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/joined" "$study/fanout" --repeat "$study/fanout-repeat" --compact "$study/fanout-compact"
+python -B experiments/test_ddr_witness.py "$study/strobes" "$study/fanout3" --repeat "$study/fanout3-repeat" --compact "$study/fanout3-compact"
+python -B experiments/test_ddr_witness.py "$study/fanout" "$study/span" --repeat "$study/span-repeat" --compact "$study/span-compact" --sweep $exe
+python -B experiments/test_ddr_witness.py "$study/fanout3" "$study/span3" --repeat "$study/span3-repeat" --compact "$study/span3-compact" --sweep $exe
+python -B experiments/ddr_reach_050.py --input "$study/span/stdout.json" --out build/bus-span-joint.json --joint-cuts displaced
+python -B experiments/ddr_reach_050.py --input "$study/span/stdout.json" --out build/bus-span-reference.json --reference-cuts $exe
 python -B experiments/ddr_reach_050.py --input "$study/fanout/stdout.json" --out build/bus-fanout-joint.json --joint-cuts displaced
 python -B experiments/ddr_reach_050.py --input "$study/layers/stdout.json" --out build/bus-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N
 python -B experiments/ddr_reach_050.py --input "$study/mesh/stdout.json" --out build/bus-mesh-reach.json --release-each V18 MPU GND VDDR WAKE_N A4 A13 RAS_N RESET_N A2
@@ -708,11 +735,22 @@ for case in ("joined", "strobes"):
         name = case + suffix
         cold(exe, read(d/name/"input.json"), Path("build/bus-replay")/name)
 assert read("build/bus-fanout-joint.json") == read(d/"fanout-joint.json")
-combo = read(d/"fanout-composition.json")
-bundle = compare_package(Path(combo["input"]), exe, Path("build/bus-replay/package"))
-assert all(combo[k] == bundle[k] for k in ("input_sha256", "receipt_sha256", "entries_verified"))
-if old := os.getenv("AIEDA_JOINED_EXE"):
-    print(compact_cost(d/"joined-compact", Path("build/bus-replay/joined-compact"), Path(old).resolve(), exe,
+assert read("build/bus-span-joint.json") == read(d/"span-joint.json")
+previous, current = [read(f)["reference"] for f in (d/"span-reference.json", "build/bus-span-reference.json")]
+for reference in (previous, current):
+    reference.pop("engine")
+    for item in reference["trials"]:
+        item.pop("cost", None)
+assert previous == current
+combo = read(d/"span-composition.json")
+bundle = compare_package(Path(combo["input"]), exe, Path("build/bus-replay/package"), readback=True)
+assert all(combo[k] == bundle[k] for k in ("input_sha256", "receipt_sha256", "entries_verified", "layers", "copper_um", "revision"))
+assert combo["independent"]["checks"] == bundle["independent"]["checks"]
+if a8 := os.getenv("AIEDA_FANOUT_EXE"):
+    print(compact_cost(d/"fanout-compact", Path("build/bus-replay/joined-compact"), Path(a8).resolve(), exe,
+                       Path("build/bus-replay/span-cost")))
+if a8 and (old := os.getenv("AIEDA_JOINED_EXE")):
+    print(compact_cost(d/"joined-compact", d/"fanout-compact", Path(old).resolve(), Path(a8).resolve(),
                        Path("build/bus-replay/fanout-cost")))
 if old := os.getenv("AIEDA_PIVOT_EXE"):
     print(compact_cost(d/"pivot-compact", Path("build/bus-replay/compact"), Path(old).resolve(), exe,
@@ -721,7 +759,7 @@ if (old := os.getenv("AIEDA_STITCH_EXE")) and (pivot := os.getenv("AIEDA_PIVOT_E
     print(compact_cost(d/"stitch-compact", d/"pivot-compact", Path(old).resolve(), Path(pivot).resolve(),
                        Path("build/bus-replay/cost")))
 actual = replay_board_edits(d/"stitch", d/"stitch-screen.json", exe)
-assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"fanout-screen.json")["rows"]]
+assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"span-screen.json")["rows"]]
 for kind in ("donor", "joint", "surface"):
     assert read(f"build/bus-pivot-{kind}.json") == read(d/f"pivot-{kind}.json")
 assert read("build/bus-stitch-donor.json") == read(d/"stitch-donor.json")
@@ -740,8 +778,8 @@ assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
 assert read("build/bus-swap-support.json") == read(d/"swap-support.json")
 '@ | python -B -
 python -B experiments/test_ddr_witness.py "$study/pivot" build/bus-replay/initial --repeat build/bus-replay/repeat --compact build/bus-replay/compact
-python -B experiments/test_ddr_witness.py "$study/joined" build/bus-replay/joined --repeat build/bus-replay/joined-repeat --compact build/bus-replay/joined-compact
-python -B experiments/test_ddr_witness.py "$study/strobes" build/bus-replay/strobes --repeat build/bus-replay/strobes-repeat --compact build/bus-replay/strobes-compact
+python -B experiments/test_ddr_witness.py "$study/fanout" build/bus-replay/joined --repeat build/bus-replay/joined-repeat --compact build/bus-replay/joined-compact
+python -B experiments/test_ddr_witness.py "$study/fanout3" build/bus-replay/strobes --repeat build/bus-replay/strobes-repeat --compact build/bus-replay/strobes-compact
 ```
 
 从 `66641f15` 至本轮分层方案，通用总线路由及测试 +340/−2 行，DDR 接入及测试 +66/−31 行，独立复核与反例 +552/−22 行。复用结构化板图、总线搜索、计量、简报、冷算与铜几何检查。没有加入新板型入口、题目关键词、预填坐标或固定走线路径。

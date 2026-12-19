@@ -4,6 +4,8 @@
 use super::pivot::{axial, dot, hole, scaled, touches};
 use super::*;
 
+mod exterior;
+
 #[derive(Clone, Copy)]
 struct Tap {
     entry: Move,
@@ -488,37 +490,15 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                     let apply = (|| -> Res<Vec<String>> {
                         tap.apply(b, m, &mut next, open, h, &mut event)?;
                         row.apply(b, m, &mut next, g, h, &mut event)?;
-                        let at = tap.entry.from;
-                        let mut signal = Run {
-                            net: k.clone(),
-                            lines: vec![(p.at, at, p.l)],
-                            vias: vec![b.via(at, None)],
-                            ..Default::default()
-                        };
-                        let mut w = replay(b, &next)?;
-                        w.insert(&signal)?;
-                        let before = m.work;
-                        let path = cluster::search_grid(
-                            &w,
-                            &k,
-                            [at, q.at],
+                        exterior::Escape {
+                            board: b,
+                            pins: [p, q],
+                            at: tap.entry.from,
+                            pitch: 2 * h,
                             layers,
-                            m,
-                            Some((back, q.l)),
-                            Some(cluster::Grid::Exterior),
-                        );
-                        event["trunk_cost"] = json!(m.work - before);
-                        let path = path.ok_or("blocked exterior")?;
-                        signal.lines.extend(path.lines);
-                        signal.vias.extend(path.vias);
-                        b.flight_length(&signal)?;
-                        next.push(signal);
-                        let left = b.verify(&next)?;
-                        require(
-                            !left.contains(&k) && left.iter().all(|k| open.contains(k)),
-                            "lost connection",
-                        )?;
-                        Ok(left)
+                            open,
+                        }
+                        .route(&mut next, m, &mut event)
                     })();
                     match apply {
                         Ok(left) => {

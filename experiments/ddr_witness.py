@@ -2646,6 +2646,74 @@ def fanout_proof(old, new, prior, now, changed):
         supply=dict(net=power, **power_delta(old, new, prior[power], now[power])))
 
 
+def bridge_proof(old, new, prior, now, changed):
+    """Check a shorter escape against the previous committed exchange, including its meter."""
+    from collections import Counter
+    from shapely import LineString
+
+    x, y = (s["diagnostic"] for s in (old, new))
+    first, last = (d["rounds"][-1] for d in (x, y))
+    a, z = (s["fanout_exchange"] for s in (first, last))
+    need(x["rounds"][:-1] == y["rounds"][:-1] and a[:-1] == z[:-1]
+         and a[-1]["accepted"] is True and not any(e["accepted"] for e in a[:-1])
+         and "bridge" not in a[-1] and "bridge" in z[-1], "bridge prefix")
+    previous, event = a[-1], z[-1]
+    t = event["bridge"]
+    need(event == dict(previous, bridge=t, trunk_cost=t["trunk_cost"])
+         and t["accepted"] is True and "issue" not in t, "bridge commit")
+    plane, net, layer = t["plane"], event["net"], t["layer"]
+    need(set(changed) == {plane, net} and plane in new["board"]["planes"].values()
+         and net not in y["domains"]["planes"] and new["open"] == old["open"], "bridge owners")
+    start, far = t["old"]
+    near, end = t["parallel"]
+    pins = [p for p in new["pins"] if p["net"] == plane]
+    pads = [p["at"] for p in pins if p["l"] == layer and p["array"]]
+    pitch = next(c["via_pitch_um"] for c in new["board"]["coupled"] if c.get("via_pitch_um"))
+    need(all(pt in pads for pt in [start, near, far])
+         and all(abs(x-y) == pitch for x, y in zip(start, far, strict=True))
+         and near in ([start[0], far[1]], [far[0], start[1]])
+         and all(u-v == m-n for u, v, m, n in zip(start, far, near, end, strict=True))
+         and all(2*c == u+v for c, u, v in zip(t["site"], start, far, strict=True)), "bridge cell")
+
+    def edge(a, b, level):
+        return (level, *sorted((tuple(a), tuple(b))))
+
+    r, s = prior[plane], now[plane]
+    before, after = (Counter(edge(*line) for line in wire["lines"]) for wire in (r, s))
+    rail = LineString([far, end])
+    need(r == dict(s, lines=r["lines"]) and before-after == Counter([edge(start, far, layer)])
+         and after-before == Counter([edge(start, near, layer)]) and before[edge(near, end, layer)]
+         and any(l == layer and LineString([a, b]).covers(rail) for a, b, l in r["lines"]), "bridge rail")
+    d0, d1 = [plane_distances(run, pins) for run in (r, s)]
+    need(d0.keys() == d1.keys() and all(close(d0[k], d1[k]) for k in d0), "bridge plane distance")
+    paths = []
+    for sol, routes in [(old, prior), (new, now)]:
+        path = measure_all(sol, {net})[0][net]
+        actual, = tree_distances(sol, routes[net]).values()
+        need(close(actual, path["total_um"]), "bridge shortcut")
+        return_projection(sol)
+        paths.append(path)
+    p, q = paths
+    need(t["site"] in [v["at"] for v in now[net]["vias"]]
+         and t["site"] not in [v["at"] for v in prior[net]["vias"]]
+         and len(q["via"]) < len(p["via"]) and q["total_um"] < p["total_um"]
+         and q["unused_barrel_um"] <= p["unused_barrel_um"], "bridge escape")
+    price = t["trunk_cost"]
+    need(type(price) is int and 0 < price <= new["board"]["budget"]//8, "bridge quota")
+    delta = {plane: 1, net: price-previous["trunk_cost"]}
+
+    def adjusted(table):
+        return {k: v+delta.get(k, 0) for k, v in table.items()}
+
+    need(last["charges"] == adjusted(first["charges"]) and y["work"] == adjusted(x["work"])
+         and last["expanded"] == new["expanded"] == old["expanded"]+sum(delta.values())
+         and last["cost"] == sum(last["charges"].values()) == first["cost"]+sum(delta.values())
+         and last["charges"][net] == sum(1+e.get("trunk_cost", 0) for e in z if e["net"] == net),
+         "bridge ledger")
+    return dict(net=net, plane=plane, pins=len(d0), unchanged_distances=True, max_um=max(d1.values()),
+                site=t["site"], paths=paths, charges=last["charges"], cost_change=delta)
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2669,6 +2737,8 @@ def compare_mesh(before, after, root):
     stitch = "stitch_exchange" in newer["rounds"][-1]
     pivot = "pair_pivot" in newer["rounds"][-1]
     fanout = "fanout_exchange" in newer["rounds"][-1]
+    bridge = fanout and "fanout_exchange" in older["rounds"][-1]
+
     def preflight(diag):
         return [r for r in diag["rounds"][:i] if not (junction or stitch) or "remap" not in r]
     need(
@@ -2693,7 +2763,7 @@ def compare_mesh(before, after, root):
     link = "rail_links" in newer["rounds"][-1]
     pruning = any("enclosure" in step for row in newer["rounds"]
                   for t in row.get("augment", []) for step in t["trials"]) and old["routes"] == new["routes"]
-    shortening = pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
+    shortening = bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -2717,7 +2787,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if fanout:
+    if bridge:
+        extra["bridge"] = bridge_proof(old, new, prior, now, changed)
+    elif fanout:
         extra["fanout"] = fanout_proof(old, new, prior, now, changed)
     elif pivot:
         extra["pivot"] = pivot_proof(old, new, prior, now, changed)

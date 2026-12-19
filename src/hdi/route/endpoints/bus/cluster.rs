@@ -326,7 +326,7 @@ pub(super) fn search_layer(
 
 pub(super) enum Grid<'a> {
     Terminals([&'a Pin; 2]),
-    Exterior,
+    Exterior(usize),
     Detour(i32),
     Tree(i32, &'a Set<Pt>),
 }
@@ -352,7 +352,7 @@ pub(super) fn search_grid(
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let h = (pitch / 2).max(b.d.line + b.d.gap);
-    let exterior = matches!(grid, Some(Grid::Exterior));
+    let exterior = matches!(grid, Some(Grid::Exterior(_)));
     let half = if exterior {
         h / 4
     } else if matches!(grid, Some(Grid::Terminals(_))) {
@@ -372,7 +372,7 @@ pub(super) fn search_grid(
     };
     let (x, y) = match grid {
         Some(Grid::Terminals([p, q])) => timing::refine(w, p, q, lattice(b, a, z), h),
-        Some(Grid::Exterior) => {
+        Some(Grid::Exterior(_)) => {
             // The two exits may open into different regions of the same
             // surface. Refine the exterior as well as the array, keeping
             // the declared per-net and board limits for the entire walk.
@@ -423,7 +423,10 @@ pub(super) fn search_grid(
         m.left(k) / 3
     })
     .min(7500);
-    let mut left = if exterior { m.left(k) } else { quota };
+    let mut left = match grid {
+        Some(Grid::Exterior(limit)) => m.left(k).min(limit),
+        _ => quota,
+    };
     while let Some(Reverse((_, cost, node, prev, first, count))) = heap.pop() {
         if pred.contains_key(&node) {
             continue;
