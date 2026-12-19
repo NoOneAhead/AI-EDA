@@ -29,7 +29,17 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
     } else {
         json!([])
     };
-    answer["next"] = if let Some(folder) = out {
+    answer["next"] = if let Some(folder) = out
+        && answer["engine"] == "ddr_controller"
+    {
+        json!([
+            "python",
+            "-B",
+            "experiments/general_fab_061.py",
+            folder,
+            folder.with_extension("fabrication.json")
+        ])
+    } else if let Some(folder) = out {
         json!([
             "python",
             "-B",
@@ -214,6 +224,7 @@ fn structural(req: &Request, full: &Value) -> bool {
                     | "usb_uart"
                     | "buck_layout"
                     | "bga_controller"
+                    | "ddr_controller"
                     | "phase_bridge"
                     | "ether_controller"
             )
@@ -277,6 +288,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             Some("can485_design") => json!(["can485", "thermal_parts"]),
             Some("usb_uart") => json!(["usb_parts"]),
             Some("bga_controller") => json!(["bga"]),
+            Some("ddr_controller") => json!(["ddr", "bga"]),
             Some("buck_layout") => json!(["buck"]),
             Some("ether_controller") => json!(["ether/imports", "ether/buck"]),
             Some("phase_bridge") => json!([
@@ -326,6 +338,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
                     | "usb_uart"
                     | "buck_layout"
                     | "bga_controller"
+                    | "ddr_controller"
                     | "phase_bridge"
                     | "ether_controller"
             )
@@ -367,6 +380,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     if hold {
         receipt["engineering_hold"] = json!({"status":"structure_only","holds":review["holds"],
           "manifest":hash(&artwork["manifest.json"]),"scope":"Independent data inspection only. Electrical qualification is blocked."});
+    }
+    if let Some(report) = full.get("route_screen") {
+        receipt["route_screen"] = report.clone();
     }
     if full["engine"] == "mixed_capture" {
         require(
@@ -869,6 +885,20 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
                 });
             }
         }
+        delivery(&mut answer, stored, out);
+    }
+    if req.op == "hardware_project" && full["engine"] == "ddr_controller" {
+        let stored = out.is_some() || answer["evidence"]["stored"] == true;
+        answer["independent_review"] = json!("UNKNOWN");
+        answer["risk"] = json!("engineering_hold");
+        answer["blockers"] = receipt["holds"].clone();
+        let clock = &receipt["route_screen"]["clock"];
+        answer["clock_hz"] = json!({"fast":clock["fast_hz"],"max":clock["max_hz"]});
+        let probes = &full["review"]["candidate"];
+        answer["access"] = json!({"status":probes["status"],
+            "contacts":probes["contacts"].as_array().map(Vec::len),"missing":probes["missing"],
+            "checks":probes["checks"],"budget":probes["budget"],
+            "drill_pressure_margin_um":probes["drill_pressure_audit"]["worst"]["pressure_margin_um"]});
         delivery(&mut answer, stored, out);
     }
     if let Some(check) = receipt.get("signal_check") {

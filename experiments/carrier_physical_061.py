@@ -125,6 +125,12 @@ def package(pkg, *, parent=None):
               is receipt["power"]["ok"] is review["power"]["ok"] is (held is None)
               and (held is None or held["holds"] == ["upstream", "power_or_thermal"]),
               "E_USB_STOCK_HOLD")
+    memory = receipt.get("engine") == "ddr_controller"
+    check(memory == (src.get("mode") == "ddr_controller"), "E_MEMORY_BIND")
+    if memory:
+        from ddr_readback import binding
+
+        binding(d, src, review, receipt)
     integrated = receipt.get("engine") == "ether_controller"
     check(integrated == (src.get("mode") == "ether_controller"), "E_INTEGRATED_BIND")
     if integrated:
@@ -155,10 +161,10 @@ def package(pkg, *, parent=None):
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "usb_uart"}
+            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "usb_uart", "ddr_controller"}
             and held["status"] == d["status"] == "structure_only"
             and d["holds"] == held["holds"]
-            and (phase or integrated or receipt["holds"] == held["holds"])
+            and (phase or integrated or memory or receipt["holds"] == held["holds"])
             and d["ok"] is False
             and d["geometry_ok"] is True
             and sheet["review"]["held"] is receipt["projection"]["held"] is True

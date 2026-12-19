@@ -897,3 +897,5 @@ foreach ($case in "original", "single", "triple") {
     python -B experiments/test_ddr_witness.py $base $trial --repeat "$trial-repeat" --compact "$trial-compact"
 }
 ```
+
+后续[控制器工程和独立回读](ddr-readback.md)保留本节铜版历史，补充探针接入、完整制造数据、时钟和阻抗失败证据。

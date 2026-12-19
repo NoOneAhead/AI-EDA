@@ -172,11 +172,10 @@ pub(super) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
     )?;
     Ok(())
 }
-pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
+pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value, cache: &mut crate::physics::Cache) -> V {
     // The caller performs Board::verify before auditing a connected board.
     validate(q, b.proc.etch, b.d.coupled.len())?;
     let mut spec: Spec = parse(q)?;
-    let mut cache = crate::physics::Cache::default();
     let mut pairs = vec![];
     let mut pass = true;
     let mut min_ohm = f64::INFINITY;
@@ -251,8 +250,7 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
                 failures.insert("stub_reference");
             }
             for span in &spans {
-                let (z, odd, free, mut row) =
-                    section(&mut cache, b, c, span.layer, x, full.as_ref())?;
+                let (z, odd, free, mut row) = section(cache, b, c, span.layer, x, full.as_ref())?;
                 if span.paired > 0. {
                     min_ohm = min_ohm.min(z);
                     max_ohm = max_ohm.max(z);
@@ -277,7 +275,7 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             }
             let mut full_row = Value::Null;
             if let Some(v) = &full {
-                full_row = v.assess(b, x, &mut cache, via_delay, &spec)?;
+                full_row = v.assess(b, x, cache, via_delay, &spec)?;
                 let [lo, hi] = parse::<[f64; 2]>(&full_row["diff_range_ohm"])?;
                 trunk_min = trunk_min.min(lo);
                 trunk_max = trunk_max.max(hi);

@@ -128,6 +128,104 @@ fn replay(q: &Value, sol: &Value) -> V {
     }))
 }
 
+// Same three correlated, uncalibrated sensitivity points as the historical
+// flight screen. The time cap here is a diagnostic limit for the differential
+// trunks. Only bus_audit compares each declared data member with its strobe.
+fn screen_link(r: &Request) -> Value {
+    json!({
+        "basis":"Uncalibrated screening. Three correlated corners only.",
+        "corners":[
+            {"er":4.1,"dielectric_scale":1,"etch_um":0},
+            {"er":4.25,"dielectric_scale":0.96,"etch_um":-1},
+            {"er":3.95,"dielectric_scale":1.04,"etch_um":1}
+        ],
+        "min_ohm":r.ck_ohm*(1.-r.impedance_tolerance),
+        "max_ohm":r.ck_ohm*(1.+r.impedance_tolerance),
+        "full_trunk":true,"max_delay_ps":300,"max_skew_ps":r.max_byte_skew_ps
+    })
+}
+
+fn signal_report(r: &Request, probe: &Value) -> V {
+    let board = Board::compile(parse(&probe["board"])?, &library()?)?;
+    let lanes = explore::byte_lanes(&board, r)?;
+    let z = [
+        r.se_ohm * (1. - r.impedance_tolerance),
+        r.se_ohm * (1. + r.impedance_tolerance),
+    ];
+    let audit = physics::bus::run(&json!({
+        "op":"bus_audit","board":probe["board"],"routes":probe["routes"],
+        "link":probe["link"],"lanes":lanes,"single_ohm":z,"detail":true
+    }))?;
+    let earlier = &probe["verification"]["link"];
+    require(
+        audit["board"] == probe["key"]
+            && audit["routes_sha256"].is_string()
+            && audit["routes_sha256"] == earlier["routes_sha256"]
+            && audit["differential"] == earlier["metrics"]
+            && audit["pairs_ok"] == true,
+        "DDR final link replay",
+    )?;
+    Ok(audit)
+}
+
+fn signal_summary(r: &Request, audit: &Value) -> V {
+    let rows = audit["members"]
+        .as_array()
+        .ok_or("E_DDR missing flight times")?;
+    let failed = |key: &str| {
+        rows.iter()
+            .filter(|row| {
+                row["corners"]
+                    .as_array()
+                    .is_some_and(|corners| corners.iter().any(|c| c[key] == false))
+            })
+            .map(|row| row["net"].clone())
+            .collect::<Vec<_>>()
+    };
+    Ok(json!({
+        "status":audit["status"], "calibrated":false,
+        "signals":audit["signals"],"corners":audit["corners"],
+        "differential_ohm":audit["differential"]["full_trunk"]["diff_range_ohm"],
+        "single_ohm":audit["single_ohm"],"single_limit_ohm":[r.se_ohm*(1.-r.impedance_tolerance),r.se_ohm*(1.+r.impedance_tolerance)],
+        "impedance_failed":failed("impedance_ok"),
+        "skew_failed":failed("delay_ok"),
+        "max_delta_ps":audit["max_delta_ps"],"limit_ps":r.max_byte_skew_ps
+    }))
+}
+
+// Preserve the exact router solution in source.json. The verifier inserts
+// test contacts on a copy. All post-DFT numbers are bound to its own routes.
+fn inspected(r: &Request, spec: &Value, common: &Value, d: &mut Value) -> V {
+    let dom = &d["solution"]["diagnostic"]["domains"];
+    let mut power: Set<String> = parse(&dom["power"])?;
+    power.extend(parse::<Vec<String>>(&dom["references"])?);
+    d["required_access"] = json!(power);
+    d["link"] = screen_link(r);
+    d["mode"] = json!("ddr_controller");
+    // Share the project drill sensitivity case with the controller and
+    // acquisition flows. This is an extra search reserve, not vendor data.
+    d["fixture"] = json!({"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}});
+    let mut review = fabrication::run(
+        &json!({"op":"fabrication_review","design":d,"repair":true,"detail":true,"allow_walk":true,"search_reserve_um":170}),
+        None,
+    )?;
+    let candidate = &review["candidate"];
+    d["fixture"] = candidate["fixture"].clone();
+    require(
+        review["ok"] == false
+            && review["artifact"]["status"] == "blocked"
+            && candidate["base_key"] == d["solution"]["key"],
+        "DDR unqualified review",
+    )?;
+    if candidate["ok"] == true {
+        carrier::project::check_rules(common, spec, &candidate["board"])?;
+        let audit = signal_report(r, candidate)?;
+        d["signal_check"] = signal_summary(r, &audit)?;
+        review["bus"] = audit;
+    }
+    Ok(review)
+}
+
 pub(in crate::hdi) fn project(plan: &Value, common: &Value, detail: bool) -> V {
     let started = Instant::now();
     let seconds: u64 = parse(&common["budget"]["time_s"])?;
@@ -182,7 +280,7 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value, detail: bool) -> V {
                         holds.push(status.into());
                     }
                 }
-                if detail {
+                if detail || d["routed"] == true {
                     assembly::stock::remove_solver_times(&mut sol);
                     d["solution"] = sol;
                 }
@@ -194,19 +292,58 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value, detail: bool) -> V {
             }
         }
     }
+    let mut review = Value::Null;
+    d["screen_ok"] = d["ok"].clone();
+    d["ok"] = json!(false);
+    let mut gaps = vec!["flight_time_impedance_power_access_and_cam_unverified"];
+    if d["routed"] == true && started.elapsed().as_secs() < seconds {
+        d["holds"] = json!(holds);
+        match inspected(&input, &spec, common, &mut d) {
+            Ok(proof) => {
+                report["access"] = proof["access"].clone();
+                if proof["candidate"]["ok"] == true {
+                    gaps = vec![
+                        "uncalibrated_si",
+                        "command_address_timing",
+                        "return_path",
+                        "power_and_thermal",
+                        "fixture_and_manufacturing",
+                        "independent_readback",
+                    ];
+                    if proof["bus"]["ok"] != true {
+                        holds.push("impedance_or_flight_time".into());
+                    }
+                    holds.push("electrical_qualification_pending".into());
+                } else {
+                    holds.push("access_or_geometry".into());
+                }
+                review = proof;
+            }
+            Err(reason) => {
+                report["review_error"] = json!(reason);
+                status = "review_error";
+                holds.push(status.into());
+            }
+        }
+    }
     if started.elapsed().as_secs() >= seconds {
         status = "time_budget";
         holds.push(status.into());
     }
-    holds.push("flight_time_impedance_power_access_and_cam_unverified".into());
+    if review["candidate"]["ok"] != true {
+        holds.push("flight_time_impedance_power_access_and_cam_unverified".into());
+    }
     let mut result = json!({"engine":plan["engine"],"status":status,"ok":false,"holds":holds,
         "route_screen":report,"earlier_attempts":[],"spec":plan["spec"],
-        "base_spec":plan["spec"],"policy_sha256":plan["policy_sha256"]});
-    if detail {
-        d["screen_ok"] = d["ok"].clone();
-        d["ok"] = result["ok"].clone();
+        "base_spec":plan["spec"],"policy_sha256":plan["policy_sha256"],"evidence_gaps":gaps});
+    if detail || review["candidate"]["ok"] == true {
         d["holds"] = result["holds"].clone();
         result["design"] = d;
+    }
+    if review.is_object() {
+        result["access"] = review["access"].clone();
+        result["power"] = review["power"].clone();
+        result["review"] = review;
     }
     Ok(result)
 }
@@ -252,6 +389,21 @@ mod tests {
         let legacy = super::super::run(&q).unwrap();
         let mut baseline = board.clone();
         baseline["planes"][control.to_string()] = trial["layer_assignment"]["from"].clone();
+        let revised = trial["package_revisions"].as_object().unwrap();
+        assert!(!revised.is_empty() && legacy.get("package_revisions").is_none());
+        let lib = library().unwrap();
+        let mut count = 0;
+        for part in baseline["parts"].as_array_mut().unwrap() {
+            let mpn = part["mpn"].as_str().unwrap();
+            if let Some(version) = revised.get(mpn) {
+                let pkg: Package = parse(&part["package"]).unwrap();
+                assert_eq!(pkg.source["footprint_revision"], *version);
+                revision::validate(&lib, mpn, &pkg).unwrap();
+                part["package"] = Value::Null;
+                count += 1;
+            }
+        }
+        assert_eq!(count, revised.len());
         assert_eq!(legacy["request"]["board"], baseline);
         assert!(legacy.get("layer_assignment").is_none());
         let mut protected: Deck = parse(&baseline).unwrap();

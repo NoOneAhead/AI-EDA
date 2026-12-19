@@ -1,7 +1,7 @@
 //! Native synthesis from controller, BGA and PMIC views. Diagnostic coupons
 //! are explicit projections. They never inherit a product-level verdict.
 use super::*;
-use assembly::{Assembly, Assignment, Book, mapped_parts, number, port, text, verify_ports};
+use assembly::{Assembly, Assignment, Book, number, port, text, verify_ports};
 mod bus;
 pub(super) mod explore;
 mod hardware;
@@ -270,7 +270,15 @@ fn assemble(q: &Value, corridor: bool) -> V {
         }
     }
     let a = &mut design.a;
-    a.parts = mapped_parts(a, &lib)?;
+    // Only the autonomous project opts in. Retain legacy route requests and
+    // coupons byte-for-byte. Apply one registered revision per MPN before
+    // placement so mask, paste and courtyard all enter the same board key.
+    let revisions = if corridor {
+        revision::automatic_revisions(a, &lib)?
+    } else {
+        Map::new()
+    };
+    a.parts = revision::apply(a, &lib, &revisions)?;
     let mut modules = vec![];
     let mut first = 0;
     for (name, stop) in groups {
@@ -288,6 +296,9 @@ fn assemble(q: &Value, corridor: bool) -> V {
         if r.complete() {
             ans["conditions"] = support::conditions(&b)?;
         }
+    }
+    if !revisions.is_empty() {
+        ans["package_revisions"] = json!(revisions);
     }
     ans["generated"] = json!(true);
     if r.complete() {

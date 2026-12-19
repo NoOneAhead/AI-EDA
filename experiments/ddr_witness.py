@@ -291,12 +291,9 @@ def lengths(sol, stats):
     )
 
 
-def audit(doc, root=Path(".")):
-    d = doc["design"]
-    req = d["request"]
-    sol = d["solution"]
+def board_identity(d, screen, root=Path(".")):
+    req, sol = d["request"], d["solution"]
     b = sol["board"]
-    screen = doc["route_screen"]["copper"]
     index = Path(root) / "library" / "hdi" / "index.json"
     data = index.read_bytes()
     need(
@@ -335,6 +332,15 @@ def audit(doc, root=Path(".")):
         digest([sol["key"], sol["routes"]]) == sol["revision"] == screen["revision"],
         "copper identity",
     )
+
+
+def audit(doc, root=Path(".")):
+    d = doc["design"]
+    req = d["request"]
+    sol = d["solution"]
+    b = sol["board"]
+    screen = doc["route_screen"]["copper"]
+    board_identity(d, screen, root)
     need(
         doc["ok"] is False
         and doc["qualified"] is False

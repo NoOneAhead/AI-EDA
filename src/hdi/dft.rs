@@ -2,6 +2,7 @@
 //! A successful result is conditional on the declared 2D fixture assumptions.
 use super::*;
 mod drill;
+mod walk;
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -58,6 +59,8 @@ struct Request {
     search_reserve_um: Option<i32>,
     #[serde(default)]
     allow_bend: bool,
+    #[serde(default)]
+    allow_walk: bool,
 }
 
 #[derive(Clone, Serialize, PartialEq)]
@@ -308,10 +311,14 @@ fn anchors(b: &Board, r: &Run, f: &Fixture) -> Vec<(usize, Pt)> {
 }
 
 fn certify(b: &Board, r: &[Run], q: &Value) -> V {
+    screen(b, r, q, &mut crate::physics::Cache::default())
+}
+
+fn screen(b: &Board, r: &[Run], q: &Value, sections: &mut crate::physics::Cache) -> V {
     let open = b.verify(r)?;
     let mut link = Value::Null;
     if q.get("link").is_some() {
-        link = pair::link::audit(b, r, q, &open)?;
+        link = pair::link::audit_sections(b, r, q, &open, sections)?;
     }
     Ok(json!({"ok":open.is_empty() && (link.is_null()||link["ok"]==true),"open":open,"link":link}))
 }
@@ -402,6 +409,7 @@ fn departure(r: &Run, l: usize, a: Pt, z: Pt) -> Pt {
 
 struct Search<'a> {
     library: &'a Value,
+    sections: crate::physics::Cache,
     query: &'a Value,
     f: &'a Fixture,
     nominal: &'a Fixture,
@@ -414,7 +422,71 @@ struct Search<'a> {
     blocked: Map<String, String>,
 }
 
+struct Trial {
+    board: Board,
+    runs: Vec<Run>,
+    edit: Value,
+    clear: bool,
+}
+
 impl Search<'_> {
+    // All searches commit through the same manufacturing, electrical and
+    // geometry checks. An edit can only append surface copper to one net.
+    fn contact(
+        &mut self,
+        world: &World,
+        runs: &[Run],
+        index: usize,
+        l: usize,
+        path: &[Pt],
+        require_clear: bool,
+    ) -> Res<Option<Trial>> {
+        let b = world.b;
+        let r = &runs[index];
+        let k = &r.net;
+        let a = path[0];
+        let p = *path.last().ok_or("empty probe path")?;
+        if !self.nominal.drill_clear(b, runs, p, l) {
+            self.drill_rejections += 1;
+            return Ok(None);
+        }
+        let mut deck = b.d.clone();
+        deck.probes.insert(k.clone());
+        let mut candidate = runs.to_vec();
+        let run = &mut candidate[index];
+        run.probe = Some((p, l));
+        run.lines.extend(
+            path.windows(2)
+                .filter(|pair| pair[0] != pair[1])
+                .map(|pair| (pair[0], pair[1], l)),
+        );
+        let added = run.length() - r.length();
+        let clear = self.f.drill_pressure.is_none()
+            || carrier::slot_guard::contact_clear(world, run, r.lines.len());
+        if require_clear && !clear {
+            return Ok(None);
+        }
+        let board = Board::compile(deck, self.library)?;
+        if !matches!(screen(&board,&candidate,self.query,&mut self.sections),Ok(v) if v["ok"]==true)
+        {
+            self.rejected += 1;
+            return Ok(None);
+        }
+        let mut edit = json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added});
+        if path.len() == 3 {
+            edit["bend"] = json!(path[1]);
+        }
+        if path.len() > 3 {
+            edit["path"] = json!(path);
+        }
+        Ok(Some(Trial {
+            board,
+            runs: candidate,
+            edit,
+            clear,
+        }))
+    }
+
     fn attempt(
         &mut self,
         b: &Board,
@@ -488,40 +560,21 @@ impl Search<'_> {
                 {
                     continue;
                 }
-                // This candidate has already spent one check. The legacy search
-                // reserve and the drill pressure are independent bounds.
-                if !self.nominal.drill_clear(b, runs, p, l) {
-                    self.drill_rejections += 1;
-                    continue;
-                }
-                let mut deck = b.d.clone();
-                deck.probes.insert(k.to_owned());
-                let mut candidate = runs.to_vec();
-                let run = &mut candidate[idx];
-                run.probe = Some((p, l));
+                // One check has been charged. The contact is still subject
+                // to the nominal drill pressure and full-board checks.
                 let a = if bent { departure(r, l, a, corner) } else { a };
-                if bent {
-                    run.lines.push((a, corner, l));
-                }
-                if p != corner {
-                    run.lines.push((corner, p, l));
-                }
-                let added = run.length() - r.length();
-                let clear = f.drill_pressure.is_none()
-                    || carrier::slot_guard::contact_clear(&world, run, r.lines.len());
-                if !clear && fallback.is_some() {
-                    deferred += 1;
+                let path = [a, corner, p];
+                let direct = [a, p];
+                let line = if bent { &path[..] } else { &direct[..] };
+                let Some(Trial {
+                    board: cold,
+                    runs: candidate,
+                    mut edit,
+                    clear,
+                }) = self.contact(&world, runs, idx, l, line, fallback.is_some())?
+                else {
                     continue;
-                }
-                let cold = Board::compile(deck, self.library)?;
-                if !matches!(certify(&cold,&candidate,self.query),Ok(v) if v["ok"]==true) {
-                    self.rejected += 1;
-                    continue;
-                }
-                let mut edit = json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added});
-                if bent {
-                    edit["bend"] = json!(corner);
-                }
+                };
                 // Retain the first certified contact while comparing nearby
                 // alternatives. Never spend beyond the declared search budget.
                 if !clear {
@@ -570,7 +623,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         budget,
         search_reserve_um,
         allow_bend,
+        allow_walk,
     } = parse(q)?;
+    let allow_bend = allow_bend || allow_walk;
     let budget = budget.unwrap_or(DEFAULT_BUDGET);
     require(
         op == "power_access" && (1..=1000000).contains(&budget),
@@ -595,7 +650,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let wanted = targets(&b, nets)?;
     let original = b.key.clone();
     let mut r = routes;
-    let start = certify(&b, &r, q)?;
+    let mut sections = crate::physics::Cache::default();
+    let start = screen(&b, &r, q, &mut sections)?;
     let mut points = audit(&b, &r, &fixture, &wanted);
     let before = missing(&wanted, &points);
     // Additional search reserve only, never change the declared acceptance
@@ -610,6 +666,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     };
     let mut search = Search {
         library: &lib,
+        sections,
         query: q,
         f: &approach,
         nominal: &fixture,
@@ -622,6 +679,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         blocked: Map::new(),
     };
     let mut straight_checks = 0;
+    let mut walk_start = None;
+    let mut survey = 0;
+    let mut order = vec![];
     if repair && start["ok"] == true {
         // Give every net its original straight pass first. A bend can spend
         // only the remaining global checks and cold rejection allowance.
@@ -642,6 +702,19 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             }
             if !bent {
                 straight_checks = search.checks;
+            }
+        }
+        if allow_walk {
+            let position = search.checks;
+            walk_start = Some(position);
+            order = search.walk_order(&b, &r, &points)?;
+            survey = search.checks - position;
+            for (net, _) in &order {
+                if let Some((fresh, next)) = search.walk(&b, &r, net, &points)? {
+                    b = fresh;
+                    r = next;
+                    points = audit(&b, &r, &fixture, &wanted);
+                }
             }
         }
     }
@@ -678,10 +751,14 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "checks":search.checks,"cold_rejections":search.rejected,"budget":budget,"cam":ok&&out.is_some()});
     if allow_bend {
         result["bend_search"] = json!({"max_length_um":MAX_BEND_LENGTH,
-            "step_um":ACCESS_STEP,"checks":search.checks - straight_checks});
+            "step_um":ACCESS_STEP,"checks":walk_start.unwrap_or(search.checks) - straight_checks});
         if search.clipped > 0 {
             result["bend_search"]["pruned_by_prefix"] = json!(search.clipped);
         }
+    }
+    if let Some(start) = walk_start {
+        result["walk_search"] = json!({"max_length_um":MAX_BEND_LENGTH,"step_um":walk::step(&b),"checks":search.checks-start,
+        "survey_checks":survey,"order_net_shortest_um":order});
     }
     if let Some(pressure) = fixture.drill_pressure {
         result["drill_rejections"] = json!(search.drill_rejections);
@@ -769,6 +846,68 @@ mod tests {
         q["fixture"] = json!({"face":"top","no_access":[
              [1,[5000,7000],[7000,12000]],[1,[10500,4000],[18000,1000]]]});
         q
+    }
+
+    #[test]
+    fn surface_escape_respects_a_fixture_on_the_other_face() {
+        let mut q = coupon();
+        q["repair"] = json!(true);
+        q["allow_walk"] = json!(true);
+        q["fixture"] = json!({"face":"bottom"});
+        let resp = run(&q, None).unwrap();
+        assert_eq!(resp["ok"], false);
+        assert_eq!(resp["blocked"]["ALPHA"], "no_anchor");
+        assert_eq!(resp["added"], json!([]));
+        assert_eq!(resp["checks"], 0);
+    }
+
+    #[test]
+    fn surface_escape_uses_remaining_budget_and_replays_contacts() {
+        let mut q = corner_case();
+        q["routes"][1]["lines"] = json!([
+            [[3000, 11000], [7900, 11000], 1],
+            [[7900, 11000], [7900, 3500], 1],
+            [[7900, 3500], [8700, 3500], 1],
+            [[8700, 3500], [8700, 11000], 1],
+            [[8700, 11000], [17000, 11000], 1]
+        ]);
+        q["fixture"]["no_access"][1] = json!([1, [10500, 2500], [18000, 4000]]);
+        q["allow_bend"] = json!(true);
+        let base = run(&q, None).unwrap();
+        assert_eq!(base["missing"], json!(["ALPHA"]));
+        q["allow_walk"] = json!(true);
+        let full = run(&q, None).unwrap();
+        assert_eq!(full["ok"], true);
+        assert_eq!(full["routes"][1], base["routes"][1]);
+        let row = &full["added"][1];
+        assert_eq!(row["walk"], true);
+        let path: Vec<Pt> = parse(&row["path"]).unwrap();
+        assert!(
+            path.len() > 3
+                && path
+                    .windows(2)
+                    .all(|a| (a[0].0 == a[1].0) ^ (a[0].1 == a[1].1))
+        );
+        let length = path.windows(2).map(|a| a[0].taxicab(a[1])).sum::<i32>();
+        assert!(length <= MAX_BEND_LENGTH);
+        assert_eq!(row["added_um"], length);
+        let checks = full["checks"].as_u64().unwrap();
+        assert_eq!(
+            full["walk_search"]["checks"],
+            checks - base["checks"].as_u64().unwrap()
+        );
+        q["budget"] = json!(checks - 1);
+        let stalled = run(&q, None).unwrap();
+        assert_eq!(stalled["blocked"]["ALPHA"], "budget");
+        assert_eq!(stalled["routes"], base["routes"]);
+        q["budget"] = json!(checks);
+        assert_eq!(run(&q, None).unwrap()["routes"], full["routes"]);
+        q["board"] = full["board"].clone();
+        q["routes"] = full["routes"].clone();
+        q["repair"] = json!(false);
+        let replay = run(&q, None).unwrap();
+        assert_eq!(replay["contacts"], full["contacts"]);
+        assert_eq!(replay["added"], json!([]));
     }
 
     #[test]
@@ -1199,6 +1338,7 @@ mod tests {
     ) -> Search<'a> {
         Search {
             library,
+            sections: crate::physics::Cache::default(),
             query,
             f: fixture,
             nominal: fixture,

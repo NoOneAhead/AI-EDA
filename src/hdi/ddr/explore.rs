@@ -41,6 +41,23 @@ fn layouts(first: &Value, diverse: bool) -> Res<Vec<(usize, i32)>> {
     out.extend(deferred);
     Ok(out)
 }
+pub(super) fn byte_lanes(b: &Board, r: &Request) -> Res<Vec<Value>> {
+    let mut groups: Map<String, Vec<String>> = Map::new();
+    for (net, strobe, _) in &b.d.pairs {
+        if b.d.coupled.iter().any(|pair| pair.nets[0] == *strobe) {
+            groups.entry(strobe.clone()).or_default().push(net.clone());
+        }
+    }
+    require(!groups.is_empty(), "no declared byte lanes")?;
+    let lanes: Vec<_> = groups
+        .into_iter()
+        .map(
+            |(strobe, data)| json!({"data":data,"strobe":strobe,"max_delta_ps":r.max_byte_skew_ps}),
+        )
+        .collect();
+    Ok(lanes)
+}
+
 pub(in crate::hdi) fn run(input: &Value) -> V {
     let s: Search = parse(input)?;
     let mut spec = s.design;
@@ -75,19 +92,7 @@ pub(in crate::hdi) fn run(input: &Value) -> V {
     let first_board = &first["request"]["board"];
     let b = Board::compile(parse(first_board)?, &library()?)?;
     pair::link::validate(&s.link, b.proc.etch, b.d.coupled.len())?;
-    let mut groups: Map<String, Vec<String>> = Map::new();
-    for (net, strobe, _) in &b.d.pairs {
-        if b.d.coupled.iter().any(|pair| pair.nets[0] == *strobe) {
-            groups.entry(strobe.clone()).or_default().push(net.clone());
-        }
-    }
-    require(!groups.is_empty(), "no declared byte lanes")?;
-    let lanes: Vec<_> = groups
-        .into_iter()
-        .map(
-            |(strobe, data)| json!({"data":data,"strobe":strobe,"max_delta_ps":r.max_byte_skew_ps}),
-        )
-        .collect();
+    let lanes = byte_lanes(&b, &r)?;
     let poses = layouts(&first, s.diverse)?;
     let mut first = Some(first);
     let mut history = vec![];

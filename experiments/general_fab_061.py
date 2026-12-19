@@ -207,7 +207,7 @@ def assembly(d, p, folder, root=".", *, source=None):
     )
 
 
-def cam(d, files, src, root, geom=None, *, package=None):
+def cam(d, files, src, root, geom=None, *, package=None, stitch_base=None):
     b = d["board"]
     lib = rb.reference(Path(root) / "library/hdi/parts23.json")
     # Recompute the two tightened shop minima from the signed stock,
@@ -225,7 +225,7 @@ def cam(d, files, src, root, geom=None, *, package=None):
         )
     leads = {pt: (name, geom["holes"][pt][0])
              for pt, name in (geom or {}).get("leads", {}).items()}
-    common = window.public_common(package)
+    common = window.public_common(package, stitch_base=stitch_base)
     minimums = tuple(ceil(t * 1000) for t in common["minimum_trace_gap_mm"])
     process = "ML23"
     if len(b["copper"]) in (6,8) and b["process"] == "ML":
@@ -287,6 +287,7 @@ def controls(
     limits,
     src,
     root,
+    *, stitch_base=None,
 ):
     bad = {}
 
@@ -298,7 +299,7 @@ def controls(
         mutation(name, why, lambda: fn(altered), bad)
 
     def fabrication(item):
-        return cam(d, item, src, root, g, package=folder)
+        return cam(d, item, src, root, g, package=folder, stitch_base=stitch_base)
 
     def inventory(item):
         return rb.inventory(item, d["board"], d["schematic"], mounts=bool(d["board"].get("mounts")))
@@ -542,7 +543,7 @@ def _unverified(error):
     return grade([reason])
 
 
-def inspect(d, files, src, identity, folder, mutate, root, require_pressure=False):
+def inspect(d, files, src, identity, folder, mutate, root, require_pressure=False, *, stitch_base=None):
     checks = {}
     answer = dict(
         identity=identity,
@@ -569,7 +570,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     )
     checks.update({k: grade(gaps=["CAM_NOT_VALIDATED"]) for k in ["M09", "M10", "M11"]})
     try:
-        spec, drill = cam(d, files, src, root, ge, package=folder)
+        spec, drill = cam(d, files, src, root, ge, package=folder, stitch_base=stitch_base)
         p = window.package_data(d, ge, root, src)
         usb = src.get("mode") == "usb_uart"
         if usb:
@@ -641,7 +642,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         answer["geometry_drc"] = _unverified(error)
     try:
         report = window.margins(
-            d, src, dict(**metrics, **limits), facts, masks, paste, root, package=folder
+            d, src, dict(**metrics, **limits), facts, masks, paste, root, package=folder, stitch_base=stitch_base
         )
         if usb:
             from reference_bridge import manufacturing
@@ -718,18 +719,19 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
             limits,
             src,
             root,
+            stitch_base=stitch_base,
         )
     return answer
 
 
-def audit(pkg, mutate=True, root=".", require_pressure=False, *, parent=None):
+def audit(pkg, mutate=True, root=".", require_pressure=False, *, parent=None, stitch_base=None):
     folder = Path(pkg)
     d, src, receipt, identity = geo.package(folder, parent=parent)
     files = rb.contents(folder / "cam")
     check(rb.sha(files["manifest.json"]) == identity["manifest_sha256"], "E_MANIFEST")
     request = document(folder / "request.json")
     brief = request.get("brief", request)
-    window.public_common(folder)
+    window.public_common(folder, stitch_base=stitch_base)
     if "instances" in brief:
         check(brief == receipt["execution"]["brief"]
               and d["source"]["composition"]["instances"] == brief["instances"]
@@ -740,7 +742,10 @@ def audit(pkg, mutate=True, root=".", require_pressure=False, *, parent=None):
             and [i * 1000 for i in brief["size_mm"]] == d["board"]["size"],
             "E_OUTLINE",
         )
-    answer = inspect(d, files, src, identity, folder, mutate, root, require_pressure)
+    answer = inspect(d, files, src, identity, folder, mutate, root, require_pressure,
+                     stitch_base=stitch_base)
+    if stitch_base is not None:
+        answer["development_stitch_baseline"] = geo.package(Path(stitch_base))[3]["revision"]
     check(geo.package(folder, parent=parent)[3] == identity, "E_BOARD_CHANGED")
     return answer
 
@@ -768,9 +773,13 @@ if __name__ == "__main__":
     parser.add_argument("pkg", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--stitch-base", type=Path,
+                        help="Original package for a development-only return-via sensitivity")
     args = parser.parse_args()
     check(not args.output.resolve().is_relative_to(args.pkg.resolve()), "E_OUTPUT")
-    proof = audit(args.pkg, root=args.root)
+    if args.stitch_base:
+        check(not args.output.resolve().is_relative_to(args.stitch_base.resolve()), "E_OUTPUT")
+    proof = audit(args.pkg, root=args.root, stitch_base=args.stitch_base)
     save(args.output, proof)
     print(
         proof["identity"]["revision"],

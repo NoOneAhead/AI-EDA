@@ -12,6 +12,9 @@ struct Request {
     #[serde(default)]
     repair: bool,
     #[serde(default)]
+    allow_walk: bool,
+    search_reserve_um: Option<i32>,
+    #[serde(default)]
     detail: bool,
     fixture: Option<Value>,
     budget: Option<usize>,
@@ -315,6 +318,18 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
         )?;
         request["fixture"]["drill_pressure"] = pressure;
         request["search_reserve_um"] = json!(170);
+    }
+    if let Some(reserve) = req.search_reserve_um {
+        require(
+            request
+                .get("search_reserve_um")
+                .is_none_or(|v| *v == reserve),
+            "probe search reserve changed",
+        )?;
+        request["search_reserve_um"] = json!(reserve);
+    }
+    if req.allow_walk {
+        request["allow_walk"] = json!(true);
     }
     if let Some(v) = req.budget {
         request["budget"] = json!(v);

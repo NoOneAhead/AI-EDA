@@ -13,7 +13,29 @@ import readback_034 as rb
 from carrier_physical_061 import check, flash, document, canonical, extensions
 
 
-def public_common(package=None):
+def check_stitches(expected, brief, base, candidate):
+    """Accept only a strict reduction of existing return-via radii in a development run."""
+    def index(rows):
+        pairs = {}
+        for row in rows:
+            pair = frozenset(row["nets"])
+            check(len(pair) == len(row["nets"]) == 2 and pair not in pairs
+                  and type(row["stitch"]) is int and row["stitch"] > 0, "E_PAIR_WINDOW")
+            pairs[pair] = row
+        return pairs
+
+    tighter = brief.get("coupled")
+    check(tighter and "coupled" not in expected
+          and canonical(brief) == canonical(dict(expected, coupled=tighter))
+          and all(set(r) == {"nets", "stitch"} for r in tighter), "E_PAIR_WINDOW")
+    target = index(base["coupled"])
+    for pair, entry in index(tighter).items():
+        check(pair in target and entry["stitch"] < target[pair]["stitch"], "E_PAIR_WINDOW")
+        target[pair] = dict(target[pair], stitch=entry["stitch"])
+    check(target == index(candidate["coupled"]), "E_PAIR_WINDOW")
+
+
+def public_common(package=None, *, stitch_base=None):
     # The caller can supply a component root, never a replacement contract.
     from common_024 import __file__ as base
 
@@ -27,12 +49,24 @@ def public_common(package=None):
     raw = document(Path(package) / "request.json")
     index = document(Path(package) / "receipt.json")
     execution = index["execution"]
+    if stitch_base is not None:
+        check(execution.get("op") == "hardware_project", "E_PAIR_WINDOW")
     if execution.get("op") == "hardware_project":
         brief = raw.get("brief", raw)
         rows = [r for r in public["projects"] if "process" in r and r["requirement"] == brief.get("text")]
         check(len(rows) <= 1, "E_COMMON")
+        if stitch_base is not None:
+            check(rows, "E_PAIR_WINDOW")
         if rows:
             expected = request(rows[0]["id"], public)
+            if stitch_base is not None:
+                from carrier_physical_061 import package as validated
+
+                base, _, idx, _ = validated(Path(stitch_base))
+                check(execution_matches(idx, expected), "E_COMMON")
+                check_stitches(expected["brief"], brief, base["board"],
+                               document(Path(package) / "design.json")["board"])
+                expected["brief"] = brief
             check(canonical(expected["brief"]) == canonical(brief)
                   and execution_matches(index, expected), "E_COMMON")
             common = expected["common"]
@@ -202,6 +236,55 @@ def ball_card(m):
     )
 
 
+def memory_records(library, source):
+    """Derive array lands from the two signed ball maps and declared imports."""
+    book = rb.reference(library / "ddr/parts.json")
+    base = rb.reference(library / "bga/parts.json")
+    check(book["schema"] == "DdrParts/1" and base["schema"] == "BgaParts/1",
+          "E_BALL_BOOK")
+    records = dict(book["parts"])
+    for code in book["interfaces"]["imports"]["bga"]:
+        check(code in base["parts"] and code not in records, "E_BALL_IMPORT", code)
+        records[code] = base["parts"][code]
+    for field, kind in (("controller", "mpu"), ("memory", "ddr")):
+        m = book["interfaces"][kind]
+        check(source["selected"][field] == m["mpn"] and m["mpn"] not in records,
+              "E_BALL_SELECTION")
+        records[m["mpn"]] = ball_card(m)
+    return records
+
+
+def memory_bind(d, source, root, records, legacy):
+    table = rb.reference(Path(root) / "library/hdi/revisions.json")["entries"]
+    declared = d.get("package_revisions", {})
+    observed, owners = {}, {}
+    for part in d["board"]["parts"]:
+        mpn, card = part["mpn"], records[part["mpn"]]
+        if card["package"] == "BGA":
+            for pin, name in zip(card["pins"], card["functions"], strict=True):
+                if pin in part["bind"] and any(t.startswith("VREF") for t in name.split("_")):
+                    owners.setdefault(part["bind"][pin], set()).add(part["id"])
+        if mpn not in legacy:
+            continue
+        pkg = part.get("package")
+        if pkg is None:
+            check(mpn not in declared, "E_PACKAGE_REVISION", mpn)
+            continue
+        key = declared.get(mpn)
+        entry = table.get(mpn, {}).get(key)
+        check(entry and key == pkg["source"]["footprint_revision"]
+              and canonical(legacy[mpn]) == entry["base_sha256"]
+              and legacy[mpn]["source"]["sha256"] == entry["source_sha256"]
+              and canonical(pkg) == entry["package_sha256"], "E_PACKAGE_REVISION", mpn)
+        observed[mpn] = key
+    check(declared == observed, "E_PACKAGE_REVISION")
+    references = sorted(k for k, users in owners.items() if len(users) > 1)
+    check(references and references == source["request"]["bus_domains"]["references"]
+          == source["solution"]["diagnostic"]["domains"]["references"]
+          and set(references) <= set(d["required_access"]), "E_MEMORY_REFERENCE")
+    return references
+
+
 def controller_records(required, root, source):
     """Use only declared imports and the signed embedded supply, not unrelated books."""
     import buck_parts_038 as buck
@@ -348,6 +431,8 @@ def records_for(required, root, source):
     library = Path(root) / "library"
     if source.get("source", {}).get("op") == "module_assembly":
         return catalog_records(required, library, expanded=True)
+    if source.get("mode") == "ddr_controller":
+        return memory_records(library, source)
     if source.get("mode") == "ether_controller":
         return controller_records(required, root, source)
     if source.get("selected", {}).get("balls") is not None:
@@ -662,7 +747,7 @@ def package_data(d, geometry, root=".", source=None):
         "E_SCOPE_UNKNOWN_PARTS",
         sorted(required - records.keys()),
     )
-    controller = (source or {}).get("mode") == "ether_controller"
+    controller = (source or {}).get("mode") in {"ether_controller", "ddr_controller"}
     n = len(d["board"]["copper"])
     positions = {p["id"]: (*p["at"], n if p["bottom"] else 1, p["rot"]) for p in partlist}
     check(all(type(p["bottom"]) is bool and (controller or not p["bottom"]) for p in partlist),
@@ -673,7 +758,10 @@ def package_data(d, geometry, root=".", source=None):
         check(all(d["schematic"][k] == logical[k] for k in ("bom","nets","nc"))
               and (not usb or "schematic" not in source or source["schematic"] == d["schematic"]),
               "E_MATERIAL_BIND")
-        basic, body_offsets, extra = placed_controller(d["board"], geometry, records, positions,
+        physical = d["board"]
+        if source.get("mode") == "ddr_controller":
+            physical = {"overhang": {}, "mounts": []} | physical
+        basic, body_offsets, extra = placed_controller(physical, geometry, records, positions,
                                                        flush=usb)
     if controller:
         from ether_origin import resolved
@@ -684,6 +772,8 @@ def package_data(d, geometry, root=".", source=None):
     pads, bodies, rails, headers, nominal = rb.model(
         d["schematic"], d["board"], positions, basic, previous
     )
+    if (source or {}).get("mode") == "ddr_controller":
+        rails.update(memory_bind(d, source, root, records, legacy))
     bodies.update(body_offsets)
     gaps = []
     drawings = {}
@@ -811,6 +901,10 @@ def package_data(d, geometry, root=".", source=None):
                       "E_MIXED_LAND", key)
                 ep = card.get("ep", {})
                 if pin == str(ep.get("pin")):
+                    if source.get("mode") == "ddr_controller" and "vip_um" not in ep:
+                        check(not land.get("vip_um"), "E_EP_DRAWING", key)
+                        ep = dict(ep, vip_um=[])
+                        land = dict(land, vip_um=[])
                     check(land["vip_um"] == ep["vip_um"] and land["paste"] == [ep["paste_square_um"]]*2
                           and sorted(rb.pose(positions[ref], xy[0]+x, xy[1]+y, *land["paste"])
                                      for x,y in land["paste_offsets"]) == sorted(windows),
@@ -1945,7 +2039,7 @@ def tent_applicable(d, metrics):
     return False
 
 
-def margins(d, source, details, info, mask, prints, root=".", *, package=None):
+def margins(d, source, details, info, mask, prints, root=".", *, package=None, stitch_base=None):
     b = d["board"]
     n = len(b["copper"])
     check(b.get("process") == "ML23" or (n in (6, 8) and b.get("process") == "ML"),
@@ -1957,7 +2051,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     else:
         policy = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
     tol = 8 * ulp(float(max(b["size"])))
-    public = public_common(package)
+    public = public_common(package, stitch_base=stitch_base)
     line, gap = public["minimum_trace_gap_mm"]
     check(public["finish"] == "ENIG" and public["solder_mask"] == "both", "E_COMMON")
     contract = dict(
@@ -2195,10 +2289,40 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     )
 
 
+def timing_pairs(d, p):
+    """Rebuild two-endpoint centre lines and count only traversed barrel depth."""
+    from flight_039 import shortest
+
+    b = d["board"]
+    board = dict(b, parts=[x if x.get("package") else dict(x, package=p["legacy"][x["mpn"]])
+                           for x in b["parts"]])
+    spans, runs, rules, slack = {}, rb.unique([(r["net"], r) for r in d["routes"]]), set(), []
+    check(__debug__, "E_PYTHON_ASSERTIONS")
+    for a, z, bound in b["pairs"]:
+        key = tuple(sorted((a, z)))
+        check(a != z and key not in rules and type(bound) is int and bound >= 0,
+              "E_LENGTH_RULE", key)
+        rules.add(key)
+        for name in key:
+            if name in spans:
+                continue
+            check(name in runs and not runs[name]["probe"], "E_LENGTH_ENDPOINT", name)
+            try:
+                xy, wall, _ = shortest(board, runs[name])
+            except AssertionError as error:
+                raise ValueError("E_LENGTH_TREE " + name) from error
+            spans[name] = sum(xy.values()) + sum(length for _, length in wall)
+        margin = bound - abs(spans[a] - spans[z])
+        check(margin >= -1e-8, "E_LENGTH_LIMIT", key)
+        slack.append(margin)
+    return dict(length_pairs=len(rules), timed_nets=len(spans), minimum_length_margin_um=min(slack))
+
+
 def mixed_drc(d, geo, p):
     """Check physical spacing on routed pairs. Skew and link budgets require separate evidence."""
     b = d["board"]
-    check(not b["pairs"] and not b["npth"], "E_SCOPE_PAIR_OR_MOUNT")
+    check(not b["npth"], "E_SCOPE_PAIR_OR_MOUNT")
+    timed = timing_pairs(d, p) if b["pairs"] else {}
     widths, seen, nets = b["rules"].get("pair_width_um", {}), set(), set()
     for pair in b["coupled"]:
         a, z = pair["nets"]
@@ -2214,7 +2338,7 @@ def mixed_drc(d, geo, p):
           "E_PAIR_WIDTH")
     w, h = b["size"]
     gap = rb.npth_clearance(b)
-    for ref, offset, dia in b["mounts"]:
+    for ref, offset, dia in b.get("mounts", []):
         part = next(r for r in b["parts"] if r["id"] == ref)
         xy = rb.pose((*part["at"], p["bodies"][ref][0], part["rot"]), *offset)[0]
         x,y = xy
@@ -2231,7 +2355,7 @@ def mixed_drc(d, geo, p):
             for cmd,net in items:
                 g,r = rb.core(cmd)
                 check(pt.distance(g) >= dia/2 + r + gap, "E_NPTH_GAP", net)
-    return dict(mounts=len(p["mounts"]), coupled_geometry=len(seen), link_review_required=bool(seen))
+    return dict(mounts=len(p["mounts"]), coupled_geometry=len(seen), link_review_required=bool(seen), **timed)
 
 
 def geometry_drc(d, geo, p, metrics, limits, spec):

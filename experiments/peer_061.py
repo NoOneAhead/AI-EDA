@@ -15,7 +15,7 @@ from contract_051 import UNSUPPORTED
 REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4), 65: (1, 6, 5, 3, 4, 9, 12), 66: (1, 6, 5, 3, 4, 9, 12, 15, 11)}
 
 # Mandatory transactions stay mandatory even if a run fails or files vanish.
-REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False, "ether_controller": False}
+REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False, "ether_controller": False, "ddr_controller": False}
 
 
 def edit_gap(report, generation=None):
@@ -446,7 +446,8 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     """The board key does not identify routed copper. Bind the actual reopened candidate."""
     path = directory / "recheck.json"
     query = dict(op="fabrication_review", design=d, repair=False, detail=True)
-    controller = report.get("family") == "ether_controller"
+    memory = report.get("family") == "ddr_controller"
+    controller = memory or report.get("family") == "ether_controller"
     failed_usb = report.get("family") == "usb_uart" and d["physical"]["all_screens_met"] is False
     # The BGA source carries one explicit, re-solvable DC/thermal case.
     # Require fresh power even on a screened board. Legacy replay remains
@@ -469,15 +470,36 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
 
             check = candidate["verification"]
             link = check["link"]
+            conditions = d["link"]
+            expected_nets = d["required_access"]
+            if memory:
+                from math import nextafter
+
+                expected_nets = d["board"]["probes"]
+                need(candidate["fixture"] == d["fixture"]
+                     and set(d["required_access"]) <= set(expected_nets)
+                     and candidate["drill_pressure_audit"] == stored["drill_pressure_audit"]
+                     and not candidate["missing"] and not candidate["blocked"]
+                     and (candidate is stored or not candidate["added"]),
+                     "invalid memory fixture replay")
+                row["pressure_sha256"] = digest(candidate["drill_pressure_audit"])
+                # The native decimal reader may tighten the upper limit by one ULP
+                # (100*1.1 -> 110). Never allow relaxation or normalize metrics.
+                actual = candidate["link"]["max_ohm"]
+                if actual != conditions["max_ohm"]:
+                    need(actual == nextafter(conditions["max_ohm"], 0),
+                         "changed memory link limit")
+                    conditions = dict(conditions, max_ohm=actual)
             need(candidate["ok"] is check["ok"] is link["ok"] is True
-                 and candidate["added"] == candidate["open"] == check["open"] == []
-                 and candidate["nets"] == d["required_access"]
+                 and candidate["open"] == check["open"] == []
+                 and (memory or candidate["added"] == [])
+                 and candidate["nets"] == expected_nets
                  and candidate["key"] == d["key"] == link["board_key"]
-                 and same(candidate["link"], d["link"]) and same(link["conditions"], d["link"])
+                 and same(candidate["link"], conditions) and same(link["conditions"], conditions)
                  and link["routes_sha256"] == report["routes"] == row["routes_sha256"]
                  and link["measured"] is link["protocol"] is link["qualified"] is False,
                  "invalid controller link replay")
-            row["link_sha256"] = digest(link)
+            row["link_sha256"] = digest(dict(link, conditions=d["link"]) if memory else link)
         return row
 
     if exe is not None:
@@ -491,6 +513,8 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         if strict or generation is None:
             row["binding"] = binding(answer["candidate"])
             need(row["binding"] == binding(stored), "stale recheck copper")
+            if memory:
+                row["replayed_max_ohm"] = answer["candidate"]["link"]["max_ohm"]
         save(path, row)
     review = read(path)
     # Direct legacy inspection can omit the generation. Scheduled releases never do.
@@ -504,6 +528,12 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         and all(review[k] is False for k in ("measured", "production", "qualified")),
         "lost upstream hold",
     )
+    if memory:
+        from math import nextafter
+
+        upper = d["link"]["max_ohm"]
+        need(review["replayed_max_ohm"] in (upper, nextafter(upper, 0))
+             and review["holds"] == d["holds"] == ["upstream"], "memory recheck drift")
     if failed_usb:
         from wire_guard_060 import same
         need(review["holds"] == ["upstream", "power_or_thermal"]
@@ -519,7 +549,7 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     return review
 
 
-ROUTED_ERC = ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller")
+ROUTED_ERC = ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "ddr_controller")
 
 
 def replay_types(check):
@@ -577,6 +607,8 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         from buck_erc import audit
     elif family == "bga_controller":
         from bga_erc import audit
+    elif family == "ddr_controller":
+        from ddr_erc import audit
     elif family == "ether_controller":
         from ether_erc import audit, bypass_status
     elif family == "phase_bridge":
@@ -624,6 +656,10 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
     elif family in ROUTED_ERC:
         need(binding["routes_sha256"] == report["routes"], "mixed ERC copper")
+        if family == "ddr_controller":
+            need(all(elec[k] == report["memory"][k] for k in ("circuit", "placement", "clock"))
+                 and elec["operating"]["M07"]["status"] in (UNKNOWN, FAIL),
+                 "stale memory evidence or unverified timing claim")
         if family == "ether_controller":
             need(elec["evidence"] == report["ether"]
                  and elec["operating"]["M06"]["status"] in (UNKNOWN, FAIL)
@@ -668,6 +704,7 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
             "bga_controller": dict(require_pressure=True),
             "phase_bridge": dict(require_pressure=True),
             "ether_controller": dict(require_pressure=True),
+            "ddr_controller": dict(require_pressure=True),
         }.get(family, {})
         if family == "usb_uart" and stock_usb:
             options = dict(require_pressure=True)
@@ -805,6 +842,20 @@ def project_messages(raw, job, summary, idx, package, engine):
         receipt_sha256=digest,
         file="receipt.json",
     )
+
+    if idx["engine"] == "ddr_controller":
+        from peer_origin_061 import reply_register
+
+        # Both channels supply an executable next action. Only the CLI has
+        # a filesystem package. MCP must read the exact in-memory receipt.
+        need(not job.get("detail") and reply_register(summary, idx, job)
+             and summary["next"] == ["python","-B","experiments/general_fab_061.py",
+                                     str(package),str(package.with_suffix(".fabrication.json"))]
+             and same(opened["next"], reader)
+             and opened["independent_review"] == "UNKNOWN"
+             and opened["signal_check"] == idx["signal_check"]
+             and opened["blockers"] == idx["holds"], "memory project actions")
+        summary = dict(summary, next=reader)
 
     def stable(o):
         return {

@@ -645,7 +645,7 @@ def reply_register(reply, index, query):
     # Cold acceptance always asks for detail. A compact project may be
     # inspected independently but cannot substitute for that response.
     gaps = index["evidence_gaps"]
-    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller") or query.get("detail", False) is not False:
+    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "ddr_controller") or query.get("detail", False) is not False:
         return reply["evidence_gaps"] == gaps and reply.get("receipt") == index
     import re
 
@@ -778,8 +778,9 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         ),
         "request, constraints or editable package changed",
     )
+    source_key = source["solution"]["key"] if model == "ddr_controller" else source["key"]
     need(
-        source["key"] == design["base_key"] == copper["base_key"] == index["source_key"]
+        source_key == design["base_key"] == copper["base_key"] == index["source_key"]
         and design["key"] == index["board"] == review["board"]
         and all(
             design[k] == copper[k]
@@ -817,7 +818,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
             and design["geometry_ok"] is True
             and design["status"] == "structure_only"
             and design["holds"] == held["holds"]
-            and index["holds"] == (source["holds"] if model in ("phase_bridge", "ether_controller") else held["holds"])
+            and index["holds"] == (source["holds"] if model in ("phase_bridge", "ether_controller", "ddr_controller") else held["holds"])
             and held == reply["engineering_hold"]
             and held["status"] == reply["status"] == "structure_only"
             and held["holds"] == reply["holds"] == review["holds"]
@@ -898,6 +899,10 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         extra["usb"] = usb_origin(root, index, source, design, review, mapping, query)
     elif model == "precision":
         extra["precision"] = precision_origin(root, index, source, design, review, mapping, query)
+    elif model == "ddr_controller":
+        from ddr_readback import origin
+        extra["memory"], origin_controls = origin(
+            root, index, source, design, review, reply, mutate=mutate)
     elif model == "ether_controller":
         from ether_origin import origin
         extra["ether"], origin_controls = origin(root, index, source, design, review, query, mutate)

@@ -9,13 +9,25 @@ pub(crate) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
 mod search;
 mod tap;
 pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value, open: &[String]) -> V {
+    audit_sections(b, runs, q, open, &mut crate::physics::Cache::default())
+}
+
+// Reuse only material cross-sections within one search. Every board, ground
+// return, trunk and route digest is still extracted from the supplied copper.
+pub(in crate::hdi) fn audit_sections(
+    b: &Board,
+    runs: &[Run],
+    q: &Value,
+    open: &[String],
+    cache: &mut crate::physics::Cache,
+) -> V {
     if open
         .iter()
         .any(|k| k == &b.d.ground || b.d.coupled.iter().any(|c| c.nets.contains(k)))
     {
         return Ok(json!({"ok":false,"status":"open","qualified":false,"measured":false}));
     }
-    let mut v = audit::audit(b, runs, &q["link"])?;
+    let mut v = audit::audit(b, runs, &q["link"], cache)?;
     if !open.is_empty() {
         v["status"] = json!("partial");
         v["ok"] = json!(false);
@@ -244,6 +256,34 @@ mod tests {
             assert!(result.is_err());
             assert_eq!(spent, limit);
         }
+    }
+    #[test]
+    fn section_reuse_never_reuses_a_verdict_or_old_route() {
+        let mut b = public_board();
+        b.d.coupled.truncate(1);
+        let ground = Run {
+            net: b.d.ground.clone(),
+            ..Run::default()
+        };
+        let runs = route(&b, &b.d.coupled[0], &[ground], 500).0.unwrap();
+        let mut q = json!({"detail":true,"link":{"basis":"section cache control",
+            "corners":[{"er":4.1,"dielectric_scale":1.0,"etch_um":0}],
+            "min_ohm":1.0,"max_ohm":1000.0,"max_delay_ps":10000,"max_skew_ps":100}});
+        let mut cache = crate::physics::Cache::default();
+        let first = audit_sections(&b, &runs, &q, &[], &mut cache).unwrap();
+        assert_eq!(first["ok"], true);
+        assert_eq!(
+            audit_sections(&b, &runs, &q, &[], &mut cache).unwrap(),
+            first
+        );
+        q["link"]["max_delay_ps"] = json!(1);
+        let held = audit_sections(&b, &runs, &q, &[], &mut cache).unwrap();
+        assert_eq!(held["ok"], false);
+        q["link"]["corners"][0]["er"] = json!(4.5);
+        let warm = audit_sections(&b, &runs, &q, &[], &mut cache).unwrap();
+        assert_eq!(warm, audit(&b, &runs, &q, &[]).unwrap());
+        assert_ne!(warm["metrics"], held["metrics"]);
+        assert!(audit_sections(&b, &runs[1..], &q, &[], &mut cache).is_err());
     }
     #[test]
     fn branch_or_missing_return_fails_readback() {
