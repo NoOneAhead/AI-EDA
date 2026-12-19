@@ -664,6 +664,44 @@ def shared_pair(graph, terminals, via, spacing):
     return []
 
 
+def exclusion_tree(graph, terminals, small, limit=128):
+    """A bounded disjunction proof. At least one owner must avoid a single-site region."""
+    if any(len(ends) != 2 for ends in terminals.values()):
+        return None
+    remaining = limit
+
+    def search(banned):
+        nonlocal remaining
+        if remaining <= 0:
+            return None
+        remaining -= 1
+        taken = {}
+        for name, ends in terminals.items():
+            view = nx.restricted_view(graph, [("tap", j) for owner, j in banned if owner == name], [])
+            starts, goals = ends.values()
+            paths = nx.multi_source_dijkstra_path(view, sorted(starts), weight=None) if starts else {}
+            ways = [paths[v] for v in goals if v in paths]
+            if not ways:
+                return dict(missing=name)
+            for tag, j in min(ways, key=lambda row: (len(row), row)):
+                if tag != "tap" or j not in small:
+                    continue
+                if j in taken:
+                    owners = [taken[j], name]
+                    children = []
+                    for owner in owners:
+                        child = search(banned | {(owner, j)})
+                        if child is None:
+                            return None
+                        children.append(child)
+                    return dict(region=j, bounds=small[j], owners=owners, exclude=children)
+                taken[j] = name
+        # A relaxed assignment or an exhausted budget proves no conflict.
+        return None
+
+    return search(set())
+
+
 def joint_proof(geom, graph, access, via, cut, targets):
     from itertools import combinations
 
@@ -691,6 +729,11 @@ def joint_proof(geom, graph, access, via, cut, targets):
         cases[k] = dict(status=status, missing=missing, conflicts=conflicts)
         if status == "two_site_conflict":
             cases[k]["cut"] = pair
+        elif status == "unresolved" and len(cut) >= 3:
+            small = {j: shape.bounds for j, shape in enumerate(via) if single_site(shape.bounds, spacing)}
+            proof = exclusion_tree(graph, {n: terminals[n] for n in group}, small)
+            if proof:
+                cases[k].update(status="joint_conflict", proof=proof)
     return dict(donors=sorted(cut), terminals=terminals, min_separation_um=spacing,
                 required={k: None if s is None else sorted(s) for k, s in must.items()}, cases=cases)
 
@@ -746,8 +789,8 @@ def support_debits(sol, name):
                 rejected_augment=trials, rejected_work=sum(t["cost"] for t in trials))
 
 
-def joint_trials(geom, sol, pins, ordinary):
-    """All two-donor supersets of the finite access cuts, including nonminimal releases."""
+def joint_trials(geom, sol, pins, ordinary, *, alternatives=False):
+    """All qualifying pairs, optionally with triples that expose a second launch or are minimal."""
     from concurrent.futures import ProcessPoolExecutor
     from functools import partial
     from itertools import combinations
@@ -763,16 +806,31 @@ def joint_trials(geom, sol, pins, ordinary):
         keys = [k for k, sets in needs.items() if any(s <= set(pair) for s in sets)]
         if keys:
             trials.append((pair, keys))
+    extra = {}
+    if alternatives:
+        # A minimal triple may itself be the only entry. Otherwise require
+        # that it opens two different choices at the terminals of one net.
+        # Do not try every arbitrary third donor on the board.
+        for key, cuts in needs.items():
+            for sites in sorted({tuple(sorted(a | b)) for a in cuts for b in cuts if len(a | b) == 3}):
+                extra.setdefault(sites, []).append(key)
     with ProcessPoolExecutor(max_workers=4) as pool:
-        groups = list(pool.map(partial(joint_worker, sol), trials, chunksize=2))
+        groups = list(pool.map(partial(joint_worker, sol), trials + sorted(extra.items()), chunksize=2))
+    details = {}
+    if alternatives:
+        details.update(alternatives=groups[len(trials):],
+                       alternative_scope="Minimal triples or unions of two minimal access cuts for the same target. "
+                                         "All displaced terminals retained. Incomplete search, no new routes.")
     return dict(
-        ordinary=sorted(ordinary),
+        **details, ordinary=sorted(ordinary),
         per_net_left={k: sol["board"]["budget"]-sol["diagnostic"]["work"][k] for k in sorted(ordinary)},
         pin_cuts={k: list(map(sorted, rows)) for k, rows in access.items()},
-        minimum_releases={k: list(map(sorted, rows)) for k, rows in needs.items()}, groups=groups,
-        scope="Two ordinary nets only. Both new surface escapes must fit the 44 patterns individually. "
-              "Optimistic polygon regions test all three nets. Unresolved is not a routed result. "
-              "No changes to board, solver, work ledger, or acceptance."
+        minimum_releases={k: list(map(sorted, rows)) for k, rows in needs.items()}, groups=groups[:len(trials)],
+        scope=("Ordinary release pairs and selected triples. " if alternatives else "Two ordinary nets only. ")
+              + "Both new surface escapes must fit the 44 patterns individually. "
+              + ("Optimistic polygon regions test every displaced net. " if alternatives else
+                 "Optimistic polygon regions test all three nets. ")
+              + "Unresolved is not a routed result. No changes to board, solver, work ledger, or acceptance."
     )
 
 
@@ -783,8 +841,8 @@ def main():
     p.add_argument("--release-each", nargs="*", default=[])
     p.add_argument("--donor-cuts", action="store_true",
                    help="also remove each ordinary signal in turn and check shared mandatory drill regions")
-    p.add_argument("--joint-cuts", action="store_true",
-                   help="check both finite surface escapes, then evaluate pairs of ordinary releases")
+    p.add_argument("--joint-cuts", nargs="?", const="pairs", choices=("pairs", "alternatives"),
+                   help="check ordinary release pairs and optionally selected three-net alternatives")
     p.add_argument("--support-cuts", action="store_true",
                    help="remove each supply or reference in turn and test whether its terminals can return")
     p.add_argument("--surface-cuts", action="store_true", help="bound first-hole capacity on released copper")
@@ -833,7 +891,7 @@ def main():
         opt.release_each.extend(sorted(names - signals - geom.protected - set(opt.release_each)))
     if opt.joint_cuts:
         assert blocked
-        result["joint"] = joint_trials(geom, r, slots, signals)
+        result["joint"] = joint_trials(geom, r, slots, signals, alternatives=opt.joint_cuts == "alternatives")
     if opt.donor_cuts:
         result["ordinary"] = sorted(signals)
         opt.release_each.extend(sorted(signals - set(opt.release_each)))

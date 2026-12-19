@@ -2414,6 +2414,153 @@ def stitch_debit(old, new, changed, target):
     return dict(reserved=kept, charges=charges, added_work=stage["cost"]-saved)
 
 
+def check_pivot_pair(sol, spec, routes):
+    """Rebuild the trunk between the two named pins and merge adjacent intervals at the specified pitch."""
+    import networkx as nx
+    from shapely import LineString, union_all
+
+    board = sol["board"]
+    pair = spec["nets"]
+    summary, = [c for c in sol["coupled"] if c["nets"] == pair]
+    lengths, totals, lines = [], [], []
+    for key, ends in zip(pair, zip(*spec["pins"], strict=True), strict=True):
+        route = routes[key]
+        graph, pins = tree_graph(sol, route)
+        path = nx.shortest_path(graph, pins[ends[0]], pins[ends[1]], weight="weight")
+        planar = [(p, q) for p, q in zip(path, path[1:]) if p[2] == q[2]]
+        lines.append(planar)
+        trace = sum(rounded(math.dist(p, q)) for p, q in planar)
+        depth = sum(board["dielectric"]) + sum(board["copper"])
+        lengths.append(trace + depth * len(route["vias"]))
+        totals.append(sum(rounded(math.dist(a, z)) for a, z, _ in route["lines"]))
+        need(all(p[2] in (1, len(board["copper"])) for p, _ in planar)
+             and len(route["vias"]) == spec["transitions"] == summary["paired_transitions"],
+             "pivot pair layers")
+    need(lengths == summary["length_um"] and abs(lengths[0]-lengths[1]) == summary["skew_um"] <= spec["skew"]
+         and min(lengths) >= spec["min_length"], "pivot pair length")
+
+    def coupled(source, peer):
+        # Keep the kernel's total separate from the longest uninterrupted
+        # planar gap. Stop the latter at each barrel, but not at a bend.
+        parts = defaultdict(list)
+        longest = run = 0
+        previous = None
+        for a, z in source:
+            if a != previous:
+                run = 0
+            previous = z
+            intervals = []
+            for axis in (0, 1):
+                if a[axis] != z[axis]:
+                    continue
+                side = 1-axis
+                for p, q in peer:
+                    if p[2] != a[2] or p[axis] != q[axis] or abs(p[axis]-a[axis]) != spec["pitch"]:
+                        continue
+                    lo = max(min(p[side], q[side]), min(a[side], z[side]))
+                    hi = min(max(p[side], q[side]), max(a[side], z[side]))
+                    if hi > lo:
+                        parts[axis, a[2]].append(LineString([(lo, a[axis]), (hi, a[axis])]))
+                        intervals.append(sorted((abs(lo-a[side]), abs(hi-a[side]))))
+            cursor = 0
+            for left, right in sorted(intervals):
+                if right > cursor:
+                    longest = max(longest, run + max(0, left-cursor))
+                    cursor, run = right, 0
+            run += math.dist(a, z) - cursor
+            longest = max(longest, run)
+        # Only co-linear pieces on the same axis and layer may overlap.
+        return int(sum(union_all(group).length for group in parts.values())), longest
+
+    metrics = [coupled(*lines), coupled(*reversed(lines))]
+    overlap = min(n for n, _ in metrics)
+    span = max(lengths) - spec["transitions"] * depth - overlap
+    need(overlap == summary["coupled_um"] and summary["uncoupled_max_um"] == span <= spec["free"]
+         and summary["pitch_um"] == spec["pitch"], "pivot pair coupling")
+    ground = routes[board["ground"]]["vias"]
+    distances = []
+    for first, second in zip(*(routes[n]["vias"] for n in pair), strict=True):
+        need(math.dist(first["at"], second["at"]) == spec["via_pitch_um"]
+             and first["first"] == second["first"] == 1
+             and first["last"] == second["last"] == len(board["copper"])
+             and (first["tool"], first["land"]) == (second["tool"], second["land"]), "pivot via pitch")
+        valid = [v for v in ground if v["first"] <= first["first"] and v["last"] >= first["last"]]
+        need(valid, "pivot return depth")
+        radius = min(max(math.dist(v["at"], h["at"]) for h in (first, second)) for v in valid)
+        need(radius <= spec["stitch"], "pivot return")
+        distances.append(radius)
+    return dict(length_um=lengths, planar_with_stubs_um=totals, coupled_um=overlap,
+                uncoupled_max_um=span, longest_planar_gap_um=[v for _, v in metrics],
+                return_um=distances, limit_um=spec["stitch"])
+
+
+def pivot_proof(old, new, prior, now, changed):
+    """Compare all old barrels with the committed endpoint, pair, free transition and shifted gate."""
+    x, y = old["diagnostic"], new["diagnostic"]
+    stage = y["rounds"][-1]
+    need(y["rounds"][:-1] == x["rounds"], "pivot prefix")
+    events = stage["pair_pivot"]
+    need(len(events) == 1 and events[0]["accepted"] and events[0]["entrance"]
+         and events[0]["joined"] == 5, "pivot commit")
+    e = events[0]
+    key, gate, pair = e["net"], e["gate"], e["pair"]
+    affected = set(changed) | {key}
+    power = set(y["domains"]["power"] + y["domains"]["references"])
+    locked = {k for c in old["board"]["coupled"] for k in c["nets"]}
+    need(affected.isdisjoint(power) and locked & affected == set(pair)
+         and {e["peer"], e["via_owner"], e["face_owner"], gate["via"], *gate["owners"]} <= set(changed)
+         and now.keys()-prior.keys() == {key}, "pivot owners")
+    pins = [p for p in new["pins"] if p["net"] == key]
+    entry, corner, exit_ = map(tuple, e["near"])
+    far, reuse = map(tuple, e["exit"])
+
+    def holes(wire):
+        return {tuple(v["at"]) for v in wire["vias"]}
+
+    def replaced(name, before, after):
+        a, z = holes(prior[name]), holes(now[name])
+        need(a-z == {before} and z-a == {after}, "pivot barrel exchange")
+
+    need(len(pins) == 2 and holes(now[key]) == {entry, far}
+         and sum(p["id"] == e["pin"] for p in pins) == 1
+         and all(any({tuple(a), tuple(z)} == {tuple(p["at"]), entry if p["id"] == e["pin"] else far}
+                     and l == p["l"] for a, z, l in now[key]["lines"]) for p in pins), "pivot endpoints")
+    replaced(pair[0], entry, corner)
+    replaced(pair[1], corner, exit_)
+    need(sum((a-b)*(z-b) for a, b, z in zip(entry, corner, exit_, strict=True)) == 0, "pivot angle")
+    replaced(e["via_owner"], far, reuse)
+    post = gate["via"]
+    replaced(post, tuple(gate["old"]), tuple(gate["new"]))
+    need(gate["layer"] in {l for _, _, l in now[key]["lines"]}
+         and all(any(l == gate["layer"] for _, _, l in now[n]["lines"])
+                 for n in [post, e["peer"], *gate["owners"]]), "pivot gate")
+    face = e["face_owner"]
+    need(holes(prior[face])-holes(now[face]) == {reuse} and not holes(now[face])-holes(prior[face])
+         and {l for a, z, l in prior[face]["lines"] if reuse in (tuple(a), tuple(z))} == {pins[0]["l"]}
+         and all(now[n]["vias"] == prior[n]["vias"]
+                 for n in set(changed)-{*pair, post, face, e["via_owner"]}), "pivot recycled barrel")
+    spec, = [c for c in old["board"]["coupled"] if set(c["nets"]) == set(pair)]
+    a, z = [check_pivot_pair(s, spec, r) for s, r in ((old, prior), (new, now))]
+    need(a["length_um"] == z["length_um"] and a["planar_with_stubs_um"] == z["planar_with_stubs_um"]
+         == e["matched_copper_um"] and all(all(close(length, tree_distances(new, now[n])[ends])
+                                for ends, length in tree_distances(old, prior[n]).items()) for n in pair), "pivot match")
+    expected = [dict(r, coupled_um=z["coupled_um"], uncoupled_max_um=z["uncoupled_max_um"])
+                if r["nets"] == spec["nets"] else r for r in old["coupled"]]
+    need(expected == new["coupled"], "pivot other pair fields")
+    paths, _ = measure_all(new, affected-set(pair))
+    for n, info in paths.items():
+        actual, = tree_distances(new, now[n]).values()
+        need(close(actual, info["total_um"]), "pivot shortcut")
+    return_projection(new)
+    debit = stage["charges"]
+    need(stage["expanded"] == new["expanded"] == old["expanded"] + stage["cost"]
+         and stage["cost"] == sum(debit.values()) and all(type(v) is int and v > 0 for v in debit.values())
+         and set(debit) == affected, "pivot charges")
+    need(y["work"] == {k: n+debit.get(k, 0) for k, n in x["work"].items()}, "pivot ledger")
+    return dict(pair=pair, before=a, after=z, added=key, changed=sorted(affected),
+                gate_shift_um=math.dist(gate["old"], gate["new"]), charges=debit, paths=paths)
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2435,6 +2582,7 @@ def compare_mesh(before, after, root):
     first, second = (diag["rounds"][i] for diag in (older, newer))
     junction = "supply_junctions" in newer["rounds"][-1]
     stitch = "stitch_exchange" in newer["rounds"][-1]
+    pivot = "pair_pivot" in newer["rounds"][-1]
     def preflight(diag):
         return [r for r in diag["rounds"][:i] if not (junction or stitch) or "remap" not in r]
     need(
@@ -2450,7 +2598,8 @@ def compare_mesh(before, after, root):
     need(ranks and second.get("short_first_radius_um") == ranks, "mesh radius")
     prior, now = (unique(sol["routes"], lambda r: r["net"]) for sol in (old, new))
     changed = sorted(k for k in prior if now.get(k) != prior[k])
-    timed = set(x["paths"]) | {k for pair in old["board"]["coupled"] for k in pair["nets"]}
+    paired = {k for pair in old["board"]["coupled"] for k in pair["nets"]}
+    timed = set(x["paths"]) | paired
     domain = older["domains"]
     required = set(domain["power"] + domain["references"])
     missing, initial = set(y["physical_open"]), set(x["physical_open"])
@@ -2466,8 +2615,9 @@ def compare_mesh(before, after, root):
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
-        and timed <= prior.keys() and (stitch or not timed.intersection(changed))
-        and old["coupled"] == new["coupled"]
+        and timed <= prior.keys() and (stitch or pivot or not timed.intersection(changed))
+        and (not pivot or not (timed - paired).intersection(changed))
+        and (pivot or old["coupled"] == new["coupled"])
         and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
         and newer["domains"]["open_counts_timing_planes_required_total"] == [0, 0, 0, len(missing)],
         "mesh lost connection or timing",
@@ -2481,7 +2631,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if stitch:
+    if pivot:
+        extra["pivot"] = pivot_proof(old, new, prior, now, changed)
+    elif stitch:
         extra["stitch"] = stitch_proof(old, new, prior, now, changed)
     elif pruning and any("unavailable_trunks" in r for r in newer["rounds"]):
         extra["retry"] = retry_proof(old, new, root, ranks, required)

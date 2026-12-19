@@ -5,6 +5,7 @@ use super::*;
 use transfer::rays;
 
 mod passage;
+pub(in crate::hdi::route::endpoints::bus) mod pivot;
 type Line = (Pt, Pt, usize);
 
 fn charge(m: &mut Meter, k: &str) -> Res<()> {

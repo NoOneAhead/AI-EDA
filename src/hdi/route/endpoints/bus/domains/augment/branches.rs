@@ -217,5 +217,6 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
     swap::run(b, m, runs, open, goals, history, &layers);
     portal::run(b, m, runs, open, goals, history, &layers);
     stitch::run(b, m, runs, open, goals, history);
+    stitch::pivot::run(b, m, runs, open, goals, history);
     Ok(())
 }

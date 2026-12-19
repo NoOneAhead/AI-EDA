@@ -37,12 +37,12 @@ class DonorCuts(unittest.TestCase):
         self.archived_regions("tree")
 
     def test_link_and_swap_donor_regions(self):
-        for name in ("taplink", "swap", "center", "stitch"):
+        for name in ("taplink", "swap", "center", "stitch", "pivot"):
             with self.subTest(name=name):
                 self.archived_regions(name)
 
     def test_access_components_and_hall_bounds(self):
-        for name in ("center", "stitch"):
+        for name in ("center", "stitch", "pivot"):
             with self.subTest(name=name):
                 self.surface_bound(name)
 
@@ -352,15 +352,36 @@ class DonorCuts(unittest.TestCase):
                             self.assertFalse(set(terminals) <= nx.node_connected_component(g, start))
         self.assertEqual(modes, {"plane", "tree"})
 
+    def test_branching_on_exclusive_sites(self):
+        import networkx as nx
+        from ddr_reach_050 import exclusion_tree
+
+        graph = nx.Graph()
+        start, finish = (1, 0), (1, 1)
+        for j in range(2):
+            nx.add_path(graph, [start, ("tap", j), finish])
+        small = {j: (0, 0, 1, 1) for j in range(2)}
+        ends = {n: {"left": [start], "right": [finish]} for n in ("x", "y", "z")}
+        self.assertIsNone(exclusion_tree(graph, ends, small, limit=1))
+        self.assertIsNone(exclusion_tree(graph, ends, {0: small[0]}))
+        self.assertIsNotNone(exclusion_tree(graph, ends, small))
+        ends.pop("z")
+        self.assertIsNone(exclusion_tree(graph, ends, small))
+
     def test_joint_cuts(self):
         """Rebuild incidence graphs and remove each candidate articulation independently."""
+        for name, alternatives in (("swap", False), ("pivot", True)):
+            with self.subTest(name=name):
+                self.archived_joint(name, alternatives)
+
+    def archived_joint(self, name, alternatives):
         from itertools import combinations
         from common_024 import read, sha
         from ddr_reach_050 import Audit, launch_cuts
 
         store = Path(__file__).resolve().parents[1] / "output/bus-study"
-        record = read(store / "swap-joint.json")
-        source = store / "swap/stdout.json"
+        record = read(store / f"{name}-joint.json")
+        source = store / name / "stdout.json"
         sol = read(source)["design"]["solution"]
         self.assertEqual((sha(source), sol["revision"]), (record["source"], record["revision"]))
         audit = Audit(sol)
@@ -384,6 +405,15 @@ class DonorCuts(unittest.TestCase):
                 if all(any(s <= set(pair) for s in cuts[pin]) for pin in (a, z)):
                     expected.add((pair, n))
         self.check_joint_cases(audit, names, summary["groups"], expected)
+        self.assertEqual("alternatives" in summary, alternatives)
+        if alternatives:
+            extra = set()
+            for n, options in summary["minimum_releases"].items():
+                for triple in combinations(sorted(ordinary), 3):
+                    enabled = [set(row) for row in options if set(row) <= set(triple)]
+                    if set(triple) in enabled or any(a | b == set(triple) for a, b in combinations(enabled, 2)):
+                        extra.add((triple, n))
+            self.check_joint_cases(audit, names, summary["alternatives"], extra)
 
     def test_tree_after_shared_escape(self):
         """Keep every tree load when testing a second release on the new copper."""
@@ -460,6 +490,38 @@ class DonorCuts(unittest.TestCase):
                         reachable = nx.node_connected_component(reduced, next(iter(ends)))
                         self.assertFalse(set(ends) <= reachable)
                     status = "two_site_conflict"
+                elif "proof" in case:
+                    self.assertFalse(missing or case["conflicts"])
+                    visited = []
+
+                    def validate(node, banned):
+                        visited.append(node)
+                        if "missing" in node:
+                            n = node["missing"]
+                            self.assertIn(n, nets)
+                            ends = group["terminals"][n]
+                            g = base.copy()
+                            for pin, zones in ends.items():
+                                g.add_node(pin)
+                                g.add_edges_from((pin, tuple(z)) for z in zones)
+                            g.remove_nodes_from(j for owner, j in banned if owner == n)
+                            reached = nx.node_connected_component(g, next(iter(ends)))
+                            self.assertFalse(set(ends) <= reached)
+                            return
+                        j = node["region"]
+                        self.assertIn(j, base)
+                        x, y, u, v = node["bounds"]
+                        self.assertLess((x-u)**2 + (y-v)**2, group["min_separation_um"]**2)
+                        self.assertEqual(len(node["owners"]), 2)
+                        self.assertEqual(len(set(node["owners"])), 2)
+                        for owner, child in zip(node["owners"], node["exclude"], strict=True):
+                            self.assertIn(owner, nets)
+                            self.assertNotIn((owner, j), banned)
+                            validate(child, banned | {(owner, j)})
+
+                    validate(case["proof"], set())
+                    self.assertLessEqual(len(visited), 128)
+                    status = "joint_conflict"
                 else:
                     status = ("no_individual_path" if missing else
                               "single_site_conflict" if case["conflicts"] else "unresolved")
@@ -644,7 +706,54 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "stitch" in proof:
+        if "pivot" in proof:
+            def pivot(d):
+                return d["rounds"][-1]["pair_pivot"][0]
+
+            def report(s, d):
+                return next(r for r in s["coupled"] if set(r["nets"]) == set(pivot(d)["pair"]))
+
+            check("missing_lane", "pivot commit", lambda s, c, d: pivot(d).update(joined=4))
+            check("old_stage_recharged", "pivot prefix", lambda s, c, d: d["rounds"][-2].update(cost=1))
+            check("wrong_entry", "pivot endpoints", lambda s, c, d: pivot(d)["near"].reverse())
+            check("wrong_clock", "pivot barrel exchange", lambda s, c, d: pivot(d)["pair"].reverse())
+            check("unpaid_turn", "pivot charges", lambda s, c, d: d["rounds"][-1].update(cost=0))
+            check("lost_gate", "pivot gate", lambda s, c, d: pivot(d)["gate"].update(layer=0))
+            check("false_hole", "pivot barrel exchange",
+                  lambda s, c, d: pivot(d)["gate"].update(new=pivot(d)["gate"]["old"]))
+            check("wrong_reuse", "pivot recycled barrel",
+                  lambda s, c, d: pivot(d).update(face_owner=pivot(d)["peer"]))
+            check("false_coupling", "pivot pair coupling", lambda s, c, d: report(s, d).update(coupled_um=0))
+            check("false_skew", "pivot pair length", lambda s, c, d: report(s, d).update(skew_um=1))
+            check("unmatched_lead", "pivot match", lambda s, c, d: pivot(d)["matched_copper_um"].pop())
+            check("false_stub", "pivot other pair fields", lambda s, c, d: report(s, d).update(stub_um=[]))
+            check("false_uncoupled", "pivot pair coupling", lambda s, c, d: report(s, d).update(uncoupled_max_um=0))
+
+            # Reverse all line directions and split the longest straight.
+            # Neither the overlapping spans nor the continuous gaps can change.
+            sol = after["design"]["solution"]
+            spec, = [r for r in sol["board"]["coupled"] if set(r["nets"]) == set(proof["pivot"]["pair"])]
+            paths = deepcopy({r["net"]: r for r in sol["routes"]})
+            for key in spec["nets"]:
+                lines = paths[key]["lines"]
+                lines[:] = [[z, a, l] for a, z, l in reversed(lines)]
+                i = max((j for j, (a, z, _) in enumerate(lines) if a[0] == z[0] or a[1] == z[1]),
+                        key=lambda j: sum(abs(x-y) for x, y in zip(*lines[j][:2])))
+                a, z, l = lines.pop(i)
+                mid = [(x+y)//2 for x, y in zip(a, z)]
+                lines.extend([[a, mid, l], [mid, z, l]])
+            w.need(w.check_pivot_pair(sol, spec, paths) == proof["pivot"]["after"], "pivot segmentation")
+            for hole in paths[sol["board"]["ground"]]["vias"]:
+                hole["last"] -= 1
+            reject("shallow_reference", "pivot return depth",
+                   lambda: w.check_pivot_pair(sol, spec, paths), result)
+
+            def shift(d):
+                charges = d["rounds"][-1]["charges"]
+                charges[pivot(d)["net"]] -= 1
+                charges[pivot(d)["peer"]] += 1
+            check("wrong_routing_debit", "pivot ledger", lambda s, c, d: shift(d))
+        elif "stitch" in proof:
             def swap(d):
                 return d["rounds"][-1]["stitch_exchange"][0]
 
@@ -1713,6 +1822,59 @@ def return_limits(request, earlier, final, exe):
     return dict(engine=engine, pair=spec["nets"], tightened_um=spec["stitch"], rows=rows)
 
 
+def pivot_return_limits(request, earlier, final, exe, digest, bpe):
+    """Separate the spacing of each fixed layout from the reach of a cold replay."""
+    import math
+    import time
+    from common_024 import run, sha
+    from composition import cost
+
+    event, = [r for r in final["diagnostic"]["rounds"][-1]["pair_pivot"] if r["accepted"]]
+    index, = [i for i, c in enumerate(final["board"]["coupled"]) if set(c["nets"]) == set(event["pair"])]
+    spec = final["board"]["coupled"][index]
+    sources = (earlier, final)
+    limits = [math.ceil(max(w.check_pivot_pair(s, spec, {r["net"]: r for r in s["routes"]})["return_um"]))
+              for s in sources]
+    rows = []
+    for radius in sorted({limits[1]-1, limits[1], limits[0]-1, spec["stitch"]}):
+        q = deepcopy(request)
+        q["board"]["coupled"][index]["stitch"] = radius
+        for i, src in enumerate([*sources, None]):
+            if src is None and radius < limits[1]:
+                continue
+            wire = []
+            started = time.perf_counter()
+            data = dict(op="check", board=q["board"], routes=src["routes"]) if src else q
+            result = run(data, exe=exe, strict=False, wire=wire)
+            seconds = time.perf_counter()-started
+            w.need(sha(exe) == digest, "pivot control engine")
+            row = dict(radius_um=radius, request=w.digest(data), cost=dict(seconds=seconds, **cost(wire, bpe)))
+            if src:
+                if radius < limits[i]:
+                    w.need(result.get("code") == "E_HDI" and result["error"] == "E_HDI pair return",
+                           "pivot rejected radius")
+                else:
+                    w.need(result["geometry_drc"] and result["open"] == src["open"]
+                           and not result["qualified"], "pivot allowed radius")
+                row.update(fixed=src["revision"], error=result.get("error"), open=result.get("open"))
+            else:
+                stats = w.inspect(result)
+                w.need(result["geometry_drc"] and not result["qualified"] and not result["measured"]
+                       and result["connected"] == stats["connected_centers"]
+                       and stats["remaining"] == result["open"] and not stats["above"] and not stats["unevaluated"]
+                       and result["board"]["coupled"][index]["stitch"] == radius
+                       and sum(result["diagnostic"]["work"].values()) == result["expanded"] <= q["board_limit"]
+                       and max(result["diagnostic"]["work"].values()) <= q["board"]["budget"]
+                       and w.digest([result["key"], result["routes"]]) == result["revision"], "pivot cold radius")
+                if radius == spec["stitch"]:
+                    w.need(all(result[k] == final[k] for k in ("revision", "routes", "diagnostic", "open")),
+                           "pivot radius restore")
+                row.update(connected=result["connected"], open=result["open"], revision=result["revision"],
+                           expanded=result["expanded"], checked=stats["evaluated"])
+            rows.append(row)
+    return dict(pair=spec["nets"], minimum_um=limits, rows=rows)
+
+
 def stitch_limits(request, earlier, final, exe, digest, bpe):
     """Stop inside the final search and verify that all owners revert together."""
     from common_024 import run, sha
@@ -1748,9 +1910,16 @@ def stitch_limits(request, earlier, final, exe, digest, bpe):
         if base is final:
             w.need(last == stage, "stitch threshold")
         else:
-            failed, = last["stitch_exchange"]
-            w.need(not failed["accepted"] and failed["issue"] and failed["slides"][0]["issue"]
-                   and failed["direct"] == stage["stitch_exchange"][0]["direct"], "stitch abort")
+            if "pair_pivot" in stage:
+                failed, = last["pair_pivot"]
+                chosen, = stage["pair_pivot"]
+                w.need(not failed["accepted"] and failed["issue"]
+                       and 0 < failed["joined"] < chosen["joined"] and failed["gate"] == chosen["gate"]
+                       and last["cost"] == stage["cost"]-1, "pivot abort")
+            else:
+                failed, = last["stitch_exchange"]
+                w.need(not failed["accepted"] and failed["issue"] and failed["slides"][0]["issue"]
+                       and failed["direct"] == stage["stitch_exchange"][0]["direct"], "stitch abort")
         rows.append(dict(limit=limit, connected=sol["connected"], revision=sol["revision"],
                          stage=last, cost=dict(seconds=seconds, **cost(wire, bpe))))
     return rows
@@ -1856,11 +2025,11 @@ def translated_swaps(request, final, exe, digest, bpe, root):
     import time
 
     stage = final["diagnostic"]["rounds"][-1]
-    kind = next(k for k in ("stitch_exchange", "access_windows", "escape_swaps") if k in stage)
+    kind = next(k for k in ("pair_pivot", "stitch_exchange", "access_windows", "escape_swaps") if k in stage)
     event = next(r for r in stage[kind] if r["accepted"])
     pitch = request["board"]["coupled"][0]["via_pitch_um"]
     donor = (next(p["net"] for p in final["pins"] if p["id"] == event["pull"])
-             if kind == "stitch_exchange" else event["donor"])
+             if kind == "stitch_exchange" else event["peer"] if kind == "pair_pivot" else event["donor"])
     names = {k: k + "_wire" for k in (event["net"], donor)}
     original = {r["net"]: r for r in final["routes"]}
     rows = []
@@ -1895,7 +2064,14 @@ def translated_swaps(request, final, exe, digest, bpe, root):
                                   vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
         different = sorted(k for k in expected if expected[k] != actual.get(k))
         (choice,) = [r for r in diag["rounds"][-1][kind] if r["accepted"]]
-        if kind == "stitch_exchange":
+        if kind == "pair_pivot":
+            planned = deepcopy(event)
+            for field in ("near", "exit"):
+                planned[field] = list(map(move, event[field]))
+            for field in ("old", "new"):
+                planned["gate"][field] = move(event["gate"][field])
+            planned["peer"] = rename.get(donor, donor)
+        elif kind == "stitch_exchange":
             planned = deepcopy(event)
             for field in ("entry", "far"):
                 planned[field] = move(event[field])
@@ -2046,9 +2222,13 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     )
     if ordering:
         final = new["design"]["solution"]
-        if "stitch_exchange" in final["diagnostic"]["rounds"][-1]:
-            result["return_limits"] = return_limits(request, old["design"]["solution"], final, exe)
-            result["stitch_limits"] = stitch_limits(request, old["design"]["solution"], final, exe, digest, bpe)
+        stage = final["diagnostic"]["rounds"][-1]
+        if "stitch_exchange" in stage or "pair_pivot" in stage:
+            earlier = old["design"]["solution"]
+            pivot = "pair_pivot" in stage
+            result["return_limits"] = (pivot_return_limits(request, earlier, final, exe, digest, bpe) if pivot
+                                       else return_limits(request, earlier, final, exe))
+            result["pivot_limits" if pivot else "stitch_limits"] = stitch_limits(request, earlier, final, exe, digest, bpe)
             result["web"] = web_checks(request, final, exe, digest, bpe)
             result["rerouted"] = resolve_web(request, final, exe, digest, bpe)
             result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
@@ -2199,6 +2379,53 @@ def replay_board_edits(baseline, template, exe):
                          cost=dict(seconds=seconds, **cost(wire, bpe))))
     return dict(engine=digest, reference=old["engine"], template=sha(template),
                 base_request=w.digest(request), rows=rows, scope=old["scope"])
+
+
+def compact_cost(older, newer, first, second, root):
+    """Use the archived compact input and compare two local engines in symmetric order."""
+    from common_024 import read, sha
+    from cold_052 import cold
+
+    cases = ((older, first), (newer, second))
+    inputs = [(case/"input.json").read_bytes() for case, _ in cases]
+    w.need(inputs[0] == inputs[1] and not json.loads(inputs[0]).get("detail"), "compact input")
+    rows = []
+    for j, i in enumerate((0, 1, 1, 0)):
+        src, exe = cases[i]
+        folder = root/str(j)
+        cold(exe, json.loads(inputs[i]), folder)
+        raw, reply, _ = w.cold(folder)
+        expected = read(src/"stdout.json")
+        expected["elapsed_us"] = reply["elapsed_us"]
+        cost = read(folder/"cost.json")
+        w.need(raw == inputs[i] and cost["engine"] == sha(exe) and reply == expected
+               and cost["within_budget"] and not (folder/"package").exists(), "compact control")
+        rows.append(dict(engine_case=src.name.removesuffix("-compact"), **cost))
+    return dict(order=[r["engine_case"] for r in rows], trials=rows,
+                scope="Symmetric serial cold launches. Only elapsed_us may vary within each build. "
+                      "No inference about steady-state speed.")
+
+
+def compare_package(template, exe, output):
+    """Regenerate a separate hardware project and compare the receipt and all listed files."""
+    from common_024 import read, sha
+    from hardware_037 import call, tokenizer
+    from composition import cost
+
+    original = template.parent/"package"
+    engine = sha(exe)
+    wire = []
+    w.need(not output.exists(), "package output exists")
+    reply, bill = call(exe, read(template), output, wire=wire)
+    receipt = output/"receipt.json"
+    w.need(sha(exe) == engine and reply["written"] and sha(receipt) == sha(original/"receipt.json"),
+           "package receipt")
+    files = read(receipt)["entries"]
+    w.need(files and all(sha(output/name) == value == sha(original/name) for name, value in files.items()),
+           "package mismatch")
+    return dict(input=template.as_posix(), input_sha256=sha(template), engine=engine,
+                receipt_sha256=sha(receipt), entries_verified=len(files), all_identical=True,
+                cost={**bill, **cost(wire, tokenizer())})
 
 
 def verify_runs(directory, repeat, compact):
