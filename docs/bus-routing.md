@@ -496,6 +496,20 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 相对 `283eb0ae`，通用 Rust 含测试 +733/−3 行，板型专用 Rust 0 行，独立复核、区域图及反例 +451/−23 行。复用既有 `hardware_project`、板图、铜图、冷算及两层组合回归。格式、全目标离线 Clippy 通过，Rust 全量 763 通过、0 失败、1 忽略，独立区域图测试 13 项通过。
 
+## 孔位相互遮挡的复核
+
+[固定铜图的三组对照](../output/bus-study/stitch-corners.json)从上一步独立复核中选出存在容量缺口的端子组，再找与之相关的差分孔对。取最近一次换层，在拐角沿后续直线方向让开半个孔距，保留原孔、引出和总长。分别修改一条和两条线，在释放任何普通网络前用同一个冻结程序执行 `check`。三次几何检查均通过，原开路清单不变。两条时钟线各 19,332 µm，偏差为零。涉及 CK_N 的两组中，耦合长度由 10,272 降到 9,872 µm，最长未耦合段从 5,860 增至 6,260 µm。
+
+对三个副本各释放相同的 65 条普通网络。只按候选孔区计数，三组都不再显示 A7 的缺口。用[占孔后的检查](../experiments/ddr_reach_050.py)复算。只处理每个端子来自不同网络、且可容一个孔的区域比端子多零个或一个的情况。对每一种占孔组合，假设所有别的必需孔都在。每个孔区用包围盒中心作圆心，从铜间距要求的中心距扣掉包围盒半对角线和 0.01 µm，只扣除无论怎样选孔心都必然挡住的范围。待测端子自己的候选孔区放开。用剩余连通区域重新计算该端子可达的第一孔，再做二分匹配。
+
+* 单改任一线后，11 个端子正好有 11 个孔区。两线同改后有 12 个孔区，轮流留出一个，遍历 12 种选择。总共 14 次，U1.E2、U1.F2、U1.G2、U1.H2 这四个端子都只能争三个孔区。对应 A7、A11、RESET_N、CS_N。把这几组等长改道排除在后续重布优先队列之外。结论仅覆盖这些固定孔位和近似区域，不代表其他布局或工艺也无解。
+* 正控在原始 105 网铜图上检查其中已经接通的 10 个端子。十个真实第一孔全部保留且彼此不同。回归也复验了改线前的缺口、三份改动摘要、14 个孔位选择及各自的冲突端子集合。未把释放试验作为路由结果。
+* 独立检查额外 3 次调用，输入共 919,982 字节 / 359,952 Token，输出 3,046 字节 / 1,104 Token。三次程序调用共约 0.116 秒，不含 Python 区域建图和分词。默认简报、整板求解额度和原 105 网修订均未改变。
+
+另在本机隔离副本上手动转动一对时钟孔，同时改变相邻两网。固定铜图几何复核通过，A7 近端出现一个无冲突的引出候选。最长未耦合段增至 6,288 µm，远端和回接尚未解决。这个手工实验只用于决定搜索方向，不进入求解器、自动结果或验收数据。
+
+相对 `831e5a31`，通用和板型专用 Rust 各 0 行，独立复核与回归 +229/−1 行。复用同一套表层多边形、孔距、配对、匹配、铜图和调用计量。未新增板型。区域图回归 14 项通过。
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/stitch/input.json)和[默认简报输入](../output/bus-study/stitch-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
@@ -552,10 +566,11 @@ python -B -m unittest test_ddr_witness.DonorCuts -v
 
 ```powershell
 @'
+import json
 from pathlib import Path
-from common_024 import read
+from common_024 import read, sha
 from cold_052 import cold
-from test_ddr_witness import recovery_budget, reject, replay_board_edits, w
+from test_ddr_witness import corner_trials, recovery_budget, reject, replay_board_edits, w
 exe = Path("target/composition/release/aieda.exe").resolve()
 d = Path("output/bus-study")
 previous = read(d/"mesh/stdout.json")["design"]["solution"]
@@ -570,6 +585,14 @@ actual = replay_board_edits(d/"shelter", d/"shelter-screen.json", exe)
 assert [r["after"] for r in actual["rows"]] == [r["after"] for r in read(d/"stitch-screen.json")["rows"]]
 assert read("build/bus-stitch-donor.json") == read(d/"stitch-donor.json")
 assert read("build/bus-stitch-surface.json") == read(d/"stitch-surface.json")
+actual = corner_trials(d/"stitch/stdout.json", d/"stitch-surface.json", exe)
+expected = read(d/"stitch-corners.json")
+assert expected.pop("engine") == read(d/"stitch/cost.json")["engine"]
+assert actual.pop("engine") == sha(exe)
+for replay in (actual, expected):
+    for row in replay["rows"]:
+        row["cost"].pop("seconds")
+assert json.loads(json.dumps(actual)) == expected
 assert read("build/bus-center-donor.json") == read(d/"center-donor.json")
 assert read("build/bus-center-surface.json") == read(d/"center-surface.json")
 assert read("build/bus-swap-joint.json") == read(d/"swap-joint.json")
@@ -596,7 +619,7 @@ python -B experiments/test_ddr_witness.py "$study/shelter" build/bus-replay/init
 
 ## 下一阶段的可执行计划
 
-1. **优先搜索阵列表层出口。** A7 先检查只改变一条配长线的局部表层段，保留钻孔、配长与所有已接端子。BA2 先用区域容量排除只释放 A3 和一条供电树的选择，再寻找其他可回接的引出组合。对比时钟回流距离和 MPU 端子对电阻，单列风险变化。维持单网 30,000 步、整板 1,500,000 步、零人工改板。要求保住已有 105 网和 90 对配长，失败计费并恢复原铜。
+1. **优先搜索阵列表层出口。** A7 先按占孔后的四端子冲突选择新的成对引出方向，再联合检查远端出口和让路网络。要求时钟配对、回流、所有原有端子均能恢复。BA2 先用区域容量排除只释放 A3 和一条供电树的选择，再寻找其他可回接的引出组合。对比时钟回流距离和 MPU 端子对电阻，单列风险变化。维持单网 30,000 步、整板 1,500,000 步、零人工改板。要求保住已有 105 网和 90 对配长，失败计费并恢复原铜。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。

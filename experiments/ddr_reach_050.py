@@ -288,7 +288,8 @@ def restoration(geom, access, graph, via, donor, targets):
     return record
 
 
-def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=(), focus=None, omit_face=None):
+def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=(), focus=None, omit_face=None,
+          occupancy=()):
     b = geom.b
     levels = [
         level_id
@@ -398,6 +399,8 @@ def solve(geom, slots, cut, *, check_donor=False, joint=(), plane=None, surface=
                 G.add_edge(("tap", j), (level_id, int(i)))
     if surface:
         report = surface_pressure(geom, G, access, via, cut, surface)
+        if occupancy:
+            report["occupied"] = occupied_matching(geom, report, areas, via, occupancy)
         if focus:
             zone = union_all([areas[j] for l, j in access[focus]])
             report["area_um2"] = round(zone.area, 3)
@@ -485,6 +488,61 @@ def surface_pressure(geom, graph, access, via, released, targets):
                         if z[0] == 1)) for j in range(len(via)) if ("tap", j) in graph
                         and any(z[0] == 1 for z in graph.neighbors(("tap", j)))},
                 small_used=used, bounded=bounded, cases=cases)
+
+
+def occupied_matching(geom, report, areas, via, pins):
+    """Test a tight group again with the space taken by its required through holes.
+
+    Each owner needs one first hole. Other owners must clear even the disk common
+    to *all* centres in a chosen region. Leave the tested owner's entire region
+    accessible. Reaching that region remains necessary, not sufficient.
+    """
+    import math
+
+    pins = sorted(set(pins))
+    bounded = report["bounded"]
+    if not pins or any(p not in bounded for p in pins) or len({report["owners"][p] for p in pins}) != len(pins):
+        return dict(status="unbounded")
+    options = {p: bounded[p] for p in pins}
+    base = matching(options)
+    if base["deficit"]:
+        return dict(status="initial_deficit", initial=base)
+    sites = sorted({j for choices in options.values() for j in choices})
+    spare = len(sites) - len(pins)
+    if spare > 1:
+        return dict(status="outside_search", spare=spare)
+    disks, boxes = {}, {}
+    margin = geom.line / 2 + geom.gap
+    for j in sites:
+        boxes[str(j)] = x, y, u, v = via[j].bounds
+        radius = geom.diameter / 2 + margin - math.hypot(u-x, v-y) / 2
+        if radius <= 0.01 or not single_site(boxes[str(j)], separation(geom)):
+            return dict(status="unbounded")
+        disks[j] = Point((x+u)/2, (y+v)/2).buffer(radius - 0.01, quad_segs=8)
+    pools = {}
+    for key in pins:
+        p = geom.pins[key]
+        assert p["l"] == 1
+        land = p["land"]
+        if land["rect"]:
+            start = rect(p["at"], land["size"]).buffer(margin+0.01, quad_segs=8)
+        else:
+            start = Point(p["at"]).buffer(land["size"][0]/2 + margin+0.01, quad_segs=8)
+        # Relax the whole launch pad and widen the free area slightly.
+        pools[key] = union_all([start] + [areas[j] for _, j in report["face_regions"][key]]).buffer(0.02)
+    trials = []
+    for unused in sites if spare else [None]:
+        occupied = set(sites) - {unused}
+        others = {j: union_all([disks[k] for k in sorted(occupied - {j})]) for j in occupied}
+        reachable = {}
+        for key, pool in pools.items():
+            origin = Point(geom.pins[key]["at"])
+            reachable[key] = [j for j in options[key] if j in occupied and any(
+                part.covers(origin) and part.intersects(via[j])
+                for part in get_parts(pool.difference(others[j])))]
+        trials.append(dict(unused=unused, reachable=reachable, result=matching(reachable)))
+    status = "conflict" if all(t["result"]["deficit"] for t in trials) else "unresolved"
+    return dict(status=status, initial=base, options=options, bounds=boxes, spare=spare, trials=trials)
 
 
 def surface_trials(sol, geom, signals, slots):

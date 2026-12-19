@@ -151,6 +151,84 @@ class DonorCuts(unittest.TestCase):
                 check = solve(missing, contacts, released | {name}, surface=sample["targets"])
                 self.assertEqual(record["removed"], {k: row["deficit"] for k, row in check["cases"].items()})
 
+    def test_occupied_corners(self):
+        """Compare the exclusion with known routes and recheck every unused-site choice."""
+        import math
+        from common_024 import read, sha
+        from ddr_reach_050 import Audit, separation, solve
+        from itertools import combinations
+
+        root = Path(__file__).resolve().parents[1] / "output/bus-study"
+        src = root / "stitch/stdout.json"
+        index = root / "stitch-surface.json"
+        sol = read(src)["design"]["solution"]
+        record = read(root / "stitch-corners.json")
+        self.assertEqual((sha(src), sha(index), sol["revision"]),
+                         (record["source"], record["surface"], record["revision"]))
+        active = read(index)["surface"]["active"]
+        geom = Audit(sol)
+        runs = {r["net"]: r for r in sol["routes"]}
+        targets = {row["target"] for row in record["rows"]}
+        target, = targets
+        pins = active["cases"][target]["witness"]["pins"]
+        released = set(active["released"])
+
+        def proof(model, group):
+            return solve(model, sorted(active["owners"]), released,
+                         surface=[target], occupancy=group)["occupied"]
+
+        self.assertEqual(proof(geom, pins)["status"], "initial_deficit")
+        # For every established end, its actual first via must remain in the graph.
+        established = [pin for pin in pins if active["owners"][pin] in runs]
+        positive = proof(geom, established)
+        self.assertEqual(positive["status"], "unresolved")
+        fixed, = positive["trials"]
+        used = set()
+        for pin in established:
+            start = geom.pins[pin]["at"]
+            route = runs[active["owners"][pin]]
+            end, = [q if p == start else p for p, q, l in route["lines"] if l == 1 and start in (p, q)]
+            self.assertIn(end, [v["at"] for v in route["vias"]])
+            x, y = end
+            hit, = [j for j in fixed["reachable"][pin]
+                    for u, v, s, t in [positive["bounds"][str(j)]] if u <= x <= s and v <= y <= t]
+            used.add(hit)
+        self.assertEqual(len(used), len(established))
+        pair = sorted({k for row in record["rows"] for k in row["moved"]})
+        self.assertEqual(len(pair), 2)
+        self.assertEqual(sorted(tuple(sorted(r["moved"])) for r in record["rows"]),
+                         sorted(group for n in (1, 2) for group in combinations(pair, n)))
+        for row in record["rows"]:
+            self.assertTrue(row["check"]["geometry_drc"])
+            self.assertEqual(row["check"]["open"], sol["open"])
+            self.assertEqual(row["relaxed"]["deficit"], 0)
+            changed = dict(runs)
+            for k in row["moved"]:
+                route = runs[k]
+                hole = min(route["vias"], key=lambda v: min(math.dist(v["at"], geom.pins[p]["at"]) for p in pins))
+                changed[k] = corner_move(route, hole["at"], row["offset_um"])
+                self.assertEqual(changed[k]["vias"], route["vias"])
+                self.assertEqual(*[sum(math.dist(a, z) for a, z, _ in r["lines"]) for r in (route, changed[k])])
+            board = dict(sol, routes=list(changed.values()))
+            self.assertEqual(w.digest(board["routes"]), row["copper"])
+            verified = proof(Audit(board), pins)
+            self.assertEqual(json.loads(json.dumps(verified)), row["occupied"])
+            self.assertEqual(verified["status"], "conflict")
+            holes = set(map(int, verified["bounds"]))
+            choices = holes if len(holes) > len(pins) else {None}
+            self.assertEqual([r["unused"] for r in verified["trials"]], sorted(choices))
+            for u, v, x, y in verified["bounds"].values():
+                self.assertLess(math.hypot(x-u, y-v), separation(geom))
+            for case in verified["trials"]:
+                links = case["reachable"]
+                self.assertEqual(set(links), set(pins))
+                self.assertTrue(all(case["unused"] not in sites for sites in links.values()))
+                # Independent Hall witness, without calling the matching routine.
+                witness = case["result"]["witness"]
+                options = {j for pin in witness["pins"] for j in links[pin]}
+                self.assertEqual(sorted(options), witness["slots"])
+                self.assertEqual((len(witness["pins"]), len(options)), (4, 3))
+
     def test_rectangular_peer_cannot_be_omitted(self):
         """A relaxation that counted only array-to-array signals missed a displaced owner."""
         from common_024 import read
@@ -1479,6 +1557,98 @@ def window_limits(request, earlier, final, exe, digest, bpe):
         rows.append(dict(limit=limit, expanded=sol["expanded"], revision=sol["revision"],
                          connected=sol["connected"], stage=step, cost=dict(seconds=seconds, **cost(wire, bpe))))
     return rows
+
+
+def corner_move(route, origin, offset):
+    """Move the far end of an axial escape along its next straight lead."""
+    lines = route["lines"]
+    starts = [i for i, (a, z, l) in enumerate(lines) if a == origin and l != 1]
+    if len(starts) != 1 or offset <= 0:
+        return None
+    i, = starts
+    a, z, layer = lines[i]
+    turns = [j for j, (b, _, l) in enumerate(lines) if l == layer and b == z]
+    if len(turns) != 1:
+        return None
+    j, = turns
+    end = lines[j][1]
+    axis = 0 if a[0] == z[0] else 1
+    delta = end[axis] - z[axis]
+    if (a[axis] != z[axis] or a == z or end[1-axis] != z[1-axis] or abs(delta) <= offset
+            or any(v["at"] == z for v in route["vias"])):
+        return None
+    u, v = list(a), list(z)
+    for p in (u, v):
+        p[axis] += offset if delta > 0 else -offset
+    candidate = deepcopy(route)
+    new = candidate["lines"]
+    new[j] = [v, end, layer]
+    new[i:i+1] = [[a, u, layer], [u, v, layer]]
+    return candidate
+
+
+def corner_trials(source, surface, exe):
+    """Check length-neutral local corner changes with the same executable and independent hole model."""
+    from itertools import combinations
+    import math
+    import time
+    from common_024 import read, run, sha
+    from composition import cost
+    from hardware_037 import tokenizer
+    from ddr_reach_050 import Audit, solve
+
+    study = read(surface)
+    sol = read(source)["design"]["solution"]
+    w.need(study["source"] == sha(source) and study["revision"] == sol["revision"]
+           and sol["revision"] == w.digest([sol["key"], sol["routes"]]), "corner source")
+    geom = Audit(sol)
+    active = study["surface"]["active"]
+    owners = study["surface"]["fixed_owners"]
+    free = set(active["released"])
+    runs = {r["net"]: r for r in sol["routes"]}
+    w.need(free == set(runs) - geom.protected - geom.primary - geom.sheets, "corner releases")
+    engine = sha(exe)
+    bpe = tokenizer()
+    rows = []
+    for net in owners["targets"]:
+        witness = active["cases"][net]["witness"]["pins"]
+        for spec in sol["board"]["coupled"]:
+            pair = spec["nets"]
+            if not any(owners["trials"][k]["removed"][net] == 0 for k in pair):
+                continue
+            pitch = spec["via_pitch_um"]
+            if pitch % 2:
+                continue
+            # Try the paired transition nearest the affected cluster of pins.
+            ends = zip(*(runs[k]["vias"] for k in pair), strict=True)
+            nearest = min(ends, key=lambda holes: min(math.dist(v["at"], geom.pins[p]["at"])
+                                                       for v in holes for p in witness))
+            offers = {k: corner_move(runs[k], v["at"], pitch//2) for k, v in zip(pair, nearest, strict=True)}
+            for size in range(1, len(pair)+1):
+                for group in combinations([k for k in pair if offers[k]], size):
+                    routes = [offers[r["net"]] if r["net"] in group else r for r in sol["routes"]]
+                    wire = []
+                    start = time.perf_counter()
+                    check = run(dict(op="check", board=sol["board"], routes=routes),
+                                exe=exe, strict=False, wire=wire)
+                    seconds = time.perf_counter()-start
+                    w.need(sha(exe) == engine, "corner engine")
+                    row = dict(target=net, moved=list(group), offset_um=pitch//2, copper=w.digest(routes),
+                               check=check, cost=dict(seconds=seconds, **cost(wire, bpe)))
+                    rows.append(row)
+                    if not check.get("geometry_drc"):
+                        continue
+                    w.need(check["open"] == sol["open"] and not check["qualified"], "corner open")
+                    old, new = [next(c for c in result["coupled"] if c["nets"] == pair) for result in (sol, check)]
+                    w.need(all(old[k] == new[k] for k in ("length_um", "skew_um", "paired_transitions")),
+                           "corner length")
+                    h = Audit(dict(sol, routes=routes))
+                    proof = solve(h, sorted(active["owners"]), free, surface=[net], occupancy=witness)
+                    row.update(relaxed=proof["cases"][net], occupied=proof["occupied"])
+    return dict(engine=engine, source=study["source"], revision=sol["revision"], surface=sha(surface),
+                rows=rows, scope="Single and joint corner offsets on copies only. Fixed holes and pairing. "
+                "Release ordinary signals after checking the copper. Region bounds assume the original "
+                "witness terminals each need a first through hole. No routing, solver debit or score change.")
 
 
 def return_limits(request, earlier, final, exe):
