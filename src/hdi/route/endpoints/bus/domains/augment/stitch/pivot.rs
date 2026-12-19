@@ -7,13 +7,13 @@ use crate::hdi::eco::local::paths;
 mod corridor;
 mod turn;
 
-fn scaled(p: Pt, n: i32) -> Pt {
+pub(super) fn scaled(p: Pt, n: i32) -> Pt {
     Pt(p.0 * n, p.1 * n)
 }
-fn dot(a: Pt, b: Pt) -> i32 {
+pub(super) fn dot(a: Pt, b: Pt) -> i32 {
     a.0 * b.0 + a.1 * b.1
 }
-fn axial(d: Pt) -> bool {
+pub(super) fn axial(d: Pt) -> bool {
     (d.0 == 0) != (d.1 == 0)
 }
 fn other(s: Line, p: Pt) -> Option<Pt> {
@@ -25,14 +25,14 @@ fn other(s: Line, p: Pt) -> Option<Pt> {
         None
     }
 }
-fn touches(r: &Run, at: Pt) -> Vec<(usize, Pt, usize)> {
+pub(super) fn touches(r: &Run, at: Pt) -> Vec<(usize, Pt, usize)> {
     r.lines
         .iter()
         .enumerate()
         .filter_map(|(i, &s)| other(s, at).map(|p| (i, p, s.2)))
         .collect()
 }
-fn hole(r: &Run, at: Pt) -> bool {
+pub(super) fn hole(r: &Run, at: Pt) -> bool {
     r.vias.iter().any(|v| v.at == at)
 }
 

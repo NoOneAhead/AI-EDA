@@ -326,6 +326,7 @@ pub(super) fn search_layer(
 
 pub(super) enum Grid<'a> {
     Terminals([&'a Pin; 2]),
+    Exterior,
     Detour(i32),
     Tree(i32, &'a Set<Pt>),
 }
@@ -351,7 +352,10 @@ pub(super) fn search_grid(
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let h = (pitch / 2).max(b.d.line + b.d.gap);
-    let half = if matches!(grid, Some(Grid::Terminals(_))) {
+    let exterior = matches!(grid, Some(Grid::Exterior));
+    let half = if exterior {
+        h / 4
+    } else if matches!(grid, Some(Grid::Terminals(_))) {
         h / 2
     } else {
         0
@@ -368,6 +372,26 @@ pub(super) fn search_grid(
     };
     let (x, y) = match grid {
         Some(Grid::Terminals([p, q])) => timing::refine(w, p, q, lattice(b, a, z), h),
+        Some(Grid::Exterior) => {
+            // The two exits may open into different regions of the same
+            // surface. Refine the exterior as well as the array, keeping
+            // the declared per-net and board limits for the entire walk.
+            let axis = |x: i32, y: i32| {
+                let margin = 32 * h;
+                let mut vs = Vec::new();
+                let step = (h / 4).max(1);
+                let mut c = x.min(y) - margin;
+                while c <= x.max(y) + margin {
+                    vs.push(c);
+                    c += step;
+                }
+                vs.extend([x, y]);
+                vs.sort_unstable();
+                vs.dedup();
+                vs
+            };
+            (axis(a.0, z.0), axis(a.1, z.1))
+        }
         Some(Grid::Detour(offset)) => lattice_cover(b, a, z, offset),
         Some(Grid::Tree(offset, _)) => {
             // A supply branch can terminate on any retained through barrel.
@@ -399,7 +423,7 @@ pub(super) fn search_grid(
         m.left(k) / 3
     })
     .min(7500);
-    let mut left = quota;
+    let mut left = if exterior { m.left(k) } else { quota };
     while let Some(Reverse((_, cost, node, prev, first, count))) = heap.pop() {
         if pred.contains_key(&node) {
             continue;

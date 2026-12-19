@@ -218,5 +218,6 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
     portal::run(b, m, runs, open, goals, history, &layers);
     stitch::run(b, m, runs, open, goals, history);
     stitch::pivot::run(b, m, runs, open, goals, history);
+    stitch::fanout::run(b, m, runs, open, goals, history, &layers);
     Ok(())
 }

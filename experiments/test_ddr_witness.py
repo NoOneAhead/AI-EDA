@@ -384,9 +384,9 @@ class DonorCuts(unittest.TestCase):
 
     def test_joint_cuts(self):
         """Rebuild incidence graphs and remove each candidate articulation independently."""
-        for name in ("swap", "pivot", "joined", "strobes"):
+        for name in ("swap", "pivot", "joined", "strobes", "fanout"):
             with self.subTest(name=name):
-                self.archived_joint(name, name != "swap", name in ("joined", "strobes"))
+                self.archived_joint(name, name != "swap", name not in ("swap", "pivot"))
 
     def archived_joint(self, name, alternatives, displaced):
         from itertools import combinations
@@ -733,7 +733,20 @@ def controls(before, after, root=Path(".")):
             "invented_open_count", "mesh lost connection or timing",
             lambda s, c, g: g["domains"]["open_counts_timing_planes_required_total"].__setitem__(-1, 0),
         )
-        if "pivot" in proof:
+        if "fanout" in proof:
+            def exchange(diag):
+                return next(t for t in diag["rounds"][-1]["fanout_exchange"] if t["accepted"])
+
+            check("duplicate_stage", "fanout prefix", lambda s, c, d: d["rounds"][-2].update(cost=1))
+            check("false_commit", "fanout commit", lambda s, c, d: exchange(d).update(accepted=False))
+            check("wrong_rail", "fanout owners", lambda s, c, d: exchange(d).update(supply=exchange(d)["pin"]))
+            check("wrong_tap", "fanout sites", lambda s, c, d: exchange(d)["tap"].reverse())
+            check("wrong_row", "fanout sites", lambda s, c, d: exchange(d)["promoted"].reverse())
+            check("false_ground", "fanout ground bridge",
+                  lambda s, c, d: exchange(d)["return_bridge"].__setitem__(1, exchange(d)["return_bridge"][0]))
+            check("missing_debit", "fanout ledger", lambda s, c, d: d["rounds"][-1].update(cost=1))
+            check("unpaid_trunk", "fanout ledger", lambda s, c, d: exchange(d).update(trunk_cost=1))
+        elif "pivot" in proof:
             def pivot(d):
                 return d["rounds"][-1]["pair_pivot"][0]
 
@@ -2146,6 +2159,43 @@ def pivot_return_limits(request, earlier, final, exe, digest, bpe):
     return dict(pair=spec["nets"], minimum_um=limits, rows=rows)
 
 
+def partial_fanout(request, old, new, exe, digest, bpe):
+    """Revert one owner at a time, or drop the bridge without restoring the old spokes."""
+    import time
+    from common_024 import run, sha
+    from composition import cost
+    event, = [e for e in new["diagnostic"]["rounds"][-1]["fanout_exchange"] if e["accepted"]]
+    net = {p["id"]: p["net"] for p in new["pins"]}
+    old_runs = {r["net"]: r for r in old["routes"]}
+    ground = new["board"]["ground"]
+    rows = []
+    for owner in (ground, net[event["supply"]], net[event["entry"]], event["matched"], None):
+        routes = deepcopy(new["routes"])
+        if owner is None:
+            trace = next(r for r in routes if r["net"] == ground)
+            bridge, = [line for line in trace["lines"] if line[:2] == event["return_bridge"]
+                       and line not in old_runs[ground]["lines"]]
+            trace["lines"].remove(bridge)
+        else:
+            routes = [old_runs[owner] if r["net"] == owner else r for r in routes]
+        wire = []
+        start = time.perf_counter()
+        result = run(dict(op="check", board=request["board"], routes=routes),
+                     strict=False, exe=exe, wire=wire)
+        seconds = time.perf_counter()-start
+        w.need(sha(exe) == digest, "changed partial engine")
+        if owner is None:
+            w.need(result["geometry_drc"] and not result["qualified"]
+                   and result["open"] == sorted([*new["open"], ground]), "undetected ground break")
+        else:
+            w.need(result.get("code") == "E_HDI" and result["error"].startswith("E_HDI spacing "),
+                   "undetected partial exchange")
+        rows.append(dict(revert=owner, remove_bridge=owner is None, routes=w.digest(routes),
+                         error=result.get("error"), open=result.get("open"),
+                         geometry_drc=result.get("geometry_drc"), cost=dict(seconds=seconds, **cost(wire, bpe))))
+    return rows
+
+
 def stitch_limits(request, earlier, final, exe, digest, bpe):
     """Stop inside the final search and verify that all owners revert together."""
     from common_024 import run, sha
@@ -2181,7 +2231,14 @@ def stitch_limits(request, earlier, final, exe, digest, bpe):
         if base is final:
             w.need(last == stage, "stitch threshold")
         else:
-            if "pair_pivot" in stage:
+            if "fanout_exchange" in stage:
+                chosen, = [e for e in stage["fanout_exchange"] if e["accepted"]]
+                failed = last["fanout_exchange"][-1]
+                w.need(not any(t["accepted"] for t in last["fanout_exchange"])
+                       and failed == dict(chosen, accepted=False, issue="blocked exterior",
+                                          trunk_cost=chosen["trunk_cost"]-1)
+                       and last["cost"] == stage["cost"]-1, "fanout abort")
+            elif "pair_pivot" in stage:
                 failed, = last["pair_pivot"]
                 chosen, = stage["pair_pivot"]
                 w.need(not failed["accepted"] and failed["issue"]
@@ -2296,11 +2353,14 @@ def translated_swaps(request, final, exe, digest, bpe, root):
     import time
 
     stage = final["diagnostic"]["rounds"][-1]
-    kind = next(k for k in ("pair_pivot", "stitch_exchange", "access_windows", "escape_swaps") if k in stage)
+    kind = next(k for k in ("fanout_exchange", "pair_pivot", "stitch_exchange", "access_windows", "escape_swaps") if k in stage)
     event = next(r for r in stage[kind] if r["accepted"])
     pitch = request["board"]["coupled"][0]["via_pitch_um"]
-    donor = (next(p["net"] for p in final["pins"] if p["id"] == event["pull"])
-             if kind == "stitch_exchange" else event["peer"] if kind == "pair_pivot" else event["donor"])
+    if kind in ("fanout_exchange", "stitch_exchange"):
+        pin = event["surface" if kind == "fanout_exchange" else "pull"]
+        donor = next(p["net"] for p in final["pins"] if p["id"] == pin)
+    else:
+        donor = event["peer"] if kind == "pair_pivot" else event["donor"]
     names = {k: k + "_wire" for k in (event["net"], donor)}
     original = {r["net"]: r for r in final["routes"]}
     rows = []
@@ -2335,7 +2395,11 @@ def translated_swaps(request, final, exe, digest, bpe, root):
                                   vias=[dict(h, at=move(h["at"])) for h in old["vias"]])
         different = sorted(k for k in expected if expected[k] != actual.get(k))
         (choice,) = [r for r in diag["rounds"][-1][kind] if r["accepted"]]
-        if kind == "pair_pivot":
+        if kind == "fanout_exchange":
+            planned = deepcopy(event)
+            for field in ("tap", "promoted", "return_bridge"):
+                planned[field] = list(map(move, event[field]))
+        elif kind == "pair_pivot":
             planned = deepcopy(event)
             for field in ("near", "exit"):
                 planned[field] = list(map(move, event[field]))
@@ -2494,7 +2558,12 @@ def control_layers(baseline, trial, exe, root=Path(".")):
     if ordering:
         final = new["design"]["solution"]
         stage = final["diagnostic"]["rounds"][-1]
-        if "stitch_exchange" in stage or "pair_pivot" in stage:
+        if "fanout_exchange" in stage:
+            earlier = old["design"]["solution"]
+            result["fanout_limits"] = stitch_limits(request, earlier, final, exe, digest, bpe)
+            result["partial"] = partial_fanout(request, earlier, final, exe, digest, bpe)
+            result["translated"] = translated_swaps(request, final, exe, digest, bpe, root)
+        elif "stitch_exchange" in stage or "pair_pivot" in stage:
             earlier = old["design"]["solution"]
             pivot = "pair_pivot" in stage
             result["return_limits"] = (pivot_return_limits(request, earlier, final, exe, digest, bpe) if pivot

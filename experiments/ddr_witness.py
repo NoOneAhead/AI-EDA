@@ -2565,6 +2565,87 @@ def pivot_proof(old, new, prior, now, changed):
                 gate_shift_um=math.dist(gate["old"], gate["new"]), charges=debit, paths=paths)
 
 
+def fanout_proof(old, new, prior, now, changed):
+    """Replay all ownership changes from the prior copper and the committed terminals."""
+    x, y = old["diagnostic"], new["diagnostic"]
+    stage = y["rounds"][-1]
+    need(y["rounds"][:-1] == x["rounds"], "fanout prefix")
+    wins = [e for e in stage["fanout_exchange"] if e["accepted"]]
+    need(len(wins) == 1, "fanout commit")
+    e = wins[0]
+    pins = {p["id"]: p for p in new["pins"]}
+    key, matched = e["net"], e["matched"]
+    power, owner, pull, left, right = [pins[k]["net"] for k in
+                                      [e["supply"], e["entry"], e["surface"], *e["row"]]]
+    ground = new["board"]["ground"]
+    need(set(changed) == {power, owner, pull, left, right, ground, matched}
+         and len({pull, left, right}) == 3 and now.keys()-prior.keys() == {key}
+         and pins[e["pin"]]["net"] == key and power in y["domains"]["power"]
+         and ground in y["domains"]["planes"]
+         and matched in {n for a, z, _ in new["board"]["pairs"] for n in (a, z)}
+         and not set(changed).intersection(n for c in new["coupled"] for n in c["nets"]),
+         "fanout owners")
+
+    def holes(routes, name):
+        return {tuple(v["at"]) for v in routes[name]["vias"]}
+
+    def original_leaf(pin):
+        pad = pins[pin]
+        name = pad["net"]
+        own = holes(prior, name)
+        sites = {tuple(end) for a, z, l in prior[name]["lines"] for start, end in [(a, z), (z, a)]
+                 if start == pad["at"] and l == pad["l"] and tuple(end) in own}
+        need(len(sites) == 1, "fanout original launch")
+        return sites.pop()
+
+    first, mid, end = map(tuple, e["tap"])
+    a, b = map(tuple, e["promoted"])
+    x0, x1 = map(original_leaf, e["row"])
+    vacant = holes(prior, pull) - holes(now, pull)
+    need(len(vacant) == 1, "fanout pull")
+    vacated, = vacant
+    # The two ends of the same conductor may both move. Compare the
+    # complete sets after applying every change for each owner.
+    changes = [(owner, first, mid), (power, mid, end), (pull, vacated, x1),
+               (left, x0, a), (right, x1, b)]
+    for name in {owner, power, pull, left, right}:
+        old_sites = {x for k, x, z in changes if k == name}
+        new_sites = {z for k, x, z in changes if k == name}
+        need(holes(prior, name)-holes(now, name) == old_sites and
+             holes(now, name)-holes(prior, name) == new_sites, "fanout sites")
+    need(first == original_leaf(e["entry"]) and mid == original_leaf(e["supply"])
+         and first in holes(now, key)
+         and vacated not in {tuple(v["at"]) for r in new["routes"] for v in r["vias"]}
+         and all(now[k]["vias"] == prior[k]["vias"] for k in (ground, matched)), "fanout sites")
+    need(all(any({tuple(u), tuple(v)} == {site, tuple(pins[k]["at"])} and l == pins[k]["l"]
+                 for u, v, l in now[pins[k]["net"]]["lines"])
+             for k, site in [(e["pin"], first), (e["entry"], mid), (e["supply"], end), (e["surface"], x1)]),
+         "fanout terminals")
+    gnd = [p for p in new["pins"] if p["net"] == ground]
+    bridge = {tuple(p) for p in e["return_bridge"]}
+    need(len(bridge) == 2 and any({tuple(u), tuple(v)} == bridge and
+         bridge <= {tuple(p["at"]) for p in gnd if p["l"] == l} for u, v, l in now[ground]["lines"]),
+         "fanout ground bridge")
+    debit = stage["charges"]
+    need(stage["expanded"] == new["expanded"] == old["expanded"] + stage["cost"]
+         and stage["cost"] == sum(debit.values()) and all(type(v) is int and v > 0 for v in debit.values())
+         and set(changed) | {key} <= debit.keys()
+         and debit[key] == sum(1 + t.get("trunk_cost", 0) for t in stage["fanout_exchange"] if t["net"] == key)
+         and y["work"] == {k: n+debit.get(k, 0) for k, n in x["work"].items()}, "fanout ledger")
+    paths, _ = measure_all(new, {key, matched, owner, pull, left, right})
+    for name, path in paths.items():
+        actual, = tree_distances(new, now[name]).values()
+        need(close(actual, path["total_um"]), "fanout shortcut")
+    previous, = tree_distances(old, prior[matched]).values()
+    need(close(previous, paths[matched]["total_um"]), "fanout matched length")
+    a0, a1 = [plane_distances(routes[ground], gnd) for routes in [prior, now]]
+    return_projection(new)
+    return dict(added=key, matched=matched, paths=paths, charges=debit, ground=dict(
+        pins=len(a1), longer=sum(a1[k] > a0[k]+1e-7 for k in a1),
+        max_before_um=max(a0.values()), max_after_um=max(a1.values())),
+        supply=dict(net=power, **power_delta(old, new, prior[power], now[power])))
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2587,6 +2668,7 @@ def compare_mesh(before, after, root):
     junction = "supply_junctions" in newer["rounds"][-1]
     stitch = "stitch_exchange" in newer["rounds"][-1]
     pivot = "pair_pivot" in newer["rounds"][-1]
+    fanout = "fanout_exchange" in newer["rounds"][-1]
     def preflight(diag):
         return [r for r in diag["rounds"][:i] if not (junction or stitch) or "remap" not in r]
     need(
@@ -2619,7 +2701,7 @@ def compare_mesh(before, after, root):
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
-        and timed <= prior.keys() and (stitch or pivot or not timed.intersection(changed))
+        and timed <= prior.keys() and (stitch or pivot or fanout or not timed.intersection(changed))
         and (not pivot or not (timed - paired).intersection(changed))
         and (pivot or old["coupled"] == new["coupled"])
         and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
@@ -2635,7 +2717,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if pivot:
+    if fanout:
+        extra["fanout"] = fanout_proof(old, new, prior, now, changed)
+    elif pivot:
         extra["pivot"] = pivot_proof(old, new, prior, now, changed)
     elif stitch:
         extra["stitch"] = stitch_proof(old, new, prior, now, changed)

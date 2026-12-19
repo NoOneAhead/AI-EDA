@@ -4,6 +4,7 @@
 use super::*;
 use transfer::rays;
 
+pub(in crate::hdi::route::endpoints::bus) mod fanout;
 mod passage;
 pub(in crate::hdi::route::endpoints::bus) mod pivot;
 type Line = (Pt, Pt, usize);
