@@ -677,6 +677,9 @@ fn subset_with(
 }
 
 #[cfg(test)]
+mod stalled;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
