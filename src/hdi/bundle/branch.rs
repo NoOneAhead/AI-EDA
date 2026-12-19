@@ -71,9 +71,11 @@ struct Branch {
 }
 
 // One single-use proposal per live branch. Physical shifts retain only their
-// rail cases. Declaration edits can confirm a solved, unpublished project.
+// rail cases or a compact precision projection. Declaration edits can
+// confirm a solved, unpublished project.
 enum Prepared {
     Rails(fabrication::Batch),
+    Precision(accuracy::Projection),
     Modules(declaration::Solution),
 }
 struct Preview {
@@ -349,6 +351,7 @@ impl Branch {
         raw: &Value,
         meter: &mut local::Meter,
         trace: &mut fabrication::EditReview,
+        projection: &mut Option<accuracy::Projection>,
     ) -> Res<(State, Value)> {
         let d = &self.current.design;
         let lib = library()?;
@@ -456,7 +459,12 @@ impl Branch {
         full["review"] = review;
         let mut assessment = None;
         if let Some(mut source) = basis {
-            let report = accuracy::edit(&mut source, &changed)?;
+            let (report, reused) = accuracy::confirm(&mut source, &changed, projection)?;
+            trace.mark(if reused {
+                "precision_reused"
+            } else {
+                "precision_solved"
+            });
             require(
                 report["status"] == "conditional",
                 &format!("precision edit outside limits {report}"),
@@ -523,17 +531,18 @@ impl Branch {
             ..Default::default()
         };
         let prior = self.preview.take().and_then(|p| p.matching(raw, expected));
-        let (cases, solution) = match prior {
-            Some(Prepared::Rails(batch)) => (Some(batch), None),
-            Some(Prepared::Modules(solved)) => (None, Some(solved)),
-            None => (None, None),
+        let (cases, solution, mut projection) = match prior {
+            Some(Prepared::Rails(batch)) => (Some(batch), None, None),
+            Some(Prepared::Modules(solved)) => (None, Some(solved), None),
+            Some(Prepared::Precision(v)) => (None, None, Some(v)),
+            None => (None, None, None),
         };
         let mut trace = fabrication::EditReview::new(preview, cases, profile);
         self.failure = None;
         let mut rejected = Rejection::default();
         let mut origin = None;
         let attempt = if let Some(step) = &step {
-            self.attempt(step, raw, &mut meter, &mut trace)
+            self.attempt(step, raw, &mut meter, &mut trace, &mut projection)
         } else {
             self.recompile(raw, preview, expected.is_some(), solution, &mut rejected)
                 .map(|(b, result)| {
@@ -595,11 +604,14 @@ impl Branch {
         trace.report(&mut result);
         if step.is_some() && preview && result["ok"] == true {
             let revision = parse(&result["revision"])?;
-            self.preview = trace.finish().map(|cases| Preview {
-                step: raw.to_string(),
-                revision,
-                prepared: Prepared::Rails(cases),
-            });
+            self.preview = projection
+                .map(Prepared::Precision)
+                .or_else(|| trace.finish().map(Prepared::Rails))
+                .map(|prepared| Preview {
+                    step: raw.to_string(),
+                    revision,
+                    prepared,
+                });
         }
         if step.is_some() {
             result["expanded"] = json!(meter.work);

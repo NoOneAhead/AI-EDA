@@ -105,10 +105,31 @@ pub(super) fn assess(d: &Value, conditions: &Value) -> V {
     batch(d, conditions, &[])
 }
 
+// Only a successful preview may cross the live confirmation boundary.
+// No request, receipt or replay decoder can construct this value.
+pub(super) struct Projection {
+    key: String,
+    result: Value,
+}
+
+impl Projection {
+    fn matches(&self, key: &str) -> bool {
+        self.key == key && self.result["ok"] == true && self.result["status"] == "conditional"
+    }
+}
+
+pub(super) fn edit(source: &mut Value, d: &Value) -> V {
+    Ok(confirm(source, d, &mut None)?.0)
+}
+
 /// Evaluate the live post-DFT copper using the same two meshes as
 /// precision_review. Keep the terminal voltages needed for replay, without
 /// retaining the full field solutions or any non-deterministic timings.
-pub(super) fn edit(source: &mut Value, d: &Value) -> V {
+pub(super) fn confirm(
+    source: &mut Value,
+    d: &Value,
+    pending: &mut Option<Projection>,
+) -> Res<(Value, bool)> {
     for k in ["schematic", "recommended_conditions", "package_revisions"] {
         require(d[k] == source[k], "precision edit model or binding changed")?;
     }
@@ -119,7 +140,15 @@ pub(super) fn edit(source: &mut Value, d: &Value) -> V {
     )?;
     source["solution"] = json!({"board":d["board"],"routes":d["routes"],"key":d["key"]});
     source["key"] = d["key"].clone();
-    let mut result = assess(source, &json!({"detail":true}))?;
+    // The complete reconstructed input includes the live copper, footprints,
+    // library fingerprint, loads, stock and model. Never key on board ID alone.
+    let key = hash(&source.to_string());
+    let prior = pending.take().filter(|s| s.matches(&key));
+    let reused = prior.is_some();
+    let mut result = match prior {
+        Some(preview) => preview.result,
+        None => assess(source, &json!({"detail":true}))?,
+    };
     require(
         result["board"] == d["key"] && result["status"] != "unknown",
         "precision edit did not converge",
@@ -149,8 +178,12 @@ pub(super) fn edit(source: &mut Value, d: &Value) -> V {
     let brief = json!({"status":result["status"],"limit_mv":result["limit_mv"],
         "worst_mv":result["worst_mv"],"margin_uv":result["margin_uv"],"grid_delta_uv":result["estimated_grid_delta_uv"],
         "reference_delta_uv":result["reference_delta_uv"],"ripple_verified":false,"guaranteed":false});
+    *pending = Some(Projection {
+        key,
+        result: result.clone(),
+    });
     source["edited_accuracy"] = result;
-    Ok(brief)
+    Ok((brief, reused))
 }
 
 fn batch(d: &Value, conditions: &Value, cases: &[Conditions]) -> V {
@@ -332,4 +365,48 @@ fn screen(d: &Value, c: &Conditions, b: &Board, runs: &[Run], rail: &Value) -> V
         json!({"within":within,"max_rise_k":rail["max_rise_k"],"pulse":pulse,"reference_delta_uv":delta*1e6,
         "worst_mv":worst,"remaining_na":remaining,"channels":channels}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn confirmation_depends_on_live_copper_and_fresh_model() {
+        // A tiny stub cannot be solved. Every cache miss must therefore
+        // fail, even if the purported board key is unchanged.
+        let deck = json!({"key":"same","board":{"planes":{},"rules":{"near":[]}},
+            "routes":[{"net":"test","lines":[]}],"recommended_conditions":{"max_rise_c":30}});
+        let source = json!({"model_sha256":"A","recommended_conditions":deck["recommended_conditions"],
+            "request":{"board":{"planes":{}},"placement":{"near":[]}}});
+        let mut initial = source.clone();
+        initial["key"] = deck["key"].clone();
+        initial["solution"] = json!({"key":"same","board":deck["board"],"routes":deck["routes"]});
+        let sample = || Projection {
+            key: hash(&initial.to_string()),
+            result: json!({"ok":true,"status":"conditional","board":"same",
+                "meshes":[{"factor":1,"rail":{"converged":true,"board":"same"}},
+                          {"factor":4,"rail":{"converged":true,"board":"same"}}]}),
+        };
+        let (info, reused) = confirm(&mut source.clone(), &deck, &mut Some(sample())).unwrap();
+        assert!(reused && info["status"] == "conditional");
+        for variation in 0..5 {
+            let mut a = source.clone();
+            let mut board = deck.clone();
+            let mut saved = sample();
+            match variation {
+                0 => a["model_sha256"] = json!("B"),
+                1 => board["routes"][0]["lines"] = json!([[[0, 0], [1, 0], 1]]),
+                2 => {
+                    a["recommended_conditions"]["max_rise_c"] = json!(29);
+                    board["recommended_conditions"] = a["recommended_conditions"].clone();
+                }
+                3 => saved.result["status"] = json!("fail"),
+                _ => saved.result["ok"] = json!(false),
+            }
+            let mut pending = Some(saved);
+            assert!(confirm(&mut a, &board, &mut pending).is_err());
+            assert!(pending.is_none() && a.get("edited_accuracy").is_none());
+        }
+    }
 }

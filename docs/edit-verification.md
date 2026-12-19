@@ -59,3 +59,22 @@ python -B -c "from pathlib import Path as P; import peer_061 as p; print(p.edit_
 ```powershell
 python -B -c "from pathlib import Path as P; import peer_061 as p; print(p.capture_edit_study(P('build/adc/repeat'),P('build/adc/matrix2.exe').resolve(),P('build/transfer/bias.exe').resolve())['projects'])"
 ```
+
+## 精密板预览后的确认成本
+
+[同输入对照](../output/development/confirmation/summary.json)以本页第 3 题为基础。新程序 SHA-256 为 `98aaeb3198cb8a65c0e2701266dfd5e6cd1f7545b378bc3de4b8b8d6c1b508d3`。复用现有 `review_move` 的单次确认机制。先重新构建模型、试走线、验证全板与固定测试接入，再检查完整模型输入和铜图的摘要。只有 `expected`、原修订、移动、预算和新输入全部一致时，才复用这次预览的温度与精度结果。每次提交都生成新的子包并核对目标修订。撤销后的第二次相同提交全量求解。没有给冷算或独立检查提供复用入口。
+
+每个样本打开一次，做两轮预览、确认、撤销、无预览提交、再撤销，最后关闭。两次提交命令完全相同。开启 `profile:true` 单独检查 `precision_solved` 与 `precision_reused` 阶段。表内耗时按每个样本 12 次 MCP 调用统计，包括两次确认。
+
+| 顺序 | 确认合计 s | 无预览合计 s | 全程 s | 输入 / 输出字节 | 输入 / 输出 Token |
+|---|---:|---:|---:|---:|---:|
+| [旧版并发测量](../output/development/confirmation/concurrent.json) | 20.361 | 19.299 | 71.670 | 4,106 / 22,211 | 1,523 / 7,764 |
+| [新版第一次](../output/development/confirmation/first.json) | 1.646 | 11.072 | 31.404 | 4,106 / 22,337 | 1,523 / 7,786 |
+| [旧版对照](../output/development/confirmation/control.json) | 11.290 | 11.321 | 40.562 | 4,106 / 22,189 | 1,523 / 7,754 |
+| [新版第二次](../output/development/confirmation/repeat.json) | 1.648 | 11.798 | 32.074 | 4,106 / 22,337 | 1,523 / 7,786 |
+
+两次新版确认耗时的均值相对夹在中间的旧版对照降低约 85.4%。并发样本保留，不用于估算降幅。小样本不能外推整板速度。两次从原始输入冷算和一次子修订回放的 [72 个文件摘要](../output/development/confirmation/identity.json)与前一节的交付包逐字节匹配，含全部收据。复用旧档案中的同一份字节。Rust 通用事务 +24/−12 行，精度逻辑及反例 +80/−3 行，Python 复验 +123 行。全量测试通过 803 项，保留 1 项原有忽略。
+
+```powershell
+python -B -c "from pathlib import Path as P; import branch_048 as b; print(b.compare_confirmation(P('output/development/confirmation'),P('output/development/transactions/3')))"
+```

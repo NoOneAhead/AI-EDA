@@ -212,6 +212,129 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
     print(root,changed,len(orig),round(cold_s,2),updated["elapsed_us"],updated["local_us"],flush=True)
 
 
+def confirmation(exe, folder, *, repeats=2):
+    """Profile the same preview, confirmation, undo and uncached control."""
+    from transport_060 import Recorder
+    job = read(folder / "cold/initial/input.json")
+    step, = read(folder / "branch/replay.json")["moves"]
+    with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        proxy = Recorder(process)
+        c = Client(proxy)
+        try:
+            opened = c.call(dict(op="review_open", package=job))
+            assert opened["revision"] == step["from"]
+            for _ in range(repeats):
+                proposal = c.call(dict(op="review_move", step=step, preview=True, profile=True))
+                assert proposal["ok"]
+                for _ in range(2):
+                    result = c.call(dict(proposal["next"], profile=True))
+                    assert result["committed"]
+                    c.call(result["next"])
+            c.call(dict(op="review_close", revision=opened["revision"]))
+        finally:
+            process.stdin.close()
+    assert process.returncode == 0
+    return dict(engine=sha(exe), rows=c.rows, frames=proxy.frames)
+
+
+def verify_confirmation(data, folder, expected, *, phase=None, repeats=2):
+    from peer_061 import inspect_calls
+    from acceptance_stages import totals
+
+    assert __debug__ and data["engine"] == expected
+    parent, child = folder / "cold/initial/package", folder / "branch/cold"
+    job = read(folder / "cold/initial/input.json")
+    step, = read(folder / "branch/replay.json")["moves"]
+    history = read(folder / "branch/summary.json")
+    invoke, stream = inspect_calls(data)
+    opened = invoke(dict(op="review_open", package=job))
+    bound_files(opened, parent)
+    assert opened.get("precision") == history["opened"].get("precision")
+    for _ in range(repeats):
+        offer = invoke(dict(op="review_move", step=step, preview=True, profile=True))
+        bound_files(offer, child)
+        assert offer["status"] == "candidate" and not offer["committed"] and offer["head"] == opened["revision"]
+        assert offer["impact"] == history["preview"]["impact"]
+        guarded = dict(op="review_move", step=step, expected=offer["revision"])
+        assert offer["next"] == guarded
+        for pending in (True, False):
+            result = invoke(dict(offer["next"], profile=True))
+            bound_files(result, child)
+            assert result["committed"] and result["status"] == "updated" and result["head"] == offer["revision"]
+            assert result["delta"] == offer["delta"] == history["updated"]["delta"]
+            assert result.get("precision") == offer.get("precision") == history["updated"].get("precision")
+            if phase:
+                assert phase+"_solved" in offer["phases_us"]
+                assert (phase+"_reused" in result["phases_us"]) == pending
+                assert (phase+"_solved" in result["phases_us"]) != pending
+            assert result["next"] == dict(op="review_undo", revision=result["revision"])
+            restored = invoke(result["next"])
+            bound_files(restored, parent)
+            assert restored["status"] == "restored" and restored.get("precision") == opened.get("precision")
+    assert invoke(dict(op="review_close", revision=opened["revision"]))["status"] == "closed"
+    assert next(stream, None) is None
+    rows = data["rows"]
+    return {name: totals(group, "query_bytes", "reply_bytes", "query_tokens", "reply_tokens", "ms")
+            for name, group in [("all", rows), ("preview", rows[1:-1:5]),
+                                ("confirmed", rows[2:-1:5]), ("uncached", rows[4:-1:5])]}
+
+
+def compare_confirmation(root, reference, *, fresh=None, builds=None, logs=None):
+    """Store byte-identical parent and child packages once in the reference tree."""
+    import composition
+    from acceptance_stages import replay_cli_cost
+
+    assert __debug__
+    baseline = read(reference.parent / "freeze.json")["frozen"]
+    if fresh is not None:
+        before, after = map(composition.fingerprint, builds)
+        assert before == baseline and before["library_json"] == after["library_json"]
+        costs = read(fresh / "cold/cold.json")
+        audit = read(fresh / "branch/summary.json")
+        assert costs["engine"] == audit["engine"] == after["executable"]
+        matches = {}
+        for path in ("cold/initial/package", "cold/repeat/package", "branch/cold"):
+            expected = reference / path
+            actual = fresh / path
+            def entries(p):
+                return {f.relative_to(p).as_posix(): sha(f) for f in sorted(p.rglob("*")) if f.is_file()}
+            matches[path] = entries(actual)
+            assert matches[path] == entries(expected)
+        assert not root.exists()
+        save(root / "identity.json", dict(engine=after, files=matches, replay=audit["replay_cli"],
+                                         cold=costs, updated=audit["updated"]))
+        for k, sample in logs.items():
+            save(root / (k + ".json"), sample)
+    identity = read(root / "identity.json")
+    engine = identity["engine"]
+    assert engine["library_json"] == baseline["library_json"]
+    assert identity["cold"]["engine"] == engine["executable"] != baseline["executable"]
+    assert identity["cold"]["repeated"] and identity["cold"]["within_budget"]
+    count = 0
+    for path in ("cold/initial/package", "cold/repeat/package", "branch/cold"):
+        pkg = reference / path
+        files = identity["files"][path]
+        receipt = read(pkg / "receipt.json")
+        assert files == dict(receipt["entries"], **{"receipt.json": sha(pkg / "receipt.json")})
+        assert all(sha(pkg / key) == h for key, h in files.items())
+        count += len(files)
+    result = {}
+    for k in ("concurrent", "first", "control", "repeat"):
+        changed = k in ("first", "repeat")
+        result[k] = verify_confirmation(read(root / (k + ".json")), reference,
+                                        (engine if changed else baseline)["executable"],
+                                        phase="precision" if changed else None)
+    branch = reference / "branch"
+    replay_cost = replay_cli_cost(dict(replay_cli=identity["replay"], updated=identity["updated"]),
+                                  read(branch / "replay.json"), read(branch / "cold/receipt.json"), 72)
+    summary = dict(records=result, matching_files=count, replay=replay_cost,
+                   before=baseline, after=engine, measured=False, qualified=False)
+    if fresh is not None:
+        save(root / "summary.json", summary)
+    assert summary == read(root / "summary.json")
+    return summary
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--exe",type=Path,default=EXE)
