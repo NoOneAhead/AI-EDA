@@ -1,0 +1,7 @@
+ref,x_um,y_um,face,ccw_after_mirror
+Rtest,13545,14920,T,0
+header_J,5400,18000,T,270
+inlet_J1,44600,18000,T,270
+ldo_CP,13870,17370,T,0
+ldo_CQ,10070,15120,T,0
+ldo_U2,10370,18320,T,180

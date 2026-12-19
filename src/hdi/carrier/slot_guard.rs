@@ -6,7 +6,7 @@ pub(super) use bridge::covered;
 mod tests;
 
 #[derive(Default, PartialEq, Eq, Serialize)]
-pub(super) struct Openings {
+pub(in crate::hdi) struct Openings {
     pub slits: Vec<(usize, Pt)>,
     pub cavities: Vec<(usize, Pt)>,
     #[serde(skip)]
@@ -48,7 +48,7 @@ pub(super) fn exposed_pairs(shapes: &[Shape], gap: i32) -> Res<Vec<[usize; 2]>> 
     )
 }
 
-pub(super) fn survey(world: &World<'_>, name: &str) -> Res<Openings> {
+pub(in crate::hdi) fn survey(world: &World<'_>, name: &str) -> Res<Openings> {
     let b = world.b;
     let mut budget = bridge::Budget::default();
     let mut pending = Openings::default();

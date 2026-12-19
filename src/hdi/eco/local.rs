@@ -1,6 +1,7 @@
 //! Change only strokes incident on moved SMD centres. A plane leaf via may
 //! slide with its pad when the old drill violates the new mask opening.
 use super::*;
+pub(in crate::hdi) mod probe;
 
 type Line = (Pt, Pt, usize);
 struct Tail {

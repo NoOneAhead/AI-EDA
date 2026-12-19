@@ -1,0 +1,7 @@
+ref,x_um,y_um,face,ccw_after_mirror
+Rtest,12800,14405,T,270
+header_J,5000,14700,T,270
+inlet_J1,35000,14700,T,270
+reference_CR,9000,18150,T,90
+reference_CS,9600,12230,T,0
+reference_V1,10000,15000,T,180

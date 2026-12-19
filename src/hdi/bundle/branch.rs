@@ -177,6 +177,21 @@ impl State {
             if let Some(t) = self.design["source"].get("transfer") {
                 r["transfer"] = brief::modules::transfer::summary(t);
             }
+            if let Some(report) = self
+                .impact
+                .as_ref()
+                .and_then(|impact| impact.get("surface_estimate"))
+            {
+                let pending = report["pending"].as_object().map_or(0, |v| v.len())
+                    + report["unknown"].as_array().map_or(0, Vec::len);
+                r["surface_estimate"] = json!({"pending_nets":pending,"probe_repairs":report["repairs"].as_array().map_or(0,Vec::len)});
+                if pending > 0 {
+                    r["risk"] = json!("surface_review");
+                    r["hint"] = json!(
+                        "Inspect the pending nets and review CAM before accepting. Try a smaller or different shift."
+                    );
+                }
+            }
             r["design_sha256"] = self.index["entries"]["design.json"].clone();
             r["receipt_sha256"] = json!(hash(&self.index.to_string()));
             r["independent_review"] = json!("UNKNOWN");
@@ -437,7 +452,12 @@ impl Branch {
             .collect::<Res<Vec<_>>>()?;
         trace.mark("source");
         let start = Instant::now();
-        let (next, paths, mut delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
+        let (next, mut paths, mut delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
+        let surface = if self.provenance["engine"] == "module_assembly" {
+            local::probe::inspect(&next, &runs, &mut paths, &d["bypass"], meter, &mut delta)?
+        } else {
+            None
+        };
         let local_us = start.elapsed().as_micros();
         trace.mark("local");
         let mut changed = d.clone();
@@ -503,6 +523,9 @@ impl Branch {
             (&runs, &paths),
             delta["details"].take(),
         )?);
+        if let Some(report) = surface {
+            state.impact.as_mut().unwrap()["surface_estimate"] = report;
+        }
         let mut info = state.report("candidate");
         info["local_us"] = json!(local_us);
         info["delta"] = delta;
