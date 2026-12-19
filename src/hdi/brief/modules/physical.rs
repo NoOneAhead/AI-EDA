@@ -542,14 +542,13 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
                 .ok_or("E_MODULE route budget")?;
             log.push(json!({"key":b.key,"expanded":initial["expanded"],"solver":"quality","bypass":false}));
         }
-        let mut first = Set::new();
-        for (narrow, retry) in [(true, false), (true, true), (false, false), (false, true)] {
-            if retry && first.is_empty() {
-                continue;
-            }
-            if !retry {
-                first.clear();
-            }
+        // Keep the two deterministic endpoint orders. On a congested two-layer
+        // board, preserve early escapes while growing multi-terminal trees
+        // from their actual copper. Newly displaced nets join that priority
+        // set without changing widths or spending a second search budget.
+        let mut todo =
+            std::collections::VecDeque::from([(true, Set::new(), 0u8), (false, Set::new(), 0u8)]);
+        while let Some((narrow, mut first, growth)) = todo.pop_front() {
             if remaining == 0 {
                 break;
             }
@@ -563,17 +562,36 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
                 carrier::fanout::Trial {
                     limit: remaining,
                     first: &first,
+                    grow: growth > 0,
                 },
             )?;
-            remaining -= parse::<usize>(&v["expanded"])?;
+            remaining = remaining
+                .checked_sub(parse::<usize>(&v["expanded"])?)
+                .ok_or("E_MODULE fanout exceeded route budget")?;
             let open = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
             let runs: Vec<Run> = parse(&v["routes"])?;
             let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
             let pass = v["ok"] == true && bypass;
             let rank = 2 * open + usize::from(!bypass) + usize::from(!pass);
-            log.push(json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
-                "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass}));
-            first = parse(&v["open"])?;
+            let mut row = json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
+                "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass});
+            if growth > 0 {
+                row["tree_round"] = json!(growth);
+            }
+            log.push(row);
+            if open > 0 && remaining > 0 {
+                if first.is_empty() {
+                    todo.push_front((narrow, parse(&v["open"])?, 0));
+                } else if narrow && b.n() == 2 && growth < 3 {
+                    let size = first.len();
+                    if growth > 0 {
+                        first.extend(parse::<Vec<String>>(&v["open"])?);
+                    }
+                    if growth == 0 || first.len() > size {
+                        todo.push_front((true, first, growth + 1));
+                    }
+                }
+            }
             if rank < score {
                 score = rank;
                 v["ok"] = json!(pass);
@@ -794,6 +812,31 @@ mod tests {
         rows[1]["bind"]["30"] = json!("-");
         rows[1]["mux"][0]["bind"]["TX"] = json!("ABSENT");
         assert!(resolve(&json!(rows)).is_err());
+    }
+
+    #[test]
+    fn recover_congested_multidrop_within_the_original_search_budget() {
+        let raw = std::fs::read("output/composition-modules/bands/pins/PA1_60/input.json").unwrap();
+        let q: Value = serde_json::from_slice(&raw).unwrap();
+        let size = parse::<[u64; 2]>(&q["brief"]["size_mm"])
+            .unwrap()
+            .map(|x| 1000 * x);
+        let parts = &q["brief"]["instances"];
+        let (spec, _, _) = compile(parts, size, 2, resolve(parts).unwrap()).unwrap();
+        let (a, links) = assemble(&spec).unwrap();
+        let lib = library().unwrap();
+        let (answer, history) = search(plan(&spec, &a, &links).unwrap(), &a, &links, &lib).unwrap();
+        let spent: usize = history
+            .iter()
+            .map(|v| parse::<usize>(&v["expanded"]).unwrap())
+            .sum();
+        assert!(spent <= ROUTE_LIMIT && answer["expanded"] == spent);
+        assert!(history.iter().any(|v| v.get("tree_round").is_some()));
+        assert_eq!(answer["ok"], true, "{history:?}");
+        let b = Board::compile(parse(&answer["board"]).unwrap(), &lib).unwrap();
+        let runs: Vec<Run> = parse(&answer["routes"]).unwrap();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        carrier::fanout::check_bypass(&b, &runs, &json!(links)).unwrap();
     }
 
     #[test]

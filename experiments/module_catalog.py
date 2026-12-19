@@ -260,14 +260,31 @@ def audit(root, api):
     return checks
 
 
-def rerun(root, api, exe=None):
+def _compare_tree(ref, folder):
+    before = read(ref / "blocked.json")["design"]
+    after = read(folder / "package/source.json")
+    assert before["expanded"] == 350000
+    attempts = after["candidates"]
+    assert before["candidates"][:2] == attempts[:2]
+    assert sum(row["expanded"] for row in attempts) == after["expanded"] <= 350000
+    assert (
+        attempts[-1]["tree_round"] > 0
+        and not after["open"]
+        and not attempts[-1]["open"]
+    )
+    assert after["board"] == before["board"]
+
+
+def rerun(root, api, exe=None, *, routed=False):
     """Recompare the matrix, retaining one physical package per exact revision."""
     from tempfile import TemporaryDirectory
 
-    original = Path("output/composition-modules/catalog")
+    original = Path("output/composition-modules") / (
+        "bands/pins" if routed else "catalog"
+    )
     source = read(original / "freeze.json")
     prior = read(original / "summary.json")["cases"]
-    inputs, _ = declarations()
+    inputs = dict(pin_variants()) if routed else declarations()[0]
     if exe:
         assert not root.exists() and __debug__
         frozen = api.fingerprint(exe)
@@ -283,13 +300,14 @@ def rerun(root, api, exe=None):
                 ref = original / name
                 trial = (
                     Path(tmp).resolve().relative_to(Path.cwd()) / name
-                    if all(x == "PASS" for x in prior[name]["checks"].values())
+                    if prior[name]["written"]
+                    and all(x == "PASS" for x in prior[name]["checks"].values())
                     else root / name
                 )
                 assert read(ref / "input.json") == q
                 result = trials._two_face_project(exe, trial, q, api, bpe, frozen)
                 assert result["written"]
-                if result["revision"] == prior[name]["revision"]:
+                if result["revision"] == prior[name].get("revision"):
                     assert trial != root / name
                     trials._same_files(ref / "package", trial / "package")
                     build = read(trial / "build.json")
@@ -314,7 +332,10 @@ def rerun(root, api, exe=None):
         assert build["cost"] == case["cost"] and build["frozen"] == plan["frozen"]
         assert inputs[name] == read(ref / "input.json")
         assert plan["inputs"][name] == sha256(enc(inputs[name])).hexdigest()
-        if case["revision"] == prior[name]["revision"]:
+        if routed and not prior[name]["written"]:
+            assert prior[name]["open"] and case["written"]
+            _compare_tree(ref, folder)
+        if case["revision"] == prior[name].get("revision"):
             same.append(name)
             assert not (folder / "package").exists()
             for field in ("revision", "checks", "risk", "parts", "nets"):
@@ -334,11 +355,17 @@ def rerun(root, api, exe=None):
     return dict(unchanged=same, changed=reviewed)
 
 
-def pin_variants():
+def pin_variants(*, extended=False):
     """Change only one declared GPIO group and the rectangular board size."""
     template = controllers()["direct_io"]
-    for pin in ("PA1", "PA4", "PB0", "PB5"):
-        for width, height in [(64, 46), (62, 45), (60, 42), (68, 46)]:
+    pins = ("PA5", "PA11", "PB6", "PB12") if extended else ("PA1", "PA4", "PB0", "PB5")
+    sizes = (
+        [(56, 40), (58, 41), (66, 48)]
+        if extended
+        else [(64, 46), (62, 45), (60, 42), (68, 46)]
+    )
+    for pin in pins:
+        for width, height in sizes:
             q = deepcopy(template)
             (cpu,) = [row for row in q["brief"]["instances"] if "mux" in row]
             assert cpu["mux"][-1]["bind"] == {"IO": "SENSE"}
@@ -347,8 +374,8 @@ def pin_variants():
             yield f"{pin}_{width}", q
 
 
-def pins(root, api, exe=None, *, subset=None):
-    inputs = dict(pin_variants())
+def pins(root, api, exe=None, *, subset=None, extended=False):
+    inputs = dict(pin_variants(extended=extended))
     if exe:
         assert not root.exists() and __debug__
         bpe = hardware_037.tokenizer()
@@ -379,3 +406,30 @@ def pins(root, api, exe=None, *, subset=None):
         api,
         [(k, inputs[k], v, plan["frozen"]) for k, v in summary["cases"].items()],
     )
+
+
+def check_extension(root, api):
+    """Check the frozen follow-up and bind unchanged packages to the prior summary."""
+    current = pins(root, api, extended=True)
+    old = root / "before"
+    before, after = (read(p / "freeze.json") for p in (old, root))
+    assert before["inputs"] == after["inputs"]
+    assert before["frozen"]["library_json"] == after["frozen"]["library_json"]
+    assert before["frozen"] == read(root.parent / "freeze.json")["before"]
+    assert after["frozen"] == read(root.parent / "freeze.json")["frozen"]
+    prior = read(old / "summary.json")
+    assert prior["frozen"] == before["frozen"]
+    inputs = dict(pin_variants(extended=True))
+    assert prior["cases"].keys() == current.keys() == inputs.keys()
+    failures = []
+    for name, case in prior["cases"].items():
+        if case["written"]:
+            assert case["checks"] == current[name]
+            assert (
+                read(root / name / "build.json")["reply"]["revision"]
+                == case["revision"]
+            )
+        else:
+            failures.append((name, inputs[name], case, before["frozen"]))
+            _compare_tree(old / name, root / name)
+    return dict(before_open=trials._audit_projects(old, api, failures), after=current)

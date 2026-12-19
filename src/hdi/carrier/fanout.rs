@@ -291,9 +291,9 @@ impl Router<'_> {
         Err("E_CARRIER no direct bond".into())
     }
     fn tree(&mut self, net: &str, top: bool) -> Res<()> {
-        self.branch(net, top, false)
+        self.branch(net, top, false, false)
     }
-    fn branch(&mut self, net: &str, top: bool, narrow_first: bool) -> Res<()> {
+    fn branch(&mut self, net: &str, top: bool, narrow_first: bool, grow: bool) -> Res<()> {
         let b = self.w.b;
         let mut pins = b.nets[net].clone();
         pins.sort_by_key(|&i| {
@@ -305,7 +305,7 @@ impl Router<'_> {
         // On a two-face stack there is no internal plane. Grow a tree
         // from connected terminals and full-width line endpoints. Joining
         // to the middle of an unsplit line would break rail extraction.
-        let tree = b.n() == 2 && b.d.rules.width_um.contains_key(net) && pins.len() > 2;
+        let tree = b.n() == 2 && (grow || b.d.rules.width_um.contains_key(net)) && pins.len() > 2;
         let start = self.copper[net].lines.len();
         let mut connected = true;
         let mut done = vec![pins.remove(0)];
@@ -404,6 +404,7 @@ pub(super) fn route_with(
         Trial {
             limit: 350000,
             first: &Set::new(),
+            grow: false,
         },
     )
 }
@@ -411,6 +412,7 @@ pub(super) fn route_with(
 pub(in crate::hdi) struct Trial<'a> {
     pub limit: usize,
     pub first: &'a Set<String>,
+    pub grow: bool,
 }
 pub(in crate::hdi) fn budgeted(
     b: &Board,
@@ -419,7 +421,7 @@ pub(in crate::hdi) fn budgeted(
     priority: &Set<String>,
     ties: &[(String, String, i32, i32)],
     narrow_first: bool,
-    Trial { limit, first }: Trial<'_>,
+    Trial { limit, first, grow }: Trial<'_>,
 ) -> V {
     let mut router = Router {
         w: World::new(b)?,
@@ -556,6 +558,7 @@ pub(in crate::hdi) fn budgeted(
                         net,
                         false,
                         narrow_first && !b.d.rules.width_um.contains_key(net),
+                        grow,
                     )?;
                 }
             }
@@ -722,7 +725,7 @@ fn subset_with(
         if reverse.contains(net) && b.nets[net].len() == 2 {
             router.join(b.nets[net][1], Some(b.nets[net][0]), false)?;
         } else {
-            router.branch(net, false, narrow)?;
+            router.branch(net, false, narrow, false)?;
         }
     }
     let mut routes = keep.to_vec();

@@ -71,3 +71,23 @@ python -B -c "from pathlib import Path as P; import composition as a, module_cat
 ```
 
 将两个函数的首个参数换成不同的新目录，第三个参数传开发程序的绝对路径，即可重新生成。通用 Rust 铜形修复和测试 +114 行，专用板型分支新增 0 行，Python 验证 +136/−2 行。全量回归 796 通过，原有忽略 1 项。开发实验保持独立，公开成绩未变。
+
+## 两层多端网络的布线复核
+
+[程序和输入摘要](../output/composition-modules/tree/freeze.json)锁定 SHA-256 为 `7f9986725c7ba1f89bcf50a078cad5e17b322fe7a8161e4f12e85686cc296498` 的 Windows 程序，沿用同一份 347 文件库。在原两次优先布线仍有开路时，多端网可以从已连接端子和已有铜线的完整端点继续生长。后续优先集合吸收新断开的网络。最多三轮，共用原 350,000 次搜索上限。去耦距离、几何、线宽和制造约束不变。
+
+[首批 16 个变体](../output/composition-modules/tree/summary.json)原有 9 个完整交付包复用上一轮文件。其余 7 个此前耗尽预算，现于 109,586 至 211,774 次间完成。[另 12 个变体](../output/composition-modules/tree/extra/summary.json)使用 PA5、PA11、PB6、PB12 和 56×40、58×41、66×48 mm 板框，分别用两份程序重跑。[对照](../output/composition-modules/tree/extra/before/summary.json)中 PA11 三种板框均有地网开路，现于 133,785 至 141,787 次间完成。10 个修复案例逐一核对了原板布局和前两次实搜记录。首批冷算复跑 352 个文件含收据逐字节一致。所有 28 个变体各自通过六项独立回读。它们属于同一类控制器接口板，不能外推到其他拓扑或累计为公开题数。
+
+| 组别 | 每程序调用数 | 输入字节 / Token | 回复字节 / Token | CLI 秒 | 独立回读秒 | 六项通过 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 首批对照 | 16 | 48,336 / 19,280 | 12,561 / 3,956 | 11.908 | 7.534 | 9 |
+| 首批本轮 | 16 | 48,336 / 19,280 | 16,617 / 5,614 | 11.512 | 13.663 | 16 |
+| 追加对照 | 12 | 36,258 / 14,460 | 10,611 / 3,491 | 8.409 | 7.275 | 9 |
+| 追加本轮 | 12 | 36,258 / 14,460 | 12,654 / 4,236 | 8.203 | 9.705 | 12 |
+
+独立回读列只含写出包的复核。两批对照失败详情另有 7 和 3 次调用，响应 711,661 和 319,853 字节、282,891 和 127,332 Token，用时 5.453 和 2.052 秒。各用时均为单次观测。本轮复用现有扇出和试验编排，通用 Rust 含测试 +63/−17 行，Python +65/−11 行，板型专用分支新增 0 行。回归 797 项通过，保留原忽略 1 项。未改变电气资格和实物状态。
+
+```powershell
+python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; p=P('output/composition-modules/tree'); print(c.rerun(p,a,routed=True),c.check_extension(p/'extra',a))"
+python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; e=P('build/tree/fanout.exe').resolve(); print(c.rerun(P('build/tree/replay'),a,e,routed=True),c.pins(P('build/tree/expand'),a,e,extended=True))"
+```
