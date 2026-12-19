@@ -20,7 +20,7 @@ fn peak(review: &Value) -> Res<(usize, f64)> {
         .ok_or_else(|| "E_HEAT missing thermal peak".into())
 }
 
-fn hot<'a>(b: &'a Board, condition: &Value, solved: &Value) -> Res<(&'a Pin, Pt)> {
+fn hot<'a>(b: &'a Board, condition: &Value, solved: &Value) -> Res<(&'a Pin, Pt, &'a Pin)> {
     let (at, layer, _): (Pt, usize, f64) = parse(&solved["hotspot"])?;
     let pitch: i32 = parse(&condition["pitch_um"])?;
     require(
@@ -34,18 +34,41 @@ fn hot<'a>(b: &'a Board, condition: &Value, solved: &Value) -> Res<(&'a Pin, Pt)
         "thermal evidence or unsupported surface",
     )?;
     let cell = Shape::rect(at, Pt(pitch, pitch));
+    let heated =
+        |p: &&Pin| p.l == layer && condition["watts"][&p.id].as_f64().is_some_and(|v| v > 0.);
+    let mut contacts = b
+        .pins
+        .iter()
+        .filter(heated)
+        .filter(|p| p.shape().touches(cell));
+    if let Some(pin) = contacts
+        .clone()
+        .filter(|p| unlocked(b, &p.net))
+        .min_by_key(|p| (p.at.d2(at), &p.id))
+    {
+        return Ok((pin, at, pin));
+    }
+    // A lead-level loss model can put the peak on a signal. Use the
+    // footprint only to nominate supply copper. Keep all heat on the
+    // original contacts and require another solve of every load case.
+    let source = contacts
+        .clone()
+        .min_by_key(|p| (p.at.d2(at), &p.id))
+        .ok_or("E_HEAT no heated contact")?;
+    let owner = source.id.split_once('.').ok_or("E_HEAT component")?.0;
+    let same = |p: &Pin| p.id.split_once('.').is_some_and(|(id, _)| id == owner);
+    require(
+        b.n() == 2 && contacts.all(same),
+        "ambiguous or unsupported heat source",
+    )?;
     let pin = b
         .pins
         .iter()
-        .filter(|p| {
-            p.l == layer
-                && unlocked(b, &p.net)
-                && p.shape().touches(cell)
-                && condition["watts"][&p.id].as_f64().is_some_and(|v| v > 0.)
-        })
+        .filter(heated)
+        .filter(|p| same(p) && unlocked(b, &p.net))
         .min_by_key(|p| (p.at.d2(at), &p.id))
         .ok_or("E_HEAT no heated power contact")?;
-    Ok((pin, at))
+    Ok((pin, at, source))
 }
 
 fn taps(
@@ -167,7 +190,10 @@ fn screen(
     initial: &Value,
     row: &mut Value,
 ) -> Res<Vec<Run>> {
-    let (lead, _) = hot(b, c, initial)?;
+    let (lead, _, source) = hot(b, c, initial)?;
+    if source.id != lead.id {
+        row["heated_contact"] = json!(source.id);
+    }
     row["contact"] = json!(lead.id);
     row["initial_pre_dft_k"] = initial["max_rise_k"].clone();
     let mut next = if pass == MAX_PASSES - 1 {
@@ -184,7 +210,7 @@ fn screen(
     } else {
         physics::rail::audit(b, &next, &json!({"conditions":c}))?
     };
-    let (mut pin, mut at) = hot(b, c, &after)?;
+    let (mut pin, mut at, _) = hot(b, c, &after)?;
     row["next_contact"] = json!(pin.id);
     row["after_tap_pre_dft_k"] = after["max_rise_k"].clone();
     // A plane connection can move the hot cell to a different supply
@@ -204,7 +230,7 @@ fn screen(
                 number(&solved, "max_rise_k")? < number(&after, "max_rise_k")?,
                 "no gain from second plane path",
             )?;
-            let (new_pin, new_at) = hot(b, c, &solved)?;
+            let (new_pin, new_at, _) = hot(b, c, &solved)?;
             Ok((pair, new_pin, new_at))
         })();
         match attempt {
@@ -518,6 +544,31 @@ pub(in crate::hdi) fn probe(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn signal_hotspot_can_only_nominate_a_power_contact_on_the_same_device() {
+        let data = std::fs::read("output/composition-modules/corner/can/blocked.json").unwrap();
+        let report: Value = serde_json::from_slice(&data).unwrap();
+        let review = &report["review"];
+        let b = Board::compile(
+            parse(&review["candidate"]["board"]).unwrap(),
+            &library().unwrap(),
+        )
+        .unwrap();
+        let (idx, _) = peak(review).unwrap();
+        let solved = &review["power"]["cases"][idx]["solved"];
+        let mut condition = report["design"]["mixed_cases"]["cases"][idx]["conditions"].clone();
+        let (pin, _, source) = hot(&b, &condition, solved).unwrap();
+        assert!(!unlocked(&b, &source.net) && unlocked(&b, &pin.net));
+        let owner = source.id.split_once('.').unwrap().0;
+        assert_eq!(pin.id.split_once('.').unwrap().0, owner);
+        for p in &b.pins {
+            if p.id.split_once('.').unwrap().0 == owner && unlocked(&b, &p.net) {
+                condition["watts"][&p.id] = json!(0);
+            }
+        }
+        assert!(hot(&b, &condition, solved).is_err());
+    }
+
     #[test]
     fn two_distinct_finer_meshes_within_solver_budget() {
         assert_eq!(pitches(Pt(90000, 54000), 4, 500), [300, 360]);

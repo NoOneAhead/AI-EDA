@@ -41,11 +41,12 @@ def patched(original, changes):
     return q
 
 
-def audit_edit(root, session='edit'):
+def audit_edit(root, session='edit', *, log=None, parent_root=None):
     """Verify the branch hash, original and updated declarations, artwork and undo."""
-    log = read(root / session / "session.json")
+    if log is None:
+        log = read(root / session / "session.json")
     assert log["parent"].isascii() and log["parent"].isidentifier()
-    parent = root.parent / log["parent"] / "package"
+    parent = (parent_root or root.parent) / log["parent"] / "package"
     cold = root / session / "cold"
     old, _, before, _ = fab.geo.package(parent)
     for key in ("opened", "restored"):
@@ -2191,8 +2192,8 @@ def two_face_study(exe, root, before, api):
         _extended_foil(root, api, exe, bpe)
 
 
-def _extended_foil(root, api, exe=None, bpe=None):
-    for name in ("split80", "quad_two"):
+def _extended_foil(root, api, exe=None, bpe=None, *, names=("split80", "quad_two")):
+    for name in names:
         row = read(root / name / "build.json")["reply"]
         if row.get("failure") != "power_or_thermal":
             continue
@@ -2217,9 +2218,10 @@ def _reject_parent_overload(root, api, exe=None):
     _reject_preview(package, step, output, frozen, api, exe, target=root / "dual")
 
 
-def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
+def _reject_preview(package, step, output, frozen, api, exe=None, *, target, stale=None):
     q = read(package / "input.json")
     assert step["from"] == read(package / "package/receipt.json")["revision"]
+    offset = 1 + int(stale is not None)
     if exe:
         assert api.fingerprint(exe) == frozen
         with subprocess.Popen(
@@ -2228,8 +2230,11 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
             try:
                 client = branch_048.Client(proc)
                 opened = client.call(dict(op="review_open", package=q))
-                rejected = client.call(dict(op="review_move", step=step, preview=True))
                 followup = {}
+                if stale is not None:
+                    client.call(dict(op="review_move", step=stale, preview=True), fail=True)
+                    followup["stale"] = stale
+                rejected = client.call(dict(op="review_move", step=step, preview=True))
                 if "candidate" in rejected:
                     query = rejected["next"]
                     for bad in (
@@ -2239,7 +2244,7 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
                     ):
                         client.call(bad, fail=True)
                     followup["audit"] = client.call(query)
-                    followup["extra"] = client.rows[2:]
+                    followup["extra"] = client.rows[offset + 1:]
                 current = client.call(dict(op="review_read", revision=step["from"]))
                 client.call(dict(op="review_close", revision=step["from"]))
             finally:
@@ -2247,10 +2252,13 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
         assert api.fingerprint(exe) == frozen
         save(output, dict(
             frozen=frozen, step=step, opened=opened, rejected=rejected, current=current,
-            transport=client.rows, mcp=api.pipe_cost(client.rows[:2] + client.rows[-2:]), **followup,
+            transport=client.rows, mcp=api.pipe_cost(client.rows[:offset + 1] + client.rows[-2:]), **followup,
         ))
     record = read(output)
     assert record["step"] == step and record["frozen"] == frozen
+    if stale is not None:
+        assert record["stale"] == stale and record["transport"][1]["error"]
+        assert stale["changes"] == step["changes"] and stale["from"] != step["from"]
     refused = record["rejected"]
     assert not refused["ok"] and not refused["committed"]
     assert refused["status"] == "rejected" and "review not ready" in refused["rejection"]
@@ -2278,9 +2286,9 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
             assert row["hotspot"] == measured["solved"]["hotspot"]
         assert len(cases) == notice["power"]["cases"] and not notice["power"]["ok"]
         assert max(row["rise_k"] for row in cases) == notice["power"]["max_rise_k"]
-        assert record["extra"] == record["transport"][2:-2]
+        assert record["extra"] == record["transport"][offset + 1:-2]
         assert [row["error"] for row in record["extra"]] == [True, True, True, False]
-        assert record["mcp"] == api.pipe_cost(record["transport"][:2] + record["transport"][-2:])
+        assert record["mcp"] == api.pipe_cost(record["transport"][:offset + 1] + record["transport"][-2:])
     for label in ("opened", "rejected", "current"):
         branch_048.bound_files(record[label], package / "package")
 
@@ -2376,6 +2384,300 @@ def _two_face_interface(root, api, exe=None, bpe=None):
     return q, result
 
 
+def _heat_inputs():
+    source = Path("output/composition-modules/corner")
+    inputs = {k: read(source / k / "input.json") for k in ("can", "quad_two")}
+    inputs["can20"] = _two_face_loads(inputs["can"])["load20"]
+    return inputs
+
+
+def _confirm_blocked(root, api, frozen, exe=None):
+    archive = Path("output/composition-modules")
+    parent = archive / "corner/load10"
+    stale = read(archive / "screen/can/rejected.json")["step"]
+    step = {"changes": stale["changes"], "from": read(parent / "package/receipt.json")["revision"]}
+    _reject_preview(parent, step, root / "can/rejected.json", frozen, api, exe,
+                    target=root / "can", stale=stale)
+
+
+def _check_heat_control(root, api, plan):
+    inputs = _heat_inputs()
+    assert set(plan["inputs"]) == set(inputs)
+    rows = [(k, q, read(root / k / "result.json"), plan["frozen"]) for k, q in inputs.items()]
+    _audit_projects(root, api, rows)
+    import module_heat
+
+    _extended_foil(root, api, names=inputs)
+    module_heat.rejected_sources(root, api)
+    _confirm_blocked(root, api, plan["frozen"])
+    controls = {}
+    for key, _, result, _ in rows:
+        detail = read(root / key / "blocked.json")
+        d = detail["design"]
+        trial, = d["thermal_search"]["trials"]
+        assert result["failure"] == "power_or_thermal" and result["open"] == []
+        assert not d["thermal_search"]["adopted"] and trial["ok"] is False
+        assert trial["max_rise_k"] > d["thermal_search"]["limit_k"] == 30
+        assert not d["solution"]["process_search"]["after"]
+        brief = read(root / key / "build.json")["reply"]
+        dominant = {}
+        for row in read(root / key / "sources.json"):
+            parts = row["contributions"]["parts"]
+            part = max(parts, key=lambda k: parts[k]["rise_k"])
+            dominant[str(row["stamp"]["pitch_um"])] = dict(
+                id=part, mpn=parts[part]["mpn"], rise_k=round(parts[part]["rise_k"], 3),
+                total_k=round(row["stamp"]["peak_k"], 3),
+            )
+        controls[key] = dict(
+            connected=result["connected"], initial_k=result["power"]["max_rise_k"],
+            rejected_k=trial["max_rise_k"], written=result["written"], artifacts=brief["artifacts"],
+            independent_review=brief["independent_review"], risk=result["failure"],
+            dominant_by_pitch_um=dominant, next=brief["next"], evidence=f"{key}/sources.json",
+        )
+    source = Path("output/composition-modules/corner")
+    old, new, loaded = [
+        read(p / "blocked.json")["design"] for p in (source / "can", root / "can", root / "can20")
+    ]
+    assert read(source / "quad_two/blocked.json")["design"] == read(root / "quad_two/blocked.json")["design"]
+    assert old["mixed_cases"] == new["mixed_cases"] != loaded["mixed_cases"]
+    assert old["schematic"] == new["schematic"] == loaded["schematic"]
+    assert old["solution"]["board"] == new["solution"]["board"]
+    assert new["solution"] == loaded["solution"]
+    changed, = [a["net"] for a, b in zip(old["solution"]["routes"], new["solution"]["routes"], strict=True) if a != b]
+    assert old["solution"]["process_search"]["after"][changed]["slits"]
+    repair, = [x for x in new["solution"]["process_search"]["edits"] if "widened_end" in x]
+    assert repair["net"] == changed
+    for design in (new, loaded):
+        trial, = design["thermal_search"]["trials"]
+        owner, pin = trial["heated_contact"].split(".")
+        unit, rail = trial["contact"].split(".")
+        assert owner == unit and pin != rail
+        board = design["solution"]["board"]
+        part, = [p for p in board["parts"] if p["id"] == owner]
+        assert part["bind"][pin] not in board["rules"]["width_um"]
+        assert part["bind"][rail] in board["rules"]["width_um"]
+        assert {e["net"] for e in trial["widths"]} <= set(part["bind"].values()) & set(board["rules"]["width_um"])
+    return controls
+
+
+def _confirmation_guards(exe, reference, api):
+    """Mutate only a private copy of a module introduced by the proposed edit."""
+    import os
+    from shutil import copytree
+    from tempfile import TemporaryDirectory
+
+    log = read(reference / "edit/session.json")
+    parent = reference.parent / log["parent"]
+    step = log["step"]
+    with TemporaryDirectory() as tmp:
+        lib = copytree("library", Path(tmp) / "library")
+        rc = lib / "modules/rc/1.0.0.json"
+        original = rc.read_bytes()
+        with subprocess.Popen(
+            [exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            env=dict(os.environ, AIEDA_LIBRARY=str(lib)),
+        ) as proc:
+            try:
+                c = branch_048.Client(proc)
+                opened = c.call(dict(op="review_open", package=read(parent / "input.json")))
+                base = opened["revision"]
+                assert base == step["from"]
+                preview = dict(op="review_move", step=step, preview=True)
+                checks = {}
+                for mode in ("parent", "guard", "order", "library", "unguarded"):
+                    proposed = c.call(preview)
+                    move = proposed["next"]
+                    assert proposed["revision"] == log["preview"]["revision"]
+                    if mode == "parent":
+                        c.call(dict(move, step=dict(step, **{"from": proposed["revision"]})), fail=True)
+                        c.call(dict(op="review_read", revision=proposed["revision"]), fail=True)
+                    elif mode == "guard":
+                        c.call(dict(move, expected="0" * 64), fail=True)
+                    elif mode == "order":
+                        changes = list(reversed(step["changes"]))
+                        assert patched(read(parent / "input.json"), changes) == read(reference / "input.json")
+                        c.call(dict(move, step=dict(step, changes=changes)), fail=True)
+                    elif mode == "library":
+                        data = read(rc)
+                        resistor = data["params"]["resistor"]
+                        resistor["default"] = resistor["choices"][-1]
+                        save(rc, data)
+                        changed = c.call(move)
+                        assert changed["status"] == "rejected" and changed["committed"] is False
+                        rc.write_bytes(original)
+                    else:
+                        direct = c.call(dict(op="review_move", step=step))
+                        assert direct["committed"] and "preview_reused" not in direct
+                        c.call(direct["next"])
+                    checks[mode] = c.get(base)
+                c.call(dict(op="review_close", revision=base))
+            finally:
+                proc.stdin.close()
+    return dict(opened=opened, checks=checks, rejection=changed, direct=direct,
+                transport=c.rows, mcp=api.pipe_cost(c.rows))
+
+
+def _confirmation_inputs():
+    archived = Path("output/composition-modules")
+    return {
+        key: archived / ("corner" if key == "quad10" else "screen") / key
+        for key in ("quad10", "load20", "bus_filter", "buffer_filter")
+    }
+
+
+def _same_files(a, b):
+    def files(root):
+        return {p.relative_to(root) for p in root.rglob("*") if p.is_file()}
+
+    paths = files(a)
+    assert paths == files(b) and paths
+    assert all((a / p).read_bytes() == (b / p).read_bytes() for p in paths)
+
+
+def _confirmation_summary(folder, session, seconds):
+    log = read(folder / session / "session.json")
+    proof = read(folder / session / "independent.json")
+    return dict(
+        revision=log["committed"]["revision"], restored=log["restored"]["revision"],
+        mcp=log["mcp"], cold=log["cost"], independent_s=seconds,
+        checks=_edit_checks(proof), files=len(read(folder / session / "cold/receipt.json")["entries"]),
+    )
+
+
+def _collect_confirmations(root, scratch, plan, seconds, guards):
+    from shutil import copytree, copy2
+
+    summary = dict(frozen=plan["frozen"], edits={}, guards=guards["mcp"])
+    save(root / "guards.json", guards)
+    for key, ref in _confirmation_inputs().items():
+        folder = scratch / key
+        out = root / key
+        # The earlier screen load pair predates the revised copper search.
+        # Record a new same-build control for this one target.
+        if key == "load20":
+            for name in ("package", "edit/cold"):
+                copytree(folder / name, out / name)
+            for name in ("input", "build", "independent", "audit"):
+                copy2(folder / f"{name}.json", out)
+            ref = out
+        summary["edits"][key] = {}
+        for mode in ("edit", "confirm"):
+            _same_files(ref / "edit/cold", folder / mode / "cold")
+            save(out / f"{mode}.json", read(folder / mode / "session.json"))
+            summary["edits"][key][mode] = _confirmation_summary(folder, mode, seconds[key][mode])
+    save(root / "summary.json", summary)
+
+
+def compare_confirmations(root, api, exe, before):
+    """Rebuild the same MCP and cold transactions with two frozen executables."""
+    from shutil import copytree, copy2
+    from tempfile import TemporaryDirectory
+    import module_heat
+
+    assert __debug__ and not root.exists()
+    bpe = hardware_037.tokenizer()
+    refs = _confirmation_inputs()
+    plan = dict(
+        before=api.fingerprint(before), frozen=api.fingerprint(exe),
+        confirmations={k: sha(v / "edit/session.json") for k, v in refs.items()},
+        inputs={k: sha256(enc(q)).hexdigest() for k, q in _heat_inputs().items()},
+        tokenizer=bpe.name if bpe else None,
+    )
+    save(root / "freeze.json", plan)
+    with TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        seconds = {}
+        for key, ref in refs.items():
+            source = read(ref / "edit/session.json")
+            parent = source["parent"]
+            if not (work / parent).exists():
+                original = (refs["quad10"].parent if key == "load20" else ref.parent) / parent
+                copytree(original / "package", work / parent / "package")
+                copy2(original / "input.json", work / parent)
+            target = work / key
+            if key == "load20":
+                _two_face_project(before, target, read(ref / "input.json"), api, bpe, plan["before"])
+            else:
+                copytree(ref / "package", target / "package")
+                copy2(ref / "input.json", target)
+            seconds[key] = {}
+            for mode, program in (("edit", before), ("confirm", exe)):
+                result = exchange(program, work / parent, target, source["step"], bpe, api, mode)
+                seconds[key][mode] = result["independent_s"]
+        guards = _confirmation_guards(exe, refs["buffer_filter"], api)
+        assert api.fingerprint(before) == plan["before"] and api.fingerprint(exe) == plan["frozen"]
+        _collect_confirmations(root, work, plan, seconds, guards)
+    for key, q in _heat_inputs().items():
+        result = _two_face_project(exe, root / key, q, api, bpe, plan["frozen"])
+        save(root / key / "result.json", result)
+    _extended_foil(root, api, exe, bpe, names=plan["inputs"])
+    module_heat.rejected_sources(root, api, exe)
+    _confirm_blocked(root, api, plan["frozen"], exe)
+    assert api.fingerprint(exe) == plan["frozen"]
+    return two_face_check(root, api)
+
+
+def _audit_confirmations(root, api, plan, summary):
+    refs = _confirmation_inputs()
+    assert set(summary["edits"]) == set(plan["confirmations"]) == set(refs)
+    baseline = read(refs["quad10"].parent / "freeze.json")["frozen"]
+    assert plan["before"]["library_json"] == plan["frozen"]["library_json"] == baseline["library_json"]
+    assert plan["before"]["executable"] != plan["frozen"]["executable"]
+    results = {}
+    for key, ref in refs.items():
+        assert plan["confirmations"][key] == sha(ref / "edit/session.json")
+        original = read(ref / "edit/session.json")
+        parent = refs["quad10"].parent if key == "load20" else ref.parent
+        target = root / key if key == "load20" else ref
+        if key == "load20":
+            build = read(target / "build.json")
+            assert build["frozen"] == plan["before"]
+            assert read(target / "input.json") == read(ref / "input.json")
+            assert api.audit(target / "package")["checks"] == read(target / "audit.json")["checks"]
+        a, b = (read(root / key / f"{k}.json") for k in ("edit", "confirm"))
+        assert a["parent"] == b["parent"] == original["parent"]
+        assert a["step"] == b["step"] and a["step"]["changes"] == original["step"]["changes"]
+        assert a["preview"]["impact"] == b["preview"]["impact"]
+        for log in (a, b):
+            assert log["preview"]["next"] == dict(op="review_move", step=log["step"], expected=log["committed"]["revision"])
+            assert not log["preview"]["committed"] and log["committed"]["committed"]
+            assert log["preview"]["head"] == log["restored"]["revision"]
+            assert log["committed"]["head"] == log["cold"]["revision"]
+            assert log["committed"].get("layout_reused", False) == (key == "load20")
+        assert b["committed"]["preview_reused"] is True and "preview_reused" not in a["committed"]
+        for x, y in zip(a["transport"], b["transport"], strict=True):
+            assert x["op"] == y["op"] and x["query_bytes"] == y["query_bytes"]
+        proof = audit_edit(target, parent_root=parent, log=b)
+        cold = target / "edit/cold"
+        for mode, log in (("edit", a), ("confirm", b)):
+            row = summary["edits"][key][mode]
+            assert log["mcp"] == row["mcp"] == api.pipe_cost(log["transport"])
+            assert log["mcp"]["calls"] == 6 and log["cost"] == row["cold"]
+            assert log["committed"]["revision"] == row["revision"] == proof["identity"]["revision"]
+            assert row["restored"] == log["step"]["from"] == log["restored"]["revision"]
+            assert row["checks"] == _edit_checks(proof) and set(row["checks"].values()) == {"PASS"}
+            assert row["files"] == len(read(cold / "receipt.json")["entries"])
+            for label in ("preview", "cold", "opened", "restored"):
+                assert "preview_reused" not in log[label]
+            for label in ("preview", "committed", "cold", "opened", "restored"):
+                source = parent / log["parent"] / "package" if label in ("opened", "restored") else cold
+                branch_048.bound_files(log[label], source)
+        results[key] = dict(
+            revision=row["revision"], restored=row["restored"], files=row["files"],
+            checks=row["checks"], scope="digital_only", evidence=f"{key}/confirm.json",
+        )
+    guards = read(root / "guards.json")
+    assert summary["guards"] == guards["mcp"] == api.pipe_cost(guards["transport"])
+    assert sum(r["error"] for r in guards["transport"]) == 4
+    assert set(guards["checks"]) == {"parent", "guard", "order", "library", "unguarded"}
+    assert guards["rejection"]["rejection"] == "E_HDI preview declaration changed"
+    assert guards["direct"]["committed"] and "preview_reused" not in guards["direct"]
+    branch_048.bound_files(guards["direct"], refs["buffer_filter"] / "edit/cold")
+    for reply in [guards["opened"], guards["rejection"], *guards["checks"].values()]:
+        branch_048.bound_files(reply, refs["buffer_filter"].parent / "buffer/package")
+    return results
+
+
 def compare_parent_layout(root, api, exe=None):
     """Repeat the same guarded edit with a second program, preserving both sessions."""
     target = root / "load20"
@@ -2404,10 +2706,7 @@ def compare_parent_layout(root, api, exe=None):
     assert report["result"]["cold"] == actual["cost"]
     for field in ("revision", "restored", "impact", "files", "checks"):
         assert report["result"][field] == original["edits"]["load20"][field]
-    for f in (target / "edit/cold").rglob("*"):
-        if f.is_file():
-            copy = target / "reuse/cold" / f.relative_to(target / "edit/cold")
-            assert copy.read_bytes() == f.read_bytes()
+    _same_files(target / "edit/cold", target / "reuse/cold")
     if not exe:
         proof = audit_edit(target, "reuse")
         assert proof["fabrication"]["identity"]["revision"] == report["result"]["revision"]
@@ -2586,6 +2885,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if "confirmations" in plan:
+        return dict(edits=_audit_confirmations(root, api, plan, summary),
+                    blocked=_check_heat_control(root, api, plan))
     if "reference" in plan:
         results = _corner_archive(root, api, plan, summary)
         _verify_transactions(root, summary, api, include_controls=False)

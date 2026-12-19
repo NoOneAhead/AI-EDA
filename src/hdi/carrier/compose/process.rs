@@ -75,6 +75,42 @@ fn proposals(b: &Board, r: &Run, i: usize) -> Vec<Run> {
     options
 }
 
+// A long rail may have clearance at the slit but not at the other end.
+// Preserve the entire centreline and the original width on the far leg.
+// Only try these after the existing single-edge and bend alternatives.
+fn widen_ends(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    let (a, z, layer) = r.lines[i];
+    let old = b.trace_width(r, i);
+    let limit = spread_limit(b, &r.net, old);
+    if b.n() != 2 || limit <= old || (a.0 != z.0 && a.1 != z.1) {
+        return vec![];
+    }
+    let mut options = Vec::new();
+    for steps in [2, 4, 8] {
+        let span = steps * b.d.gap;
+        if a.taxicab(z) <= span + b.d.gap {
+            continue;
+        }
+        for (near, far) in [(a, z), (z, a)] {
+            let cut = near.plus(Pt(
+                (far.0 - near.0).signum() * span,
+                (far.1 - near.1).signum() * span,
+            ));
+            let mut split = r.clone();
+            split.lines[i] = (near, cut, layer);
+            if let Some(&width) = r.width_um.get(&i) {
+                split.width_um.insert(split.lines.len(), width);
+            }
+            split.lines.push((cut, far, layer));
+            for width in ((old + 50)..=limit).step_by(50) {
+                split.width_um.insert(i, width);
+                options.push(split.clone());
+            }
+        }
+    }
+    options
+}
+
 // The full surface search has a shared trial limit. For competing nets
 // discard proposals that cannot reach a witness or violate another net's
 // clearance. These are search hints only. A survivor still needs the full
@@ -140,7 +176,7 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
             }
             // Only spend the remaining trial budget on joint movement
             // after the existing single-stroke proposals are exhausted.
-            for generate in [proposals, seams::repair::signal_bends] {
+            for generate in [proposals, seams::repair::signal_bends, widen_ends] {
                 for i in 0..prior.lines.len() {
                     if !near(prior, b, i, &issues) {
                         continue;
@@ -156,11 +192,16 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
                         if tried >= 384 || screened >= 6_000 {
                             break 'next;
                         }
-                        let wider = (proposal.lines == prior.lines).then(|| {
-                            let (a, z, layer) = proposal.lines[i];
-                            (layer, Shape::stroke(a, z, proposal.width_um[&i]))
-                        });
-                        if focus {
+                        let wider = proposal
+                            .width_um
+                            .get(&i)
+                            .filter(|&&width| width > b.trace_width(prior, i))
+                            .map(|&width| {
+                                let (a, z, layer) = proposal.lines[i];
+                                (layer, Shape::stroke(a, z, width))
+                            });
+                        let split = wider.is_some() && proposal.lines.len() > prior.lines.len();
+                        if focus || split {
                             screened += 1;
                             if !relevant(&world, prior, &proposal, i, wider, &issues) {
                                 continue;
@@ -177,7 +218,11 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
                             })
                             && pocket::safe(b, &trial, links).is_ok()
                         {
-                            edits.push(json!({"net":name,"edge":i,"after":after}));
+                            let mut edit = json!({"net":name,"edge":i,"after":after});
+                            if split {
+                                edit["widened_end"] = json!({"line":trial[idx].lines[i],"width_um":trial[idx].width_um[&i]});
+                            }
+                            edits.push(edit);
                             *runs = trial;
                             continue 'next;
                         }
@@ -204,8 +249,47 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
         )?;
     }
     let mut report = json!({"before":initial,"after":after,"scope":"Pre-probe surface estimates. Repeat CAM, DFT and load checks on final copper.","edits":edits,"tried":tried,"balance":balance});
-    if focus {
+    if focus || screened > 0 {
         report["screened"] = json!(screened);
     }
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_rail_repairs_a_slit_without_moving_the_centreline() {
+        let data = std::fs::read("output/composition-modules/corner/can/blocked.json").unwrap();
+        let report: Value = serde_json::from_slice(&data).unwrap();
+        let d = &report["design"];
+        let b =
+            Board::compile(parse(&d["solution"]["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut runs: Vec<Run> = parse(&d["solution"]["routes"]).unwrap();
+        let before = runs.clone();
+        let changes = apply(&b, &mut runs, &d["bypass"]).unwrap();
+        assert_eq!(changes["after"], json!({}));
+        let edit = &changes["edits"][0];
+        assert!(edit["widened_end"].is_object());
+        let idx = before.iter().position(|r| r.net == edit["net"]).unwrap();
+        let i: usize = parse(&edit["edge"]).unwrap();
+        let (a, z, layer) = before[idx].lines[i];
+        let (near, cut, l) = runs[idx].lines[i];
+        let &(tail, far, side) = runs[idx].lines.last().unwrap();
+        assert_eq!((layer, cut, layer), (l, tail, side));
+        assert!(matches!((near, far), ends if ends == (a, z) || ends == (z, a)));
+        assert_eq!(near.taxicab(cut) + cut.taxicab(far), a.taxicab(z));
+        assert!(b.trace_width(&runs[idx], i) > b.trace_width(&before[idx], i));
+        assert_eq!(
+            b.trace_width(&runs[idx], runs[idx].lines.len() - 1),
+            b.trace_width(&before[idx], i)
+        );
+        assert!(
+            runs.iter()
+                .zip(&before)
+                .enumerate()
+                .all(|(j, (x, y))| j == idx || x == y)
+        );
+    }
 }

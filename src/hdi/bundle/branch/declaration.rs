@@ -91,11 +91,29 @@ fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
         .collect()
 }
 
+pub(super) struct Solution {
+    full: Value,
+    receipt: String,
+    layout_reused: bool,
+}
+
+impl State {
+    fn verify_modules(&self) -> Res<()> {
+        match self.index["engine"].as_str() {
+            Some("module_assembly") => brief::modules::physical::verify(&self.design),
+            Some("mixed_capture") => carrier::mixed::verify(&self.design),
+            _ => Err("E_MODULE editable module declaration required".into()),
+        }
+    }
+}
+
 impl Branch {
     pub(super) fn recompile(
-        &self,
+        &mut self,
         raw: &Value,
-        live: bool,
+        preview: bool,
+        guarded: bool,
+        solution: Option<Solution>,
         rejected: &mut Rejection,
     ) -> Res<(Branch, Value)> {
         let step: Patch = parse(raw)?;
@@ -108,11 +126,7 @@ impl Branch {
                     .is_none_or(|v| v.iter().all(|x| x.get("shifts").is_none())),
             "1..16 changes, undo physical moves before rebuilding",
         )?;
-        match parent.index["engine"].as_str() {
-            Some("module_assembly") => brief::modules::physical::verify(&parent.design)?,
-            Some("mixed_capture") => carrier::mixed::verify(&parent.design)?,
-            _ => return Err("E_MODULE editable module declaration required".into()),
-        }
+        parent.verify_modules()?;
         let mut q = parent.index["execution"].clone();
         let rows = q["brief"]["instances"]
             .as_array_mut()
@@ -121,14 +135,33 @@ impl Branch {
             apply(rows, change)?;
         }
         require(q != parent.index["execution"], "no module changes")?;
-        // Replay and unguarded edits always start cold. Never take geometry
-        // from a client, a prior preview, or a different history branch.
-        let mut previous = parent
-            .layout
-            .as_ref()
-            .filter(|_| live)
-            .map(|layout| carrier::mixed::Previous { layout, hit: false });
-        let mut branch = Self::begin_with_layout(&q, previous.as_mut(), Some(rejected))?;
+        let req: Request = parse(&q)?;
+        let (full, receipt, layout_reused) = if let Some(saved) = solution {
+            // Re-resolve both sets of dependencies, including modules added by
+            // this edit. No candidate is supplied by the client or by replay.
+            let plan = plan_project(&req)?;
+            require(
+                saved.full["execution"] == q
+                    && saved.full["engine"] == plan["engine"]
+                    && saved.full["base_spec"] == plan["spec"]
+                    && saved.full["policy_sha256"] == plan["policy_sha256"],
+                "preview declaration changed",
+            )?;
+            (saved.full, Some(saved.receipt), saved.layout_reused)
+        } else {
+            let mut previous = parent
+                .layout
+                .as_ref()
+                .filter(|_| preview || guarded)
+                .map(|layout| carrier::mixed::Previous { layout, hit: false });
+            let full = prepare_project(&req, None, previous.as_mut())?;
+            (full, None, previous.is_some_and(|p| p.hit))
+        };
+        // Keep exact in-memory floating point values. Large reports can still
+        // be previewed and confirmed via the ordinary recomputation path.
+        let pending = (preview && full["ok"] == true && full.to_string().len() <= 8 * 1024 * 1024)
+            .then(|| full.clone());
+        let mut branch = Self::from_review(req, full, Some(rejected))?;
         require(
             branch.library_hash == self.library_hash,
             "footprints changed",
@@ -150,8 +183,29 @@ impl Branch {
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         let mut result = next.report("candidate");
         result["recompiled"] = json!(true);
-        if previous.is_some_and(|p| p.hit) {
+        if layout_reused {
             result["layout_reused"] = json!(true);
+        }
+        if let Some(receipt) = receipt {
+            next.verify_modules()?;
+            // from_review reprojects the editable sheets and renders CAM.
+            // The receipt binds every file, including those outside the board key.
+            require(
+                result["receipt_sha256"] == receipt,
+                "preview package changed",
+            )?;
+            result["preview_reused"] = json!(true);
+        }
+        if let Some(full) = pending {
+            self.preview = Some(Preview {
+                step: raw.to_string(),
+                revision: parse(&result["revision"])?,
+                prepared: Prepared::Modules(Solution {
+                    full,
+                    receipt: parse(&result["receipt_sha256"])?,
+                    layout_reused,
+                }),
+            });
         }
         Ok((branch, result))
     }
@@ -160,6 +214,49 @@ impl Branch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn confirmation_rechecks_dependencies_and_can_only_consume_one_preview() {
+        let root = "output/composition-modules/screen";
+        let input = |path: &str| {
+            let bytes = std::fs::read(format!("{root}/{path}")).unwrap();
+            serde_json::from_slice::<Value>(&bytes).unwrap()
+        };
+        let mut b = Branch::begin(&input("buffer/input.json")).unwrap();
+        let step = input("buffer_filter/edit/session.json")["step"].clone();
+        let original = b.current.index.clone();
+        let preview = b.advance(&step, true, None, false).unwrap();
+        let expected = preview["revision"].as_str().unwrap();
+        assert_eq!(b.current.index, original);
+        for field in ["base_spec", "receipt"] {
+            let Prepared::Modules(proposal) = &mut b.preview.as_mut().unwrap().prepared else {
+                panic!("missing module solution");
+            };
+            if field == "receipt" {
+                proposal.receipt.clear();
+            } else {
+                proposal.full[field] = Value::Null;
+            }
+            let rejected = b.advance(&step, false, Some(expected), false).unwrap();
+            assert_eq!(rejected["status"], "rejected");
+            assert_eq!(b.current.index, original);
+            assert!(b.preview.is_none() && b.undo.is_none());
+            assert_eq!(
+                b.advance(&step, true, None, false).unwrap()["revision"],
+                expected
+            );
+        }
+        let committed = b.advance(&step, false, Some(expected), false).unwrap();
+        assert_eq!(committed["preview_reused"], true);
+        assert_eq!(committed["receipt_sha256"], preview["receipt_sha256"]);
+        assert!(b.preview.is_none());
+        let mut live = Live(Some(b));
+        let restored = live.request(&committed["next"]).unwrap();
+        assert_eq!(restored["revision"], original["revision"]);
+        let cold = live.request(&preview["next"]).unwrap();
+        assert!(cold.get("preview_reused").is_none());
+        assert_eq!(cold["receipt_sha256"], preview["receipt_sha256"]);
+    }
 
     #[test]
     fn malformed_add_cannot_poison_later_bind_or_set() {

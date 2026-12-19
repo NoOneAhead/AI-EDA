@@ -1,4 +1,4 @@
-"""Independent finite-volume assembly from delivered Gerber and drill commands.
+"""Thermal checks using delivered Gerber and drill commands or exported systems.
 
 Uses the HDI thin-sheet assumptions. Only the electrical loss distribution
 comes from the native solve. This is a numerical check, not a junction model.
@@ -116,6 +116,130 @@ def deposit(pins, holes, conditions, shape):
         )
     assert abs(watts.sum() - fsum(conditions["watts"].values())) < 1e-12
     return watts
+
+
+def source_contributions(query, result):
+    """Attribute one converged hotspot at fixed losses using the symmetric heat matrix."""
+    from rails_033 import review
+
+    start = perf_counter()
+    board, c = query["board"], query["conditions"]
+    assert result["converged"] and c["heat_model"] == result["heat_model"] == "slices"
+    stats = review(result, c, dot=energy_dot)
+    system, losses = result["heat_system"], result["joule_map"]
+    shape = tuple(losses["shape"])
+    pitch = c["pitch_um"]
+    assert shape == (len(board["copper"]), board["size"][1] // pitch, board["size"][0] // pitch)
+    hot = int(np.argmax(result["rise_k"]))
+    layer, y, x = map(int, np.unravel_index(hot, shape))
+    assert result["hotspot"][:2] == [[x * pitch + pitch // 2, y * pitch + pitch // 2], layer + 1]
+
+    # The conductance graph and boundary shunts define a symmetric operator.
+    # Solve for a unit load at the hottest cell. Its dot product with each
+    # actual source vector gives that source's contribution at this cell.
+    unit = np.zeros(len(system["rhs"]))
+    unit[hot] = 1
+    weight, check = direct(system["edges"], unit, system["shunt"], dot=energy_dot, ordering="MMD_AT_PLUS_A")
+    assert weight.min() >= 0 and abs(energy_dot(weight, system["shunt"]) - 1) < 1e-8
+    total = np.array(losses["watts"])
+    assert abs(total.sum() - result["copper_w"]) < 1e-8 and total.min() >= 0
+    copper_k = energy_dot(weight, total)
+    holes = {tuple(v["at"]) for r in query["routes"] for v in r["vias"]}
+    parts = {}
+    for p in board["parts"]:
+        ref = p["id"]
+        watts = {k: v for k, v in c["watts"].items() if k.startswith(ref + ".")}
+        if not watts:
+            continue
+        pkg = p["package"]
+        face = shape[0] if p["bottom"] else 1
+        pins = {}
+        for pin, _, _, (dx, dy), key in pkg["sites"]:
+            name = ref + "." + pin
+            if name in watts:
+                land = pkg["lands"][key]
+                assert land["rect"] and not land.get("pth_um")
+                pos = geo.rb.pose((*p["at"], face, p["rot"]), dx, dy, *land["size"])
+                pins[name] = (face, *pos, p["bind"][pin])
+        power = deposit(pins, holes, dict(c, watts=watts), shape).ravel()
+        total += power
+        parts[ref] = dict(mpn=p["mpn"], watts=fsum(watts.values()), rise_k=energy_dot(weight, power))
+    assert np.max(np.abs(total - system["rhs"])) < 1e-10
+    delta = copper_k + fsum(d["rise_k"] for d in parts.values()) - result["max_rise_k"]
+    assert abs(delta) < 1e-5
+    return dict(parts=parts, copper_k=copper_k, copper_w=result["copper_w"], delta_k=delta,
+                residual=check["residual_inf"], thermal=stats["thermal"], max_delta_v=stats["max_delta_v"],
+                seconds=perf_counter() - start)
+
+
+def _loss_queries(folder):
+    """Use the rejected, widened board, preserving every source, load and limit."""
+    source = read(folder / "blocked.json")["design"]
+    corner = source["thermal_search"]["case"]
+    c = source["mixed_cases"]["cases"][corner]["conditions"]
+    foil = read(folder / "foil.json")
+    trial = foil["access"]["reply"]
+    answers = [foil["widened_nominal"]["reply"], read(folder / "mesh.json")["400"]["reply"]]
+    for a in answers:
+        conditions = dict(c, pitch_um=a["pitch_um"], plane_refinement=a["plane_refinement"])
+        q = dict(op="rail_audit", board=trial["board"], routes=trial["routes"], conditions=conditions,
+                 detail=True, matrices=True, joule_map=True)
+        yield q, a
+
+
+def rejected_sources(root, api, exe=None):
+    """Recompute the rejected copper's hotspot shares. Never issue a release verdict."""
+    from math import isclose
+
+    frozen = read(root / "freeze.json")
+    if exe:
+        assert api.fingerprint(exe) == frozen["frozen"]
+        bpe = api.hardware_037.tokenizer()
+    for name in frozen["inputs"]:
+        folder = root / name
+        path = folder / "sources.json"
+        stored = read(path) if path.exists() else None
+        assert stored is not None or exe
+        rows = []
+        for i, (q, grid) in enumerate(_loss_queries(folder)):
+            c = q["conditions"]
+            stamp = dict(
+                frozen=frozen["frozen"], input_sha256=sha256(enc(q)).hexdigest(),
+                hotspot=grid["hotspot"], peak_k=grid["max_rise_k"], pitch_um=c["pitch_um"],
+            )
+            if stored is not None:
+                assert stored[i]["stamp"] == stamp
+            if exe:
+                answer, cost = api.measure(exe, q, None, bpe)
+                assert answer["hotspot"] == grid["hotspot"] and answer["board"] == grid["board"]
+                assert answer["max_rise_k"] == grid["max_rise_k"]
+                ref = source_contributions(q, answer)
+                if stored is not None:
+                    assert stored[i]["contributions"] == dict(ref, seconds=stored[i]["contributions"]["seconds"])
+                rows.append(dict(stamp=stamp, cost=cost, contributions=ref))
+            else:
+                ref = stored[i]["contributions"]
+            assigned = {}
+            for contact, power in c["watts"].items():
+                owner = contact.split(".")[0]
+                assigned[owner] = assigned.get(owner, 0.) + power
+            parts = ref["parts"]
+            assert assigned.keys() == parts.keys() and isclose(ref["copper_w"], grid["copper_w"])
+            devices = {p["id"]: p["mpn"] for p in q["board"]["parts"]}
+            for key, row in parts.items():
+                assert row["mpn"] == devices[key] and isclose(assigned[key], row["watts"])
+                assert row["rise_k"] >= 0
+            total = fsum(d["rise_k"] for d in parts.values()) + ref["copper_k"]
+            assert abs(total - grid["max_rise_k"] - ref["delta_k"]) < 1e-10
+            assert abs(ref["delta_k"]) < 1e-5 and ref["residual"] < 1e-8
+            assert ref["thermal"]["max_delta_k"] < 1e-5 and ref["max_delta_v"] < 1e-7
+        if stored is None:
+            assert len(rows) == 2
+            save(path, rows)
+        else:
+            assert len(stored) == 2
+    if exe:
+        assert api.fingerprint(exe) == frozen["frozen"]
 
 
 def solve(folder, query, result, subdivisions=8):

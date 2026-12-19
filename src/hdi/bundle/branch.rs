@@ -70,16 +70,25 @@ struct Branch {
     failure: Option<diagnostic::Snapshot>,
 }
 
-// At most one trusted preview per live branch. The step includes the parent
-// revision, ordered shifts and budget. Never retain an entire candidate board.
+// One single-use proposal per live branch. Physical shifts retain only their
+// rail cases. Declaration edits can confirm a solved, unpublished project.
+enum Prepared {
+    Rails(fabrication::Batch),
+    Modules(declaration::Solution),
+}
 struct Preview {
-    step: Value,
+    step: String,
     revision: String,
-    cases: fabrication::Batch,
+    prepared: Prepared,
 }
 impl Preview {
-    fn matching(self, raw: &Value, expected: Option<&str>) -> Option<fabrication::Batch> {
-        (expected == Some(self.revision.as_str()) && self.step == *raw).then_some(self.cases)
+    fn matching(self, raw: &Value, expected: Option<&str>) -> Option<Prepared> {
+        // Use exactly the encoding used by lineage, including signed zero.
+        if expected != Some(self.revision.as_str()) {
+            return None;
+        }
+        let encoded = raw.to_string();
+        (self.step == encoded).then_some(self.prepared)
     }
 }
 // A rejection keeps only compact diagnostics. The parent package and the
@@ -190,23 +199,19 @@ impl State {
 
 impl Branch {
     fn begin(package: &Value) -> Res<Self> {
-        Self::begin_with_layout(package, None, None)
-    }
-
-    fn begin_with_layout(
-        package: &Value,
-        previous: Option<&mut carrier::mixed::Previous<'_>>,
-        rejected: Option<&mut Rejection>,
-    ) -> Res<Self> {
-        let (req, mut full) = if package["op"] == "stack_search" {
+        let (req, full) = if package["op"] == "stack_search" {
             let (_, solution) = lamination::search(package)?;
             let proposal = solution.ok_or("E_PACKAGE no valid stack to edit")?;
             (proposal.req, proposal.full)
         } else {
             let req: Request = parse(package)?;
-            let full = prepare_project(&req, None, previous)?;
+            let full = prepare(&req)?;
             (req, full)
         };
+        Self::from_review(req, full, None)
+    }
+
+    fn from_review(req: Request, mut full: Value, rejected: Option<&mut Rejection>) -> Res<Self> {
         if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
             if let Some(reason) = rejected {
                 reason.capture(&full);
@@ -459,14 +464,19 @@ impl Branch {
             ..Default::default()
         };
         let prior = self.preview.take().and_then(|p| p.matching(raw, expected));
-        let mut trace = fabrication::EditReview::new(preview, prior, profile);
+        let (cases, solution) = match prior {
+            Some(Prepared::Rails(batch)) => (Some(batch), None),
+            Some(Prepared::Modules(solved)) => (None, Some(solved)),
+            None => (None, None),
+        };
+        let mut trace = fabrication::EditReview::new(preview, cases, profile);
         self.failure = None;
         let mut rejected = Rejection::default();
         let mut origin = None;
         let attempt = if let Some(step) = &step {
             self.attempt(step, raw, &mut meter, &mut trace)
         } else {
-            self.recompile(raw, preview || expected.is_some(), &mut rejected)
+            self.recompile(raw, preview, expected.is_some(), solution, &mut rejected)
                 .map(|(b, result)| {
                     origin = Some((b.req, b.provenance));
                     (b.current, result)
@@ -524,12 +534,12 @@ impl Branch {
             }
         };
         trace.report(&mut result);
-        if preview && result["ok"] == true {
+        if step.is_some() && preview && result["ok"] == true {
             let revision = parse(&result["revision"])?;
             self.preview = trace.finish().map(|cases| Preview {
-                step: raw.clone(),
+                step: raw.to_string(),
                 revision,
-                cases,
+                prepared: Prepared::Rails(cases),
             });
         }
         if step.is_some() {
@@ -679,8 +689,8 @@ mod tests {
         let step = json!({"from":"parent","shifts":[{"id":"J","delta_um":[50,10]}],"budget":30});
         let preview = || Preview {
             revision: "target".into(),
-            step: step.clone(),
-            cases: Default::default(),
+            step: step.to_string(),
+            prepared: Prepared::Rails(Default::default()),
         };
         assert!(preview().matching(&step, Some("target")).is_some());
         assert!(preview().matching(&step, None).is_none());
