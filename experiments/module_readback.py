@@ -14,7 +14,7 @@ import readback_034 as rb
 
 
 def device(name):
-    assert re.fullmatch(r"[A-Za-z0-9_-]+", name)
+    assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}", name)
     for group in (
         "",
         "power/devices",
@@ -80,25 +80,53 @@ def mux_pins(item, part, ir):
     return allocated
 
 
-def declarations(brief, live, *, attached=False):
-    """Reconstruct each pad from local module data, without using the router's netlist."""
-    spec, board = live["source"], live["board"]
-    assert spec["op"] == ("mixed_capture" if attached else "module_assembly")
-    assert (
-        spec["size_um"] == board["size"] == [round(x * 1000) for x in brief["size_mm"]]
-    )
-    assert len(board["copper"]) == spec["layers"] == brief["layers"]
-    ir = spec["composition"]["ir"]
-    assert spec["composition"]["instances"] == brief["instances"]
-    nets = defaultdict(list)
-    tests, nc, roles, anchors = set(), [], [], []
-    cards, bom, positions, kinds = {}, {}, {}, {}
-    actual = {p["id"]: p for p in board["parts"]}
-    assert len(actual) == len(board["parts"])
-    owners = {}
+def _catalog_part(item):
+    """Decode aliases from the sealed pin table, never the generated BOM."""
+    assert item.keys() <= {"id", "mpn", "bind", "roles", "mux", "bypass"}
+    card, _ = device(item["mpn"])
+    pins = card["pins"]
+    leaf = dict(ref=item["id"], mpn=item["mpn"], pins=[])
+    bindings, roles = dict(item["bind"]), dict(item.get("roles", {}))
+    for p in pins:
+        index = str(p["number"])
+        aliases = {p["name"], index}
+        (key,) = aliases.intersection(bindings)
+        net = bindings.pop(key)
+        assert net == "-" or re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,31}", net)
+        leaf["pins"].append(net)
+        if aliases.intersection(roles):
+            (key,) = aliases.intersection(roles)
+            role = roles.pop(key)
+            assert p["role"] == "passive" and card["parameters"]["type"] == "connector"
+            assert net != "-" and (
+                role in ("ground", "output")
+                or re.fullmatch(r"source\(\d+(?:\.\d{1,3})?V\)", role)
+            )
+            leaf.setdefault("roles", {})[index] = role
+    assert not bindings and not roles and bool(leaf.get("roles")) == ("roles" in item)
+    if "mux" in item:
+        assert any(p["role"] == "gpio" for p in pins)
+        leaf["mux"] = True
+    if "bypass" in item:
+        leaf["bypass"] = item["bypass"]
+    return leaf
+
+
+def _leaves(brief, ir, attached, tests):
+    rows = brief["instances"]
+    assert len(rows) == len({x["id"] for x in rows})
+    devices = [x for x in rows if "mpn" in x]
+    children = [x for x in rows if "mpn" not in x]
+    root = dict(id="project_root", version="1.0.0", ports={}, instances=[], parts=[])
+    exposed = set()
+    for item in devices:
+        part = _catalog_part(item)
+        root["parts"].append(part)
+        exposed.update(set(part["pins"]) - {"-"})
+        yield item, "", "root", {n: n for n in exposed}, {}, [part]
     extensions = {}
     if attached:
-        for item in brief["instances"]:
+        for item in children:
             name = item["module"]
             assert re.fullmatch(r"[A-Za-z0-9_]+", name) and re.fullmatch(
                 r"=\d+\.\d+\.\d+", item["requires"]
@@ -106,7 +134,7 @@ def declarations(brief, live, *, attached=False):
             m = read(Path("library/modules") / name / (item["requires"][1:] + ".json"))
             for pin, role in m.get("constraints", {}).get("host_ports", {}).items():
                 assert extensions.setdefault(pin, role) == role
-    for item in brief["instances"]:
+    for item in children:
         name, label = item["module"], item["id"]
         assert re.fullmatch(r"[A-Za-z0-9_]+", name)
         assert re.fullmatch(r"=\d+\.\d+\.\d+", item["requires"])
@@ -117,17 +145,23 @@ def declarations(brief, live, *, attached=False):
             and module["version"] == version
             and not module.get("instances")
         )
+        child = dict(deepcopy(item), prefix=label + "_")
+        child.pop("mux", None)
+        root["instances"].append(child)
         if attached:
             c = module.get("constraints", {})
             if "vector" in c:
                 v = c["vector"]
-                length = len(item["bind"][v["name"]])
+                vector = child["bind"].pop(v["name"])
+                length = len(vector)
                 assert v["min"] <= length <= v["max"]
                 for i in range(1, length + 1):
+                    child["bind"][f"{v['name']}{i}"] = vector[i - 1]
                     module["ports"][f"{v['name']}{i}"] = v["role"]
             if c.get("provider") == "mcu_design":
                 assert module["ports"].keys().isdisjoint(extensions)
                 module["ports"].update(extensions)
+        exposed.update(child["bind"].values())
         lock = ir["hierarchy"]["lock"][name]
         assert lock["digest"] == canonical(module) and lock["version"] == version
         if attached and module.get("constraints", {}).get("provider"):
@@ -146,10 +180,39 @@ def declarations(brief, live, *, attached=False):
             assert v in module["params"][k]["choices"]
         inst = ir["hierarchy"]["instances"][scope]
         assert inst["nets"] == wires and inst["parameters"] == dict(params, i=0)
-        for leaf in module["parts"]:
+        yield item, prefix, scope, wires, params, module["parts"]
+    if devices:
+        root["globals"] = sorted(exposed)
+        assert ir["hierarchy"]["lock"]["project_root"] == dict(
+            digest=canonical(root), version="1.0.0", deprecated=False
+        )
+        assert ir["hierarchy"]["instances"]["root"]["nets"] == {n: n for n in exposed}
+
+
+def declarations(brief, live, *, attached=False):
+    """Reconstruct each pad from local module data, without using the router's netlist."""
+    spec, board = live["source"], live["board"]
+    assert spec["op"] == ("mixed_capture" if attached else "module_assembly")
+    assert (
+        spec["size_um"] == board["size"] == [round(x * 1000) for x in brief["size_mm"]]
+    )
+    assert len(board["copper"]) == spec["layers"] == brief["layers"]
+    ir = spec["composition"]["ir"]
+    assert spec["composition"]["instances"] == brief["instances"]
+    nets = defaultdict(list)
+    tests, nc, roles, anchors = set(), [], [], []
+    cards, bom, positions, kinds = {}, {}, {}, {}
+    actual = {p["id"]: p for p in board["parts"]}
+    assert len(actual) == len(board["parts"])
+    owners = {}
+    for item, prefix, scope, wires, params, leaves in _leaves(
+        brief, ir, attached, tests
+    ):
+        for leaf in leaves:
             ref = prefix + leaf["ref"]
             assert ref not in bom
             owners[ref] = scope
+            assert ir["identity"][ref] == scope + "/" + leaf.get("id", leaf["ref"])
             mpn = leaf["mpn"]
             if mpn.startswith("$"):
                 mpn = params[mpn[1:]]
@@ -277,7 +340,7 @@ def explicit_trees(board, routes, nets, library, channels):
         # Collinearity on the opposite layer is never sufficient.
         for (a, b), (c, d), face in r["lines"]:
             for x, y, layer in graph:
-                if face == layer and (x-a)*(d-b) == (y-b)*(c-a):
+                if face == layer and (x - a) * (d - b) == (y - b) * (c - a):
                     if min(a, c) <= x <= max(a, c) and min(b, d) <= y <= max(b, d):
                         connect((x, y, layer), (a, b, layer))
         todo, seen = [next(iter(graph))], set()
@@ -693,7 +756,7 @@ def stack_selection(history, index, live, src, review):
     assert isclose(margin, row["drill_margin_um"]) and margin >= drill_floor
     choice = q["choices"][chosen]
     brief = base["brief"]
-    (host,) = [v for v in brief["instances"] if v["module"] == "spi_host"]
+    (host,) = [v for v in brief["instances"] if v.get("module") == "spi_host"]
     host.setdefault("params", {})["external_rail"] = choice["external_rail"]
     brief["copper_um"] = choice["copper_um"]
     brief.pop("laminate_entry", None)
@@ -797,8 +860,9 @@ def check_changes(brief, live, src, review, rows, limit, ma):
             assert "prior_corner" not in accepted
             replay = worst
         else:
-            replay = check_probe(live, review, accepted["prior_corner"], idx,
-                                 rows[idx]["rise_k"], limit)
+            replay = check_probe(
+                live, review, accepted["prior_corner"], idx, rows[idx]["rise_k"], limit
+            )
             assert replay["status"] == "screened"
         pitches = {r["pitch_um"] for r in replay["rows"]}
         assert len(trigger["rows"]) == len(pitches) == 2
@@ -831,7 +895,7 @@ def thermal_readback(brief, live, src, review):
     """Check immutable load corners, fixture copper and every recovered rail case."""
     spec = live["source"]
     intent = spec["digital"]
-    (host,) = [i for i in brief["instances"] if i["module"] == "spi_host"]
+    (host,) = [i for i in brief["instances"] if i.get("module") == "spi_host"]
     version = host["requires"].removeprefix("=")
     params = read(Path("library/modules/spi_host") / (version + ".json"))["params"]
 
@@ -1054,6 +1118,8 @@ def inspect(brief, live, receipt):
         owner, signal = named.split(".")
         device = cards[owner]
         pads = {t["name"]: str(t["number"]) for t in device["pins"]}
+        if signal.isdecimal():
+            (signal,) = [k for k, v in pads.items() if v == signal]
         pin = owner + "." + pads[signal]
         required.discard(pin)
         ref = cap.split(".")[0]

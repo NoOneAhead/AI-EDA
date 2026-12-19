@@ -1,0 +1,59 @@
+# 在一个工程里混用器件和模块
+
+AI 在 `hardware_project.brief.instances` 中给每个模块或器件分配唯一的 `id`，用相同的网名连接端口。模块仍指定 `module` 和 `requires`。器件指定本地器件库的 `mpn`，直接使用 `id` 作为位号。两者都经过层级网表、可编辑原理图、BOM、PCB、制造输出和独立复核。
+
+```json
+[
+  {"id":"io","module":"header","requires":"=1.0.0","bind":{"P":"IN","Q":"OUT","GND":"GND"}},
+  {"id":"R1","mpn":"CRCW080510K0FKEA","bind":{"1":"IN","2":"MID"}},
+  {"id":"R2","mpn":"CRCW08051K00FKEA","bind":{"A":"MID","B":"OUT"}},
+  {"id":"C1","mpn":"C0805C103F5GACTU","bind":{"1":"MID","2":"GND"}},
+  {"id":"R3","mpn":"CRCW08054K70FKEA","bind":{"1":"OUT","2":"GND"}}
+]
+```
+
+- 每个焊盘须绑定一次，可用引脚名或从 1 开始的焊盘号。未接脚显式写 `"-"`，仍受引脚角色限制。复用控制器用原有 `mux` 成组分配，待分配的 GPIO 在 `bind` 中留为 `"-"`。重名实例、位号冲突、遗漏引脚、同一焊盘两种写法和内联坐标均拒绝。
+- 外部供电、公共回流和外部信号驱动可在有源输入侧的通孔连接器上用 `roles` 指定，见[双运放级联](../examples/composition/cascade.json)。去耦电容用 `bypass` 指向电源脚，例如 `"U1.VDD"` 或 `"U1.8"`。内核校对容值、端点、电压、回流、摆放距离与走线长度。
+- 实例总数 2 至 128，最多 16 个版本化模块。独立模块板展开后最多 128 个器件。这是输入和求解边界，库中有引脚表的器件还需要封装、外形、角色与适用工艺证据。带采集控制器的 `mixed_capture` 仍要求显式外设复用、负载和电平模型。缺少模型时报告阻断。
+- 用 `review_open` 建立分支后，在原有 `review_move.step.changes` 中用 `{"op":"set","id":"R2","param":"mpn","value":"CRCW080510K0FKEA"}` 更换料号。用 `bind` 改一个端点，用 `add`、`remove` 增减器件。整组操作以当前修订为基础，预览通过后沿用响应中的 `next` 确认。撤销恢复父修订，`review_replay` 从原始声明冷算。修改不能直接提交坐标、图形或缓存的铜线。
+
+将 `$exe` 设为本轮开发程序的路径，用[完整输入](../examples/composition/ladder.json)生成工程。简报列出可用文件、待复核状态、风险和下一步。独立验证应在项目根目录使用配置好依赖的验证环境运行。
+
+```powershell
+Get-Content -Raw -Encoding utf8 examples/composition/ladder.json | & $exe hdi - --out build/ladder-demo
+python -B experiments/composition.py --audit build/ladder-demo
+```
+
+## 冻结开发实验
+
+[原始记录](../output/composition-modules/catalog/freeze.json)锁定一个 Windows 程序和 347 个 JSON 文件。程序 SHA-256 为 `13bc29e2d239718d98f4020316748367ee930b936cca91e6d6678a0620e97fe8`。沿用原预算和版本化数据，未改库。基线 `8189f2c4` 对同一批声明在入口[全部拒绝](../output/composition-modules/catalog/before.json)。本次[九份工程](../output/composition-modules/catalog/summary.json)都生成交付包，八份通过 M09、M10、M11、L2、几何和 CAM 六项独立检查。第九份保留缺口。
+
+| 设计 | 器件 / 网 | 简报调用秒 | 独立复核秒 | 结果 |
+| --- | ---: | ---: | ---: | --- |
+| 排针和分立 RC 网络 | 5 / 4 | 0.203 | 0.205 | 六项通过 |
+| R2 从 1 kΩ 换为 10 kΩ | 5 / 4 | 0.060 | 0.089 | 走线相同，六项通过 |
+| 双运放级联 | 5 / 6 | 0.101 | 0.127 | 全部用器件声明，六项通过 |
+| 第二级加反馈分压 | 7 / 7 | 0.236 | 0.157 | 新增 FB 并改变 OUT、GND，六项通过 |
+| 收发器和方向控制 | 6 / 7 | 0.141 | 0.181 | 六项通过 |
+| 换收发器并加 120 Ω 终端 | 7 / 7 | 0.073 | 0.196 | 改变两根差分信号，六项通过 |
+| 直接指定 48 脚 MCU 及去耦 | 20 / 12 | 0.440 | 0.648 | 六项通过 |
+| 再加 PA0 输入及 RC | 23 / 14 | 0.681 | 0.825 | [顶面 GND 空腔](../output/composition-modules/catalog/direct_io/independent.json)导致 M09 UNKNOWN，另五项通过 |
+| 四层 MCU、双 ADC、CAN 和按引脚接入的 RS-485 | 54 / 36 | 17.707 | 2.554 | 201 个端子，六项通过 |
+
+九次 CLI 调用输入合计 14,788 字节、5,635 Token。旧版每次响应 162 字节、36 Token，约 0.01 至 0.023 秒即拒绝。新版响应合计 9,852 字节、3,264 Token，用时 19.642 秒。详细复核另用 4.981 秒。Token 使用 `o200k_base`。每次修改实跑六次 MCP 调用，含打开、预览、确认、读差异、撤销和关闭。三组分别用时 118、347、208 ms。另用 CLI 冷算，分别用时 114、329、222 ms。三个目标工程各 20 个物理文件与独立冷算逐字节一致。分支收据包含修改历史。撤销恢复父修订。每次修改前后输入、文件摘要和费用见同目录下的 `edit/session.json`。单次耗时受机器负载影响。
+
+[九个拒绝反例](../output/composition-modules/catalog/refusals.json)覆盖超压、单端悬空、驱动冲突、缺去耦、别名冲突、漏脚、注入位置、伪造角色和主动输出 NC。另一次[错误预览](../output/composition-modules/catalog/guard.json)把输出接到供电网，拒绝后重新检查父工程。
+
+### 证据边界
+
+- 两层工程在这里证明拓扑、封装绑定和限定制造复核。增益、滤波响应、器件额定功耗与温升不从通断结果推定。4.7 kΩ 电阻的 `R0805` 与 `0805` 通过实际焊盘、引脚、角色和本体尺寸复核。其电气记录的 0.25 W 和装配记录的 0.125 W 仍有差异。
+- 四层组合沿用 `attached.json` 的 4.25 V、80 mA 条件，条件温升 22.534 K，保留收发器负载、外部终端、EMC 等风险。原 5 V 下的超温结果不变。没有实物试验或认证。
+- 本轮从现有模块还原控制器和外设的完整引脚声明，另用新增输入检查拓扑改变。开发声明均未计入冻结十题。公开 L3 仍为 6/10，具有完整 M12 修改回滚证据的仍为两块。保留封存盲题、USB、BGA、综合板制造缺证和 DDR 连通缺口。
+- 相对 `8189f2c4`，含测试的通用 Rust 修改 +407/−52 行，专用板型分支新增 0 行，Python 复核和试验编排 +391/−43 行。Rust 回归 794 通过、1 项已有忽略。
+
+在[原验证环境](composition-modules.md)用第一条命令复核归档。第二条在新目录重做试验，末尾旧程序参数可省略。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/catalog
+python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; print(c.study(P('build/leaves/repeat'),a,P('build/leaves/pads.exe').resolve(),P('build/guarded/rails.exe').resolve()))"
+```

@@ -375,6 +375,16 @@ pub fn error(msg: &str) -> Value {
         .unwrap_or("E_ARGUMENT");
     let hint = match code {
         "E_STALE" => "Inspect current revision and rebase",
+        "E_MODULE" => "Check the catalog pins and bind each pad once by name or number",
+        "E_MODULE_POWER" => {
+            "Check supply and ground connector roles against the device supply_mv range"
+        }
+        "E_MODULE_NET" => {
+            "Check bind at the indicated terminal, including drivers, grounds and explicit NCs"
+        }
+        "E_MODULE_BYPASS" => {
+            "Bind a matching capacitor from the supply to GND and set bypass to the power pin"
+        }
         "E_PLANE_ACCESS" => "Check clearances and through-via access to plane",
         "E_REFERENCE" => "Inspect projected reference coverage and return stitching",
         "E_ROUTE" | "E_BUDGET" | "E_TIMEOUT" | "E_CONGESTION" => {

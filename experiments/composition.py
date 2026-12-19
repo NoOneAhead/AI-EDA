@@ -114,7 +114,7 @@ def rank_selects(detail, host=None):
         d = detail["design"]
         assert detail["open"]
         instances = d["source"]["composition"]["instances"]
-        (declared,) = [v["bind"] for v in instances if v["module"] == "spi_host"]
+        (declared,) = [v["bind"] for v in instances if v.get("module") == "spi_host"]
         assert host is None or host == declared
         host = declared
         roles = d["port"]["roles"]
@@ -139,7 +139,7 @@ def rank_selects(detail, host=None):
 
 
 def host_ports(q):
-    (host,) = [v["bind"] for v in q["brief"]["instances"] if v["module"] == "spi_host"]
+    (host,) = [v["bind"] for v in q["brief"]["instances"] if v.get("module") == "spi_host"]
     return host
 
 
@@ -183,8 +183,8 @@ def crosscheck(brief, d):
     # Resolve the external terminals from the declaration and device records.
     # Never infer the intended channel mapping from the generated schedule.
     components = brief["instances"]
-    (host,) = [x["bind"] for x in components if x["module"] == "spi_host"]
-    banks = [x["bind"] for x in components if x["module"] == "sar_pair"]
+    (host,) = [x["bind"] for x in components if x.get("module") == "spi_host"]
+    banks = [x["bind"] for x in components if x.get("module") == "sar_pair"]
     ports = [v for bank in banks for v in bank["CS"]]
     assert len(ports) == len(set(ports)) and set(ports) == set(host["CS"])
     nets, bom = (d["schematic"][k] for k in ("nets", "bom"))
@@ -230,13 +230,13 @@ def crosscheck(brief, d):
             assert pad[f"AU{i}.{adc['pin_map'][role]}"] == net
         assert pad[f"ARP{i}.1"] == "VREF" and pad[f"ARP{i}.2"] == cs
     for x in components:
-        if x["module"] == "header":
+        if x.get("module") == "header":
             (part,) = read("library/modules/header/1.0.0.json")["parts"]
             ref = x["id"] + "_" + part["ref"]
             assert bom[ref] == part["mpn"]
             for i, name in enumerate(part["pins"], 1):
                 assert pad[f"{ref}.{i}"] == x["bind"][name]
-        if x["module"] == "probe":
+        if x.get("module") == "probe":
             assert x["bind"]["P"] in {z["net"] for z in d["contacts"]}
     assert ports == d["analog"]["spi"]["schedule"]
     return ports
@@ -247,8 +247,8 @@ def verify_can(brief, d):
     from math import dist, isclose
 
     parts = brief["instances"]
-    (phy,) = [v for v in parts if v["module"] == "can_phy"]
-    (cpu,) = [v["bind"] for v in parts if v["module"] == "spi_host"]
+    (phy,) = [v for v in parts if v.get("module") == "can_phy"]
+    (cpu,) = [v["bind"] for v in parts if v.get("module") == "spi_host"]
     w = phy["bind"]
     assert w["VCC"] == cpu["VCC"] == "VCC" and w["GND"] == cpu["GND"] == "GND"
     assert w["TXD"] == cpu["CAN_TX"] and w["RXD"] == cpu["CAN_RX"]
@@ -256,7 +256,7 @@ def verify_can(brief, d):
     (head,) = [
         v
         for v in parts
-        if v["module"] == "header" and v["bind"] == dict(P=w["H"], Q=w["L"], GND="GND")
+        if v.get("module") == "header" and v["bind"] == dict(P=w["H"], Q=w["L"], GND="GND")
     ]
     u, r, c = (phy["id"] + tag for tag in ("_U", "_R", "_C"))
     j = head["id"] + "_J"
@@ -359,7 +359,7 @@ def inspect(folder, source, brief, *, edited=False):
     )
     cam = cam_022.verify(folder / "cam", live["board"], live["routes"], lib)
     result = dict(ports=ports, geometry=links, drawing=drawing(folder), artwork=cam)
-    if any(i["module"] == "can_phy" for i in brief["instances"]):
+    if any(i.get("module") == "can_phy" for i in brief["instances"]):
         result["can"] = verify_can(brief, live)
     if any("mux" in i for i in brief["instances"]):
         from module_readback import attachment
@@ -652,7 +652,7 @@ def transaction(exe, q, folder, bpe, net, *, existing=False, local=False, profil
 
 def tx_transaction(exe, q, folder, bpe, *, existing=False):
     """Keep the focused interface edit separate from the general branch trials."""
-    (tx,) = [p["bind"]["TXD"] for p in q["brief"]["instances"] if p["module"] == "can_phy"]
+    (tx,) = [p["bind"]["TXD"] for p in q["brief"]["instances"] if p.get("module") == "can_phy"]
     transaction(exe, q, folder, bpe, tx, existing=existing)
 
 

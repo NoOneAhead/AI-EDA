@@ -300,7 +300,18 @@ def catalog_records(required, library, *, expanded=False):
         for name in required & analog.keys():
             card = analog[name]
             part = rb.reference(library / (name + ".json"))
-            check(name not in cards and part["package"] == card["package"]
+            same_package = part["package"] == card["package"]
+            if not same_package:
+                from delivery_042 import mm
+
+                chip = part["geometry"].removesuffix(" reverse")
+                same_package = (chip.startswith("chip(") and chip.endswith(")")
+                    and card["package"].isdigit() and len(card["package"]) == 4
+                    and part["package"] in ("R" + card["package"], "C" + card["package"])
+                    and card["roles"] == ["passive", "passive"]
+                    and [mm(x) for x in chip[5:-1].split(",")[3:]] == card["body_um"]
+                    and not any(card.get(k) for k in ("ep", "composite", "npth_um", "pth_um")))
+            check(name not in cards and same_package and card["origin"] == "center"
                   and [p["name"] for p in part["pins"]] == card["functions"]
                   and [p["role"] for p in part["pins"]] == card["roles"]
                   and [list(p[:4]) for p in footprint(part["geometry"])] == card["pads_um"],
@@ -1481,7 +1492,7 @@ def fixtures(d, geo, p, masks, paste, spec):
             extra = {v["nets"][key] for v in graph["ir"]["hierarchy"]["instances"].values()
                      for key in v.get("test") or []}
         else:
-            extra = {v["bind"]["P"] for v in graph["instances"] if v["module"] == "probe"}
+            extra = {v["bind"]["P"] for v in graph["instances"] if v.get("module") == "probe"}
         check(extra == set(graph["ir"]["test"]) == set(d.get("required_access", []))
               and extra <= d["schematic"]["nets"].keys(), "E_PROBE_DECLARATION")
         targets.update(extra)
@@ -2300,7 +2311,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
             "E_BODY_EDGE",
             name,
         )
-        check(all(not shape.intersects(z) for l,z in regions if l == face), "E_COURTYARD", name)
+        check(all(not shape.intersects(z) for layer, z in regions if layer == face), "E_COURTYARD", name)
         regions.append((face,shape))
         if name in rule["window"]:
             lo, hi = rule["window"][name]

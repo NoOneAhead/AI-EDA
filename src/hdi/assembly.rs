@@ -72,6 +72,43 @@ pub(super) struct Book {
     pub interfaces: Value,
 }
 impl Record {
+    /// A catalog may prefix a passive package code with R or C. Require
+    /// congruent geometry and function data before accepting the assembly card.
+    pub(super) fn matches_device(&self, d: &Value) -> Res<bool> {
+        let package = text(d, "package")?;
+        let geometry = text(d, "geometry")?;
+        if package != self.package {
+            let body = crate::footprint::Pattern::parse(geometry)?.body;
+            if !geometry.starts_with("chip(")
+                || package.strip_prefix(['R', 'C']) != Some(&self.package)
+                || self.package.len() != 4
+                || !self.package.bytes().all(|x| x.is_ascii_digit())
+                || self.roles != ["passive", "passive"]
+                || self.body_um != [body.0, body.1]
+                || !self.npth_um.is_empty()
+                || !self.pth_um.is_empty()
+                || self.ep.is_some()
+                || !self.composite.is_empty()
+            {
+                return Ok(false);
+            }
+        }
+        let lands = crate::footprint::preview(geometry, "0")?;
+        Ok(self.origin == "center"
+            && d["pins"]
+                .as_array()
+                .is_some_and(|p| p.len() == self.pads_um.len())
+            && lands["pads"]
+                .as_array()
+                .is_some_and(|p| p.len() == self.pads_um.len())
+            && self.pads_um.iter().enumerate().all(|(i, p)| {
+                d["pins"][i]["name"] == self.functions[i]
+                    && d["pins"][i]["role"] == self.roles[i]
+                    && lands["pads"][i]["drill"] == 0
+                    && lands["pads"][i]["copper"] == json!([p])
+            }))
+    }
+
     /// Upgrade a declared rectangular envelope to the drawing's local land.
     pub(super) fn trim_ep(&self, part: &mut Value) -> Res<()> {
         let ep = self.ep.as_ref().ok_or("E_BOOK missing exposed pad")?;

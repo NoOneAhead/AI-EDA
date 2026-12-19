@@ -17,6 +17,11 @@ pub(super) fn compile(
         "populated module assembly without fixed holes",
     )?;
     for instance in instances.as_array().ok_or("E_MODULE instances")? {
+        if instance.get("mpn").is_some() {
+            // Device pads can share a net, e.g. ground or negative feedback.
+            // The assembled pad roles, shorts and sources are checked below.
+            continue;
+        }
         let ports = instance["bind"].as_object().ok_or("E_MODULE ports")?;
         let mut bound = Set::new();
         for (port, value) in ports {
@@ -140,7 +145,18 @@ pub(in crate::hdi) fn assemble_with_ports(
             "external pin roles on a supplied assembly",
         )?;
     }
-    let mut outputs = Set::new();
+    let mut outputs = Map::new();
+    let mut drive = |net: &str, term: &str| -> Res<()> {
+        if net == "GND" {
+            return Err(format!("E_MODULE_NET terminal={term} output grounded"));
+        }
+        if let Some(other) = outputs.insert(net.to_owned(), term.to_owned()) {
+            return Err(format!(
+                "E_MODULE_NET terminal={term} net={net} also driven by {other}"
+            ));
+        }
+        Ok(())
+    };
     let mut consumers = Map::new();
     let mut bypass = Map::new();
     let mut capacitors = Map::new();
@@ -149,12 +165,11 @@ pub(in crate::hdi) fn assemble_with_ports(
         let d = crate::catalog::query(mpn, None)?;
         require(d["sha256"] == row["sha256"], "stale module device")?;
         if let Some(card) = analog.parts.remove(mpn) {
-            require(
-                card.package == d["package"]
-                    && card.origin == "center"
-                    && !book.parts.contains_key(mpn),
-                "ambiguous or incompatible assembly card",
-            )?;
+            if !card.matches_device(&d)? || book.parts.contains_key(mpn) {
+                return Err(format!(
+                    "E_MODULE {id} ambiguous or incompatible assembly card for {mpn}"
+                ));
+            }
             book.parts.insert(mpn.into(), card);
         }
         if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
@@ -184,10 +199,9 @@ pub(in crate::hdi) fn assemble_with_ports(
                 Role::parse(text(p, "role")?)?
             };
             if net == "-" {
-                require(
-                    matches!(role, Role::Passive | Role::Gpio | Role::Io),
-                    "active NC unsupported",
-                )?;
+                if !matches!(role, Role::Passive | Role::Gpio | Role::Io) {
+                    return Err(format!("E_MODULE_NET terminal={term} {label} cannot be NC"));
+                }
                 pins.pin(i + 1, "")?;
                 continue;
             }
@@ -198,7 +212,7 @@ pub(in crate::hdi) fn assemble_with_ports(
                 require(net != "GND", "GPIO supply short")?;
                 let mode = match declared {
                     Role::Output => {
-                        require(outputs.insert(net.to_owned()), "controller driver conflict")?;
+                        drive(net, &term)?;
                         "output"
                     }
                     Role::Input => "input",
@@ -212,10 +226,7 @@ pub(in crate::hdi) fn assemble_with_ports(
                     "external supply terminal",
                 )?;
                 if declared == Role::Output {
-                    require(
-                        net != "GND" && outputs.insert(net.to_owned()),
-                        "external driver conflict",
-                    )?;
+                    drive(net, &term)?;
                     overrides.push((i, "output"));
                 } else {
                     let mv = match declared {
@@ -223,10 +234,11 @@ pub(in crate::hdi) fn assemble_with_ports(
                         Role::Source(mv) if net != "GND" && mv > 0 => mv,
                         _ => return Err("E_MODULE external pin role".into()),
                     };
-                    require(
-                        sources.insert(net.to_owned(), mv).is_none(),
-                        "conflicting module source",
-                    )?;
+                    if sources.insert(net.to_owned(), mv).is_some() {
+                        return Err(format!(
+                            "E_MODULE_POWER terminal={term} net={net} conflicting sources"
+                        ));
+                    }
                     overrides.push((i, "source"));
                 }
             }
@@ -236,18 +248,24 @@ pub(in crate::hdi) fn assemble_with_ports(
                     consumers.insert(term, (net.to_owned(), range));
                     power.insert(label);
                 }
-                Role::GroundIn => require(net == "GND", "missing common return")?,
-                Role::Output => require(
-                    net != "GND" && outputs.insert(net.to_owned()),
-                    "output conflict or grounded output",
-                )?,
+                Role::GroundIn if net != "GND" => {
+                    return Err(format!(
+                        "E_MODULE_POWER terminal={term} net={net} expected GND"
+                    ));
+                }
+                Role::GroundIn => (),
+                Role::Output => drive(net, &term)?,
                 Role::Passive | Role::Input | Role::Io | Role::Gpio => (),
                 _ => return Err(format!("E_MODULE unhandled role {id}.{label}")),
             }
             nets.insert(net);
             pins.pin(i + 1, net)?;
         }
-        require(nets.len() > 1, "shorted component")?;
+        if nets.len() <= 1 {
+            return Err(format!(
+                "E_MODULE_NET terminal={id} shorted or fewer than two distinct nets"
+            ));
+        }
         if devices.len() == 2 && devices.iter().all(|p| p["role"] == "passive") {
             capacitors.insert(
                 format!("{id}.1"),
@@ -286,10 +304,14 @@ pub(in crate::hdi) fn assemble_with_ports(
                 json!(role);
         }
     }
-    require(
-        roles.is_empty() && outputs.iter().all(|net| !sources.contains_key(net)),
-        "unknown role or output tied to supply",
-    )?;
+    require(roles.is_empty(), "unknown terminal role")?;
+    for (net, term) in outputs {
+        if sources.contains_key(&net) {
+            return Err(format!(
+                "E_MODULE_NET terminal={term} net={net} output tied to supply"
+            ));
+        }
+    }
     let mut links = vec![];
     for (cap, lead) in parse::<Vec<(String, String)>>(&ir["bypass"])? {
         let cap = ordinal(ir, &cap)?;
@@ -300,16 +322,25 @@ pub(in crate::hdi) fn assemble_with_ports(
                 lead.clone(),
                 value.as_str().ok_or("E_MODULE capacitance")?.to_owned(),
             ))
-            .ok_or("E_MODULE missing bypass anchor or wrong value")?;
+            .ok_or_else(|| {
+                format!("E_MODULE_BYPASS terminal={cap} no matching {value} requirement on {lead}")
+            })?;
         let (net, [lo, hi]) = consumers.get(&lead).cloned().ok_or("E_MODULE power pin")?;
-        require(
-            sources.get(&net).is_some_and(|v| (lo..=hi).contains(v))
-                && sources.get("GND") == Some(&0)
-                && a.nets[&net].contains(&cap)
-                && ret == "GND"
-                && value == rule["value"],
-            "supply voltage, bypass value or return",
-        )?;
+        if !sources.get(&net).is_some_and(|v| (lo..=hi).contains(v))
+            || sources.get("GND") != Some(&0)
+        {
+            let mv = sources
+                .get(&net)
+                .map_or_else(|| "missing".to_string(), u32::to_string);
+            return Err(format!(
+                "E_MODULE_POWER terminal={lead} net={net} supply_mv={mv} expected {lo}..{hi} mV with GND return"
+            ));
+        }
+        if !a.nets[&net].contains(&cap) || ret != "GND" || value != rule["value"] {
+            return Err(format!(
+                "E_MODULE_BYPASS terminal={cap} expected {net} to GND for {lead}"
+            ));
+        }
         links.push((
             cap,
             lead,
@@ -317,7 +348,9 @@ pub(in crate::hdi) fn assemble_with_ports(
             parse(&rule["trace_um"])?,
         ));
     }
-    require(bypass.is_empty(), "unbound module power pin")?;
+    if let Some((lead, value)) = bypass.keys().next() {
+        return Err(format!("E_MODULE_BYPASS terminal={lead} missing {value}"));
+    }
     let mut nets: Map<String, Vec<String>> = parse(&ir["nets"])?;
     for members in nets.values_mut() {
         for pin in members {
@@ -333,14 +366,17 @@ pub(in crate::hdi) fn assemble_with_ports(
         .collect::<Res<Vec<_>>>()?;
     nc.sort();
     a.nc.sort();
+    for (net, terminals) in &a.nets {
+        if terminals.len() < 2 && !host.is_some_and(|(_, p)| p.contains_key(net)) {
+            return Err(format!(
+                "E_MODULE_NET net={net} terminal={} needs another endpoint",
+                terminals.join(",")
+            ));
+        }
+    }
     require(
-        a.nets.contains_key("GND")
-            && a.nets
-                .iter()
-                .all(|(n, v)| v.len() >= 2 || host.is_some_and(|(_, p)| p.contains_key(n)))
-            && a.nets == nets
-            && a.nc == nc,
-        "open or mismatched module net",
+        a.nets.contains_key("GND") && a.nets == nets && a.nc == nc,
+        "missing GND or mismatched module net",
     )?;
     for net in parse::<Vec<String>>(&ir["test"])? {
         require(
@@ -625,6 +661,93 @@ mod tests {
     }
 
     #[test]
+    fn passive_alias_requires_matching_body_pads_and_roles() {
+        let b = assembly::Book::read("analog", "AnalogParts/1").unwrap();
+        let id = "CRCW08054K70FKEA";
+        let record = b.get(id).unwrap();
+        let d = crate::catalog::query(id, None).unwrap();
+        assert_ne!(record.package, d["package"]);
+        assert!(record.matches_device(&d).unwrap());
+        for (pointer, replacement) in [
+            ("/package", json!("R0603")),
+            ("/pins/0/name", json!("B")),
+            ("/pins/1/role", json!("input")),
+            (
+                "/geometry",
+                json!("chip(1.95mm,0.95mm,1.45mm,2.10mm,1.40mm)"),
+            ),
+            (
+                "/geometry",
+                json!("chip(1.95mm,0.90mm,1.45mm,2.20mm,1.40mm)"),
+            ),
+        ] {
+            let mut bad = d.clone();
+            *bad.pointer_mut(pointer).unwrap() = replacement;
+            assert!(!record.matches_device(&bad).unwrap(), "{pointer}");
+        }
+    }
+
+    #[test]
+    fn catalog_leaves_bind_names_numbers_roles_and_bypass() {
+        let raw = include_str!("../../../../examples/composition/cascade.json");
+        let good = spec(raw);
+        let (a, links) = assemble(&good).unwrap();
+        assert_eq!(links, vec![("C1.1".into(), "U1.8".into(), 3500, 4500)]);
+        assert_eq!(a.nets["BUFFER"], ["R1.1", "U1.1", "U1.2"]);
+        assert_eq!(good["composition"]["ir"]["identity"]["U1"], "root/U1");
+        let mut q: Value = serde_json::from_str(raw).unwrap();
+        let items = &mut q["brief"]["instances"];
+        items[2]["bypass"] = json!("U1.8");
+        items[3]["bind"] = json!({"A":"BUFFER","B":"FILTERED"});
+        let alt = assemble(&spec(&q.to_string())).unwrap();
+        assert_eq!((a.bom, a.nets, links), (alt.0.bom, alt.0.nets, alt.1));
+        for (key, value) in [
+            ("/0/roles/P1", json!("source(9V)")),
+            ("/0/roles/P2", json!("output")),
+            ("/1/bind/OUTA", json!("-")),
+            ("/1/bind/OUTA", json!("V5")),
+            ("/1/bind/OUTA", json!("OUT")),
+            ("/1/bind/VSS", json!("V5")),
+            ("/2/bypass", json!("U1.OUTA")),
+            ("/2/mpn", json!("CRCW080510K0FKEA")),
+            ("/3/bind/A", json!("OPEN")),
+            ("/3/bind/A", json!("FILTERED")),
+        ] {
+            let mut bad = q.clone();
+            *bad["brief"]["instances"].pointer_mut(key).unwrap() = value;
+            assert!(assemble(&spec(&bad.to_string())).is_err(), "{key}");
+        }
+    }
+
+    #[test]
+    fn no_missing_aliased_or_inline_device_data() {
+        let raw = include_str!("../../../../examples/composition/ladder.json");
+        let v: Value = serde_json::from_str(raw).unwrap();
+        let items = &v["brief"]["instances"];
+        let (a, _) = assemble(&spec(raw)).unwrap();
+        assert_eq!(a.nets["MID"], ["C1.1", "R1.2", "R2.1"]);
+        for (key, value) in [
+            ("id", json!("io")),
+            ("id", json!("io_J")),
+            ("module", json!("rc")),
+            ("at", json!([0, 0])),
+            ("roles", json!({"1":"output"})),
+            ("mux", json!([])),
+            ("params", json!({})),
+            ("geometry", json!("foreign")),
+            ("bind", json!({"1":"IN"})),
+            ("bind", json!({"1":"IN","02":"OUT"})),
+            ("bind", json!({"1":"IN","A":"IN","B":"OUT"})),
+            ("bind", json!({"1":"IN","2":"$expr"})),
+            ("mpn", json!("$part")),
+        ] {
+            let mut bad = items.clone();
+            bad[1][key] = value;
+            assert!(resolve(&bad).is_err(), "{key}");
+        }
+    }
+
+    #[test]
     fn check_sealed_roles_supply_and_bypass_before_placement() {
         let raw = include_str!("../../../../examples/composition/buffer.json");
         let good = spec(raw);
@@ -646,6 +769,31 @@ mod tests {
             *bad["composition"]["ir"].pointer_mut(key).unwrap() = v;
             assert!(assemble(&bad).is_err(), "{key}");
         }
+    }
+
+    #[test]
+    fn root_controller_resolves_only_declared_gpio_connections() {
+        let mut q: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/controller.json"
+        ))
+        .unwrap();
+        let rows = q["brief"]["instances"].as_array_mut().unwrap();
+        let m = hierarchy::library("mcu", "=1.0.0").unwrap();
+        let chip = &m["parts"][0];
+        let mut pads = json!({});
+        for (i, net) in chip["pins"].as_array().unwrap().iter().enumerate() {
+            let pin = net.as_str().unwrap();
+            pads[(i + 1).to_string()] = rows[1]["bind"].get(pin).unwrap_or(net).clone();
+        }
+        rows[1] = json!({"id":"U1","mpn":chip["mpn"],"bind":pads,"mux":rows[1]["mux"]});
+        let ir = resolve(&json!(rows)).unwrap();
+        assert_eq!(ir["bom"]["U1"]["pins"]["PA9"]["net"], "TX");
+        assert_eq!(ir["bom"]["U1"]["pins"]["PA8"]["net"], "DIR");
+        rows[1]["bind"]["30"] = json!("GND");
+        assert!(resolve(&json!(rows)).is_err());
+        rows[1]["bind"]["30"] = json!("-");
+        rows[1]["mux"][0]["bind"]["TX"] = json!("ABSENT");
+        assert!(resolve(&json!(rows)).is_err());
     }
 
     #[test]

@@ -34,7 +34,11 @@ def patched(original, changes):
             ]
             row["mux"][unit] = deepcopy(change["group"])
         elif op == "set":
-            row.setdefault("params", {})[change["param"]] = change["value"]
+            if "mpn" in row:
+                assert change["param"] == "mpn"
+                row["mpn"] = change["value"]
+            else:
+                row.setdefault("params", {})[change["param"]] = change["value"]
         else:
             assert op == "bind"
             row["bind"][change["port"]] = change["net"]
@@ -2218,7 +2222,7 @@ def _reject_parent_overload(root, api, exe=None):
     _reject_preview(package, step, output, frozen, api, exe, target=root / "dual")
 
 
-def _reject_preview(package, step, output, frozen, api, exe=None, *, target, stale=None):
+def _reject_preview(package, step, output, frozen, api, exe=None, *, target, stale=None, expected="review not ready"):
     q = read(package / "input.json")
     assert step["from"] == read(package / "package/receipt.json")["revision"]
     offset = 1 + int(stale is not None)
@@ -2261,7 +2265,10 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target, sta
         assert stale["changes"] == step["changes"] and stale["from"] != step["from"]
     refused = record["rejected"]
     assert not refused["ok"] and not refused["committed"]
-    assert refused["status"] == "rejected" and "review not ready" in refused["rejection"]
+    assert refused["status"] == "rejected" and expected in refused["rejection"]
+    if target is None:
+        assert "candidate" not in refused and "audit" not in record
+        assert record["mcp"] == api.pipe_cost(record["transport"])
     assert refused["head"] == step["from"]
     if "candidate" in refused or "audit" in record:
         notice = refused["candidate"]
@@ -2885,6 +2892,10 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if "catalog_edits" in plan:
+        from module_catalog import audit
+
+        return audit(root, api)
     if "confirmations" in plan:
         return dict(edits=_audit_confirmations(root, api, plan, summary),
                     blocked=_check_heat_control(root, api, plan))

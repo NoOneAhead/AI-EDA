@@ -45,7 +45,15 @@ fn apply(rows: &mut Vec<Value>, change: Change) -> Res<()> {
     match change {
         Change::Set { id, param, value } => {
             let i = find(rows, &id)?;
-            rows[i]["params"][param] = value;
+            if rows[i].get("mpn").is_some() {
+                require(
+                    param == "mpn" && value.is_string(),
+                    "catalog part expects mpn",
+                )?;
+                rows[i]["mpn"] = value;
+            } else {
+                rows[i]["params"][param] = value;
+            }
         }
         Change::Bind { id, port, net } => {
             let i = find(rows, &id)?;

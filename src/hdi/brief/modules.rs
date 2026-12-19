@@ -1,6 +1,7 @@
 //! Resolve local, typed module instances with the existing hierarchy compiler.
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
+mod leaf;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
 use crate::system::hierarchy;
@@ -8,13 +9,32 @@ use assembly::{number, text};
 
 fn resolve(instances: &Value) -> V {
     let list = instances.as_array().ok_or("E_MODULE instances")?;
-    require((2..=16).contains(&list.len()), "module count")?;
+    require((2..=128).contains(&list.len()), "instance count 2..128")?;
+    let mut ids = Set::new();
+    let mut parts = vec![];
     let mut definitions = json!({});
     let mut globals = Set::new();
     let mut children = vec![];
     let mut controller = None;
     let mut extension = None;
     for instance in list {
+        let id = text(instance, "id")?;
+        if !ids.insert(crate::lang::ident(id)?) {
+            return Err(format!("E_MODULE duplicate instance {id}"));
+        }
+        if instance.get("mpn").is_some() {
+            parts.push(leaf::part(instance, &mut globals)?);
+            if let Some(mux) = instance.get("mux") {
+                require(
+                    controller
+                        .replace((text(instance, "mpn")?.to_owned(), mux.clone()))
+                        .is_none(),
+                    "one pin-mapped controller",
+                )?;
+            }
+            continue;
+        }
+        require(children.len() < 16, "module count exceeds 16")?;
         require(
             instance.as_object().is_some_and(|o| {
                 o.keys().all(|k| {
@@ -36,7 +56,6 @@ fn resolve(instances: &Value) -> V {
             }),
             "module declaration or quantity",
         )?;
-        let id = text(instance, "id")?;
         let name = text(instance, "module")?;
         let mut def = hierarchy::library(name, text(instance, "requires")?)?;
         // Only accept literal library choices. Never pass a string expression
@@ -138,7 +157,7 @@ fn resolve(instances: &Value) -> V {
             host["ports"][k] = v.clone();
         }
     }
-    definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":[],"ports":{},"globals":globals,"instances":children});
+    definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":parts,"ports":{},"globals":globals,"instances":children});
     let mut root = json!({"module":"project_root","definitions":definitions});
     let selected = if let Some((mpn, spec)) = controller {
         require(
@@ -207,6 +226,15 @@ pub(super) fn compile(
     let mut bus = None;
     for row in instances.as_array().ok_or("E_MODULE instances")? {
         let path = format!("root/{}[0]", text(row, "id")?);
+        if row.get("mpn").is_some() {
+            if ir.get("attachment_mux").is_none() || ir["owner"][text(row, "id")?] != "root" {
+                return Err(format!(
+                    "E_UNSUPPORTED {} requires an explicit carrier peripheral mux",
+                    text(row, "id")?
+                ));
+            }
+            continue;
+        }
         let leaf = &scope[&path];
         match leaf["constraints"]["provider"].as_str() {
             Some("mcu_design") => {
@@ -482,6 +510,17 @@ mod tests {
         v["brief"]["stage"] = json!("compile");
         v
     }
+    #[test]
+    fn no_unbound_catalog_part_can_disappear_into_a_provider() {
+        let mut q = input();
+        q["brief"]["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"R","mpn":"CRCW08054K70FKEA","bind":{"1":"VCC","2":"GND"}}));
+        let error = super::super::run(&q["brief"], None).unwrap_err();
+        assert!(error.contains("explicit carrier peripheral mux"), "{error}");
+    }
+
     #[test]
     fn reusable_bank_and_swapped_bus() {
         let mut req = input();

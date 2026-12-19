@@ -345,7 +345,9 @@ impl Circuit {
                     ensure(
                         wires[at] == "-"
                             && (if root {
-                                q["globals"]
+                                // Only the resolved module declares globals. An outer
+                                // request cannot invent a new net through the mux map.
+                                m["globals"]
                                     .as_array()
                                     .is_some_and(|g| g.contains(&json!(net)))
                             } else {
