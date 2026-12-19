@@ -69,6 +69,39 @@ pub fn model(mpn: &str) -> Res<Option<Value>> {
     m["sha256"] = json!(digest);
     Ok(Some(m))
 }
+/// Project validated model terminals into either board or hierarchy nets.
+pub(crate) fn branches<'a>(
+    id: &str,
+    mpn: &str,
+    model: &Value,
+    pin: impl Fn(&str) -> Res<&'a str>,
+) -> Res<Vec<Value>> {
+    let branches = model["branches"]
+        .as_array()
+        .ok_or("E_MODEL missing branches")?;
+    let mut parts = Vec::new();
+    for v in branches {
+        let mut d = v.clone();
+        for key in ["p", "n", "cp", "cn"] {
+            if let Some(label) = d[key].as_str() {
+                d[key] = if let Some(local) = label.strip_prefix('@') {
+                    json!(format!("@{id}/{}", crate::lang::ident(local)?))
+                } else {
+                    json!(pin(label)?)
+                }
+            }
+        }
+        d["id"] = json!(
+            d["suffix"]
+                .as_str()
+                .map_or_else(|| id.to_owned(), |x| format!("{id}/{x}"))
+        );
+        d["mpn"] = json!(mpn);
+        parts.push(d);
+    }
+    Ok(parts)
+}
+
 pub fn bind(b: &Board, code: &str, q: &Value) -> Res<Value> {
     let e = &b.electrical;
     let mut ground = BTreeSet::new();
@@ -132,26 +165,8 @@ pub fn bind(b: &Board, code: &str, q: &Value) -> Res<Value> {
                 }
             }
             parts.push(d);
-        } else if let Some(branches) = m["branches"].as_array() {
-            for v in branches {
-                let mut d = v.clone();
-                for key in ["p", "n", "cp", "cn"] {
-                    if let Some(label) = d[key].as_str() {
-                        d[key] = if let Some(local) = label.strip_prefix('@') {
-                            json!(format!("@{id}/{}", crate::lang::ident(local)?))
-                        } else {
-                            json!(pin(label)?)
-                        }
-                    }
-                }
-                d["id"] = json!(
-                    d["suffix"]
-                        .as_str()
-                        .map_or_else(|| id.clone(), |x| format!("{id}/{x}"))
-                );
-                d["mpn"] = json!(mpn);
-                parts.push(d);
-            }
+        } else if m["branches"].is_array() {
+            parts.extend(branches(id, mpn, m, pin)?);
         } else if m.get("led").is_some() {
             leds.push(json!([
                 id,

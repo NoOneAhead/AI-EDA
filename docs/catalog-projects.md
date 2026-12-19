@@ -91,3 +91,61 @@ python -B -c "from pathlib import Path as P; import composition as a, module_cat
 python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; p=P('output/composition-modules/tree'); print(c.rerun(p,a,routed=True),c.check_extension(p/'extra',a))"
 python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; e=P('build/tree/fanout.exe').resolve(); print(c.rerun(P('build/tree/replay'),a,e,routed=True),c.pins(P('build/tree/expand'),a,e,extended=True))"
 ```
+
+## 同一工程的直流和交流约束
+
+[公开冻结十题](validation-071.md)的 L3 仍为 6/10，定向通过待复验 0。以下七份工程是开发试验。它们通过条件计算和制造数据独立复验，未计入原题。USB、BGA、综合板的制造缺证和 DDR 连通缺口保持原记录。
+
+对 `hardware_project.brief.instances` 展开的 `module_assembly`，可在 `brief` 加入下列可选字段。[完整输入](../output/composition-modules/transfer/ladder/input.json)包含排针、三个电阻、一个电容和实际板框。
+
+```json
+{
+  "electrical": {
+    "input": "IN",
+    "output": "OUT",
+    "bias_v": 1.0,
+    "source_ohm": 50,
+    "load_ohm": 100000,
+    "dc_v": [0.18, 0.30],
+    "ac": [
+      {"hz": 100, "gain_db": [-15, -10]},
+      {"hz": 1000, "gain_db": [-16, -10]},
+      {"hz": 10000, "gain_db": [-27, -18]}
+    ]
+  }
+}
+```
+
+输入、输出和 GND 必须在连接器上。以带串联源阻抗的理想电压源驱动输入，输出负载接地。其余无驱动的外接端子悬空。电源由连接器角色给出。直流窗口必填，交流为可选的至多 16 个严格递增频点。小信号增益以串联电阻前的源电压为参考。限值均包含端点。频率之间没有建立连续保证。
+
+程序从同一份展开网表和有摘要的器件模型构造支路，复用 Rust 电路求解器。修改预览和确认重验相同的依赖。不能从声明传入计算结果、仿真支路或器件额定替代值。缺模型、超出支持范围或端口错误返回 `E_MODULE_MODEL`，超出额定或声明窗口返回 `E_MODULE_LIMIT`。错误在写出工程前拦截。简报 `transfer` 提供直流、逐频点增益和相位以及额定冲突数，详细依据在 `design.json` 的 `source.transfer` 中。独立复核前状态为 UNKNOWN。
+
+### 固定程序复验
+
+[冻结记录](../output/composition-modules/transfer/freeze.json)中的 Windows 程序 SHA-256 为 `5badd5036a4d7eb3ffb5e0751aa5e20caefc49d9d2ff3cc3e140072c160e2824`。复用 347 文件库。七份设计均使用 1 V 偏置、50 Ω 信号源和 100 kΩ 负载。[独立复核器](../experiments/module_transfer.py)按经核对的实物料号、焊盘和网络重构模型摘要，使用诺顿等效和消元后的复数节点方程求解。直流、三个频点的增益及相位分别比对，七例的最大直流差小于 5×10⁻¹⁶ V，最大增益差小于 8×10⁻¹⁵ dB。这是同一模型下的数值一致性。
+
+| 设计 | 器件 / 网 | 直流 V | 1 kHz dB | 10 kHz dB | 相对父工程的修改 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [分立 RC](../output/composition-modules/transfer/ladder/independent.json) | 5 / 4 | 0.288887 | −10.996 | −18.549 | 原始 |
+| [换阻值](../output/composition-modules/transfer/value/edit/session.json) | 5 / 4 | 0.182934 | −15.319 | −26.486 | R2 从 1 kΩ 到 10 kΩ，走线相同 |
+| [双运放级联](../output/composition-modules/transfer/cascade/independent.json) | 5 / 6 | 0.999980 | −0.363 | −9.877 | 原始 |
+| [二级反馈](../output/composition-modules/transfer/gain/edit/session.json) | 7 / 7 | 1.999940 | 5.657 | −3.857 | 加两个反馈电阻并改接负输入，重新布线 |
+| [两级 RC](../output/composition-modules/transfer/two/input.json) | 5 / 4 | 0.900495 | −2.383 | −18.326 | 只用排针和两个 RC 模块 |
+| [三级 RC](../output/composition-modules/transfer/three/edit/session.json) | 7 / 5 | 0.826105 | −6.985 | −34.876 | 断开旧输出并加一级，重新布线 |
+| [三级改参数](../output/composition-modules/transfer/tune/edit/session.json) | 7 / 5 | 0.892459 | −2.830 | −22.886 | 中间级改成 1 kΩ，走线相同 |
+
+[七份工程与四次修改](../output/composition-modules/transfer/summary.json)都通过 M09、M10、M11、L2、几何和 CAM 六项独立复核。另一次冷算对齐七份包的 147 个文件。四个修改各自与直算的 20 个交付文件一致，撤销恢复原修订。保留[九个拒绝反例](../output/composition-modules/transfer/refusals.json)及[超限修改](../output/composition-modules/transfer/guard.json)。复核另在三个工程分别篡改负载、模型或电路摘要、直流、增益和相位，18 次均被检出。
+
+仅覆盖 25 °C 标称线性 R、C 和现有静态运放等效支路。TLV9002IDR 在此限定 3.3 V，模型没有带宽、噪声、压摆率或输出电流到供电的传递。4.7 kΩ 的 0.125 W 与 0.25 W 冲突仍保留，限值取较小值。未验证容差、寄生、热角点、实物或认证。外部额定、应用和供电风险仍须单独复核。
+
+### 调用与重放
+
+- 旧程序对同一组声明[七次均拒绝](../output/composition-modules/transfer/before.json)，合计 0.103 秒，返回 1,176 字节、259 Token。新程序七次输入合计 9,129 字节、3,362 Token，返回 9,636 字节、3,301 Token，用时 0.770 秒。独立复核 0.832 秒。
+- [关闭电气约束的同程序对照](../output/composition-modules/transfer/without.json)七次输入 7,646 字节、2,711 Token，返回 7,210 字节、2,406 Token，用时 0.645 秒。独立复核 0.778 秒。收据内仅请求、设计和源文件的摘要变化。
+- 四次编辑共 24 次 MCP 请求，输入 11,745 字节、4,392 Token，输出 45,332 字节、16,140 Token，用时 1.030 秒。四次独立 CLI 冷算另用 0.846 秒。Token 使用 `o200k_base`。单次时差仅反映本机运行。
+- 相对 `5af42e59`，通用 Rust 含测试 +422/−20 行，板型专用分支新增 0 行。复用模块试验编排与独立引脚回读，Python +491/−8 行。全量回归 800 项通过，保留原忽略 1 项。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/transfer
+python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; print(c.study(P('build/transfer/repeat'),a,P('build/transfer/bias.exe').resolve(),transfer=True))"
+```

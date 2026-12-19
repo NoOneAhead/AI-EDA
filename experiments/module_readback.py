@@ -1153,7 +1153,9 @@ def inspect(brief, live, receipt):
         paths_um[cap] = upper
     assert not required and not need and links == live.get("bypass", [])
     assert [row[:3] for row in links] == live["board"]["rules"].get("near", [])
-    return dict(
+    source = live["source"]
+    assert ("electrical" in brief) == ("electrical" in source) == ("transfer" in source)
+    evidence = dict(
         bom=logical["bom"],
         nets=len(logical["nets"]),
         pins=len(assignments),
@@ -1162,3 +1164,10 @@ def inspect(brief, live, receipt):
         bypass_upper_um=paths_um,
         probes=sorted(v["net"] for v in live["contacts"]),
     )
+    if "electrical" in brief:
+        from module_transfer import verify
+
+        evidence["transfer"] = verify(
+            brief["electrical"], source, cards, assignments, roles, supplies
+        )
+    return evidence

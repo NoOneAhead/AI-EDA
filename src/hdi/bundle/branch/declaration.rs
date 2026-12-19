@@ -189,6 +189,12 @@ impl Branch {
             "artifacts":{"changed":changed_keys(&parent.index["entries"],&next.index["entries"])},
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
+        if let (Some(old), Some(new)) = (a["source"].get("transfer"), b["source"].get("transfer")) {
+            let summary = brief::modules::transfer::summary;
+            if let Some(impact) = &mut next.impact {
+                impact["transfer"] = json!({"before":summary(old),"after":summary(new)});
+            }
+        }
         let mut result = next.report("candidate");
         result["recompiled"] = json!(true);
         if layout_reused {

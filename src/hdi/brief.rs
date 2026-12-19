@@ -22,6 +22,7 @@ struct Brief {
     #[serde(default)]
     text: String,
     instances: Option<Value>,
+    electrical: Option<Value>,
     #[serde(default)]
     coupled: Vec<pair::ReturnLimit>,
     copper_um: Option<[u16; 4]>,
@@ -357,6 +358,7 @@ fn execute(
                         matches!(
                             k.as_str(),
                             "op" | "instances"
+                                | "electrical"
                                 | "stage"
                                 | "size_mm"
                                 | "layers"
@@ -377,6 +379,13 @@ fn execute(
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if q.get("electrical").is_some() {
+        let t = req
+            .electrical
+            .as_ref()
+            .ok_or("E_MODULE_MODEL expected fixture")?;
+        modules::transfer::apply(&mut spec, t)?;
+    }
     if q.get("coupled").is_some() {
         require(
             spec["op"] == "ddr_controller",
@@ -479,6 +488,9 @@ fn execute(
         "policy_sha256":hash(POLICY),"spec_sha256":hash(&spec.to_string()),"acceptance":"unknown",
         "qualified":false,"measured":false,"production":false,
         "scope":"Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."});
+    if let Some(t) = spec.get("transfer") {
+        ans["transfer"] = modules::transfer::summary(t);
+    }
     if req.detail || stage == "compile" {
         ans["spec"] = spec.clone();
         ans["interpretation"] = terms;

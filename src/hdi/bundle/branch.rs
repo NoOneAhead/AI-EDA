@@ -162,6 +162,9 @@ impl State {
             r["scope"] = self.index["scope"].clone();
         }
         if status != "file" {
+            if let Some(t) = self.design["source"].get("transfer") {
+                r["transfer"] = brief::modules::transfer::summary(t);
+            }
             r["design_sha256"] = self.index["entries"]["design.json"].clone();
             r["receipt_sha256"] = json!(hash(&self.index.to_string()));
             r["independent_review"] = json!("UNKNOWN");

@@ -4,6 +4,7 @@ use super::*;
 mod leaf;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
+pub(in crate::hdi) mod transfer;
 use crate::system::hierarchy;
 use assembly::{number, text};
 
@@ -484,6 +485,9 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         parse(&q["layers"])?,
         &policy,
     )?;
+    if let Some(t) = q.get("electrical") {
+        transfer::apply(&mut spec, t)?;
+    }
     if let Some(c) = q.get("common") {
         for key in ["copper_um", "laminate_entry"] {
             if let Some(x) = q.get(key) {

@@ -376,6 +376,12 @@ pub fn error(msg: &str) -> Value {
     let hint = match code {
         "E_STALE" => "Inspect current revision and rebase",
         "E_MODULE" => "Check the catalog pins and bind each pad once by name or number",
+        "E_MODULE_MODEL" => {
+            "Check the grounded connector fixture, catalog models, supply rails and declared ports"
+        }
+        "E_MODULE_LIMIT" => {
+            "Check source bias, loads and feedback against the reported limit before rerouting"
+        }
         "E_MODULE_POWER" => {
             "Check supply and ground connector roles against the device supply_mv range"
         }

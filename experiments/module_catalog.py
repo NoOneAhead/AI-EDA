@@ -161,9 +161,121 @@ def guard(root, api, frozen, exe=None):
     )
 
 
-def study(root, api, exe, before=None):
-    assert not root.exists() and __debug__
+def measured():
+    """Reuse the two catalog pairs and add a fully modular filter cascade."""
     inputs, edits = declarations()
+    inputs = {k: inputs[k] for k in ("ladder", "value", "cascade", "gain")}
+    del edits["terminated"]
+    second = deepcopy(inputs["ladder"])
+
+    def section(name, a, b):
+        return dict(
+            id=name, module="rc", requires="=1.0.0", bind=dict(IN=a, OUT=b, GND="GND")
+        )
+
+    head = section("fast", "IN", "NODE")
+    head["params"] = dict(resistor="CRCW08051K00FKEA")
+    second["brief"]["instances"][1:] = [head, section("slow", "NODE", "OUT")]
+    second["brief"]["size_mm"] = [38, 24]
+    inputs["two"] = second
+    edits["three"] = (
+        "two",
+        [
+            dict(op="bind", id="slow", port="OUT", net="LINK"),
+            dict(op="add", instance=section("last", "LINK", "OUT")),
+        ],
+    )
+    inputs["three"] = trials.patched(second, edits["three"][1])
+    edits["tune"] = (
+        "three",
+        [dict(op="set", id="slow", param="resistor", value="CRCW08051K00FKEA")],
+    )
+    inputs["tune"] = trials.patched(inputs["three"], edits["tune"][1])
+    for keys, stimulus, dc, bounds in [
+        (("ladder", "value"), "IN", [0.18, 0.30], [[-15, -10], [-16, -10], [-27, -18]]),
+        (
+            ("cascade", "gain"),
+            "VIN",
+            [0.95, 2.05],
+            [[-0.1, 6.1], [-0.5, 6], [-10, -3.5]],
+        ),
+        (
+            ("two", "three", "tune"),
+            "IN",
+            [0.8, 0.95],
+            [[-2, -0.8], [-7.1, -2], [-36, -18]],
+        ),
+    ]:
+        for k in keys:
+            inputs[k]["brief"]["electrical"] = dict(
+                input=stimulus,
+                output="OUT",
+                bias_v=1.0,
+                source_ohm=50,
+                load_ohm=100000,
+                dc_v=dc,
+                ac=[
+                    dict(hz=f, gain_db=b)
+                    for f, b in zip((100, 1000, 10000), bounds, strict=True)
+                ],
+            )
+    return inputs, edits
+
+
+def electrical_controls(inputs):
+    for name, case, key, value, code, target in [
+        ("dc", "value", "dc_v", [0.25, 0.32], "E_MODULE_LIMIT", "OUT"),
+        (
+            "gain",
+            "ladder",
+            "ac",
+            [dict(hz=10000, gain_db=[-27, -25])],
+            "E_MODULE_LIMIT",
+            "OUT",
+        ),
+        ("load", "two", "load_ohm", 100, "E_MODULE_LIMIT", "OUT"),
+        ("port", "ladder", "output", "MID", "E_MODULE_MODEL", "MID"),
+        ("injection", "cascade", "parts", [], "E_MODULE_MODEL", None),
+        ("rail", "cascade", "input", "V33", "E_MODULE_MODEL", "J1.3"),
+    ]:
+        q = deepcopy(inputs[case])
+        q["brief"]["electrical"][key] = value
+        yield name, q, code, target
+    q = deepcopy(inputs["cascade"])
+    q["brief"]["instances"][0]["roles"]["P1"] = "source(5V)"
+    yield "supply", q, "E_MODULE_MODEL", "U1"
+    q = deepcopy(inputs["ladder"])
+    q["brief"]["electrical"]["bias_v"] = 200
+    yield "overload", q, "E_MODULE_LIMIT", "C1"
+    q = read(Path("examples/composition/link.json"))
+    q["brief"]["instances"].pop()
+    q["brief"]["electrical"] = dict(
+        inputs["ladder"]["brief"]["electrical"], input="SEND", output="RECV"
+    )
+    yield "missing", q, "E_MODULE_MODEL", "U3"
+
+
+def reject_transfer(root, api, frozen, exe=None):
+    package = root / "ladder"
+    step = {
+        "from": read(package / "package/receipt.json")["revision"],
+        "changes": [dict(op="set", id="R3", param="mpn", value="CRCW08051K00FKEA")],
+    }
+    trials._reject_preview(
+        package,
+        step,
+        root / "guard.json",
+        frozen,
+        api,
+        exe,
+        target=None,
+        expected="E_MODULE_LIMIT net=OUT dc_v=",
+    )
+
+
+def study(root, api, exe, before=None, *, transfer=False):
+    assert not root.exists() and __debug__
+    inputs, edits = measured() if transfer else declarations()
     frozen = api.fingerprint(exe)
     bpe = hardware_037.tokenizer()
     plan = dict(
@@ -188,10 +300,10 @@ def study(root, api, exe, before=None):
         cases[name] = trials._two_face_project(exe, root / name, q, api, bpe, frozen)
     refused = {
         k: blocked(exe, q, root / "refused" / k, api, bpe)
-        for k, q, *_ in controls(inputs)
+        for k, q, *_ in (electrical_controls if transfer else controls)(inputs)
     }
     save(root / "refusals.json", refused)
-    guard(root, api, frozen, exe)
+    (reject_transfer if transfer else guard)(root, api, frozen, exe)
     results = {}
     for key, (parent, changes) in edits.items():
         results[key] = trials.exchange(
@@ -199,12 +311,136 @@ def study(root, api, exe, before=None):
         )
         assert api.fingerprint(exe) == frozen
     save(root / "summary.json", dict(cases=cases, frozen=frozen, edits=results))
+    if transfer:
+        without_fixture(root, api, exe)
     return audit(root, api)
+
+
+def verify_measurements(root, inputs, edits):
+    import module_readback
+
+    from math import isclose
+
+    brief = {}
+    for k, q in inputs.items():
+        folder = root / k
+        live = read(folder / "package/design.json")
+        source = live["source"]
+        result = source["transfer"]
+        wire = read(folder / "build.json")["reply"]
+        brief[k] = {
+            field: result[field] for field in ["status", "output", "dc_v", "ac"]
+        }
+        brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
+        assert wire["transfer"] == brief[k]
+        index = read(folder / "package/receipt.json")
+        independent = read(folder / "independent.json")["readback"]["modules"][
+            "transfer"
+        ]
+        checked = module_readback.inspect(q["brief"], live, index)["transfer"]
+        assert (
+            checked["eir_sha256"] == independent["eir_sha256"] == result["eir_sha256"]
+        )
+        assert checked["status"] == independent["status"] == "conditional"
+        assert independent["rating_conflicts"] == checked["rating_conflicts"]
+        assert isclose(independent["dc_v"], checked["dc_v"], abs_tol=1e-9)
+        for measured, archived in zip(checked["ac"], independent["ac"], strict=True):
+            for field in ("hz", "gain_db", "phase_deg"):
+                assert isclose(measured[field], archived[field], abs_tol=1e-7)
+        if k in ("ladder", "cascade", "three"):
+            # Exercise the independent circuit oracle directly. Keep the
+            # physical board and all pad assignments untouched.
+            for path, bad in [
+                (["electrical", "load_ohm"], 1.0),
+                (["transfer", "eir_sha256"], "0" * 64),
+                (["transfer", "dc_v"], 1.25),
+                (["transfer", "ac", 0, "gain_db"], 30.0),
+                (["transfer", "ac", 1, "phase_deg"], 93.0),
+                (
+                    ["transfer", "devices", next(iter(result["devices"])), "model"],
+                    "1" * 64,
+                ),
+            ]:
+                d = deepcopy(live)
+                obj = d["source"]
+                for p in path[:-1]:
+                    obj = obj[p]
+                obj[path[-1]] = bad
+                try:
+                    module_readback.inspect(q["brief"], d, index)
+                except AssertionError:
+                    continue
+                raise AssertionError((k, path))
+    for k, (parent, _) in edits.items():
+        log = read(root / k / "edit/session.json")
+        assert log["preview"]["impact"]["transfer"] == dict(
+            before=brief[parent], after=brief[k]
+        )
+        assert brief[k] != brief[parent]
+        for field in ["opened", "restored"]:
+            assert log[field]["transfer"] == brief[parent]
+        for field in ["committed", "cold", "preview"]:
+            assert log[field]["transfer"] == brief[k]
+    return brief
+
+
+def without_fixture(root, api, exe=None):
+    """Record the cost of the same designs with no electrical request."""
+    from tempfile import TemporaryDirectory
+
+    plan = read(root / "freeze.json")
+    cases, _ = measured()
+    for q in cases.values():
+        del q["brief"]["electrical"]
+    if exe:
+        assert api.fingerprint(exe) == plan["frozen"]
+        bpe = hardware_037.tokenizer()
+        results = {}
+        with TemporaryDirectory(dir="build") as tmp:
+            for name, q in cases.items():
+                folder = Path(tmp).resolve().relative_to(Path.cwd()) / name
+                info = trials._two_face_project(
+                    exe, folder, q, api, bpe, plan["frozen"]
+                )
+                build = read(folder / "build.json")
+                assert (
+                    build["frozen"] == plan["frozen"] and build["cost"] == info["cost"]
+                )
+                assert (
+                    q == read(folder / "input.json")
+                    and "transfer" not in build["reply"]
+                )
+                results[name] = dict(
+                    info=info, receipt=read(folder / "package/receipt.json")
+                )
+        assert api.fingerprint(exe) == plan["frozen"]
+        save(root / "without.json", dict(frozen=plan["frozen"], cases=results))
+    control = read(root / "without.json")
+    assert (
+        control["frozen"] == plan["frozen"] and control["cases"].keys() == cases.keys()
+    )
+    for name, row in control["cases"].items():
+        before = row["receipt"]
+        after = read(root / name / "package/receipt.json")
+        assert (
+            row["info"]["revision"]
+            == before["revision"]
+            == trials.revision(before["entries"])
+        )
+        assert before["execution"] == dict(
+            cases[name], books=after["execution"]["books"]
+        )
+        assert after["board"] == before["board"]
+        assert before["entries"].keys() == after["entries"].keys()
+        assert {
+            k for k, v in before["entries"].items() if after["entries"][k] != v
+        } == {"design.json", "source.json", "request.json"}
 
 
 def audit(root, api):
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
-    inputs, edits = declarations()
+    transfer = "electrical" in read(root / "ladder/input.json")["brief"]
+    inputs, edits = measured() if transfer else declarations()
     frozen = plan["frozen"]
     assert summary["frozen"] == frozen
     assert inputs.keys() == summary["cases"].keys() == plan["inputs"].keys()
@@ -248,7 +484,7 @@ def audit(root, api):
         assert saved["checks"] == trials._edit_checks(evidence)
         checks[f"edit/{key}"] = saved["checks"]
     refused = read(root / "refusals.json")
-    for key, q, code, pin in controls(inputs):
+    for key, q, code, pin in (electrical_controls if transfer else controls)(inputs):
         row = refused.pop(key)
         assert row["input_sha256"] == sha256(enc(q)).hexdigest()
         assert (row["reply"]["code"], row["reply"]["location"]) == (code, pin), row
@@ -256,7 +492,10 @@ def audit(root, api):
             row["reply"]["status"] == "error" and not (root / "refused" / key).exists()
         )
     assert not refused
-    guard(root, api, frozen)
+    (reject_transfer if transfer else guard)(root, api, frozen)
+    if transfer:
+        verify_measurements(root, inputs, edits)
+        without_fixture(root, api)
     return checks
 
 

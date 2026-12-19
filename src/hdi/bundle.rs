@@ -397,6 +397,7 @@ fn plan_project(req: &Request) -> V {
                         k.as_str(),
                         "op" | "text"
                             | "instances"
+                            | "electrical"
                             | "coupled"
                             | "size_mm"
                             | "layers"
@@ -842,6 +843,9 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         if full["engine"] == "module_assembly" {
             answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
+            if let Some(t) = full["design"]["source"].get("transfer") {
+                answer["transfer"] = brief::modules::transfer::summary(t);
+            }
             if let Some(surface) = full["design"]["cleanup"].get("surface") {
                 answer["surface_estimate"] = json!({
                     "repairs":surface["actions"].as_array().map(Vec::len),
