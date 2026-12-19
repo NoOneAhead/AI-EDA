@@ -80,7 +80,23 @@ fn seek(
     let roots = ends(start, bottom, top);
     let mut goals = end.map(|pin| ends(pin, bottom, false)).unwrap_or_default();
     goals.extend_from_slice(extra);
-    traverse(w, &start.net, &roots, &goals, top, left, w.b.d.grid)
+    traverse(w, &start.net, &roots, &goals, top, left, w.b.d.grid.into())
+}
+
+// The occupied board only prices displacing mutable copper. The primary
+// world always enforces fixed copper, pads and manufacturing limits.
+#[derive(Clone, Copy)]
+struct Lattice<'a> {
+    step: i32,
+    occupied: Option<(&'a World<'a>, i32)>,
+}
+impl From<i32> for Lattice<'_> {
+    fn from(step: i32) -> Self {
+        Self {
+            step,
+            occupied: None,
+        }
+    }
 }
 
 // A frontier may contain explicit line ends, pads and barrel contacts. The
@@ -92,15 +108,16 @@ fn traverse(
     goals: &[Key],
     top: bool,
     left: &mut usize,
-    step: i32,
+    lattice: Lattice<'_>,
 ) -> Option<Run> {
+    let Lattice { step, occupied } = lattice;
     let b = w.b;
     let width = b.width(key);
     let mut q = BinaryHeap::new();
     let mut seen = Map::new();
     let bottom = b.n();
     for &site in roots {
-        q.push(Reverse((0, 0, site)));
+        q.push(Reverse((0, 0_i32, site)));
         seen.insert(site, (site, 0));
     }
     while let Some(Reverse((_, cost, (p, l)))) = q.pop() {
@@ -115,7 +132,16 @@ fn traverse(
                     continue;
                 }
                 for u in tails(p, at) {
-                    if clear(p, u) && clear(u, at) {
+                    // A long unpriced tail could cut straight through several
+                    // neighboring nets. Keep that shortcut for clear copper.
+                    if clear(p, u)
+                        && clear(u, at)
+                        && (p.taxicab(at) <= step * 2
+                            || occupied.is_none_or(|(all, _)| {
+                                all.clear(key, Shape::stroke(p, u, width), l)
+                                    && all.clear(key, Shape::stroke(u, at, width), l)
+                            }))
+                    {
                         let mut r = Run::default();
                         if u != at {
                             r.lines.push((at, u, l));
@@ -134,7 +160,7 @@ fn traverse(
         }
         let prior = seen[&(p, l)].0;
         let mut push = |z: Pt, k: usize, add: i32| {
-            let new = cost + add;
+            let mut new = cost.saturating_add(add);
             if seen.get(&(z, k)).is_some_and(|&(_, v)| v <= new) {
                 return;
             }
@@ -145,13 +171,26 @@ fn traverse(
             } {
                 return;
             }
+            if let Some((all, price)) = occupied {
+                let extra = if k == l {
+                    i32::from(!all.clear(key, Shape::stroke(p, z, width), l))
+                } else {
+                    3 * i32::from(!all.drill(key, &b.via(p, None)))
+                };
+                if extra != 0 {
+                    new = new.saturating_add(step * price * extra);
+                    if seen.get(&(z, k)).is_some_and(|&(_, v)| v <= new) {
+                        return;
+                    }
+                }
+            }
             let estimate = goals
                 .iter()
                 .map(|&(pt, face)| metric(z, pt) + if k == face { 0 } else { step * 7 })
                 .min()
                 .unwrap_or(0);
             seen.insert((z, k), ((p, l), new));
-            q.push(Reverse((new + estimate * 5 / 4, new, (z, k))));
+            q.push(Reverse((new.saturating_add(estimate * 5 / 4), new, (z, k))));
         };
         for d in [
             Pt(step, 0),

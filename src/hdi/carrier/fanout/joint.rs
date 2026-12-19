@@ -1,6 +1,8 @@
 //! Recover a multi-terminal signal on a two-face board. Keep the return
 //! vias and reconnect the portions of ground displaced by the signal.
 use super::*;
+mod multiple;
+pub(in crate::hdi) use multiple::repair as multiple;
 
 fn groups(b: &Board, r: &Run) -> Vec<Vec<Key>> {
     let mut neighbors = Map::<Key, Vec<Key>>::new();
@@ -43,7 +45,14 @@ fn groups(b: &Board, r: &Run) -> Vec<Vec<Key>> {
     out
 }
 
-fn reconnect(b: &Board, w: &mut World, rail: &mut Run, left: &mut usize, step: i32) -> Res<()> {
+fn reconnect(
+    b: &Board,
+    w: &mut World,
+    rail: &mut Run,
+    left: &mut usize,
+    lattice: Lattice<'_>,
+) -> Res<()> {
+    let step = lattice.step;
     // Start with the smallest islands. Extend from several existing nodes
     // so that a blocked pad need not prevent its entire branch from joining.
     let mut islands = groups(b, rail);
@@ -83,7 +92,7 @@ fn reconnect(b: &Board, w: &mut World, rail: &mut Run, left: &mut usize, step: i
         for (_, roots, goals) in options {
             let before = (*left).min(b.d.budget / 4);
             let mut fuel = before;
-            let next = traverse(w, &rail.net, &roots, &goals, false, &mut fuel, step);
+            let next = traverse(w, &rail.net, &roots, &goals, false, &mut fuel, lattice);
             *left -= before - fuel;
             if let Some(segment) = next {
                 w.insert(&segment)?;
@@ -96,9 +105,9 @@ fn reconnect(b: &Board, w: &mut World, rail: &mut Run, left: &mut usize, step: i
                 break;
             }
         }
-        require(progress, "ground branch blocked")?;
+        require(progress, "copper branch blocked")?;
         let next = groups(b, rail);
-        require(next.len() < islands.len(), "ground island not joined")?;
+        require(next.len() < islands.len(), "copper island not joined")?;
         islands = next;
     }
     Ok(())
@@ -131,7 +140,7 @@ fn signal(
             &ends(&b.pins[j], b.n(), false),
             false,
             &mut fuel,
-            step,
+            step.into(),
         )
         .is_some();
         *left -= cap - fuel;
@@ -155,7 +164,7 @@ fn signal(
             &ends(&b.pins[j], b.n(), false),
             false,
             left,
-            step,
+            step.into(),
         )
         .ok_or("E_CARRIER signal exit blocked")?;
         w.insert(&segment)?;
@@ -213,7 +222,7 @@ fn attempt(
     keep.push(trial);
     let mut world = route::replay(b, &keep)?;
     world.insert(&rail)?;
-    reconnect(b, &mut world, &mut rail, &mut charge[1], step)?;
+    reconnect(b, &mut world, &mut rail, &mut charge[1], step.into())?;
     keep.push(rail);
     keep.sort_by(|a, z| a.net.cmp(&z.net));
     require(b.verify(&keep)?.is_empty(), "joint copper incomplete")?;

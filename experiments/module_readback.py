@@ -236,6 +236,61 @@ def declarations(brief, live, *, attached=False):
     return cards, positions, kinds, anchors, schematic
 
 
+def explicit_trees(board, routes, nets, library, channels):
+    """Check endpoint continuity directly, without requiring CAM or accepting same-XY layer jumps."""
+    from collections import defaultdict
+    from compose_review_050 import poses
+
+    points, assignment, _ = poses(board, library, channels)
+    assert len(board["copper"]) == 2 and not board["planes"]
+    assert {pin: n for n, pins in nets.items() for pin in pins} == assignment
+    through = set()
+    for part in board["parts"]:
+        pkg = part.get("package") or library[part["mpn"]]
+        for pin, _, _, _, land in pkg["sites"]:
+            if pkg["lands"][land].get("pth_um"):
+                through.add(part["id"] + "." + pin)
+    assert len(routes) == len(nets) and {r["net"] for r in routes} == set(nets)
+    failed = []
+    for r in routes:
+        graph = defaultdict(set)
+
+        def connect(a, b):
+            graph[a].add(b)
+            graph[b].add(a)
+
+        for pin in nets[r["net"]]:
+            node = (*points[pin], 1)
+            graph.setdefault(node, set())
+            if pin in through:
+                connect(node, (*points[pin], 2))
+        for via in r["vias"]:
+            assert via["first"] == 1 and via["last"] == 2 and via["drill"] == "through"
+            connect((*via["at"], 1), (*via["at"], 2))
+        for a, b, layer in r["lines"]:
+            assert layer in (1, 2) and a != b
+            connect((*a, layer), (*b, layer))
+        if r.get("probe"):
+            point, layer = r["probe"]
+            graph.setdefault((*point, layer), set())
+        # DFT branches and probes can meet the exact interior of a segment.
+        # Collinearity on the opposite layer is never sufficient.
+        for (a, b), (c, d), face in r["lines"]:
+            for x, y, layer in graph:
+                if face == layer and (x-a)*(d-b) == (y-b)*(c-a):
+                    if min(a, c) <= x <= max(a, c) and min(b, d) <= y <= max(b, d):
+                        connect((x, y, layer), (a, b, layer))
+        todo, seen = [next(iter(graph))], set()
+        while todo:
+            node = todo.pop()
+            if node not in seen:
+                seen.add(node)
+                todo.extend(graph[node] - seen)
+        if len(seen) != len(graph):
+            failed.append(r["net"])
+    return sorted(failed)
+
+
 def controller_loads(live, power):
     """Separate the input current at each regulator from its own delivered loads."""
     mixed = live["mixed_cases"]

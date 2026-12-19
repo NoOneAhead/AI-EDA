@@ -1888,25 +1888,141 @@ def _two_face_project(binary, folder, q, api, bpe, fingerprint):
     return result
 
 
-def _two_face_topologies(q, api):
+def _two_face_topologies(q, api, *, with_loads=False):
     split, _ = separate_output(q)
     order = [r["id"] for r in q["brief"]["instances"]]
     split["brief"]["instances"].sort(key=lambda r: order.index(r["id"]))
-    return {"split80": split, "quad_two": api.second_bank(q)}
+    probes = {"split80": split, "quad_two": api.second_bank(q)}
+    if with_loads:
+        for prefix, source in [("split", split), ("quad", probes["quad_two"])]:
+            host, = [r for r in source["brief"]["instances"] if r["module"] == "spi_host"]
+            for ma in (10, 20):
+                change = dict(op="set", id=host["id"], param="external_ma", value=ma)
+                probes[f"{prefix}{ma}"] = patched(source, [change])
+    return probes
+
+
+def _tree_evidence(root, probes):
+    """Separate pre-CAM electrical paths from independent fabrication evidence."""
+    library = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    results = {}
+    for name, q in probes.items():
+        folder = root / name
+        reply = read(folder / "build.json")["reply"]
+        if reply["written"]:
+            design = read(folder / "package/source.json")
+            final = read(folder / "package/review.json")["candidate"]
+        else:
+            blocked = read(folder / "blocked.json")
+            design = blocked["design"]
+            final = blocked["review"].get("candidate")
+        nets = design["schematic"]["nets"]
+        channels = 2 * sum(r["module"] == "sar_pair" for r in q["brief"]["instances"])
+        phases = {}
+        for stage, record in [("routed", design["solution"]), ("probed", final)]:
+            if not record or not record.get("routes"):
+                continue
+            b, paths = record["board"], record["routes"]
+            opened = module_readback.explicit_trees(b, paths, nets, library, channels)
+            assert opened == record["open"]
+            phases[stage] = dict(
+                open=opened, nets=len(nets), routes=module_readback.canonical(paths),
+                vias=sum(len(r["vias"]) for r in paths), probes=sum(bool(r.get("probe")) for r in paths),
+            )
+            if opened:
+                continue
+            # Delete the barrel only. Its trace ends still share XY, on different copper faces.
+            trial = deepcopy(paths)
+            for r in trial:
+                if not r["vias"]:
+                    continue
+                via = r["vias"].pop()
+                missing = module_readback.explicit_trees(b, trial, nets, library, channels)
+                if missing:
+                    assert missing == [r["net"]]
+                    phases[stage]["removed_via"] = dict(net=r["net"], at=via["at"])
+                    break
+                r["vias"].append(via)
+            assert "removed_via" in phases[stage]
+        assert "routed" in phases
+        if reply["written"] or reply.get("failure") == "power_or_thermal":
+            assert "probed" in phases and phases["probed"]["probes"] > 0
+        results[name] = phases
+    return results
+
+
+def _check_repair_baseline(root, probes):
+    """Compare the two saved failures with the same placement before probe insertion."""
+    old = Path("output/composition-modules/joint")
+    before = read(root / "before.json")
+    assert before["inputs"] == read(old / "topologies.json")["inputs"]
+    assert before["frozen"] == read(old / "load20/reuse/result.json")["frozen"]
+    assert before["frozen"]["library_json"] == read(root / "freeze.json")["frozen"]["library_json"]
+    requests = {k: probes[k] for k in before["inputs"]}
+    paths = _tree_evidence(old, requests)
+    for key, q in requests.items():
+        assert read(old / key / "input.json") == q
+        first, last = [read(base / key / "blocked.json")["design"] for base in (old, root)]
+        prior = before["original"][key]
+        assert prior["design_sha256"] == module_readback.canonical(first)
+        assert prior["continuity"] == paths[key]["routed"]
+        assert first["schematic"] == last["schematic"]
+        a, b = first["solution"], last["solution"]
+        assert a["board"] == b["board"] and a["history"] == b["history"][:-1]
+        assert a["open"] == prior["reply"]["open"] == before["cases"][key]["open"]
+        event = b["history"][-1]
+        assert event["stage"] == "reconnect" and event["initial"]["open"] == a["open"]
+        assert b["open"] == event["open"] == [] and event["trials"][-1]["accepted"]
+        assert event["board"] == a["key"] == b["key"] == before["cases"][key]["board"]
+        for trial in event["trials"]:
+            assert sum(x["used"] for x in trial["steps"]) == trial["expanded"]
+            assert sum(trial["counts"].values()) == trial["expanded"] <= 350_000
+            assert len(trial["steps"]) <= 32 and max(trial["counts"].values()) <= a["board"]["budget"]
+        for net, count in a["counts"].items():
+            assert b["counts"][net] == count + sum(t["counts"].get(net, 0) for t in event["trials"])
+        assert sum(b["counts"].values()) == b["expanded"]
+        left, right = [{r["net"]: r for r in s["routes"]} for s in (a, b)]
+        assert all(left[n] == right[n] for n in a["board"]["rules"]["priority"])
 
 
 def _compare_topologies(root, api, exe, bpe):
     frozen = read(root / "freeze.json")["frozen"]
     assert api.fingerprint(exe) == frozen
-    probes = _two_face_topologies(read(root / "dual/input.json"), api)
+    probes = _two_face_topologies(read(root / "dual/input.json"), api, with_loads=True)
     plan = {k: sha256(enc(q)).hexdigest() for k, q in probes.items()}
-    save(root / "topologies.json", dict(frozen=frozen, inputs=plan))
-    results = {}
-    for key, q in probes.items():
+    save(root / "topologies.json", dict(frozen=frozen, inputs=plan, with_loads=True))
+
+    def run_one(key):
+        q = probes[key]
         assert sha256(enc(q)).hexdigest() == plan[key]
-        results[key] = _two_face_project(exe, root / key, q, api, bpe, frozen)
+        return _two_face_project(exe, root / key, q, api, bpe, frozen)
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = dict(zip(probes, pool.map(run_one, probes), strict=True))
+    save(root / "continuity.json", _tree_evidence(root, probes))
     assert api.fingerprint(exe) == frozen
     return results
+
+
+def _bank_edit(results):
+    for ma in (10, 20):
+        parent, child = f"load{ma}", f"quad{ma}"
+        if all(results.get(k, {}).get("written") for k in (parent, child)):
+            return parent, child
+    return None
+
+
+def _bank_step(source, target):
+    instances = target["brief"]["instances"]
+    host, = [r for r in instances if r["module"] == "spi_host"]
+    changes = [
+        dict(op="bind", id=host["id"], port="CS", net=host["bind"]["CS"]),
+        dict(op="add", instance=instances[-1]),
+    ]
+    assert patched(source, changes) == target
+    return dict(changes=changes)
 
 
 def two_face_study(exe, root, before, api):
@@ -1964,20 +2080,22 @@ def two_face_study(exe, root, before, api):
     from concurrent.futures import ThreadPoolExecutor
 
     # Keep the supply/load contrasts separate from the original twenty cases.
-    # The second worker runs only the four-layer regression controls.
+    # Independent controls can run while the alternate load points are tested.
     def controls():
         return (
             project(exe, root / "four", control),
             project(exe, root / "quad_check", api.second_bank(control)),
         )
 
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         compare = pool.submit(controls)
         if summary["cases"]["dual"].get("open") == [] or summary["cases"]["dual"]["written"]:
+            probes = pool.submit(_compare_topologies, root, api, exe, bpe)
             summary["alternatives"] = {}
             for name, q in loads.items():
                 assert sha256(enc(q)).hexdigest() == alternatives[name]
                 summary["alternatives"][name] = project(exe, root / name, q)
+            summary["topologies"] = probes.result()
         summary["control"], summary["quad"] = compare.result()
 
     for parent in ("buffer", "bus"):
@@ -2043,9 +2161,6 @@ def two_face_study(exe, root, before, api):
     if summary["cases"]["dual"].get("failure") == "power_or_thermal":
         _two_face_foil(root, api, exe, bpe)
         _two_face_mesh(root, api, exe, bpe)
-    if "alternatives" in summary:
-        summary["topologies"] = _compare_topologies(root, api, exe, bpe)
-        save(root / "summary.json", summary)
     if all(summary.get("alternatives", {}).get(k, {}).get("written") for k in ("load10", "load20")):
         host, = [r for r in loads["load10"]["brief"]["instances"] if r["module"] == "spi_host"]
         changes = [dict(op="set", id=host["id"], param="external_ma", value=20)]
@@ -2055,6 +2170,15 @@ def two_face_study(exe, root, before, api):
         )
         assert api.fingerprint(exe) == frozen
         save(root / "summary.json", summary)
+    bank = _bank_edit({**summary.get("alternatives", {}), **summary.get("topologies", {})})
+    if bank:
+        parent, child = [root / key for key in bank]
+        step = _bank_step(read(parent / "input.json"), read(child / "input.json"))
+        summary["edits"][child.name] = exchange(exe, parent, child, step, bpe, api)
+        assert api.fingerprint(exe) == frozen
+        save(root / "summary.json", summary)
+    if "topologies" in summary:
+        _topology_transactions(root, summary, api, exe, bpe)
 
 
 def _reject_parent_overload(root, api, exe=None):
@@ -2069,6 +2193,12 @@ def _reject_parent_overload(root, api, exe=None):
     assert read(root / "dual/build.json")["reply"]["failure"] == "power_or_thermal"
     output = target / "reuse/rejected.json"
     frozen = read(target / "reuse/result.json")["frozen"]
+    _reject_preview(package, step, output, frozen, api, exe)
+
+
+def _reject_preview(package, step, output, frozen, api, exe=None):
+    q = read(package / "input.json")
+    assert step["from"] == read(package / "package/receipt.json")["revision"]
     if exe:
         assert api.fingerprint(exe) == frozen
         with subprocess.Popen(
@@ -2095,6 +2225,56 @@ def _reject_parent_overload(root, api, exe=None):
     assert refused["head"] == step["from"]
     for label in ("opened", "rejected", "current"):
         branch_048.bound_files(record[label], package / "package")
+
+
+def _split_preview(root, api, exe=None):
+    package = root / "split10"
+    q = read(package / "input.json")
+    cpu, = [i for i in q["brief"]["instances"] if i["module"] == "spi_host"]
+    changes = [dict(op="set", id=cpu["id"], param="external_ma", value=20)]
+    assert patched(q, changes) == read(root / "split20/input.json")
+    assert read(root / "split20/build.json")["reply"]["failure"] == "power_or_thermal"
+    step = {"from": read(package / "package/receipt.json")["revision"], "changes": changes}
+    frozen = read(root / "freeze.json")["frozen"]
+    _reject_preview(package, step, package / "rejected.json", frozen, api, exe)
+
+
+def _topology_transactions(root, summary, api, exe=None, bpe=None):
+    """Reuse the four-layer supply edit and the same guarded preview for blocked children."""
+    results = {**summary["alternatives"], **summary["topologies"]}
+    parent = root / "load10"
+    if not results["load10"]["written"] or "quad10" not in results:
+        return
+    frozen = summary["frozen"]
+    q = read(parent / "input.json")
+    if not _bank_edit(results) and results["quad10"].get("failure") == "power_or_thermal":
+        bank = root / "quad10"
+        step = _bank_step(q, read(bank / "input.json"))
+        step["from"] = results["load10"]["revision"]
+        _reject_preview(parent, step, bank / "rejected.json", frozen, api, exe)
+    if not results["split10"]["written"]:
+        return
+    if results["split20"].get("failure") == "power_or_thermal":
+        _split_preview(root, api, exe)
+    child = root / "separate10"
+    target, step = separate_output(q)
+    plan = dict(frozen=frozen, input_sha256=sha256(enc(target)).hexdigest())
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        save(root / "order.json", plan)
+        summary["order"] = _two_face_project(exe, child, target, api, bpe, frozen)
+        save(root / "summary.json", summary)
+        summary["edits"][child.name] = exchange(exe, parent, child, step, bpe, api)
+        assert api.fingerprint(exe) == frozen
+        save(root / "summary.json", summary)
+    assert read(root / "order.json") == plan and summary["order"]["written"]
+    log = read(child / "edit/session.json")
+    assert log["parent"] == parent.name and log["step"]["changes"] == step["changes"]
+    # Replacing a host appends it after the unchanged ADC. List order may
+    # affect the source revision, but must preserve the circuit and copper.
+    a, b = [read(root / k / "package/design.json") for k in ("split10", child.name)]
+    assert all(a[k] == b[k] for k in ("schematic", "board", "routes", "contacts", "mixed_cases"))
+    return target
 
 
 def compare_parent_layout(root, api, exe=None):
@@ -2153,8 +2333,14 @@ def two_face_check(root, api):
             groups.append((k, q, summary["alternatives"][k], plan["frozen"]))
         topo = read(root / "topologies.json")
         assert topo["frozen"] == plan["frozen"]
-        probes = _two_face_topologies(cases["dual"], api)
+        probes = _two_face_topologies(cases["dual"], api, with_loads=topo.get("with_loads", False))
         assert set(probes) == set(topo["inputs"]) == set(summary["topologies"])
+        if topo.get("with_loads"):
+            assert read(root / "continuity.json") == _tree_evidence(root, probes)
+            if (root / "before.json").exists():
+                _check_repair_baseline(root, probes)
+            if target := _topology_transactions(root, summary, api):
+                groups.append(("separate10", target, summary["order"], plan["frozen"]))
         for k, q in probes.items():
             assert sha256(enc(q)).hexdigest() == topo["inputs"][k]
             groups.append((k, q, summary["topologies"][k], plan["frozen"]))
@@ -2220,10 +2406,18 @@ def two_face_check(root, api):
         _two_face_mesh(root, api)
     if (root / "load20/reuse").exists():
         compare_parent_layout(root, api)
-    parents = {**summary["cases"], **summary.get("alternatives", {})}
+    parents = {**summary["cases"], **summary.get("alternatives", {}), **summary.get("topologies", {})}
     expected_edits = {"buffer_filter", "bus_filter"}
     if all(parents.get(k, {}).get("written") for k in ("load10", "load20")):
         expected_edits.add("load20")
+    if "order" in summary:
+        expected_edits.add("separate10")
+    if bank := _bank_edit(parents):
+        parent, child = bank
+        expected_edits.add(child)
+        step = _bank_step(read(root / parent / "input.json"), read(root / child / "input.json"))
+        log = read(root / child / "edit/session.json")
+        assert log["parent"] == parent and log["step"]["changes"] == step["changes"]
     assert set(summary["edits"]) == expected_edits
     for key, row in summary["edits"].items():
         proof = audit_edit(root / key)

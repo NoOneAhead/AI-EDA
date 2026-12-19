@@ -449,6 +449,48 @@ pub(super) fn analog_links(plan: &Value, bypass: &[Link]) -> Res<Vec<Link>> {
     let (chip, _) = pair(&d)?;
     Ok(limits(&d, side(&d, &chip.id)?, bypass))
 }
+fn finalize(board: &Board, v: &mut Value, links: &Value, recover: bool) -> Res<()> {
+    if v["ok"] == true {
+        let mut runs: Vec<Run> = parse(&v["routes"])?;
+        require(board.verify(&runs)?.is_empty(), "compose recheck")?;
+        if recover && fanout::check_links(board, &runs, links).is_ok() {
+            v["surface"] = seams::repair(board, &mut runs, links)?;
+            if surface_policy(&board.d) {
+                let mut trial = runs.clone();
+                match process::apply(board, &mut trial, links) {
+                    Ok(report) => {
+                        v["process_search"] = report;
+                        runs = trial;
+                    }
+                    Err(reason) => v["process_search"] = json!({"retained":true,"reason":reason}),
+                }
+            }
+            require(board.verify(&runs)?.is_empty(), "compose surface recheck")?;
+            v["routes"] = json!(runs);
+        }
+        match fanout::check_links(board, &runs, links) {
+            Ok(check) => v["link_check"] = check,
+            Err(e) => {
+                v["ok"] = json!(false);
+                v["link_error"] = json!(e);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn account(v: &mut Value, repairs: &[Value]) -> Res<()> {
+    let mut counts: Map<String, usize> = parse(&v["counts"])?;
+    for trial in repairs {
+        for (net, count) in parse::<Map<String, usize>>(&trial["counts"])? {
+            *counts.entry(net).or_default() += count;
+        }
+    }
+    v["expanded"] = json!(counts.values().sum::<usize>());
+    v["counts"] = json!(counts);
+    Ok(())
+}
+
 pub(in crate::hdi) fn layout(
     plan: &Value,
     bypass: &[(String, String, i32, i32)],
@@ -582,14 +624,7 @@ pub(in crate::hdi) fn layout(
                     )?;
                 }
                 if !repairs.is_empty() {
-                    let mut counts: Map<String, usize> = parse(&v["counts"])?;
-                    for trial in &repairs {
-                        for (net, count) in parse::<Map<String, usize>>(&trial["counts"])? {
-                            *counts.entry(net).or_default() += count;
-                        }
-                    }
-                    v["expanded"] = json!(counts.values().sum::<usize>());
-                    v["counts"] = json!(counts);
+                    account(&mut v, &repairs)?;
                     v["initial"] = original;
                     v["repairs"] = json!(repairs);
                 }
@@ -602,34 +637,7 @@ pub(in crate::hdi) fn layout(
                             .any(|&i| inside(&job.d, owner(&b.pins[i].id), job.zone))
                     })
                 });
-            if v["ok"] == true {
-                let mut runs: Vec<Run> = parse(&v["routes"])?;
-                require(board.verify(&runs)?.is_empty(), "compose recheck")?;
-                if recover && fanout::check_links(&board, &runs, &json!(job.links)).is_ok() {
-                    v["surface"] = seams::repair(&board, &mut runs, &json!(job.links))?;
-                    if surface_policy(&board.d) {
-                        let mut trial = runs.clone();
-                        match process::apply(&board, &mut trial, &json!(job.links)) {
-                            Ok(report) => {
-                                v["process_search"] = report;
-                                runs = trial;
-                            }
-                            Err(reason) => {
-                                v["process_search"] = json!({"retained":true,"reason":reason})
-                            }
-                        }
-                    }
-                    require(board.verify(&runs)?.is_empty(), "compose surface recheck")?;
-                    v["routes"] = json!(runs);
-                }
-                match fanout::check_links(&board, &runs, &json!(job.links)) {
-                    Ok(check) => v["link_check"] = check,
-                    Err(e) => {
-                        v["ok"] = json!(false);
-                        v["link_error"] = json!(e);
-                    }
-                }
-            }
+            finalize(&board, &mut v, &json!(job.links), recover)?;
             let repairs_for_pass = v
                 .get("repairs")
                 .map(|r| json!({"initial":v["initial"],"trials":r}));
@@ -682,6 +690,29 @@ pub(in crate::hdi) fn layout(
     }
     let mut answer =
         best.unwrap_or_else(|| json!({"ok":false,"status":"unplaced","analog_limits":analog}));
+    if let Some(end) = deadline
+        && trials > 0
+        && Instant::now() < end
+        && answer["open"]
+            .as_array()
+            .is_some_and(|v| (2..=6).contains(&v.len()))
+        && answer["board"]["copper"]
+            .as_array()
+            .is_some_and(|v| v.len() == 2)
+    {
+        let board = Board::compile(parse(&answer["board"])?, lib)?;
+        let links = json!(job.links);
+        let mut records = vec![];
+        let before = json!({"failed":answer["missed"],"open":answer["open"]});
+        fanout::joint::multiple(&board, &mut answer, &links, &mut records, &mut trials, end)?;
+        if !records.is_empty() {
+            account(&mut answer, &records)?;
+            if answer["ok"] == true {
+                finalize(&board, &mut answer, &links, true)?;
+            }
+            history.push(json!({"stage":"reconnect","board":board.key,"initial":before,"open":answer["open"], "ok":answer["ok"],"connected":answer["connected"],"trials":records}));
+        }
+    }
     answer["history"] = json!(history);
     Ok(answer)
 }
