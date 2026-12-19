@@ -258,3 +258,124 @@ def audit(root, api):
     assert not refused
     guard(root, api, frozen)
     return checks
+
+
+def rerun(root, api, exe=None):
+    """Recompare the matrix, retaining one physical package per exact revision."""
+    from tempfile import TemporaryDirectory
+
+    original = Path("output/composition-modules/catalog")
+    source = read(original / "freeze.json")
+    prior = read(original / "summary.json")["cases"]
+    inputs, _ = declarations()
+    if exe:
+        assert not root.exists() and __debug__
+        frozen = api.fingerprint(exe)
+        assert frozen["library_json"] == source["frozen"]["library_json"]
+        bpe = hardware_037.tokenizer()
+        save(
+            root / "freeze.json",
+            dict(frozen=frozen, inputs=source["inputs"], before=source["frozen"]),
+        )
+        cases = {}
+        with TemporaryDirectory(dir="build") as tmp:
+            for name, q in inputs.items():
+                ref = original / name
+                trial = (
+                    Path(tmp).resolve().relative_to(Path.cwd()) / name
+                    if all(x == "PASS" for x in prior[name]["checks"].values())
+                    else root / name
+                )
+                assert read(ref / "input.json") == q
+                result = trials._two_face_project(exe, trial, q, api, bpe, frozen)
+                assert result["written"]
+                if result["revision"] == prior[name]["revision"]:
+                    assert trial != root / name
+                    trials._same_files(ref / "package", trial / "package")
+                    build = read(trial / "build.json")
+                    # The temporary output location is intentionally not archived.
+                    build["reply"].pop("next", None)
+                    save(root / name / "build.json", build)
+                else:
+                    assert trial == root / name, f"unexpected change in {name}"
+                cases[name] = result
+        save(root / "summary.json", dict(frozen=frozen, cases=cases))
+    plan = read(root / "freeze.json")
+    summary = read(root / "summary.json")
+    assert source["frozen"] == plan["before"] and summary["frozen"] == plan["frozen"]
+    assert plan["inputs"] == source["inputs"]
+    cases = summary["cases"]
+    assert cases.keys() == inputs.keys() == plan["inputs"].keys()
+    groups, same = [], []
+    for name, case in cases.items():
+        folder = root / name
+        ref = original / name
+        build = read(folder / "build.json")
+        assert build["cost"] == case["cost"] and build["frozen"] == plan["frozen"]
+        assert inputs[name] == read(ref / "input.json")
+        assert plan["inputs"][name] == sha256(enc(inputs[name])).hexdigest()
+        if case["revision"] == prior[name]["revision"]:
+            same.append(name)
+            assert not (folder / "package").exists()
+            for field in ("revision", "checks", "risk", "parts", "nets"):
+                assert case[field] == prior[name][field]
+            old = read(ref / "build.json")["reply"]
+            for field in (
+                "receipt_sha256",
+                "revision",
+                "board",
+                "source_key",
+                "independent_review",
+            ):
+                assert build["reply"][field] == old[field]
+        else:
+            groups.append((name, inputs[name], case, plan["frozen"]))
+    reviewed = trials._audit_projects(root, api, groups)
+    return dict(unchanged=same, changed=reviewed)
+
+
+def pin_variants():
+    """Change only one declared GPIO group and the rectangular board size."""
+    template = controllers()["direct_io"]
+    for pin in ("PA1", "PA4", "PB0", "PB5"):
+        for width, height in [(64, 46), (62, 45), (60, 42), (68, 46)]:
+            q = deepcopy(template)
+            (cpu,) = [row for row in q["brief"]["instances"] if "mux" in row]
+            assert cpu["mux"][-1]["bind"] == {"IO": "SENSE"}
+            cpu["mux"][-1]["unit"] = pin
+            q["brief"]["size_mm"] = [width, height]
+            yield f"{pin}_{width}", q
+
+
+def pins(root, api, exe=None, *, subset=None):
+    inputs = dict(pin_variants())
+    if exe:
+        assert not root.exists() and __debug__
+        bpe = hardware_037.tokenizer()
+        frozen = api.fingerprint(exe)
+        if subset:
+            inputs = {k: inputs[k] for k in subset}
+        save(
+            root / "freeze.json",
+            dict(
+                frozen=frozen,
+                tokenizer=bpe.name if bpe else None,
+                inputs={k: sha256(enc(q)).hexdigest() for k, q in inputs.items()},
+            ),
+        )
+        cases = {
+            k: trials._two_face_project(exe, root / k, q, api, bpe, frozen)
+            for k, q in inputs.items()
+        }
+        save(root / "summary.json", dict(frozen=frozen, cases=cases))
+    plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
+    assert plan["frozen"] == summary["frozen"]
+    assert (
+        plan["inputs"].keys() == summary["cases"].keys()
+        and plan["inputs"].keys() <= inputs.keys()
+    )
+    return trials._audit_projects(
+        root,
+        api,
+        [(k, inputs[k], v, plan["frozen"]) for k, v in summary["cases"].items()],
+    )

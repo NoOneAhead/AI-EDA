@@ -1847,6 +1847,19 @@ def _two_face_mesh(root, api, exe=None, bpe=None, *, design="dual"):
         save(output, rows)
 
 
+def _partial_routes(detail):
+    d = detail["design"]
+    if detail["engine"] == "module_assembly":
+        # Scalar assemblies return the incomplete deck directly. Check every
+        # terminal against the actual layer graph before reporting an open.
+        assert not d["ok"] and d["open"] == detail["open"]
+        assert sorted(d["open"]) == module_readback.explicit_trees(
+            d["board"], d["routes"], d["schematic"]["nets"], {}, 0
+        )
+        return d
+    return d["solution"]
+
+
 def _two_face_project(binary, folder, q, api, bpe, fingerprint):
     from module_contacts import project_try
 
@@ -1884,7 +1897,7 @@ def _two_face_project(binary, folder, q, api, bpe, fingerprint):
                 assert detail["power"] == reply["power"]
                 result["power"] = reply["power"]
             d = detail["design"]
-            sol = d["solution"]
+            sol = _partial_routes(detail)
             assert sol["open"] == result["open"] and d["nets"] == len(d["schematic"]["nets"])
             assert d["nets"] == sol["connected"] + len(sol["open"])
             assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
@@ -2851,7 +2864,7 @@ def _audit_projects(root, api, groups):
                     assert detail["power"]["ok"] is False and not detail["artifacts"]
                     assert detail["review"]["candidate"]["open"] == []
                 d = detail["design"]
-                s = d["solution"]
+                s = _partial_routes(detail)
                 assert s["open"] == expected["open"] and s["key"] == expected["board"]
                 assert s["connected"] == expected["connected"] == d["nets"] - len(s["open"])
                 assert d["source"]["composition"]["instances"] == q["brief"]["instances"]

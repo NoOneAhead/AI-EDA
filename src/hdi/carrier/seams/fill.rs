@@ -181,6 +181,38 @@ fn strokes((p, q): (Pt, Pt), l: usize, width: i32) -> Vec<Edge> {
     out
 }
 
+// For an enclosed pocket wider than one track, cover its complete sampled
+// bounds with overlapping parallel strokes. The flood retains 4 um cells,
+// so reserve 3 um around every cell centre plus one for rounding.
+fn bands((lo, hi): (Pt, Pt), layer: usize, width: i32) -> Vec<Vec<Edge>> {
+    const GUARD: i32 = 4;
+    let reach = width / 2 - GUARD;
+    let d = hi.minus(lo);
+    if reach < 1 || d.0.min(d.1) <= 2 * reach || d.0.max(d.1) > 4 * width {
+        return Vec::new();
+    }
+    let mut trials = Vec::new();
+    let wide = d.0 >= d.1;
+    for horizontal in [wide, !wide] {
+        let (a, b) = if horizontal { (d.0, d.1) } else { (d.1, d.0) };
+        let count = (b + 2 * reach - 1) / (2 * reach);
+        if count > 4 {
+            continue;
+        }
+        let at = |x, y| lo.plus(if horizontal { Pt(x, y) } else { Pt(y, x) });
+        for extra in [GUARD, width / 2] {
+            let edges = (0..count)
+                .map(|i| {
+                    let offset = (2 * i + 1) * b / (2 * count);
+                    (at(-extra, offset), at(a + extra, offset), layer)
+                })
+                .collect();
+            trials.push(edges);
+        }
+    }
+    trials
+}
+
 pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
     require(
         b.n() == 2
@@ -426,6 +458,40 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
                             continue 'next;
                         }
                         runs[i].lines.truncate(n);
+                    }
+                }
+                if !parallel_only {
+                    for &bounds in &spots {
+                        for trial in bands(bounds, l, width) {
+                            if checks >= 128 {
+                                break 'next;
+                            }
+                            // All new axes must independently connect to the
+                            // pre-existing circuit, including on rollback.
+                            let Some(paths) = trial
+                                .into_iter()
+                                .map(|e| anchor(&runs[i], e, width))
+                                .collect::<Option<Vec<_>>>()
+                            else {
+                                continue;
+                            };
+                            let added: Vec<_> = paths.into_iter().flatten().collect();
+                            checks += 1;
+                            let n = runs[i].lines.len();
+                            runs[i].lines.extend(&added);
+                            if b.verify(runs).is_ok_and(|v| v.is_empty())
+                                && new_opening(b, &runs[i], l, n).is_ok_and(|v| !v)
+                                && let Ok(rem) = detect(b, &runs[i], l, false)
+                                && rem.len() < spots.len()
+                                && !rem.contains(&bounds)
+                                && rem.iter().all(|s| spots.contains(s))
+                            {
+                                actions.push(json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added,"bands":true}));
+                                spots = rem;
+                                continue 'next;
+                            }
+                            runs[i].lines.truncate(n);
+                        }
                     }
                 }
                 break;
@@ -680,6 +746,54 @@ mod tests {
             all.push(Shape::stroke(xy(-500, 310), xy(500, 310), 150));
             assert!(parallel_slot(trace, pad, &all, 150).is_none());
         }
+    }
+
+    #[test]
+    fn cover_the_entire_sampled_box_without_gaps() {
+        for (dx, dy) in [(200, 200), (143, 357), (314, 155), (428, 317)] {
+            let bounds = (Pt(0, 0), Pt(dx, dy));
+            let options = bands(bounds, 1, 150);
+            assert!(!options.is_empty());
+            for batch in options {
+                assert!((2..=4).contains(&batch.len()));
+                for edge in [true, false] {
+                    let short = if batch[0].0.0 == batch[0].1.0 { dx } else { dy };
+                    for n in -3..=short + 3 {
+                        let x = if edge { -3 } else { dx + 3 };
+                        let y = if edge { -3 } else { dy + 3 };
+                        let sample = if short == dx && batch[0].0.0 == batch[0].1.0 {
+                            Pt(n, y)
+                        } else {
+                            Pt(x, n)
+                        };
+                        assert!(batch.iter().any(|&(a, z, _)| {
+                            Shape::stroke(a, z, 150).touches(Shape::circle(sample, 0))
+                        }));
+                    }
+                }
+            }
+        }
+        assert!(bands((Pt(0, 0), Pt(800, 160)), 1, 150).is_empty());
+    }
+
+    #[test]
+    fn multi_stroke_repair_preserves_the_routed_prefix() {
+        let raw = std::fs::read("output/composition-modules/catalog/direct_io/package/source.json")
+            .unwrap();
+        let d: Value = serde_json::from_slice(&raw).unwrap();
+        let b = Board::compile(parse(&d["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut runs: Vec<Run> = parse(&d["routes"]).unwrap();
+        let old = runs.clone();
+        let report = repair(&b, &mut runs).unwrap();
+        assert_eq!(report["held"], json!([]), "{report}");
+        assert_eq!(report["actions"][0]["bands"], true);
+        assert!(b.verify(&runs).unwrap().is_empty());
+        for (r, p) in runs.iter().zip(old) {
+            assert!(r.lines.starts_with(&p.lines));
+            assert_eq!(json!(r.vias), json!(p.vias));
+        }
+        let repeated = repair(&b, &mut runs).unwrap();
+        assert_eq!(repeated["actions"], json!([]));
     }
 
     #[test]

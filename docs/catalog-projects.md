@@ -57,3 +57,17 @@ python -B experiments/composition.py --audit build/ladder-demo
 python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/catalog
 python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; print(c.study(P('build/leaves/repeat'),a,P('build/leaves/pads.exe').resolve(),P('build/guarded/rails.exe').resolve()))"
 ```
+
+## 多根补线修复同网封闭空腔
+
+[新程序摘要](../output/composition-modules/bands/freeze.json)锁定同一份库和全部九份输入。前一轮 PA0 输入板的 M09 留有一个面积约 12,350 µm² 的空腔。原算法已找到它，但单根补线无法清除。现有补线搜索在单根方案耗尽后，允许使用覆盖整个候选框的重叠线段，每根须能接到原铜的中心线。共用 128 次检查和 16 次修改上限。保护网络、硬间距与连通检查保留。
+
+本次只给 GND 增加两根平行线和一段连接线，原 117 段线与所有过孔保留。[独立回读](../output/composition-modules/bands/direct_io/independent.json)查得空腔数为零，最小线宽和间距均为 150 µm。M09、M10、M11、L2、几何和 CAM 全部通过。1 次 CLI 的输入保持 3,021 字节、1,205 Token。回复从 1,053 字节、354 Token 变为 1,051 字节、348 Token，用时从 0.681 变为 0.730 秒。其余八个工程共 174 个文件含收据逐字节一致，沿用原归档。
+
+另将同一个输入复用到四个 GPIO 和四种板框，共 16 份开发声明。[旧程序对照](../output/composition-modules/bands/pins/before.json)中的 9 份已连通板均有封闭空腔，7 份仍有开路。[新程序结果](../output/composition-modules/bands/pins/summary.json)中 9 份通过六项检查，7 份开路设计与对照的详细设计完全相同，未写出制造包。对失败设计按层独立重建端点连通图，保留 GND、RX、SENSE 的真实断点。两组各 16 次 CLI 调用，输入均为 48,336 字节、19,280 Token，输出从 12,354 字节、3,914 Token 变为 12,561 字节、3,956 Token，计时分别为 12.261 和 11.908 秒。失败详情和独立复核费用另存，单轮时间差不足以证明加速。
+
+```powershell
+python -B -c "from pathlib import Path as P; import composition as a, module_catalog as c; p=P('output/composition-modules/bands'); print(c.rerun(p,a),c.pins(p/'pins',a))"
+```
+
+将两个函数的首个参数换成不同的新目录，第三个参数传开发程序的绝对路径，即可重新生成。通用 Rust 铜形修复和测试 +114 行，专用板型分支新增 0 行，Python 验证 +136/−2 行。全量回归 796 通过，原有忽略 1 项。开发实验保持独立，公开成绩未变。
