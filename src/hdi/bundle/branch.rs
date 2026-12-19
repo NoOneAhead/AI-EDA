@@ -174,6 +174,9 @@ impl State {
             if let Some(s) = self.index["power"].get("rail_screen") {
                 r["rail_screen"] = s.clone();
             }
+            if let Some(summary) = self.index.get("test_access") {
+                r["access"] = summary.clone();
+            }
             if let Some(t) = self.design["source"].get("transfer") {
                 r["transfer"] = brief::modules::transfer::summary(t);
             }
@@ -331,7 +334,10 @@ impl Branch {
         }
         if req.op == "hardware_project"
             && req.brief["instances"].is_array()
-            && provenance["engine"] == "mixed_capture"
+            && matches!(
+                provenance["engine"].as_str(),
+                Some("mixed_capture" | "module_assembly")
+            )
         {
             state.layout = carrier::mixed::Layout::extract(&mut full["design"], &h);
         }

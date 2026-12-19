@@ -469,21 +469,25 @@ pub(in crate::hdi) fn assemble_with_ports(
 fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
     let size: Pt = parse(&spec["size_um"])?;
     let mut edges = json!({});
-    let sides = if size.0 >= size.1 {
+    let mut sides = if size.0 >= size.1 {
         ["left", "right", "top", "bottom"]
     } else {
         ["top", "bottom", "left", "right"]
     };
-    let mut side = sides.iter().cycle();
-    for p in &a.parts {
-        if p["package"]["lands"]
-            .as_object()
-            .is_some_and(|lands| lands.values().any(|land| land.get("pth_um").is_some()))
-        {
-            // Distribute external connectors across opposing edges. This keeps
-            // room for fixture access even where route length alone favours a cluster.
-            edges[text(p, "id")?] = analog::edge_options(size, side.next().unwrap());
-        }
+    let connectors: Vec<_> = a
+        .parts
+        .iter()
+        .filter(|p| {
+            p["package"]["lands"]
+                .as_object()
+                .is_some_and(|lands| lands.values().any(|land| land.get("pth_um").is_some()))
+        })
+        .collect();
+    access::orient(spec, size, &mut sides, connectors.len())?;
+    for (p, side) in connectors.into_iter().zip(sides.iter().cycle()) {
+        // Distribute external connectors across opposing edges. This keeps
+        // room for fixture access even where route length alone favours a cluster.
+        edges[text(p, "id")?] = analog::edge_options(size, side);
     }
     let mut q = json!({"op":"arrange","board":{"size":size,"process":"ML23","grid":100,"line":150,"gap":150,
         "min_finished_um":250,"ground":"GND","planes":{},"parts":a.parts,"strategy":"center","budget":30000,
@@ -582,12 +586,16 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         expected = carrier::copper_bridge::bridge_deck(&bare)?;
     }
     expected.probes = actual.probes.clone();
-    let tests = &spec["composition"]["ir"]["test"];
+    if spec.get("access").is_some() {
+        require(
+            d["fixture"] == access::fixture(spec)?,
+            "E_MODULE_ACCESS changed fixture",
+        )?;
+    }
     require(
         json!(expected) == json!(actual)
             && d["schematic"] == logic(&a)
-            && d.get("required_access")
-                == tests.as_array().filter(|v| !v.is_empty()).map(|_| tests),
+            && d.get("required_access") == access::required(spec)?.as_ref(),
         "module binding, access or board mismatch",
     )?;
     for key in ["stock_provenance", "laminate", "drill_design"] {
@@ -596,11 +604,21 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     Ok(())
 }
 
-const ROUTE_LIMIT: usize = 350000;
+pub(super) const ROUTE_LIMIT: usize = 350000;
 
 // A placed candidate can trap the return around nearby supply traces. Search
 // within one shared placement and routing budget. Keep the best partial board.
-fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Value, Vec<Value>)> {
+fn search(plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Value, Vec<Value>)> {
+    resume(plan, a, links, lib, None)
+}
+
+fn resume(
+    mut plan: Value,
+    a: &Assembly,
+    links: &[Link],
+    lib: &Value,
+    prior: Option<&Value>,
+) -> Res<(Value, Vec<Value>)> {
     let mut positions: usize = parse(&plan["placement"]["budget"])?;
     let original_positions = positions;
     let mut blocked = None;
@@ -611,7 +629,20 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
     let mut best = None;
     let mut score = usize::MAX;
     let mut log = vec![];
-    for (grid, width) in [(step, beam), (2 * step / 3, beam), (step, beam / 2)] {
+    let mut passes = vec![(step, beam), (2 * step / 3, beam), (step, beam / 2)];
+    if let Some(d) = prior {
+        log = d["candidates"]
+            .as_array()
+            .ok_or("E_MODULE_ACCESS missing attempts")?
+            .clone();
+        positions =
+            parse(&log.last().ok_or("E_MODULE_ACCESS missing pose")?["positions_remaining"])?;
+        remaining = remaining
+            .checked_sub(parse(&d["expanded"])?)
+            .ok_or("E_MODULE_ACCESS route charges")?;
+        passes = vec![(step, beam / 2)];
+    }
+    for (grid, width) in passes {
         if remaining == 0 || positions == 0 {
             break;
         }
@@ -810,11 +841,35 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
     Ok((answer, log))
 }
 
-pub(in crate::hdi) fn run(spec: &Value) -> V {
+pub(in crate::hdi) fn run(spec: &Value, previous: Option<&mut carrier::mixed::Previous<'_>>) -> V {
     let (a, links) = assemble(spec)?;
-    let q = plan(spec, &a, &links)?;
     let lib = library()?;
-    let (mut answer, history) = search(q, &a, &links, &lib)?;
+    let q = plan(spec, &a, &links)?;
+    if let Some(mut d) = previous.and_then(|p| p.module(spec, &lib, &q["placement"]["edge"])) {
+        access::bind(&mut d, spec)?;
+        return Ok(d);
+    }
+    let result = search(q, &a, &links, &lib)?;
+    complete(spec, &a, &links, lib, result)
+}
+
+pub(super) fn reposition(spec: &Value, d: &Value, escape: &Map<String, i32>) -> V {
+    let (a, links) = assemble(spec)?;
+    let lib = library()?;
+    let mut q = plan(spec, &a, &links)?;
+    q["placement"]["escape_um"] = json!(escape);
+    let result = resume(q, &a, &links, &lib, Some(d))?;
+    complete(spec, &a, &links, lib, result)
+}
+
+fn complete(
+    spec: &Value,
+    a: &Assembly,
+    links: &[Link],
+    lib: Value,
+    result: (Value, Vec<Value>),
+) -> V {
+    let (mut answer, history) = result;
     let mut repair = json!({});
     if answer["stopped"] != "bypass" && answer["open"].as_array().is_some_and(|v| !v.is_empty()) {
         route::stitch::finish(
@@ -893,7 +948,7 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
     }
-    let mut d = json!({"source":spec,"schematic":logic(&a),"ok":s["ok"],"key":s["key"],
+    let mut d = json!({"schematic":logic(a),"ok":s["ok"],"key":s["key"],
         "status":if s["ok"]==true {"review_only"}else{"routing_failed"},
         "board":s["board"],"routes":s["routes"],"open":s["open"],"connected":s["connected"],
         "parts":a.parts.len(),"nets":a.nets.len(),"expanded":s["expanded"],"cleanup":cleanup,
@@ -901,10 +956,7 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
     for key in ["stock_provenance", "laminate", "drill_design"] {
         d[key] = spec["material"][key].clone();
     }
-    let tests = &spec["composition"]["ir"]["test"];
-    if tests.as_array().is_some_and(|a| !a.is_empty()) {
-        d["required_access"] = tests.clone();
-    }
+    access::bind(&mut d, spec)?;
     if !history.is_empty() {
         d["candidates"] = json!(history);
     }

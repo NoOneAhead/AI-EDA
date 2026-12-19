@@ -4,6 +4,8 @@ AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功
 
 [Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.71.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
+[开发分支 · 声明信号探点](docs/signal-access.md) 可指定网络、探测面和夹具禁入区。[双支路示例](examples/composition/signal-access.json) 同时约束容差与底面接入。[布局布线对照](docs/route-recovery.md) 保留紧凑板的失败和修复。
+
 [开发分支 · 三块板的局部修改与回滚](docs/edit-verification.md) 两层采集、四层 MCU 和四层精密采集在同一程序上通过修改、冷算和回滚复验。精度结论限于声明工况。
 
 [开发分支 · 直接声明器件和模块](docs/catalog-projects.md) 可按料号、引脚和网名设计电路，沿用工程交付、分支修改和独立复核。支持[直流工作点与指定频点增益约束](docs/catalog-projects.md#同一工程的直流和交流约束)。

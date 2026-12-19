@@ -14,10 +14,38 @@ pub(in crate::hdi) struct Previous<'a> {
     pub hit: bool,
 }
 
+fn assembly_key(spec: &Value) -> Option<Value> {
+    if spec["op"] != "module_assembly" {
+        return None;
+    }
+    let mut key = spec.clone();
+    key.as_object_mut()?.remove("access");
+    Some(key)
+}
+
 impl Layout {
     // Transfer the exact values after packaging. Serializing and parsing a
     // surface estimate can change its last digit and invalidate a receipt.
     pub(in crate::hdi) fn extract(d: &mut Value, library: &str) -> Option<Self> {
+        if let Some(request) = assembly_key(&d["source"]) {
+            if d["ok"] != true
+                || d.get("access_recovery").is_some()
+                || d.get("contacts").is_some()
+                || !d["board"]["probes"].as_array()?.is_empty()
+                || d["routes"]
+                    .as_array()?
+                    .iter()
+                    .any(|r| !r["probe"].is_null())
+            {
+                return None;
+            }
+            return Some(Self {
+                request,
+                links: Value::Null,
+                library: library.to_owned(),
+                solution: d.take(),
+            });
+        }
         if d["ok"] != true
             || d["solution"]["ok"] != true
             || d.get("thermal_search").is_some()
@@ -37,6 +65,25 @@ impl Layout {
 }
 
 impl Previous<'_> {
+    // Reuse only the pre-probe board, before any fixture repair. The
+    // complete expanded IR, stock, constraints and library must agree.
+    pub(in crate::hdi) fn module(
+        &mut self,
+        spec: &Value,
+        lib: &Value,
+        edges: &Value,
+    ) -> Option<Value> {
+        let cached = self.layout;
+        if !cached.links.is_null()
+            || &cached.solution["board"]["rules"]["edge"] != edges
+            || cached.request != assembly_key(spec)?
+            || cached.library != hash(&lib.to_string())
+        {
+            return None;
+        }
+        self.hit = true;
+        Some(cached.solution.clone())
+    }
     pub(super) fn candidate(
         &mut self,
         plan: &Value,
@@ -68,6 +115,38 @@ mod tests {
     fn source(case: &str) -> Value {
         let file = format!("output/composition-modules/joint/{case}/package/source.json");
         serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn module_reuse_requires_stock_routes_and_connector_edges() {
+        let lib = library().unwrap();
+        let key = hash(&lib.to_string());
+        let mut d = json!({"source":{"op":"module_assembly","size_um":[28000,32000],"access":{"face":"bottom"}},
+            "ok":true,"board":{"probes":[],"rules":{"edge":{"J":[["left",4200,90]]}}},"routes":[{"probe":null}]});
+        for changed in ["access_recovery", "contacts"] {
+            let mut used = d.clone();
+            used[changed] = json!({});
+            assert!(Layout::extract(&mut used, &key).is_none());
+        }
+        let mut tapped = d.clone();
+        tapped["routes"][0]["probe"] = json!([[0, 0], 1]);
+        assert!(Layout::extract(&mut tapped, &key).is_none());
+        let edges = d["board"]["rules"]["edge"].clone();
+        let mut spec = d["source"].clone();
+        let layout = Layout::extract(&mut d, &key).unwrap();
+        let mut prior = Previous {
+            layout: &layout,
+            hit: false,
+        };
+        spec["access"]["face"] = json!("top");
+        assert!(prior.module(&spec, &Value::Null, &edges).is_none());
+        assert!(prior.module(&spec, &lib, &json!({})).is_none());
+        let mut changed = spec.clone();
+        changed["size_um"] = json!([30000, 32000]);
+        assert!(prior.module(&changed, &lib, &edges).is_none());
+        assert!(!prior.hit);
+        assert!(prior.module(&spec, &lib, &edges).is_some());
+        assert!(prior.hit);
     }
 
     #[test]

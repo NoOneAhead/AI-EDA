@@ -388,6 +388,12 @@ pub fn error(msg: &str) -> Value {
         "E_AUTO" if msg.contains("exhausted geometric candidates") => {
             "Check the listed part's edge and proximity requirements. Enlarge size_mm or select a smaller compatible package."
         }
+        "E_MODULE_ACCESS" if msg.contains("cover all") => {
+            "Check the fixture drawing against the declared board size and contact faces. No test point centre remains inside the edge limit"
+        }
+        "E_MODULE_ACCESS" => {
+            "Use connected net names, top, bottom or both, and outer face exclusions in micrometres. Keep mandatory power and module contacts"
+        }
         "E_MODULE_BOARD" if msg.contains("copper_um") => {
             "Select a compatible four-layer copper_um and laminate_entry from the stack library, or omit both to use the default stack"
         }

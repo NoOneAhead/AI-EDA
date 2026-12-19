@@ -378,6 +378,11 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         "power":full["power"],"access":full["access"],"holds":full["holds"],
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
+    if full["design"]["source"]["op"] == "module_assembly"
+        && full["design"]["source"].get("access").is_some()
+    {
+        receipt["test_access"] = brief::modules::access::summary(full);
+    }
     if hold {
         receipt["engineering_hold"] = json!({"status":"structure_only","holds":review["holds"],
           "manifest":hash(&artwork["manifest.json"]),"scope":"Independent data inspection only. Electrical qualification is blocked."});
@@ -431,6 +436,7 @@ fn plan_project(req: &Request) -> V {
                         "op" | "text"
                             | "instances"
                             | "electrical"
+                            | "access"
                             | "coupled"
                             | "size_mm"
                             | "layers"
@@ -913,6 +919,9 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         if full["engine"] == "module_assembly" {
             answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
+            if let Some(summary) = receipt.get("test_access") {
+                answer["access"] = summary.clone();
+            }
             if let Some(t) = full["design"]["source"].get("transfer") {
                 answer["transfer"] = brief::modules::transfer::summary(t);
             }

@@ -283,7 +283,13 @@ def declarations(brief, live, *, attached=False):
     }
     assert sorted(map(to_pad, ir["nc"])) == sorted(nc)
     assert roles == ir["roles"] and anchors == ir["bypass"]
-    assert tests == set(ir["test"]) == set(live.get("required_access", []))
+    assert tests == set(ir["test"])
+    if "access" in brief or "access" in live.get("source", {}):
+        assert not attached and brief["access"] == live["source"]["access"]
+        new = brief["access"].get("nets", [])
+        assert len(new) == len(set(new)) and all(len(nets[k]) >= 2 for k in new)
+        tests.update(new)
+    assert tests == set(live.get("required_access", []))
     schematic = dict(
         bom=bom, nets={k: sorted(v) for k, v in nets.items()}, nc=sorted(nc)
     )

@@ -23,6 +23,8 @@ enum Change {
         #[serde(default, deserialize_with = "supplied")]
         electrical: Option<std::collections::BTreeMap<String, Value>>,
         #[serde(default, deserialize_with = "supplied")]
+        access: Option<std::collections::BTreeMap<String, Value>>,
+        #[serde(default, deserialize_with = "supplied")]
         layers: Option<usize>,
         #[serde(default, deserialize_with = "supplied")]
         copper_um: Option<[i32; 4]>,
@@ -67,6 +69,7 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
     match change {
         Change::Constrain {
             electrical,
+            access,
             layers,
             copper_um,
             laminate_entry,
@@ -74,16 +77,21 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
         } => {
             require(
                 electrical.is_some()
+                    || access.is_some()
                     || layers.is_some()
                     || size_mm.is_some()
                     || copper_um.is_some()
                     || laminate_entry.is_some(),
                 "empty module constraints",
             )?;
-            if let Some(fields) = electrical {
-                require(!fields.is_empty(), "empty electrical update")?;
-                for (k, v) in fields {
-                    brief["electrical"][k] = v;
+            for (key, changes) in [("electrical", electrical), ("access", access)] {
+                if let Some(fields) = changes {
+                    if fields.is_empty() {
+                        return Err(format!("empty {key} update"));
+                    }
+                    for (k, v) in fields {
+                        brief[key][k] = v;
+                    }
                 }
             }
             if let Some(n) = layers {
@@ -216,7 +224,9 @@ impl Branch {
                 .filter(|_| preview || guarded)
                 .map(|layout| carrier::mixed::Previous { layout, hit: false });
             let full = prepare_project(&req, None, previous.as_mut())?;
-            (full, None, previous.is_some_and(|p| p.hit))
+            let hit =
+                previous.is_some_and(|p| p.hit) && full["design"].get("access_recovery").is_none();
+            (full, None, hit)
         };
         // Keep exact in-memory floating point values. Large reports can still
         // be previewed and confirmed via the ordinary recomputation path.
@@ -250,19 +260,21 @@ impl Branch {
                     impact["board"][field] = json!({"before":before,"after":after});
                 }
             }
-            let (from, to) = (
-                &parent.index["execution"]["brief"]["electrical"],
-                &q["brief"]["electrical"],
-            );
-            if from != to {
-                let delta = changed_keys(from, to)
-                    .into_iter()
-                    .map(|k| {
-                        let edit = json!({"before":from[&k], "after":to[&k]});
-                        (k, edit)
-                    })
-                    .collect::<serde_json::Map<_, _>>();
-                impact["electrical"] = Value::Object(delta);
+            for field in ["electrical", "access"] {
+                let (from, to) = (
+                    &parent.index["execution"]["brief"][field],
+                    &q["brief"][field],
+                );
+                if from != to {
+                    let delta = changed_keys(from, to)
+                        .into_iter()
+                        .map(|k| {
+                            let edit = json!({"before":from[&k], "after":to[&k]});
+                            (k, edit)
+                        })
+                        .collect::<serde_json::Map<_, _>>();
+                    impact[field] = Value::Object(delta);
+                }
             }
             let from = parent.index["power"].get("rail_screen");
             let to = next.index["power"].get("rail_screen");
@@ -308,6 +320,66 @@ impl Branch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fixture_edit_reuses_only_unprobed_routes_and_rebinds_mandatory_signals() {
+        let mut q: Value =
+            serde_json::from_str(include_str!("../../../../examples/composition/ladder.json"))
+                .unwrap();
+        q["brief"]["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"scope","module":"probe","requires":"=1.0.0","bind":{"P":"OUT"}}));
+        let mut b = Branch::begin(&q).unwrap();
+        let initial = b.current.index.clone();
+        let mut step = json!({"from":initial["revision"],"changes":[{"op":"constrain","access":{"nets":["missing"]}}]});
+        let bad = b.advance(&step, true, None, false).unwrap();
+        assert_eq!(bad["diagnostic"]["code"], "E_MODULE_ACCESS");
+        assert_eq!(b.current.index, initial);
+        step["changes"][0]["access"] = json!({"face":"bottom","nets":["MID","IN"]});
+        let preview = b.advance(&step, true, None, false).unwrap();
+        assert_eq!(preview["layout_reused"], true, "{preview}");
+        assert_eq!(preview["access"]["contacts"], 4);
+        assert_eq!(
+            preview["impact"]["access"]["face"],
+            json!({"before":null,"after":"bottom"})
+        );
+        let applied = b
+            .advance(&step, false, preview["revision"].as_str(), false)
+            .unwrap();
+        assert_eq!(applied["preview_reused"], true);
+        let d = &b.current.design;
+        assert_eq!(d["required_access"], json!(["IN", "MID", "OUT"]));
+        assert!(
+            d["contacts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|v| v["layer"] == 2)
+        );
+        for alternate in [
+            Value::Null,
+            json!({"face":"both"}),
+            json!({"face":"top","drill_pressure":{"xy_each_um":50,"tool_plus_um":75}}),
+        ] {
+            let r = fabrication::run(
+                &json!({"op":"fabrication_review","design":d,"fixture":alternate}),
+                None,
+            );
+            assert!(r.is_err());
+        }
+        for key in ["fixture", "required_access"] {
+            let mut altered = d.clone();
+            altered.as_object_mut().unwrap().remove(key);
+            assert!(brief::modules::physical::verify(&altered).is_err());
+        }
+        let restored = Live(Some(b)).request(&applied["next"]).unwrap();
+        assert_eq!(restored["revision"], initial["revision"]);
+        let mut cold = Branch::begin(&q).unwrap();
+        let actual = cold.advance(&step, false, None, false).unwrap();
+        assert!(actual.get("layout_reused").is_none());
+        assert_eq!(actual["receipt_sha256"], preview["receipt_sha256"]);
+    }
 
     #[test]
     fn confirmation_rechecks_dependencies_and_can_only_consume_one_preview() {
@@ -413,6 +485,7 @@ mod tests {
             json!({"op":"constrain","size_mm":[12]}),
             json!({"op":"constrain","size_mm":["12",45]}),
             json!({"op":"constrain","layers":2,"electrical":null}),
+            json!({"op":"constrain","access":null}),
             json!({"op":"constrain","budget":100}),
         ] {
             assert!(parse::<Change>(&value).is_err(), "{value}");

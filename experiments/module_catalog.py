@@ -401,7 +401,7 @@ def verify_measurements(root, inputs, edits):
             if "electrical" in impact:
                 assert set(impact["electrical"]) == {"rail_screen"}
             else:
-                assert impact["board"]
+                assert impact.get("board") or impact["access"]
         for field in ["opened", "restored"]:
             assert log[field]["transfer"] == brief[parent]
         for field in ["committed", "cold", "preview"]:
@@ -480,7 +480,7 @@ def check_edits(root, api, summary, plan, edits, checks, *, allow_constraints=Fa
         assert log["preview"]["impact"] == saved["impact"]
         assert saved["impact"]["bom"] or (
             allow_constraints
-            and (saved["impact"].get("electrical") or saved["impact"].get("board"))
+            and any(saved["impact"].get(k) for k in ("electrical", "board", "access"))
         )
         assert log["cost"] == saved["cold"] and saved["mcp"] == api.pipe_cost(
             log["transport"]

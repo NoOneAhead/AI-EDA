@@ -1,6 +1,7 @@
 //! Dry geometry review of exposed HDI contacts. No probe or fixture control.
 //! A successful result is conditional on the declared 2D fixture assumptions.
 use super::*;
+mod across;
 mod drill;
 pub(super) mod motion;
 mod walk;
@@ -73,6 +74,12 @@ struct Point {
     copper_um: i32,
     opening_um: i32,
     margin_um: i32,
+}
+
+pub(super) fn fixture(q: &Value, n: usize) -> V {
+    let f: Fixture = parse(q)?;
+    f.validate(n)?;
+    Ok(json!(f))
 }
 
 impl Fixture {
@@ -709,10 +716,12 @@ impl Search<'_> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    solve(q, out, false)
+    solve(q, out, None)
 }
 
-pub(super) fn solve(q: &Value, out: Option<&Path>, refine: bool) -> V {
+pub(super) fn solve(q: &Value, out: Option<&Path>, assembly: Option<&Value>) -> V {
+    let refine = assembly.is_some();
+    let cross = assembly.is_some_and(|spec| spec.get("access").is_some());
     let Request {
         op,
         board,
@@ -727,6 +736,7 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, refine: bool) -> V {
         allow_bend,
         allow_walk,
     } = parse(q)?;
+    let allow_walk = allow_walk || cross;
     let allow_bend = allow_bend || allow_walk;
     let budget = budget.unwrap_or(DEFAULT_BUDGET);
     require(
@@ -821,6 +831,21 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, refine: bool) -> V {
             }
         }
     }
+    let via_start = search.checks;
+    let mut transfer = vec![];
+    if repair && start["ok"] == true && cross {
+        for net in missing(&wanted, &points) {
+            let count = search.checks;
+            let prior = search.blocked.get(&net).cloned();
+            let solved = search.across(&b, &r, &net, &points)?;
+            transfer.push(json!({"net":net,"checks":search.checks-count,"before":prior,"attached":solved.is_some()}));
+            if let Some((fresh, next)) = solved {
+                b = fresh;
+                r = next;
+                points = audit(&b, &r, &fixture, &wanted);
+            }
+        }
+    }
     let surface_start = search.checks;
     let mut improvements = vec![];
     if let Some(original) = original_runs
@@ -867,8 +892,11 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, refine: bool) -> V {
         }
     }
     if let Some(start) = walk_start {
-        result["walk_search"] = json!({"max_length_um":MAX_BEND_LENGTH,"step_um":walk::step(&b),"checks":surface_start-start,
+        result["walk_search"] = json!({"max_length_um":MAX_BEND_LENGTH,"step_um":walk::step(&b),"checks":via_start-start,
         "survey_checks":survey,"order_net_shortest_um":order});
+    }
+    if !transfer.is_empty() {
+        result["via_search"] = json!({"checks":surface_start-via_start,"trials":transfer});
     }
     if !improvements.is_empty() {
         result["surface_search"] =

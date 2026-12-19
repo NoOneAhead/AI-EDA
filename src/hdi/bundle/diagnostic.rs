@@ -250,6 +250,21 @@ pub(super) fn attach(
                 blocked["hint"] = json!(
                     "Inspect missing test contacts. Change the placement or outline while preserving fixture tolerances."
                 );
+                if full["design"]["source"].get("access").is_some() {
+                    let audit = &full["design"]["access_recovery"];
+                    if audit.is_object() {
+                        blocked["access"]["repositioned"] = audit["adopted"].clone();
+                        if let Some(reason) = audit.get("reason") {
+                            blocked["access"]["retry_error"] = reason.clone();
+                        } else {
+                            blocked["access"]["retry_checks"] = audit["next_checks"].clone();
+                            blocked["access"]["retry_missing"] = audit["next_missing"].clone();
+                        }
+                    }
+                    blocked["hint"] = json!(
+                        "Read the blocked ports. Keep the fixture limits and move the endpoints, change the outline or add a connected test terminal."
+                    );
+                }
             }
             &access["missing"]
         } else {

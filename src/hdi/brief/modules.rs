@@ -1,6 +1,7 @@
 //! Resolve local, typed module instances with the existing hierarchy compiler.
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
+pub(in crate::hdi) mod access;
 mod leaf;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
@@ -524,6 +525,9 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         if q.get("surface_policy").is_none() && q["composition"].get("can").is_none() {
             spec.as_object_mut().unwrap().remove("surface_policy");
         }
+    }
+    if let Some(v) = q.get("access") {
+        access::apply(&mut spec, v)?;
     }
     spec["detail"] = json!(true);
     Ok(spec)

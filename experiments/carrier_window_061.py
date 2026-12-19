@@ -1498,6 +1498,27 @@ PRESSURE = dict(
 )  # carrier/project/drill.rs, not a vendor limit
 
 
+def access_policy(d):
+    """Rebuild the jig from the declaration, separately from the contact solver."""
+    source = d.get("source", {})
+    if source.get("op") != "module_assembly" or "access" not in source:
+        return dict(rb.POLICY, face="both", no_access=[])
+    spec = source["access"]
+    check(isinstance(spec, dict) and spec and set(spec) <= {"face","nets","no_access"}, "E_PROBE_DECLARATION")
+    face, names, regions = spec.get("face", "both"), spec.get("nets", []), spec.get("no_access", [])
+    check(face in ("top", "bottom", "both") and isinstance(names, list) and len(names) <= 128
+          and all(isinstance(k, str) and len(d["schematic"]["nets"].get(k, [])) >= 2 for k in names)
+          and len(set(names)) == len(names) and isinstance(regions, list) and len(regions) <= 256,
+          "E_PROBE_DECLARATION")
+    for side, xy, size in regions:
+        check(type(side) is int and side in (1, len(d["board"]["copper"]))
+              and len(xy) == len(size) == 2
+              and all(type(x) is int and abs(x) <= 500000 for x in xy)
+              and all(type(x) is int and 2 <= x <= 30000 and x % 2 == 0 for x in size),
+              "E_PROBE_DECLARATION")
+    return dict(rb.POLICY, face=face, no_access=regions)
+
+
 def drilling(d, candidate, geo, spec, required):
     """Bind the explicit declaration and closest witness. Never infer a policy from a pass."""
     raw = dict(d["fixture"])
@@ -1506,7 +1527,7 @@ def drilling(d, candidate, geo, spec, required):
     policy = raw.pop("drill_pressure", None)
     fields = {"drill_pressure_audit", "drill_rejections"} & candidate.keys()
     check(
-        canonical(raw) == canonical(dict(rb.POLICY, face="both", no_access=[]))
+        canonical(raw) == canonical(access_policy(d))
         and (declared or not required)
         and (
             (declared and canonical(policy) == canonical(PRESSURE) and len(fields) == 2)
@@ -1605,7 +1626,7 @@ def fixtures(d, geo, p, masks, paste, spec):
             "E_DFT_PRESSURE_POLICY",
         )
     check(
-        canonical(q) == canonical(dict(rb.POLICY, face="both", no_access=[])),
+        canonical(q) == canonical(access_policy(d)),
         "E_PROBE_POLICY",
     )
     f = rb.unique([(r["net"], r) for r in d["contacts"]])
@@ -1618,7 +1639,11 @@ def fixtures(d, geo, p, masks, paste, spec):
                      for key in v.get("test") or []}
         else:
             extra = {v["bind"]["P"] for v in graph["instances"] if v.get("module") == "probe"}
-        check(extra == set(graph["ir"]["test"]) == set(d.get("required_access", []))
+        check(extra == set(graph["ir"]["test"]), "E_PROBE_DECLARATION")
+        if d["source"]["op"] == "module_assembly":
+            extra.update(d["source"].get("access", {}).get("nets", []))
+        listed = d.get("required_access", [])
+        check(extra == set(listed) and len(listed) == len(extra)
               and extra <= d["schematic"]["nets"].keys(), "E_PROBE_DECLARATION")
         targets.update(extra)
     for part in b["parts"]:
@@ -1642,6 +1667,7 @@ def fixtures(d, geo, p, masks, paste, spec):
     for net, c in f.items():
         a, i = c["at"], c["layer"]
         point = sh.Point(a)
+        check(q["face"] == "both" or i == (1 if q["face"] == "top" else n), "E_PROBE_FACE", net)
         check(
             i in (1, n)
             and c["contact"] == "probe"
@@ -1734,6 +1760,9 @@ def fixtures(d, geo, p, masks, paste, spec):
                     gaps["forbidden/" + str(j)] = (
                         rb.rect(center, *size).distance(point) - radius
                     )
+            for j, (layer, center, size) in enumerate(q["no_access"]):
+                if layer == i:
+                    gaps["excluded/" + str(j)] = rb.rect(center, *size).distance(point) - radius
             results.setdefault(net, dict(at_um=a, layer=i))[label] = dict(
                 minimum_um=min(gaps.values()),
                 feature=min(gaps, key=gaps.get),

@@ -23,6 +23,7 @@ struct Brief {
     text: String,
     instances: Option<Value>,
     electrical: Option<Value>,
+    access: Option<Value>,
     #[serde(default)]
     coupled: Vec<pair::ReturnLimit>,
     copper_um: Option<[u16; 4]>,
@@ -359,6 +360,7 @@ fn execute(
                             k.as_str(),
                             "op" | "instances"
                                 | "electrical"
+                                | "access"
                                 | "stage"
                                 | "size_mm"
                                 | "layers"
@@ -432,6 +434,14 @@ fn execute(
         )
     {
         modules::constrain(&mut spec, c)?;
+    }
+    if q.get("access").is_some() {
+        modules::access::apply(
+            &mut spec,
+            req.access
+                .as_ref()
+                .ok_or("E_MODULE_ACCESS expected an access object")?,
+        )?;
     }
     if !req.precision_conditions.is_empty() {
         require(
@@ -518,7 +528,7 @@ fn execute(
             Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
             Some("rmii_port") => ether::phy::run(&spec),
-            Some("module_assembly") => modules::physical::run(&spec),
+            Some("module_assembly") => modules::physical::run(&spec, previous),
             Some("mixed_capture") => carrier::mixed::run(&spec, previous),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
@@ -722,6 +732,15 @@ fn execute(
                 &json!({"op":"fabrication_review","repair":spec["op"]!="sensor_interface","design":d,"detail":req.detail||spread.is_some()}),
                 out,
             )?;
+            if common.is_some()
+                && req.detail
+                && out.is_none()
+                && spec["op"] == "module_assembly"
+                && spec.get("access").is_some()
+            {
+                modules::access::retry(&mut d, &mut review)?;
+                ans["key"] = d["key"].clone();
+            }
             if let Some(common) = common
                 && spec["op"] == "mixed_capture"
                 && spec.get("composition").is_some()

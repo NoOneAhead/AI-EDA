@@ -22,13 +22,14 @@ def patched(original, changes):
     for change in changes:
         op = change["op"]
         if op == "constrain":
-            assert {"op"} < set(change) <= {"op", "electrical", "size_mm", "layers", "copper_um", "laminate_entry"}
+            assert {"op"} < set(change) <= {"op", "electrical", "access", "size_mm", "layers", "copper_um", "laminate_entry"}
             for key in ("size_mm","layers","copper_um","laminate_entry"):
                 if key in change:
                     q["brief"][key] = deepcopy(change[key])
-            if "electrical" in change:
-                assert change["electrical"]
-                q["brief"].setdefault("electrical", {}).update(deepcopy(change["electrical"]))
+            for key in ("electrical", "access"):
+                if key in change:
+                    assert change[key]
+                    q["brief"].setdefault(key, {}).update(deepcopy(change[key]))
             continue
         if op == "add":
             assert not any(x["id"] == change["instance"]["id"] for x in rows)
@@ -98,11 +99,12 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             k: dict(before=fields[0].get(k), after=fields[1].get(k))
             for k in ("layers", "size_mm", "copper_um", "laminate_entry") if fields[0].get(k) != fields[1].get(k)
         }
-        a, b = (v.get("electrical", {}) for v in fields)
-        assert change.get("electrical", {}) == {
-            k: dict(before=a.get(k), after=b.get(k))
-            for k in a.keys() | b.keys() if a.get(k) != b.get(k)
-        }
+        for key in ("electrical", "access"):
+            a, b = (v.get(key, {}) for v in fields)
+            assert change.get(key, {}) == {
+                k: dict(before=a.get(k), after=b.get(k))
+                for k in a.keys() | b.keys() if a.get(k) != b.get(k)
+            }
         for key in ("bom", "nets"):
             a, b = old["schematic"][key], d["schematic"][key]
             assert change[key] == sorted(
@@ -2325,24 +2327,31 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target, sta
             assert notice["risk"] == "design_blocked"
         assert notice["written"] is False and not notice["artifacts"]
         assert notice["independent_review"] == "UNKNOWN"
-        assert notice["failure"] == "power_or_thermal" and notice["open"] == []
+        assert notice["open"] == []
         assert not {"review", "design", "routes"} & notice.keys()
         query, reply = refused["next"], record["audit"]
         assert query["op"] == "review_read" and query["revision"] == reply["head"] == step["from"]
         assert reply["ok"] and reply["project_status"] == "blocked" and not reply["artifacts"]
         diagnostic = reply["diagnostic"]
-        assert diagnostic["view"] == "power" and diagnostic["diagnostic_sha256"] == query["diagnostic_sha256"]
-        cases = diagnostic["cases"]
-        assert diagnostic["board"] == detail["review"]["candidate"]["key"]
-        for row, measured in zip(cases, detail["review"]["power"]["cases"], strict=True):
-            assert all(row[k] == measured[k] for k in ("index", "status", "rise_k"))
-            assert row["hotspot"] == measured["solved"]["hotspot"]
-            if "rail_screen" in notice:
-                assert all(row[k] == measured[k] for k in ("ok", "converged", "headroom_mv", "drop_margin_mv"))
-                assert all(row[k] == measured["conditions"][k] for k in ("ambient_c", "pitch_um", "h_w_m2k"))
-                assert row["limit_k"] == measured["conditions"]["max_rise_c"]
-        assert len(cases) == notice["power"]["cases"] and not notice["power"]["ok"]
-        assert max(row["rise_k"] for row in cases) == notice["power"]["max_rise_k"]
+        assert diagnostic["diagnostic_sha256"] == query["diagnostic_sha256"]
+        if notice["failure"] == "access_or_geometry":
+            assert notice["access"] == direct["reply"]["access"]
+            assert diagnostic["view"] == "ports"
+            assert diagnostic["board"] == detail["review"]["candidate"]["key"]
+            assert set(diagnostic["pads_um_layer"]) == set(detail["review"]["candidate"]["missing"])
+        else:
+            assert notice["failure"] == "power_or_thermal" and diagnostic["view"] == "power"
+            cases = diagnostic["cases"]
+            assert diagnostic["board"] == detail["review"]["candidate"]["key"]
+            for row, measured in zip(cases, detail["review"]["power"]["cases"], strict=True):
+                assert all(row[k] == measured[k] for k in ("index", "status", "rise_k"))
+                assert row["hotspot"] == measured["solved"]["hotspot"]
+                if "rail_screen" in notice:
+                    assert all(row[k] == measured[k] for k in ("ok", "converged", "headroom_mv", "drop_margin_mv"))
+                    assert all(row[k] == measured["conditions"][k] for k in ("ambient_c", "pitch_um", "h_w_m2k"))
+                    assert row["limit_k"] == measured["conditions"]["max_rise_c"]
+            assert len(cases) == notice["power"]["cases"] and not notice["power"]["ok"]
+            assert max(row["rise_k"] for row in cases) == notice["power"]["max_rise_k"]
         assert record["extra"] == record["transport"][offset + 1:-2]
         assert [row["error"] for row in record["extra"]] == [True, True, True, False]
         assert record["mcp"] == api.pipe_cost(record["transport"][:offset + 1] + record["transport"][-2:])
@@ -2942,6 +2951,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("signal_access"):
+        from module_access import audit
+        return audit(root, api)
     if plan.get("route_review"):
         from module_routes import audit
 
