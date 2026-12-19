@@ -146,6 +146,7 @@ mod tests {
             library_hash: String::new(),
             undo: None,
             preview: None,
+            failure: None,
             current: State {
                 layout: None,
                 index: json!({"revision":"current","parent":"previous"}),
@@ -156,6 +157,49 @@ mod tests {
                 impact: Some(json!({"from":"previous"})),
             },
         }))
+    }
+
+    #[test]
+    fn rejected_projection_is_bound_to_parent_and_expires() {
+        let raw =
+            include_str!("../../../../output/composition-modules/multiple/split20/blocked.json");
+        let mut full: Value = serde_json::from_str(raw).unwrap();
+        full["source_sha256"] = json!(hash(&full["design"]["source"].to_string()));
+        let mut rejection = Rejection::default();
+        rejection.capture(&full);
+        assert_eq!(rejection.summary["power"], full["power"]);
+        assert_eq!(rejection.summary["artifacts"], json!([]));
+        assert_eq!(rejection.summary["independent_review"], "UNKNOWN");
+        assert!(rejection.summary.get("review").is_none());
+        let mut q = rejection.summary["next"].clone();
+        q["op"] = json!("review_read");
+        q["revision"] = json!("current");
+        let mut live = sample();
+        live.0.as_mut().unwrap().failure = rejection.failure;
+        let reply = live.request(&q).unwrap();
+        assert_eq!(reply["head"], "current");
+        assert_eq!(reply["diagnostic"]["view"], "power");
+        assert_eq!(
+            reply["diagnostic"]["cases"][3]["rise_k"],
+            full["review"]["power"]["cases"][3]["rise_k"]
+        );
+        for (key, value) in [
+            ("revision", json!("previous")),
+            ("diagnostic_sha256", json!("stale")),
+            ("diagnostic", Value::Null),
+            ("file", json!("receipt.json")),
+            ("net", json!("BUS")),
+            ("changes_from", json!("previous")),
+            ("offset", json!(1)),
+        ] {
+            let mut bad = q.clone();
+            bad[key] = value;
+            assert!(live.request(&bad).is_err());
+        }
+        assert!(live.request(&q).is_ok());
+        live.request(&json!({"op":"review_close","revision":"current"}))
+            .unwrap();
+        assert!(live.request(&q).is_err());
     }
 
     #[test]

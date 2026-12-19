@@ -1,0 +1,7 @@
+ref,x_um,y_um,face,ccw_after_mirror
+ext_J,5000,14000,T,90
+filter_C1,9600,11270,T,180
+filter_R1,12175,13705,T,270
+ref_CM,9600,15270,T,180
+ref_RH,9625,17270,T,0
+ref_RL,9575,13270,T,180

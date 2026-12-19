@@ -687,6 +687,35 @@ fn route_summary(report: &Value) -> V {
     Ok(result)
 }
 
+fn module_failure(full: &Value, attempts: &[Value], detail: bool, blocked: &mut Value) {
+    blocked["artifacts"] = json!([]);
+    cooling_summary(&full["design"], blocked);
+    blocked["independent_review"] = json!("UNKNOWN");
+    blocked["risk"] = json!("design_blocked");
+    blocked["open"] = full["open"].clone();
+    let holds = full["holds"].as_array();
+    let reason = holds
+        .and_then(|a| a.first())
+        .filter(|h| *h != "no_candidate")
+        .or_else(|| attempts.iter().find_map(|r| r.get("error")))
+        .unwrap_or(&full["status"]);
+    blocked["failure"] = reason.clone();
+    if holds.is_some_and(|a| !a.is_empty()) {
+        blocked["reason"] = reason.clone();
+    }
+    if full["power"].is_object() {
+        blocked["power"] = full["power"].clone();
+    }
+    if detail {
+        blocked["design"] = full["design"].clone();
+        blocked["review"] = full["review"].clone();
+    }
+    blocked["next"] = json!({"retry_patch":{"detail":true}});
+    if !detail {
+        blocked.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+    }
+}
+
 pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly::Slot>) -> V {
     let start = Instant::now();
     require(
@@ -724,32 +753,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
                 Some("mixed_capture" | "module_assembly")
             )
         {
-            blocked["artifacts"] = json!([]);
-            cooling_summary(&full["design"], &mut blocked);
-            blocked["independent_review"] = json!("UNKNOWN");
-            blocked["risk"] = json!("design_blocked");
-            blocked["open"] = full["open"].clone();
-            let holds = full["holds"].as_array();
-            let reason = holds
-                .and_then(|a| a.first())
-                .filter(|h| *h != "no_candidate")
-                .or_else(|| attempts.iter().find_map(|r| r.get("error")))
-                .unwrap_or(&full["status"]);
-            blocked["failure"] = reason.clone();
-            if holds.is_some_and(|a| !a.is_empty()) {
-                blocked["reason"] = reason.clone();
-            }
-            if full["power"].is_object() {
-                blocked["power"] = full["power"].clone();
-            }
-            if req.detail {
-                blocked["design"] = full["design"].clone();
-                blocked["review"] = full["review"].clone();
-            }
-            blocked["next"] = json!({"retry_patch":{"detail":true}});
-            if !req.detail {
-                blocked.as_object_mut().unwrap().retain(|_, v| !v.is_null());
-            }
+            module_failure(&full, attempts, req.detail, &mut blocked);
         }
         if req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail {
             diagnostic::attach(&full, req.diagnostic.as_ref(), slot, &mut blocked)?;

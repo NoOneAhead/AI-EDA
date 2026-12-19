@@ -47,6 +47,8 @@ enum Command {
         net: Option<String>,
         offset: Option<usize>,
         changes_from: Option<String>,
+        diagnostic_sha256: Option<String>,
+        diagnostic: Option<diagnostic::View>,
     },
     #[serde(rename = "review_close")]
     Close { revision: String },
@@ -65,6 +67,7 @@ struct Branch {
     current: State,
     undo: Option<Undo>,
     preview: Option<Preview>,
+    failure: Option<diagnostic::Snapshot>,
 }
 
 // At most one trusted preview per live branch. The step includes the parent
@@ -79,6 +82,29 @@ impl Preview {
         (expected == Some(self.revision.as_str()) && self.step == *raw).then_some(self.cases)
     }
 }
+// A rejection keeps only compact diagnostics. The parent package and the
+// independent project_read slot must remain unchanged.
+#[derive(Default)]
+struct Rejection {
+    summary: Value,
+    failure: Option<diagnostic::Snapshot>,
+}
+
+impl Rejection {
+    fn capture(&mut self, full: &Value) {
+        let attempts = full["earlier_attempts"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        self.summary = json!({"engine":full["engine"],"written":false,"holds":full["holds"],"production":false,"qualified":false,"measured":false});
+        module_failure(full, attempts, false, &mut self.summary);
+        let mut slot = readonly::Slot::default();
+        if diagnostic::attach(full, None, Some(&mut slot), &mut self.summary).is_ok() {
+            self.failure = slot.failure;
+        }
+    }
+}
+
 struct State {
     layout: Option<carrier::mixed::Layout>,
     index: Value,
@@ -164,12 +190,13 @@ impl State {
 
 impl Branch {
     fn begin(package: &Value) -> Res<Self> {
-        Self::begin_with_layout(package, None)
+        Self::begin_with_layout(package, None, None)
     }
 
     fn begin_with_layout(
         package: &Value,
         previous: Option<&mut carrier::mixed::Previous<'_>>,
+        rejected: Option<&mut Rejection>,
     ) -> Res<Self> {
         let (req, mut full) = if package["op"] == "stack_search" {
             let (_, solution) = lamination::search(package)?;
@@ -180,10 +207,12 @@ impl Branch {
             let full = prepare_project(&req, None, previous)?;
             (req, full)
         };
-        require(
-            full["ok"] == true && full["review"]["artifact"]["status"] == "ready",
-            "review not ready",
-        )?;
+        if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
+            if let Some(reason) = rejected {
+                reason.capture(&full);
+            }
+            return Err("E_HDI review not ready".into());
+        }
         require(
             matches!(
                 full["engine"].as_str(),
@@ -246,6 +275,7 @@ impl Branch {
             current: state,
             undo: None,
             preview: None,
+            failure: None,
         })
     }
     fn check(&self, rev: &str) -> Res<()> {
@@ -430,11 +460,13 @@ impl Branch {
         };
         let prior = self.preview.take().and_then(|p| p.matching(raw, expected));
         let mut trace = fabrication::EditReview::new(preview, prior, profile);
+        self.failure = None;
+        let mut rejected = Rejection::default();
         let mut origin = None;
         let attempt = if let Some(step) = &step {
             self.attempt(step, raw, &mut meter, &mut trace)
         } else {
-            self.recompile(raw, preview || expected.is_some())
+            self.recompile(raw, preview || expected.is_some(), &mut rejected)
                 .map(|(b, result)| {
                     origin = Some((b.req, b.provenance));
                     (b.current, result)
@@ -477,6 +509,17 @@ impl Branch {
                 r["committed"] = json!(false);
                 r["rejection"] = json!(reason);
                 r["blocked"] = json!(meter.blocked);
+                if !rejected.summary.is_null() {
+                    if let Some(snapshot) = rejected.failure {
+                        let mut next = rejected.summary["next"].take();
+                        next["op"] = json!("review_read");
+                        next["revision"] = r["revision"].clone();
+                        r["next"] = next;
+                        self.failure = Some(snapshot);
+                    }
+                    rejected.summary.as_object_mut().unwrap().remove("next");
+                    r["candidate"] = rejected.summary;
+                }
                 r
             }
         };
@@ -520,14 +563,36 @@ impl Live {
                         net,
                         offset,
                         changes_from,
+                        diagnostic_sha256,
+                        diagnostic,
                     } => {
                         b.check(&revision)?;
-                        match (file, net, offset, changes_from) {
-                            (file, None, None, None) => b.current.read(file.as_deref())?,
-                            (None, Some(net), offset, None) => {
+                        match (
+                            file,
+                            net,
+                            offset,
+                            changes_from,
+                            diagnostic_sha256,
+                            diagnostic,
+                        ) {
+                            (None, None, None, None, Some(digest), Some(view)) => {
+                                let mut reply = b
+                                    .failure
+                                    .as_ref()
+                                    .ok_or("E_PACKAGE no rejected candidate")?
+                                    .report(&digest, &view)?;
+                                reply["head"] = json!(revision);
+                                reply
+                            }
+                            (file, None, None, None, None, None) => {
+                                b.current.read(file.as_deref())?
+                            }
+                            (None, Some(net), offset, None, None, None) => {
                                 b.current.net(&net, offset.unwrap_or(0))?
                             }
-                            (None, None, None, Some(from)) => b.current.changes_from(&from)?,
+                            (None, None, None, Some(from), None, None) => {
+                                b.current.changes_from(&from)?
+                            }
                             _ => return Err("E_PACKAGE conflicting review selectors".into()),
                         }
                     }
@@ -546,6 +611,7 @@ impl Live {
                             b.provenance = provenance;
                         }
                         b.preview = None;
+                        b.failure = None;
                         b.current.report("restored")
                     }
                     Command::Close { revision } => {

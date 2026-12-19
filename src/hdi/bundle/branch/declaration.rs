@@ -92,7 +92,12 @@ fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
 }
 
 impl Branch {
-    pub(super) fn recompile(&self, raw: &Value, live: bool) -> Res<(Branch, Value)> {
+    pub(super) fn recompile(
+        &self,
+        raw: &Value,
+        live: bool,
+        rejected: &mut Rejection,
+    ) -> Res<(Branch, Value)> {
         let step: Patch = parse(raw)?;
         self.check(&step.from)?;
         let parent = &self.current;
@@ -123,7 +128,7 @@ impl Branch {
             .as_ref()
             .filter(|_| live)
             .map(|layout| carrier::mixed::Previous { layout, hit: false });
-        let mut branch = Self::begin_with_layout(&q, previous.as_mut())?;
+        let mut branch = Self::begin_with_layout(&q, previous.as_mut(), Some(rejected))?;
         require(
             branch.library_hash == self.library_hash,
             "footprints changed",

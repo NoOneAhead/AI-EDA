@@ -174,15 +174,17 @@ impl Snapshot {
 
     pub(super) fn read(&self, q: &Value) -> V {
         let r: Read = parse(q)?;
-        require(
-            r.op == "project_read" && r.diagnostic_sha256 == self.digest,
-            "stale diagnostic",
-        )?;
+        require(r.op == "project_read", "stale diagnostic")?;
+        self.report(&r.diagnostic_sha256, &r.diagnostic)
+    }
+
+    pub(super) fn report(&self, digest: &str, view: &View) -> V {
+        require(digest == self.digest, "stale diagnostic")?;
         Ok(
             json!({"ok":true,"status":"diagnostic","project_status":"blocked",
             "written":false,"artifacts":[],"independent_review":"UNKNOWN","risk":"design_blocked",
             "production":false,"qualified":false,"measured":false,
-            "diagnostic":self.project(&r.diagnostic)?}),
+            "diagnostic":self.project(view)?}),
         )
     }
 }

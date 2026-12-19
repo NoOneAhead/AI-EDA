@@ -75,6 +75,38 @@ fn proposals(b: &Board, r: &Run, i: usize) -> Vec<Run> {
     options
 }
 
+// The full surface search has a shared trial limit. For competing nets
+// discard proposals that cannot reach a witness or violate another net's
+// clearance. These are search hints only. A survivor still needs the full
+// survey, coverage of removed cavities, physical replay and link checks.
+fn relevant(
+    world: &World<'_>,
+    prior: &Run,
+    proposal: &Run,
+    i: usize,
+    wider: Option<(usize, Shape)>,
+    issues: &slot_guard::Openings,
+) -> bool {
+    let b = world.b;
+    let mut points = issues.slits.iter().chain(&issues.cavities);
+    if let Some((layer, stroke)) = wider {
+        return points.any(|&(l, pt)| layer == l && stroke.touches(Shape::circle(pt, 0)))
+            && world.clear(&prior.net, stroke, layer);
+    }
+    let (a, z, layer) = prior.lines[i];
+    let old = Shape::stroke(a, z, b.trace_width(prior, i));
+    points.any(|&(l, pt)| layer == l && old.too_close(Shape::circle(pt, 0), 2 * b.d.gap))
+        && proposal.lines.iter().enumerate().all(|(j, &(p, q, l))| {
+            prior.lines.get(j) == Some(&(p, q, l))
+                && b.trace_width(prior, j) == b.trace_width(proposal, j)
+                || world.clear(
+                    &prior.net,
+                    Shape::stroke(p, q, b.trace_width(proposal, j)),
+                    l,
+                )
+        })
+}
+
 pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
     pocket::safe(b, runs, links)?;
     require(
@@ -88,6 +120,8 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
     )?;
     let initial = survey(b, runs)?;
     let mut edits = vec![];
+    let focus = b.n() == 2 && initial.len() > 1;
+    let mut screened = 0;
     let mut tried = 0;
     for idx in 0..runs.len() {
         let name = runs[idx].net.clone();
@@ -99,7 +133,8 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
         }
         'next: loop {
             let prior = &runs[idx];
-            let issues = slot_guard::survey(&route::replay(b, runs)?, &name)?;
+            let world = route::replay(b, runs)?;
+            let issues = slot_guard::survey(&world, &name)?;
             if issues.clear() {
                 break;
             }
@@ -111,14 +146,20 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
                         continue;
                     }
                     for proposal in generate(b, prior, i) {
-                        if tried >= 384 {
+                        if tried >= 384 || screened >= 6_000 {
                             break 'next;
                         }
-                        tried += 1;
                         let wider = (proposal.lines == prior.lines).then(|| {
                             let (a, z, layer) = proposal.lines[i];
                             (layer, Shape::stroke(a, z, proposal.width_um[&i]))
                         });
+                        if focus {
+                            screened += 1;
+                            if !relevant(&world, prior, &proposal, i, wider, &issues) {
+                                continue;
+                            }
+                        }
+                        tried += 1;
                         let mut trial = runs.clone();
                         trial[idx] = proposal;
                         if let Ok(w) = route::replay(b, &trial)
@@ -155,7 +196,9 @@ pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
             "surface regression",
         )?;
     }
-    Ok(
-        json!({"before":initial,"after":after,"scope":"Pre-probe surface estimates. Repeat CAM, DFT and load checks on final copper.","edits":edits,"tried":tried,"balance":balance}),
-    )
+    let mut report = json!({"before":initial,"after":after,"scope":"Pre-probe surface estimates. Repeat CAM, DFT and load checks on final copper.","edits":edits,"tried":tried,"balance":balance});
+    if focus {
+        report["screened"] = json!(screened);
+    }
+    Ok(report)
 }

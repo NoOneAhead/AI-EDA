@@ -166,6 +166,19 @@ def audit_edit(root, session='edit'):
     )
 
 
+def _edit_checks(proof):
+    checks = proof["fabrication"]
+    return {
+        k: row["status"]
+        for k, row in dict(
+            checks["checks"],
+            l2=checks["l2"],
+            geometry=checks["geometry_drc"],
+            cam=checks["cam"],
+        ).items()
+    }
+
+
 def exchange(exe, parent, root, step, bpe, api, session="edit"):
     folder = root / session
     folder.mkdir(parents=True)
@@ -216,7 +229,6 @@ def exchange(exe, parent, root, step, bpe, api, session="edit"):
     proof = audit_edit(root, session)
     elapsed = perf_counter() - t
     save(folder / "independent.json", proof)
-    checks = proof["fabrication"]
     return dict(
         revision=rev,
         restored=base,
@@ -224,15 +236,7 @@ def exchange(exe, parent, root, step, bpe, api, session="edit"):
         cold=log["cost"],
         independent_s=elapsed,
         files=len(read(folder / "cold/receipt.json")["entries"]),
-        checks={
-            k: row["status"]
-            for k, row in dict(
-                checks["checks"],
-                l2=checks["l2"],
-                geometry=checks["geometry_drc"],
-                cam=checks["cam"],
-            ).items()
-        },
+        checks=_edit_checks(proof),
         impact=preview["impact"],
     )
 
@@ -1711,11 +1715,11 @@ def _two_face_loads(base):
     return probes
 
 
-def _two_face_foil(root, api, exe=None, bpe=None):
+def _two_face_foil(root, api, exe=None, bpe=None, *, design="dual"):
     """Replay both accepted board geometry and a rejected width proposal as sensitivities."""
     from math import isclose
 
-    path = root / "dual"
+    path = root / design
     detail = read(path / "blocked.json")
     live, review = detail["design"], detail["review"]
     deck = live["solution"]
@@ -1775,6 +1779,8 @@ def _two_face_foil(root, api, exe=None, bpe=None):
             assert row["converged"] and abs(row["balance_w"]) < 1e-7
     invalid = [dict(q, foil_sensitivity_um=seq) for seq in ([105, 70], [70, 70], [140], [])]
     invalid.append(dict(q, board=dict(q["board"], copper=[105, 105], dielectric=[1390])))
+    if design != "dual":
+        invalid = []
     if exe:
         record["rejected"] = []
         for case in invalid:
@@ -1795,9 +1801,9 @@ def _two_face_foil(root, api, exe=None, bpe=None):
         )
 
 
-def _two_face_mesh(root, api, exe=None, bpe=None):
+def _two_face_mesh(root, api, exe=None, bpe=None, *, design="dual"):
     """Check the rejected width trial at the same finer pitches as delivered designs."""
-    path = root / "dual"
+    path = root / design
     live = read(path / "blocked.json")["design"]
     record = read(path / "foil.json")
     fixture = record["access"]["reply"]
@@ -1822,7 +1828,8 @@ def _two_face_mesh(root, api, exe=None, bpe=None):
         assert rows[key]["request_sha256"] == digest and rows[key]["frozen"] == frozen
         result = rows[key]["reply"]
         sensitivity = result["foil_sensitivity"]
-        assert not result["ok"] and result["max_rise_k"] > conditions["max_rise_c"]
+        if design == "dual":
+            assert not result["ok"] and result["max_rise_k"] > conditions["max_rise_c"]
         assert not sensitivity["qualified"] and not sensitivity["measured"]
         assert sensitivity["manufacturing"] == "UNKNOWN"
         assert [(v["foil_um"], v["core_um"]) for v in sensitivity["rows"]] == [
@@ -2179,6 +2186,20 @@ def two_face_study(exe, root, before, api):
         save(root / "summary.json", summary)
     if "topologies" in summary:
         _topology_transactions(root, summary, api, exe, bpe)
+        if summary["alternatives"]["load10"]["written"]:
+            _two_face_interface(root, api, exe, bpe)
+        _extended_foil(root, api, exe, bpe)
+
+
+def _extended_foil(root, api, exe=None, bpe=None):
+    for name in ("split80", "quad_two"):
+        row = read(root / name / "build.json")["reply"]
+        if row.get("failure") != "power_or_thermal":
+            continue
+        candidate = read(root / name / "blocked.json")["design"].get("thermal_search", {})
+        if any("max_rise_k" in trial for trial in candidate.get("trials", [])):
+            _two_face_foil(root, api, exe, bpe, design=name)
+            _two_face_mesh(root, api, exe, bpe, design=name)
 
 
 def _reject_parent_overload(root, api, exe=None):
@@ -2193,10 +2214,10 @@ def _reject_parent_overload(root, api, exe=None):
     assert read(root / "dual/build.json")["reply"]["failure"] == "power_or_thermal"
     output = target / "reuse/rejected.json"
     frozen = read(target / "reuse/result.json")["frozen"]
-    _reject_preview(package, step, output, frozen, api, exe)
+    _reject_preview(package, step, output, frozen, api, exe, target=root / "dual")
 
 
-def _reject_preview(package, step, output, frozen, api, exe=None):
+def _reject_preview(package, step, output, frozen, api, exe=None, *, target):
     q = read(package / "input.json")
     assert step["from"] == read(package / "package/receipt.json")["revision"]
     if exe:
@@ -2208,6 +2229,17 @@ def _reject_preview(package, step, output, frozen, api, exe=None):
                 client = branch_048.Client(proc)
                 opened = client.call(dict(op="review_open", package=q))
                 rejected = client.call(dict(op="review_move", step=step, preview=True))
+                followup = {}
+                if "candidate" in rejected:
+                    query = rejected["next"]
+                    for bad in (
+                        dict(query, diagnostic_sha256="0" * 64),
+                        dict(query, revision="0" * 64),
+                        dict(query, file="receipt.json"),
+                    ):
+                        client.call(bad, fail=True)
+                    followup["audit"] = client.call(query)
+                    followup["extra"] = client.rows[2:]
                 current = client.call(dict(op="review_read", revision=step["from"]))
                 client.call(dict(op="review_close", revision=step["from"]))
             finally:
@@ -2215,7 +2247,7 @@ def _reject_preview(package, step, output, frozen, api, exe=None):
         assert api.fingerprint(exe) == frozen
         save(output, dict(
             frozen=frozen, step=step, opened=opened, rejected=rejected, current=current,
-            transport=client.rows, mcp=api.pipe_cost(client.rows),
+            transport=client.rows, mcp=api.pipe_cost(client.rows[:2] + client.rows[-2:]), **followup,
         ))
     record = read(output)
     assert record["step"] == step and record["frozen"] == frozen
@@ -2223,6 +2255,32 @@ def _reject_preview(package, step, output, frozen, api, exe=None):
     assert not refused["ok"] and not refused["committed"]
     assert refused["status"] == "rejected" and "review not ready" in refused["rejection"]
     assert refused["head"] == step["from"]
+    if "candidate" in refused or "audit" in record:
+        notice = refused["candidate"]
+        direct = read(target / "build.json")
+        detail = read(target / "blocked.json")
+        assert direct["frozen"] == frozen and patched(q, step["changes"]) == read(target / "input.json")
+        for key in ("failure", "risk", "holds", "power", "thermal_search", "open"):
+            assert notice.get(key) == direct["reply"].get(key)
+        assert notice["written"] is False and not notice["artifacts"]
+        assert notice["independent_review"] == "UNKNOWN" and notice["risk"] == "design_blocked"
+        assert notice["failure"] == "power_or_thermal" and notice["open"] == []
+        assert not {"review", "design", "routes"} & notice.keys()
+        query, reply = refused["next"], record["audit"]
+        assert query["op"] == "review_read" and query["revision"] == reply["head"] == step["from"]
+        assert reply["ok"] and reply["project_status"] == "blocked" and not reply["artifacts"]
+        diagnostic = reply["diagnostic"]
+        assert diagnostic["view"] == "power" and diagnostic["diagnostic_sha256"] == query["diagnostic_sha256"]
+        cases = diagnostic["cases"]
+        assert diagnostic["board"] == detail["review"]["candidate"]["key"]
+        for row, measured in zip(cases, detail["review"]["power"]["cases"], strict=True):
+            assert all(row[k] == measured[k] for k in ("index", "status", "rise_k"))
+            assert row["hotspot"] == measured["solved"]["hotspot"]
+        assert len(cases) == notice["power"]["cases"] and not notice["power"]["ok"]
+        assert max(row["rise_k"] for row in cases) == notice["power"]["max_rise_k"]
+        assert record["extra"] == record["transport"][2:-2]
+        assert [row["error"] for row in record["extra"]] == [True, True, True, False]
+        assert record["mcp"] == api.pipe_cost(record["transport"][:2] + record["transport"][-2:])
     for label in ("opened", "rejected", "current"):
         branch_048.bound_files(record[label], package / "package")
 
@@ -2236,7 +2294,7 @@ def _split_preview(root, api, exe=None):
     assert read(root / "split20/build.json")["reply"]["failure"] == "power_or_thermal"
     step = {"from": read(package / "package/receipt.json")["revision"], "changes": changes}
     frozen = read(root / "freeze.json")["frozen"]
-    _reject_preview(package, step, package / "rejected.json", frozen, api, exe)
+    _reject_preview(package, step, package / "rejected.json", frozen, api, exe, target=root / "split20")
 
 
 def _topology_transactions(root, summary, api, exe=None, bpe=None):
@@ -2251,7 +2309,7 @@ def _topology_transactions(root, summary, api, exe=None, bpe=None):
         bank = root / "quad10"
         step = _bank_step(q, read(bank / "input.json"))
         step["from"] = results["load10"]["revision"]
-        _reject_preview(parent, step, bank / "rejected.json", frozen, api, exe)
+        _reject_preview(parent, step, bank / "rejected.json", frozen, api, exe, target=bank)
     if not results["split10"]["written"]:
         return
     if results["split20"].get("failure") == "power_or_thermal":
@@ -2275,6 +2333,47 @@ def _topology_transactions(root, summary, api, exe=None, bpe=None):
     a, b = [read(root / k / "package/design.json") for k in ("split10", child.name)]
     assert all(a[k] == b[k] for k in ("schematic", "board", "routes", "contacts", "mixed_cases"))
     return target
+
+
+def _two_face_interface(root, api, exe=None, bpe=None):
+    """Use the existing CAN bindings on the original two-layer acquisition outline."""
+    parent = root / "load10"
+    folder = root / "can"
+    frozen = read(root / "freeze.json")["frozen"]
+    _, _, attach = carrier_inputs()
+    changes = [r for r in attach["changes"] if r["op"] in ("bind", "add")]
+    q = patched(read(parent / "input.json"), changes)
+    bad = deepcopy(q)
+    transceiver, = [r for r in bad["brief"]["instances"] if r["module"] == "can_phy"]
+    nets = transceiver["bind"]
+    nets["TXD"], nets["RXD"] = nets["RXD"], nets["TXD"]
+    plan = dict(frozen=frozen, changes=changes, inputs=[sha256(enc(v)).hexdigest() for v in (q, bad)])
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        save(root / "interface.json", plan)
+        reply, cost = api.measure(exe, dict(q["brief"], stage="compile"), None, bpe)
+        wire = []
+        start = perf_counter()
+        refusal = run(bad, exe=exe, strict=False, wire=wire)
+        negative_cost = dict(seconds=perf_counter() - start, **api.cost(wire, bpe))
+        save(root / "interface-compile.json", dict(
+            reply=reply, cost=cost, refusal=refusal, negative_cost=negative_cost,
+        ))
+        row = _two_face_project(exe, folder, q, api, bpe, frozen)
+        save(folder / "result.json", row)
+    assert read(root / "interface.json") == plan
+    record = read(root / "interface-compile.json")
+    assert record["refusal"]["error"] == "E_HDI CAN logic or rail binding"
+    graph = record["reply"]["spec"]["composition"]
+    assert record["reply"]["ok"] and graph["instances"] == q["brief"]["instances"]
+    assert graph["can"]["id"] == transceiver["id"]
+    result = read(folder / "result.json")
+    if result.get("failure") == "power_or_thermal":
+        step = {"changes": changes, "from": read(parent / "package/receipt.json")["revision"]}
+        _reject_preview(parent, step, folder / "rejected.json", frozen, api, exe, target=folder)
+    if result["written"] or result.get("open") == []:
+        assert _tree_evidence(root, {folder.name: q})[folder.name]["probed"]["open"] == []
+    return q, result
 
 
 def compare_parent_layout(root, api, exe=None):
@@ -2339,6 +2438,10 @@ def two_face_check(root, api):
             assert read(root / "continuity.json") == _tree_evidence(root, probes)
             if (root / "before.json").exists():
                 _check_repair_baseline(root, probes)
+            if (root / "interface.json").exists():
+                can, result = _two_face_interface(root, api)
+                groups.append(("can", can, result, plan["frozen"]))
+                _extended_foil(root, api)
             if target := _topology_transactions(root, summary, api):
                 groups.append(("separate10", target, summary["order"], plan["frozen"]))
         for k, q in probes.items():
@@ -2422,6 +2525,10 @@ def two_face_check(root, api):
     for key, row in summary["edits"].items():
         proof = audit_edit(root / key)
         assert proof["fabrication"]["identity"]["revision"] == row["revision"]
+        assert _edit_checks(proof) == row["checks"]
+        session = read(root / key / "edit/session.json")
+        assert row["mcp"] == session["mcp"] == api.pipe_cost(session["transport"])
+        assert row["cold"] == session["cost"] and row["impact"] == session["preview"]["impact"]
         assert (
             row["restored"]
             == parents[read(root / key / "edit/session.json")["parent"]]["revision"]
