@@ -2,7 +2,74 @@
 
 [公开验收](validation-071.md)维持 L3 6/10，待正式复验 0，完整修改及回滚证据 2 块。L1、L2 各 9/10，L4 为 0/10，未分级 0。原合同 UNKNOWN 6、FAIL 3、UNSUPPORTED 1。本文为[四路双总线实验](composition-quad-bus.md)的开发复验，不碰盲题或历史计分。USB 定位柱配合、BGA 工艺公差、综合板叠层和混装证据仍缺，DDR 未连通。板厂放行、实物、认证和电气合格均无结论。
 
-**最新结果**见[原始 5 V 声明的再复验](#原始-5-v-声明的再复验)。以下两轮记录保留了修复前的失败。
+**最新结果**见[恢复四路采集板的原始声明](#恢复四路采集板的原始声明)。另见[原始 5 V 声明的再复验](#原始-5-v-声明的再复验)。保留了修复前的失败。
+
+## 恢复四路采集板的原始声明
+
+**断点。** 重放 [88 × 52 mm 四路板](../output/composition-process/quad/input.json) 时，`ab4301e9` 的[简报](../output/composition-process/locality/history/initial/result.json)和 `9bbfba0a` 的[简报](../output/composition-process/locality/history/blocked/result.json)均剩 CS1 开路，没有交付包。按简报给的操作读取[端口位置](../output/composition-process/locality/history/ports/result.json)，用旧脚本给 24 种片选绑定排序。把主控片选改为 CS4、CS2、CS3、CS1 可以布通，但[同网封闭铜腔尚待复查](../output/composition-process/locality/history/retry/audit.json)，M09 保留 UNKNOWN。这份重试没有取代原要求。
+
+**原声明修复。** [旧程序详细记录](../output/composition-process/locality/history/detail/result.json)与[恢复的铜图](../output/composition-process/quad/package/source.json)的板、器件位置、模块端口、网表、规则及前 25 个布线阶段完全一致。首次分歧发生在一组 24 个候选中。ADC1、SDATA 同时开路时，按剩余引脚数排序会选第 19 个候选，留下 CS1 和 CS3 共 6 个引脚，两条原本已接通的网都要重新连接。第 5 个候选留下 CS1 和 SDATA 共 8 个引脚，只需再处理一条原本已接通的网。
+
+[通用局部重布](../src/hdi/carrier/compose/repair.rs)优先减少开路数。若开路数相同，先比较新增开路网数，再比较剩余引脚数，平局沿用尝试顺序。涉及单条开路网的交换保留原有引脚数排序。临时交换仍在副本中进行，只有开路数减少才更新原结果。没有新增器件、坐标、题名、专用走线或中文关键词。每次重布最多 350,000 步，共 96 次尝试。核对[全部决策及计费](../output/composition-process/locality/restore.json)，新程序用了 53 次、2,829,223 步，旧程序用了 96 次、5,109,980 步，局部展开减少 44.63%。
+
+**同一程序的产物与独立复核。** [冻结程序和 344 份库文件](../output/composition-process/locality/freeze.json)。Windows 开发程序 SHA-256 为 `1e33d8b7e62192076e3ce4d55c5ff3e2ccd5c655ce3f12d79c7a89e7996018eb`。[复验索引](../output/composition-process/locality/summary.json)把输入、回执和同修订证据绑定。头三项板框、工艺和预算一致。双路扩展为四路只添加第二个采集模块并补齐片选。双路加 CAN 只添加收发器、接头和主控绑定。两层 RS485 两份声明只差 `driver` 参数，BOM 的 phy_U3 从 THVD1410DR 换为 THVD1450DR。
+
+|独立复核|修订前缀|层数|件 / 网|条目数|请求 B / Token|回复 B / Token|生成 / 独立复核秒|
+|---|---|---:|---:|---:|---:|---:|---:|
+|[双路 ADC](../output/composition-process/locality/dual/audit.json)|8c696186|4|46 / 29|24|1,027 / 350|1,139 / 383|40.593 / 3.31|
+|[四路 ADC](../output/composition-process/locality/quad/audit.json)|c824ff19|4|60 / 37|25|1,241 / 435|1,241 / 418|92.096 / 4.36|
+|[双路 ADC 加 CAN](../output/composition-process/locality/can/audit.json)|b3b59f8c|4|50 / 33|25|1,328 / 468|1,261 / 419|78.111 / 6.23|
+|[四路 ADC 加 CAN、RS485](../output/composition-process/locality/combo/audit.json)|4467300b|4|72 / 45|26|2,002 / 720|1,993 / 651|275.334 / 4.81|
+|[两级 RC](../output/composition-process/locality/passive/audit.json)|e065bb07|2|6 / 5|20|1,024 / 348|1,038 / 347|0.133 / 0.29|
+|[RS485](../output/composition-process/locality/bus/audit.json)|35d23103|2|8 / 7|20|1,122 / 385|1,034 / 355|0.588 / 0.71|
+|[RS485 换驱动](../output/composition-process/locality/driver/audit.json)|a94c0113|2|8 / 7|20|1,155 / 396|1,037 / 360|0.869 / 0.67|
+
+每项 1 次 `hardware_project` 简报，独立复核另计。所有初始简报的独立状态仍为 UNKNOWN，事后独立读图、连通、几何、CAM 和 M09～M11 均通过。6 份收据及其全部文件逐字节复现。双路加 CAN 相对早期归档仅有 [source.json](../output/composition-process/locality/can/source.json) 的尝试历史变化，[收据](../output/composition-process/locality/can/receipt.json)同步变化。与排序修改前的程序相比，该板回执相同。复用原始包中相同的文件，避免再保存一份。保留[错误声明及篡改反例](../output/composition-process/locality/rejected.json)，双路 20 项、CAN 15 项均拒绝。
+
+**成本与局部编辑。** 同一四路输入，修改前的[单次简报](../output/composition-process/locality/history/blocked/cost.json)为 54.682 秒、回复 435 B / 112 Token，止于开路。修改后生成完整包。多项任务并发，耗时包含范围不同，不推断加速。旧版端口诊断与重新绑定各 1 次，分别 58.665、38.503 秒，直接恢复原声明后可省去这两次调用。保留[旧版详细诊断](../output/composition-process/locality/history/detail/cost.json)和[新版第二次冷算](../output/composition-process/locality/quad/repeat.json)。后者耗时 151.109 秒，输入 1,255 B / 439 Token，输出 145,216 B / 55,489 Token，回执和 25 个文件与首次生成完全相同。
+
+[编辑事务](../output/composition-process/locality/quad/transaction.json)从实际器件中选出 C10，右移 100 µm，局部预算 3,000。只改变 GND、NRST，保留 35/37 网、578/583 段，未移动过孔。预览和提交均为 `988b6ff6`，独立冷重放 97.270 秒，[回读及撤销](../output/composition-process/locality/quad/edited-independent.json)核对修改后交付物和原修订 `c824ff19`。含失效修订、重复提交等测试的 25 次 MCP 调用共 182.169 秒，输入 8,457 B / 3,054 Token，回复 147,867 B / 60,306 Token。重放和验收另计，整轮 284.432 秒。
+
+**范围和下一步。** 相对 `9bbfba0a`，通用 Rust 与测试 +29/−8 行，板型专用 0 行，独立复核及历史重放 +193/−43 行。复用已有模块、器件库、候选、工艺检查、网表和工程交付，没有扩展板型。格式、全目标离线 Clippy、Rust 全量 772 通过、0 失败、1 忽略。7 份旧路由记录在旧判据下的复核摘要不变。[DDR 的两组简报与详细重算](../output/composition-process/locality/ddr.json)除耗时外与前一程序一致。DDR 仍有三网开路。输入负载、信号质量、温升、共模范围和板厂能力仍需分别验证。下一步优先在既有预算里保留另一条可行的换网顺序，遇到同网封闭铜腔时用独立 CAM 对照修复前后结果。继续按同一修订验收，公开等级、历史失败和盲题均保持。
+
+**复验。** 使用原有 Windows 验收环境。下列命令复用现有包、早期失败详情及本次记录，从临时目录复核装配和制造文件，并检查更改、冷重放和恢复。控制台简报中的 `next` 保留当时的开发输出路径。需要重新生成时用当前工作目录下的新路径。
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$env:PYTHONPATH = "build/gerberparser;build/em19/independent;experiments"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
+@'
+from pathlib import Path
+import composition, module_contacts
+print(module_contacts.verify_locality(Path("output/composition-process/locality"), composition))
+'@ | python -B -
+```
+
+重新构建程序的参数见[总线复验](bus-routing.md#从仓库复验)。下列操作在新目录重算原声明和局部编辑，保留冻结程序和数据的摘要。
+
+```powershell
+@'
+from pathlib import Path
+from common_024 import read, save, sha
+import composition as api
+import module_contacts
+exe = Path("target/composition/release/aieda.exe").resolve()
+d = Path("output/composition-process/locality")
+p = Path("build/locality-replay/quad")
+p.mkdir(parents=True)
+q = read("output/composition-process/quad/input.json")
+save(p/"input.json", q)
+save(p.parent/"freeze.json", dict(frozen=api.fingerprint(exe)))
+bpe = api.hardware_037.tokenizer()
+reply, bill = api.measure(exe, q, p/"package", bpe)
+assert reply["written"] and sha(p/"package/receipt.json") == read(d/"summary.json")["quad"]["receipt"]
+assert module_contacts.compare_exchanges(read(d/"history/detail/result.json"), p/"package") == read(d/"restore.json")
+print(bill, api.audit(p/"package"), api.cold_run(exe, q, p, bpe, reply["revision"]))
+api.transaction(exe, q, p, bpe, None, local=True)
+assert read(p/"transaction.json")["edit"]["edited"] == read(d/"quad/transaction.json")["edit"]["edited"]
+'@ | python -B -
+```
 
 ## 同一程序的六次结构声明
 

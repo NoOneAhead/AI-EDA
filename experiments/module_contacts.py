@@ -434,52 +434,202 @@ def reject_edits(exe, api, q):
     return out
 
 
-def repair_trace(source):
-    """Check the winning route against the logged trials and the schematic pin counts."""
+def check_exchanges(source, *, locality):
+    """Replay private exchanges and accepted reductions, including unsuccessful passes."""
+    sol = source["solution"]
+    pins = source["schematic"]["nets"]
+    attempts = 0
+    expanded = 0
+    events = []
+    moves = []
+    for index, step in enumerate(sol["history"]):
+        if "repair" not in step:
+            continue
+        p = step["repair"]
+        committed = opened = p["initial"]["open"]
+        seen = {tuple(opened)}
+        rows = p["trials"]
+        start = 0
+        while start < len(rows):
+            assert rows[start]["order"] == opened and not rows[start]["narrow"]
+            stop = start
+            while stop < len(rows) and rows[stop]["order"][:len(opened)] == opened:
+                row = rows[stop]
+                order, counts = row["order"], row["counts"]
+                assert row["board"] == step["board"] and len(order) == len(set(order))
+                assert set(order) == set(counts) and set(row["open"]) <= set(order)
+                assert all(type(n) is int and 0 <= n <= sol["board"]["budget"] for n in counts.values())
+                assert sum(counts.values()) == row["expanded"] <= 350000
+                assert row["narrow"] == bool((stop-start) % 2)
+                if row["narrow"]:
+                    assert order == rows[stop-1]["order"]
+                attempts += 1
+                expanded += row["expanded"]
+                stop += 1
+
+            def rank(t):
+                new = t["open"]
+                return (len(set(new)-set(opened)) if locality else 0, sum(len(pins[k]) for k in new))
+
+            choices = rows[start:stop]
+            won = [t for t in choices if len(t["open"]) < len(opened)]
+            lateral = [t for t in choices if len(t["open"]) == len(opened) and tuple(t["open"]) not in seen]
+            assert len(won) <= 1 and (not won or won[0] is choices[-1])
+            expected = won[0] if won else min(lateral, key=rank, default=None)
+            for t in choices:
+                assert t["accepted"] is (t is expected and bool(won))
+                assert t.get("exchange", False) is (t is expected and not won)
+            if expected is None:
+                assert stop == len(rows)
+                break
+            new = expected["open"]
+            events.append(dict(step=index, trial=rows.index(expected, start, stop)+1, before=opened, after=new,
+                               accepted=bool(won), displaced=sorted(set(new)-set(opened)), pins=rank(expected)[1]))
+            if won:
+                committed = new
+            elif step is sol["history"][-1]:
+                moves.append(dict(before=opened, first=lateral[0]["open"], chosen=new,
+                                  first_pins=rank(lateral[0])[1], chosen_pins=rank(expected)[1]))
+            seen.add(tuple(new))
+            opened = new
+            start = stop
+        assert step["open"] == committed
+    assert attempts <= 96
+    return dict(attempts=attempts, expanded=expanded, decisions=events, moves=moves)
+
+
+def repair_trace(source, *, locality=False):
+    """Retain the legacy summary for archived trials with the earlier pin-count tie-break."""
     s = source["solution"]
-    nets = source["schematic"]["nets"]
-    passes = [h["repair"] for h in s["history"] if "repair" in h]
-    total = sum(len(p["trials"]) for p in passes)
-    assert total <= 96
-    for p in passes:
-        for row in p["trials"]:
-            counts = row["counts"]
-            assert set(counts) == set(row["order"])
-            assert all(0 <= c <= s["board"]["budget"] for c in counts.values())
-            assert row["expanded"] == sum(counts.values()) <= 350000
+    report = check_exchanges(source, locality=locality)
     assert s["ok"] and not s["open"] and not s["missed"]
     if not s.get("repairs"):
-        return dict(attempts=total, moves=[])
-    assert passes[-1] == dict(initial=s["initial"], trials=s["repairs"])
-    remaining = list(s["repairs"])
-    opened = s["initial"]["open"]
-    seen = {tuple(opened)}
-    moves = []
-    while remaining:
-        assert remaining[0]["order"] == opened and not remaining[0]["narrow"]
-        group = []
-        while remaining and remaining[0]["order"][:len(opened)] == opened:
-            group.append(remaining.pop(0))
-        (selected,) = [r for r in group if r["accepted"] or r.get("exchange")]
-        after = selected["open"]
-        if selected["accepted"]:
-            assert selected is group[-1] and len(after) < len(opened)
-        else:
-            candidates = [r for r in group if len(r["open"]) == len(opened)
-                          and tuple(r["open"]) not in seen]
+        return dict(attempts=report["attempts"], moves=[])
+    assert s["history"][-1]["repair"] == dict(initial=s["initial"], trials=s["repairs"])
+    assert report["decisions"][-1]["after"] == []
+    return {k: report[k] for k in ("attempts", "moves", "expanded")}
 
-            def demand(r):
-                return sum(len(nets[net]) for net in r["open"])
 
-            assert selected is min(candidates, key=demand)
-            moves.append(dict(before=opened, first=candidates[0]["open"], chosen=after,
-                              first_pins=demand(candidates[0]), chosen_pins=demand(selected)))
-        seen.add(tuple(after))
-        opened = after
-        assert opened or not remaining
-    assert not opened
-    return dict(attempts=total, moves=moves,
-                expanded=sum(r["expanded"] for p in passes for r in p["trials"]))
+def compare_exchanges(blocked, package):
+    """Locate the first changed choice with the declarations, board and candidate set frozen."""
+    old = blocked["design"]
+    new = read(package/"source.json")
+    index = read(package/"receipt.json")
+    assert not blocked["written"] and not blocked["artifacts"] and blocked["open"]
+    assert old["open"] == blocked["open"] and not new["open"] and new["ok"]
+    assert all(old[k] == new[k] for k in ("request", "schematic", "source", "selection", "pin_map", "key"))
+    a, b = old["solution"], new["solution"]
+    assert all(a[k] == b[k] for k in ("board", "key", "alignment"))
+    before = check_exchanges(old, locality=False)
+    after = check_exchanges(new, locality=True)
+    assert repair_trace(new, locality=True)["attempts"] == after["attempts"]
+    i = next(i for i, (x, y) in enumerate(zip(a["history"], b["history"])) if x != y)
+    x, y = a["history"][i], b["history"][i]
+    assert all(x[k] == y[k] for k in ("board", "priority", "placement_step_um", "search_grid_um", "attempt"))
+    assert x["repair"]["initial"] == y["repair"]["initial"]
+
+    def initial_group(record):
+        trials = record["repair"]["trials"]
+        opened = record["repair"]["initial"]["open"]
+        first = []
+        for row in trials:
+            if row["order"][:len(opened)] != opened:
+                break
+            first.append({k: v for k, v in row.items() if k != "exchange"})
+        return first
+
+    group = initial_group(x)
+    assert group and group == initial_group(y)
+    first, second = [next(t for t in report["decisions"] if t["step"] == i) for report in (before, after)]
+    assert not first["accepted"] and not second["accepted"]
+    assert len(second["displaced"]) < len(first["displaced"])
+    assert all(sha(package/k) == v for k, v in index["entries"].items())
+    return dict(before=before, after=after, same_prefix=i, same_trials=len(group), board=index["board"],
+                revision=index["revision"], entries=len(index["entries"]), receipt=sha(package/"receipt.json"))
+
+
+def verify_locality(root, api):
+    """Replay the archived exchange decisions and audit regenerated delivery files without routing."""
+    import json
+    import shutil
+    from tempfile import TemporaryDirectory
+
+    records = read(root/"summary.json")
+    frozen = read(root/"freeze.json")["frozen"]["executable"]
+    templates = {k: Path(v["template"]) for k, v in records.items()}
+    dual = read(templates["dual"])
+    assert read(templates["quad"]) == api.second_bank(dual)
+    assert read(templates["can"]) == api.with_bus(dual)
+    failed = read(root/"history/detail/result.json")
+    before = read(root/"history/blocked/result.json")
+    assert before["open"] == failed["open"] and not before["written"]
+    initial = read(root/"history/initial/result.json")
+    assert initial == dict(before, elapsed_us=initial["elapsed_us"])
+    base = read(templates["quad"])
+    assert read(root/"history/detail/input.json") == dict(base, detail=True)
+    assert read(root/"history/ports/input.json") == dict(base, **before["next"]["retry_patch"])
+    for label in ("initial", "blocked", "detail", "ports", "retry"):
+        folder = root/"history"/label
+        bill = read(folder/"cost.json")
+        assert bill["input_sha256"] == sha(templates["quad"] if "input" in bill else folder/"input.json")
+    retry, _ = api.select_retry(base, read(root/"history/ports/result.json"))
+    assert retry == read(root/"history/retry/input.json")
+    assert api.audit(root/"history/retry/package")["checks"] == read(root/"history/retry/audit.json")["checks"]
+
+    for name, rec in records.items():
+        template = templates[name]
+        folder = root/name
+        bill, reply = read(folder/"cost.json"), read(folder/"result.json")
+        assert bill["engine"] == frozen and sha(template) == bill["input_sha256"]
+        assert reply["written"] and reply["independent_review"] == "UNKNOWN"
+        assert reply["revision"] == rec["revision"] and reply["receipt_sha256"] == rec["receipt"]
+        assert not any(reply[k] for k in ("measured", "qualified", "production"))
+        original = template.parent/"package"
+        with TemporaryDirectory() as tmp:
+            package = Path(tmp)/"package"
+            shutil.copytree(original, package)
+            if rec["changed_files"]:
+                # Only the attempt history can differ from this archived design.
+                assert rec["changed_files"] == ["source.json"]
+                for file in ("source.json", "receipt.json"):
+                    shutil.copyfile(folder/file, package/file)
+                a, b = (read(p/"source.json") for p in (original, package))
+                for source in (a, b):
+                    for sol in [source["solution"], *source["variants"]]:
+                        sol.pop("history")
+                assert a == b
+            assert sha(package/"receipt.json") == rec["receipt"]
+            index = read(package/"receipt.json")
+            live = read(package/"design.json")
+            assert len(index["entries"]) == rec["entries"] and not live["open"]
+            assert len(live["board"]["parts"]) == rec["parts"] and len(live["routes"]) == rec["nets"]
+            assert read(template)["brief"]["layers"] == len(rec["copper_um"])
+            assert live["board"]["copper"] == rec["copper_um"]
+            proof = json.loads(enc(api.audit(package)))
+            recorded = read(folder/"audit.json")
+            proof.pop("seconds")
+            recorded.pop("seconds")
+            assert proof == recorded, name
+            assert all(v["status"] == "PASS" for v in proof["checks"].values())
+            if "repairs" in rec:
+                assert check_exchanges(read(package/"source.json"), locality=True) == rec["repairs"]
+            if name == "quad":
+                assert compare_exchanges(failed, package) == read(root/"restore.json")
+                # The parent and edited copper already exist in the earlier study.
+                # Bind those bytes to this executable's new edit transcript.
+                target = Path(tmp)/name
+                target.mkdir()
+                shutil.copyfile(root/"freeze.json", Path(tmp)/"freeze.json")
+                shutil.copyfile(template, target/"input.json")
+                shutil.copytree(package, target/"package")
+                shutil.copytree(template.parent/"edit", target/"edit")
+                shutil.copyfile(folder/"edit/summary.json", target/"edit/summary.json")
+                transaction = read(folder/"transaction.json")
+                assert transaction["frozen"] == transaction["frozen_after"] == read(root/"freeze.json")["frozen"]
+                proof = api.edit_proof(read(template), target, api.hardware_037.tokenizer())
+                assert json.loads(enc(proof)) == dict(transaction["edit"], seconds=None)
+                assert read(target/"edited-independent.json") == read(folder/"edited-independent.json")
+    return {name: info["revision"] for name, info in records.items()}
 
 
 def verify_routing(root, api):

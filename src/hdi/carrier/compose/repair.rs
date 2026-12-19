@@ -2,6 +2,17 @@
 //! rails and all unrelated copper fixed. Each trial is a fresh subset search.
 use super::*;
 
+// For equal open counts, displace fewer working nets first. Use the
+// number of terminals to distinguish equally local changes.
+fn exchange_rank(
+    open: &[String],
+    next: &[String],
+    terminals: impl Fn(&str) -> usize,
+) -> (usize, usize) {
+    let displaced = next.iter().filter(|k| !open.contains(k)).count();
+    (displaced, next.iter().map(|k| terminals(k)).sum())
+}
+
 pub(super) fn try_cut(
     b: &Board,
     origin: &mut Value,
@@ -30,7 +41,6 @@ pub(super) fn try_cut(
     // Allow up to three lateral exchanges. A new open set can expose a
     // different blocker even before the count drops. Never revisit a set.
     let mut seen = Set::from([open.clone()]);
-    let demand = |nets: &[String]| nets.iter().map(|net| b.nets[net].len()).sum::<usize>();
     for _ in 0..open.len() + 3 {
         // Rank movable traces by their distance to the stalled pin exits.
         let pins = open
@@ -62,10 +72,9 @@ pub(super) fn try_cut(
                 cuts.push(near[..=j].iter().map(|(_, n)| n.clone()).collect())
             }
         }
-        // Prefer a smaller remaining tree over the first lateral move.
-        // Break ties in the original order to avoid unnecessary churn.
+        // Keep the first trial on ties. Any strict gain still takes priority.
         let mut pending = None;
-        let mut best_demand = usize::MAX;
+        let mut best_rank = (usize::MAX, usize::MAX);
         let mut moved = false;
         'orders: for cut in cuts {
             let mut order = open.clone();
@@ -83,9 +92,8 @@ pub(super) fn try_cut(
                 let trial = fanout::cut(b, &keep, &order, narrow)?;
                 let next: Vec<String> = parse(&trial["open"])?;
                 let improved = next.len() < open.len() && (trial["ok"] == true || !next.is_empty());
-                let lateral = next.len() == open.len()
-                    && !seen.contains(&next)
-                    && demand(&next) < best_demand;
+                let rank = exchange_rank(&open, &next, |k| b.nets[k].len());
+                let lateral = next.len() == open.len() && !seen.contains(&next) && rank < best_rank;
                 history.push(json!({"board":b.key,"order":order,"narrow":narrow,
                     "counts":trial["counts"],"expanded":trial["expanded"],"open":next,"accepted":false}));
                 if improved || lateral {
@@ -94,7 +102,7 @@ pub(super) fn try_cut(
                         keep.iter().all(|r| proposed.contains(r)) && b.verify(&proposed)? == next,
                         "signal cut changed frozen copper",
                     )?;
-                    best_demand = demand(&next);
+                    best_rank = rank;
                     pending = Some((history.len() - 1, trial, proposed, next));
                     if improved {
                         break 'orders;
@@ -128,6 +136,19 @@ pub(super) fn try_cut(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exchanges_preserve_working_nets_before_minimizing_tree_size() {
+        let initial = ["bus".into(), "leaf".into()];
+        let degree = |k: &str| if k == "bus" { 5 } else { 2 };
+        let one = exchange_rank(&initial, &["bus".into(), "left".into()], degree);
+        let two = exchange_rank(&initial, &["left".into(), "right".into()], degree);
+        assert!(one < two);
+        assert!(exchange_rank(&initial, &["leaf".into(), "right".into()], degree) < one);
+        let rank = |k: &str| exchange_rank(&initial[1..], &[k.into()], degree);
+        assert!(rank("left") < rank("bus"));
+        assert_eq!(rank("right"), rank("left"));
+    }
 
     fn open_tree(budget: usize) -> (Board, Value) {
         let (b, mut runs, _) = bypass::tests::coupon();
