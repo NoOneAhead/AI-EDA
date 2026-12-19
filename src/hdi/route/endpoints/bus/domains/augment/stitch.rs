@@ -7,6 +7,7 @@ use transfer::rays;
 pub(in crate::hdi::route::endpoints::bus) mod fanout;
 mod passage;
 pub(in crate::hdi::route::endpoints::bus) mod pivot;
+pub(in crate::hdi::route::endpoints::bus) mod relay;
 type Line = (Pt, Pt, usize);
 
 fn charge(m: &mut Meter, k: &str) -> Res<()> {
@@ -175,6 +176,21 @@ fn clear_path(b: &Board, m: &mut Meter, runs: &mut [Run], g: &Goals, gap: Gap) -
     Ok(patches)
 }
 
+fn launches(b: &Board, runs: &[Run], g: &Goals, p: &Pin, h: i32) -> Map<Pt, (usize, usize)> {
+    runs.iter()
+        .enumerate()
+        .filter(|(_, r)| ordinary(b, g, r))
+        .flat_map(|(idx, r)| {
+            b.nets[&r.net].iter().filter_map(move |&pin| {
+                let pad = &b.pins[pin];
+                let (_, at, _) = edge(r, pad.at, Some(pad.l))?;
+                (pad.l == p.l && straight(at, pad.at, h) && r.vias.iter().any(|v| v.at == at))
+                    .then_some((at, (idx, pin)))
+            })
+        })
+        .collect::<Map<_, _>>()
+}
+
 fn endpoint(w: &World, m: &mut Meter, p: &Pin, h: i32) -> Option<Run> {
     let k = &p.net;
     for i in [-h, h, -3 * h, 3 * h] {
@@ -207,19 +223,7 @@ fn endpoint(w: &World, m: &mut Meter, p: &Pin, h: i32) -> Option<Run> {
 // neighbourhood and move each owner no further than one array pitch.
 fn chains(b: &Board, runs: &[Run], g: &Goals, p: &Pin, h: i32) -> Vec<Vec<Move>> {
     let mut all = vec![];
-    let exits = runs
-        .iter()
-        .enumerate()
-        .filter(|(_, r)| ordinary(b, g, r))
-        .flat_map(|(idx, r)| {
-            b.nets[&r.net].iter().filter_map(move |&pin| {
-                let pad = &b.pins[pin];
-                let (_, at, _) = edge(r, pad.at, Some(pad.l))?;
-                (pad.l == p.l && straight(at, pad.at, h) && r.vias.iter().any(|v| v.at == at))
-                    .then_some((at, (idx, pin)))
-            })
-        })
-        .collect::<Map<_, _>>();
+    let exits = launches(b, runs, g, p, h);
     let Some(ground) = runs.iter().find(|r| r.net == b.d.ground) else {
         return all;
     };

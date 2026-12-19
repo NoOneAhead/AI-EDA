@@ -2714,6 +2714,103 @@ def bridge_proof(old, new, prior, now, changed):
                 site=t["site"], paths=paths, charges=last["charges"], cost_change=delta)
 
 
+def relay_proof(old, new, prior, now, changed, before, after):
+    """Check the public regression's three-barrel escape from the two copper graphs."""
+    left, right = (s["diagnostic"] for s in (old, new))
+    stage = right["rounds"][-1]
+    need(right["rounds"][:-1] == left["rounds"], "relay prefix")
+    events = stage["relay"]
+    accepted = [t for t in events if t["accepted"] is True]
+    need(len(accepted) == 1 and accepted[0] is events[-1] and all(
+        (t["accepted"] is True) != bool(t.get("issue")) for t in events), "relay commit")
+    event = accepted[0]
+    net, peer = event["net"], event["shift"]
+    pin = unique(old["pins"], lambda p: p["id"])[event["pin"]]
+    rail, start, stop, layer = event["rail"]
+    ref, center, level = event["bridge"]
+    slide, leg, offset = event["slide"]
+    timed, aside, face, shift = event["passage"]
+    matching = event["detour"]["net"]
+    first, second = event["via"]
+    moved = {rail, ref, peer, slide, aside, matching, timed}
+    paired = {n for a in old["board"]["coupled"] for n in a["nets"]}
+    domains = left["domains"]
+    need(len(moved) == 7 and moved == set(changed) and net not in moved
+         and not moved & paired and pin["net"] == net and set(now) - set(prior) == {net}
+         and set(domains["power"] + domains["references"]) & moved == {rail, ref}
+         and not set(domains["planes"]) & moved
+         and moved & set(before["paths"]) == {matching, timed}, "relay owners")
+
+    def holes(items, name):
+        return {tuple(h["at"]) for h in items[name]["vias"]}
+
+    def edge(items, k, a, z, layer):
+        return any(level_id == layer and (p, q) in ((a, z), (z, a)) for p, q, level_id in items[k]["lines"])
+
+    need(holes(prior, peer) - holes(now, peer) == {tuple(first)}
+         and holes(now, peer) - holes(prior, peer) == {tuple(second)}
+         and holes(prior, rail) - holes(now, rail) == {tuple(second)}
+         and holes(now, rail) == holes(prior, rail) - {tuple(second)}
+         and {tuple(start), tuple(stop)} <= holes(now, rail)
+         and edge(prior, rail, start, second, pin["level_id"])
+         and any(level_id == layer and second in [a, z] for a, z, level_id in prior[rail]["lines"])
+         and edge(now, net, pin["at"], first, pin["level_id"])
+         and len(holes(now, net)) == 3 and {tuple(center), tuple(first)} <= holes(now, net),
+         "relay holes")
+    need(all(prior[k]["vias"] == now[k]["vias"] for k in moved - {rail, peer})
+         and all(before["paths"][k] == after["paths"][k] for k in before["paths"]),
+         "relay matched length")
+    removed = [line for line in prior[ref]["lines"] if line not in now[ref]["lines"]]
+    added = [line for line in now[ref]["lines"] if line not in prior[ref]["lines"]]
+    need(len(removed) == 2 and len(added) == 1 and all(center in line[:2] for line in removed)
+         and {tuple(p) for line in removed for p in line[:2]} - {tuple(center)}
+         == {tuple(p) for p in added[0][:2]} <= holes(now, ref) and added[0][2] == level
+         and first != center, "relay corner")
+    a, z, level_id = prior[slide]["lines"][leg]
+    p, q, n = now[slide]["lines"][leg]
+    need(level_id == n and a != p and math.dist(a, p) == abs(offset) == math.dist(z, q)
+         and [u-v for u, v in zip(a, z)] == [u-v for u, v in zip(p, q)], "relay diagonal")
+    def shifted_turn():
+        # Compare the parallel sides of the two actual delay cells.
+        def returns(routes):
+            lines = routes[timed]["lines"]
+            for (a, b, level_id), (u, v, m), (c, d, n) in zip(lines, lines[1:], lines[2:]):
+                if b == u and c == v and level_id == m == n == face and (
+                        (b[0]-a[0], b[1]-a[1]) == (c[0]-d[0], c[1]-d[1])):
+                    yield a, d
+        for a, b in returns(prior):
+            length = math.dist(a, b)
+            if not length:
+                continue
+            delta = [round(shift * (v-u)/length) for u, v in zip(a, b)]
+            expected = tuple([x+t for x, t in zip(site, delta)] for site in (a, b))
+            if expected in returns(now):
+                return True
+        return False
+    need(shifted_turn(), "relay length cell")
+    d = event["detour"]
+    i, j = d["clip"]
+    segment = prior[matching]["lines"][i:j]
+    need(segment and d["layer"] == layer and d["ends"] == [segment[0][0], segment[-1][1]]
+         and all(line[2] == layer for line in segment) and segment != now[matching]["lines"][i:j]
+         and all(any(line[2] == face and line not in prior[k]["lines"] for line in now[k]["lines"])
+                 for k in (timed, aside))
+         and face != event["exit_layer"]
+         and all(any(center in line[:2] and line[2] == z for line in now[net]["lines"])
+                 for z in (face, event["exit_layer"])), "relay channel")
+    cost = {k: value - left["work"][k] for k, value in right["work"].items() if value != left["work"][k]}
+    need(stage["charges"] == cost and all(v > 0 for v in cost.values()) and moved | {net} <= cost.keys()
+         and stage["cost"] == sum(cost.values()) == sum(t["work"] for t in events)
+         and old["expanded"] + stage["cost"] == stage["expanded"] == new["expanded"],
+         "relay ledger")
+    power = {k: power_delta(old, new, prior[k], now[k]) for k in [rail, ref]}
+    need(all(v["residual_below_1e_7"] and not v["increased"] for v in power.values()),
+         "relay supply regression")
+    return dict(net=net, power=power, matched=sorted([matching, timed]), active_layer=face,
+                added=measure_all(new, {net})[0][net], projected=projected_span(new, net),
+                charges=cost, cost=stage["cost"])
+
+
 def compare_mesh(before, after, root):
     """Same board and preflight. Require a strict gain in connections, length or verified search cost."""
     a, b = (v["design"] for v in (before, after))
@@ -2737,6 +2834,7 @@ def compare_mesh(before, after, root):
     stitch = "stitch_exchange" in newer["rounds"][-1]
     pivot = "pair_pivot" in newer["rounds"][-1]
     fanout = "fanout_exchange" in newer["rounds"][-1]
+    relay = "relay" in newer["rounds"][-1]
     bridge = fanout and "fanout_exchange" in older["rounds"][-1]
 
     def preflight(diag):
@@ -2763,7 +2861,7 @@ def compare_mesh(before, after, root):
     link = "rail_links" in newer["rounds"][-1]
     pruning = any("enclosure" in step for row in newer["rounds"]
                   for t in row.get("augment", []) for step in t["trials"]) and old["routes"] == new["routes"]
-    shortening = bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1])
+    shortening = not relay and (bridge or pruning or link or (not relaunch and "deferred_direct" in older["rounds"][i + 1]))
     need(
         not x["skipped"] and not x["failed"] and not y["skipped"] and not y["failed"]
         and ((missing == initial and prior.keys() == now.keys()) if shortening else
@@ -2771,7 +2869,7 @@ def compare_mesh(before, after, root):
         and now.keys() - prior.keys() == initial - missing
         and (initial - missing) <= ranks.keys()
         and not (missing & required)
-        and timed <= prior.keys() and (stitch or pivot or fanout or not timed.intersection(changed))
+        and timed <= prior.keys() and (stitch or pivot or fanout or relay or not timed.intersection(changed))
         and (not pivot or not (timed - paired).intersection(changed))
         and (pivot or old["coupled"] == new["coupled"])
         and all(domain[k] == newer["domains"][k] for k in ("power", "references", "planes"))
@@ -2787,7 +2885,9 @@ def compare_mesh(before, after, root):
         "mesh donor debit",
     )
     extra = {}
-    if bridge:
+    if relay:
+        extra["relay"] = relay_proof(old, new, prior, now, changed, x, y)
+    elif bridge:
         extra["bridge"] = bridge_proof(old, new, prior, now, changed)
     elif fanout:
         extra["fanout"] = fanout_proof(old, new, prior, now, changed)

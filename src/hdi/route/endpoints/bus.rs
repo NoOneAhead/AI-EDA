@@ -527,6 +527,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         && let Some(goals) = &domains
     {
         domains::augment::branches::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+        domains::augment::stitch::relay::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds);
     }
     let original = surface_taps.then(|| hash(&json!(runs).to_string()));
     let forks = if surface_taps && mixed && !cluster && open.is_empty() {

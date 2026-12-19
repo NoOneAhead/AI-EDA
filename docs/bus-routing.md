@@ -639,6 +639,36 @@ V18 有 18 个端子。内核每次计算用 1 次组装和 17 次单位电流�
 
 [同程序四层组合板](../output/bus-study/span-composition.json)回执和 26 个文件与原包逐字节一致。声明层数、实际铜厚和 Gerber 文件逐一核对，另行复核连通、几何、CAM 和 M09～M11。相对 `ab4301e9`，复用原有网格、工艺检查、预算、冷算和独立读图，通用总线 Rust 含测试 +231/−34 行，板型专用 Rust 0 行，独立验证含测试 +306/−22 行。没有增加板型。格式和离线全目标 Clippy 通过，Rust 全量 771 通过、0 失败、1 忽略，区域图 17 项通过。
 
+## 从供电支路让出孔位并恢复配长
+
+**可用产物。** 开发分支冻结程序 SHA-256 为 `3dfd1420d78a0a0b58c013258ca921790e8083dae067583efd9851893334c4a3`。比较程序为 `98aaeb3198cb8a65c0e2701266dfd5e6cd1f7545b378bc3de4b8b8d6c1b508d3`。用原有 `hardware_project` 输入重现 107 网基线后，三组均自动接通 BA2，物理和严格连通均为 108/110。板框、器件、引脚、层表、工艺和各自的 90 对配长约束不变。每组两次独立冷算除 `elapsed_us` 外详细响应相等，简报与详细修订一致。A10 和 A12 仍开路，`written=false`。目前可读布线结果、断点和风险，没有制造包，不改变公开 L3、盲题及实物统计。
+
+|回流约束|基线与新结果|修订前缀|总展开|线段 / 孔|投影中断 / 远地孔 / 未用孔壁 µm|
+|---|---|---|---:|---:|---:|
+|[原始题](../output/development/relay/cold-after/original/input.json)|[旧](../output/development/relay/cold-before/original/stdout.json) · [新](../output/development/relay/cold-after/original/stdout.json) · [简报](../output/development/relay/cold-after/original-compact/stdout.json)|`80e8a1f3`|681,327|2,480 / 485|994 / 260 / 244,323|
+|[收紧一对](../output/development/relay/cold-after/single/input.json)|[旧](../output/development/relay/cold-before/single/stdout.json) · [新](../output/development/relay/cold-after/single/stdout.json) · [简报](../output/development/relay/cold-after/single-compact/stdout.json)|`1497b5a7`|668,464|2,480 / 485|994 / 260 / 244,323|
+|[收紧三对](../output/development/relay/cold-after/triple/input.json)|[旧](../output/development/relay/cold-before/triple/stdout.json) · [新](../output/development/relay/cold-after/triple/stdout.json) · [简报](../output/development/relay/cold-after/triple-compact/stdout.json)|`2f98108f`|667,974|2,474 / 488|995 / 248 / 243,219|
+
+**选路。** [总线布线器](../src/hdi/route/endpoints/bus/domains/augment/stitch/relay.rs)复用端点识别、通孔工艺检查、网格搜索、整板复核和原有预算。尝试合并电源或参考网中没有分叉的短换层支路，把相邻信号移入空位。先试直连，必要时平移另一端的斜线，改用两孔间的斜接腾出中间过孔。只有通孔不变且含有效孔壁的实路径长度保持时，才允许调整非差分的配长信号。所有改动在副本上完成，扣除失败的搜索，整板复核后仍须严格减少开路且保住此前每条已连网络。没有增加器件坐标、固定走线、题号、网名或板型判断。历史 107 网结果只供对照，冷算没有读入旧铜图。
+
+**独立复核。** [原始](../output/development/relay/original.json)、[单对](../output/development/relay/single.json)、[三对](../output/development/relay/triple.json)各检查实际铜图的端子、线宽间距、孔壁、投影及 90 对配长。新增 BA2 的平面长度 15.605 mm，有效孔壁 2.686 mm，合计 18.291 mm。A3 让出原孔，RAS_N 和 CS_N 让开通道，DQ4 和 DQ5 各自的长度、分层和孔位保持，差分对未移动。用线段和镀层电阻重建端子网络，MPU 的 136 对最大值由 546.366 降为 538.657 mΩ，REF_DDR 的 45 对由 544.571 降为 539.930 mΩ，均无增加。每组拒绝 32 个篡改反例。单独恢复七个原网中的任何一个都会碰撞，删除新参考网斜线会使参考网开路。
+
+**回滚与边界。** 原始组预算分别截在 681,326 和 681,327 步，单对截在 668,463 和 668,464 步，三对截在 667,973 和 667,974 步。少一步时支付 1,730 步并恢复各自完整的 107 网修订，达到限额后支付 1,731 步，得到新 108 网修订。单网 30,000 步和整板 1,500,000 步不变。等优先级、显式半径、自动排序依次接通 97、98、108 网。改名与整板按孔距平移保持相对几何。平移 137、−83 µm 后只有 BOOT6 变化。三组来自同一块板，验证了回流约束变化，跨板通用性还要结合其他组合实验判断。
+
+**工程风险与下一步。** 相对各自 107 网结果，回流投影中断增加 7，远地孔增加 2，未用孔壁增加 3,091 µm。电阻为等截面、标称材料模型。控制器时钟快角、飞行时间、阻抗、载流温升、CAM 和实物仍未通过全项验证。下一步核对 A10 两面供电孔、存储器参考网支路及 A12 的共享出口，比较引出前后逐端子路径，先保证原有连通、预算与配长，再缩短绕行和减小回流中断。
+
+**调用成本。** [原始简报同输入串行复测](../output/development/relay/cost.json)为旧、新、新、旧，各 1 次。输入 919 B / 298 Token，输出均为 1,985 B，旧 650 Token、新 659 Token。旧耗时 6.646 和 6.549 秒，新耗时 6.592 和 6.738 秒。样本不足以推断稳定速度变化。详细验收单列，原始输入 933 B / 302 Token，输出 939,559 B / 354,606 Token，耗时 8.859、8.282 秒。单对和三对简报各 1 次，输入分别 968 B / 317 Token 和 1,050 B / 353 Token，输出均为 1,985 B，分别 651 和 655 Token，耗时 7.504 和 8.984 秒。逐次调用、内存峰值和冷算耗时见各组目录的 `cost.json`。
+
+相对 `56a4ab87`，通用总线 Rust 含测试 +944/−14 行，板型专用 Rust 0 行，独立验证及反例 +157/−11 行。本阶段没有增加板型。全量 Rust 807 通过、0 失败、1 忽略。沿用[见证程序](../experiments/test_ddr_witness.py)复验历史两组 107 网记录。下列命令只读归档，附加 `--sweep $exe` 会调用相同程序复测相邻限额、局部撤销、优先级、平移和改名。
+
+```powershell
+$study = "output/development/relay"
+foreach ($case in "original", "single", "triple") {
+    $trial = "$study/cold-after/$case"
+    python -B experiments/test_ddr_witness.py "$study/cold-before/$case" $trial --repeat "$trial-repeat" --compact "$trial-compact"
+}
+```
+
 ## 从仓库复验
 
 使用已有验收环境，工作目录为仓库根。供电端口复核还用到 NumPy、SciPy 的稀疏直接求解。[完整输入](../output/bus-study/pivot/input.json)和[默认简报输入](../output/bus-study/pivot-compact/input.json)分别调用 `hardware_project`。详细结果仍应有 `written=false`。复验目录须是新目录。冷算工具按原输入限制为 8 个逻辑处理器、8 GiB、1,800 秒、零人工改板。
@@ -800,7 +830,7 @@ python -B experiments/test_ddr_witness.py "$study/fanout3" build/bus-replay/stro
 
 ## 下一阶段的可执行计划
 
-1. **先缩短 A8，再处理 BA2、A10、A12。** 保留 107 网的两份新修订，用同一个入口比较外侧走线、换层数、地脚路径和回流投影。优先释放 A3 和 ZQ 的必经孔，再为 A12 搜索能同时恢复两端的选项。逐项保留工艺、供电树和 90 对配长的约束，单网 30,000 步、整板 1,500,000 步、零人工改板。未通过整板复核的候选计费并回滚。
+1. **继续接通 A10、A12。** 保留 107 与 108 网修订，用同一个入口比较外侧走线、换层数、地脚路径和回流投影。先查供电孔和参考网的可替换支路，再为 A12 搜索能同时恢复两端的选项。逐项保留工艺、供电树和 90 对配长的约束，单网 30,000 步、整板 1,500,000 步、零人工改板。未通过整板复核的候选计费并回滚。
 2. **独立回流与电气。** 优先比较保留 L5 地与增加信号层时的回流、孔壁和未测区域。连通后再做阻抗、时钟角点、飞行时间、电源与测试接入，保留明确失败。只有全板连通、完整交付及同修订独立回读才能进入相应级别复验。
 3. **同步推进制造证据。** [USB 图纸与阻断](project-067.md)复核仍缺全深度定位配合，另一无柱器件要求 0.80 mm 板且阻焊桥只余 50 µm，未满足 100 µm 要求。第 9 题需同工艺的残铜、孔位、镀层及阻焊套准。第 15 题需八层叠层和混装配合。按器件、板厚和工艺联合选择，有来源再复算。保留 USB 温升和综合板模拟误差失败。
 4. **组合设计回归。** 用现有模块声明覆盖通道数、接口改变、局部编辑和回滚，保持默认简报与详细验证分账。维持[原分级规则](acceptance-stages-060.md)、正式 Windows 门槛及盲题封存。
