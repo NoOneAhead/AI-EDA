@@ -551,6 +551,59 @@ mod tests {
     }
 
     #[test]
+    fn single_plane_escape_moves_only_while_uncommitted() {
+        for bottom in [false, true] {
+            let (mut b, mut runs) = configured(bottom, |d, _| d["gap"] = json!(200));
+            b.d.planes.insert(2, "N".into());
+            let n = runs.iter().position(|r| r.net == "N").unwrap();
+            let r = &mut runs[n];
+            r.lines.clear();
+            for (&id, offset) in b.nets["N"].iter().zip([Pt(745, 745), Pt(-1100, 0)]) {
+                let pin = &b.pins[id];
+                let at = pin.at.plus(offset);
+                r.lines.push((pin.at, at, pin.l));
+                r.vias.push(b.via(at, None));
+            }
+            assert!(b.verify(&runs).unwrap().is_empty());
+            let original = runs.clone();
+            assert!(!super::super::clear(&b, &runs[n]));
+            let dry = super::super::repair_with(&b, &mut runs, |_| true).unwrap();
+            assert_eq!(dry["edits"], json!([]));
+            assert!(runs == original);
+            let result = super::super::uncommitted(&b, &mut runs).unwrap();
+            assert_eq!(result["edits"][0]["kind"], "Hole(0)");
+            assert!(super::super::clear(&b, &runs[n]));
+            assert!(
+                result["held"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|e| e["net"] == "REF")
+            );
+            assert!(b.verify(&runs).unwrap().is_empty());
+            let endpoint = runs[n].vias[0].at;
+            let delta = endpoint.minus(original[n].vias[0].at);
+            assert!(delta.0 == delta.1 && delta.0 > 0 && delta.0 <= b.d.gap);
+            let mut expected = original.clone();
+            expected[n].lines[0].1 = endpoint;
+            expected[n].vias[0].at = endpoint;
+            assert!(runs == expected);
+            for fixed in [true, false] {
+                let mut protected = original.clone();
+                if fixed {
+                    protected[n].vias[0].vip = true;
+                } else {
+                    protected[n].vias[0].filled = true;
+                }
+                assert!(
+                    super::super::candidates(&b, &protected[n], super::super::Kind::Hole(0), true)
+                        .is_empty()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn mixed_outer_only_appends_to_plain_unconstrained_copper() {
         let (b, mut runs) = configured(false, |d, lib| {
             lib["entries"]["MIXED"] = json!({

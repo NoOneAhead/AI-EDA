@@ -306,7 +306,45 @@ fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: 
     }
 }
 
-fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
+// A via can terminate a single surface escape at an internal plane. Move
+// along the existing ray only, leaving its pad and angle intact. The caller
+// checks all openings, drills, and connectivity before keeping a trial.
+fn plane_escape(b: &Board, r: &Run, i: usize, arm: (usize, Pt, usize), out: &mut Vec<Run>) {
+    let (edge, pin, layer) = arm;
+    let via = &r.vias[i];
+    if b.plane(&r.net).is_none()
+        || ![1, b.n()].contains(&layer)
+        || via.first != 1
+        || via.last != b.n()
+        || via.vip
+        || via.filled
+        || via.capped
+        || via.backdrill.is_some()
+        || !via.nfp.is_empty()
+        || r.probe.is_some()
+        || !r.width_um.is_empty()
+        || b.d.rules.power.is_some()
+    {
+        return;
+    }
+    let Pt(x, y) = via.at.minus(pin);
+    if (x == 0 && y == 0) || (x != 0 && y != 0 && x.abs() != y.abs()) {
+        return;
+    }
+    let offsets = Set::from([5, 10, 25, 50, b.d.grid, b.d.gap]);
+    for step in offsets {
+        if step > b.d.gap {
+            continue;
+        }
+        let at = via.at.plus(Pt(x.signum() * step, y.signum() * step));
+        let mut trial = r.clone();
+        trial.vias[i].at = at;
+        set_end(&mut trial.lines[edge], via.at, at);
+        out.push(trial);
+    }
+}
+
+fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
     use eco::local::paths;
     let mut out = vec![];
     match kind {
@@ -393,6 +431,9 @@ fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
                 .enumerate()
                 .filter_map(|(j, e)| opposite(e, origin).map(|p| (j, p, e.2)))
                 .collect();
+            if private && let [arm] = incident[..] {
+                plane_escape(b, r, i, arm, &mut out);
+            }
             if incident.len() > 2 {
                 junction(b, r, i, &incident, &mut out);
             }
@@ -770,7 +811,7 @@ fn repair_selected(
                     if !seen.insert(item) {
                         continue;
                     }
-                    let mut options = candidates(b, &runs[idx], item);
+                    let mut options = candidates(b, &runs[idx], item, private);
                     let regular = options.len();
                     if private && let (Kind::Trace(i), Kind::Trace(j)) = (item, peer) {
                         reanchor(b, &runs[idx], i, j, &mut options);

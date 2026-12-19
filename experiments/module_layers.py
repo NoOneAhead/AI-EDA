@@ -221,16 +221,21 @@ def contrast(root, api, cases, exe=None, before=None):
     return trials._audit_projects(root, api, groups)
 
 
-def sweep(root, api, cases, exe=None):
+def sweep(root, api, cases, exe=None, *, jobs=None, prior=False):
     """The larger size grid is a separate, single-start manufacturing survey."""
     from tempfile import TemporaryDirectory
     from time import perf_counter
     from common_024 import run
 
-    jobs = sizes(cases)
+    if jobs is None:
+        jobs = sizes(cases)
+    path = root / ("sizes-before.json" if prior else "sizes.json")
+    base = root / "prior" if prior else root
+    target = "before" if prior else "frozen"
     plan = read(root / "freeze.json")
+    assert plan["layer_sizes"] == {k: patterns.digest(q) for k, q in jobs.items()}
     if exe:
-        assert plan["frozen"] == api.fingerprint(exe)
+        assert plan[target] == api.fingerprint(exe)
         bpe = hardware_037.tokenizer()
         rows = {}
         with TemporaryDirectory(dir="build") as scratch:
@@ -249,9 +254,9 @@ def sweep(root, api, cases, exe=None):
                 else:
                     assert not dest.exists() and not result.get("artifacts")
                 rows[k] = row
-        assert plan["frozen"] == api.fingerprint(exe)
-        save(root / "sizes.json", rows)
-    rows = read(root / "sizes.json")
+        assert plan[target] == api.fingerprint(exe)
+        save(path, rows)
+    rows = read(path)
     assert rows.keys() == jobs.keys()
     results = {}
     for k, q in jobs.items():
@@ -282,9 +287,9 @@ def sweep(root, api, cases, exe=None):
             if k in cases:
                 assert (
                     q == cases[k]
-                    and sha(root / k / "package/receipt.json") == row["receipt_sha256"]
+                    and sha(base / k / "package/receipt.json") == row["receipt_sha256"]
                 )
-                assert read(root / k / "audit.json")["checks"] == independent["checks"]
+                assert read(base / k / "audit.json")["checks"] == independent["checks"]
         else:
             results[k] = r.get("code", r.get("failure"))
             assert results[k] and not r.get("artifacts")
@@ -294,8 +299,9 @@ def sweep(root, api, cases, exe=None):
                     and r["placement"]["attempts"] == 3
                 )
                 assert r["location"] and "size_mm" in r["hint"]
-    for k in jobs.keys() & cases.keys():
-        assert results[k] == "PASS"
+    if not prior:
+        for k in jobs.keys() & cases.keys():
+            assert results[k] == "PASS"
     return results
 
 
@@ -428,10 +434,111 @@ def faults(root):
     return failed
 
 
+def outlines():
+    cases = inputs()[0]
+    jobs = sizes(cases)
+    for k in ("micro", "direct", "filtered", "y_direct_io"):
+        for w in (28, 32, 36, 40, 44):
+            for h in (24, 28, 32, 36):
+                size = [w, h]
+                jobs[tight_name(k, size)] = change(cases[k], size_mm=size)
+    selected, edits = {}, {}
+    for k in ("micro", "direct"):
+        size = [36, 28]
+        name = tight_name(k, size)
+        selected[k] = cases[k]
+        selected[name] = jobs[name]
+        edits[name] = (k, constraints(size_mm=size))
+    return jobs, selected, edits
+
+
+def compare_outlines(root, api, exe, before):
+    jobs, cases, edits = outlines()
+    prior = api.fingerprint(before)
+    assert prior["library_json"] == api.fingerprint(exe)["library_json"]
+    ranges.execute(
+        root,
+        api,
+        exe,
+        cases,
+        edits,
+        {},
+        layer_edits=True,
+        before=prior,
+        layer_sizes={k: patterns.digest(q) for k, q in jobs.items()},
+        outline_comparison=True,
+    )
+    bpe = hardware_037.tokenizer()
+    old = {
+        k: trials._two_face_project(
+            before, root / "prior" / k, cases[k], api, bpe, prior
+        )
+        for k in edits
+    }
+    save(root / "prior.json", old)
+    sweep(root, api, {k: cases[k] for k in edits}, before, jobs=jobs, prior=True)
+    sweep(root, api, cases, exe, jobs=jobs)
+    return audit_outlines(root, api)
+
+
+def audit_outlines(root, api):
+    jobs, cases, edits = outlines()
+    plan = read(root / "freeze.json")
+    assert plan["frozen"]["library_json"] == plan["before"]["library_json"]
+    assert plan["frozen"]["executable"] != plan["before"]["executable"]
+    results = ranges.verify(root, api, cases, edits, {})
+    assert all(set(c.values()) == {"PASS"} for c in results["checks"].values())
+    old = read(root / "prior.json")
+    assert old.keys() == edits.keys()
+    results["before"] = trials._audit_projects(
+        root, api, [("prior/" + k, cases[k], old[k], plan["before"]) for k in edits]
+    )
+    first = sweep(root, api, {k: cases[k] for k in edits}, jobs=jobs, prior=True)
+    final = sweep(root, api, cases, jobs=jobs)
+    changed = {k: [first[k], final[k]] for k in jobs if first[k] != final[k]}
+    for k in edits:
+        assert (
+            changed[k][0]["M09"]["gaps"] == ["SAME_NET_VOID_REVIEW"]
+            and changed[k][1] == "PASS"
+        )
+        prev = root / "prior" / k
+        now = root / k
+        earlier, later = (read(f / "package/design.json") for f in (prev, now))
+        for key in ("board", "schematic", "bypass", "fixture"):
+            assert earlier[key] == later[key]
+        before, after = ({r["net"]: r for r in x["routes"]} for x in (earlier, later))
+        assert before.keys() == after.keys()
+        (net,) = [n for n in before if before[n] != after[n]]
+        assert net in earlier["board"]["planes"].values()
+        for folder, pending in ((prev, [net]), (now, [])):
+            assert (
+                read(folder / "build.json")["reply"]["surface_estimate"]["pending_nets"]
+                == pending
+            )
+        first_vias, last_vias = (r[net]["vias"] for r in (before, after))
+        a, b = next(
+            (a, b) for a, b in zip(first_vias, last_vias, strict=True) if a != b
+        )
+        assert sum(x != y for x, y in zip(first_vias, last_vias, strict=True)) == 1
+        assert dict(a, at=b["at"]) == b
+        x, y = [p - q for p, q in zip(a["at"], b["at"])]
+        assert 0 < max(abs(x), abs(y)) <= earlier["board"]["gap"]
+        assert x == 0 or y == 0 or abs(x) == abs(y)
+    return dict(
+        results,
+        changed=changed,
+        original=sum(v == "PASS" for v in first.values()),
+        current=sum(v == "PASS" for v in final.values()),
+        total=len(jobs),
+    )
+
+
 def audit(root, api):
     assert __debug__
-    cases, edits, misses = inputs()
     plan = read(root / "freeze.json")
+    if plan.get("outline_comparison"):
+        return audit_outlines(root, api)
+    cases, edits, misses = inputs()
     assert plan["layer_sizes"] == {
         k: patterns.digest(q) for k, q in sizes(cases).items()
     }

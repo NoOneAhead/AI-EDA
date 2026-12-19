@@ -58,3 +58,28 @@ python -B -c "from pathlib import Path as P; import composition as a, module_lay
 ```
 
 以上只计开发证据。[冻结公开题](validation-071.md) L3 为 6/10，L4 为 0/10，盲题封存。六项通过不能证明应用功能、热稳定性、生产资格或实物表现。
+
+## 单根走线接内平面
+
+[后续程序](../output/composition-modules/plane-escapes/freeze.json) SHA-256 为 `f05a0fce09ff5d318fcde11d877e6419984638575ffe7cbeda7887ae54c0a485`。复用同一库和已有的窄缝候选搜索。在未锁定、尚未定宽或加探针的内部试算中，普通贯穿孔若只有一段外层走线接入内层平面，可沿原方向延伸。每轴移动不超过工艺间隙。跳过盘中孔、填孔、盖帽、背钻、去无功能焊盘或已定宽的走线。要求窄缝数减少，全板连通和钻孔复核通过，随后检查去耦、补铜、测试接点和最终 CAM。保留原有 1,024 次修复预算。
+
+[原版](../output/composition-modules/plane-escapes/sizes-before.json)与[新版](../output/composition-modules/plane-escapes/sizes.json)用相同的 134 份输入。原 60 项从 46 提高至 48 项全部通过。新增 74 项从 55 提高至 65 项。12 项改善均为接地窄缝从 M09 UNKNOWN 转为通过。原来通过的 101 项继续通过，98 项收据相同，另三项铜层或交付发生变化。两版都留下 17 项 E_AUTO、两项 28 × 28 mm 未连通（TX、B1）、一项 B 网窄缝和一项封闭空腔。
+
+[36 × 28 mm 两个工程](../output/composition-modules/plane-escapes/summary.json)均由过孔和焊盘之间 130.625 µm 间隙触发。过孔沿原对角线两轴各移动 25 µm，仅 GND 路径变化。一个保留原 27 段中的 23 段，重新生成补铜与探针接入后共 29 段。另一个保留 24 段中的 23 段。两个原尺寸工程和两个缩小工程的 96 份冷算文件相同，两次 MCP 修改均通过预览、确认、分支冷算和回滚。
+
+|调用|输入 B / Token|输出 B / Token|秒|
+|---|---:|---:|---:|
+|原版 134 次|234,732 / 86,898|168,509 / 58,227|37.804|
+|新版 134 次|234,732 / 86,898|168,444 / 58,070|33.533|
+|旧版两项归档|3,472 / 1,235|2,305 / 763|1.090|
+|新版四项简报|6,944 / 2,470|4,538 / 1,510|1.694|
+|详细冷算四次|7,000 / 2,486|156,470 / 63,782|1.759|
+|MCP 12 次|6,426 / 2,376|16,492 / 6,012|1.606|
+|分支冷算两次|3,964 / 1,456|1,768 / 725|1.576|
+
+两次尺寸扫描的独立复核分别耗时 81.131、69.151 秒，四个工程和两个分支另用 4.179、2.212 秒。首次扫描与 Rust 回归部分重叠，单轮差值不作为加速证据。相对 ed729fdf 通用 Rust +43/−2 行，测试 +53 行，板型专用 Rust 0 行，扩充原 Python 验证 +118/−11 行。Rust 832 项通过，1 项历史消融忽略，Clippy 无警告。沿用上文环境复核或在新目录重做。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/plane-escapes
+python -B -c "from pathlib import Path as P; import composition as a, module_layers as m; print(m.compare_outlines(P('build/escapes-repeat'), a, P('build/rails4/slide.exe'), P('build/rails4/panel.exe')))"
+```
