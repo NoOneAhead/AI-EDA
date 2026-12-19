@@ -1156,12 +1156,12 @@ def compare_options(root, case, api):
     receipt = read(path / "package/receipt.json")
     direct = root / "direct" / case
     records = read(direct / "calls.json")
-    for trial, run in zip(stack["trials"], records, strict=True):
-        assert run["choice"] == trial["choice"] and run["board"] == trial["key"]
-        folder = direct / str(run["choice"]) / "package"
+    for trial, record in zip(stack["trials"], records, strict=True):
+        assert record["choice"] == trial["choice"] and record["board"] == trial["key"]
+        folder = direct / str(record["choice"]) / "package"
         assert (
             sha256(enc(read(folder.parent / "input.json"))).hexdigest()
-            == run["input_sha256"]
+            == record["input_sha256"]
         )
         source = read(folder / "source.json")
         live = read(folder / "design.json")
@@ -1181,19 +1181,19 @@ def compare_options(root, case, api):
                 stack["request"]["package"]["common"]["max_temperature_rise_c"],
             )
         if trial["status"] == "screened":
-            assert run["revision"] == trial["revision"]
+            assert record["revision"] == trial["revision"]
         if trial["choice"] == stack["selected"]:
             base = read(folder / "receipt.json")
-            assert receipt["revision"] == base["revision"] == run["revision"]
+            assert receipt["revision"] == base["revision"] == record["revision"]
             assert set(receipt["entries"]) - set(base["entries"]) == {"stack.json"}
             assert all(
                 receipt["entries"][k] == v == sha(folder / k)
                 for k, v in base["entries"].items()
             )
-            run["identical_entries"] = len(base["entries"])
+            record["identical_entries"] = len(base["entries"])
         proof = api.audit(folder)
-        run["checks"] = {k: v["status"] for k, v in proof["checks"].items()}
-        run["audit_s"] = proof["seconds"]
+        record["checks"] = {k: v["status"] for k, v in proof["checks"].items()}
+        record["audit_s"] = proof["seconds"]
     save(path / "direct.json", records)
     return records
 
@@ -1594,3 +1594,326 @@ def edit_reserve(root):
     )
     save(folder / "reserve.json", result)
     return result
+
+
+def two_face_inputs():
+    """Named development declarations. Controls and edits are counted separately."""
+
+    def example(name):
+        return read(Path("examples/composition") / (name + ".json"))
+
+    def part(key, module, **ports):
+        return dict(id=key, module=module, requires="=1.0.0", bind=ports)
+
+    def rc(key, a, b):
+        return part(key, "rc", IN=a, OUT=b, GND="GND")
+
+    def extend(base, *rows):
+        q = deepcopy(base)
+        q["brief"]["instances"].extend(rows)
+        return q
+
+    def replace(base, key, **ports):
+        q = deepcopy(base)
+        (row,) = (x for x in q["brief"]["instances"] if x["id"] == key)
+        row["bind"].update(ports)
+        return q
+
+    def chain(base, key, net, new, name="filter"):
+        return extend(replace(base, key, IN=new), rc(name, net, new))
+
+    cases = {name: example(name) for name in ("passive", "divider", "buffer", "bus", "controller")}
+    single = example("passive")
+    single["brief"]["instances"] = [part("io", "header", P="IN", Q="OUT", GND="GND")]
+    cases["one_filter"] = extend(single, rc("stage", "IN", "OUT"))
+    cases["two_poles"] = chain(cases["one_filter"], "stage", "IN", "MID")
+    cases["asymmetric"] = chain(cases["passive"], "fa", "AIN", "MID")
+    cases["both_cascaded"] = chain(cases["asymmetric"], "fb", "BIN", "MIDB", "second")
+    cases["divided"] = extend(
+        replace(cases["divider"], "ext", Q="OUT"), rc("filter", "CENTRE", "OUT")
+    )
+    cases["buffer_filter"] = chain(cases["buffer"], "amp", "IN", "FILTERED")
+    cases["buffer_load"] = extend(
+        replace(cases["buffer"], "amp", OUT="DRIVE"), rc("load", "DRIVE", "OUT")
+    )
+    cases["buffer_both"] = chain(cases["buffer_load"], "amp", "IN", "FILTERED")
+    bias = part("bias", "input", IN="BIAS", GND="GND")
+    for stage in ("inverting", "noninverting", "lowpass"):
+        board = example("buffer")
+        board["brief"]["instances"].pop()
+        amp = part("amp", stage, VCC="V5", IN="IN", OUT="OUT", BIAS="BIAS", GND="GND")
+        amp["requires"] = "=1.0.1"
+        cases[stage] = extend(board, bias, amp)
+    cases["bus_filter"] = extend(
+        replace(cases["bus"], "drive", IN="CONTROL"), rc("filter", "CONTROL", "DIR")
+    )
+    connector = part("line", "header", P="A", Q="B", GND="GND")
+    cases["bus_port"] = extend(cases["bus"], connector)
+    cases["bus_filter_port"] = extend(cases["bus_filter"], connector)
+    cases["dual"] = example("request")
+    cases["dual"]["brief"]["layers"] = 2
+    return cases
+
+
+def _two_face_ports(exe, q, frozen):
+    """Read the open nets in the same session without requesting the complete design."""
+    with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            client = branch_048.Client(proc)
+            blocked = client.call(q)
+            step = deepcopy(blocked["next"])
+            assert step["op"] == "project_read" and step["diagnostic"] == {"view": "ports"}
+            step["diagnostic"]["nets"] = blocked["open"]
+            reply = client.call(step)
+            return dict(
+                frozen=frozen, blocked=blocked, read=step, reply=reply, transport=client.rows
+            )
+        finally:
+            proc.stdin.close()
+
+
+def _check_ports(session, detail, frozen):
+    d = detail["design"]
+    blocked, step, reply = (session[k] for k in ("blocked", "read", "reply"))
+    assert session["frozen"] == frozen and not blocked["ok"] and not blocked["artifacts"]
+    assert reply["project_status"] == "blocked" and not reply["artifacts"]
+    diag = reply["diagnostic"]
+    assert diag["board"] == d["solution"]["key"]
+    assert diag["diagnostic_sha256"] == step["diagnostic_sha256"] == blocked["next"]["diagnostic_sha256"]
+    assert blocked["open"] == detail["open"] == step["diagnostic"]["nets"]
+    assert set(diag["pads_um_layer"]) == set(detail["open"])
+    for net, pads in diag["pads_um_layer"].items():
+        assert sorted(pads) == sorted(d["schematic"]["nets"][net])
+
+
+def _check_layers(live, q):
+    board = live["board"]
+    assert len(board["copper"]) == q["brief"]["layers"]
+    if q["brief"]["layers"] == 2:
+        assert not board["planes"] and board["copper"] == [35, 35]
+        assert all(v["last"] == 2 for r in live["routes"] for v in r["vias"])
+
+
+def two_face_study(exe, root, before, api):
+    """One executable, fixed inputs, independent fabrication readback, and cold edit replay."""
+    from module_contacts import project_try
+
+    if root.exists() or not __debug__:
+        raise ValueError("use a fresh destination and enable assertions")
+    cases = two_face_inputs()
+    assert len(cases) == 20 and all(q["brief"]["layers"] == 2 for q in cases.values())
+    bpe = hardware_037.tokenizer()
+    frozen = api.fingerprint(exe)
+    plan = {k: sha256(enc(v)).hexdigest() for k, v in cases.items()}
+    assert len(set(plan.values())) == len(plan)
+    save(
+        root / "freeze.json", dict(frozen=frozen, inputs=plan, tokenizer=bpe.name if bpe else None)
+    )
+    summary = dict(frozen=frozen, cases={}, edits={}, refusals={})
+    prior = api.fingerprint(before) if before else None
+
+    def project(binary, folder, q):
+        reply = project_try(binary, folder, q, api, bpe, frozen if binary == exe else prior)
+        cost = read(folder / "build.json")["cost"]
+        budget = q["common"]["budget"]
+        assert cost["seconds"] < budget["time_s"]
+        assert cost.get("peak_rss_sampled", 0) < budget["rss_mib"] * 2**20
+        result = dict(written=reply["written"], cost=cost, risk=reply["risk"])
+        assert reply["independent_review"] == "UNKNOWN"
+        if reply["written"]:
+            pkg = folder / "package"
+            live = read(pkg / "design.json")
+            board = live["board"]
+            assert read(pkg / "request.json") == q["brief"]
+            _check_layers(live, q)
+            audit = api.audit(pkg, folder / "independent.json")
+            assert reply["revision"] == audit["revision"]
+            save(folder / "audit.json", audit)
+            result.update(
+                revision=audit["revision"],
+                parts=len(board["parts"]),
+                nets=len(live["schematic"]["nets"]),
+                independent_s=audit["seconds"],
+                checks={k: v["status"] for k, v in audit["checks"].items()},
+            )
+        else:
+            result.update(open=reply.get("open"), failure=reply.get("failure"))
+            if result["open"]:
+                detail, expense = api.measure(binary, dict(q, detail=True), None, bpe)
+                assert detail["open"] == result["open"] and not detail["written"]
+                save(folder / "blocked.json", detail)
+                d = detail["design"]
+                sol = d["solution"]
+                assert sol["open"] == result["open"] and d["nets"] == len(d["schematic"]["nets"])
+                assert d["nets"] == sol["connected"] + len(sol["open"])
+                assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
+                assert not sol["board"]["planes"] and sol["board"]["copper"] == [35, 35]
+                result.update(
+                    detail_cost=expense,
+                    nets=d["nets"],
+                    connected=sol["connected"],
+                    parts=d["parts"],
+                    board=sol["key"],
+                )
+        print(folder.name, result.get("checks", result.get("open")), flush=True)
+        return result
+
+    def reject(binary, q):
+        wire = []
+        start = perf_counter()
+        reply = run(q, strict=False, exe=binary, wire=wire)
+        elapsed = perf_counter() - start
+        assert not reply.get("ok") and not reply.get("written") and not reply.get("artifacts")
+        return dict(
+            reason=reply.get("error") or reply["failure"],
+            seconds=elapsed,
+            input_sha256=sha256(enc(q)).hexdigest(),
+            **api.cost(wire, bpe),
+        )
+
+    for name, q in cases.items():
+        assert sha256(enc(q)).hexdigest() == plan[name]
+        summary["cases"][name] = project(exe, root / name, q)
+    if summary["cases"]["dual"].get("open"):
+        session = _two_face_ports(exe, cases["dual"], frozen)
+        _check_ports(session, read(root / "dual/blocked.json"), frozen)
+        save(root / "dual/ports.json", session)
+    topology, cost = api.measure(exe, dict(cases["dual"]["brief"], stage="compile"), None, bpe)
+    spec = topology["spec"]
+    assert topology["ok"] and spec["analog"]["layers"] == spec["digital"]["board"]["layers"] == 2
+    assert spec["material"]["laminate"]["copper_um"] == [35, 35]
+    save(root / "dual/compile.json", topology)
+    summary["compile_cost"] = cost
+    control = deepcopy(cases["dual"])
+    control["brief"]["layers"] = 4
+    summary["control"] = project(exe, root / "four", control)
+    summary["quad"] = project(exe, root / "quad_check", api.second_bank(control))
+    for parent in ("buffer", "bus"):
+        child = parent + "_filter"
+        target = cases[child]["brief"]["instances"]
+        key = "drive" if parent == "bus" else "amp"
+        new = next(row["bind"]["IN"] for row in target if row["id"] == key)
+        changes = [dict(op="bind", id=key, port="IN", net=new), dict(op="add", instance=target[-1])]
+        assert patched(cases[parent], changes) == cases[child]
+        summary["edits"][child] = exchange(
+            exe, root / parent, root / child, dict(changes=changes), bpe, api
+        )
+
+    for name in ("inverting", "noninverting", "lowpass"):
+        q = deepcopy(cases[name])
+        q["brief"]["instances"][-1]["requires"] = "=1.0.0"
+        bad = reject(exe, q)
+        live = read(root / name / "package/design.json")
+        nets = live["schematic"]["nets"]
+        assert "amp_U1.5" in nets["BIAS"] and ["amp_U1.6", "amp_U1.7"] in nets.values()
+        candidates = read(root / name / "package/source.json").get("candidates", [])
+        if candidates:
+            assert candidates[-1]["bypass"] is True
+        assert "grounded output" in bad["reason"]
+        summary["refusals"][name] = bad
+    for name, changes in [
+        ("unsupported", dict(layers=3)),
+        ("cross_stack", dict(copper_um=[35] * 4)),
+    ]:
+        q = deepcopy(cases["dual"])
+        q["brief"].update(changes)
+        summary["refusals"][name] = reject(exe, q)
+    if before:
+        summary["before"] = dict(
+            frozen=prior,
+            dual=reject(before, cases["dual"]),
+            bus_filter=project(before, root / "before", cases["bus_filter"]),
+            buffer_load=project(before, root / "before_load", cases["buffer_load"]),
+        )
+        for name in ("inverting", "noninverting", "lowpass"):
+            rejection = reject(before, cases[name])
+            assert "top bypass path" in rejection["reason"]
+            summary["before"][name] = rejection
+        assert "four-layer" in summary["before"]["dual"]["reason"]
+        for name in ("bus_filter", "buffer_load"):
+            assert summary["before"][name]["checks"]["M09"] == "UNKNOWN"
+            assert summary["cases"][name]["checks"]["M09"] == "PASS"
+        old, new = [read(root / k / "package/design.json") for k in ("before", "bus_filter")]
+        assert old["board"] == new["board"] and old["schematic"] == new["schematic"]
+        probes, traces = [], []
+        for x, y in zip(old["routes"], new["routes"], strict=True):
+            assert x["net"] == y["net"] and x["vias"] == y["vias"]
+            if x.get("probe") != y.get("probe"):
+                assert dict(x, probe=y["probe"]) == y
+                probes.append(dict(net=x["net"], old=x["probe"], new=y["probe"]))
+            elif x != y:
+                assert dict(x, lines=y["lines"]) == y
+                traces.append(dict(net=x["net"], old=len(x["lines"]), new=len(y["lines"])))
+        assert len(probes) == 1 and len(traces) == 1
+        summary.update(probe_delta=probes, trace_delta=traces)
+    assert api.fingerprint(exe) == frozen
+    save(root / "summary.json", summary)
+
+
+def two_face_check(root, api):
+    """Replay all archived declarations and compare independent results, without routing."""
+    plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
+    assert plan["frozen"] == summary["frozen"]
+    cases = two_face_inputs()
+    assert set(cases) == set(plan["inputs"]) == set(summary["cases"])
+    groups = [(k, q, summary["cases"][k], plan["frozen"]) for k, q in cases.items()]
+    control = read("examples/composition/request.json")
+    assert control["brief"] == dict(cases["dual"]["brief"], layers=4)
+    groups += [
+        ("four", control, summary["control"], plan["frozen"]),
+        ("quad_check", api.second_bank(control), summary["quad"], plan["frozen"]),
+    ]
+    if "before" in summary:
+        old = summary["before"]
+        groups += [
+            (key, cases[src], old[src], old["frozen"])
+            for key, src in (("before", "bus_filter"), ("before_load", "buffer_load"))
+        ]
+    results = {}
+    for key, q, expected, program in groups:
+        folder = root / key
+        assert q == read(folder / "input.json")
+        if key in cases:
+            assert sha256(enc(q)).hexdigest() == plan["inputs"][key]
+        build = read(folder / "build.json")
+        assert build["frozen"] == program and build["cost"] == expected["cost"]
+        reply = build["reply"]
+        assert reply["written"] == expected["written"] and reply["independent_review"] == "UNKNOWN"
+        assert reply["risk"] == expected["risk"]
+        if reply["written"]:
+            live = read(folder / "package/design.json")
+            assert len(live["board"]["parts"]) == expected["parts"]
+            assert len(live["schematic"]["nets"]) == expected["nets"]
+            _check_layers(live, q)
+            assert q["brief"] == read(folder / "package/request.json")
+            report = api.audit(folder / "package")
+            assert report["revision"] == reply["revision"] == expected["revision"]
+            assert report["checks"] == read(folder / "audit.json")["checks"]
+            assert {k: v["status"] for k, v in report["checks"].items()} == expected["checks"]
+            assert (
+                read(folder / "independent.json")["fabrication"]["identity"]["revision"]
+                == report["revision"]
+            )
+            results[key] = expected["checks"]
+        else:
+            assert not (folder / "package").exists() and not reply["artifacts"]
+            assert reply.get("open") == expected["open"]
+            if expected["open"]:
+                detail = read(folder / "blocked.json")
+                if key == "dual":
+                    _check_ports(read(folder / "ports.json"), detail, program)
+                d = detail["design"]
+                s = d["solution"]
+                assert s["open"] == expected["open"] and s["key"] == expected["board"]
+                assert s["connected"] == expected["connected"] == d["nets"] - len(s["open"])
+                assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
+                assert not s["board"]["planes"] and s["board"]["copper"] == [35, 35]
+            results[key] = dict(open=expected["open"])
+    for key, row in summary["edits"].items():
+        proof = audit_edit(root / key)
+        assert proof["fabrication"]["identity"]["revision"] == row["revision"]
+        assert (
+            row["restored"]
+            == summary["cases"][read(root / key / "edit/session.json")["parent"]]["revision"]
+        )
+    return results

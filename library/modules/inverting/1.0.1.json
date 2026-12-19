@@ -1,0 +1,72 @@
+{
+  "id": "inverting",
+  "version": "1.0.1",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "IN": "analog",
+    "OUT": "analog",
+    "BIAS": "analog"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "mpn": "TLV9002IDR",
+      "pins": [
+        "OUT",
+        "SUM",
+        "BIAS",
+        "GND",
+        "BIAS",
+        "IDLE",
+        "IDLE",
+        "VCC"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "C1",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDD"
+    },
+    {
+      "ref": "RF",
+      "mpn": "ERA6AEB104V",
+      "pins": [
+        "OUT",
+        "SUM"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "RI",
+      "mpn": "CRCW080510K0FKEA",
+      "pins": [
+        "IN",
+        "SUM"
+      ],
+      "zone": "local"
+    }
+  ],
+  "scope": "Channel B follows external BIAS. Check bias impedance, input range, output swing and stability separately.",
+  "power_w": null,
+  "source": "library/TLV9002IDR.json and TI TLV900x Rev R dual D pinout, https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 4,
+    "pads": 14,
+    "method": "independent footprint cardinality and binding"
+  },
+  "local": [
+    "IDLE",
+    "SUM"
+  ]
+}

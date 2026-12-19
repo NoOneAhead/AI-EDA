@@ -68,6 +68,31 @@ pub(super) fn survey(world: &World<'_>, name: &str) -> Res<Openings> {
     Ok(pending)
 }
 
+/// A contact beside a short bend can leave a narrow slot on each side.
+/// Added copper can only cover old slots. Inspect joins involving at least
+/// one new primitive, including stubs, and all copper that could cover them.
+pub(in crate::hdi) fn contact_clear(world: &World<'_>, r: &Run, start: usize) -> bool {
+    let Some((p, layer)) = r.probe else {
+        return false;
+    };
+    let mut shapes = vec![Shape::circle(p, 500)];
+    for (i, &(a, z, _)) in r.lines.iter().enumerate().skip(start) {
+        shapes.push(Shape::stroke(a, z, world.b.trace_width(r, i)));
+    }
+    let added = shapes.len();
+    let gap = world.b.d.gap;
+    let mut ids = Set::new();
+    for i in 0..added {
+        for (id, m) in world.near(shapes[i], layer, gap) {
+            if m.k == r.net && shapes[i].too_close(m.s, gap) && ids.insert(id) {
+                shapes.push(m.s);
+            }
+        }
+    }
+    bridge::inspect(&shapes, gap, &mut bridge::Budget::default())
+        .is_ok_and(|hits| hits.iter().all(|h| h.pair[0] >= added))
+}
+
 /// Derive changed nets from the two same-layout route sets. Check every pair
 /// on either affected face, including previously occluded slots after removal.
 /// The caller retains the baseline for both Err and admissible=false.

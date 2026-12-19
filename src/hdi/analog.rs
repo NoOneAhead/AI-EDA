@@ -43,6 +43,9 @@ struct Request {
     // An internal policy. A request cannot approve an embedded replacement.
     #[serde(skip)]
     project: Option<[f64; 2]>,
+    // Only the internal module caller can supply shared rails and SPI.
+    #[serde(skip)]
+    embedded: bool,
 }
 
 pub(in crate::hdi) fn bank_id(prefix: &str, pair: usize) -> String {
@@ -63,7 +66,7 @@ fn topology(book: &Book, review: &Value, r: &Request) -> Res<Assembly> {
     let adc = &cfg["adc"];
     let aa = &review["filter"]["selected"];
     // The embedded acquisition function has no external host or power jack.
-    if r.layers == 2 {
+    if !r.embedded {
         port(
             &mut a,
             book,
@@ -409,9 +412,10 @@ pub(super) fn recheck_sensor(q: &Value, board: &Board, routes: &[Run]) -> V {
 pub(super) fn module(q: &Value, project: Option<[f64; 2]>) -> V {
     let mut r: Request = parse(q)?;
     r.project = project;
+    r.embedded = true;
     require(
         r.op == "analog_capture"
-            && r.layers == 4
+            && matches!(r.layers, 2 | 4)
             && r.detail
             && r.stage.as_deref() == Some("netlist")
             && r.solver.is_none(),
@@ -471,7 +475,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
          "parts":a.parts.len(),"nets":a.nets.len(),"filter":review["filter"]["selected"],"dc":review["dc"],
          "rate_hz":r.rate_hz,"stage":stage,"qualified":false,"measured":false,"acceptance":"unknown",
          "limits":"Conditional model. Shared tri-state SDATA requires external scheduling. No guarantee for loading, kickback or 3.3 V offset."});
-    let profile = (r.project.is_some() && r.layers == 2)
+    let profile = (r.project.is_some() && !r.embedded)
         .then(board::two_layer::selection)
         .transpose()?;
     if let Some(policy) = profile {
@@ -496,7 +500,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
     }
     if stage == "netlist" {
         if r.detail {
-            if r.layers == 4 {
+            if r.embedded {
                 answer["members"] = json!(a.parts);
                 answer["near"] = placement(&a, r, vdd, false, true)["placement"]["near"].take();
                 answer["pin_map"] = adc["pin_map"].clone();

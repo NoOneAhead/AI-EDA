@@ -546,7 +546,11 @@ pub(in crate::hdi) fn layout(
                 failures.clear();
             }
             let b = Board::compile(temp.clone(), lib)?;
-            let narrow = attempt % 4 == 3 && attempt >= 4;
+            let narrow = if recover && b.n() == 2 {
+                attempt % 2 == 0
+            } else {
+                attempt % 4 == 3 && attempt >= 4
+            };
             let rear = recover && pass >= 2 && attempt >= 8;
             let mut v = match if narrow {
                 fanout::route_with(&b, &job.links, rear, &Set::new(), &[], true)

@@ -451,9 +451,15 @@ impl Search<'_> {
         // invariant when adding copper so its electrothermal audit can be rerun.
         let width = b.width(k);
         let mut rays = Rays::default();
-        for &(turn, d) in paths {
+        let mut fallback = None;
+        let mut limit = self.budget;
+        let mut deferred = 0;
+        'search: for &(turn, d) in paths {
             for &(l, a) in &seeds {
-                if self.checks >= self.budget || self.rejected >= 128 {
+                if self.checks >= limit || self.rejected >= 128 || deferred >= 8 {
+                    if fallback.is_some() {
+                        break 'search;
+                    }
                     self.blocked.insert(k.into(), "budget".into());
                     return Ok(None);
                 }
@@ -501,6 +507,12 @@ impl Search<'_> {
                     run.lines.push((corner, p, l));
                 }
                 let added = run.length() - r.length();
+                let clear = f.drill_pressure.is_none()
+                    || carrier::slot_guard::contact_clear(&world, run, r.lines.len());
+                if !clear && fallback.is_some() {
+                    deferred += 1;
+                    continue;
+                }
                 let cold = Board::compile(deck, self.library)?;
                 if !matches!(certify(&cold,&candidate,self.query),Ok(v) if v["ok"]==true) {
                     self.rejected += 1;
@@ -509,11 +521,28 @@ impl Search<'_> {
                 let mut edit = json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added});
                 if bent {
                     edit["bend"] = json!(corner);
-                    self.blocked.remove(k);
                 }
+                // Retain the first certified contact while comparing nearby
+                // alternatives. Never spend beyond the declared search budget.
+                if !clear {
+                    limit = limit.min(self.checks + 128);
+                    deferred += 1;
+                    edit["surface_review"] = json!("unresolved");
+                    fallback = Some((cold, candidate, edit));
+                    continue;
+                }
+                if deferred > 0 {
+                    edit["deferred_for_surface"] = json!(deferred);
+                }
+                self.blocked.remove(k);
                 self.additions.push(edit);
                 return Ok(Some((cold, candidate)));
             }
+        }
+        if let Some((board, runs, edit)) = fallback {
+            self.blocked.remove(k);
+            self.additions.push(edit);
+            return Ok(Some((board, runs)));
         }
         self.blocked.insert(
             k.into(),
@@ -1180,6 +1209,51 @@ mod tests {
             rejected: 0,
             additions: vec![],
             blocked: Map::new(),
+        }
+    }
+
+    #[test]
+    fn screen_contact_on_short_bend_and_retain_it_at_budget() {
+        let mut q = coupon();
+        q["board"]["parts"][0]["at"] = json!([3000, 4600]);
+        q["board"]["parts"][1]["at"] = json!([17000, 3400]);
+        let path = [
+            [3000, 4600],
+            [5200, 4600],
+            [5600, 4200],
+            [5800, 4200],
+            [6200, 3800],
+            [6400, 3800],
+            [6800, 3400],
+            [17000, 3400],
+        ];
+        q["routes"][0]["lines"] =
+            json!(path.windows(2).map(|p| (p[0], p[1], 1)).collect::<Vec<_>>());
+        let lib = library().unwrap();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &lib).unwrap();
+        let rows: Vec<Run> = parse(&q["routes"]).unwrap();
+        let f: Fixture = parse(&json!({"no_access":[[1,[2600,4000],[5100,8000]]],
+            "drill_pressure":{"xy_each_um":50,"tool_plus_um":75}}))
+        .unwrap();
+        let seeds = anchors(&b, &rows[0], &f);
+        let first = 1 + seeds
+            .iter()
+            .position(|s| *s == (1, Pt(6000, 4000)))
+            .unwrap();
+        for (extra, expected) in [(0, Pt(6000, 4000)), (1, Pt(6050, 3950))] {
+            let mut search = access_search(&q, &lib, &f, first + extra);
+            let (cold, out) = search
+                .attempt(&b, &rows, "ALPHA", &[], &offsets(false))
+                .unwrap()
+                .unwrap();
+            assert_eq!(out[0].probe, Some((expected, 1)));
+            assert_eq!(search.checks, first + extra);
+            assert_eq!(
+                search.additions[0].get("surface_review").is_some(),
+                extra == 0
+            );
+            assert_eq!(out[0].lines, rows[0].lines);
+            assert!(cold.verify(&out).unwrap().is_empty());
         }
     }
 

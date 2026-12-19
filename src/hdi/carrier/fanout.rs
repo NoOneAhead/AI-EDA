@@ -54,6 +54,19 @@ pub(in crate::hdi) fn path(
     top: bool,
     left: &mut usize,
 ) -> Option<Run> {
+    seek(w, start, end, top, left, &[])
+}
+
+// A shared supply can terminate at any earlier, explicit tree node.
+// Keep the ordinary pin target, including both faces of a through pad.
+fn seek(
+    w: &World,
+    start: &Pin,
+    end: Option<&Pin>,
+    top: bool,
+    left: &mut usize,
+    extra: &[Key],
+) -> Option<Run> {
     let b = w.b;
     let key = &start.net;
     let step = b.d.grid;
@@ -74,12 +87,17 @@ pub(in crate::hdi) fn path(
         *left = left.checked_sub(1)?;
         let clear = |a: Pt, z: Pt| a == z || w.clear(key, Shape::stroke(a, z, width), l);
         if let Some(dst) = end {
-            if (l == dst.l || through(dst)) && p.taxicab(dst.at) <= step * 10 {
-                for u in tails(p, dst.at) {
-                    if clear(p, u) && clear(u, dst.at) {
+            for (at, face) in std::iter::once((dst.at, if through(dst) { l } else { dst.l }))
+                .chain(extra.iter().copied())
+            {
+                if l != face || p.taxicab(at) > step * 10 {
+                    continue;
+                }
+                for u in tails(p, at) {
+                    if clear(p, u) && clear(u, at) {
                         let mut r = Run::default();
-                        if u != dst.at {
-                            r.lines.push((dst.at, u, l));
+                        if u != at {
+                            r.lines.push((at, u, l));
                         }
                         if u != p {
                             r.lines.push((u, p, l));
@@ -107,7 +125,10 @@ pub(in crate::hdi) fn path(
                 return;
             }
             let estimate = end.map_or(0, |t| {
-                metric(z, t.at) + if k == t.l || through(t) { 0 } else { step * 7 }
+                let initial = metric(z, t.at) + if k == t.l || through(t) { 0 } else { step * 7 };
+                extra.iter().fold(initial, |best, &(p, l)| {
+                    best.min(metric(z, p) + if k == l { 0 } else { step * 7 })
+                })
             });
             seen.insert((z, k), ((p, l), new));
             q.push(Reverse((new + estimate * 5 / 4, new, (z, k))));
@@ -146,13 +167,22 @@ struct Router<'a> {
 }
 impl Router<'_> {
     fn join(&mut self, start: usize, end: Option<usize>, top: bool) -> Res<Option<i64>> {
+        self.attach(start, end, top, &[])
+    }
+    fn attach(
+        &mut self,
+        start: usize,
+        end: Option<usize>,
+        top: bool,
+        extra: &[Key],
+    ) -> Res<Option<i64>> {
         let b = self.w.b;
         let a = &b.pins[start];
         let z = end.map(|i| &b.pins[i]);
         let count = self.counts.entry(a.net.clone()).or_insert(0);
         let budget = self.remain.min(b.d.budget.saturating_sub(*count));
         let mut limit = budget;
-        let picked = path(&self.w, a, z, top, &mut limit);
+        let picked = seek(&self.w, a, z, top, &mut limit, extra);
         *count += budget - limit;
         self.remain -= budget - limit;
         let Some(r) = picked else {
@@ -213,6 +243,12 @@ impl Router<'_> {
                 Reverse(b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1))),
             )
         });
+        // On a two-face stack there is no internal plane. Grow a tree
+        // from connected terminals and full-width line endpoints. Joining
+        // to the middle of an unsplit line would break rail extraction.
+        let tree = b.n() == 2 && b.d.rules.width_um.contains_key(net) && pins.len() > 2;
+        let start = self.copper[net].lines.len();
+        let mut connected = true;
         let mut done = vec![pins.remove(0)];
         while !pins.is_empty() {
             let mut edges = vec![];
@@ -222,7 +258,28 @@ impl Router<'_> {
                 }
             }
             let (_, u, v, i) = edges.into_iter().min().ok_or("E_CARRIER empty tree")?;
-            if !self.prelinked.contains(&(u, v)) {
+            if tree && connected {
+                if !done.iter().any(|&j| self.prelinked.contains(&(j, v))) {
+                    let p = b.pins[v].at;
+                    let mut goals = Set::new();
+                    for &j in &done {
+                        let pad = &b.pins[j];
+                        goals.insert((pad.at, pad.l));
+                        if through(pad) {
+                            goals.insert((pad.at, b.n()));
+                        }
+                    }
+                    for &(a, z, l) in &self.copper[net].lines[start..] {
+                        goals.extend([(a, l), (z, l)]);
+                    }
+                    goals.remove(&(b.pins[u].at, b.pins[u].l));
+                    let mut extra = goals.into_iter().collect::<Vec<_>>();
+                    extra.sort_by_key(|(at, _)| p.d2(*at));
+                    extra.truncate(12);
+                    // A missed leg cannot provide a target for later leaves.
+                    connected = self.attach(v, Some(u), top, &extra)?.is_some();
+                }
+            } else if !self.prelinked.contains(&(u, v)) {
                 let width = |i: usize| {
                     b.pins[i]
                         .land
@@ -617,4 +674,41 @@ fn subset_with(
         json!({"ok":missed.is_empty() && router.missed.is_empty(),"open":missed,
         "missed":router.missed,"counts":router.counts,"expanded":350000-router.remain,"routes":routes}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rail_branch_targets_real_endpoints_on_the_matching_face() {
+        let (board, mut runs, _) = bypass::tests::coupon();
+        let mut deck = board.d;
+        deck.copper = vec![35, 35];
+        deck.dielectric = vec![1530];
+        deck.min_finished_um = Some(250);
+        deck.budget = 1000;
+        let profile = board::two_layer::selection().unwrap();
+        deck.through_um = Some(parse(&profile["drill_design"]["through_um"]).unwrap());
+        let b = Board::compile(deck, &library().unwrap()).unwrap();
+        let pin = |name| b.pins.iter().find(|p| p.id == name).unwrap();
+        let start = pin("A.1");
+        let end = pin("P.1");
+        let (_, joint, face) = runs[0].lines.remove(3);
+        runs[0].width_um.clear();
+        let w = route::replay(&b, &runs).unwrap();
+        for targets in [&[][..], &[(joint, 2)]] {
+            let mut left = 1;
+            assert!(seek(&w, start, Some(end), true, &mut left, targets).is_none());
+            assert_eq!(left, 0);
+        }
+        let mut left = 1;
+        let leg = seek(&w, start, Some(end), true, &mut left, &[(joint, face)]).unwrap();
+        assert_eq!(left, 0);
+        assert_eq!(leg.lines, [(joint, start.at, face)]);
+        runs[0].lines.extend(leg.lines);
+        assert!(b.verify(&runs).unwrap().is_empty());
+        let solution = solve(&b, &[], false).unwrap();
+        assert_eq!(solution["ok"], true, "{solution}");
+    }
 }

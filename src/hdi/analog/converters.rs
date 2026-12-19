@@ -363,7 +363,7 @@ pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>)
             // the comparison set even after internalizing the connector. Keep
             // that source record for replay without instantiating a phantom part.
             let interface =
-                (r.layers == 4 && r.project.is_none() && result["schematic"]["bom"].is_object())
+                (r.embedded && r.project.is_none() && result["schematic"]["bom"].is_object())
                     .then(|| text(&b.interfaces["headers"], "six"))
                     .transpose()?;
 

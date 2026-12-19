@@ -6,6 +6,27 @@ fn request() -> Value {
         "stop_hz":10000,"min_stop_db":30,"max_dc_fraction":0.01,"detail":true,"stage":"netlist"})
 }
 #[test]
+fn shared_ports_are_independent_of_layer_count() {
+    let mut q = request();
+    q["adc_choice"] = json!("auto");
+    q["sclk_hz"] = json!(2500000);
+    let solo = run(&q, None).unwrap();
+    let limits = Some([30., 0.03]);
+    let pair = module(&q, limits).unwrap();
+    for id in ["JPWR", "JSPI"] {
+        assert!(solo["schematic"]["bom"].get(id).is_some());
+        assert!(pair["schematic"]["bom"].get(id).is_none());
+    }
+    q["layers"] = json!(4);
+    let four = module(&q, limits).unwrap();
+    assert_eq!(pair["members"], four["members"]);
+    assert_eq!(pair["schematic"], four["schematic"]);
+    q["layers"] = json!(2);
+    q["embedded"] = json!(true);
+    assert!(run(&q, None).is_err());
+}
+
+#[test]
 fn embedded_header_provenance_keeps_legacy_replay() {
     let mut q = request();
     q["layers"] = json!(4);

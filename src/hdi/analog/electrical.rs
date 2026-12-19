@@ -164,7 +164,7 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
             && a.parameters["reference"] == "VDD"
             && f.parameters["output_v"] == v
             && (r.logic_v - v).abs() < 1e-9
-            && (r.channels == 2 || (r.layers == 4 && r.channels == 4)),
+            && (r.channels == 2 || (r.embedded && r.channels == 4)),
         "ADC bits, channel count or logic level",
     )?;
     require(

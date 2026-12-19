@@ -506,7 +506,7 @@ def negatives(exe, base, live):
         "coordinates": lambda b: b["instances"][0].update(at=[0, 0]),
         "mixed_intent": lambda b: b.update(text="MCU"),
         "supplies": lambda b: b["instances"][0]["params"].update(supply_v=6),
-        "unsupported_stack": lambda b: b.update(layers=2),
+        "unsupported_stack": lambda b: b.update(layers=3),
         "rate": lambda b: b["instances"][1]["params"].update(rate_hz=1000000),
     }
     tamper = {
@@ -2003,6 +2003,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
+    parser.add_argument("--two-layer", action="store_true", help="run the two-layer development matrix with --modules")
     parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and edits, or use --with-can for ADC and two interfaces")
     parser.add_argument(
         "--with-can",
@@ -2038,11 +2039,18 @@ def main():
         parser.error("select one experiment")
     if not __debug__:
         parser.error("requires enabled assertions")
+    if args.two_layer and (not args.modules or args.with_can):
+        parser.error("--two-layer requires --modules without --with-can")
     if args.modules:
         import module_trials
 
+        if args.two_layer and args.audit:
+            print(json.dumps(module_trials.two_face_check(args.audit, sys.modules[__name__])))
+            return
         if not args.exe or not args.out or any((args.edit_impact, args.diagnostics, args.audit, args.audit_edit)):
             parser.error("--modules requires --exe and a new --out directory")
+        if args.two_layer:
+            return module_trials.two_face_study(args.exe.resolve(), args.out, args.before, sys.modules[__name__])
         module_trials.experiment(args.exe.resolve(), args.out, args.before, sys.modules[__name__], args.with_can)
     elif args.audit_edit:
         inspect_edit = audit_edit

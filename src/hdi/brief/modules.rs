@@ -202,7 +202,6 @@ pub(super) fn compile(
     {
         return physical::compile(instances, size, layers, ir);
     }
-    require(layers == 4, "four-layer assembly envelope")?;
     let mut controller = None;
     let mut inputs = vec![];
     let mut bus = None;
@@ -370,8 +369,12 @@ pub(super) fn compile(
         require(connectors.len() == 1, "one CAN H/L/GND header required")?;
         graph["can"] = json!({"id":id,"path":path,"header":connectors[0]["id"]});
     }
+    let mut spec = json!({"op":"mixed_capture","size_um":size,"layers":layers,"composition":graph,"digital":digital,"analog":analog});
+    if layers == 2 {
+        spec["material"] = material(&spec)?;
+    }
     Ok((
-        json!({"op":"mixed_capture","size_um":size,"layers":layers,"composition":graph,"digital":digital,"analog":analog}),
+        spec,
         ir["hierarchy"].clone(),
         json!({"ambient_c":policy["ambient_c"],"host":policy["mcu"]}),
     ))
@@ -379,7 +382,13 @@ pub(super) fn compile(
 
 pub(in crate::hdi) fn material(spec: &Value) -> V {
     let entry = spec.get("laminate_entry").map(parse::<u64>).transpose()?;
-    let m = if let Some(layers) = spec.get("copper_um")
+    let m = if spec["layers"] == 2 {
+        require(
+            entry.is_none() && spec.get("copper_um").is_none(),
+            "two-face stock is fixed",
+        )?;
+        board::two_layer::selection()?.clone()
+    } else if let Some(layers) = spec.get("copper_um")
         && *layers != json!([35, 35, 35, 35])
     {
         assembly::heavy::four(layers)?
@@ -429,7 +438,9 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         [150, 150]
     };
     let rules = json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":250,"copper":material["laminate"]["copper_um"]});
-    spec["layers"] = json!(4);
+    if spec.get("layers").is_none() {
+        spec["layers"] = json!(4);
+    }
     carrier::project::check_rules(common, spec, &rules)?;
     spec["material"] = material;
     spec["surface_policy"] = json!({"spread_max_um":1600,"version":1});
@@ -499,6 +510,22 @@ mod tests {
         req["common"]["minimum_trace_gap_mm"] = json!([0.16, 0.15]);
         assert!(constrain(&mut q, &req["common"]).is_err());
     }
+    #[test]
+    fn two_face_material_survives_constraint_and_rebuild() {
+        let mut req = input();
+        req["brief"]["layers"] = json!(2);
+        let mut spec = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+        constrain(&mut spec, &req["common"]).unwrap();
+        spec["detail"] = json!(true);
+        assert_eq!(spec["layers"], 2);
+        assert_eq!(&spec["material"], board::two_layer::selection().unwrap());
+        assert_eq!(spec, rebuild(&spec).unwrap());
+        spec["laminate_entry"] = json!(1);
+        assert!(rebuild(&spec).is_err());
+        req["brief"]["copper_um"] = json!([35, 35, 35, 35]);
+        assert!(super::super::run(&req["brief"], None).is_err());
+    }
+
     #[test]
     fn copper_declaration_roundtrips_with_the_material_and_hole_rules() {
         let mut req = input();

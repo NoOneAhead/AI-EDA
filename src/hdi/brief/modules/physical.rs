@@ -482,18 +482,29 @@ fn search(mut plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Va
             Err(e) => return Err(e),
         };
         positions -= parse::<usize>(&placed["tried"])?;
-        let b = Board::compile(parse(&placed["board"])?, lib)?;
+        let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
-        if links.len() <= 1 {
-            return Ok((
-                route::execute(
-                    &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
-                    b,
-                    lib,
-                    None,
-                )?,
-                log,
-            ));
+        if links.is_empty() || (links.len() == 1 && log.is_empty()) {
+            let initial = route::execute(
+                &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
+                b,
+                lib,
+                None,
+            )?;
+            if links.is_empty() || initial["ok"] != true {
+                return Ok((initial, log));
+            }
+            b = Board::compile(parse(&placed["board"])?, lib)?;
+            // The generic shortest solution can connect both pads through
+            // the far face. Keep it only if the direct bypass also passes.
+            let runs: Vec<Run> = parse(&initial["routes"])?;
+            if carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok() {
+                return Ok((initial, log));
+            }
+            remaining = remaining
+                .checked_sub(parse::<usize>(&initial["expanded"])?)
+                .ok_or("E_MODULE route budget")?;
+            log.push(json!({"key":b.key,"expanded":initial["expanded"],"solver":"quality","bypass":false}));
         }
         let mut first = Set::new();
         for (narrow, retry) in [(true, false), (true, true), (false, false), (false, true)] {
@@ -569,7 +580,7 @@ pub(in crate::hdi) fn run(spec: &Value) -> V {
     if s["ok"] == true && spec["layers"] == 2 {
         let board = Board::compile(parse(&s["board"])?, &lib)?;
         let mut routes: Vec<Run> = parse(&s["routes"])?;
-        if links.len() > 1 {
+        if !links.is_empty() {
             let mut trial = routes.clone();
             let seams = carrier::seams::uncommitted(&board, &mut trial)?;
             if carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok() {

@@ -1,0 +1,4 @@
+ref,x_um,y_um,face,ccw_after_mirror
+io_J,5000,14000,T,90
+stage_C1,9225,14270,T,90
+stage_R1,8925,11095,T,90

@@ -370,12 +370,18 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         plan["board"]["rules"]["power"]["spread_max_um"] = policy["spread_max_um"].clone();
     }
     if let Some(m) = q.get("material") {
-        if m.get("line_gap_um").is_some() {
+        if q["layers"] == 2 {
+            plan["board"]["planes"] = json!({});
+            plan["board"]["rules"]["probe_opening_um"] = json!(600);
+            board::two_layer::apply(&mut plan, m)?;
+        } else if m.get("line_gap_um").is_some() {
             assembly::heavy::install(&mut plan["board"], m)?;
         } else {
             assembly::stock::apply(&mut plan["board"], m)?;
         }
-        carrier::project::check_rules(&q["common"], q, &plan["board"])?;
+        if let Some(common) = q.get("common") {
+            carrier::project::check_rules(common, q, &plan["board"])?;
+        }
     }
     let mut result = json!({"ok":true,"status":"netlist","qualified":false,"production":false,"measured":false,
        "request":plan,"source":q,"port":port,"analog":a["electrical"],"adc":a["adc_mpn"],"pin_map":a["pin_map"],"electrical":digital,

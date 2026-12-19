@@ -31,9 +31,8 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         let board = d.get("solution").unwrap_or(d);
         carrier::project::check_rules(common, q, &board["board"])?;
         let m = &q["material"];
-        let expected_stock = if m.get("line_gap_um").is_some() {
-            require(structured, "heavy stack requires a module graph")?;
-            assembly::heavy::four(&q["copper_um"])?
+        let expected_stock = if structured {
+            brief::modules::material(q)?
         } else {
             assembly::stock::stock(parse(&m["laminate"]["entry"])?)?
         };
@@ -53,8 +52,8 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
             && q["analog"]["op"] == "analog_capture"
             && q["analog"]["stage"] == "netlist"
             && q["analog"]["adc_choice"] == "auto"
-            && q["analog"]["layers"] == 4
-            && q["digital"]["board"]["layers"] == 4
+            && (q["analog"]["layers"] == 4 || (structured && q["layers"] == 2))
+            && q["digital"]["board"]["layers"] == q["analog"]["layers"]
             && q["analog"]["size_um"] == q["size_um"]
             && q["digital"]["ambient_c"] == q["analog"]["ambient_c"]
             && d["production"] == false
