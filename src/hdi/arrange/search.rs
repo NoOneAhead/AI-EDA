@@ -14,6 +14,7 @@ struct Pose {
     face: usize,
     height: i32,
     body: Shape,
+    preferred: Shape,
     pins: Vec<Pin>,
     mounts: Vec<(Pt, i32)>,
     envelope: Shape,
@@ -75,6 +76,7 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         face: if p.bottom { n } else { 1 },
         height,
         body,
+        preferred: body,
         pins,
         mounts,
         envelope,
@@ -298,7 +300,7 @@ impl<'a> Scene<'a> {
             .filter_map(|&(x, y, _, _)| endpoints(x, y, i))
             .filter(|(_, z)| s[z.0].is_some())
             .count();
-        let b = self.poses[i][0].body;
+        let b = self.poses[i][0].preferred;
         let area = i64::from(b.hi.0 - b.lo.0) * i64::from(b.hi.1 - b.lo.1);
         (
             self.d.rules.fixed.contains(&p.id),
@@ -548,11 +550,17 @@ impl Scene<'_> {
             let mut ys = Set::from([pt.1]);
             for (j, v) in s.iter().enumerate() {
                 if let Some(z) = v {
-                    let b = self.poses[j][z.r].body.shifted(z.at);
-                    if b.too_close(u.body.shifted(pt), 3 * step + 3500) {
+                    let b = self.poses[j][z.r].preferred.shifted(z.at);
+                    if b.too_close(u.preferred.shifted(pt), 3 * step + 3500) {
                         let dist = step.max(200);
-                        xs.extend([b.lo.0 - u.body.hi.0 - dist, b.hi.0 - u.body.lo.0 + dist]);
-                        ys.extend([b.lo.1 - u.body.hi.1 - dist, b.hi.1 - u.body.lo.1 + dist]);
+                        xs.extend([
+                            b.lo.0 - u.preferred.hi.0 - dist,
+                            b.hi.0 - u.preferred.lo.0 + dist,
+                        ]);
+                        ys.extend([
+                            b.lo.1 - u.preferred.hi.1 - dist,
+                            b.hi.1 - u.preferred.lo.1 + dist,
+                        ]);
                     }
                 }
             }
@@ -597,6 +605,20 @@ impl Scene<'_> {
             return set;
         }
         out
+    }
+
+    // A seat blocked only by the larger envelope is still a valid fallback.
+    fn crowded(&self, s: &State, i: usize, seat: Seat) -> bool {
+        let p = &self.poses[i][seat.r];
+        let footprint = p.preferred.shifted(seat.at);
+        s.iter().enumerate().any(|(j, pos)| {
+            let Some(other) = pos else { return false };
+            let q = &self.poses[j][other.r];
+            i != j
+                && p.face == q.face
+                && (p.preferred != p.body || q.preferred != q.body)
+                && footprint.touches(q.preferred.shifted(other.at))
+        })
     }
 
     fn score(&self, s: &State, i: usize) -> Option<i64> {
@@ -751,6 +773,45 @@ impl Scene<'_> {
     }
 }
 
+// Generate comparable seats for two-terminal parts sharing the same land
+// pattern on this board. This only influences search order, offsets and cost.
+// Legality, heights, edge windows and the final deck use the real package.
+fn share_patterns(scene: &mut Scene) -> bool {
+    let mut changed = false;
+    let mut groups = Map::<Vec<u8>, Vec<usize>>::new();
+    for (i, part) in scene.d.parts.iter().enumerate() {
+        let Some(p) = &part.package else { continue };
+        if p.sites.len() != 2
+            || p.sites.iter().any(|s| s.2 != "passive")
+            || p.body_offset.is_some()
+            || p.overhang_um.is_some()
+            || !p.route_exclusion_um.is_empty()
+            || p.lands.values().any(|land| land.pth_um.is_some())
+            || !scene.poses[i][0].mounts.is_empty()
+        {
+            continue;
+        }
+        let key = serde_json::to_vec(&(&p.kind, p.court, p.tolerance, &p.sites, &p.lands)).unwrap();
+        groups.entry(key).or_default().push(i);
+    }
+    for group in groups.values().filter(|indices| indices.len() > 1) {
+        let mut hi = Pt(0, 0);
+        for &i in group {
+            let u = &scene.poses[i][0];
+            let Pt(x, y) = u.body.hi.rotate(u.rot);
+            hi = Pt(hi.0.max(x.abs()), hi.1.max(y.abs()));
+        }
+        for &i in group {
+            for u in &mut scene.poses[i] {
+                let Pt(x, y) = hi.rotate(u.rot);
+                u.preferred = Shape::rect(Pt(0, 0), Pt(x.abs() * 2, y.abs() * 2));
+                changed |= u.preferred != u.body;
+            }
+        }
+    }
+    changed
+}
+
 pub(super) fn solve(
     d: Deck,
     lib: &Value,
@@ -761,6 +822,7 @@ pub(super) fn solve(
     escapes: &Map<String, i32>,
 ) -> Res<Value> {
     let mut scene = Scene::new(&d, lib, step, corridor, 2048)?;
+    let shared = share_patterns(&mut scene);
     for (poses, p) in scene.poses.iter_mut().zip(&d.parts) {
         if let Some(&reserve) = escapes.get(&p.id) {
             for pose in poses {
@@ -772,7 +834,8 @@ pub(super) fn solve(
     let mut order = vec![];
     // Prefer aligned shunt stations before comparing placement cost.
     // Keep fallback seats if an ideal landing is mechanically blocked.
-    let mut states = vec![((0usize, 0i64), vec![None; n])];
+    type Cost = (usize, usize, i64);
+    let mut states = vec![(Cost::default(), vec![None; n])];
     let mut tested = 0usize;
     for _ in 0..n {
         let first = &states[0].1;
@@ -798,13 +861,19 @@ pub(super) fn solve(
                     if let Some(score) = scene.score(&state, i) {
                         let aligned =
                             scene.opposed_shunt(&state, i, &scene.poses[i][r]) == Some(at);
-                        let value = (cost.0 + usize::from(!aligned), cost.1 + score);
+                        let crowded = shared && scene.crowded(&state, i, seat);
+                        let value = (
+                            cost.0 + usize::from(!aligned),
+                            cost.1 + usize::from(crowded),
+                            cost.2 + score,
+                        );
                         if next.len() < beam
                             || value
-                                < next
-                                    .last()
-                                    .map(|row: &((usize, i64), State)| row.0)
-                                    .unwrap_or((usize::MAX, i64::MAX))
+                                < next.last().map(|row: &(Cost, State)| row.0).unwrap_or((
+                                    usize::MAX,
+                                    usize::MAX,
+                                    i64::MAX,
+                                ))
                         {
                             next.push((value, state.clone()));
                             next.sort();
@@ -833,7 +902,7 @@ pub(super) fn solve(
         }
         match Board::compile(copy, lib) {
             Ok(b) => {
-                chosen = Some((cost.1, b));
+                chosen = Some((cost.2, b));
                 break;
             }
             Err(e) => rejected.push(e),

@@ -159,3 +159,60 @@ fn bore_contract_survives_placement_and_readback() {
     input["board"]["through_um"] = json!([240, 200, 400]);
     assert!(arrange(&input).is_err());
 }
+
+fn paired_passives() -> Value {
+    let mut q = sample();
+    q["placement"] = json!({});
+    q["board"].as_object_mut().unwrap().remove("overhang");
+    for part in q["board"]["parts"].as_array_mut().unwrap() {
+        let p = &mut part["package"];
+        p.as_object_mut().unwrap().remove("body_offset");
+        p["sites"] = json!([
+            ["1", "A", "passive", [-500, 0], "p"],
+            ["2", "B", "passive", [500, 0], "p"]
+        ]);
+    }
+    q["board"]["parts"][0]["package"]["body"] = json!([5400, 3000]);
+    q
+}
+
+#[test]
+fn equal_patterns_share_candidates_but_keep_real_package_and_height() {
+    let mut q = paired_passives();
+    q["board"]["parts"][0]["package"]["height"] = json!(1300);
+    q["board"]["rules"]["rotation"] = json!({"J1":[90], "J2":[0]});
+    let v = arrange(&q).unwrap();
+    assert_eq!(v["order"], json!(["J1", "J2"]));
+    assert_eq!(
+        v["board"]["parts"][0]["package"]["body"],
+        json!([5400, 3000])
+    );
+    assert_eq!(v["board"]["parts"][0]["package"]["height"], 1300);
+    for (field, size) in [
+        ("mask", [600, 660]),
+        ("paste", [460, 580]),
+        ("size", [520, 620]),
+    ] {
+        let mut unlike = q.clone();
+        unlike["board"]["parts"][0]["package"]["lands"]["p"][field] = json!(size);
+        assert_eq!(arrange(&unlike).unwrap()["order"], json!(["J2", "J1"]));
+    }
+}
+
+#[test]
+fn tight_seats_are_legal_only_with_the_fitted_body() {
+    let mut q = paired_passives();
+    q["placement"]["fixed"] = json!(["J1", "J2"]);
+    q["board"]["parts"][0]["at"] = json!([5000, 5000]);
+    q["board"]["parts"][1]["at"] = json!([5000, 8900]);
+    assert_eq!(
+        arrange(&q).unwrap()["board"]["parts"][1]["at"],
+        json!([5000, 8900])
+    );
+    q["board"]["parts"][0]["package"]["body"] = json!([5400, 4000]);
+    assert!(
+        arrange(&q)
+            .unwrap_err()
+            .contains("exhausted geometric candidates")
+    );
+}

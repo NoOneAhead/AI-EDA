@@ -121,9 +121,8 @@ def controls(folder, api, frozen, cases, misses, exe=None):
     return denied
 
 
-def study(folder, api, exe, before=None):
+def execute(folder, api, exe, cases, edits, misses, **metadata):
     assert __debug__ and not folder.exists()
-    cases, edits, misses = inputs()
     frozen = api.fingerprint(exe)
     bpe = hardware_037.tokenizer()
     plan = dict(
@@ -131,6 +130,7 @@ def study(folder, api, exe, before=None):
         inputs={k: sha256(enc(q)).hexdigest() for k, q in cases.items()},
         catalog_edits=edits,
         misses=misses,
+        **metadata,
         tokenizer=bpe.name if bpe else None,
     )
     save(folder / "freeze.json", plan)
@@ -150,8 +150,14 @@ def study(folder, api, exe, before=None):
         dict(cases=results, edits=moves, frozen=frozen, denied=denied),
     )
     repeat(folder, api, cases, results, exe)
-    substitution(folder, api, cases, exe)
     assert api.fingerprint(exe) == frozen
+
+
+def study(folder, api, exe, before=None):
+    cases, edits, misses = inputs()
+    execute(folder, api, exe, cases, edits, misses)
+    substitution(folder, api, cases, exe)
+    assert api.fingerprint(exe) == read(folder / "freeze.json")["frozen"]
     if before:
         price(folder, api, exe, before)
     return audit(folder, api)
@@ -276,20 +282,17 @@ def fault_checks(folder, cases):
     return rejected
 
 
-def audit(folder, api):
+def verify(folder, api, cases, edits, misses):
     import json
 
     assert __debug__
     plan = read(folder / "freeze.json")
     summary = read(folder / "summary.json")
-    cases, edits, misses = inputs()
     frozen = plan["frozen"]
     assert summary["frozen"] == frozen
     assert summary["cases"].keys() == cases.keys() == plan["inputs"].keys()
     assert set(edits) == set(summary["edits"]) == set(plan["catalog_edits"])
     assert json.loads(enc(misses)) == plan["misses"]
-    if (folder / "cost.json").exists():
-        price(folder, api)
     checks = trials._audit_projects(
         folder, api, [(k, q, summary["cases"][k], frozen) for k, q in cases.items()]
     )
@@ -298,10 +301,16 @@ def audit(folder, api):
     )
     catalog.verify_measurements(folder, cases, edits)
     assert controls(folder, api, frozen, cases, misses) == summary["denied"]
+    return dict(checks=checks, cold_files=repeat(folder, api, cases, summary["cases"]))
+
+
+def audit(folder, api):
+    cases, edits, misses = inputs()
+    if (folder / "cost.json").exists():
+        price(folder, api)
     return dict(
-        checks=checks,
+        verify(folder, api, cases, edits, misses),
         tampered=fault_checks(folder, cases),
-        cold_files=repeat(folder, api, cases, summary["cases"]),
         contrast=substitution(folder, api, cases),
     )
 
