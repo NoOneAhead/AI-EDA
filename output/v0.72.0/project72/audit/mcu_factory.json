@@ -1,0 +1,267 @@
+{
+  "revision": "85b73d59b5f38810dd1fb457f2031eec32ae605b04da1114a3d20771b1a89772",
+  "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+  "receipt_sha256": "eadc427243572b709357873d0afee3127aaa7b24e1399ba2212e51424b4aab39",
+  "cam_sha256": "13a34900075450f72f62f71a0cae895a2cf18d8b641c7032fba57fef40a1ff5d",
+  "method_sha256": "528c158a72b274d53ad86743e4e5d7a474d60da932ef5db08edc9bf4b97e4991",
+  "window_method_sha256": "613fdbba051d775e078f9842775f0aa33dc775a3288d7c831108c60657c09ce3",
+  "dependencies": {
+    "mcu_fab_053": "a4c4a7b2eec4f9b5860f1aa0255807f8343936d1f6d9608330e0f4c2c6be33de",
+    "mcu_fab_052": "cb065161bc4731b728ab4840f4a148ef36c94c8de3deedaa1223e07e45e44d0d",
+    "fixture_window_052": "b7f7e032a8195d523f481ba1112fd5e300a8fa61e0d129088dadd75a135180c0",
+    "process_window_052": "525ed68220b41c0834d554dc5dcb9bcfc7f386cf2b0ce1dac5dc475ba4107378",
+    "readback_034": "a5a66a51a3ce861b8f042ebd40e1b72027aaef45570fdfb1471e09cb5947dcaa"
+  },
+  "nominal": "PASS",
+  "original_unresolved": [],
+  "model": "Conservative radial annulus, separate drill and bore bounds; no addition of nominal plating twice.",
+  "units": "um except where marked",
+  "sources": {
+    "position_and_copper": "https://aptpcb.com/en/capabilities/rigid-pcb",
+    "bore": "https://aptpcb.com/en/blog/dimensional-inspection-guide",
+    "ring_and_mechanical_drill": "https://aptpcb.com/en/blog/annular-ring-rules-and-drill-tolerance-for-pcb",
+    "header_reference": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+    "header_pcb": "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+  },
+  "board_high_um": 720,
+  "profiles": {
+    "prior_75": {
+      "hypotheses": {
+        "position_axis_um": 50,
+        "tool_over_um": 75,
+        "bore_error_um": 75,
+        "pad_loss_per_edge_um": 0
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 70.71067811865476,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 16.789321881345245,
+        "finished_margin_um": 36.789321881345245,
+        "max_tool_over_um": 108.57864376269049,
+        "max_finished_over_um": 148.5786437626905,
+        "min_bore_um": 275,
+        "min_bore_margin_um": 25.0,
+        "aspect_margin": 5.381818181818182,
+        "max_extra_radial_loss_um": 16.789321881345245
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    },
+    "standard": {
+      "hypotheses": {
+        "position_axis_um": 50,
+        "tool_over_um": 75,
+        "bore_error_um": 76,
+        "pad_loss_per_edge_um": 0
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 70.71067811865476,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 16.789321881345245,
+        "finished_margin_um": 36.289321881345245,
+        "max_tool_over_um": 108.57864376269049,
+        "max_finished_over_um": 148.5786437626905,
+        "min_bore_um": 274,
+        "min_bore_margin_um": 24.0,
+        "aspect_margin": 5.372262773722628,
+        "max_extra_radial_loss_um": 16.789321881345245
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    },
+    "dedicated": {
+      "hypotheses": {
+        "position_axis_um": 30,
+        "tool_over_um": 50,
+        "bore_error_um": 76,
+        "pad_loss_per_edge_um": 0
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 42.42640687119285,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 57.57359312880715,
+        "finished_margin_um": 64.57359312880715,
+        "max_tool_over_um": 165.1471862576143,
+        "max_finished_over_um": 205.1471862576143,
+        "min_bore_um": 274,
+        "min_bore_margin_um": 24.0,
+        "aspect_margin": 5.372262773722628,
+        "max_extra_radial_loss_um": 57.57359312880715
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    },
+    "dedicated_plus_10um_edge_loss": {
+      "hypotheses": {
+        "position_axis_um": 30,
+        "tool_over_um": 50,
+        "bore_error_um": 76,
+        "pad_loss_per_edge_um": 10
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 42.42640687119285,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 47.57359312880715,
+        "finished_margin_um": 54.57359312880715,
+        "max_tool_over_um": 145.1471862576143,
+        "max_finished_over_um": 185.1471862576143,
+        "min_bore_um": 274,
+        "min_bore_margin_um": 24.0,
+        "aspect_margin": 5.372262773722628,
+        "max_extra_radial_loss_um": 47.57359312880715
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    },
+    "dedicated_plus_15um_edge_loss": {
+      "hypotheses": {
+        "position_axis_um": 30,
+        "tool_over_um": 50,
+        "bore_error_um": 76,
+        "pad_loss_per_edge_um": 15
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 42.42640687119285,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 42.57359312880715,
+        "finished_margin_um": 49.57359312880715,
+        "max_tool_over_um": 135.1471862576143,
+        "max_finished_over_um": 175.1471862576143,
+        "min_bore_um": 274,
+        "min_bore_margin_um": 24.0,
+        "aspect_margin": 5.372262773722628,
+        "max_extra_radial_loss_um": 42.57359312880715
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    },
+    "artwork_target": {
+      "hypotheses": {
+        "position_axis_um": 50,
+        "tool_over_um": 75,
+        "bore_error_um": 76,
+        "pad_loss_per_edge_um": 15
+      },
+      "holes": 71,
+      "header_pins": 0,
+      "relative_shift_bound_um": 70.71067811865476,
+      "minimum_ring_policy_um": 50,
+      "minimum_bore_policy_um": 250.0,
+      "max_aspect_policy": 8.0,
+      "limits": {
+        "tool_margin_um": 1.789321881345245,
+        "finished_margin_um": 21.289321881345245,
+        "max_tool_over_um": 78.57864376269049,
+        "max_finished_over_um": 118.57864376269049,
+        "min_bore_um": 274,
+        "min_bore_margin_um": 24.0,
+        "aspect_margin": 5.372262773722628,
+        "max_extra_radial_loss_um": 1.789321881345245
+      },
+      "ring_and_bore_model": "WITHIN",
+      "worst_tool_location_um": [
+        26875,
+        23125
+      ],
+      "rigid_post_stress": null,
+      "header_insertion": "NO_PTH_COMPONENTS"
+    }
+  },
+  "balance": {
+    "pairs": [
+      {
+        "layers": [
+          1,
+          4
+        ],
+        "board_delta_pp": 0.00030790737051006323,
+        "denser_layer_delta_pct": 0.0027347127452676382,
+        "minimum_added_area_mm2_if_denser_basis": 0.0
+      },
+      {
+        "layers": [
+          2,
+          3
+        ],
+        "board_delta_pp": 0.33007066601168367,
+        "denser_layer_delta_pct": 0.34592186329003055,
+        "minimum_added_area_mm2_if_denser_basis": 0.0
+      }
+    ],
+    "board_basis": true,
+    "denser_basis": true
+  },
+  "controls_required": [
+    "Supplier guide values are independent planning inputs, not a capability statement for this board.",
+    "Tool oversize and relative drill-to-land shift require separate confirmation from finished bore position to panel datum.",
+    "Modified artwork must pass a new independent read, including same-net slivers and plane continuity.",
+    "Copper balance denominator requires a written DFM basis if results differ.",
+    "Maximum post dimensions, relative pin position, entry alignment, sway and compliance remain unverified."
+  ],
+  "production": "UNKNOWN",
+  "measured": false,
+  "qualified": false,
+  "tests": {
+    "rejected": {
+      "negative": "E_TOLERANCE",
+      "infinite": "E_TOLERANCE",
+      "not_numeric": "E_TOLERANCE",
+      "tool": "E_DRILL_MODEL",
+      "plate": "E_DRILL_MODEL",
+      "land": "E_DRILL_MODEL",
+      "drill": "E_DRILL_MODEL",
+      "wrong_annulus": "E_LAND",
+      "tented_pin": "E_PIN_DRILL",
+      "bore": "E_BORE",
+      "missing_copper": "E_FILL",
+      "excess_copper": "E_FILL"
+    },
+    "boundary_checks": "both sides of residual ring bound",
+    "symmetric_fill_cases": 2
+  }
+}

@@ -1,0 +1,1317 @@
+{
+  "cases": [
+    {
+      "conductors": {
+        "GND": {
+          "edges": 66358,
+          "native_residual_a": 9.826770191838363e-11,
+          "nodes": 32858,
+          "ports": 33,
+          "reciprocity_ohm": 4.7704895589362195e-18,
+          "residual_a": 2.8249513839284646e-11
+        },
+        "VCC": {
+          "edges": 67021,
+          "native_residual_a": 6.661338147750939e-15,
+          "nodes": 33380,
+          "ports": 24,
+          "reciprocity_ohm": 1.5612511283791264e-17,
+          "residual_a": 1.0156719909559797e-10
+        },
+        "VEXT": {
+          "edges": 29,
+          "native_residual_a": 2.7755575615628914e-17,
+          "nodes": 27,
+          "ports": 5,
+          "reciprocity_ohm": 1.0842021724855044e-18,
+          "residual_a": 5.950795411990839e-14
+        },
+        "VIN": {
+          "edges": 28,
+          "native_residual_a": 1.0536131251424185e-16,
+          "nodes": 26,
+          "ports": 9,
+          "reciprocity_ohm": 6.938893903907228e-18,
+          "residual_a": 4.263256414560601e-14
+        }
+      },
+      "contact_cut": {
+        "U1.3": true,
+        "U1.4": true
+      },
+      "copper_loss_zero_aux": {
+        "conductors": {
+          "GND": {
+            "upper_w": 0.00020067559501643997,
+            "vertices": 56,
+            "witness_a": {
+              "J1.2": -0.21230116996505763,
+              "J1.4": 0.08,
+              "R1.2": 0.0034088277393820635,
+              "R6.2": 0.0015692368633545102,
+              "R7.2": 0.0015692368633545102,
+              "U2.8": 0.12575386849896653
+            }
+          },
+          "VCC": {
+            "upper_w": 0.0008823762106603126,
+            "vertices": 168,
+            "witness_a": {
+              "R3.1": -0.005753868498966537,
+              "R6.1": -0.0015692368633545102,
+              "U1.4": 0.1307319331017031,
+              "U2.24": -0.12340882773938207
+            }
+          },
+          "VEXT": {
+            "upper_w": 0.0002361338266470631,
+            "vertices": 2,
+            "witness_a": {
+              "J1.3": -0.08,
+              "R7.1": -0.0015692368633545102,
+              "U3.4": 0.08156923686335452
+            }
+          },
+          "VIN": {
+            "upper_w": 0.0007783918093466855,
+            "vertices": 4,
+            "witness_a": {
+              "J1.1": 0.21230116996505763,
+              "U1.6": -0.1307319331017031,
+              "U3.6": -0.08156923686335452
+            }
+          }
+        },
+        "scope": "Fixed copper only. Prescribed downstream pressure; zero auxiliary current. Excludes regulator, package, leakage and dynamic heat.",
+        "sum_independent_upper_w": 0.002097577441670501
+      },
+      "detail_sha256": "25768e92f2b9c6a0af3946847ecfd2a66729df3a42bb18ba8b08016b8e66a40b",
+      "key": "63b18b0d95ec02e56e91ffde0a677965a3c9d16c746e2253a2476a74111cc5eb",
+      "pressure": {
+        "VCC": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U1.3": [
+              5.805664087330657e-14,
+              130.73193310170305
+            ],
+            "U1.4": [
+              -0.0,
+              130.73193310170285
+            ],
+            "U1.5": [
+              -163.31521134673486,
+              9.428065882002626e-14
+            ],
+            "U1.6": [
+              -130.73193310170308,
+              32.58327824503183
+            ],
+            "U1.8": [
+              -1.647355277318995,
+              5.887052812644617e-14
+            ],
+            "U1.9": [
+              -1.1026802481159513e-13,
+              1.64735527731893
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.246591441100969,
+            "high_pins": [
+              "U1.7",
+              "U1.9"
+            ],
+            "low": 4.746429029125085,
+            "low_pins": [
+              "U1.7",
+              "U1.8"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.246591441100969,
+            "high_pins": [
+              "U1.5",
+              "U1.9"
+            ],
+            "low": 4.746429029125085,
+            "low_pins": [
+              "U1.6",
+              "U1.8"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3608755634583436,
+            "high_pins": [
+              "U2.9",
+              "S1.2",
+              "U1.3",
+              "U1.8"
+            ],
+            "low": 3.226756672444864,
+            "low_pins": [
+              "U2.24",
+              "U2.8",
+              "U1.4",
+              "U1.9"
+            ]
+          },
+          "pressure_only_ma": 130.73193310170308,
+          "shared_per_stage_aux_allowance_supremum_a": 17.09526831082255
+        },
+        "VEXT": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U3.3": [
+              -2.2469958589265183e-14,
+              81.56923686335452
+            ],
+            "U3.4": [
+              -6.268420358302166e-14,
+              81.56923686335449
+            ],
+            "U3.5": [
+              -81.56923686335479,
+              -2.8979214357375767e-13
+            ],
+            "U3.6": [
+              -81.56923686335524,
+              -2.701663979376253e-13
+            ],
+            "U3.8": [
+              -8.01178643186445e-14,
+              0.6091776807759692
+            ],
+            "U3.9": [
+              -0.6091776807760169,
+              5.162567202292173e-14
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.244673578932756,
+            "high_pins": [
+              "U3.7",
+              "U3.8"
+            ],
+            "low": 4.7445596082156225,
+            "low_pins": [
+              "U3.7",
+              "U3.9"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.244673578932756,
+            "high_pins": [
+              "U3.5",
+              "U3.8"
+            ],
+            "low": 4.7445596082156225,
+            "low_pins": [
+              "U3.6",
+              "U3.9"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3658965040252125,
+            "high_pins": [
+              "R7.1",
+              "R7.2",
+              "U3.3",
+              "U3.9"
+            ],
+            "low": 3.2308780970385635,
+            "low_pins": [
+              "J1.3",
+              "J1.4",
+              "U3.4",
+              "U3.8"
+            ]
+          },
+          "pressure_only_ma": 81.56923686335452,
+          "shared_per_stage_aux_allowance_supremum_a": 12.59141845052733
+        }
+      },
+      "qualified": false,
+      "refinement": 4,
+      "status": "CONDITIONAL_ONLY",
+      "unverified": [
+        "B+S and SHDN current at actual VIN and loads",
+        "new capacitor leakage and pressure distribution",
+        "MCU operating ceiling, VBAT, external reference and return loading",
+        "feedback reference within terminal hull, passive package and individual contact ratings",
+        "temperature, mesh accuracy, package thermals, stability, startup and manufacturing"
+      ],
+      "vdduv": [
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.255087448982728,
+            1343.4626576865953
+          ],
+          "higher": "U2.9",
+          "lower": "U2.24",
+          "relaxed_uv": [
+            -2.899266613578528e-08,
+            1343.4626576865953
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R5.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        },
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.28849881309427,
+            842.3992674043996
+          ],
+          "higher": "U2.9",
+          "lower": "U2.48",
+          "relaxed_uv": [
+            -2.9070805405362414e-08,
+            842.3992674043996
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R3.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conductors": {
+        "GND": {
+          "edges": 66358,
+          "native_residual_a": 9.732043561869533e-11,
+          "nodes": 32858,
+          "ports": 33,
+          "reciprocity_ohm": 4.336808689942018e-18,
+          "residual_a": 2.7808644276205996e-11
+        },
+        "VCC": {
+          "edges": 67016,
+          "native_residual_a": 1.4959031565256711e-15,
+          "nodes": 33376,
+          "ports": 24,
+          "reciprocity_ohm": 1.3877787807814457e-17,
+          "residual_a": 1.0189682431160918e-10
+        },
+        "VEXT": {
+          "edges": 29,
+          "native_residual_a": 2.7755575615628914e-17,
+          "nodes": 27,
+          "ports": 5,
+          "reciprocity_ohm": 1.0842021724855044e-18,
+          "residual_a": 5.950795411990839e-14
+        },
+        "VIN": {
+          "edges": 28,
+          "native_residual_a": 1.0536131251424185e-16,
+          "nodes": 26,
+          "ports": 9,
+          "reciprocity_ohm": 6.938893903907228e-18,
+          "residual_a": 4.263256414560601e-14
+        }
+      },
+      "contact_cut": {
+        "U1.3": true,
+        "U1.4": true
+      },
+      "copper_loss_zero_aux": {
+        "conductors": {
+          "GND": {
+            "upper_w": 0.00020153067244611128,
+            "vertices": 56,
+            "witness_a": {
+              "J1.2": -0.21230116996505763,
+              "J1.4": 0.08,
+              "R1.2": 0.0034088277393820635,
+              "R6.2": 0.0015692368633545102,
+              "R7.2": 0.0015692368633545102,
+              "U2.8": 0.12575386849896653
+            }
+          },
+          "VCC": {
+            "upper_w": 0.0009105750176665875,
+            "vertices": 168,
+            "witness_a": {
+              "R3.1": -0.005753868498966537,
+              "R6.1": -0.0015692368633545102,
+              "U1.4": 0.1307319331017031,
+              "U2.24": -0.12340882773938207
+            }
+          },
+          "VEXT": {
+            "upper_w": 0.0002361338266470631,
+            "vertices": 2,
+            "witness_a": {
+              "J1.3": -0.08,
+              "R7.1": -0.0015692368633545102,
+              "U3.4": 0.08156923686335452
+            }
+          },
+          "VIN": {
+            "upper_w": 0.0007783918093466855,
+            "vertices": 4,
+            "witness_a": {
+              "J1.1": 0.21230116996505763,
+              "U1.6": -0.1307319331017031,
+              "U3.6": -0.08156923686335452
+            }
+          }
+        },
+        "scope": "Fixed copper only. Prescribed downstream pressure; zero auxiliary current. Excludes regulator, package, leakage and dynamic heat.",
+        "sum_independent_upper_w": 0.0021266313261064473
+      },
+      "detail_sha256": "ba6ffa59afb8250a8cd0f12c283520bc2f44f76bc5f1f7da264eb2285bd6965b",
+      "key": "6fee7d55edea19bf5b83a4fc4419f8698138ac66c0db698a7714319328b1864f",
+      "pressure": {
+        "VCC": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U1.3": [
+              -4.644531269864525e-13,
+              130.73193310170285
+            ],
+            "U1.4": [
+              -2.3222656349322626e-13,
+              130.73193310170308
+            ],
+            "U1.5": [
+              -163.31521134673486,
+              9.428065882002626e-14
+            ],
+            "U1.6": [
+              -130.73193310170308,
+              32.58327824503183
+            ],
+            "U1.8": [
+              -1.73858372228289,
+              7.339338562240107e-14
+            ],
+            "U1.9": [
+              -1.4352923364910666e-13,
+              1.7385837222829512
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.246589447823951,
+            "high_pins": [
+              "U1.7",
+              "U1.9"
+            ],
+            "low": 4.746426376574152,
+            "low_pins": [
+              "U1.7",
+              "U1.8"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.246589447823951,
+            "high_pins": [
+              "U1.5",
+              "U1.9"
+            ],
+            "low": 4.746426376574152,
+            "low_pins": [
+              "U1.6",
+              "U1.8"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3605326550500556,
+            "high_pins": [
+              "U2.9",
+              "S1.2",
+              "U1.3",
+              "U1.8"
+            ],
+            "low": 3.2265379513760677,
+            "low_pins": [
+              "U2.24",
+              "U2.8",
+              "U1.4",
+              "U1.9"
+            ]
+          },
+          "pressure_only_ma": 130.73193310170308,
+          "shared_per_stage_aux_allowance_supremum_a": 17.294110541092785
+        },
+        "VEXT": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U3.3": [
+              -2.2469958589265183e-14,
+              81.56923686335452
+            ],
+            "U3.4": [
+              -6.268420358302166e-14,
+              81.56923686335449
+            ],
+            "U3.5": [
+              -81.56923686335479,
+              -2.8979214357375767e-13
+            ],
+            "U3.6": [
+              -81.56923686335524,
+              -2.701663979376253e-13
+            ],
+            "U3.8": [
+              -6.842180394448804e-14,
+              0.6039081430807945
+            ],
+            "U3.9": [
+              -0.6039081430807901,
+              2.4091778636544117e-14
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.244671253892507,
+            "high_pins": [
+              "U3.7",
+              "U3.8"
+            ],
+            "low": 4.744557554539792,
+            "low_pins": [
+              "U3.7",
+              "U3.9"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.244671253892507,
+            "high_pins": [
+              "U3.5",
+              "U3.8"
+            ],
+            "low": 4.744557554539792,
+            "low_pins": [
+              "U3.6",
+              "U3.9"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3658963267902733,
+            "high_pins": [
+              "R7.1",
+              "R7.2",
+              "U3.3",
+              "U3.9"
+            ],
+            "low": 3.230878706396302,
+            "low_pins": [
+              "J1.3",
+              "J1.4",
+              "U3.4",
+              "U3.8"
+            ]
+          },
+          "pressure_only_ma": 81.56923686335452,
+          "shared_per_stage_aux_allowance_supremum_a": 12.615542472798953
+        }
+      },
+      "qualified": false,
+      "refinement": 4,
+      "status": "CONDITIONAL_ONLY",
+      "unverified": [
+        "B+S and SHDN current at actual VIN and loads",
+        "new capacitor leakage and pressure distribution",
+        "MCU operating ceiling, VBAT, external reference and return loading",
+        "feedback reference within terminal hull, passive package and individual contact ratings",
+        "temperature, mesh accuracy, package thermals, stability, startup and manufacturing"
+      ],
+      "vdduv": [
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.255072923936233,
+            1343.4633291076548
+          ],
+          "higher": "U2.9",
+          "lower": "U2.24",
+          "relaxed_uv": [
+            -2.9083864296990372e-08,
+            1343.4633291076548
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R5.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        },
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.28848155376273,
+            842.3990581506997
+          ],
+          "higher": "U2.9",
+          "lower": "U2.48",
+          "relaxed_uv": [
+            -2.9160505005233155e-08,
+            842.3990581506997
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R3.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conductors": {
+        "GND": {
+          "edges": 64947,
+          "native_residual_a": 9.812044130942356e-11,
+          "nodes": 32164,
+          "ports": 33,
+          "reciprocity_ohm": 5.637851296924623e-18,
+          "residual_a": 2.789224406996027e-11
+        },
+        "VCC": {
+          "edges": 65361,
+          "native_residual_a": 6.661338147750939e-15,
+          "nodes": 32552,
+          "ports": 24,
+          "reciprocity_ohm": 1.214306433183765e-17,
+          "residual_a": 9.863465599835308e-11
+        },
+        "VEXT": {
+          "edges": 28,
+          "native_residual_a": 7.771561172376096e-16,
+          "nodes": 27,
+          "ports": 5,
+          "reciprocity_ohm": 2.6020852139652106e-18,
+          "residual_a": 6.150635556423367e-14
+        },
+        "VIN": {
+          "edges": 23,
+          "native_residual_a": 1.0536131251424185e-16,
+          "nodes": 22,
+          "ports": 9,
+          "reciprocity_ohm": 6.938893903907228e-18,
+          "residual_a": 2.842170943040401e-14
+        }
+      },
+      "contact_cut": {
+        "U1.3": true,
+        "U1.4": true
+      },
+      "copper_loss_zero_aux": {
+        "conductors": {
+          "GND": {
+            "upper_w": 0.00020095786616093901,
+            "vertices": 56,
+            "witness_a": {
+              "J1.2": -0.21230116996505763,
+              "J1.4": 0.08,
+              "R1.2": 0.0034088277393820635,
+              "R6.2": 0.0015692368633545102,
+              "R7.2": 0.0015692368633545102,
+              "U2.8": 0.12575386849896653
+            }
+          },
+          "VCC": {
+            "upper_w": 0.0008825077863295287,
+            "vertices": 168,
+            "witness_a": {
+              "R3.1": -0.005753868498966537,
+              "R6.1": -0.0015692368633545102,
+              "U1.4": 0.1307319331017031,
+              "U2.24": -0.12340882773938207
+            }
+          },
+          "VEXT": {
+            "upper_w": 0.0002465560672277186,
+            "vertices": 2,
+            "witness_a": {
+              "J1.3": -0.08,
+              "R7.1": -0.0015692368633545102,
+              "U3.4": 0.08156923686335452
+            }
+          },
+          "VIN": {
+            "upper_w": 0.0007830160241194941,
+            "vertices": 4,
+            "witness_a": {
+              "J1.1": 0.21230116996505763,
+              "U1.6": -0.1307319331017031,
+              "U3.6": -0.08156923686335452
+            }
+          }
+        },
+        "scope": "Fixed copper only. Prescribed downstream pressure; zero auxiliary current. Excludes regulator, package, leakage and dynamic heat.",
+        "sum_independent_upper_w": 0.0021130377438376806
+      },
+      "detail_sha256": "fdc6e3eb123d1562607b7564ef1c6185b0ca757f61a3dcd0a850e41edae626f3",
+      "key": "58b462f707da5d6cb1352ebe8b81d54591e7ef9303c34383b77916920a3cf6f4",
+      "pressure": {
+        "VCC": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U1.3": [
+              5.805664087330657e-14,
+              130.73193310170305
+            ],
+            "U1.4": [
+              -0.0,
+              130.73193310170285
+            ],
+            "U1.5": [
+              -163.31521134673486,
+              9.428065882002626e-14
+            ],
+            "U1.6": [
+              -130.73193310170308,
+              32.58327824503183
+            ],
+            "U1.8": [
+              -1.6530652379806514,
+              -1.1876436625318412e-14
+            ],
+            "U1.9": [
+              -2.1174576371338202e-14,
+              1.6530652379806239
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.246592059955214,
+            "high_pins": [
+              "U1.7",
+              "U1.9"
+            ],
+            "low": 4.74642937747759,
+            "low_pins": [
+              "U1.7",
+              "U1.8"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.246592059955214,
+            "high_pins": [
+              "U1.5",
+              "U1.9"
+            ],
+            "low": 4.74642937747759,
+            "low_pins": [
+              "U1.6",
+              "U1.8"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3608760157847746,
+            "high_pins": [
+              "U2.9",
+              "S1.2",
+              "U1.3",
+              "U1.8"
+            ],
+            "low": 3.226753659623099,
+            "low_pins": [
+              "U2.24",
+              "U2.8",
+              "U1.4",
+              "U1.9"
+            ]
+          },
+          "pressure_only_ma": 130.73193310170308,
+          "shared_per_stage_aux_allowance_supremum_a": 17.0232813919611
+        },
+        "VEXT": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U3.3": [
+              -1.3362601384999383e-13,
+              81.56923686335443
+            ],
+            "U3.4": [
+              3.1028961995086285e-14,
+              81.56923686335458
+            ],
+            "U3.5": [
+              -81.56923686335476,
+              -9.401974282335179e-14
+            ],
+            "U3.6": [
+              -81.56923686335446,
+              -4.837506786807887e-13
+            ],
+            "U3.8": [
+              -6.771616386738641e-14,
+              0.7118176323530554
+            ],
+            "U3.9": [
+              -0.7118176323530183,
+              8.402955955090773e-14
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.244664767117589,
+            "high_pins": [
+              "U3.7",
+              "U3.8"
+            ],
+            "low": 4.7445027153662,
+            "low_pins": [
+              "U3.7",
+              "U3.9"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.244664767117589,
+            "high_pins": [
+              "U3.5",
+              "U3.8"
+            ],
+            "low": 4.7445027153662,
+            "low_pins": [
+              "U3.6",
+              "U3.9"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.365991188459048,
+            "high_pins": [
+              "R7.1",
+              "R7.2",
+              "U3.3",
+              "U3.9"
+            ],
+            "low": 3.2307454559419817,
+            "low_pins": [
+              "J1.3",
+              "J1.4",
+              "U3.4",
+              "U3.8"
+            ]
+          },
+          "pressure_only_ma": 81.56923686335452,
+          "shared_per_stage_aux_allowance_supremum_a": 12.821852969456907
+        }
+      },
+      "qualified": false,
+      "refinement": 4,
+      "status": "CONDITIONAL_ONLY",
+      "unverified": [
+        "B+S and SHDN current at actual VIN and loads",
+        "new capacitor leakage and pressure distribution",
+        "MCU operating ceiling, VBAT, external reference and return loading",
+        "feedback reference within terminal hull, passive package and individual contact ratings",
+        "temperature, mesh accuracy, package thermals, stability, startup and manufacturing"
+      ],
+      "vdduv": [
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.275727807837583,
+            1344.1960947932698
+          ],
+          "higher": "U2.9",
+          "lower": "U2.24",
+          "relaxed_uv": [
+            -2.8150688746067836e-08,
+            1344.1960947932698
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R5.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        },
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.24730869734444,
+            842.229376558039
+          ],
+          "higher": "U2.9",
+          "lower": "U2.48",
+          "relaxed_uv": [
+            -2.8239746105366705e-08,
+            842.229376558039
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R3.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "conductors": {
+        "GND": {
+          "edges": 64948,
+          "native_residual_a": 9.556979751849937e-11,
+          "nodes": 32165,
+          "ports": 33,
+          "reciprocity_ohm": 3.903127820947816e-18,
+          "residual_a": 2.7565283389208162e-11
+        },
+        "VCC": {
+          "edges": 65356,
+          "native_residual_a": 1.4959031565256711e-15,
+          "nodes": 32548,
+          "ports": 24,
+          "reciprocity_ohm": 1.5612511283791264e-17,
+          "residual_a": 9.940115397455429e-11
+        },
+        "VEXT": {
+          "edges": 28,
+          "native_residual_a": 7.771561172376096e-16,
+          "nodes": 27,
+          "ports": 5,
+          "reciprocity_ohm": 2.6020852139652106e-18,
+          "residual_a": 6.150635556423367e-14
+        },
+        "VIN": {
+          "edges": 23,
+          "native_residual_a": 1.0536131251424185e-16,
+          "nodes": 22,
+          "ports": 9,
+          "reciprocity_ohm": 6.938893903907228e-18,
+          "residual_a": 2.842170943040401e-14
+        }
+      },
+      "contact_cut": {
+        "U1.3": true,
+        "U1.4": true
+      },
+      "copper_loss_zero_aux": {
+        "conductors": {
+          "GND": {
+            "upper_w": 0.000201649371461815,
+            "vertices": 56,
+            "witness_a": {
+              "J1.2": -0.21230116996505763,
+              "J1.4": 0.08,
+              "R1.2": 0.0034088277393820635,
+              "R6.2": 0.0015692368633545102,
+              "R7.2": 0.0015692368633545102,
+              "U2.8": 0.12575386849896653
+            }
+          },
+          "VCC": {
+            "upper_w": 0.0009107065990320868,
+            "vertices": 168,
+            "witness_a": {
+              "R3.1": -0.005753868498966537,
+              "R6.1": -0.0015692368633545102,
+              "U1.4": 0.1307319331017031,
+              "U2.24": -0.12340882773938207
+            }
+          },
+          "VEXT": {
+            "upper_w": 0.0002465560672277186,
+            "vertices": 2,
+            "witness_a": {
+              "J1.3": -0.08,
+              "R7.1": -0.0015692368633545102,
+              "U3.4": 0.08156923686335452
+            }
+          },
+          "VIN": {
+            "upper_w": 0.0007830160241194941,
+            "vertices": 4,
+            "witness_a": {
+              "J1.1": 0.21230116996505763,
+              "U1.6": -0.1307319331017031,
+              "U3.6": -0.08156923686335452
+            }
+          }
+        },
+        "scope": "Fixed copper only. Prescribed downstream pressure; zero auxiliary current. Excludes regulator, package, leakage and dynamic heat.",
+        "sum_independent_upper_w": 0.0021419280618411147
+      },
+      "detail_sha256": "a3a29d5cb359549d71e49e6121a5632985ec37fb6937378ddfda4f048a82d80b",
+      "key": "d65b46dbcb2b163a256be5e50e68272ad933e1b16073c2f197c3dc82118bc905",
+      "pressure": {
+        "VCC": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U1.3": [
+              -4.644531269864525e-13,
+              130.73193310170285
+            ],
+            "U1.4": [
+              -2.3222656349322626e-13,
+              130.73193310170308
+            ],
+            "U1.5": [
+              -163.31521134673486,
+              9.428065882002626e-14
+            ],
+            "U1.6": [
+              -130.73193310170308,
+              32.58327824503183
+            ],
+            "U1.8": [
+              -1.7691954846035862,
+              1.575424715085146e-13
+            ],
+            "U1.9": [
+              -1.1117127450141487e-13,
+              1.7691954846035138
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.246588446866023,
+            "high_pins": [
+              "U1.7",
+              "U1.9"
+            ],
+            "low": 4.746425480529268,
+            "low_pins": [
+              "U1.7",
+              "U1.8"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.246588446866023,
+            "high_pins": [
+              "U1.5",
+              "U1.9"
+            ],
+            "low": 4.746425480529268,
+            "low_pins": [
+              "U1.6",
+              "U1.8"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.360532309640434,
+            "high_pins": [
+              "U2.9",
+              "S1.2",
+              "U1.3",
+              "U1.8"
+            ],
+            "low": 3.2265369175137204,
+            "low_pins": [
+              "U2.24",
+              "U2.8",
+              "U1.4",
+              "U1.9"
+            ]
+          },
+          "pressure_only_ma": 130.73193310170308,
+          "shared_per_stage_aux_allowance_supremum_a": 17.29596527680237
+        },
+        "VEXT": {
+          "aux_definition": "B+S=total regulator auxiliary current, independent box per stage, not a rating or a load authorization",
+          "contact_injection_ma_at_zero_aux": {
+            "U3.3": [
+              -1.3362601384999383e-13,
+              81.56923686335443
+            ],
+            "U3.4": [
+              3.1028961995086285e-14,
+              81.56923686335458
+            ],
+            "U3.5": [
+              -81.56923686335476,
+              -9.401974282335179e-14
+            ],
+            "U3.6": [
+              -81.56923686335446,
+              -4.837506786807887e-13
+            ],
+            "U3.8": [
+              4.455146192256214e-14,
+              0.7104028658349265
+            ],
+            "U3.9": [
+              -0.710402865834892,
+              1.1437418803499974e-14
+            ]
+          },
+          "enable_at_zero_aux": {
+            "high": 5.244660802623598,
+            "high_pins": [
+              "U3.7",
+              "U3.8"
+            ],
+            "low": 4.744498589619873,
+            "low_pins": [
+              "U3.7",
+              "U3.9"
+            ]
+          },
+          "ground_tie": {
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "required_review": "direct local connection and board ground",
+            "same_top_component": true,
+            "top_path_um": 1680
+          },
+          "input_at_zero_aux": {
+            "high": 5.244660802623598,
+            "high_pins": [
+              "U3.5",
+              "U3.8"
+            ],
+            "low": 4.744498589619873,
+            "low_pins": [
+              "U3.6",
+              "U3.9"
+            ]
+          },
+          "operating_max_ma": null,
+          "output_at_zero_aux": {
+            "high": 3.3659911683083386,
+            "high_pins": [
+              "R7.1",
+              "R7.2",
+              "U3.3",
+              "U3.9"
+            ],
+            "low": 3.2307486077403493,
+            "low_pins": [
+              "J1.3",
+              "J1.4",
+              "U3.4",
+              "U3.8"
+            ]
+          },
+          "pressure_only_ma": 81.56923686335452,
+          "shared_per_stage_aux_allowance_supremum_a": 12.564201424213485
+        }
+      },
+      "qualified": false,
+      "refinement": 4,
+      "status": "CONDITIONAL_ONLY",
+      "unverified": [
+        "B+S and SHDN current at actual VIN and loads",
+        "new capacitor leakage and pressure distribution",
+        "MCU operating ceiling, VBAT, external reference and return loading",
+        "feedback reference within terminal hull, passive package and individual contact ratings",
+        "temperature, mesh accuracy, package thermals, stability, startup and manufacturing"
+      ],
+      "vdduv": [
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.275713829983,
+            1344.1968085052508
+          ],
+          "higher": "U2.9",
+          "lower": "U2.24",
+          "relaxed_uv": [
+            -2.8369157580597878e-08,
+            1344.1968085052508
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R5.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        },
+        {
+          "cut": true,
+          "fixed_total_uv": [
+            24.247292036292784,
+            842.2291586901853
+          ],
+          "higher": "U2.9",
+          "lower": "U2.48",
+          "relaxed_uv": [
+            -2.846677814752164e-08,
+            842.2291586901853
+          ],
+          "worst_pressure_witness": {
+            "aux": {
+              "VCC": null,
+              "VEXT": null
+            },
+            "pick": {
+              "buttons@R10.1|R2.1|S2.1|U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "buttons@U1.3|U1.4": "U1.4",
+              "controller@U1.3|U1.4": "U1.4",
+              "controller@U2.24|U2.36|U2.48|U2.9": "U2.9",
+              "indicator_pulls@R3.1|R4.1|R5.1": "R3.1",
+              "indicator_pulls@U1.3|U1.4": "U1.4",
+              "preload@U1.3|U1.4": "U1.4",
+              "reference@U1.3|U1.4": "U1.4"
+            },
+            "short": {
+              "VCC": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "receipt_sha256": "26b6215138fd348a4400a97d1350ecdb9af2e4202fc85b5ec52659c33cb12e4b"
+}

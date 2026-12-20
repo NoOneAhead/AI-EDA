@@ -1,22 +1,54 @@
-# AI-EDA 0.71.0
+# AI-EDA 0.72.0
 
-AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
+AI-EDA 是供 AI 调用的离线 Rust 电路与 PCB 设计引擎。AI 在工程声明里决定电路拓扑、器件、端口和约束，内核展开网表、计算电气条件、布局布线并生成制造文件。可沿用原有中文需求入口。运行时无需图形界面、模型密钥、GPU 或其他 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.71.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.72.0) · [验收与成本](docs/validation-072.md) · [变更记录](CHANGELOG.md) · [研发记录](docs/development.md) · [分级规则](docs/acceptance-stages-060.md) · [v1.0 合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
-[开发分支 · 紧凑板布局与尺寸冲突](docs/edge-space.md) 新增[两层缓冲板](examples/composition/dense-filter.json)与[四层 RS‑485 节点](examples/composition/dense-node.json)，支持在落位前给出器件占用面积和板边下界。
+## 用声明生成和修改 PCB
 
-[开发分支 · MCP 修改简报](docs/review-cost.md) 复验 41 次局部修改，保留修订、风险和按需读取。日常五步调用回复 Token 减少 41.5%。
+在解压后的根目录运行以下命令，每次输出到新目录。源码环境可把 `./dist/aieda.exe` 换成 `./target/release/aieda.exe`。
 
-[开发分支 · 电阻额定功耗](docs/standard-dissipation.md) 用[带载分压示例](examples/composition/standard-dissipation.json)复验标称、端点和区间内部超限。
+```powershell
+./dist/aieda.exe hdi examples/composition/ladder.json --out demo-ladder
+./dist/aieda.exe hdi examples/composition/controller.json --out demo-controller
+./dist/aieda.exe hdi examples/composition/attached.json --out demo-capture
+```
 
-[开发分支 · 声明信号探点](docs/signal-access.md) 可指定网络、探测面和夹具禁入区。[双支路示例](examples/composition/signal-access.json) 同时约束容差与底面接入。[布局布线对照](docs/route-recovery.md) 保留紧凑板的失败和修复。
+|目的|输入与操作|
+|---|---|
+|自定义拓扑|从[阻容网络](examples/composition/ladder.json)开始，在 `hardware_project.brief.instances` 中声明本地料号或版本化模块。相同网名连接端口。见[器件和模块混用](docs/catalog-projects.md)及[组合原理](docs/composition.md)。|
+|扩展数字接口|参考[控制器、复位、调试和 RS-485](examples/composition/controller.json)，或[MCU、双路 ADC、CAN、RS-485](examples/composition/attached.json)。外设复用、供电和负载模型须完整。见[接口接入范围](docs/composition-attached.md)。|
+|改变物理约束|参考[紧凑板与板边容量](docs/edge-space.md)、[信号探点和禁入区](docs/signal-access.md)、[带载电阻的额定功耗](docs/standard-dissipation.md)和[不同铜厚及叠层的温升对照](docs/rail-screens.md)。|
+|局部修改和撤销|在一个 MCP 会话用 `review_open` 打开声明，提交 `review_move` 预览，按简报中的 `next` 确认或撤销。可按修订和报告摘要提取详情。见[修改成本](docs/review-cost.md)及[独立重放](docs/edit-verification.md)。|
 
-[开发分支 · 三块板的局部修改与回滚](docs/edit-verification.md) 两层采集、四层 MCU 和四层精密采集在同一程序上通过修改、冷算和回滚复验。精度结论限于声明工况。
+成功时先读简报的文件清单、`independent_review`、风险与下一步。目录中的 `request.json` 是工程简报输入，`source.json` 和 `schematic.json` 保存板源、网表和原理图，`design.json` 保存 PCB，`cam/` 包含 BOM、贴片坐标、Gerber、钻孔和工艺记录。按 `receipt.json` 核对文件摘要。没有写出文件时，按网络、端点或工况诊断修改原声明。[失败诊断](docs/composition-diagnostics.md)保留无法完成的例子。
 
-[开发分支 · 直接声明器件和模块](docs/catalog-projects.md) 可按料号、引脚和网名设计电路，沿用工程交付、分支修改和独立复核。支持[直流工作点与指定频点增益约束](docs/catalog-projects.md#同一工程的直流和交流约束)。
+交付候选保持 `review_only`。独立回读需用开发环境并绑定同一修订，见[整组复验](docs/validation-072.md)。器件支持范围受本地封装、引脚、电气模型和工艺数据约束。缺失证据和超限结果分别记录。实物、认证和生产放行均未完成。
 
-[开发实验 · 结构化模块组合与独立回读](docs/composition.md) 使用同一份开发程序复验双路、四路采集与排针扩展。当前便携包仍为 0.71.0。
+## 0.72 · 组合设计和独立回读
+
+公开十题 **L1 和 L2 均为 10/10，L3 为 6/10，L4 为 0/10**。两层采集、四层 MCU、多通道 ADC 三题已有局部修改、冷算与回滚证据。高速存储从上版严格通过 80/110 网进展到同版独立回读 110/110 网。快时钟角点超限、同网铜缝、封闭空腔和叠层缺证仍保留。USB、BGA 和综合板的制造缺证未关闭。
+
+固定 Windows 程序后，23 份组合声明各自生成可编辑工程与 CAM，分别通过六项独立数据检查。隔离重建程序重算得到相同的 500 份交付文件。组合实验单列，公开十题分母保持不变。未启封盲题。
+
+[存储总线从布通到控制器工程](docs/ddr-readback.md) · [同程序组合实验](output/v0.72.0/independent/composition.json) · [公开工程](output/v0.72.0/project72)
+
+<details>
+<summary>组合、布线与电热的分阶段实验，保留当次程序和失败记录</summary>
+
+[紧凑板布局与尺寸冲突](docs/edge-space.md) 新增[两层缓冲板](examples/composition/dense-filter.json)与[四层 RS‑485 节点](examples/composition/dense-node.json)，支持在落位前给出器件占用面积和板边下界。
+
+[MCP 修改简报](docs/review-cost.md) 复验 41 次局部修改，保留修订、风险和按需读取。日常五步调用回复 Token 减少 41.5%。
+
+[电阻额定功耗](docs/standard-dissipation.md) 用[带载分压示例](examples/composition/standard-dissipation.json)复验标称、端点和区间内部超限。
+
+[声明信号探点](docs/signal-access.md) 可指定网络、探测面和夹具禁入区。[双支路示例](examples/composition/signal-access.json) 同时约束容差与底面接入。[布局布线对照](docs/route-recovery.md) 保留紧凑板的失败和修复。
+
+[三块板的局部修改与回滚](docs/edit-verification.md) 两层采集、四层 MCU 和四层精密采集在同一程序上通过修改、冷算和回滚复验。精度结论限于声明工况。
+
+[直接声明器件和模块](docs/catalog-projects.md) 可按料号、引脚和网名设计电路，沿用工程交付、分支修改和独立复核。支持[直流工作点与指定频点增益约束](docs/catalog-projects.md#同一工程的直流和交流约束)。
+
+[开发实验 · 结构化模块组合与独立回读](docs/composition.md) 使用同一份开发程序复验双路、四路采集与排针扩展。
 
 [两层模块修改的确认耗时与热点来源](docs/composition-modules.md#两层模块修改的确认耗时与热点来源) 四组修改都通过独立回读、冷算和撤销。双路改四路的确认从 84.76 秒降至 0.36 秒。四路 80 mA 与双路加 CAN 仍超温。
 
@@ -42,7 +74,9 @@ AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功
 
 [多工况电热复核](docs/composition-solver.md) 在已有预算内并行计算独立工况。四路 ADC 加 CAN 的 8 次日常调用从 159.88 秒降至 67.90 秒，双路从 62.01 秒降至 28.23 秒。保留不同并发度的 CPU、内存、完整求解输出对照及热超限反例。
 
-[总线换孔与回流约束开发实验](docs/bus-routing.md#缩短-a8-并保留地脚路径) 复用 `hardware_project` 和 `brief.coupled`。A8 含孔壁的导体路径由 45.69 缩至 21.94 mm，通孔由 5 个减至 3 个。单对和三对声明均冷算到 107/110 网，90 对配长通过。A10、A12、BA2 仍开路。保留工艺冲突、预算回滚和回流风险记录，尚未进入便携包。
+[总线换孔与回流约束开发实验](docs/bus-routing.md#缩短-a8-并保留地脚路径) 复用 `hardware_project` 和 `brief.coupled`。A8 含孔壁的导体路径由 45.69 缩至 21.94 mm，通孔由 5 个减至 3 个。单对和三对声明均冷算到 107/110 网，90 对配长通过。当时 A10、A12、BA2 仍开路。保留工艺冲突、预算回滚和回流风险记录。[后续修复和剩余缺口](docs/ddr-readback.md)单列。
+
+</details>
 
 ## 0.71 · 八层混合接口板的引脚与供电路径
 

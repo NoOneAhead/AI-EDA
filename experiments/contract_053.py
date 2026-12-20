@@ -250,7 +250,7 @@ def thermal(folder, heat, idx, src, trial, exe, routes):
     return margins
 
 
-def verify_report(live, stored, *, legacy=False):
+def verify_report(live, stored, *, legacy=False, generation=53):
     # The native parser returns the rejected field and lists the allowed keys.
     # Match the reason for each mutation, not just the presence of ten labels.
     original = "E_HDI project accepts only original intent"
@@ -272,6 +272,10 @@ def verify_report(live, stored, *, legacy=False):
         different_board=absent,
         false_success=absent,
     )
+    # The schema comes from the independent replay, never the claimed
+    # error. Do not accept a previous parser's reply for a newer project.
+    if generation >= 72 and not legacy:
+        reasons["coordinates"] += ", `diagnostic`"
     if legacy:
         for kind in ("foreign_copper", "duplicate_match", "different_board", "false_success"):
             del reasons[kind]

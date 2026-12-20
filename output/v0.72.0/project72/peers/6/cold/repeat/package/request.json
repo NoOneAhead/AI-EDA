@@ -1,0 +1,1 @@
+{"layers":4,"op":"hardware_brief","size_mm":[66,40],"stage":"review","text":"5 V ±5% 输入，3.3 V 逻辑两路独立。经典 CAN 1 Mbit/s、半双工 RS-485 1 Mbit/s，分别引出端子并允许独立接入或移除 120 Ω ±1% 终端，提供方向控制及上电默认接收状态。"}

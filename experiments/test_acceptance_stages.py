@@ -22,6 +22,22 @@ PROJECT = Path("output/v0.59.0/project59")
 
 
 class ArchiveBinding(unittest.TestCase):
+    def test_parser_rejection_is_specific_to_release(self):
+        from contract_053 import verify_report
+
+        old = read("output/v0.71.0/project71/contract.json")
+        live = {k: v for k, v in old.items() if k != "rejections"}
+        recent = deepcopy(old)
+        recent["rejections"]["coordinates"] += ", `diagnostic`"
+        for generation, expected, wrong in [(71, old, recent), (72, recent, old)]:
+            self.assertIs(verify_report(live, expected, generation=generation), live)
+            with self.assertRaisesRegex(ValueError, "negative control"):
+                verify_report(live, wrong, generation=generation)
+            forged = deepcopy(expected)
+            forged["rejections"]["coordinates"] += ", `board`"
+            with self.assertRaisesRegex(ValueError, "negative control"):
+                verify_report(live, forged, generation=generation)
+
     def test_capture_matrix_and_wire_exponents(self):
         import hashlib
         import capture_heat

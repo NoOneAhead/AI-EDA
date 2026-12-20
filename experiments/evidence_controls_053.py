@@ -10,7 +10,7 @@ from thermal_corner_053 import bind
 from mcu_export_053 import generate
 
 
-def verify(root):
+def verify(root, *, generation=53):
     rejected = {}
 
     def reject(kind, test):
@@ -23,7 +23,7 @@ def verify(root):
 
     stored = read(root / "contract.json")
     live = {k: v for k, v in stored.items() if k != "rejections"}
-    verify_report(live, stored)
+    verify_report(live, stored, generation=generation)
     for key, value in dict(
         routes_sha256="0" * 64,
         groups={},
@@ -35,7 +35,7 @@ def verify(root):
         rejections={},
     ).items():
         changed = dict(stored, **{key: value})
-        reject(key, lambda: verify_report(live, changed))
+        reject(key, lambda: verify_report(live, changed, generation=generation))
 
     initial = root / "cold/initial/package"
     idx = read(initial / "receipt.json")
@@ -107,6 +107,8 @@ def verify(root):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    result = verify(root)
+    name = root.name.removeprefix("project")
+    generation = int(sys.argv[2]) if len(sys.argv) > 2 else int(name) if name.isdecimal() else 53
+    result = verify(root, generation=generation)
     save(root / "controls.json", result)
     print(len(result["rejections"]), "evidence substitutions rejected")
