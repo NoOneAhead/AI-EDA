@@ -2976,9 +2976,18 @@ def _corner_archive(root, api, plan, summary):
 
 
 def two_face_check(root, api):
+    if (root / 'pairs/freeze.json').is_file():
+        from module_operator import audit
+        return audit(root, api)
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("component_values") or plan.get("series_values"):
+        import module_values
+        return module_values.audit(root, api)
+    if plan.get("two_sheet_shunts"):
+        import module_capture
+        return module_capture.bridge_audit(root, api)
     if plan.get("thermal_profiles"):
         import module_capture
         return module_capture.thermal_audit(root, api)

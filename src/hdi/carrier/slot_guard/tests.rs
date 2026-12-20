@@ -194,3 +194,17 @@ fn widening_must_cover_the_entire_void_not_just_the_seed() {
     assert!(!cleared.fills_removed(&old, 4, stroke(170)));
     assert!(cleared.fills_removed(&old, 1, stroke(170)));
 }
+#[test]
+fn an_end_cap_tangent_to_a_slot_is_not_full_coverage() {
+    use super::Openings;
+    let old = Openings {
+        slits: vec![(1, Pt(0, 100))],
+        ..Default::default()
+    };
+    let after = Openings::default();
+    let cap = |width| Shape::stroke(Pt(0, 0), Pt(800, 0), width);
+    assert!(!after.fills_removed(&old, 1, cap(200)));
+    assert!(!after.fills_removed(&old, 1, cap(204)));
+    assert!(!after.fills_removed(&old, 2, cap(210)));
+    assert!(after.fills_removed(&old, 1, cap(210)));
+}

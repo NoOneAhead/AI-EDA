@@ -21,13 +21,19 @@ impl Openings {
     // of a void. Width changes only add copper. Require full coverage of
     // each disappearing region, including its uncertain boundary cells.
     pub fn fills_removed(&self, old: &Self, layer: usize, stroke: Shape) -> bool {
-        old.cavities.iter().all(|key| {
-            self.cavities.contains(key)
-                || (layer == key.0
-                    && old.cells.get(key).is_some_and(|cells| {
-                        !cells.is_empty() && cells.iter().all(|&p| pocket::full(stroke, p))
-                    }))
-        })
+        // A tangent end cap can hide the slit from the nearest-point
+        // check while leaving a crescent trapped between the land and bend.
+        // Keep the same full-cell overlap required for a sealed region.
+        old.slits
+            .iter()
+            .all(|&(l, p)| self.slits.contains(&(l, p)) || (layer == l && pocket::full(stroke, p)))
+            && old.cavities.iter().all(|key| {
+                self.cavities.contains(key)
+                    || (layer == key.0
+                        && old.cells.get(key).is_some_and(|cells| {
+                            !cells.is_empty() && cells.iter().all(|&p| pocket::full(stroke, p))
+                        }))
+            })
     }
     pub fn improves(&self, old: &Self) -> bool {
         let count = |s: &Self| s.slits.len() + s.cavities.len();

@@ -3,6 +3,8 @@
 use super::*;
 pub(in crate::hdi) mod process;
 mod repair;
+mod revalue;
+pub(super) use revalue::reuse_routes;
 type Link = (String, String, i32, i32);
 type Near = (String, String, i32);
 fn owner(pin: &str) -> &str {
@@ -297,6 +299,14 @@ struct Job<'a> {
     lib: &'a Value,
 }
 impl Job<'_> {
+    fn spread(&self, b: &Board, missed: &[String]) -> bool {
+        missed.iter().any(|key| {
+            b.nets.get(key).is_some_and(|g| {
+                g.iter()
+                    .any(|&i| inside(&self.d, owner(&b.pins[i].id), self.zone))
+            })
+        })
+    }
     fn place(&self, hints: &Guidance, next: &mut Guidance) -> V {
         let spread = hints.spread;
         let (_, xtal) = pair(&self.d)?;
@@ -631,13 +641,7 @@ pub(in crate::hdi) fn layout(
                 }
             }
             let missed: Vec<String> = parse(&v["open"])?;
-            next.spread = (recover && next.spread)
-                || missed.iter().any(|key| {
-                    b.nets.get(key).is_some_and(|g| {
-                        g.iter()
-                            .any(|&i| inside(&job.d, owner(&b.pins[i].id), job.zone))
-                    })
-                });
+            next.spread = (recover && next.spread) || job.spread(&b, &missed);
             finalize(&board, &mut v, &json!(job.links), recover)?;
             let repairs_for_pass = v
                 .get("repairs")

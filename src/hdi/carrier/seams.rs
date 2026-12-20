@@ -587,7 +587,15 @@ pub(super) fn share(b: &Board, r: &Run, issues: &slot_guard::Openings) -> Vec<(R
     }
     let mut out = vec![];
     let mut seen = Set::new();
-    for &(l, p) in &issues.slits {
+    // The traces on one face can already cover the narrow opening. The
+    // two barrels still cross both faces, so look for a common stem on
+    // either side, retaining the original order for same-face candidates.
+    for (l, p) in issues
+        .slits
+        .iter()
+        .copied()
+        .chain(issues.slits.iter().map(|&(l, p)| (3 - l, p)))
+    {
         let close: Vec<_> = r
             .vias
             .iter()
@@ -618,20 +626,38 @@ pub(super) fn share(b: &Board, r: &Run, issues: &slot_guard::Openings) -> Vec<(R
                 {
                     continue;
                 }
-                for path in eco::local::paths(keep.at, target, l) {
-                    let mut trial = replace(r, &cut, &path);
-                    trial.vias.remove(i);
-                    if trial.length() < r.length()
-                        && simple_tree(
-                            &trial
-                                .lines
-                                .iter()
-                                .copied()
-                                .filter(|e| e.2 == l)
-                                .collect::<Vec<_>>(),
-                        )
-                    {
-                        out.push((trial, old.at, keep.at));
+                // Rejoining at a very short first elbow can double back on
+                // the same trace. Admit the next few elbows on that arm,
+                // stopping before any junction, barrel or terminal.
+                let mut anchors = vec![(target, cut.clone())];
+                if let Some((_, arm)) = stem(b, r, old.at, l) {
+                    let mut point = target;
+                    let mut removed = cut.clone();
+                    for &next in arm.iter().skip(1).take(3) {
+                        let Some(p) = opposite(r.lines[next], point) else {
+                            break;
+                        };
+                        removed.push(next);
+                        anchors.push((p, removed.clone()));
+                        point = p;
+                    }
+                }
+                for (target, cut) in anchors {
+                    for path in eco::local::paths(keep.at, target, l) {
+                        let mut trial = replace(r, &cut, &path);
+                        trial.vias.remove(i);
+                        if trial.length() < r.length()
+                            && simple_tree(
+                                &trial
+                                    .lines
+                                    .iter()
+                                    .copied()
+                                    .filter(|e| e.2 == l)
+                                    .collect::<Vec<_>>(),
+                            )
+                        {
+                            out.push((trial, old.at, keep.at));
+                        }
                     }
                 }
             }
@@ -1179,5 +1205,51 @@ mod signal_tests {
             (Pt(6000, 0), Pt(8000, 2000), 1),
             (Pt(6000, 0), Pt(8000, 0), 1)
         ]));
+    }
+
+    #[test]
+    fn two_faces_share_a_barrel_without_crossing_the_common_branch() {
+        let data = std::fs::read(
+            "output/composition-modules/rail-copper/before/loaded/package/source.json",
+        )
+        .unwrap();
+        let d: Value = serde_json::from_slice(&data).unwrap();
+        let s = &d["solution"];
+        let b = Board::compile(parse(&s["board"]).unwrap(), &library().unwrap()).unwrap();
+        let routes: Vec<Run> = parse(&s["routes"]).unwrap();
+        let w = route::replay(&b, &routes).unwrap();
+        let (idx, leg) = routes
+            .iter()
+            .enumerate()
+            .find(|(_, r)| s["process_search"]["after"].get(&r.net).is_some())
+            .unwrap();
+        let pending = slot_guard::survey(&w, &leg.net).unwrap();
+        let [(face, _)] = pending.slits.as_slice() else {
+            panic!("one face pending")
+        };
+        let mut repaired = None;
+        for (new, removed, kept) in share(&b, leg, &pending) {
+            assert_eq!(new.vias.len() + 1, leg.vias.len());
+            assert!(!new.vias.iter().any(|v| v.at == removed));
+            assert!(new.vias.iter().any(|v| v.at == kept));
+            let mut trial = routes.clone();
+            trial[idx] = new;
+            if let Ok(world) = route::replay(&b, &trial)
+                && slot_guard::survey(&world, &leg.net).unwrap().clear()
+                && pocket::safe(&b, &trial, &d["bypass"]).is_ok()
+            {
+                repaired = Some((removed, kept));
+                break;
+            }
+        }
+        let (removed, kept) = repaired.unwrap();
+        let junction = |p| stem(&b, leg, p, *face).unwrap().0;
+        assert_eq!(junction(removed), junction(kept));
+        let mut guarded = leg.clone();
+        guarded.vias[0].vip = true;
+        assert!(share(&b, &guarded, &pending).is_empty());
+        let mut wider = leg.clone();
+        wider.width_um.insert(0, b.width(&leg.net) + 50);
+        assert!(share(&b, &wider, &pending).is_empty());
     }
 }

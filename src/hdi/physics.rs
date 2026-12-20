@@ -153,13 +153,14 @@ pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
         b.fixed_barrels().is_empty(),
         "use rail_audit for component barrels",
     )?;
-    thermal_step(b, runs, q, None)
+    thermal_step(b, runs, q, None, None)
 }
 fn thermal_step(
     b: &Board,
     runs: &[Run],
     q: &Value,
     mut cache: Option<&mut Option<crate::physics::FixedHeat>>,
+    pool: Option<&crate::physics::HeatPool>,
 ) -> V {
     let c: Conditions = parse(q)?;
     require(
@@ -389,7 +390,12 @@ fn thermal_step(
         }
     }
     if let Some(target) = cache {
-        *target = Some(crate::physics::FixedHeat::new(watts, sink, &edges)?);
+        let sheet = pool
+            .filter(|_| b.n() == 2 && c.heat_model == HeatModel::Slices)
+            .map(|p| (p, nx, ny));
+        *target = Some(crate::physics::FixedHeat::assemble(
+            watts, sink, &edges, sheet,
+        )?);
         return Ok(Value::Null);
     }
     let total = watts.iter().sum::<f64>();

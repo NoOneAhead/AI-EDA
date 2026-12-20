@@ -68,11 +68,17 @@ impl RailOperator {
     }
 }
 
+pub(crate) use grid::separator::HeatPool;
+enum HeatOperator {
+    Iterative(Box<grid::Cached>),
+    Sheet(std::sync::Arc<grid::separator::Sheet>),
+}
+
 /// Immutable conductances and boundary conditions for one board and mesh.
 /// Only the RHS changes during fixed-power electrothermal iterations.
 pub(crate) struct FixedHeat {
     grid: Grid,
-    operator: grid::Cached,
+    operator: HeatOperator,
     device: Vec<f64>,
     warm: Option<Vec<f64>>,
 }
@@ -82,12 +88,30 @@ impl FixedHeat {
         sink: Vec<f64>,
         edges: &[(usize, usize, f64)],
     ) -> Res<Self> {
+        Self::assemble(device, sink, edges, None)
+    }
+    pub(crate) fn assemble(
+        device: Vec<f64>,
+        sink: Vec<f64>,
+        edges: &[(usize, usize, f64)],
+        sheet: Option<(&HeatPool, usize, usize)>,
+    ) -> Res<Self> {
+        if device.len() != sink.len() {
+            return Err("E_THERMAL dimension".into());
+        }
         let mut grid = Grid::new(sink.len());
         grid.shunt = sink;
         for &(a, z, g) in edges {
             grid.edge(a, z, g);
         }
-        let operator = grid.cache()?;
+        let direct = match sheet {
+            Some((pool, nx, ny)) => pool.get(&grid, nx, ny)?,
+            None => None,
+        };
+        let operator = match direct {
+            Some(op) => HeatOperator::Sheet(op),
+            None => HeatOperator::Iterative(Box::new(grid.cache()?)),
+        };
         Ok(Self {
             grid,
             operator,
@@ -112,10 +136,15 @@ impl FixedHeat {
         for ((p, &u), &v) in self.grid.rhs.iter_mut().zip(&self.device).zip(heat) {
             *p = u + v
         }
-        let field = self
-            .grid
-            .cached(&self.operator, self.warm.as_deref(), 1e-10, 4000)?;
+        let warm = self.warm.as_deref();
+        let field = match &self.operator {
+            HeatOperator::Iterative(op) => self.grid.cached(op, warm, 1e-10, 4000)?,
+            HeatOperator::Sheet(op) => op.solve(&self.grid, warm, 1e-10)?,
+        };
         let mut stats = field.stats();
+        if matches!(self.operator, HeatOperator::Sheet(_)) {
+            stats["method"] = json!("nested_dissection_cholesky");
+        }
         stats["warm"] = json!(self.warm.is_some());
         let balance = self.grid.rhs.iter().sum::<f64>()
             - self
