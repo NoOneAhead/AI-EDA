@@ -37,6 +37,39 @@ def plan():
     return cases, edits, misses
 
 
+def series_changes():
+    import module_series as series
+    import module_trials as trials
+
+    source, updates, _ = series.plan()
+
+    def change(name, value):
+        return dict(op="set", id=name, param="mpn", value="CRCW0805" + value + "FKEA")
+
+    cases = {k: source[k] for k in ("group", "three", "second")}
+    edits = {
+        "revalue": updates["revalue"],
+        "change_two": ("three", [change("top", "2K20"), change("section", "1K80")]),
+        "change_both": ("second", [change("bottom", "3K30"), change("lead", "2K20")]),
+    }
+    for k, (parent, steps) in edits.items():
+        cases[k] = trials.patched(cases[parent], steps)
+    misses = {
+        "unrated": ("second", [change("top", "120R")], "E_MODULE_MODEL"),
+        "overload": (
+            "three",
+            [
+                change("top", "33R0"),
+                dict(op="bind", id="top", port="2", net="GND"),
+                dict(op="remove", id="section"),
+                dict(op="remove", id="bottom"),
+            ],
+            "E_MODULE_POWER",
+        ),
+    }
+    return cases, edits, misses
+
+
 def files(folder):
     return {
         p.relative_to(folder).as_posix(): sha(p)
@@ -46,10 +79,15 @@ def files(folder):
 
 
 def audit(root, api):
-    cases, edits, misses = plan()
     before = root / "before"
     frozen, current = [read(r / "freeze.json") for r in (before, root)]
-    assert frozen["component_values"] and frozen["frozen"] != current["frozen"]
+    series = frozen.get("series_values", False)
+    if series is True:
+        assert "component_values" not in frozen
+    else:
+        assert "series_values" not in frozen and frozen["component_values"] is True
+    cases, edits, misses = series_changes() if series else plan()
+    assert frozen["frozen"] != current["frozen"]
     assert (
         frozen
         | {"frozen": frozen["frozen"] | {"executable": current["frozen"]["executable"]}}
@@ -110,30 +148,49 @@ def audit(root, api):
             before_ms=x["transport"][1]["ms"],
             after_ms=y["transport"][1]["ms"],
         )
-    new["pairs"] = verified_pairs(root)
+    new["pairs"] = verified_pairs(root, edits)
+    if series:
+        import module_series
+
+        earlier, latest = [
+            module_series.currents(p, api, cases) for p in (before, root)
+        ]
+        assert earlier == latest
+        for key, (parent, _) in edits.items():
+            assert len(latest[key]) == len(latest[parent]) == 4
+            for x, y in zip(latest[key], latest[parent], strict=True):
+                assert x["nets"] == y["nets"] == 2 and x["copper_w"] != y["copper_w"]
+        new["current_cases"] = sum(map(len, latest.values()))
     return dict(new, edits=result)
 
 
-def study(root, api, exe, before):
+def study(root, api, exe, before, *, series=False):
+    tests = series_changes() if series else plan()
+    metadata = {"series_values": True} if series else {"component_values": True}
     for dest, binary in [(root, exe), (root / "before", before)]:
-        ranges.execute(dest, api, binary, *plan(), component_values=True)
+        ranges.execute(dest, api, binary, *tests, **metadata)
+        if series:
+            import module_series
+
+            module_series.currents(dest, api, tests[0], binary)
     preview_pairs(
         api,
         dict(before=root / "before", after=root),
         dict(before=before, after=exe),
         root / "pairs",
+        tests,
     )
     return audit(root, api)
 
 
-def preview_pairs(api, inputs, engines, dest):
+def preview_pairs(api, inputs, engines, dest, tests):
     from contextlib import ExitStack
     import branch_048
     import subprocess
     import psutil
     from common_024 import save
 
-    plan_inputs, changes, _ = plan()
+    plan_inputs, changes, _ = tests
     dest.mkdir(exist_ok=True, parents=True)
 
     def seconds(task):
@@ -221,11 +278,11 @@ def preview_pairs(api, inputs, engines, dest):
         save(target, stats)
 
 
-def verified_pairs(root):
+def verified_pairs(root, edits):
     from statistics import mean
 
     result = {}
-    for key in plan()[1]:
+    for key in edits:
         steps = read(root / "pairs" / (key + ".json"))
         for row, kind in zip(
             steps, ("before", "after", "after", "before"), strict=True

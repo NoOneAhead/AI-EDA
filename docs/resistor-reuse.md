@@ -36,3 +36,32 @@ python -B -c "import sys;sys.path.insert(0,'experiments');from pathlib import Pa
 ```
 
 首条沿用模块实验统一复核入口，板层数取各声明。第二条需要分别用本次和前一提交编译的程序及对应数据，目标目录应为新目录。
+
+## 串联支路改值能否复用布局
+
+[六份设计](../output/composition-modules/series-values)沿用[串联支路](series-networks.md)和上文的布局复用规则。三次修改只改变指定电阻的型号。电源工况、热源、原理图和 BOM 重新计算，端点分区及走线未变。下表的电流是最高 VCC 和初始容差下的全部附加支路电流，功率为支路合计。每只电阻的独立发热上界另算，膜温仍为 UNKNOWN。
+
+|四层采集板|修改|电流 mA|功率 mW|文件数|
+|---|---|---:|---:|---:|
+|[两条含 boot 电阻的支路](../output/composition-modules/series-values/revalue/edit/session.json)|上臂 4.7 kΩ 改 330 Ω|0.545681 → 0.644486|1.854771 → 2.190610|24|
+|[三段串联](../output/composition-modules/series-values/change_two/edit/session.json)|前两段 1、4.7 kΩ 改 2.2、1.8 kΩ|0.512438 → 0.686667|1.741776 → 2.333980|24|
+|[CAN、RS-485 与两条独立支路](../output/composition-modules/series-values/change_both/edit/session.json)|各改一只，1、4.7 kΩ 改 3.3、2.2 kΩ|2.319006 → 1.871366|7.882301 → 6.360774|25|
+
+[对照程序](../output/composition-modules/series-values/before/freeze.json) `042c48b00729f7d16541c183b79179c8de7ef483927887c072056bd225784ad5` 与[合并程序](../output/composition-modules/series-values/freeze.json) `912040614f2bbdfc506b6925e43960c960fc6df7c0f59d9f5cc5cdc1fb47bd08` 共用 353 份 JSON。每个程序的六次直接交付和三次会话修改均通过六项独立复核。三次修改都复验了冷算和回滚。每个程序六次直接交付的 152 个文件与各自冷算完全一致。两程序对同一声明生成的全部包文件也一致。24 个工况中，SciPy 对支路内部的 48 个网络单独复算，未覆盖供电平面。两种拒绝分别是缺少匹配的额定证据和超过单件功率上限，直接调用和会话预览均拒绝。未验证整机运行。开发实验不进入公开题分母。
+
+[交错对照](../output/composition-modules/series-values/pairs)每项在已打开的 MCP 会话里按旧、新、新、旧各做一次同输入预览。下表为各自两次均值。机器同时在运行发布回归，单次耗时波动较大。三段串联的第二次旧版 CPU 时间为 56.88 秒，低于两次新版，仍计入均值。
+
+|预览|请求与应答字节|o200k_base Token|CPU 秒|墙钟秒|
+|---|---:|---:|---:|---:|
+|单件|3714 → 3737|1204 → 1210|121.63 → 104.81|54.704 → 34.878|
+|同一支路两件|3882 → 3905|1243 → 1249|68.05 → 60.29|33.332 → 16.642|
+|两条支路各一件|3985 → 4008|1258 → 1264|91.74 → 55.30|35.827 → 15.725|
+
+完整实验按程序分时执行。日常 CLI 各 6 次，18586 → 18538 字节，6250 → 6238 Token，212.532 → 164.973 秒。三组 MCP 操作各 18 次，43463 → 43599 字节，14543 → 14579 Token，247.973 → 106.614 秒。详细冷算各 6 次，190383 → 190335 字节，73143 → 73131 Token，337.069 → 145.559 秒。修改重放各 3 次，均为 9199 字节、3361 Token，262.439 → 148.234 秒。交付与编辑独立复核另计 19.173 → 16.980、11.209 → 8.329 秒。分时数据只记录成本，不能单独归因于布局复用。
+
+本次将已有电阻布局复用、串联支路和两层热求解合到同一程序。相对合并后的代码，通用与板型专用 Rust 均无新增，复用验证编排，Python +67/−10。调试测试 900 项通过，1 项忽略，格式与 Clippy 通过。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/series-values
+python -B -c "import sys;sys.path.insert(0,'experiments');from pathlib import Path as P;import composition as api,module_values as v;print(v.study(P('build/test-series-values'), api, P('target/release/aieda.exe'), P('build/prior/aieda.exe'),series=True))"
+```
