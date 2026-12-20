@@ -1,0 +1,8 @@
+ref,x_um,y_um,face,ccw_after_mirror
+drive_J,5400,18900,T,90
+link_JU,44600,19000,T,270
+phy_line_CB,28740,12520,T,270
+phy_line_J3,25000,4750,T,180
+phy_line_R6,21635,17945,T,270
+phy_line_U3,25635,16220,T,270
+power_J1,25000,33250,T,0

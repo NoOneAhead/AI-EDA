@@ -152,6 +152,7 @@ impl State {
         )?;
         require(design["key"] == index["board"], "package key")?;
         let mut screen = impact::screen(&full["review"]);
+        brief::modules::transfer::shunt::summarize(&full["design"]["port"], &mut screen);
         // The post-access mesh belongs to this revision. Never copy the old
         // peak across a physical edit which only solved the nominal cases.
         if index["engine"] == "mixed_capture" {
@@ -198,6 +199,7 @@ impl State {
                     r["thermal_sensitivity"] = json!({"status":"UNKNOWN","mesh_qualified":false});
                 }
             }
+            brief::modules::transfer::shunt::summarize(&self.design["port"], &mut r);
             if let Some(t) = self.screen.get("precision") {
                 r["precision"] = t.clone();
             }
@@ -691,9 +693,12 @@ impl Branch {
                 r["ok"] = json!(false);
                 r["committed"] = json!(false);
                 r["rejection"] = json!(reason);
-                if reason.starts_with("E_MODULE_") || reason.starts_with("E_AUTO ") {
+                if reason.starts_with("E_MODULE_")
+                    || reason.starts_with("E_MODULE ")
+                    || reason.starts_with("E_AUTO ")
+                {
                     let mut d = crate::edit::error(&reason);
-                    d.as_object_mut().unwrap().remove("error");
+                    r["rejection"] = d.as_object_mut().unwrap().remove("error").unwrap();
                     r["diagnostic"] = d;
                 }
                 r["blocked"] = json!(meter.blocked);

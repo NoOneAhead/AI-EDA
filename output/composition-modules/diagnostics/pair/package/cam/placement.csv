@@ -1,0 +1,7 @@
+ref,x_um,y_um,face,ccw_after_mirror
+fa_first_C1,9225,13730,T,270
+fa_first_R1,13850,15270,T,180
+fb_first_C1,11225,13730,T,270
+fb_first_R1,18800,15200,T,180
+sink_J,5000,14000,T,270
+source_J,35000,14000,T,270

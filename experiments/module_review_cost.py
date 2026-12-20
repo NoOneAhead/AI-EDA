@@ -88,7 +88,7 @@ class Record:
         assert len(self.rows) == len(self.tape)
 
 
-def session(c, q, changes, *, extra=False, guards=False, diff=True, explicit=True):
+def session(c, q, changes, *, extra=False, guards=False, diff=True, explicit=True, before_preview=None):
     log = {}
 
     def frame(name, query):
@@ -109,6 +109,8 @@ def session(c, q, changes, *, extra=False, guards=False, diff=True, explicit=Tru
 
     a = frame("opened", dict(op="review_open", package=q))
     base = a["revision"]
+    if before_preview:
+        before_preview(c, a)
     step = dict(changes=changes, **{"from": base})
     b = frame("preview", dict(op="review_move", step=step, preview=True))
     rev = b["revision"]

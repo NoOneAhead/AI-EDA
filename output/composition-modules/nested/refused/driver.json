@@ -1,0 +1,1 @@
+{"reply":{"code":"E_HDI","error":"E_HDI unknown module option","hint":"Check the referenced declaration, identifiers and units","location":null,"status":"error"},"cost":{"seconds":0.019861599954310805,"input_bytes":1076,"input_tokens":365,"output_bytes":153,"output_tokens":35},"input_sha256":"0759ecda83fc6c61e6f77f729eeec092a61ff895dfef874aeb8df3ec00243039"}

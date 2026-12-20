@@ -1,0 +1,1 @@
+{"instances":[{"bind":{"GND":"GND","P":"INPUT","Q":"CENTRE"},"id":"ext","module":"edge","requires":"=1.0.0"},{"bind":{"GND":"GND","MID":"CENTRE","VREF":"INPUT"},"id":"ref","module":"divider","requires":"=1.0.0"}],"layers":2,"op":"hardware_brief","size_mm":[40,28],"stage":"review"}

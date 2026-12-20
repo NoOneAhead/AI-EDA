@@ -2,7 +2,9 @@
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
 pub(in crate::hdi) mod access;
+mod declaration;
 mod leaf;
+pub(in crate::hdi) use leaf::binding_key;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
 pub(in crate::hdi) mod transfer;
@@ -45,33 +47,12 @@ fn resolve(instances: &Value) -> V {
                         "id" | "module" | "requires" | "bind" | "params" | "mux"
                     )
                 })
-            }) && instance.get("params").is_none_or(|v| {
-                v.as_object().is_some_and(|p| {
-                    p.values().all(|x| {
-                        x.is_number()
-                            || x.is_string()
-                            || (x["value"].is_number()
-                                && x["unit"].is_string()
-                                && x.as_object().is_some_and(|a| a.len() == 2))
-                    })
-                })
             }),
-            "module declaration or quantity",
+            "module declaration",
         )?;
         let name = text(instance, "module")?;
         let mut def = hierarchy::library(name, text(instance, "requires")?)?;
-        // Only accept literal library choices. Never pass a string expression
-        // through the public parameter boundary.
-        for (k, raw) in instance["params"].as_object().into_iter().flatten() {
-            if raw.is_string() {
-                require(
-                    def["params"][k]["choices"]
-                        .as_array()
-                        .is_some_and(|a| a.contains(raw)),
-                    "unknown module option",
-                )?;
-            }
-        }
+        declaration::parameters(instance, &def)?;
         let mut child = instance.clone();
         let mux = child.as_object_mut().unwrap().remove("mux");
         let mut target = None;
@@ -101,16 +82,22 @@ fn resolve(instances: &Value) -> V {
             )?;
         }
         child["prefix"] = json!(format!("{id}_"));
-        let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
+        let ports = child["bind"].as_object_mut().ok_or_else(|| {
+            declaration::port(instance, "bind", "expected port map", def["ports"].clone())
+        })?;
         if let Some(v) = def["constraints"].get("vector").cloned() {
             let key = text(&v, "name")?;
-            let wires: Vec<String> =
-                parse(&ports.remove(key).ok_or("E_MODULE missing port vector")?)?;
+            let wires: Vec<String> = parse(&ports.remove(key).unwrap_or_default())
+                .map_err(|_| declaration::port(instance, key, "expected port vector", v.clone()))?;
             let range = parse::<usize>(&v["min"])?..=parse::<usize>(&v["max"])?;
-            require(
-                range.contains(&wires.len()) && wires.len() <= 32,
-                "port vector width",
-            )?;
+            if !range.contains(&wires.len()) || wires.len() > 32 {
+                return Err(declaration::port(
+                    instance,
+                    key,
+                    "port vector width",
+                    v.clone(),
+                ));
+            }
             for (i, net) in wires.into_iter().enumerate() {
                 let pin = format!("{key}{}", i + 1);
                 require(
@@ -159,6 +146,7 @@ fn resolve(instances: &Value) -> V {
             host["ports"][k] = v.clone();
         }
     }
+    declaration::bindings(&children, &definitions)?;
     definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":parts,"ports":{},"globals":globals,"instances":children});
     let mut root = json!({"module":"project_root","definitions":definitions});
     let selected = if let Some((mpn, spec)) = controller {
@@ -183,6 +171,7 @@ fn resolve(instances: &Value) -> V {
         v["attachment_mux"] = groups;
     }
     if v.get("attachment_mux").is_some()
+        || list.iter().any(|row| row.get("mpn").is_some())
         || ir
             .instances
             .values()
@@ -230,7 +219,16 @@ pub(super) fn compile(
     for row in instances.as_array().ok_or("E_MODULE instances")? {
         let path = format!("root/{}[0]", text(row, "id")?);
         if row.get("mpn").is_some() {
-            if ir.get("attachment_mux").is_none() || ir["owner"][text(row, "id")?] != "root" {
+            let id = text(row, "id")?;
+            let power_pair = row["bind"].as_object().is_some_and(|pads| {
+                pads.len() == 2
+                    && ["VCC", "GND"]
+                        .iter()
+                        .all(|n| pads.values().any(|v| v == *n))
+            }) && row.get("roles").is_none()
+                && row.get("bypass").is_none()
+                && row.get("mux").is_none();
+            if ir["owner"][id] != "root" || (!power_pair && ir.get("attachment_mux").is_none()) {
                 return Err(format!(
                     "E_UNSUPPORTED {} requires an explicit carrier peripheral mux",
                     text(row, "id")?
@@ -371,8 +369,12 @@ pub(super) fn compile(
     analog["detail"] = json!(true);
     analog["adc_choice"] = json!("auto");
     analog["stage"] = json!("netlist");
+    let loads = transfer::shunt::loads(&ir, &digital)?;
     let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    if loads.as_object().is_some_and(|m| !m.is_empty()) {
+        graph["rail_shunts"] = loads;
+    }
     if let Some(rail) = external {
         graph["external_rail"] = rail;
     }
@@ -549,6 +551,17 @@ mod tests {
             .as_array_mut()
             .unwrap()
             .push(json!({"id":"R","mpn":"CRCW08054K70FKEA","bind":{"1":"VCC","2":"GND"}}));
+        let report = super::super::run(&q["brief"], None).unwrap();
+        assert_eq!(
+            report["spec"]["composition"]["rail_shunts"]["R"]["sink"],
+            json!(["R.1", "R.2"])
+        );
+        let part = q["brief"]["instances"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        part["bind"]["1"] = json!("VIN");
         let error = super::super::run(&q["brief"], None).unwrap_err();
         assert!(error.contains("explicit carrier peripheral mux"), "{error}");
     }

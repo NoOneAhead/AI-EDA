@@ -154,3 +154,106 @@ python -B -c "from pathlib import Path as P; import composition as a, module_cat
 ```
 
 后续[初始容差、反例与约束修改](initial-tolerance.md)在同一入口扩展 R/C 端点和连续区间复核，保留本节标称归档。
+
+## 用引脚名或引脚号改接实际器件
+
+在已有项目的 `changes` 中将引脚接到另一网络，程序先解析器件库，再按物理焊盘找到原来的键。例如 C1 以 `"1":"MID"` 建图时，下面的第一步也能用 `A` 指向 1 号脚。原声明仍保留键 `1`，冷算和撤销都能直接对照。多脚可在同一个 `bind` 中提交，每个键独立占用 16 步预算。模块端口仍按模块定义绑定。
+
+```json
+[
+  {"op":"bind","id":"C1","port":"A","net":"OUT"},
+  {"op":"set","id":"R2","param":"mpn","value":"ERA6AEB472V"}
+]
+```
+
+[双缓冲级互换](../output/composition-modules/terminals/cascade_ba/edit/session.json)用一条修改重新指派六个物理引脚。
+
+```json
+{"op":"bind","id":"U1","ports":{"1":"OUT","2":"OUT","3":"FILTERED","5":"VIN","6":"BUFFER","7":"BUFFER"}}
+```
+
+[冻结记录](../output/composition-modules/terminals/freeze.json)中的 Windows 开发程序 SHA-256 为 `229f6d800ddfa08f9ca5547a773e4964f7279d66d165fd707e34cb768ec7b121`，本地库 353 份 JSON。复用已有端口、器件、布局、分支、制造和独立回读。未给定坐标或走线。[六份声明与三次修改](../output/composition-modules/terminals/summary.json)均通过连通与几何、CAM、L2、M09、M10、M11 六类检查。直接冷算逐字节复核 126 份文件，每种编辑写法另比对 63 份冷算文件，回滚恢复父修订。两种写法保留各自修订，物理修订、执行输入和文件清单相同。改接仍会重编译，局部命令不保证布线局部不变。
+
+|设计修改|实际变化|电气复核|
+|---|---|---|
+|RC 梯形网络|C1 从 MID 改接 OUT，R2 从 1 kΩ 换为 4.7 kΩ|10 kHz 从 −18.549 到 −20.181 dB|
+|双缓冲级换接|BUFFER、FILTERED、OUT、VIN 的物理引脚变化|BOM 不变，标称直流和各频点增益保持|
+|带反馈的放大级换接|除上述四个网络还改变 FB|BOM 不变，标称直流和各频点增益保持|
+
+* [旧程序](../output/composition-modules/terminals/refused/prior.json)把 C1.A 当作新增的重复绑定。直接设计若同时声明两个键仍拒绝。同次编辑混用两种别名、混用两种命令格式、未知脚位、超出预算及输出接到输入激励也有[拒绝回放](../output/composition-modules/terminals/refused)。[只改 C1 的反例](../output/composition-modules/terminals/refused/response-direct.json)在 10 kHz 为 −17.795 dB，超出 −18 dB 上限，独立重建网络再求解。
+* 同一 RC 修改在[补铜前](../output/composition-modules/terminals/unfilled/audit.json)有 15、60 µm 两条同网窄缝，M09 为 UNKNOWN。对于普通同网、同层且彼此相对的窄缝，可在现有试探上限内合并检查。只接受两处都消失、其余缺口没有新增且几何通过的候选。[本次修复](../output/composition-modules/terminals/output/package/source.json)在 OUT 增加两段铜，核对原几何和其余源数据不变，M09 独立复核为 PASS。仍需工厂工艺确认。
+* 标称模型、器件额定冲突及应用验证范围沿用前文。无实物、认证或公开题增分。
+
+[按相同会话计费](../output/composition-modules/terminals/daily.json)，字节和 `o200k_base` Token 均为收发合计。默认会话各含打开、预览、确认、回滚和关闭。只看两次六脚换接，默认调用同为 10 次，输入从 5,626 降至 5,206 字节，从 2,117 降至 1,973 Token。计时为本机单次观察。
+
+|场景|调用|字节|Token|秒|
+|---|---:|---:|---:|---:|
+|直接简报|6|17,135|6,232|1.051|
+|详细冷算|6|146,137|55,809|0.931|
+|默认逐脚编辑|15|23,694|8,351|1.208|
+|默认别名及成组编辑|15|23,276|8,194|1.017|
+|详细逐脚编辑|18|47,755|17,243|1.081|
+|详细别名及成组编辑|18|46,367|16,769|0.984|
+|逐脚编辑冷算|3|9,433|3,691|0.998|
+|别名及成组编辑冷算|3|9,013|3,540|0.877|
+|直接拒绝|4|6,022|2,147|0.074|
+|拒绝及父修订复核，含旧程序对照|32|57,871|21,386|0.687|
+
+独立复核另计直接 1.051 秒、成组修改 0.473 秒、逐脚对照 0.496 秒。补铜前对照 1 次，2,696 字节、953 Token、0.167 秒，独立复核 0.253 秒。相对 `6ecde6d5` 通用 Rust +154/−30，测试 +74/−1，板型专用新增 0。Python +327/−6。Debug 回归 878 项通过，1 项按原设置忽略。可用以下命令核查已保存的全部对照，第二条在新目录只复跑现行程序。若保留两个历史程序，可向 `pad_study` 另传 `before` 和 `unfilled` 路径。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/terminals
+python -B -c "from pathlib import Path; import composition as api, module_catalog as c; print(c.pad_study(Path('build/test-terminal-edits'),api,Path('target/release/aieda.exe')))"
+```
+
+## 跨电源的无源器件要进入每个工况
+
+下面这个实例可以附加在双路采集工程的 `brief.instances` 末尾。两端可用脚号或器件符号名。供电端取实际焊盘，反接会交换热源与支路的端子次序。相同声明也用于 MCP 的 `add` 修改。
+
+```json
+{"id":"sense","mpn":"CRCW08051K00FKEA","bind":{"A":"VCC","B":"GND"}}
+```
+
+[旧程序反例](../output/composition-modules/rail-shunts/before/missing)把收发器和无关电阻声明在同一层。原先按层级归属处理附件，VCC 到 GND 的电阻已出现在原理图、BOM 和 PCB，电源工况却漏了它。120 Ω 一例的六项几何和制造检查全部通过。[换成有模型的 1 kΩ](../output/composition-modules/rail-shunts/before/loaded)仍漏算。[中间试验](../output/composition-modules/rail-shunts/before/alias)已加入电流，装配检查仍因 R0805 与 0805 来源不一致而失败，M11 为 UNKNOWN。
+
+现在按展开后的物理端子区分已锚定的旁路、方向偏置、总线终端、连接器和电源电阻。共享封装记录从既有装配库导入，器件资料仍须匹配外形、铜面、脚序和功能，独立回读保留冲突检查。偏置和终端各自限用一份，收发器负载仍为条件值。只有两端直接接 VCC 与 GND 的已建模电阻可走本节的直流筛查。任意信号支路、VIN 负载及未锚定旁路没有因此获得通用支持。
+
+[冻结程序](../output/composition-modules/rail-shunts/freeze.json)为 `186deee55807696b1303953af6196f8c0a31784496657e693d2be43d840fad97`，基础库 353 份 JSON。电源电压上界为 3.399 V，用初始公差下的最小电阻求电流及发热，将发热等分给两端，重算稳压器输入电流、损耗以及全部供电角点与采样通道。低压压降和高压发热分别取包络。简报和修改影响保留支路数、电流、功耗与膜温未知状态。
+
+|声明|器件 / 网络|新增支路合计 mA|新增发热 mW|
+|---|---:|---:|---:|
+|[MCU 与双路 ADC](../output/composition-modules/rail-shunts/host/input.json)|46 / 29|0|0|
+|[反向 4.7 kΩ](../output/composition-modules/rail-shunts/flip/input.json)|47 / 29|0.7305|2.4830|
+|[直接声明 RS-485 器件](../output/composition-modules/rail-shunts/flat/input.json)|50 / 32|0|0|
+|[再加 1 kΩ](../output/composition-modules/rail-shunts/loaded/input.json)|51 / 32|3.4333|11.6699|
+|[再并联 4.7 kΩ](../output/composition-modules/rail-shunts/parallel/input.json)|52 / 32|4.1638|14.1529|
+|[模块化 CAN 和 RS-485](../output/composition-modules/rail-shunts/module/input.json)|54 / 36|0|0|
+|[同板加 1.8 kΩ](../output/composition-modules/rail-shunts/plus/input.json)|55 / 36|1.9074|6.4833|
+
+[七个直接工程和四次编辑](../output/composition-modules/rail-shunts/summary.json)均通过连通、几何、CAM、M09、M10 和 M11。每次编辑只加一个器件，VCC 和 GND 的端子集合改变，需重布线。确认复用预览，重放与直接交付一致，撤销恢复父修订。[七次冷算](../output/composition-modules/rail-shunts/cold.json)含收据共 179 个文件逐字节相同。另有 14 个篡改反例。[六项拒绝](../output/composition-modules/rail-shunts/refused)覆盖缺少模型、33 Ω 的 353.63 mW 超过标准 125 mW、未声明旁路、重复偏置、重复终端和错接。CLI 与 MCP 返回相同位置和诊断，父修订不变。
+
+### 只补数据的原输入复测
+
+[新库试验](../output/composition-modules/rail-shunts/data-test/overlay.json)使用隔离副本，复用 [Vishay 20035 的 D12 资料](https://www.vishay.com/docs/20035/dcrcwe3.pdf#page=2)和[具体订货号](https://www.newark.com/vishay/crcw0805120rfkea/res-120r-1-0-125w-0805-thick-film/dp/24W3326)，增加 120 Ω、1% 的直流模型及原有标准 P70 关联。基础库和拒绝记录不改。程序与[原输入](../output/composition-modules/rail-shunts/data-test/input.json)相同，库增至 354 份 JSON。新增支路 28.611 mA、97.249 mW，原父板收据未变，修改、确认、撤销和独立回读通过。新建目录再跑数据试验，交付、详细冷算与修改重放各 26 个文件分别与前次相同。未证明膜温、高温降额、漂移、脉冲或终端动态发热，独立核对电流和分摊热源不构成独立热场解。所有结果均为开发实验。
+
+|用途|调用|收发字节|o200k_base Token|耗时 s|
+|---|---:|---:|---:|---:|
+|同库原程序，120 Ω 与 1 kΩ|2|6,094|2,134|71.980|
+|同输入新程序，拒绝前者|2|5,255|1,833|20.980|
+|七份交付简报|7|20,837|7,140|172.791|
+|详细冷算|7|188,774|72,002|171.917|
+|详细 MCP 修改|24|51,196|18,085|169.879|
+|修改重放|4|11,441|4,334|182.704|
+|拒绝 CLI / MCP|6 / 24|11,089 / 37,043|3,785 / 13,416|0.488 / 124.989|
+|数据复测父板 / 加载后|1 / 1|2,945 / 3,213|1,023 / 1,124|25.998 / 25.348|
+|数据复测详细冷算|1|27,536|10,640|26.298|
+|数据复测 MCP / 重放|6 / 1|12,768 / 2,978|4,474 / 1,127|34.741 / 32.977|
+
+成本集合重叠，且拒绝和交付耗时不同，不能按总时差推算加速。七份交付采样 CPU 466.20 秒、最高 RSS 230,313,984 字节，独立复核另用 19.506 秒，四次编辑复核 9.687 秒。数据复测第一次 MCP 缺 Token，按相同操作重测，身份、影响及复核结果相同。相对 `7ef525ac` 通用 Rust +269/−32，测试 +98，按题名分支增量 0，Python 验证 +596/−11。调试回归 880 项通过，历史消融按原设置单列。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/rail-shunts
+python -B -c "from pathlib import Path; import composition as api, module_catalog as c; print(c.rail_study(Path('build/test-rail-shunts'), api, Path('target/release/aieda.exe'), Path('build/prior/aieda.exe')))"
+```
+
+首条命令复用模块实验的归档入口，本组是四层板。第二条在当前库运行，需要 `7ef525ac` 的前版程序对照，并自动准备数据副本。保留的中间失败仅作历史复核。

@@ -1,0 +1,77 @@
+{
+  "id": "rs485_port",
+  "version": "1.0.0",
+  "ports": {
+    "RX": "out",
+    "DIR": "in",
+    "TX": "in",
+    "GND": "ground",
+    "A": "io",
+    "B": "io",
+    "VCC": "rail"
+  },
+  "parts": [],
+  "scope": "Half-duplex line port with optional shunt termination. No cable or timing claim.",
+  "power_w": null,
+  "source": "Pinned rs485 and termination modules. The termination part is CRCW0805120RFKEA.",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 0,
+    "pads": 0,
+    "method": "independent footprint cardinality and binding"
+  },
+  "instances": [
+    {
+      "id": "transceiver",
+      "module": "rs485",
+      "requires": "=1.0.0",
+      "bind": {
+        "RX": "RX",
+        "DIR": "DIR",
+        "TX": "TX",
+        "GND": "GND",
+        "A": "A",
+        "B": "B",
+        "VCC": "VCC"
+      },
+      "prefix": "line_",
+      "params": {
+        "driver": "$driver"
+      }
+    },
+    {
+      "id": "load",
+      "module": "termination",
+      "requires": "=1.0.0",
+      "bind": {
+        "A": "A",
+        "B": "B"
+      },
+      "prefix": "end_",
+      "when": {
+        "op": "eq",
+        "a": "$termination",
+        "b": "120R"
+      }
+    }
+  ],
+  "params": {
+    "driver": {
+      "default": "THVD1410DR",
+      "choices": [
+        "THVD1410DR",
+        "THVD1450DR"
+      ]
+    },
+    "termination": {
+      "default": "none",
+      "choices": [
+        "none",
+        "120R"
+      ]
+    }
+  }
+}

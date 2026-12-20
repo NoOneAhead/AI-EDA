@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 mod dissipation;
 mod endpoints;
 pub(in crate::hdi) mod screen;
+pub(in crate::hdi) mod shunt;
 mod supply;
 
 #[derive(Deserialize, Default, PartialEq)]

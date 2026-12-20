@@ -7,7 +7,7 @@ from time import perf_counter
 
 import hardware_037
 import module_trials as trials
-from common_024 import enc, read, run, save
+from common_024 import enc, read, run, save, sha
 
 
 def expand(q, names):
@@ -71,12 +71,13 @@ def controllers():
     return dict(direct_cpu=q, direct_io=extra, mixed=mixed)
 
 
-def declarations():
-    def resistor(ref, start, end, mpn="CRCW080510K0FKEA"):
-        return dict(
-            op="add", instance=dict(id=ref, mpn=mpn, bind={"1": start, "2": end})
-        )
+def resistor(ref, start, end, mpn="CRCW080510K0FKEA"):
+    return dict(
+        op="add", instance=dict(id=ref, mpn=mpn, bind={"1": start, "2": end})
+    )
 
+
+def declarations():
     edits = dict(
         value=(
             "ladder",
@@ -413,6 +414,12 @@ def verify_measurements(root, inputs, edits):
             impact = log["preview"]["impact"]
             if "electrical" in impact:
                 assert set(impact["electrical"]) == {"rail_screen"}
+            elif impact["nets"] and any(c["op"]=="bind" for c in edits[k][1]):
+                # Exchanging equivalent amplifier channels keeps the transfer
+                # while changing the terminal partition on the physical board.
+                a=read(root/parent/"package/design.json")["schematic"]["nets"]
+                b=read(root/k/"package/design.json")["schematic"]["nets"]
+                assert a!=b and impact["nets"]==sorted(n for n in a.keys()|b.keys() if a.get(n)!=b.get(n))
             else:
                 assert impact.get("board") or impact["access"]
         for field in ["opened", "restored"]:
@@ -750,3 +757,707 @@ def check_extension(root, api):
             failures.append((name, inputs[name], case, before["frozen"]))
             _compare_tree(old / name, root / name)
     return dict(before_open=trials._audit_projects(old, api, failures), after=current)
+
+
+def pad_plan():
+    """Wire catalog devices using the other legal spelling of a physical terminal."""
+    inputs, _ = measured()
+    cases = {k: inputs[k] for k in ("ladder", "cascade", "gain")}
+    edits = {}
+
+    def edit(name, parent, *changes):
+        cases[name] = trials.patched(cases[parent], changes)
+        edits[name] = parent, list(changes)
+
+    def bind(ref, port, net):
+        return dict(op="bind", id=ref, port=port, net=net)
+
+    move = bind("C1", "A", "OUT")
+    resistor = dict(op="set", id="R2", param="mpn", value="ERA6AEB472V")
+    edit("output", "ladder", move, resistor)
+    for parent in ("cascade", "gain"):
+        parts = cases[parent]["brief"]["instances"]
+        pins = next(x["bind"] for x in parts if x["id"] == "U1")
+        ports = {
+            str(i): pins[p]
+            for i, p in [
+                (1, "OUTB"),
+                (2, "INB_N"),
+                (3, "INB_P"),
+                (5, "INA_P"),
+                (6, "INA_N"),
+                (7, "OUTA"),
+            ]
+        }
+        edit(parent + "_ba", parent, dict(op="bind", id="U1", ports=ports))
+    misses = {
+        "response": ("ladder", [move], "E_MODULE_LIMIT"),
+        "unknown": ("ladder", [bind("C1", "03", "OUT")], "E_MODULE"),
+        "drivers": ("cascade", [bind("U1", "1", "VIN")], "E_MODULE_MODEL"),
+    }
+    return cases, edits, misses
+
+
+def long_form(cases, edits):
+    """Spell exactly the same changes using the keys stored in the original input."""
+    changes = {}
+    for name, (parent, _) in edits.items():
+        q = cases[parent]
+        bundle = []
+        for before, after in zip(
+            q["brief"]["instances"], cases[name]["brief"]["instances"], strict=True
+        ):
+            assert (
+                before["id"] == after["id"]
+                and before["bind"].keys() == after["bind"].keys()
+            )
+            for key, value in after["bind"].items():
+                if before["bind"][key] != value:
+                    bundle.append(dict(op="bind", id=before["id"], port=key, net=value))
+            if before.get("mpn") != after.get("mpn"):
+                bundle.append(
+                    dict(op="set", id=before["id"], param="mpn", value=after["mpn"])
+                )
+        # Keep the order of a reroute followed by the part replacement.
+        bundle.sort(key=lambda c: c["op"] != "bind")
+        assert trials.patched(q, bundle) == cases[name]
+        changes[name] = (parent, bundle)
+    return changes
+
+
+def compare_pads(root, api, cases, edits, exe=None):
+    from math import isclose
+    import module_review_cost as review
+    import module_confirm as confirm
+
+    plan = read(root / "freeze.json")
+    bpe = hardware_037.tokenizer() if plan["tokenizer"] else None
+    full = long_form(cases, edits)
+    costs = {}
+    for label, changes in [("edit", edits), ("expanded", full)]:
+        per = {}
+        for k, (parent, patch) in changes.items():
+            base = root / parent
+            dest = root / k / label
+            if exe and label == "expanded":
+                proof = trials.exchange(
+                    exe, base, root / k, dict(changes=patch), bpe, api, session=label
+                )
+                save(dest / "result.json", proof)
+            original = read(base / "package/receipt.json")
+            saved = read(dest / "session.json")
+            index = read(dest / "cold/receipt.json")
+            assert saved["step"]["changes"] == patch
+            if label == "expanded":
+                result = read(dest / "result.json")
+                proof = trials.audit_edit(root / k, label)
+                assert trials._edit_checks(proof) == result["checks"]
+                assert (
+                    result["mcp"] == api.pipe_cost(saved["transport"])
+                    and result["cold"] == saved["cost"]
+                )
+                short = read(root / k / "edit/cold/receipt.json")
+                assert short["revision"] != index["revision"]
+                for key in ("physical_revision", "execution", "entries"):
+                    assert short[key] == index[key]
+            args = cases[parent], patch, saved, original, index
+            if exe:
+                assert api.fingerprint(exe) == plan["frozen"]
+                with review.capture(exe, dest, "brief") as live:
+                    confirm.aligned(live, "follow", *args)
+            record = review.Record(dest, "brief", bpe)
+            confirm.aligned(record, "follow", *args)
+            record.done()
+            assert len(record.rows) == 5
+            per[k] = api.pipe_cost(record.rows)
+        costs[label] = per
+    if exe:
+        save(root / "daily.json", costs)
+    assert costs == read(root / "daily.json")
+
+    def source(k):
+        return read(root / k / "package/design.json")
+
+    for parent in ("cascade", "gain"):
+        a, b = source(parent), source(parent + "_ba")
+        old, new = a["schematic"], b["schematic"]
+        assert old["nets"] != new["nets"] and old["bom"] == new["bom"]
+        left, right = (x["source"]["transfer"] for x in (a, b))
+        assert isclose(left["dc_v"], right["dc_v"], abs_tol=1e-8)
+        for f, g in zip(left["ac"], right["ac"], strict=True):
+            assert isclose(f["gain_db"], g["gain_db"], abs_tol=1e-8)
+        assert dict((n, a["schematic"]["nets"][n]) for n in ("GND", "V33")) == dict(
+            (n, b["schematic"]["nets"][n]) for n in ("GND", "V33")
+        )
+    old, new = [source(k)["schematic"] for k in ("ladder", "output")]
+    assert "C1.1" in old["nets"]["MID"] and "C1.1" in new["nets"]["OUT"]
+    assert new["bom"]["R2"] != old["bom"]["R2"] and new["bom"]["R2"] == "ERA6AEB472V"
+    return costs
+
+
+def guard_pads(root, api, cases, edits, exe=None, before=None):
+    """Old behavior and invalid changes are both checked against the parent receipt."""
+    freeze = read(root / "freeze.json")["frozen"]
+    old = root / "before.json"
+    if before:
+        assert not old.exists()
+        save(old, api.fingerprint(before))
+
+    def reject(key, parent, patch, why, *, prior=False):
+        path = root / parent
+        rev = read(path / "package/receipt.json")["revision"]
+        movement = {"from": rev, "changes": patch}
+        trials._reject_preview(
+            path,
+            movement,
+            root / "refused" / (key + ".json"),
+            read(old) if prior else freeze,
+            api,
+            before if prior else exe,
+            target=None,
+            expected=why,
+        )
+
+    _, (move, swap) = edits["output"]
+    if old.exists():
+        prior = read(old)
+        assert (
+            prior["executable"] != freeze["executable"]
+            and prior["library_json"] == freeze["library_json"]
+        )
+        reject(
+            "prior", "ladder", [move, swap], "duplicate binding of pad 1", prior=True
+        )
+    reject(
+        "alias",
+        "ladder",
+        [move, dict(move, port="1", net="IN")],
+        "same pad already addressed",
+    )
+    reject(
+        "map_alias",
+        "ladder",
+        [dict(op="bind", id="C1", ports={"1": "OUT", "A": "IN"})],
+        "same pad already addressed",
+    )
+    reject("extra", "ladder", [dict(move, ports={"A": "OUT"})], "either port")
+    reject(
+        "count",
+        "ladder",
+        [dict(op="bind", id="C1", ports={str(i): "OUT" for i in range(1, 18)})],
+        "1..16 changes",
+    )
+    rejected = deepcopy(cases["ladder"])
+    part = next(p for p in rejected["brief"]["instances"] if p["id"] == "C1")
+    part["bind"]["A"] = "OUT"
+    out = root / "refused" / "duplicate"
+    if exe:
+        save(
+            out.with_suffix(".json"),
+            blocked(exe, rejected, out, api, hardware_037.tokenizer()),
+        )
+    r = read(out.with_suffix(".json"))
+    assert not out.exists() and r["input_sha256"] == sha256(enc(rejected)).hexdigest()
+    assert r["reply"]["code"] == "E_MODULE" and r["reply"]["location"] == "C1.A"
+    assert "duplicate binding of pad 1" in r["reply"]["error"]
+
+
+def opposed_control(root, api, cases, program=None):
+    """Compare physical copper and independent CAM on the same terminal edit."""
+    key = "unfilled"
+    path = root / key
+    receipt = root / "unfilled.json"
+    q = cases["output"]
+    plan = read(root / "freeze.json")
+    if program:
+        frozen = api.fingerprint(program)
+        row = trials._two_face_project(
+            program, path, q, api, hardware_037.tokenizer(), frozen
+        )
+        save(receipt, dict(frozen=frozen, result=row))
+    if not receipt.exists():
+        assert not path.exists()
+        return None
+    prior = read(receipt)
+    program = prior["frozen"]
+    assert program["executable"] != plan["frozen"]["executable"]
+    assert program["library_json"] == plan["frozen"]["library_json"]
+    trials._audit_projects(root, api, [(key, q, prior["result"], program)])
+    assert read(path / "audit.json")["checks"]["M09"] == dict(
+        status="UNKNOWN", failures=[], gaps=["SAME_NET_VOID_REVIEW"]
+    )
+    old, new = [
+        read(folder / "package/source.json") for folder in [path, root / "output"]
+    ]
+    first, last = [r["cleanup"]["surface"] for r in (old, new)]
+    (held,) = first["held"]
+    (action,) = last["actions"]
+    assert (
+        first["before_sha256"]
+        == first["after_sha256"]
+        == last["before_sha256"]
+        != last["after_sha256"]
+    )
+    assert not last["held"] and not first["actions"]
+    assert held["net"] == action["net"] and action["bands"]
+    assert sorted(held["spots"]) == sorted([action["opposite"], action["bounds"]])
+    assert action["before"] == len(action["added"]) == 2 and action["after"] == 0
+    changed = deepcopy(old)
+    (target,) = [r for r in changed["routes"] if r["net"] == action["net"]]
+    target["lines"].extend(action["added"])
+    changed["cleanup"]["surface"] = last
+    assert changed == new
+    return dict(
+        program=program, net=action["net"], spots=held["spots"], added=action["added"]
+    )
+
+
+def pad_study(root, api, exe, before=None, unfilled=None):
+    import module_ranges as ranges
+
+    cases, edits, misses = pad_plan()
+    ranges.execute(root, api, exe, cases, edits, misses, pad_bindings=True)
+    guard_pads(root, api, cases, edits, exe, before)
+    compare_pads(root, api, cases, edits, exe)
+    opposed_control(root, api, cases, unfilled)
+    assert api.fingerprint(exe) == read(root / "freeze.json")["frozen"]
+    return pad_audit(root, api)
+
+
+def pad_audit(root, api):
+    import module_ranges as ranges
+
+    cases, edits, misses = pad_plan()
+    report = ranges.verify(root, api, cases, edits, misses)
+    assert all(
+        len(row) == 6 and set(row.values()) == {"PASS"}
+        for row in report["checks"].values()
+    )
+    guard_pads(root, api, cases, edits)
+    report["daily"] = compare_pads(root, api, cases, edits)
+    report["opposed"] = opposed_control(root, api, cases)
+    return report
+
+
+def rail_plan():
+    """A carrier declaration can own a driver, a bus load and independent DC paths."""
+    examples = Path("examples/composition")
+    flat = controllers()["mixed"]
+    rows = flat["brief"]["instances"]
+    rows[:] = [x for x in rows if x.get("module") not in {"can_phy", "header"}]
+    for key in ("VCC", "CAN_TX", "CAN_RX"):
+        del rows[0]["bind"][key]
+    cases = dict(
+        flat=flat,
+        host=read(examples / "request.json"),
+        module=read(examples / "attached.json"),
+    )
+    conventional = resistor("sense", "VCC", "GND", "CRCW08051K00FKEA")
+    reverse = resistor("sense", "GND", "VCC", "CRCW08054K70FKEA")
+    # A symbol and an ordinal can denote the same physical pad.
+    conventional["instance"]["bind"] = dict(A="VCC", B="GND")
+    edits = {
+        "loaded": ("flat", [conventional]),
+        "flip": ("host", [reverse]),
+        "plus": ("module", [resistor("sense", "VCC", "GND", "CRCW08051K80FKEA")]),
+        "parallel": ("loaded", [resistor("second", "GND", "VCC", "CRCW08054K70FKEA")]),
+    }
+    for name, (parent, steps) in edits.items():
+        cases[name] = trials.patched(cases[parent], steps)
+    inactive = "CRCW0805120RFKEA"
+    misses = {
+        "missing": ("flat", [resistor("R_test", "VCC", "GND", inactive)]),
+        "power": ("host", [resistor("sense", "GND", "VCC", "CRCW080533R0FKEA")]),
+        "cap": (
+            "host",
+            [
+                dict(
+                    op="add",
+                    instance=dict(
+                        id="extra",
+                        mpn="C2012X7R2A104K125AA",
+                        bind={"1": "VCC", "2": "GND"},
+                    ),
+                )
+            ],
+        ),
+        "duplicate": ("flat", [resistor("second", "A", "B", inactive)]),
+        "bias": ("flat", [resistor("second", "DIR", "GND")]),
+        "miswire": ("flat", [dict(op="bind", id="end_RT", port="B", net="GND")]),
+    }
+    return (
+        cases,
+        edits,
+        {
+            k: (parent, steps, "E_MODULE_POWER" if k == "power" else "E_MODULE_MODEL")
+            for k, (parent, steps) in misses.items()
+        },
+    )
+
+
+def rail_before(root, api, cases, misses, before=None):
+    """Retain the earlier artifacts, including the powered but omitted resistor."""
+    import json
+    import general_fab_061 as fab
+    import module_readback
+    from module_contacts import project_try
+
+    parent, steps, _ = misses["missing"]
+    baseline = dict(
+        loaded=cases["loaded"], missing=trials.patched(cases[parent], steps)
+    )
+    final = read(root / "freeze.json")["frozen"]
+    if (root / "before/alias").exists():
+        baseline["alias"] = cases["loaded"]
+    results = {}
+    for name, q in baseline.items():
+        path = root / "before" / name
+        package = path / "package"
+        if before:
+            project_try(
+                before, path, q, api, hardware_037.tokenizer(), api.fingerprint(before)
+            )
+            save(path / "fabrication.json", fab.audit(package, require_pressure=True))
+        row = read(path / "build.json")
+        assert q == read(path / "input.json") and row["reply"]["written"]
+        assert row["frozen"]["library_json"] == final["library_json"]
+        assert row["frozen"]["executable"] != final["executable"]
+        report = fab.audit(package, require_pressure=True)
+        saved = read(path / "fabrication.json")
+        assert report["identity"] == saved["identity"]
+        assert report["identity"]["revision"] == row["reply"]["revision"]
+        assert json.loads(enc(report)) == saved
+        live = read(package / "design.json")
+        src = read(package / "source.json")
+        assert q["brief"] == read(package / "request.json")
+        part = q["brief"]["instances"][-1]
+        ref = part["id"]
+        assert live["schematic"]["bom"][ref] == part["mpn"]
+        assert all(
+            ref + "." + pad in live["schematic"]["nets"][net]
+            for pad, net in [("1", "VCC"), ("2", "GND")]
+        )
+        checks = trials._edit_checks(dict(fabrication=report))
+        if name == "alias":
+            assert module_readback.passive_network(q["brief"], live, src).keys() == {
+                ref
+            }
+            assert checks["M10"] == "FAIL" and checks["M11"] == "UNKNOWN"
+            assert report["checks"]["M10"]["failures"][0]["ref"] == ref
+            results[name] = dict(inconsistent_package=ref, checks=checks)
+            continue
+        for p in live["mixed_cases"]["cases"]:
+            current = p["conditions"]
+            assert not any(ref + ".1" in load["sink"] for load in current["loads"])
+            assert not any(pin.startswith(ref + ".") for pin in current["watts"])
+        try:
+            module_readback.passive_network(q["brief"], live, src)
+        except AssertionError as reason:
+            why = (
+                part["mpn"] if name == "missing" else ("rail load count", ref + ".1", 0)
+            )
+            assert reason.args == (why,), reason.args
+        else:
+            raise AssertionError("Missing DC load accepted")
+        if name == "missing":
+            assert set(checks.values()) == {"PASS"}
+        else:
+            assert checks["M10"] == "FAIL" and checks["M11"] == "UNKNOWN"
+            assert report["checks"]["M10"]["failures"][0]["ref"] == ref
+        results[name] = dict(missing=ref, checks=checks)
+    return results
+
+
+def shunt_controls(root, cases):
+    """Mutate both projections together, leaving physical pads and declarations intact."""
+    import module_readback
+
+    folder = root / "parallel" / "package"
+    original = read(folder / "design.json")
+    source = read(folder / "source.json")
+    q = cases["parallel"]["brief"]
+    controls = []
+    for key in [
+        "amps",
+        "power_w",
+        "sink",
+        "model_sha256",
+        "ohm",
+        "tolerance",
+        "p70",
+        "regulator",
+        "load",
+        "heat",
+        "omit",
+        "role",
+        "rail",
+        "source",
+    ]:
+        d = deepcopy(original)
+        src = deepcopy(source)
+        graph = d["source"]["composition"]
+        rows = graph["rail_shunts"]
+        values = rows["sense"]
+        cond = d["mixed_cases"]["cases"][-1]["conditions"]
+        line = values["sink"][0]
+        if key in values:
+            values[key] = None if key in ("p70", "sink") else 0
+        elif key == "omit":
+            rows.pop("second")
+        elif key == "regulator":
+            cond["loads"][0]["amps"] -= values["amps"]
+        elif key == "heat":
+            cond["watts"][line] *= 0.5
+        elif key == "load":
+            (load,) = [a for a in cond["loads"] if a["sink"] == values["sink"]]
+            load["sink"][1] = rows["second"]["sink"][1]
+        elif key == "role":
+            graph["ir"]["bom"]["sense"]["pins"]["A"]["net"] = "GND"
+        elif key == "rail":
+            d["source"]["digital"]["output_tolerance"] = 0.0
+        else:
+            assert key == "source"
+        d["port"]["rail_shunts"] = deepcopy(rows)
+        for section in ("source", "port", "mixed_cases"):
+            src[section] = deepcopy(d[section])
+        if key == "source":
+            del src["port"]["rail_shunts"]
+        try:
+            module_readback.passive_network(q, d, src)
+        except AssertionError:
+            controls.append(key)
+        else:
+            raise AssertionError(key)
+    return controls
+
+
+def rail_audit(root, api):
+    import module_ranges as ranges
+    import module_readback as oracle
+    from math import isclose
+
+    cases, edits, misses = rail_plan()
+    report = ranges.verify(root, api, cases, edits, misses)
+    assert all(
+        len(row) == 6 and set(row.values()) == {"PASS"}
+        for row in report["checks"].values()
+    )
+    summaries = {}
+    for name, q in cases.items():
+        path = root / name
+        brief = read(path / "build.json")["reply"]
+        live = read(path / "package/design.json")
+        source = read(path / "package/source.json")
+        assert brief["independent_review"] == "UNKNOWN"
+        if name not in edits:
+            assert "rail_shunts" not in live["port"] and "rail_shunts" not in brief
+            continue
+        loads = oracle.passive_network(q["brief"], live, source)
+        current = brief["rail_shunts"]
+        assert current["count"] == len(loads)
+        assert current["basis"] == "initial_tolerance_max_vcc"
+        assert current["film_temperature"] == "UNKNOWN"
+        assert "rail_shunt_film_temperature_drift_and_pulses" in brief["evidence_gaps"]
+        for f in ("amps", "power_w"):
+            assert isclose(current[f], sum(r[f] for r in loads.values()), abs_tol=1e-12)
+        summaries[name] = current
+        parent, steps = edits[name]
+        (step,) = steps
+        ref = step["instance"]["id"]
+        old = read(root / parent / "package/design.json")
+        assert live["schematic"]["bom"] == old["schematic"]["bom"] | {
+            ref: step["instance"]["mpn"]
+        }
+        assert live["schematic"]["nets"].keys() == old["schematic"]["nets"].keys()
+        for a, b in zip(
+            live["mixed_cases"]["cases"], old["mixed_cases"]["cases"], strict=True
+        ):
+
+            def vin(case):
+                return case["conditions"]["loads"][0]["amps"]
+
+            assert isclose(vin(a) - vin(b), loads[ref]["amps"], abs_tol=1e-12)
+        log = read(path / "edit/session.json")
+        for k in ("opened", "restored"):
+            assert log[k].get("rail_shunts") == summaries.get(parent)
+        for k in ("preview", "committed", "cold"):
+            assert log[k]["rail_shunts"] == current
+        impact = log["preview"]["impact"]
+        assert impact["bom"] == [ref] and set(impact["nets"]) == {"VCC", "GND"}
+        assert impact["screen"]["after"]["rail_shunts"] == current
+        assert impact["screen"]["before"].get("rail_shunts") == summaries.get(parent)
+    for name in misses:
+        reply = read(root / "refused" / (name + "-direct.json"))["reply"]
+        assert reply["location"] and reply["hint"]
+        if name == "power":
+            stress = reply["stress"]
+            assert isclose(stress["demand_w"], stress["rail_max_v"] ** 2 / (33 * 0.99))
+            assert stress["demand_w"] > stress["standard_p70_w"] == 0.125
+    return dict(
+        report,
+        loads=summaries,
+        tampered=shunt_controls(root, cases),
+        before=rail_before(root, api, cases, misses),
+        alternate=rail_data(root, api, cases, misses),
+    )
+
+
+def rail_study(root, api, exe, before):
+    import module_ranges as ranges
+
+    cases, edits, misses = rail_plan()
+    ranges.execute(root, api, exe, cases, edits, misses, rail_shunts=True)
+    rail_before(root, api, cases, misses, before)
+    rail_data(root, api, cases, misses, exe)
+    assert api.fingerprint(exe) == read(root / "freeze.json")["frozen"]
+    return rail_audit(root, api)
+
+
+def add_passive_data(root):
+    """Bind a single locally reviewed resistance to the existing D12 operating modes."""
+    book = root / "system/passive_ratings.json"
+    ratings = read(book)
+    profile = ratings["profiles"]["d12-e3"]
+    name = "CRCW0805120RFKEA"
+    part = read(root / "system/devices" / (name + ".json"))
+    model_path = root / "electrical" / (name + ".json")
+    assert not model_path.exists() and name not in ratings["parts"]
+    assert part["parameters"]["value"] == "120R"
+    assert profile["document"] == "20035" and profile["revision"] == "14-Apr-2026"
+    assert (
+        profile["maker"] == part["manufacturer"]
+        and profile["package"] == part["package"]
+    )
+    assert profile["standard_w_70c"] == 0.125 and profile["extended_w_70c"] == 0.25
+    model = dict(
+        format=1,
+        mpn=name,
+        revision="1.0.0",
+        level=2,
+        validation="datasheet review, no bench correlation",
+        scope="DC resistance with initial tolerance. P70 by mode. No film or dynamic qualification.",
+        sources=[
+            profile["url"] + " pp.1-3, ordering 120R F, D12/CRCW0805 e3",
+            "https://www.newark.com/vishay/crcw0805120rfkea/res-120r-1-0-125w-0805-thick-film/dp/24W3326",
+        ],
+        parameters=dict(nominal="120R", tolerance=0.01, rated_w=0.25, rated_v=150),
+    )
+    for path, obj in [(model_path, model), (book, ratings)]:
+        save(path, obj)
+        path.with_suffix(".sha256").write_text(
+            sha(path) + "\n", encoding="utf-8", newline="\n"
+        )
+        if path == model_path:
+            ratings["parts"][name] = dict(profile="d12-e3", model_sha256=sha(path))
+    return dict(
+        model=model,
+        model_sha256=sha(model_path),
+        book_sha256=sha(book),
+        profile=profile,
+        card_sha256=sha(root / "system/devices" / (name + ".json")),
+    )
+
+
+def rail_data(root, api, cases, misses, exe=None):
+    """Keep the sealed library unchanged. Rebuild the alternate data in an isolated directory."""
+    from contextlib import chdir
+    from tempfile import TemporaryDirectory
+    from math import isclose
+    import os
+    import shutil
+    from unittest.mock import patch
+
+    parent, steps, _ = misses["missing"]
+    q = trials.patched(cases[parent], steps)
+    base = read(root / "freeze.json")["frozen"]
+    path = root.resolve()
+    table = Path("build/token-data/fb374d419588a4632f3f557e76b4b70aebbca790")
+    if exe:
+        exe = exe.resolve()
+        assert api.fingerprint(exe) == base
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        shutil.copytree("library", folder / "library")
+        if exe and hardware_037.tokenizer() is not None:
+            (folder / table).parent.mkdir(parents=True)
+            shutil.copyfile(table, folder / table)
+        with chdir(temp), patch.dict(os.environ, AIEDA_LIBRARY=str(folder / "library")):
+            data = add_passive_data(Path("library"))
+            lab = Path("data-test")
+            if exe:
+                updated = api.fingerprint(exe)
+                bpe = hardware_037.tokenizer()
+                parent_row = trials._two_face_project(
+                    exe, Path(parent), cases[parent], api, bpe, updated
+                )
+                row = trials._two_face_project(exe, lab, q, api, bpe, updated)
+                save(
+                    lab / "overlay.json",
+                    dict(baseline=base, updated=updated, changes=data),
+                )
+                save(lab / "base.json", parent_row)
+                save(lab / "result.json", row)
+                save(lab / "cold.json", api.cold_run(exe, q, lab, bpe, row["revision"]))
+                change = trials.exchange(
+                    exe, Path(parent), lab, dict(changes=steps), bpe, api
+                )
+                save(lab / "edit.json", change)
+                assert read(Path(parent) / "package/receipt.json") == read(
+                    path / parent / "package/receipt.json"
+                )
+                assert api.fingerprint(exe) == updated
+                shutil.copytree(lab, path / lab)
+            dest = path / lab
+            proof = read(dest / "overlay.json")
+            assert proof["baseline"] == base and proof["changes"] == data
+            expected = proof["updated"]
+            assert base["executable"] == expected["executable"]
+            assert base["library_files"] + 1 == expected["library_files"]
+            assert expected["library_json"] != base["library_json"]
+            assert api.library_snapshot() == {
+                k: v for k, v in expected.items() if k != "executable"
+            }
+            assert (
+                q
+                == read(dest / "input.json")
+                == read(path / "before/missing/input.json")
+            )
+            assert (
+                sha256(enc(q)).hexdigest()
+                == read(path / "refused/missing-direct.json")["input_sha256"]
+            )
+            row = read(dest / "result.json")
+            assert (
+                read(dest / "base.json")["revision"]
+                == read(path / parent / "package/receipt.json")["revision"]
+            )
+            checks = trials._audit_projects(path, api, [(lab.name, q, row, expected)])
+            _, identical = api.compare_cold(dest)
+            assert identical == read(dest / "cold.json")["cold"]
+            edit = read(dest / "edit.json")
+            log = read(dest / "edit/session.json")
+            assert log["step"]["changes"] == steps and log["parent"] == parent
+            assert (
+                edit["revision"] == log["committed"]["revision"]
+                and log["committed"]["preview_reused"]
+            )
+            assert (
+                edit["restored"]
+                == log["restored"]["revision"]
+                == read(dest / "base.json")["revision"]
+            )
+            assert (
+                edit["mcp"] == api.pipe_cost(log["transport"])
+                and edit["cold"] == log["cost"]
+            )
+            assert (
+                trials._edit_checks(trials.audit_edit(dest))
+                == checks[lab.name]
+                == edit["checks"]
+            )
+            assert len(row["checks"]) == 6 and set(row["checks"].values()) == {"PASS"}
+            result = read(dest / "build.json")["reply"]["rail_shunts"]
+            assert result == log["preview"]["rail_shunts"] and result["count"] == 1
+            assert isclose(result["amps"], 3.399 / (120 * 0.99))
+            assert isclose(result["power_w"], 3.399 * result["amps"])
+            return dict(added=result, checks=row["checks"], cold=identical)

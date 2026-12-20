@@ -40,8 +40,12 @@ enum Change {
     },
     Bind {
         id: String,
-        port: String,
-        net: Value,
+        #[serde(default, deserialize_with = "supplied")]
+        port: Option<String>,
+        #[serde(default, deserialize_with = "supplied")]
+        net: Option<Value>,
+        #[serde(default, deserialize_with = "supplied")]
+        ports: Option<std::collections::BTreeMap<String, Value>>,
     },
     Mux {
         id: String,
@@ -62,7 +66,21 @@ fn find(rows: &[Value], id: &str) -> Res<usize> {
         .ok_or_else(|| format!("E_MODULE absent instance {id}"))
 }
 
-fn apply(brief: &mut Value, change: Change) -> Res<()> {
+impl Patch {
+    // Compact bindings spend the same budget as individually spelled moves.
+    fn len(&self) -> usize {
+        self.changes
+            .iter()
+            .map(|op| match op {
+                Change::Bind { ports: Some(m), .. } => m.len().max(1),
+                _ => 1,
+            })
+            .sum()
+    }
+}
+type Bindings = std::collections::BTreeMap<(String, String), String>;
+
+fn apply(brief: &mut Value, change: Change, touched: &mut Bindings) -> Res<()> {
     let rows = brief["instances"]
         .as_array_mut()
         .ok_or("E_MODULE declaration required")?;
@@ -133,9 +151,39 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
                 rows[i]["params"][param] = value;
             }
         }
-        Change::Bind { id, port, net } => {
+        Change::Bind {
+            id,
+            port,
+            net,
+            ports,
+        } => {
             let i = find(rows, &id)?;
-            rows[i]["bind"][port] = net;
+            let item = &mut rows[i];
+            let assignments = match (port, net, ports) {
+                (Some(port), Some(net), None) => std::collections::BTreeMap::from([(port, net)]),
+                (None, None, Some(m)) if !m.is_empty() => m,
+                _ => {
+                    return Err(format!(
+                        "E_MODULE {id}.bind supply either port with net or a nonempty ports map"
+                    ));
+                }
+            };
+            for (port, net) in assignments {
+                let key = if item.get("mpn").is_some() {
+                    let stored = brief::modules::binding_key(item, &port)?;
+                    if let Some(first) = touched.insert((id.clone(), stored.clone()), port.clone())
+                        && first != port
+                    {
+                        return Err(format!(
+                            "E_MODULE {id}.{port} same pad already addressed as {first} in this change"
+                        ));
+                    }
+                    stored
+                } else {
+                    port
+                };
+                item["bind"][key] = net;
+            }
         }
         Change::Mux { id, unit, group } => {
             let i = find(rows, &id)?;
@@ -160,6 +208,7 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
         }
         Change::Remove { id } => {
             rows.remove(find(rows, &id)?);
+            touched.retain(|(item, _), _| item != &id);
         }
     }
     Ok(())
@@ -221,7 +270,7 @@ impl Branch {
         self.check(&step.from)?;
         let parent = &self.current;
         require(
-            (1..=16).contains(&step.changes.len())
+            (1..=16).contains(&step.len())
                 && parent.index["moves"]
                     .as_array()
                     .is_none_or(|v| v.iter().all(|x| x.get("shifts").is_none())),
@@ -229,8 +278,9 @@ impl Branch {
         )?;
         parent.verify_modules()?;
         let mut q = parent.index["execution"].clone();
+        let mut touched = Bindings::default();
         for change in step.changes {
-            apply(&mut q["brief"], change)?;
+            apply(&mut q["brief"], change, &mut touched)?;
         }
         require(q != parent.index["execution"], "no module changes")?;
         let req: Request = parse(&q)?;
@@ -601,13 +651,70 @@ mod tests {
     }
 
     #[test]
+    fn catalog_pad_edit_resolves_both_spellings_without_renaming_or_alias_writes() {
+        let mut brief =
+            json!({"instances":[{"id":"C","mpn":"C0805C103F5GACTU","bind":{"1":"A","B":"B"}}]});
+        let change = |port: &str| Change::Bind {
+            id: "C".into(),
+            port: Some(port.into()),
+            net: Some(json!("X")),
+            ports: None,
+        };
+        let mut used = Bindings::default();
+        apply(&mut brief, change("A"), &mut used).unwrap();
+        apply(&mut brief, change("2"), &mut used).unwrap();
+        assert_eq!(brief["instances"][0]["bind"], json!({"1":"X","B":"X"}));
+        for port in ["B", "1", "01", "0", "-1", "3", "a"] {
+            assert!(
+                apply(&mut brief, change(port), &mut used).is_err(),
+                "{port}"
+            );
+        }
+        let item = &mut brief["instances"][0];
+        item["bind"]["A"] = json!("Z");
+        assert!(brief::modules::binding_key(item, "1").is_err());
+    }
+
+    #[test]
+    fn packed_ports_count_every_assignment_and_reject_ambiguous_fields() {
+        let mut brief = json!({"instances":[{"id":"io","module":"header","bind":{"P":"IN","Q":"OUT","GND":"GND"}}]});
+        for bad in [
+            json!({"ports":{}}),
+            json!({"ports":{"P":"V"},"net":"V","port":"P"}),
+            json!({"port":"P"}),
+            json!({"net":"X"}),
+        ] {
+            let mut v = bad;
+            v["id"] = json!("io");
+            v["op"] = json!("bind");
+            let change = parse::<Change>(&v).unwrap();
+            assert!(apply(&mut brief, change, &mut Bindings::default()).is_err());
+        }
+        let batch = |n| {
+            (0..n)
+                .map(|i| (format!("X{i}"), json!("net")))
+                .collect::<std::collections::BTreeMap<_, _>>()
+        };
+        for n in [1, 15, 16] {
+            let patch:Patch=parse(&json!({"from":"parent","changes":[{"op":"bind","id":"io","ports":batch(n)},{"op":"remove","id":"node"}]})).unwrap();
+            assert_eq!(patch.len(), n + 1);
+        }
+    }
+    #[test]
     fn malformed_add_cannot_poison_later_bind_or_set() {
         for instance in [
             json!({"id":"x","bind":1}),
             json!({"id":"x","bind":{},"params":false}),
         ] {
             let mut brief = json!({"instances":[]});
-            assert!(apply(&mut brief, Change::Add { instance }).is_err());
+            assert!(
+                apply(
+                    &mut brief,
+                    Change::Add { instance },
+                    &mut Bindings::default()
+                )
+                .is_err()
+            );
             assert_eq!(brief["instances"], json!([]));
         }
         assert!(parse::<Patch>(&json!({"from":"root","changes":[],"shifts":[]})).is_err());

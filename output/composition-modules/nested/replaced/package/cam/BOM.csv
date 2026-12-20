@@ -1,0 +1,9 @@
+ref,part
+drive_J,TSW-102-07-G-D
+link_JU,TSW-102-07-G-D
+phy_end_RT,CRCW0805120RFKEA
+phy_line_CB,C2012X7R2A104K125AA
+phy_line_J3,TSW-102-07-G-D
+phy_line_R6,CRCW080510K0FKEA
+phy_line_U3,THVD1450DR
+power_J1,TSW-102-07-G-D

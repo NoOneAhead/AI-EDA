@@ -1,8 +1,7 @@
-"""Independent expansion of pinned, scalar module leaves against actual pads and CAM."""
+"""Independent expansion of versioned module trees against actual pads and CAM."""
 
 from collections import defaultdict
 from copy import deepcopy
-from hashlib import sha256
 from math import dist, isclose
 from pathlib import Path
 import re
@@ -11,6 +10,7 @@ import compose_review_050 as paths
 from common_024 import read, sha
 from carrier_physical_061 import canonical
 import readback_034 as rb
+import module_tree
 
 
 def device(name):
@@ -112,83 +112,6 @@ def _catalog_part(item):
     return leaf
 
 
-def _leaves(brief, ir, attached, tests):
-    rows = brief["instances"]
-    assert len(rows) == len({x["id"] for x in rows})
-    devices = [x for x in rows if "mpn" in x]
-    children = [x for x in rows if "mpn" not in x]
-    root = dict(id="project_root", version="1.0.0", ports={}, instances=[], parts=[])
-    exposed = set()
-    for item in devices:
-        part = _catalog_part(item)
-        root["parts"].append(part)
-        exposed.update(set(part["pins"]) - {"-"})
-        yield item, "", "root", {n: n for n in exposed}, {}, [part]
-    extensions = {}
-    if attached:
-        for item in children:
-            name = item["module"]
-            assert re.fullmatch(r"[A-Za-z0-9_]+", name) and re.fullmatch(
-                r"=\d+\.\d+\.\d+", item["requires"]
-            )
-            m = read(Path("library/modules") / name / (item["requires"][1:] + ".json"))
-            for pin, role in m.get("constraints", {}).get("host_ports", {}).items():
-                assert extensions.setdefault(pin, role) == role
-    for item in children:
-        name, label = item["module"], item["id"]
-        assert re.fullmatch(r"[A-Za-z0-9_]+", name)
-        assert re.fullmatch(r"=\d+\.\d+\.\d+", item["requires"])
-        version = item["requires"][1:]
-        module = read(Path("library/modules") / name / (version + ".json"))
-        assert (
-            module["id"] == name
-            and module["version"] == version
-            and not module.get("instances")
-        )
-        child = dict(deepcopy(item), prefix=label + "_")
-        child.pop("mux", None)
-        root["instances"].append(child)
-        if attached:
-            c = module.get("constraints", {})
-            if "vector" in c:
-                v = c["vector"]
-                vector = child["bind"].pop(v["name"])
-                length = len(vector)
-                assert v["min"] <= length <= v["max"]
-                for i in range(1, length + 1):
-                    child["bind"][f"{v['name']}{i}"] = vector[i - 1]
-                    module["ports"][f"{v['name']}{i}"] = v["role"]
-            if c.get("provider") == "mcu_design":
-                assert module["ports"].keys().isdisjoint(extensions)
-                module["ports"].update(extensions)
-        exposed.update(child["bind"].values())
-        lock = ir["hierarchy"]["lock"][name]
-        assert lock["digest"] == canonical(module) and lock["version"] == version
-        if attached and module.get("constraints", {}).get("provider"):
-            assert not module["parts"]
-            continue
-        prefix, scope = label + "_", f"root/{label}[0]"
-        wires = dict(item["bind"])
-        assert wires.keys() == module["ports"].keys()
-        for key in module.get("local", []):
-            wires[key] = "L" + sha256(f"{scope}/{key}".encode()).hexdigest()[:20]
-        tests.update(wires[t] for t in module.get("test", []))
-        params = {k: v["default"] for k, v in module.get("params", {}).items()}
-        assert item.get("params", {}).keys() <= params.keys()
-        params.update(item.get("params", {}))
-        for k, v in params.items():
-            assert v in module["params"][k]["choices"]
-        inst = ir["hierarchy"]["instances"][scope]
-        assert inst["nets"] == wires and inst["parameters"] == dict(params, i=0)
-        yield item, prefix, scope, wires, params, module["parts"]
-    if devices:
-        root["globals"] = sorted(exposed)
-        assert ir["hierarchy"]["lock"]["project_root"] == dict(
-            digest=canonical(root), version="1.0.0", deprecated=False
-        )
-        assert ir["hierarchy"]["instances"]["root"]["nets"] == {n: n for n in exposed}
-
-
 def declarations(brief, live, *, attached=False):
     """Reconstruct each pad from local module data, without using the router's netlist."""
     spec, board = live["source"], live["board"]
@@ -205,71 +128,71 @@ def declarations(brief, live, *, attached=False):
     actual = {p["id"]: p for p in board["parts"]}
     assert len(actual) == len(board["parts"])
     owners = {}
-    for item, prefix, scope, wires, params, leaves in _leaves(
-        brief, ir, attached, tests
+    for item, prefix, scope, owner, wires, params, leaf in module_tree.leaves(
+        brief, ir, attached, tests, _catalog_part
     ):
-        for leaf in leaves:
-            ref = prefix + leaf["ref"]
-            assert ref not in bom
-            owners[ref] = scope
-            assert ir["identity"][ref] == scope + "/" + leaf.get("id", leaf["ref"])
-            mpn = leaf["mpn"]
-            if mpn.startswith("$"):
-                mpn = params[mpn[1:]]
-            part, digest = device(mpn)
-            cards[ref], bom[ref] = part, mpn
-            placed = actual[ref]
-            assert placed["mpn"] == mpn and not placed["bottom"]
-            geometry = placed["package"]["sites"]
-            row = ir["bom"][ref]
-            assert row["mpn"] == mpn and row["sha256"] == digest
-            mux = mux_pins(item, part, ir) if leaf.get("mux") else {}
-            assigned = []
-            binding, logical = {}, {}
-            for i, (wire, pin, site) in enumerate(
-                zip(leaf["pins"], part["pins"], geometry, strict=True), 1
-            ):
-                key = f"{ref}.{i}"
-                assert pin["number"] == i and site[:2] == [str(i), pin["name"]]
-                net = "-" if wire == "-" else wires[wire]
-                role = pin["role"]
-                if pin["name"] in mux:
-                    assert wire == "-" and role == "gpio"
-                    net, role = mux.pop(pin["name"])
-                    assigned.append([ref + "." + pin["name"], role, net])
-                logical[pin["name"]] = dict(net=net, pad=i)
-                positions[key] = rb.pose((*placed["at"], 1, placed["rot"]), *site[3])[0]
-                if str(i) in leaf.get("roles", {}):
-                    role = leaf["roles"][str(i)]
-                    if role.startswith("$"):
-                        role = params[role[1:]]
-                    roles.append([key, role])
-                kinds[key] = role
-                if net == "-":
-                    nc.append(key)
-                    assert role in ("nc", "passive", "gpio", "io")
-                    assert site[2] == ("nc" if role == "nc" else "unused")
-                else:
-                    assert role != "nc"
-                    binding[str(i)] = net
-                    nets[net].append(key)
-                    expected = {
-                        "ground": "source",
-                        "power_in": "power",
-                        "ground_in": "ground",
-                        "io": "signal",
-                    }.get(role, role)
-                    assert site[2] == (
-                        "source" if role.startswith("source(") else expected
-                    )
-            assert not mux
-            roles.extend([a, b] for a, b, _ in sorted(assigned, key=lambda v: v[2]))
-            assert logical == row["pins"] and binding == placed["bind"]
-            for pair in part.get("constraints", {}).get("tie", []):
-                assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
-            if "bypass" in leaf:
-                anchors.append([ref + ".1", prefix + leaf["bypass"]])
-    assert bom.keys() == ir["bom"].keys() and ir["owner"] == owners
+        ref = prefix + leaf["ref"]
+        assert ref not in bom
+        owners[ref] = owner
+        assert ir["identity"][ref] == scope + "/" + leaf.get("id", leaf["ref"])
+        mpn = leaf["mpn"]
+        if mpn.startswith("$"):
+            mpn = params[mpn[1:]]
+        part, digest = device(mpn)
+        cards[ref], bom[ref] = part, mpn
+        placed = actual[ref]
+        assert placed["mpn"] == mpn and not placed["bottom"]
+        geometry = placed["package"]["sites"]
+        row = ir["bom"][ref]
+        assert row["zone"] == leaf.get("zone", "local")
+        assert row["mpn"] == mpn and row["sha256"] == digest
+        mux = mux_pins(item, part, ir) if leaf.get("mux") else {}
+        assigned = []
+        binding, logical = {}, {}
+        for i, (wire, pin, site) in enumerate(
+            zip(leaf["pins"], part["pins"], geometry, strict=True), 1
+        ):
+            key = f"{ref}.{i}"
+            assert pin["number"] == i and site[:2] == [str(i), pin["name"]]
+            net = "-" if wire == "-" else wires[wire]
+            role = pin["role"]
+            if pin["name"] in mux:
+                assert wire == "-" and role == "gpio"
+                net, role = mux.pop(pin["name"])
+                assigned.append([ref + "." + pin["name"], role, net])
+            logical[pin["name"]] = dict(net=net, pad=i)
+            positions[key] = rb.pose((*placed["at"], 1, placed["rot"]), *site[3])[0]
+            if str(i) in leaf.get("roles", {}):
+                role = leaf["roles"][str(i)]
+                if role.startswith("$"):
+                    role = params[role[1:]]
+                roles.append([key, role])
+            kinds[key] = role
+            if net == "-":
+                nc.append(key)
+                assert role in ("nc", "passive", "gpio", "io")
+                assert site[2] == ("nc" if role == "nc" else "unused")
+            else:
+                assert role != "nc"
+                binding[str(i)] = net
+                nets[net].append(key)
+                expected = {
+                    "ground": "source",
+                    "power_in": "power",
+                    "ground_in": "ground",
+                    "io": "signal",
+                }.get(role, role)
+                assert site[2] == (
+                    "source" if role.startswith("source(") else expected
+                )
+        assert not mux
+        roles.extend([a, b] for a, b, _ in sorted(assigned, key=lambda v: v[2]))
+        assert logical == row["pins"] and binding == placed["bind"]
+        for pair in part.get("constraints", {}).get("tie", []):
+            assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
+        if "bypass" in leaf:
+            anchors.append([ref + ".1", prefix + leaf["bypass"]])
+    assert bom.keys() == ir["bom"].keys() == ir["identity"].keys() and ir["owner"] == owners
     assert bom.keys() <= actual.keys() if attached else bom.keys() == actual.keys()
 
     def to_pad(pin):
@@ -1138,6 +1061,141 @@ def thermal_readback(brief, live, src, review):
     return result
 
 
+def passive_network(brief, live, source, *, expansion=None):
+    """Trace each passive from device ordinals on the assembled schematic.
+
+    Never infer that a shared parent implies any particular electrical model.
+    """
+    import module_transfer as tx
+
+    if expansion is None:
+        cards, _, _, anchors, extra = declarations(brief, live, attached=True)
+    else:
+        cards, anchors, extra = expansion
+    for section in ("mixed_cases", "port", "source"):
+        assert live[section] == source[section]
+    graph = live["source"]["composition"]
+    intent = live["source"]["digital"]
+    (host,) = [i for i in brief["instances"] if i.get("module") == "spi_host"]
+    version = host["requires"].removeprefix("=")
+    assert version and all(n.isdecimal() for n in version.split("."))
+    params = read(Path("library/modules/spi_host") / (version + ".json"))["params"]
+    for name in ("rail_v", "output_tolerance"):
+        spec = params[name]
+        value = host.get("params", {}).get(name, spec["default"])
+        assert spec["min"] <= value <= spec["max"] and intent[name] == value
+        assert live["mixed_cases"]["limits"][name] == value
+    carrier = live["port"]
+    port = carrier.get("attachment", {})
+    names = {t: net for net, terms in extra["nets"].items() for t in terms}
+    models = rb.reference(Path("library/system/peripheral_loads.json"))
+    bypass = {pad.split(".")[0] for pad, _ in anchors}
+
+    def wires(ref):
+        return {p["name"]: names[f"{ref}.{p['number']}"] for p in cards[ref]["pins"]}
+
+    buses = set()
+    for ref in port.get("devices", {}):
+        model = models["devices"][cards[ref]["mpn"]]
+        pins = wires(ref)
+        pair = frozenset(pins[k] for k in model["bus"])
+        assert len(pair) == 2 and all(pair.isdisjoint(old) for old in buses)
+        buses.add(pair)
+    headers = set(buses)
+    for c in brief["instances"]:
+        if c.get("module") == "can_phy":
+            headers.add(frozenset(c["bind"][k] for k in ("H", "L")))
+    direction, termination = set(), set()
+    expected = {}
+    for ref, card in cards.items():
+        if ref in port.get("devices", {}) or ref in bypass:
+            continue
+        assert all(p["role"] == "passive" for p in card["pins"])
+        pair = frozenset(wires(ref).values())
+        if card["parameters"].get("type") == "connector":
+            assert any(pair == line | {"GND"} for line in headers)
+            continue
+        assert len(pair) == len(card["pins"]) == 2
+        mpn = card["mpn"]
+        if pair == {"VCC", "GND"}:
+            assert card["package"].startswith("R")
+            (line,) = [t for t in extra["nets"]["VCC"] if t.startswith(ref + ".")]
+            (ret,) = [t for t in extra["nets"]["GND"] if t.startswith(ref + ".")]
+            # Obtain values and rating from the independent component reader.
+            model, digest = tx._device(mpn)
+            book = Path("library/system/passive_ratings.json")
+            standard = tx._standard(
+                rb.reference(book), sha(book), mpn, card, model, digest
+            )
+            assert standard is not None
+            params = model["parameters"]
+            kind, r, limit = tx._passive(card, params, {}, ref, [])
+            tol = params["tolerance"]
+            assert kind == "R" and 0 < tol < 1
+            high = intent["rail_v"] * (1 + intent["output_tolerance"])
+            amps = high / (r - r * tol)
+            watts = high * amps
+            assert 0 < watts <= standard["standard_w"] and high <= limit["rated_v"]
+            expected[ref] = dict(
+                sink=[line, ret],
+                mpn=mpn,
+                ohm=r,
+                tolerance=tol,
+                rail_max_v=high,
+                power_w=watts,
+                amps=amps,
+                model_sha256=digest,
+                p70=standard,
+                qualified=False,
+            )
+            for row in live["mixed_cases"]["cases"]:
+                case = row["conditions"]
+                branches = [
+                    v for v in controller_loads(live, case)["VCC"] if line in v["sink"]
+                ]
+                assert len(branches) == 1, ("rail load count", line, len(branches))
+                branch = branches[0]
+                assert branch["sink"] == [line, ret] and isclose(
+                    branch["amps"], amps, abs_tol=1e-12
+                )
+                assert all(
+                    isclose(case["watts"][t], watts / 2, abs_tol=1e-12)
+                    for t in (line, ret)
+                )
+            continue
+        # Check the role of a termination or local bias against its declared
+        # library reference, not a substring of its MPN or of the net name.
+        rule = models["passives"][mpn]
+        (part,) = [
+            p for p in read(rule["source"])["parts"] if p["ref"] == rule["reference"]
+        ]
+        assert part["mpn"] == mpn
+        if pair in buses:
+            assert pair not in termination and rule["role"] == "termination"
+            termination.add(pair)
+        else:
+            (signal,) = pair - {"GND"}
+            assert (
+                "GND" in pair and signal not in direction and rule["role"] == "pulldown"
+            )
+            assert (
+                port["signals"][signal] == rule["signal"]
+                and carrier["roles"][signal]["role"] == "output"
+            )
+            direction.add(signal)
+    assert graph.get("rail_shunts", {}) == carrier.get("rail_shunts", {})
+    assert graph.get("rail_shunts", {}).keys() == expected.keys()
+    for ref, values in expected.items():
+        actual = graph["rail_shunts"][ref]
+        assert set(actual) == values.keys() | {"scope"} and actual["scope"]
+        for key, v in values.items():
+            if type(v) == float:
+                assert isclose(actual[key], v, abs_tol=1e-12)
+            else:
+                assert actual[key] == v and (type(v) != bool or actual[key] is v)
+    return expected
+
+
 def attachment(brief, live, source):
     """Reconstruct spare pins, driver directions, power loads and heat from library data."""
     cards, _, kinds, anchors, extra = declarations(brief, live, attached=True)
@@ -1247,7 +1305,9 @@ def attachment(brief, live, source):
         and loads == info["loads"]
         and used == signals.keys()
     )
+    resistors = passive_network(brief, live, source, expansion=(cards, anchors, extra))
     return dict(
+        **({"rail_shunts": resistors} if resistors else {}),
         bom=extra["bom"],
         pins=selected,
         loads=loads,

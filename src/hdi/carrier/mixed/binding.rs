@@ -2,7 +2,7 @@
 //! review, including branch edits. Never replay geometry during this check.
 use super::*;
 
-fn same(a: &Value, b: &Value) -> bool {
+pub(super) fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
             x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|t| same(v, t)))
