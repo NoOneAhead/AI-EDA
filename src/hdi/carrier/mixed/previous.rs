@@ -102,7 +102,7 @@ impl Previous<'_> {
         lib: &Value,
     ) -> Option<Value> {
         let cached = self.layout;
-        if cached.request != *plan || cached.library != hash(&lib.to_string()) {
+        if cached.links.is_null() || cached.library != hash(&lib.to_string()) {
             return None;
         }
         let mut links = bypass.to_vec();
@@ -114,8 +114,13 @@ impl Previous<'_> {
         if cached.links != json!(links) {
             return None;
         }
+        let solution = if cached.request == *plan {
+            cached.solution.clone()
+        } else {
+            compose::reuse_routes(&cached.request, &cached.solution, plan, links, lib)?
+        };
         self.hit = true;
-        Some(cached.solution.clone())
+        Some(solution)
     }
 }
 
