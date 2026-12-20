@@ -446,30 +446,92 @@ def check_external(host, live, groups, case, ext):
     assert aux + ".4" in live["schematic"]["nc"]
 
 
+def finer_pitches(board, base):
+    """Nearest even common divisors within the solver's cell cap, tie to finer grid."""
+    w, h = board["size"]
+    layers = len(board["copper"])
+    choices = {
+        d
+        for d in range(100, base, 2)
+        if not (w % d or h % d) and (w // d) * (h // d) * layers <= 300_000
+    }
+    out = []
+    for fraction in [60, 70, 40] if layers == 2 else [60, 70]:
+        if choices:
+            pitch = min(choices, key=lambda d: (abs(d * 100 - base * fraction), d))
+            choices.remove(pitch)
+            out.append(pitch)
+    return out
+
+
+def probe_order(probe, count):
+    """Reconstruct scheduled order before moving the limiting case to the front."""
+    peak = probe["nominal_case"]
+    assert probe["declared_cases"] == count and peak in range(count)
+    order = [peak] + [i for i in range(count) if i != peak]
+    records = [probe, *probe["other_cases"]]
+    assert 1 <= len(records) <= count and probe["case"] in order[: len(records)]
+    records.insert(order.index(probe["case"]), records.pop(0))
+    assert [p["case"] for p in records] == order[: len(records)]
+    assert all(p["status"] != "FAIL" for p in records[:-1])
+    assert len(records) == count or records[-1]["status"] == "FAIL"
+    assert all(
+        not {"other_cases", "nominal_case", "declared_cases"} & set(p)
+        for p in probe["other_cases"]
+    )
+
+    def rank(pair):
+        i, p = pair
+        score = {"screened": 0, "UNKNOWN": 1, "FAIL": 2}[p["status"]]
+        rise = max(
+            (r["max_rise_k"] for r in p["rows"] if "max_rise_k" in r),
+            default=-float("inf"),
+        )
+        return score, rise, i
+
+    assert max(enumerate(records), key=rank)[1] is probe
+    return records
+
+
 def sensitivity(live, src, rows, limit, review):
     probe = src["thermal_sensitivity"]
-    worst = max(range(len(rows)), key=lambda i: rows[i]["rise_k"])
+    worst = max(
+        range(len(rows)), key=lambda i: (review["power"]["cases"][i]["rise_k"], i)
+    )
+    if {"declared_cases", "other_cases", "nominal_case"} & probe.keys():
+        assert len(live["board"]["copper"]) == 2 and probe["nominal_case"] == worst
+        for sample in probe_order(probe, len(rows)):
+            idx = sample["case"]
+            check_probe(
+                live, review, sample, idx, rows[idx]["rise_k"], limit, full=True
+            )
+        return probe
+    # Older releases and four-layer projects sample the nominal peak only.
+    assert len(probe["rows"]) <= 2
     return check_probe(live, review, probe, worst, rows[worst]["rise_k"], limit)
 
 
-def check_probe(live, review, probe, idx, nominal, limit):
+def check_probe(live, review, probe, idx, nominal, limit, *, full=False):
     assert probe["case"] == idx and isclose(probe["nominal_k"], nominal, abs_tol=1e-10)
-    assert probe["limit_k"] == limit and probe["mesh_qualified"] is False
     assert (
         probe["after_access"]
         == canonical(live["routes"])
         == canonical(review["candidate"]["routes"])
     )
-    c = live["mixed_cases"]["cases"][idx]["conditions"]
-    pitches = set()
+    check_grid(live, probe, limit, full=full)
+    return probe
+
+
+def check_grid(live, probe, limit, *, full):
+    assert probe["limit_k"] == limit and probe["mesh_qualified"] is False
+    c = live["mixed_cases"]["cases"][probe["case"]]["conditions"]
+    expected = finer_pitches(live["board"], c["pitch_um"])
+    if not full:
+        expected = expected[:2]
+    assert [r["pitch_um"] for r in probe["rows"]] == expected
     rises = []
     for r in probe["rows"]:
-        h = r["pitch_um"]
-        assert (
-            100 <= h < c["pitch_um"] and h not in pitches and r["plane_refinement"] == 2
-        )
-        assert all(m % h == 0 for m in live["board"]["size"]) and h % 2 == 0
-        pitches.add(h)
+        assert r["plane_refinement"] == 2
         if "error" in r:
             assert "max_rise_k" not in r
             continue
@@ -479,14 +541,13 @@ def check_probe(live, review, probe, idx, nominal, limit):
             and r["converged"]
             and abs(r["balance_w"]) < 1e-7
         )
-        rises.append(rise)
+        rises.append(r["max_rise_k"])
     state = "UNKNOWN"
     if any(v > limit for v in rises):
         state = "FAIL"
-    elif len(rises) == 2 and all(r["ok"] for r in probe["rows"]):
+    elif 2 <= len(rises) == len(expected) and all(r["ok"] for r in probe["rows"]):
         state = "screened"
     assert probe["status"] == state
-    return probe
 
 
 def contact_peak(q, trial, live, base):
@@ -806,6 +867,90 @@ def stack_selection(history, index, live, src, review):
     )
 
 
+def undo_profiles(source, event):
+    """Reverse a width-only retry and prove the pre-fixture centre lines and widths."""
+    trial = event["trials"][-1]
+    edits = trial["profiles"]
+    assert trial["ok"] and not trial["widths"] and 1 <= len(edits) <= 48
+    assert not {"tap", "secondary"} & trial.keys()
+    board = source["board"]
+    assert len(board["copper"]) == 2
+    maximum = board["rules"]["power"]["spread_max_um"]
+    assert maximum <= 1600 and "mesh" in trial
+    routes = deepcopy(source["routes"])
+    seen = set()
+    for step in reversed(edits):
+        key, idx, layer = step["net"], step["edge"], step["layer"]
+        assert (key, idx) not in seen and layer in (1, 2)
+        seen.add((key, idx))
+        (run,) = [r for r in routes if r["net"] == key]
+        lines, widths = run["lines"], run["width_um"]
+        first, parts = step["append"], step["parts"]
+        assert 0 <= idx < first and len(lines) == first + len(parts) - 1
+        assert 1 <= len(parts) <= 64
+        before = step["from"]
+        u, v, w = before["a"], before["z"], before["width"]
+        assert step["overridden"] in (True, False)
+        d = [z - a for a, z in zip(u, v, strict=True)]
+        assert len(d) == 2 and d != [0, 0] and (not all(d) or abs(d[0]) == abs(d[1]))
+        total = d[0] ** 2 + d[1] ** 2
+        at, distance = u, 0
+        assert any(p["width"] > w for p in parts)
+        for i, piece in enumerate(parts):
+            j = first + i - 1 if i else idx
+            assert lines[j] == [at, piece["z"], layer] and piece["a"] == at
+            size = piece["width"]
+            assert widths[str(j)] == size and size % 2 == 0 and w <= size <= maximum
+            at = piece["z"]
+            x, y = at[0] - u[0], at[1] - u[1]
+            pos = x * d[0] + y * d[1]
+            assert x * d[1] == y * d[0] and distance < pos <= total
+            distance = pos
+            del widths[str(j)]
+        assert at == v
+        del lines[first:]
+        lines[idx] = [u, v, layer]
+        if step["overridden"]:
+            widths[str(idx)] = w
+        else:
+            assert w == board["rules"]["width_um"][key]
+        if not widths:
+            del run["width_um"]
+    count = {r["net"]: len(r["lines"]) for r in routes}
+    assert all(i < count[net] for net, i in seen)
+    assert canonical(routes) == event["original"] != trial["proposed"]
+    return routes
+
+
+def previous_spread(event, routes):
+    first = event["previous"]
+    assert first["adopted"] and not {"initial_mesh", "previous"} & first.keys()
+    (valid,) = [t for t in first["trials"] if t["ok"]]
+    assert valid == first["trials"][-1] and not valid["holds"]
+    assert valid["proposed"] == event["original"] != first["original"]
+    start = event["initial_mesh"]
+    assert valid["after_access"] == start["after_access"]
+    assert (
+        first["limit_k"] == event["limit_k"]
+        and first["initial_max_rise_k"] > first["limit_k"]
+    )
+    nominal = (
+        probe_order(start, start["declared_cases"])[0]
+        if "other_cases" in start
+        else start
+    )
+    assert isclose(valid["max_rise_k"], nominal["nominal_k"])
+    if routes is not None:
+        assert valid["widths"]
+        checked = set()
+        for step in valid["widths"]:
+            point = step["net"], step["edge"]
+            assert point not in checked
+            checked.add(point)
+            (run,) = [r for r in routes if r["net"] == point[0]]
+            assert run["width_um"][str(point[1])] == step["to_um"] > step["from_um"]
+
+
 def check_changes(brief, live, src, review, rows, limit, ma):
     source = src["solution"]
     event = src["thermal_search"]
@@ -829,6 +974,11 @@ def check_changes(brief, live, src, review, rows, limit, ma):
         (route,) = [x for x in source["routes"] if x["net"] == key[0]]
         assert route["width_um"][str(key[1])] == widths[key] > edge["from_um"]
         assert widths[key] <= source["board"]["rules"]["power"]["spread_max_um"]
+    prior_routes = None
+    if "profiles" in accepted:
+        prior_routes = undo_profiles(source, event)
+    if "previous" in event:
+        previous_spread(event, prior_routes)
     taps = [accepted] if "tap" in accepted else []
     if accepted.get("secondary", {}).get("used"):
         second = accepted["secondary"]
@@ -853,38 +1003,44 @@ def check_changes(brief, live, src, review, rows, limit, ma):
                 and via["first"] == 1
                 and via["last"] == brief["layers"]
             )
-    if "initial_mesh" in event or "mesh" in accepted:
-        # A failed post-fixture probe can be hotter than every nominal case.
-        # Keep that original failure even if the new peak moves between cases.
+    if "initial_mesh" in event or "mesh" in accepted or "profiles" in accepted:
+        worst = sensitivity(live, src, rows, limit, review)
+        assert accepted["mesh"] == worst and worst["status"] == "screened"
+    if "initial_mesh" in event:
+        # Keep the triggering failure even if the hotspot moves to another corner.
         trigger = event["initial_mesh"]
         idx = event["case"]
         assert 0 <= idx < len(rows) and trigger["case"] == idx
-        assert trigger["status"] == "FAIL" and trigger["mesh_qualified"] is False
-        assert trigger["nominal_k"] <= limit == trigger["limit_k"]
+        assert trigger["status"] == "FAIL"
         assert trigger["after_access"] != accepted["after_access"]
-        worst = sensitivity(live, src, rows, limit, review)
-        assert accepted["mesh"] == worst and worst["status"] == "screened"
+        full = "other_cases" in worst
+        samples = probe_order(trigger, len(rows)) if full else [trigger]
+        for record in samples:
+            assert (
+                record["after_access"] == trigger["after_access"]
+                and record["nominal_k"] <= limit
+            )
+            check_grid(live, record, limit, full=full)
         if worst["case"] == idx:
             assert "prior_corner" not in accepted
             replay = worst
         else:
             replay = check_probe(
-                live, review, accepted["prior_corner"], idx, rows[idx]["rise_k"], limit
+                live,
+                review,
+                accepted["prior_corner"],
+                idx,
+                rows[idx]["rise_k"],
+                limit,
+                full=full,
             )
+            if full:
+                assert replay in worst["other_cases"]
             assert replay["status"] == "screened"
-        pitches = {r["pitch_um"] for r in replay["rows"]}
-        assert len(trigger["rows"]) == len(pitches) == 2
-        assert {r["pitch_um"] for r in trigger["rows"]} == pitches
-        ambient = live["mixed_cases"]["cases"][idx]["conditions"]["ambient_c"]
-        peaks = []
-        for r in trigger["rows"]:
-            assert r["plane_refinement"] == 2
-            if "error" in r:
-                assert "max_rise_k" not in r
-                continue
-            assert r["converged"] and abs(r["balance_w"]) < 1e-7
-            assert isclose(r["max_rise_k"], r["hotspot"][2] - ambient)
-            peaks.append(r["max_rise_k"])
+        assert [r["pitch_um"] for r in trigger["rows"]] == [
+            r["pitch_um"] for r in replay["rows"]
+        ]
+        peaks = [r["max_rise_k"] for r in trigger["rows"] if "max_rise_k" in r]
         assert peaks and isclose(max(peaks), event["initial_max_rise_k"])
     assert isclose(max(x["rise_k"] for x in rows), accepted["max_rise_k"])
     return dict(
@@ -892,7 +1048,7 @@ def check_changes(brief, live, src, review, rows, limit, ma):
         limit_k=limit,
         external_ma=ma,
         cases=rows,
-        width_changes=len(widths),
+        width_changes=len(widths) + len(accepted.get("profiles", [])),
         new_taps=len(taps),
         mesh_qualified=False,
         measured=False,

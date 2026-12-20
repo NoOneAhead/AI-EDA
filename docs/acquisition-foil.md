@@ -67,3 +67,52 @@ python -B experiments/composition.py --modules --two-layer --audit output/compos
 python -B experiments/composition.py --audit build/demo-heavy
 python -B -c "from pathlib import Path; import composition as api, module_capture as test; print(test.study(Path('build/test-capture'), api, Path('target/release/aieda.exe')))"
 ```
+
+## 在窄处保留线宽，在有空间的区段扩铜
+
+[这批开发实验](../output/composition-modules/thermal-copper/freeze.json)沿用相同的两层设计入口，冻结 Windows 程序 `5516621f42e5e2a8926245dbac7c22c976cd82943c404d43664a9f7c44d290de` 和 350 份库数据。程序先用实际叠层线距和铜边界限制扩宽范围。整段加宽仍超限时，按周边净距把长段分开，局部扩铜。保留中心线和过孔，重做测试接入、制造复核和电热计算。细网格先查名义最热工况，遇到超限即可拒绝，通过则要求每个通道、两个输入电压角点都查完。
+
+[前一程序](../output/composition-modules/thermal-copper/before/freeze.json)对四通道 25 mA 板只报 28.979 K。回放交付的旧铜版，200 µm 网格得到 [30.961 K](../output/composition-modules/thermal-copper/before/quad25/mesh-200.json)，超过 30 K。下表为每个网格在全部工况中的最大温升。旧值为原程序交付铜版上四档的最大值，空格表示没有配对测量。单位为 K。
+
+|声明|通道数|外部负载 mA|铜厚 µm|旧值|200 µm|250 µm|400 µm|500 µm|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|[单串口](../output/composition-modules/thermal-copper/lite30/input.json)|2|30|35|31.924|27.154|25.544|23.740|21.447|
+|[单串口厚铜](../output/composition-modules/thermal-copper/heavy30/input.json)|2|30|70||24.003|29.416|17.343|17.259|
+|[双串口](../output/composition-modules/thermal-copper/load25/input.json)|2|25|35||26.197|27.021|22.806|22.632|
+|[增加两通道](../output/composition-modules/thermal-copper/quad25/input.json)|4|25|35|30.961|26.397|24.179|20.035|19.539|
+|[增加负载](../output/composition-modules/thermal-copper/quad30/input.json)|4|30|35|34.525|29.389|26.909|22.249|21.692|
+|[厚铜加负载](../output/composition-modules/thermal-copper/heavy35/input.json)|2|35|70|45.296|26.017|26.205|19.008|19.119|
+|[外部独立供电](../output/composition-modules/thermal-copper/split30/input.json)|2|30|35||27.942|24.952|22.371|23.328|
+
+四组配对各对 48 段供电线做局部扩宽，逆向恢复后与原接入测试前的走线逐项相同。接入测试后 VIN 探点分别移动 25、50、50、91 µm。每板 200 与 250 µm 各取最热一例，从 [CAM 和钻孔独立建立热方程](../output/composition-modules/thermal-copper/loss)，铜损分布取自内核。8 倍面积采样的最大峰值差小于 0.000001 K，16、32 倍面积采样仍观察到差异。14 组共 42 次独立求解，均低于限值。以相同的单串口 35 µm 铜图换 70、105 µm 并补偿介质厚度，四档最大温升为 21.152、18.370 K。此处换厚只做[敏感度](../output/composition-modules/thermal-copper/lite30/foil)，工艺可用性 UNKNOWN。重新选用 70 µm 工艺会改变线距和铜图，实际候选只余 0.584 K。导体损耗、材料、换热、温度网格收敛和实物均未获独立确认。
+
+[失败样本](../output/composition-modules/thermal-copper/lite40/blocked.json)把 35 µm 单串口板负载提高到 40 mA。原铜图为 46.786 K，整段加宽后仍为 31.746 K。局部扩铜后名义网格为 29.901 K，250、400、200 µm 分别为 37.605、31.848、37.162 K。CLI 无交付包，MCP 拒绝预览且保留父修订。
+
+[7 次交付和 4 次修改](../output/composition-modules/thermal-copper/summary.json)各自通过连通、几何、制造文件和 M09 至 M11 六项独立复核。[7 次详细冷算](../output/composition-modules/thermal-copper/cold.json)的 164 份文件含收据逐字节相同。增至四通道新增 14 个器件，改变 12 条网的端子集合。四通道 25 至 30 mA 原走线不变，换 70 µm 铜以及厚铜升至 35 mA 都改变走线。四次提交均复用已验证预览，撤销恢复父修订。独立复验另有 22 个篡改反例。这些实验不加入冻结公开题或盲题，未取得整板电气放行。
+
+### 本批调用成本
+
+|用途|调用|收发字节|o200k_base Token|耗时 s|
+|---|---:|---:|---:|---:|
+|四组配对原程序|4|10,785|3,611|223.629|
+|四组配对新程序|4|11,339|3,793|736.160|
+|七次交付简报|7|19,721|6,584|1,006.659|
+|详细冷算|7|355,212|131,528|687.783|
+|详细 MCP 修改|24|54,411|18,896|1,036.469|
+|修改重放|4|10,061|3,758|962.838|
+|[四通道修改简报](../output/composition-modules/thermal-copper/wire.json)|5|8,449|2,832|199.661|
+|同一修改详细调用|5|11,152|3,913|257.054|
+|超限简报和详情 / MCP 含诊断|2 / 8|415,698 / 10,512|161,729 / 3,607|147.964 / 282.910|
+|交付后四网格全工况|144|14,748,747|5,992,263|645.202|
+|旧图四网格全工况|96|9,712,836|3,918,751|700.049|
+|导出铜损供独立复算，新图 / 旧图|14 / 1|12,429,152 / 1,082,395|11,291,598 / 983,355|130.805 / 11.721|
+|固定铜图换厚敏感度|16|1,453,095|593,331|376.670|
+
+运行期间有并发任务。相同四输入多做细网格与备选铜图复算，计时增加，不代表单次线性求解的倍率。简报在同一修改上减少 27.6% Token。交付 CPU 采样合计 1,610.31 秒，最高采样 RSS 353,226,752 字节。直接回读和修改回读另用 24.046 和 11.273 秒，新图独立热求解共 162.533 秒。计时集合重叠，不累加。复用既有采集芯片、工艺、网表、制造与回读路径，通用热修复、简报和接口 Rust +264/−57，测试 +49，按题名分支增量 0。Python 验证 +615/−60。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/thermal-copper
+python -B -c "from pathlib import Path; import composition as api, module_capture as test; print(test.thermal_study(Path('build/test-thermal'), api, Path('target/release/aieda.exe'), Path('build/prior/aieda.exe')))"
+```
+
+第二条命令要求同库的前版程序，省略最后一个参数可跳过配对。归档可直接独立复验。计时和本机构建摘要允许不同。

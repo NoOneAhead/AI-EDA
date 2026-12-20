@@ -106,9 +106,15 @@ def refusals(root, api, cases, held, exe=None):
     return rows
 
 
-def paired(root, api, cases, before=None):
+def paired(
+    root,
+    api,
+    cases,
+    before=None,
+    *,
+    keys=("load10", "load20", "quad10", "split10", "lite10"),
+):
     """Build the exact same declarations with the previous engine and the same library."""
-    keys = ("load10", "load20", "quad10", "split10", "lite10")
     out = root / "before"
     if before:
         old = api.fingerprint(before)
@@ -142,7 +148,7 @@ def paired(root, api, cases, before=None):
     )
 
 
-def thermal(root, api, exe=None):
+def thermal(root, api, exe=None, *, keys=None, reference=(200, 250)):
     """All channel and corner combinations on the final artwork, including the cold grid."""
     import module_screen as screens
     import module_heat as heat
@@ -151,13 +157,15 @@ def thermal(root, api, exe=None):
     if exe:
         assert api.fingerprint(exe) == frozen
     result = {}
-    for k in ("lite30", "heavy30"):
+    for k in keys if keys is not None else ("lite30", "heavy30"):
         pkg = root / k / "package"
         d = read(pkg / "design.json")
         index = read(pkg / "receipt.json")
         identity = dict(revision=index["revision"], board=d["key"])
         cases = d["mixed_cases"]["cases"]
-        assert len(cases) == 4
+        assert (
+            len(cases) in (4, 8) and len(cases) == 2 * d["source"]["analog"]["channels"]
+        )
         data = {}
         for pitches in [(200, 250), (400, 500)]:
             path = root / k / f"mesh-{pitches[0]}.json"
@@ -201,25 +209,27 @@ def thermal(root, api, exe=None):
             for p in (200, 250, 400, 500)
         }
         source = read(pkg / "source.json")["thermal_sensitivity"]
-        for check in source["rows"]:
-            ref = data[source["case"], check["pitch_um"]]
-            screens.close(ref["max_rise_k"], check["max_rise_k"], 1e-6)
-            assert ref["hotspot"][:2] == check["hotspot"][:2]
+        for sample in [source, *source.get("other_cases", [])]:
+            for check in sample["rows"]:
+                ref = data[sample["case"], check["pitch_um"]]
+                screens.close(ref["max_rise_k"], check["max_rise_k"], 1e-6)
+                assert ref["hotspot"][:2] == check["hotspot"][:2]
         same = [
             screens.reference_point(
                 root, k, peaks[p]["index"], (8, 16, 32), api, exe, mesh=peaks[p]
             )
-            for p in (200, 250)
+            for p in reference
         ]
         assert all(r["same_discretization"] == "matched" for r in same)
         result[k] = dict(
             peaks={p: r["max_rise_k"] for p, r in peaks.items()}, reference=same
         )
-    assert (
-        max(result["lite30"]["peaks"].values())
-        > 30
-        > max(result["heavy30"]["peaks"].values())
-    )
+    if keys is None:
+        assert (
+            max(result["lite30"]["peaks"].values())
+            > 30
+            > max(result["heavy30"]["peaks"].values())
+        )
     return result
 
 
@@ -227,13 +237,19 @@ def compact(root, api, exe=None):
     """Confirm receipt and risk exactly across both forms of the five-call edit."""
     import module_review_cost as review
 
-    cases, edits, _, _ = inputs(api)
-    frozen = read(root / "freeze.json")["frozen"]
+    plan = read(root / "freeze.json")
+    if plan.get("thermal_profiles"):
+        cases, edits, _ = thermal_plan(api)
+        keys = ("quad25",)
+    else:
+        cases, edits, _, _ = inputs(api)
+        keys = ("quad10", "heavy10")
+    frozen = plan["frozen"]
     bpe = hardware_037.tokenizer()
     costs = {}
     if exe:
         assert api.fingerprint(exe) == frozen
-    for k in ("quad10", "heavy10"):
+    for k in keys:
         parent, changes = edits[k]
         path = root / k / "wire"
         ref = read(root / k / "edit/session.json")
@@ -402,3 +418,354 @@ def audit(root, api):
     proof["thermal"] = thermal(root, api)
     proof["fixed"] = same_artwork(root, api)
     return proof
+
+
+def thermal_plan(api):
+    """Only load, channel count or catalog foil changes between parent and child."""
+    base, _, _, _ = inputs(api)
+
+    def load(q, ma):
+        (cpu,) = [m["id"] for m in q["brief"]["instances"] if m["module"] == "spi_host"]
+        return [dict(op="set", id=cpu, param="external_ma", value=ma)]
+
+    samples = {k: base[k] for k in ("lite30", "heavy30")}
+    for k, ma in [
+        ("load20", 25),
+        ("quad20", 25),
+        ("quad20", 30),
+        ("heavy30", 35),
+        ("split10", 30),
+    ]:
+        samples[k[:-2] + str(ma)] = trials.patched(base[k], load(base[k], ma))
+    edits = {
+        "quad25": (
+            "load25",
+            trials._bank_step(samples["load25"], samples["quad25"])["changes"],
+        ),
+        "quad30": ("quad25", load(samples["quad25"], 30)),
+        "heavy30": ("lite30", [dict(op="constrain", copper_um=[70, 70])]),
+        "heavy35": ("heavy30", load(samples["heavy30"], 35)),
+    }
+    for key, (parent, patch) in edits.items():
+        assert trials.patched(samples[parent], patch) == samples[key]
+    over = load(samples["lite30"], 40)
+    return samples, edits, over
+
+
+def thermal_runs(root, api, exe):
+    samples, edits, over = thermal_plan(api)
+    blocked = trials.patched(samples["lite30"], over)
+    ranges.execute(
+        root,
+        api,
+        exe,
+        samples,
+        edits,
+        {},
+        thermal_profiles=True,
+        held={"lite40": sha256(enc(blocked)).hexdigest()},
+    )
+
+
+def thermal_refusal(root, api, exe=None):
+    cases, _, over = thermal_plan(api)
+    parent = root / "lite30"
+    denied = trials.patched(cases[parent.name], over)
+    folder = root / "lite40"
+    plan = read(root / "freeze.json")
+    frozen = plan["frozen"]
+    assert plan["held"] == {folder.name: sha256(enc(denied)).hexdigest()}
+    if exe:
+        assert api.fingerprint(exe) == frozen
+        row = trials._two_face_project(
+            exe, folder, denied, api, hardware_037.tokenizer(), frozen
+        )
+        save(folder / "result.json", row)
+    row = read(folder / "result.json")
+    assert (
+        not row["written"] and not row["open"] and row["failure"] == "power_or_thermal"
+    )
+    trials._audit_projects(root, api, [(folder.name, denied, row, frozen)])
+    assert not (folder / "package").exists()
+    step = dict(
+        changes=over, **{"from": read(parent / "package/receipt.json")["revision"]}
+    )
+    trials._reject_preview(
+        parent, step, folder / "rejected.json", frozen, api, exe, target=folder
+    )
+    d = read(folder / "blocked.json")["design"]
+    search = d["thermal_search"]
+    assert not search["adopted"] and search["limit_k"] == 30
+    assert all(trial["ok"] is False for trial in search["trials"])
+    assert (
+        row["power"]["max_rise_k"] == search["initial_max_rise_k"] > search["limit_k"]
+    )
+    final = search["trials"][-1]
+    assert (
+        final["profiles"]
+        and final["max_rise_k"] <= 30
+        and final["mesh"]["status"] == "FAIL"
+    )
+    return row
+
+
+def profile_compare(root, api, cases, before=None):
+    """Compare just the original copper, then replay the old grid failures."""
+    import module_readback as rb
+    from carrier_physical_061 import canonical
+    from math import dist, isclose
+
+    keys = ("lite30", "quad25", "quad30", "heavy35")
+    paired(root, api, cases, before, keys=keys)
+    result = {}
+    for key in keys:
+        base = root / "before" / key
+        old, new = [
+            read(folder / "package/source.json") for folder in [base, root / key]
+        ]
+        left, right = [
+            read(folder / "package/design.json") for folder in [base, root / key]
+        ]
+        assert {
+            k for k in left.keys() | right.keys() if left.get(k) != right.get(k)
+        } == {"contacts", "routes"}
+        trigger = new["thermal_search"]
+        assert trigger.get("previous") == old.get("thermal_search")
+        assert (
+            trigger["initial_mesh"]["after_access"]
+            == old["thermal_sensitivity"]["after_access"]
+            == canonical(left["routes"])
+        )
+        assert rb.undo_profiles(new["solution"], trigger) == old["solution"]["routes"]
+        assert old["solution"]["board"] == new["solution"]["board"]
+        accepted = trigger["trials"][-1]
+        assert accepted["after_access"] == canonical(right["routes"])
+        assert all(not r["ok"] and r.get("error") for r in trigger["trials"][:-1])
+        moved = {}
+        for a, b in zip(left["routes"], right["routes"], strict=True):
+            assert a["net"] == b["net"] and a["vias"] == b["vias"]
+            if a.get("probe") != b.get("probe"):
+                assert a["probe"][1] == b["probe"][1]
+                moved[a["net"]] = dist(a["probe"][0], b["probe"][0])
+        # Four native grids on the *old* CAM. The newer trigger may stop
+        # early on the first failed corner, not the absolute peak.
+        checks = thermal(
+            root / "before",
+            api,
+            before,
+            keys=[key],
+            reference=(200,) if key == "quad25" else (),
+        )[key]
+        data = {
+            (r["index"], r["pitch_um"]): r
+            for h in (200, 400)
+            for r in read(base / f"mesh-{h}.json")["rows"]
+        }
+        sample = trigger["initial_mesh"]
+        for v in rb.probe_order(sample, len(left["mixed_cases"]["cases"])):
+            for r in v["rows"]:
+                native = data[v["case"], r["pitch_um"]]
+                assert isclose(native["max_rise_k"], r["max_rise_k"], abs_tol=1e-6)
+                assert r["hotspot"][:2] == native["hotspot"][:2]
+        verdict = old["thermal_sensitivity"]["status"]
+        assert max(checks["peaks"].values()) > trigger["limit_k"]
+        if key == "quad25":
+            assert (
+                verdict == "screened"
+                and checks["peaks"][200] > 30
+                and checks["peaks"][250] < 30
+            )
+        else:
+            assert verdict == "FAIL"
+        result[key] = dict(
+            before=checks,
+            reported=verdict,
+            trigger_k=trigger["initial_max_rise_k"],
+            moved_um=moved,
+            uniform=len(
+                trigger.get("previous", {}).get("trials", [{}])[-1].get("widths", [])
+            ),
+            profiled=len(accepted["profiles"]),
+            pieces=sum(len(x["parts"]) for x in accepted["profiles"]),
+        )
+    return result
+
+
+def screen_controls(root):
+    """Corrupt both copies when a source report also occurs in the retry log."""
+    from copy import deepcopy
+    import module_readback as rb
+
+    pkg = root / "quad25/package"
+    original = read(pkg / "source.json")
+    brief, live, review = [
+        read(pkg / (k + ".json")) for k in ("request", "design", "review")
+    ]
+
+    def inspect(src):
+        return rb.thermal_readback(brief, live, src, review)
+
+    assert inspect(original)["sensitivity"]["status"] == "screened"
+
+    def hotter(p):
+        p["rows"][0]["hotspot"][2] += 40
+        p["rows"][0]["max_rise_k"] += 40
+
+    def update_peak(p):
+        # A physically inconsistent verdict cannot be hidden below a cooler headline.
+        hotter(p["other_cases"][0])
+
+    def alter_count(p):
+        p["declared_cases"] -= 1
+        p["other_cases"].pop()
+
+    def alter_winner(p):
+        # Swap the limiting case with a real complete row. Preserve each row's
+        # values, identities and copper so only the headline order is wrong.
+        other = p["other_cases"][0]
+        p["other_cases"] = [*p["other_cases"][1:], {k: p[k] for k in other}]
+        p.update(other)
+
+    failures = []
+    for key, change in {
+        "grid_missing": lambda p: p["rows"].pop(),
+        "last_missing": lambda p: p["other_cases"].pop(),
+        "count": alter_count,
+        "winner": alter_winner,
+        "wrong_case": lambda p: p["other_cases"][2].update(case=1),
+        "hidden_hot": update_peak,
+        "status": lambda p: p["other_cases"][0].update(status="FAIL"),
+        "not_balanced": lambda p: p["other_cases"][-1]["rows"][0].update(balance_w=1.0),
+        "reordered": lambda p: p["other_cases"].reverse(),
+        "altered_mesh": lambda p: p["other_cases"][0]["rows"][-1].update(pitch_um=400),
+        "other_access": lambda p: p["other_cases"][0].update(after_access="0" * 64),
+        "base_corner": lambda p: p.update(nominal_case=0),
+        "false_qualification": lambda p: p["other_cases"][0].update(
+            mesh_qualified=True
+        ),
+    }.items():
+        src = deepcopy(original)
+        probe = src["thermal_sensitivity"]
+        change(probe)
+        src["thermal_search"]["trials"][-1]["mesh"] = deepcopy(probe)
+        try:
+            inspect(src)
+        except AssertionError:
+            failures.append(key)
+        else:
+            raise AssertionError(key)
+    for key, change in {
+        "old_trace": lambda e, t, p: e.update(original="0" * 64),
+        "stale_spread": lambda e, t, p: e["previous"]["trials"][-1].update(
+            after_access="0" * 64
+        ),
+        "stale_peak": lambda e, t, p: e.update(initial_max_rise_k=90),
+        "altered_initial": lambda e, t, p: e["initial_mesh"]["rows"].pop(),
+        "width": lambda e, t, p: p["parts"][0].update(width=5000),
+        "start": lambda e, t, p: p["from"]["a"].__setitem__(0, p["from"]["a"][0] + 1),
+        "boundary": lambda e, t, p: p.update(append=0),
+        "missing_segment": lambda e, t, p: t["profiles"].pop(),
+        "stale_access": lambda e, t, p: t.update(after_access=e["original"]),
+    }.items():
+        src = deepcopy(original)
+        event = src["thermal_search"]
+        trial = event["trials"][-1]
+        change(event, trial, trial["profiles"][-1])
+        try:
+            inspect(src)
+        except AssertionError:
+            failures.append(key)
+        else:
+            raise AssertionError(key)
+    return failures
+
+
+def check_screens(root, cases, edits):
+    """All channels, not just the worst nominal operating point, must be represented."""
+    from math import isclose
+    import module_readback as rb
+
+    out = {}
+    for key, q in cases.items():
+        folder = root / key
+        pkg = folder / "package"
+        src = read(pkg / "source.json")
+        reply = read(folder / "build.json")["reply"]
+        nominal = read(pkg / "review.json")["power"]["cases"]
+        rows = src["thermal_sensitivity"]
+        summary = reply["thermal_sensitivity"]
+        declared = len(nominal)
+        assert (
+            declared
+            == 2 * reply["channels"]
+            == summary["sampled_cases"]
+            == summary["declared_cases"]
+        )
+        assert summary["grids"] == 3 and len(rows["other_cases"]) == declared - 1
+        assert summary["status"] == rows["status"] == "screened"
+        assert (
+            reply["independent_review"] == "UNKNOWN"
+            and reply["risk"] == "application_unverified"
+        )
+        assert "thermal_mesh_convergence_unverified" in reply["evidence_gaps"]
+        assert (
+            not summary["mesh_qualified"]
+            and summary["limit_k"] == q["common"]["max_temperature_rise_c"] == 30
+        )
+        assert rows["case"] == summary["case"]
+        peak = max(
+            r["max_rise_k"] for v in rb.probe_order(rows, declared) for r in v["rows"]
+        )
+        assert peak == summary["max_rise_k"] < summary["limit_k"]
+        if "thermal_search" in src:
+            event = src["thermal_search"]
+            log = reply["thermal_search"]
+            assert log["adopted"] and log["attempts"] == len(event["trials"])
+            assert log["initial_rise_k"] == event["initial_max_rise_k"]
+            trial = event["trials"][-1]
+            assert len(trial.get("profiles", [])) == log.get("profiled_segments", 0)
+            assert log["widened_segments"] == len(trial["widths"]) + log.get(
+                "profiled_segments", 0
+            )
+        out[key] = dict(summary=summary, nominal=max(v["rise_k"] for v in nominal))
+    for key, (parent, _) in edits.items():
+        log = read(root / key / "edit/session.json")
+        for position, which in (("before", parent), ("after", key)):
+            screen = log["preview"]["impact"]["screen"][position]
+            assert screen["thermal_sensitivity"] == out[which]["summary"]
+            assert isclose(screen["max_rise_k"], out[which]["nominal"], abs_tol=1e-10)
+    return out
+
+
+def thermal_study(root, api, exe, before=None):
+    thermal_runs(root, api, exe)
+    cases, _, _ = thermal_plan(api)
+    thermal_refusal(root, api, exe)
+    compact(root, api, exe)
+    thermal(root, api, exe, keys=cases)
+    same_artwork(root, api, exe)
+    if before:
+        profile_compare(root, api, cases, before)
+    assert api.fingerprint(exe) == read(root / "freeze.json")["frozen"]
+    return thermal_audit(root, api)
+
+
+def thermal_audit(root, api):
+    cases, edits, _ = thermal_plan(api)
+    result = ranges.verify(root, api, cases, edits, {})
+    assert len(result["checks"]) == len(cases) + len(edits)
+    assert all(
+        len(row) == 6 and set(row.values()) == {"PASS"}
+        for row in result["checks"].values()
+    )
+    result["refused"] = thermal_refusal(root, api)
+    result["tampered"] = screen_controls(root)
+    result["screens"] = check_screens(root, cases, edits)
+    result["mesh"] = thermal(root, api, keys=cases)
+    for k, row in result["mesh"].items():
+        assert max(row["peaks"].values()) < cases[k]["common"]["max_temperature_rise_c"]
+    result["wire"] = compact(root, api)
+    result["foil"] = same_artwork(root, api)
+    if (root / "before").exists():
+        result["paired"] = profile_compare(root, api, cases)
+    return result

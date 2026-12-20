@@ -703,9 +703,9 @@ def replay_meshes(exe, folder, report, *, pitches=None):
     """Cold native solves of every corner. Independent CAM checks remain separate."""
     from math import isclose
 
-    # An edit gets new solutions. Only the two grid spacings transfer from the parent.
+    # An edit gets new solutions. Only the grid spacings transfer from the parent.
     if pitches is not None:
-        assert len(pitches) == len(set(pitches)) == 2 and "stack" not in report
+        assert 2 <= len(pitches) == len(set(pitches)) <= 3 and "stack" not in report
         probe = dict(case=None, rows=[dict(pitch_um=h, plane_refinement=2) for h in pitches])
     else:
         probe = report["thermal"]["sensitivity"]
@@ -713,7 +713,7 @@ def replay_meshes(exe, folder, report, *, pitches=None):
     assert report["board"] == live["key"]
     bpe = hardware_037.tokenizer()
     rows = []
-    selected_probes = {}
+    selected_probes = {p["case"]: p for p in probe.get("other_cases", [])}
     if "stack" in report:
         history = read(folder / "stack.json")
         selected_probes = {r["case"]: r for r in history["trials"][history["selected"]]["samples"]}
@@ -786,11 +786,11 @@ def replay_meshes(exe, folder, report, *, pitches=None):
                     converged=result["converged"],
                 )
             rows.append(row)
-    count = 2 * len(live["mixed_cases"]["cases"])
+    count = len(probe["rows"]) * len(live["mixed_cases"]["cases"])
     status = "UNKNOWN"
     if any(r["status"] == "FAIL" for r in rows):
         status = "FAIL"
-    elif len(rows) == count and all(r["status"] == "screened" for r in rows):
+    elif 2 <= len(probe["rows"]) <= 3 and len(rows) == count and all(r["status"] == "screened" for r in rows):
         status = "screened"
     return dict(
         revision=report["revision"],
@@ -802,7 +802,7 @@ def replay_meshes(exe, folder, report, *, pitches=None):
         status=status,
         mesh_qualified=False,
         measured=False,
-        scope="Native solver replay across all declared cases and both sensitivity pitches. No independent thermal reference.",
+        scope="Native solver replay across all declared cases and requested pitches. No independent thermal reference.",
     )
 
 

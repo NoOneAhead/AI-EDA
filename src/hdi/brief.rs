@@ -779,9 +779,13 @@ fn execute(
                         || spec.get("copper_um").is_some()
                         || d["thermal_search"]["adopted"] == true)
                 {
-                    let mut probe = mixed::sensitivity(&d, &review, deadline).unwrap_or_else(
-                        |e| json!({"status":"UNKNOWN","mesh_qualified":false,"error":e}),
-                    );
+                    let mut probe = if let Some(checked) = d.get_mut("thermal_sensitivity") {
+                        checked.take()
+                    } else {
+                        mixed::sensitivity(&d, &review, deadline).unwrap_or_else(
+                            |e| json!({"status":"UNKNOWN","mesh_qualified":false,"error":e}),
+                        )
+                    };
                     mixed::retry_probe(&mut d, &mut review, deadline, &mut probe);
                     let gaps = ans["evidence_gaps"]
                         .as_array_mut()

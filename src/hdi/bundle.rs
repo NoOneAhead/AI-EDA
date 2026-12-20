@@ -89,6 +89,12 @@ fn cooling_summary(d: &Value, answer: &mut Value) {
             .reduce(f64::max);
         answer["thermal_sensitivity"] = json!({"status":p["status"],"max_rise_k":rises,"limit_k":p["limit_k"],"case":p["case"],"mesh_qualified":false});
     }
+    if let Some(others) = d["thermal_sensitivity"]["other_cases"].as_array() {
+        let summary = &mut answer["thermal_sensitivity"];
+        summary["sampled_cases"] = json!(others.len() + 1);
+        summary["declared_cases"] = d["thermal_sensitivity"]["declared_cases"].clone();
+        summary["grids"] = json!(d["thermal_sensitivity"]["rows"].as_array().map(Vec::len));
+    }
     if let Some(record) = d.get("thermal_search") {
         let trials = record["trials"].as_array();
         let last = trials.and_then(|v| v.last());
@@ -102,7 +108,15 @@ fn cooling_summary(d: &Value, answer: &mut Value) {
                 usize::from(row.get("tap").is_some())
                     + usize::from(row["secondary"]["used"] == true)
             );
-            summary["widened_segments"] = json!(row["widths"].as_array().map(Vec::len));
+            let uniform = row["widths"].as_array().map_or(0, Vec::len);
+            let shaped = row["profiles"].as_array().map_or(0, Vec::len);
+            summary["widened_segments"] = json!(uniform + shaped);
+            if shaped > 0 {
+                summary["profiled_segments"] = json!(shaped);
+            }
+            if let Some(prior) = record.get("previous") {
+                summary["prior_nominal_k"] = prior["initial_max_rise_k"].clone();
+            }
         }
         summary.as_object_mut().unwrap().retain(|_, v| !v.is_null());
         answer["thermal_search"] = summary;
