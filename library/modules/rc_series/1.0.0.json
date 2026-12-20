@@ -1,0 +1,101 @@
+{
+  "id": "rc_series",
+  "version": "1.0.0",
+  "ports": {
+    "IN": "analog",
+    "OUT": "analog",
+    "GND": "ground"
+  },
+  "parts": [],
+  "scope": "One or two loaded RC sections. No isolation between stages. Use assembled network transfer checks.",
+  "power_w": null,
+  "source": "Pinned rc module. Each resistor choice and capacitor uses the existing sealed part records.",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 0,
+    "pads": 0,
+    "method": "independent footprint cardinality and binding"
+  },
+  "instances": [
+    {
+      "id": "single",
+      "module": "rc",
+      "requires": "=1.0.0",
+      "bind": {
+        "IN": "IN",
+        "OUT": "OUT",
+        "GND": "GND"
+      },
+      "prefix": "first_",
+      "params": {
+        "resistor": "$resistor"
+      },
+      "when": {
+        "op": "eq",
+        "a": "$stages",
+        "b": 1
+      }
+    },
+    {
+      "id": "first",
+      "module": "rc",
+      "requires": "=1.0.0",
+      "bind": {
+        "IN": "IN",
+        "OUT": "TAP",
+        "GND": "GND"
+      },
+      "prefix": "first_",
+      "params": {
+        "resistor": "$resistor"
+      },
+      "when": {
+        "op": "eq",
+        "a": "$stages",
+        "b": 2
+      }
+    },
+    {
+      "id": "last",
+      "module": "rc",
+      "requires": "=1.0.0",
+      "bind": {
+        "IN": "TAP",
+        "OUT": "OUT",
+        "GND": "GND"
+      },
+      "prefix": "second_",
+      "params": {
+        "resistor": "$resistor"
+      },
+      "when": {
+        "op": "eq",
+        "a": "$stages",
+        "b": 2
+      }
+    }
+  ],
+  "params": {
+    "stages": {
+      "default": 1,
+      "choices": [
+        1,
+        2
+      ]
+    },
+    "resistor": {
+      "default": "CRCW080510K0FKEA",
+      "choices": [
+        "CRCW080510K0FKEA",
+        "ERA6AEB104V",
+        "CRCW08051K00FKEA"
+      ]
+    }
+  },
+  "local": [
+    "TAP"
+  ]
+}

@@ -1,0 +1,1 @@
+{"reply":{"code":"E_HDI","error":"E_HDI distinct ports and explicit ground required","hint":"Check the referenced declaration, identifiers and units","location":null,"status":"error"},"cost":{"seconds":0.02475779998349026,"input_bytes":1059,"input_tokens":357,"output_bytes":175,"output_tokens":38},"input_sha256":"0f57c7c5a95d6aa662e5803f76b71fa6ca140d81b242c0ad600906b5533e80a9"}

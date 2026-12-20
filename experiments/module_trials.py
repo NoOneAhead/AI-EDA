@@ -2966,6 +2966,9 @@ def two_face_check(root, api):
     if plan.get("dc_ports"):
         import module_bias
         return module_bias.audit(root, api)
+    if plan.get("nested"):
+        import module_nested
+        return module_nested.audit(root, api)
     if plan.get("short_confirm"):
         from module_confirm import audit
         return audit(root, api)

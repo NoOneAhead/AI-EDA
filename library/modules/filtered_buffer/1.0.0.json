@@ -1,0 +1,72 @@
+{
+  "id": "filtered_buffer",
+  "version": "1.0.0",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "IN": "analog",
+    "OUT": "analog"
+  },
+  "parts": [],
+  "scope": "RC sections followed by a voltage follower. Does not imply stability or settling.",
+  "power_w": null,
+  "source": "Pinned rc_series and buffer modules. Device and bypass records come from the selected child versions.",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 0,
+    "pads": 0,
+    "method": "independent footprint cardinality and binding"
+  },
+  "instances": [
+    {
+      "id": "filter",
+      "module": "rc_series",
+      "requires": "=1.0.0",
+      "bind": {
+        "IN": "IN",
+        "OUT": "FILT",
+        "GND": "GND"
+      },
+      "prefix": "rc_",
+      "params": {
+        "stages": "$stages",
+        "resistor": "$resistor"
+      }
+    },
+    {
+      "id": "follower",
+      "module": "buffer",
+      "requires": "=1.0.1",
+      "bind": {
+        "IN": "FILT",
+        "OUT": "OUT",
+        "VCC": "VCC",
+        "GND": "GND"
+      },
+      "prefix": "amp_"
+    }
+  ],
+  "params": {
+    "stages": {
+      "default": 1,
+      "choices": [
+        1,
+        2
+      ]
+    },
+    "resistor": {
+      "default": "CRCW080510K0FKEA",
+      "choices": [
+        "CRCW080510K0FKEA",
+        "ERA6AEB104V",
+        "CRCW08051K00FKEA"
+      ]
+    }
+  },
+  "local": [
+    "FILT"
+  ]
+}
