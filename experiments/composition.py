@@ -367,12 +367,16 @@ def inspect(folder, source, brief, *, edited=False):
         result["attachment"] = attachment(brief, live, source)
     else:
         assert "attachment" not in live["port"]
-        if any("mpn" in i for i in brief["instances"]):
+        if any("mpn" in i for i in brief["instances"]) or "rail_shunts" in live["port"]:
             from module_readback import passive_network
             result["rail_shunts"] = passive_network(brief, live, source)
             assert result["rail_shunts"]
         else:
             assert "rail_shunts" not in live["port"]
+    if "series_links" in live["mixed_cases"]["limits"]:
+        import module_series
+
+        result["series_copper"] = module_series.copper(live, read(folder / "review.json"))
     if "thermal_search" in source or "thermal_sensitivity" in source:
         from module_readback import thermal_readback
 

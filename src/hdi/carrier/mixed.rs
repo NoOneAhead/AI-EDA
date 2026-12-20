@@ -447,6 +447,7 @@ fn screen(d: &mut Value, c: &Circuit, old: &Value) -> Res<()> {
   "reference_v":e["reference_v"],"reference_rated_ma":record.limits["rated_ma"],
   "limit_v":e["dc"]["limit_v"],"conditional_v":e["dc"]["conditional_v"]});
     let mut limits = limits;
+    power::link_limits(&d["port"], &mut limits);
     if count != 2 {
         limits["channels"] = json!(count);
     }

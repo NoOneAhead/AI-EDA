@@ -160,7 +160,21 @@ def matrices(folder, key, index, api, exe=None):
 
     pkg = folder / key / "package"
     row = read(pkg / "review.json")["power"]["cases"][index]
-    q, pads = matrix_request(read(pkg / "design.json"), row["conditions"])
+    design = read(pkg / "design.json")
+    mixed = "mixed_cases" in design
+    if mixed:
+        assert row["index"] == index
+        c = design["mixed_cases"]["cases"][index]["conditions"]
+        assert row.get("conditions", c) == c
+        row = dict(row, conditions=c)
+    q, pads = matrix_request(design, row["conditions"])
+    if mixed:
+        # Adaptive supply planes may exceed the export budget. The private
+        # nets each have two known contacts and no unrelated rail loads.
+        # Still solve the complete board with all the original conditions.
+        q["electric_nets"] = sorted(
+            {pads[t] for t in row["conditions"]["bias_injections_a"]}
+        )
     target = folder / "currents" / f"{key}-{index}.json"
     path = target.with_suffix(".json.gz")
     meta = dict(
@@ -168,11 +182,35 @@ def matrices(folder, key, index, api, exe=None):
     )
     if exe:
         v, cost = api.measure(exe, q, None, hardware_037.tokenizer())
-        assert {k: v[k] for k in row["solved"]} == row["solved"]
+        conductors = v["conductors"]
+        if mixed:
+            conductors = [net for net in conductors if net["net"] in q["electric_nets"]]
+            assert v["board"] == row["solved"]["board"] and v["converged"] and v["ok"]
+            for field in ("max_rise_k", "copper_w"):
+                screens.close(v[field], row["solved"][field], 1e-5)
+            assert v["hotspot"][:2] == row["solved"]["hotspot"][:2]
+            for pad, ref in row["solved"]["bias_port_offset_v"].items():
+                screens.close(v["bias_port_offset_v"][pad], ref, 1e-10)
+        else:
+            assert {k: v[k] for k in row["solved"]} == row["solved"]
         target.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(gzip.compress(enc(v["conductors"]), compresslevel=5, mtime=0))
+        path.write_bytes(gzip.compress(enc(conductors), compresslevel=5, mtime=0))
     data = json.loads(gzip.decompress(path.read_bytes()))
+    if mixed:
+        from math import fsum
+
+        internal = row["combined"]["host"]["series_copper"]
+        total = fsum(link["links_w"] for link in internal)
+        assert total > 0 and all(len(item["nodes"]) == 2 for item in data)
+        row = dict(
+            conditions=dict(row["conditions"], loads=[]),
+            solved=dict(row["solved"], terminals=[], copper_w=total),
+        )
+        meta["scope"] = "private series junctions only, supply planes excluded"
     checked = electrical(row, data, q["electric_nets"], pads)
+    if mixed:
+        assert checked["terminal_error_v"] < 1e-10
+        assert abs(checked["copper_w"] - total) < 1e-13 + 1e-7 * total
     if exe:
         save(
             target,

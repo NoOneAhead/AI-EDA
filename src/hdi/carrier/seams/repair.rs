@@ -272,21 +272,162 @@ struct Plan {
     foot: bool,
 }
 
-// Offset trials keep every stroke endpoint fixed. A notch at the elbow
-// itself needs both strokes to move together. Preserve the two outer
-// anchors, the face, the trace width and the total path length.
-pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec<Run> {
-    let l = r.lines[i].2;
-    if ![1, b.n()].contains(&l)
-        || b.plane(&r.net).is_some()
+fn ordinary_signal(b: &Board, r: &Run) -> bool {
+    !(b.plane(&r.net).is_some()
         || r.net == b.d.ground
         || b.d.rules.width_um.contains_key(&r.net)
         || b.d.rules.priority.contains_key(&r.net)
         || b.d.rules.clearance.contains_key(&r.net)
         || b.d.rules.pair_width_um.contains_key(&r.net)
         || r.probe.is_some()
-        || !r.width_um.is_empty()
+        || !r.width_um.is_empty())
+}
+
+// A tight opening between an SMT land and a barrel cannot always be
+// relieved by moving the bend. Reuse both-face via moves, restricted to
+// ordinary two-arm signal transitions. Never move toward the land.
+pub(in crate::hdi::carrier) fn stand_off(
+    b: &Board,
+    r: &Run,
+    issues: &slot_guard::Openings,
+) -> Vec<(Run, Pt, Pt)> {
+    if issues.slits.is_empty()
+        || !ordinary_signal(b, r)
+        || b.d.locked.contains(&r.net)
+        || !fill::plain_route(r, b.n())
+        || r.lines.len() > FACE_CAP
+        || r.vias.len() > FACE_CAP
+        || b.nets[&r.net].len() > FACE_CAP
     {
+        return vec![];
+    }
+    let mut options = vec![];
+    for (i, v) in r.vias.iter().enumerate() {
+        let disc = Shape::circle(v.at, v.land);
+        let close: Vec<_> = b.nets[&r.net]
+            .iter()
+            .map(|&k| &b.pins[k])
+            .filter(|pin| {
+                let pad = pin.shape();
+                !disc.touches(pad)
+                    && disc.too_close(pad, b.d.gap)
+                    && issues.slits.iter().any(|&(l, p)| {
+                        pin.l == l
+                            && pad.too_close(Shape::circle(p, 0), b.d.gap)
+                            && disc.too_close(Shape::circle(p, 0), b.d.gap)
+                    })
+            })
+            .collect();
+        if close.is_empty() {
+            continue;
+        }
+        let arms: Vec<_> = r
+            .lines
+            .iter()
+            .filter(|e| opposite(**e, v.at).is_some())
+            .collect();
+        if arms.len() != 2 || arms[0].2 == arms[1].2 {
+            continue;
+        }
+        let mut candidates = candidates(b, r, Kind::Hole(i), true);
+        candidates.sort_by_key(|q| (v.at.d2(q.vias[i].at), q.length()));
+        for next in candidates {
+            let at = next.vias[i].at;
+            let new = Shape::circle(at, v.land);
+            if close.iter().any(|pin| new.too_close(pin.shape(), b.d.gap))
+                || ![1, b.n()].iter().all(|&layer| {
+                    simple_tree(
+                        &next
+                            .lines
+                            .iter()
+                            .copied()
+                            .filter(|p| p.2 == layer)
+                            .collect::<Vec<_>>(),
+                    )
+                })
+            {
+                continue;
+            }
+            options.push((next, v.at, at));
+            if options.len() >= 64 {
+                return options;
+            }
+        }
+    }
+    options
+}
+
+// Preserve both ends of at most one adjacent stroke. A transition that
+// would require more clearance changes stays outside this local pass.
+pub(in crate::hdi::carrier) fn make_room(
+    b: &Board,
+    runs: &[Run],
+    trial: &Run,
+    at: Pt,
+) -> Option<(usize, Run)> {
+    let via = trial.vias.iter().find(|v| v.at == at)?;
+    let mut hit = None;
+    for (j, other) in runs.iter().enumerate() {
+        if other.net == trial.net {
+            continue;
+        }
+        for (i, &(a, z, layer)) in other.lines.iter().enumerate() {
+            if ![1, b.n()].contains(&layer) {
+                continue;
+            }
+            let disc = Shape::circle(at, via.pad(layer));
+            let width = b.trace_width(other, i);
+            let line = Shape::stroke(a, z, width);
+            if !disc.too_close(line, b.d.gap) {
+                continue;
+            }
+            if hit.is_some()
+                || !ordinary_signal(b, other)
+                || !fill::plain_route(other, b.n())
+                || other.lines.len() > FACE_CAP
+                || !pocket::movable(b, other, i)
+                || matches!(other.net.as_str(), "OSCIN" | "OSCOUT")
+            {
+                return None;
+            }
+            let margin = (f64::from(b.d.gap) - disc.clearance(line)).ceil() as i32;
+            if !(1..=b.d.gap).contains(&margin) {
+                return None;
+            }
+            let diag = a.0 != z.0 && a.1 != z.1;
+            let shift = if diag {
+                (f64::from(margin) * std::f64::consts::SQRT_2).ceil() as i32
+            } else {
+                margin
+            };
+            let path = (0..2).find_map(|side| {
+                let path = pocket::offset(a, z, shift, side)?;
+                path.windows(2)
+                    .all(|pair| !disc.too_close(Shape::stroke(pair[0], pair[1], width), b.d.gap))
+                    .then_some(path)
+            })?;
+            let alt = pocket::edit(other, i, path);
+            if !simple_tree(
+                &alt.lines
+                    .iter()
+                    .copied()
+                    .filter(|e| e.2 == layer)
+                    .collect::<Vec<_>>(),
+            ) {
+                return None;
+            }
+            hit = Some((j, alt));
+        }
+    }
+    hit
+}
+
+// Offset trials keep every stroke endpoint fixed. A notch at the elbow
+// itself needs both strokes to move together. Preserve the two outer
+// anchors, the face, the trace width and the total path length.
+pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    let l = r.lines[i].2;
+    if ![1, b.n()].contains(&l) || !ordinary_signal(b, r) {
         return vec![];
     }
     let ports = anchors(b, r, l);

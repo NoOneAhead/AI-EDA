@@ -178,6 +178,7 @@ pub(super) fn attach(
     let mut terminated = Set::new();
     let mut biased = Set::new();
     let mut rail = vec![];
+    let mut members = Set::new();
     let mut headers = pairs.clone();
     let mut allowed = Set::from(["GND", "VCC"]);
     allowed.extend(signals);
@@ -187,6 +188,35 @@ pub(super) fn attach(
         let lines = [text(wires, "H")?, text(wires, "L")?];
         headers.insert(Set::from(lines));
         allowed.extend(lines);
+    }
+    if let Some(shunts) = q["composition"].get("rail_shunts") {
+        members = brief::modules::transfer::shunt::members(shunts)?;
+        require(
+            !members.is_empty() && members.iter().all(|id| a.bom.contains_key(*id)),
+            "missing rail member",
+        )?;
+        for load in shunts.as_object().ok_or("E_MODULE rail branches")?.values() {
+            // 'compile' has rebuilt the model and traversal from the sealed
+            // parts. Check the extra junctions against the carrier as well.
+            let mut item = json!({"sink":load["sink"],"amps":load["amps"]});
+            if let Some(parts) = load["series"].as_array() {
+                for link in parts.windows(2) {
+                    let junction = link[0]["nets"][1].as_str().ok_or("E_MODULE junction")?;
+                    let pads = &a.nets.get(junction).ok_or("E_MODULE missing junction")?;
+                    if c.a.nets.contains_key(junction)
+                        || !allowed.insert(junction)
+                        || pads.len() != 2
+                    {
+                        return Err(format!(
+                            "E_MODULE_NET net={junction} private series junction collides with a carrier or another path"
+                        ));
+                    }
+                }
+                item["series"] = json!(parts);
+            }
+            rail.push(item);
+        }
+        port["rail_shunts"] = shunts.clone();
     }
     for (id, mpn) in &a.bom {
         if devices.get(id).is_some()
@@ -209,12 +239,8 @@ pub(super) fn attach(
                 "E_MODULE_MODEL terminal={id}.1 unsupported or repeated peripheral {role} {mpn} on {nets:?}"
             )
         };
-        if let Some(load) = q["composition"]["rail_shunts"].get(id) {
-            require(
-                load["mpn"] == *mpn && pins.len() == 2 && nets == Set::from(["VCC", "GND"]),
-                "rail load identity",
-            )?;
-            rail.push(json!({"sink":load["sink"],"amps":load["amps"]}));
+        if members.contains(id.as_str()) {
+            require(pins.len() == 2 && nets.len() == 2, "rail load identity")?;
         } else if pins.len() == 2 && nets.len() == 2 && pairs.contains(&nets) {
             if rule["role"] != "termination" || !terminated.insert(nets.clone()) {
                 return Err(unsupported("termination"));
@@ -244,15 +270,6 @@ pub(super) fn attach(
         } else {
             return Err(unsupported("load"));
         }
-    }
-    if let Some(loads) = q["composition"].get("rail_shunts") {
-        require(
-            loads
-                .as_object()
-                .is_some_and(|m| m.len() == rail.len() && !rail.is_empty()),
-            "missing rail shunt",
-        )?;
-        port["rail_shunts"] = loads.clone();
     }
     require(
         a.nets.keys().all(|n| allowed.contains(n.as_str())),
@@ -413,6 +430,90 @@ mod tests {
                         (powers["watts"][pad].as_f64().unwrap() - amps * high / 2.).abs() < 1e-12
                     );
                 }
+            }
+        }
+    }
+
+    fn series(attached: bool, junction: &str, reverse: bool) -> Res<Value> {
+        let input = if attached {
+            include_str!("../../../../examples/composition/attached.json")
+        } else {
+            include_str!("../../../../examples/composition/request.json")
+        };
+        let mut q = serde_json::from_str::<Value>(input).unwrap()["brief"].clone();
+        q["stage"] = json!("compile");
+        let pair = if reverse { ["2", "1"] } else { ["1", "2"] };
+        for (id, a, b) in [("Rtail", junction, "GND"), ("feed", "VCC", junction)] {
+            q["instances"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"id":id,"mpn":"CRCW08051K00FKEA","bind":{(pair[0]):a,(pair[1]):b}}));
+        }
+        Ok(brief::run(&q, None)?["spec"].clone())
+    }
+
+    #[test]
+    fn two_resistors_use_one_rail_load_and_one_balanced_internal_path() {
+        for attached in [false, true] {
+            let q = series(attached, "private", attached).unwrap();
+            let old = controller(&q).unwrap();
+            let option = &old["options"][0];
+            let lib = library().unwrap();
+            let (c, mut d) = compile(&q, &old, option, &lib).unwrap();
+            screen(&mut d, &c, &old).unwrap();
+            let load = &d["port"]["rail_shunts"]["feed"];
+            let [s, t, up, dn] = if attached {
+                ["feed.2", "Rtail.1", "feed.1", "Rtail.2"]
+            } else {
+                ["feed.1", "Rtail.2", "feed.2", "Rtail.1"]
+            };
+            assert_eq!(load["sink"], json!([s, t]));
+            let high = number(load, "rail_max_v").unwrap();
+            let current = high / 1980.;
+            assert!((number(load, "amps").unwrap() - current).abs() < 1e-12);
+            let cases = &d["mixed_cases"];
+            assert_eq!(
+                cases["limits"]["series_links"],
+                json!([{"sink":[s,t],"links":[[up,dn]]}])
+            );
+            for case in cases["cases"].as_array().unwrap() {
+                let cond = &case["conditions"];
+                assert_eq!(
+                    cond["loads"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|v| v["sink"] == load["sink"])
+                        .count(),
+                    1
+                );
+                assert_eq!(
+                    cond["bias_injections_a"],
+                    json!({(up):current,(dn): -current})
+                );
+                for pad in [s, t, up, dn] {
+                    assert!(
+                        (number(&cond["watts"], pad).unwrap() - high * current / 4.).abs() < 1e-12
+                    );
+                }
+            }
+            for key in ["max_power_w", "tolerance", "nets", "pads", "model_sha256"] {
+                let mut forged = q.clone();
+                forged["composition"]["rail_shunts"]["feed"]["series"][1][key] = json!(0);
+                assert!(compile(&forged, &old, option, &lib).is_err(), "{key}");
+            }
+        }
+    }
+
+    #[test]
+    fn private_series_junctions_must_not_hide_a_control_signal() {
+        for name in ["GND", "VIN", "VREF", "VCC", "SDATA", "SCLK"] {
+            if let Ok(q) = series(false, name, false) {
+                let old = controller(&q).unwrap();
+                assert!(
+                    compile(&q, &old, &old["options"][0], &library().unwrap()).is_err(),
+                    "{name}"
+                );
             }
         }
     }

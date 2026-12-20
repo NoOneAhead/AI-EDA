@@ -407,6 +407,9 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_MODEL" if msg.contains(" VCC to GND ") => {
             "Check both pads. Use a resistor with verified DC tolerance and standard P70 data, or declare a bypass on its actual supply pin"
         }
+        "E_MODULE_MODEL" if msg.contains(" rail path ") => {
+            "Follow the stated path from VCC. Use two-pad resistors and private junctions, with the last pad on GND"
+        }
         "E_MODULE_MODEL" if msg.contains("peripheral") => {
             "Check the indicated passive and its nets against the peripheral model. Bind one termination across the physical bus and at most one supported direction bias"
         }
@@ -454,6 +457,9 @@ pub fn error(msg: &str) -> Value {
         }
         "E_MODULE_POWER" => {
             "Check supply and ground connector roles against the device supply_mv range"
+        }
+        "E_MODULE_NET" if msg.contains("series junction") => {
+            "Bind exactly two resistor pads to a private intermediate net. Keep it separate from carrier signals and other branches"
         }
         "E_MODULE_NET" => {
             "Check bind at the indicated terminal, including drivers, grounds and explicit NCs"

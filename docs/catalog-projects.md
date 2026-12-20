@@ -257,3 +257,5 @@ python -B -c "from pathlib import Path; import composition as api, module_catalo
 ```
 
 首条命令复用模块实验的归档入口，本组是四层板。第二条在当前库运行，需要 `7ef525ac` 的前版程序对照，并自动准备数据副本。保留的中间失败仅作历史复核。
+
+[多段电阻支路](series-networks.md)给出双路采集、CAN 与 RS-485 接口板上的声明、局部换值、回滚、工艺修复和拒绝记录。

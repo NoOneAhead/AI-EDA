@@ -257,21 +257,40 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     }
                 }
             }
-            for (proposal, removed, kept) in seams::share(b, prior, &issues) {
+            let merged = seams::share(b, prior, &issues)
+                .into_iter()
+                .map(|(q, a, z)| (q, a, z, false));
+            let moved = std::iter::once_with(|| seams::repair::stand_off(b, prior, &issues))
+                .flatten()
+                .map(|(q, a, z)| (q, a, z, true));
+            for (proposal, removed, kept, shifted) in merged.chain(moved) {
                 if tried >= 384 || screened >= 6_000 {
                     break 'next;
                 }
-                tried += 1;
                 let mut trial = runs.clone();
+                let mut neighbor = None;
+                if shifted {
+                    screened += 1;
+                    if let Some((j, alt)) = seams::repair::make_room(b, runs, &proposal, kept) {
+                        neighbor = Some(j);
+                        trial[j] = alt;
+                    }
+                }
+                tried += 1;
                 trial[idx] = proposal;
                 if let Ok(w) = route::replay(b, &trial)
                     && let Ok(after) = slot_guard::survey(&w, &name)
                     && after.improves(&issues)
+                    && neighbor.is_none_or(|i: usize| {
+                        slot_guard::survey(&w, &trial[i].net).is_ok_and(|m| m.clear())
+                    })
                     && guard(&trial).is_ok()
                 {
-                    edits.push(
-                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after}),
-                    );
+                    edits.push(if shifted {
+                        json!({"net":name,"moved_via":removed,"to":kept,"offset_net":neighbor.map(|j|&trial[j].net),"after":after})
+                    } else {
+                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after})
+                    });
                     *runs = trial;
                     continue 'next;
                 }
@@ -339,5 +358,51 @@ mod tests {
                 .enumerate()
                 .all(|(j, (x, y))| j == idx || x == y)
         );
+    }
+
+    #[test]
+    fn move_signal_via_away_from_same_net_pad_keeps_two_connected_arms() {
+        let data =
+            std::fs::read("output/composition-modules/series/before/second/package/source.json")
+                .unwrap();
+        let d: Value = serde_json::from_slice(&data).unwrap();
+        let src = &d["solution"];
+        let b = Board::compile(parse(&src["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut runs: Vec<Run> = parse(&src["routes"]).unwrap();
+        let original = runs.clone();
+        let (index, r) = original
+            .iter()
+            .enumerate()
+            .find(|(_, r)| r.net == "RX")
+            .unwrap();
+        let first = survey(&b, &runs).unwrap();
+        let issue = &first[&r.net];
+        assert!(!issue.slits.is_empty());
+        let mut fixed = r.clone();
+        fixed.probe = Some((fixed.vias[0].at, 1));
+        assert!(seams::repair::stand_off(&b, &fixed, issue).is_empty());
+        let moves = seams::repair::stand_off(&b, r, issue);
+        assert!(!moves.is_empty());
+        let report = apply(&b, &mut runs, &d["bypass"]).unwrap();
+        assert!(report["after"].as_object().unwrap().is_empty(), "{report}");
+        let edit = &report["edits"][0];
+        let a: Pt = parse(&edit["moved_via"]).unwrap();
+        let z: Pt = parse(&edit["to"]).unwrap();
+        assert_ne!(a, z);
+        assert_eq!(edit["net"], r.net);
+        assert!(moves.contains(&(runs[index].clone(), a, z)));
+        assert_eq!(runs[index].vias.len(), r.vias.len());
+        let other = edit["offset_net"].as_str().unwrap();
+        let j = original.iter().position(|v| v.net == other).unwrap();
+        assert_ne!(index, j);
+        assert!(runs[j] != original[j]);
+        assert!(runs[j].vias == original[j].vias);
+        assert!(
+            runs.iter()
+                .zip(&original)
+                .enumerate()
+                .all(|(i, (a, b))| i == index || i == j || a == b)
+        );
+        assert!(b.verify(&runs).unwrap().is_empty());
     }
 }
