@@ -147,9 +147,15 @@ class Batch:
                     p.stdin.write(b"Y")
                     p.stdin.flush()
         except BaseException:
-            # Assignment may have failed. This handle belongs to our new worker only.
-            p.kill()
-            p.wait()
+            # Closing stdin above denies permission. Let the interpreter
+            # observe EOF first. Killing only its venv launcher can leave
+            # a child still writing to the log after the scheduler returns.
+            try:
+                p.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                # Only our Popen handle is trusted before job membership.
+                p.kill()
+                p.wait()
             raise
         code = p.wait()
         if code:
