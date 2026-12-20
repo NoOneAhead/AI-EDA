@@ -114,3 +114,139 @@ def entries(root, api, exe=None, before=None):
     selected = {k: current_cases[k] for k in expected}
     cold = module_ranges.repeat(current, api, selected, cases, exe)
     return dict(before=prior, after=results, changed=changes, cold_files=cold)
+
+
+def crossover():
+    """One declaration set for the combined controller, signal, and power paths."""
+    import module_feed_trials as feed
+
+    initial = projects()
+    base = initial["dual"]
+    cases = dict(dual=base, full=initial["full"])
+    bus = initial["can"]["brief"]["instances"]
+    control = bus[0]
+    can = [
+        dict(
+            op="bind",
+            id="cpu",
+            ports={p: control["bind"][p] for p in ("VCC", "CAN_TX", "CAN_RX")},
+        )
+    ]
+    can.extend(
+        dict(op="set", id="cpu", param=k, value=v) for k, v in control["params"].items()
+    )
+    can.extend(
+        dict(op="set", id=r["id"], param="supply_v", value=r["params"]["supply_v"])
+        for r in bus[1:3]
+    )
+    can.extend(dict(op="add", instance=r) for r in bus[3:5])
+    clock = spi.plan()
+    graph = resistor.plan()
+    edits = dict(
+        triple=("dual", clock[1]["six"][1]),
+        can=("dual", can),
+        reverse=("full", graph[1]["reverse"][1]),
+    )
+    pair = drives.sources()
+    cases["mix"] = deepcopy(pair[0]["mix"])
+    cases["mix"]["brief"]["size_mm"] = initial["analog"]["brief"]["size_mm"]
+    third = deepcopy(pair[1]["third"][1])
+    third[-1]["electrical"]["drives"]["C"]["ac_ratio"] = -0.55
+    edits["analog"] = ("mix", third)
+    shared = feed.branches()
+    cases["shared_bank"] = shared[0]["shared_bank"]
+    edits["independent"] = shared[1]["independent"]
+    cases["cooled"] = feed.plan()[0]["cooled"]
+    for key, (parent, changes) in edits.items():
+        cases[key] = trials.patched(cases[parent], changes)
+    assert cases["analog"] == initial["analog"]
+    for key in ("triple", "can"):
+
+        def instances(q):
+            return {p["id"]: p for p in q["brief"]["instances"]}
+
+        assert instances(cases[key]) == instances(initial[key])
+    misses = {}
+    for key in ("cross", "nyquist"):
+        _, change, code = clock[2][key]
+        misses[key] = ("dual", change, code)
+    misses["gain"] = pair[2]["gain"]
+    for key in ("stray", "backfeed"):
+        _, change, code = feed.plan()[2][key]
+        misses[key] = ("shared_bank", change, code)
+    return cases, edits, misses
+
+
+def crossover_audit(root, api):
+    from common_024 import sha
+
+    cases, edits, misses = crossover()
+    result = module_ranges.verify(root, api, cases, edits, misses)
+    assert len(result["checks"]) == len(cases) + len(edits)
+    assert all(
+        len(v) == 6 and set(v.values()) == {"PASS"} for v in result["checks"].values()
+    )
+    report = read(root / "summary.json")
+    designs = {k: read(root / k / "package/design.json") for k in cases}
+    assert all(
+        not d["open"] and not d["production"] and not d["measured"]
+        for d in designs.values()
+    )
+    counts = {
+        k: [
+            len(d["board"]["parts"]),
+            len(d["routes"]),
+            sum(len(r["vias"]) for r in d["routes"]),
+        ]
+        for k, d in designs.items()
+    }
+    for name in ("dual", "triple", "can", "full", "reverse"):
+        d = designs[name]
+        components = d["schematic"]["bom"].values()
+        assert len(d["spi_screen"]["buses"]) == 2
+        assert not d["spi_screen"]["edge_covered_by_test"] and d["holds"]
+        assert list(components).count(d["adc"]) == (6 if name == "triple" else 4)
+        assert (
+            ("can" in d["electrical"])
+            == ("TCAN332DR" in components)
+            == (name not in {"dual", "triple"})
+        )
+        assert ("THVD1410DR" in components) == (name in {"full", "reverse"})
+    # Swap two different resistors. Compare connectivity, artwork and tooling
+    # directly, without treating a fresh receipt as a physical change.
+    a, b = (designs[k] for k in ("full", "reverse"))
+    assert (
+        a["routes"] == b["routes"] and a["schematic"]["nets"] == b["schematic"]["nets"]
+    )
+    impact = report["edits"]["reverse"]["impact"]
+    assert (
+        impact["routes_unchanged"]
+        and not impact["nets"]
+        and impact["bom"] == ["feed", "left"]
+    )
+    x, y = [root / k / "package" for k in ("full", "reverse")]
+    index = read(x / "receipt.json")["entries"]
+    changes = {
+        name
+        for name in index
+        if name.startswith("cam/") and sha(x / name) != sha(y / name)
+    }
+    assert changes == {"cam/BOM.csv", "cam/process.json", "cam/manifest.json"}
+    old, new = [read(pkg / "cam/process.json") for pkg in (x, y)]
+    assert old.pop("key") != new.pop("key") and old == new
+    t = {k: d["source"].get("transfer") for k, d in designs.items()}
+    for name, inputs in (("mix", 2), ("analog", 3)):
+        assert len(t[name]["drives"]["ports"]) == inputs
+    assert t["mix"]["dc_v"] != t["analog"]["dc_v"]
+    assert t["mix"]["ac"][0]["gain_db"] != t["analog"]["ac"][0]["gain_db"]
+    for name, arms in (("shared_bank", 1), ("independent", 2), ("cooled", 1)):
+        assert len(t[name]["series_feeds"]) == arms
+        p = read(root / name / "package/review.json")["power"]["rail_screen"]
+        assert p["status"] == "screened"
+        assert p["max_rise_k"] <= cases[name]["common"]["max_temperature_rise_c"]
+    return dict(**result, physical=counts)
+
+
+def crossover_study(root, api, exe):
+    module_ranges.execute(root, api, exe, *crossover(), crossover=True)
+    return crossover_audit(root, api)

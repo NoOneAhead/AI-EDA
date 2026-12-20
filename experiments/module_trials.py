@@ -3061,6 +3061,9 @@ def two_face_check(root, api):
         from module_probe import audit
 
         return audit(root, api)
+    if plan.get("crossover"):
+        from module_combinations import crossover_audit
+        return crossover_audit(root, api)
     if plan.get("feed_paths"):
         from module_feed_trials import audit
         return audit(root, api)
