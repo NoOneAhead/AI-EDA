@@ -170,7 +170,7 @@ def matrices(folder, key, index, api, exe=None):
     q, pads = matrix_request(design, row["conditions"])
     if mixed:
         # Adaptive supply planes may exceed the export budget. The private
-        # nets each have two known contacts and no unrelated rail loads.
+        # nets have known contacts and no unrelated rail loads.
         # Still solve the complete board with all the original conditions.
         q["electric_nets"] = sorted(
             {pads[t] for t in row["conditions"]["bias_injections_a"]}
@@ -199,9 +199,18 @@ def matrices(folder, key, index, api, exe=None):
     if mixed:
         from math import fsum
 
-        internal = row["combined"]["host"]["series_copper"]
+        host = row["combined"]["host"]
+        internal = host.get("series_copper", []) + host.get("network_copper", [])
         total = fsum(link["links_w"] for link in internal)
-        assert total > 0 and all(len(item["nodes"]) == 2 for item in data)
+        assert total > 0
+        for item in data:
+            actual = set(item["nodes"])
+            net = item["net"]
+            active = {p for p in row["conditions"]["bias_injections_a"] if pads[p] == net}
+            assert len(active) >= 2 and active <= actual
+            assert actual <= {p for p in pads if pads[p] == net}
+            if "network_copper" not in host:
+                assert len(actual) == 2
         row = dict(
             conditions=dict(row["conditions"], loads=[]),
             solved=dict(row["solved"], terminals=[], copper_w=total),

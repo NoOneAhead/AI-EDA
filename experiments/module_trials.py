@@ -2997,6 +2997,9 @@ def two_face_check(root, api):
     if plan.get("dc_ports"):
         import module_bias
         return module_bias.audit(root, api)
+    if plan.get("resistor_graphs"):
+        import module_networks
+        return module_networks.audit(root,api)
     if plan.get("series_links"):
         import module_series
         return module_series.audit(root, api)

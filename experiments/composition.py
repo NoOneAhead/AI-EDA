@@ -377,6 +377,9 @@ def inspect(folder, source, brief, *, edited=False):
         import module_series
 
         result["series_copper"] = module_series.copper(live, read(folder / "review.json"))
+    if "network_links" in live["mixed_cases"]["limits"]:
+        import module_networks
+        result["network_copper"] = module_networks.copper(live, read(folder / "review.json"))
     if "thermal_search" in source or "thermal_sensitivity" in source:
         from module_readback import thermal_readback
 

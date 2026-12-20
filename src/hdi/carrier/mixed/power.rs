@@ -117,6 +117,7 @@ pub(super) fn condition(
 // branch current and need their own signed copper drop in the path budget.
 pub(super) fn link_limits(port: &Value, limits: &mut Value) {
     let mut rows = vec![];
+    let mut networks = vec![];
     for load in port["rail_shunts"]
         .as_object()
         .into_iter()
@@ -129,19 +130,25 @@ pub(super) fn link_limits(port: &Value, limits: &mut Value) {
                 .collect();
             rows.push(json!({"sink":load["sink"],"links":links}));
         }
+        if let Some(nodes) = load.get("junctions") {
+            networks.push(json!({"junctions":nodes,"loads":load["loads"]}));
+        }
     }
     if !rows.is_empty() {
         limits["series_links"] = json!(rows);
     }
+    if !networks.is_empty() {
+        limits["network_links"] = json!(networks);
+    }
 }
 
 fn check_links(target: &Value, conditions: &Value, solved: &Value, host: &mut Value) -> Res<()> {
-    let Some(paths) = target.get("series_links") else {
+    if target.get("series_links").is_none() && target.get("network_links").is_none() {
         return require(
             conditions.get("bias_injections_a").is_none(),
             "orphan series injections",
         );
-    };
+    }
     let mut report = vec![];
     let values = &solved["bias_port_offset_v"];
     let fraction = number(conditions, "max_drop_fraction")?;
@@ -149,7 +156,7 @@ fn check_links(target: &Value, conditions: &Value, solved: &Value, host: &mut Va
         .as_array()
         .ok_or("E_MIXED missing loads")?;
     let mut expected = json!({});
-    for path in paths.as_array().ok_or("E_MIXED series links")? {
+    for path in target["series_links"].as_array().into_iter().flatten() {
         let i = loads
             .iter()
             .position(|v| v["sink"] == path["sink"])
@@ -178,13 +185,82 @@ fn check_links(target: &Value, conditions: &Value, solved: &Value, host: &mut Va
         }
         report.push(json!({"sink":path["sink"],"links_mv":volts*1000.,"links_w":volts*amps,"total_mv":total,"margin_mv":margin}));
     }
+    let mut meshes = vec![];
+    for group in target["network_links"].as_array().into_iter().flatten() {
+        // Each physical feed is paired with every return. An acyclic current
+        // path traverses a private node at most once. Sum the potential spans
+        // to bound any such drop without pretending the nodes are equipotential.
+        let nodes = group["junctions"]
+            .as_object()
+            .ok_or("E_MIXED net junctions")?;
+        let mut loss = 0.;
+        let mut span = 0.;
+        for node in nodes.values() {
+            let mut lo = f64::INFINITY;
+            let mut hi = f64::NEG_INFINITY;
+            let mut sum = 0.;
+            let mut power = 0.;
+            for (pad, value) in node.as_object().ok_or("E_MIXED net terminals")? {
+                let i = parse::<f64>(value)?;
+                if i == 0. {
+                    continue;
+                }
+                require(expected.get(pad).is_none(), "duplicate network terminal")?;
+                expected[pad] = value.clone();
+                let v = number(values, pad)?;
+                sum += i;
+                power += v * i;
+                lo = lo.min(v);
+                hi = hi.max(v);
+            }
+            require(
+                sum.abs() < 1e-11 && power >= -1e-12,
+                "network current or power mismatch",
+            )?;
+            if hi >= lo {
+                span += hi - lo;
+            }
+            loss += power.max(0.);
+        }
+        let mut outside = 0_f64;
+        let mut budget = f64::INFINITY;
+        for port in group["loads"].as_array().ok_or("E_MIXED net loads")? {
+            let index = loads
+                .iter()
+                .position(|v| v["sink"] == port["sink"])
+                .ok_or("E_MIXED missing network load")?;
+            require(
+                binding::same(&loads[index]["amps"], &port["amps"]),
+                "network terminal current mismatch",
+            )?;
+            let row = &solved["terminals"][index];
+            let drop = number(row, "feed_mv")?.abs() + number(row, "return_mv")?.abs();
+            outside = outside.max(drop);
+            budget = budget.min(number(&loads[index], "voltage_v")? * fraction * 1000.);
+        }
+        let total = outside + span * 1000.;
+        require(
+            !nodes.is_empty() && budget.is_finite(),
+            "empty rail network",
+        )?;
+        if total > budget {
+            host["ok"] = json!(false);
+        }
+        meshes.push(json!({"junctions":nodes.keys().collect::<Vec<_>>(),
+            "span_mv":span*1000.,"links_w":loss,"external_mv":outside,"bound_mv":total,"margin_mv":budget-total}));
+    }
     require(
-        !report.is_empty()
+        (!report.is_empty() || !meshes.is_empty())
             && binding::same(&expected, &conditions["bias_injections_a"])
             && values.as_object().map(|v| v.len()) == expected.as_object().map(|v| v.len()),
         "series current or reference mismatch",
     )?;
-    host["series_copper"] = json!(report);
+    if !report.is_empty() {
+        host["series_copper"] = json!(report);
+    }
+    if !meshes.is_empty() {
+        host["network_copper"] = json!(meshes);
+    }
     Ok(())
 }
 
