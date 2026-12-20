@@ -3,7 +3,9 @@
 //! neither DC bias nor the DC rating checks in this restricted element set.
 use super::*;
 pub(crate) mod coverage;
+mod observations;
 use coverage::Coverage;
+pub(crate) use observations::Observations;
 use std::f64::consts::TAU;
 
 pub(crate) struct Axis {
@@ -75,17 +77,15 @@ pub(crate) fn sweep(
     root: &Value,
     tolerances: &BTreeMap<String, f64>,
     source: &str,
-    probe: &str,
-    hz: &[f64],
+    plan: &Observations,
     continuous: bool,
     rating_error: impl Fn(&Value) -> String,
 ) -> Res<Corners> {
     let mut c = Circuit::build(root)?;
-    let input = c.node(source)?;
-    let output = c.node(probe)?;
+    let ports = plan.bind(&c, source)?;
     let axes = axes(&c, tolerances)?;
     let mut coverage = continuous
-        .then(|| Coverage::new(&c, &axes, hz.len()))
+        .then(|| Coverage::new(&c, &axes, plan.count))
         .transpose()?;
     let stride = 1usize << axes.iter().take_while(|a| a.capacitor).count();
     let mut solver = Solver::default();
@@ -120,24 +120,14 @@ pub(crate) fn sweep(
                 bias = Some(state);
             }
             let state = bias.as_ref().ok_or("E_MODEL missing corner bias")?;
-            let mut row = vec![at(&state.x, output).0];
-            for (j, &f) in hz.iter().enumerate() {
-                crate::job::spend("simulations")?;
-                let mode = Mode::Ac {
-                    omega: TAU * f,
-                    bias: state,
-                    test: None,
-                };
-                let r = solver.run(&c, mode, None, 100)?;
-                let (gain, _) = waves::response(at(&r.x, output), at(&r.x, input))?;
-                if gain == 0. {
-                    return Err(format!("E_MISSING zero transfer at {f}Hz"));
-                }
-                if let Some(report) = &mut coverage {
-                    report.ac(j, &solver, at(&r.x, output) / at(&r.x, input))?;
-                }
-                row.push(20. * gain.log10());
-            }
+            let mut row = Vec::with_capacity(ports.nodes.len() + plan.count);
+            row.extend(ports.nodes.iter().map(|&output| at(&state.x, output).0));
+            row.extend(
+                ports
+                    .ac(&c, state, &mut solver, coverage.as_mut())?
+                    .into_iter()
+                    .map(|(gain, _)| gain),
+            );
             Ok(row)
         };
         rows.push(sample().map_err(|e| format!("{e} {}", witness(&axes, mask)))?);
@@ -171,10 +161,9 @@ mod tests {
             ("R3".into(), 0.02),
         ]);
         let frequencies = [100., 1000., 20000.];
-        let trial = sweep(&root, &axes, "in", "out", &frequencies, true, |_| {
-            panic!("rating")
-        })
-        .unwrap();
+        let mut plan = Observations::default();
+        plan.add("out", frequencies.into_iter());
+        let trial = sweep(&root, &axes, "in", &plan, true, |_| panic!("rating")).unwrap();
         assert_eq!(trial.dc_solves, 4);
         assert_eq!(trial.rows.len(), 16);
         assert_eq!(witness(&trial.axes, 9), "corner=9 low=C2,R1 high=C1,R3");

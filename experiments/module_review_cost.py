@@ -271,6 +271,12 @@ def check_compact(actual, full, receipt, head):
         for k in ("status", "rating_conflicts", "output", "dc_v", "dc_p70"):
             assert t.get(k) == new.get(k)
         assert len(t.get("ac", [])) == new.get("ac_points", 0)
+        if "outputs" in t:
+            assert new["fixture_solves"] == t["fixture_solves"]
+            assert new["outputs"] == {
+                net: {"dc_v": row["dc_v"], "ac_points": len(row["ac"])}
+                for net, row in t["outputs"].items()
+            }
         if "corners" in t:
             assert new["corners"] == {
                 k: v

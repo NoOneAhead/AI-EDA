@@ -22,15 +22,20 @@ enum Tolerance {
 #[serde(deny_unknown_fields)]
 struct Transfer {
     input: String,
-    output: String,
     bias_v: f64,
     source_ohm: f64,
+    #[serde(default)]
+    tolerance: Tolerance,
+    outputs: BTreeMap<String, Target>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Target {
     load_ohm: f64,
     dc_v: [f64; 2],
     #[serde(default)]
     ac: Vec<Band>,
-    #[serde(default)]
-    tolerance: Tolerance,
 }
 
 #[derive(Deserialize)]
@@ -49,24 +54,32 @@ fn valid(ok: bool, msg: &str) -> Res<()> {
 }
 
 fn validate(t: &Transfer) -> Res<()> {
-    let [lo, hi] = t.dc_v;
     valid(
-        t.input != t.output
-            && t.input != "GND"
-            && t.output != "GND"
-            && t.load_ohm > 0.
-            && t.source_ohm > 0.
-            && lo <= hi
-            && t.ac.len() <= 16,
-        "distinct signal ports, positive fixture resistances, ordered limits and at most 16 frequencies",
+        t.input != "GND" && t.source_ohm > 0. && !t.outputs.is_empty(),
+        "expected input, positive source resistance and at least one output",
     )?;
-    let mut last = 0.;
-    for band in &t.ac {
-        valid(
-            band.hz > last && band.gain_db[0] <= band.gain_db[1],
-            "increasing positive frequencies and ordered gain limits",
-        )?;
-        last = band.hz;
+    let mut hz = Set::new();
+    for (net, target) in &t.outputs {
+        let [lo, hi] = target.dc_v;
+        if &t.input == net || net == "GND" || target.load_ohm <= 0. || lo > hi {
+            return Err(format!(
+                "E_MODULE_MODEL net={net} distinct signal ports, positive load resistance and ordered DC limits"
+            ));
+        }
+        let mut last = 0.;
+        for band in &target.ac {
+            if band.hz <= last || band.gain_db[0] > band.gain_db[1] {
+                return Err(format!(
+                    "E_MODULE_MODEL net={net} increasing positive frequencies and ordered gain limits"
+                ));
+            }
+            hz.insert(band.hz.to_bits());
+            valid(
+                hz.len() <= 16,
+                "at most 16 distinct frequencies across outputs",
+            )?;
+            last = band.hz;
+        }
     }
     Ok(())
 }
@@ -240,7 +253,7 @@ fn circuit(
     supply::account(&mut parts, sourced)?;
     supply::drive(&mut parts, &ports, loads)?;
     if let Some(t) = t {
-        for signal in [&t.input, &t.output] {
+        for signal in std::iter::once(&t.input).chain(t.outputs.keys()) {
             if !ports.contains(signal.as_str()) || supplies.contains_key(signal.as_str()) {
                 return Err(format!(
                     "E_MODULE_MODEL net={signal} expected connector signal"
@@ -249,7 +262,14 @@ fn circuit(
         }
         parts.push(json!(["@stimulus","V","@source","GND",t.bias_v,{"ac":1}]));
         parts.push(json!(["@series", "R", "@source", t.input, t.source_ohm]));
-        parts.push(json!(["@load", "R", t.output, "GND", t.load_ohm]));
+        for (net, target) in &t.outputs {
+            let id = if t.outputs.len() == 1 {
+                "@load".to_owned()
+            } else {
+                format!("@terminal/{net}")
+            };
+            parts.push(json!([id, "R", net, "GND", target.load_ohm]));
+        }
     }
     Ok((
         json!({"ground":"GND","parts":parts,"devices":devices,"conflicts":ratings}),
@@ -271,18 +291,25 @@ fn rating_error(m: &Value, c: &Value) -> String {
     )
 }
 
-fn solve(m: &Value, q: &Value) -> V {
-    let result = electric::run(m, q).map_err(|e| {
-        if e.starts_with("E_BUDGET") || e.starts_with("E_TIMEOUT") {
+fn solve(
+    m: &Value,
+    q: &Value,
+    plan: &electric::corners::Observations,
+) -> Res<(Value, Vec<(f64, f64)>)> {
+    let (dc, ac) = plan.nominal(m, q, "@source").map_err(|e| {
+        if e.starts_with("E_BUDGET")
+            || e.starts_with("E_TIMEOUT")
+            || e.starts_with("E_MODULE_LIMIT")
+        {
             e
         } else {
-            format!("E_MODULE_MODEL {} analysis {e}", q["op"])
+            format!("E_MODULE_MODEL fixture analysis {e}")
         }
     })?;
-    if result["status"] != "pass" {
-        return Err(rating_error(m, &result["checks"][0]));
+    if dc["status"] != "pass" {
+        return Err(rating_error(m, &dc["checks"][0]));
     }
-    Ok(result)
+    Ok((dc, ac))
 }
 
 // Stabilize serialized measurements only after the unrounded comparison.
@@ -296,7 +323,15 @@ fn display(x: f64) -> Res<f64> {
 
 pub(in crate::hdi) fn summary(t: &Value) -> Value {
     let mut out = json!({"status":t["status"],"rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)});
-    for key in ["output", "dc_v", "ac", "rails", "dc_p70"] {
+    for key in [
+        "output",
+        "outputs",
+        "fixture_solves",
+        "dc_v",
+        "ac",
+        "rails",
+        "dc_p70",
+    ] {
         if let Some(value) = t.get(key) {
             out[key] = value.clone();
         }
@@ -337,8 +372,12 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         // No ideal output without its physical input, ground, ties and bypass parts.
         super::physical::assemble(spec)?;
     }
+    let mut plan = electric::corners::Observations::default();
     if let Some(t) = &signal {
-        select.push(format!("v:{}", t.output));
+        for (net, target) in &t.outputs {
+            select.push(format!("v:{net}"));
+            plan.add(net, target.ac.iter().map(|b| b.hz));
+        }
     }
     if screen.is_some() {
         valid(regulated, "rail_screen requires a regulated supply")?;
@@ -350,7 +389,7 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         }
     }
     let limits = dissipation::select(&m, &mut select)?;
-    let dc = solve(&m, &json!({"op":"dc","select":select}))?;
+    let (dc, ac) = solve(&m, &json!({"op":"dc","select":select}), &plan)?;
     spec["electrical"] = raw.clone();
     spec["transfer"] = json!({"status":"conditional","devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"]});
     dissipation::report(&limits, &dc, &mut spec["transfer"])?;
@@ -364,38 +403,39 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     if let Some(raw) = screen {
         spec["transfer"]["rail_screen"] = screen::derive(spec, &raw, &m, &dc, &loads)?;
     }
-    let Some(t) = signal else {
+    let Some(t) = &signal else {
         spec["transfer"]["scope"] = spec["transfer"]["rail_scope"].clone();
         return Ok(());
     };
-    let bias = number(&dc["metrics"], &format!("v:{}", t.output))?;
-    check(&t.output, "dc_v", bias, t.dc_v)?;
-    let mut curve = Vec::new();
-    for band in &t.ac {
-        let f = band.hz;
-        let ac = solve(
-            &m,
-            &json!({"op":"ac","in":"@source","out":t.output,"start":f,"stop":f,"points":1}),
-        )?;
-        let gain = number(&ac["metrics"], "peak_db").map_err(|_| {
-            format!(
-                "E_MODULE_LIMIT net={} zero or undefined transfer at {f}Hz",
-                t.output
-            )
-        })?;
-        check(&t.output, &format!("gain_db@{f}Hz"), gain, band.gain_db)?;
-        curve.push(json!({"hz":f,"gain_db":display(gain)?,"phase_deg":display(number(&ac["metrics"],"phase_deg")?)?}));
-    }
     let result = &mut spec["transfer"];
-    result["output"] = json!(t.output);
-    result["dc_v"] = json!(display(bias)?);
-    result["ac"] = json!(curve);
+    let grouped = raw.get("outputs").is_some();
+    for ((net, target), columns) in t.outputs.iter().zip(&plan.ranges) {
+        let bias = number(&dc["metrics"], &format!("v:{net}"))?;
+        check(net, "dc_v", bias, target.dc_v)?;
+        let mut curve = Vec::with_capacity(target.ac.len());
+        for (band, &(gain, phase)) in target.ac.iter().zip(&ac[columns.clone()]) {
+            let f = band.hz;
+            check(net, &format!("gain_db@{f}Hz"), gain, band.gain_db)?;
+            curve.push(json!({"hz":f,"gain_db":display(gain)?,"phase_deg":display(phase)?}));
+        }
+        let row = if grouped {
+            &mut result["outputs"][net]
+        } else {
+            result["output"] = json!(net);
+            &mut *result
+        };
+        row["dc_v"] = json!(display(bias)?);
+        row["ac"] = json!(curve);
+    }
+    if grouped {
+        result["fixture_solves"] = json!({"dc":1,"ac":plan.frequencies()});
+    }
     result["scope"] = json!(
         "Nominal DC bias and small-signal voltage transfer from the source at 25 C. Other passive connector pins open. No PCB parasitics, dynamic amplifier response, tolerance or hardware qualification."
     );
     if t.tolerance != Tolerance::Nominal {
         let result = &mut spec["transfer"];
-        result["corners"] = endpoints::measure(&m, &t, &tolerances)?;
+        result["corners"] = endpoints::measure(&m, t, &tolerances, &plan, grouped)?;
         result["scope"] = if t.tolerance == Tolerance::Interval {
             json!(
                 "DC ratings and small-signal voltage transfer over the initial R/C ranges at 25 C. Constant fixture, rails and active models. Numerical model only. No board parasitics, drift or hardware qualification."
@@ -425,6 +465,86 @@ mod tests {
     fn compile(q: &Value) -> V {
         Ok(crate::hdi::brief::run(&q["brief"], None)?["spec"].clone())
     }
+    fn tapped() -> Value {
+        let mut q = request("ladder", "IN");
+        q["brief"]["instances"] = json!([
+            {"id":"J1","mpn":"TSW-102-07-G-D","bind":{"P1":"IN","P2":"A","P3":"B","P4":"GND"}},
+            {"id":"R1","mpn":"CRCW08051K00FKEA","bind":{"1":"IN","2":"A"}},
+            {"id":"R2","mpn":"CRCW08051K00FKEA","bind":{"1":"A","2":"B"}}
+        ]);
+        q["brief"]["electrical"] = json!({"input":"IN","bias_v":1.,"source_ohm":50.,"tolerance":"interval",
+        "outputs":{
+            "B":{"load_ohm":1000.,"dc_v":[0.18,0.21],"ac":[{"hz":100.,"gain_db":[-15.,-13.]},{"hz":1000.,"gain_db":[-15.,-13.]}]},
+            "A":{"load_ohm":1000.,"dc_v":[0.37,0.41],"ac":[{"hz":1000.,"gain_db":[-9.,-7.]},{"hz":2000.,"gain_db":[-9.,-7.]}]}
+        }});
+        q
+    }
+
+    #[test]
+    fn shared_equations_account_for_the_second_load_and_frequency_overlap() {
+        let q = tapped();
+        let spec = compile(&q).unwrap();
+        let tr = &spec["transfer"];
+        let a = 1.0_f64 / (1. + 1050. * (1. / 1000. + 1. / 2000.));
+        for (net, dc) in [("A", a), ("B", a / 2.)] {
+            let sample = &tr["outputs"][net];
+            assert!((sample["dc_v"].as_f64().unwrap() - dc).abs() < 1e-10);
+            for (row, band) in sample["ac"].as_array().unwrap().iter().zip(
+                q["brief"]["electrical"]["outputs"][net]["ac"]
+                    .as_array()
+                    .unwrap(),
+            ) {
+                assert_eq!(row["hz"], band["hz"]);
+                assert!((row["gain_db"].as_f64().unwrap() - 20. * dc.log10()).abs() < 1e-10);
+            }
+            assert_eq!(
+                tr["corners"]["interval"]["ac"][net]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                2
+            );
+        }
+        assert_eq!(tr["fixture_solves"], json!({"ac":3,"dc":1}));
+        assert_eq!(tr["corners"]["vertices"], 4);
+        assert_eq!(tr["corners"]["dc_solves"], 4);
+        assert_eq!(tr["corners"]["ac_solves"], 12);
+        let mut changed = q.clone();
+        changed["brief"]["electrical"]["outputs"]["B"]["load_ohm"] = json!(100.);
+        assert!(compile(&changed).unwrap_err().contains("net=A dc_v"));
+        let mut bad = q;
+        bad["brief"]["electrical"]["outputs"]["B"]["ac"][1]["gain_db"] = json!([-7., 0.]);
+        assert!(compile(&bad).unwrap_err().contains("net=B gain_db@1000Hz"));
+    }
+
+    #[test]
+    fn invalid_fixture_ports_and_ambiguous_shorthand_are_rejected() {
+        for net in ["IN", "GND", "ABSENT"] {
+            let mut q = tapped();
+            let targets = &mut q["brief"]["electrical"]["outputs"];
+            targets[net] = targets["A"].take();
+            targets.as_object_mut().unwrap().remove("A");
+            let err = compile(&q).unwrap_err();
+            assert!(
+                err.starts_with("E_MODULE_MODEL") && err.contains(&format!("net={net}")),
+                "{err}"
+            );
+        }
+        let mut q = tapped();
+        q["brief"]["electrical"]["output"] = json!("A");
+        assert!(compile(&q).unwrap_err().contains("output or outputs"));
+        let mut q = tapped();
+        q["brief"]["electrical"]["outputs"]["B"]["load_ohm"] = json!(0.);
+        assert!(compile(&q).unwrap_err().contains("net=B"));
+        let mut q = tapped();
+        q["brief"]["electrical"]["outputs"]["A"]["ac"] = Value::Array(
+            (1..=16)
+                .map(|hz| json!({"hz":hz,"gain_db":[-9.,-7.]}))
+                .collect(),
+        );
+        assert!(compile(&q).unwrap_err().contains("16 distinct"));
+    }
+
     #[test]
     fn passive_ladder_uses_bom_and_loaded_terminal_divider() {
         let mut q = request("ladder", "IN");

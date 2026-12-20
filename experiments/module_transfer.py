@@ -104,6 +104,18 @@ def _passive(card, params, limits, ref, conflicts):
     return kind, number, rating
 
 
+def _outputs(t):
+    if "outputs" in t:
+        return t["outputs"]
+    if "output" in t:
+        return {t["output"]: {k: t[k] for k in ("load_ohm", "dc_v", "ac") if k in t}}
+    return {}
+
+
+def _frequencies(t):
+    return {b["hz"] for row in _outputs(t).values() for b in row.get("ac", [])}
+
+
 def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
     # Use a Norton equivalent at the input. Ideal voltage drivers have no
     # output impedance in these models, so eliminate their output KCL rows.
@@ -129,7 +141,8 @@ def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
         conduct(p, n, 1 / num if kind == "R" else 1j * tau * hz * num)
     if "input" in t:
         conduct(t["input"], "GND", 1 / t["source_ohm"])
-        conduct(t["output"], "GND", 1 / t["load_ohm"])
+        for net, row in _outputs(t).items():
+            conduct(net, "GND", 1 / row["load_ohm"])
         rhs[index[t["input"]]] += (1.0 if hz else t["bias_v"]) / t["source_ohm"]
     used = set()
     for part in amps:
@@ -202,8 +215,10 @@ def envelope(axes, rows, t, recorded):
     n = 2 ** len(axes)
     bands = t.get("ac", [])
     count = 2 ** sum(a["unit"] == "Ohm" for a in axes)
+    assert all(type(recorded[k]) is int for k in ("vertices","dc_solves","ac_solves"))
     assert n == recorded["vertices"] == len(rows)
-    assert recorded["ac_solves"] == n * len(bands) and recorded["dc_solves"] == count
+    frequencies = len(_frequencies(t)) if "outputs" in t else len(bands)
+    assert recorded["ac_solves"] == n * frequencies and recorded["dc_solves"] == count
     assert ("interval" in recorded) == (t["tolerance"] == "interval")
     if "interval" not in recorded:
         assert "Interior extrema are not covered" in recorded["scope"]
@@ -460,14 +475,17 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
         )
     assert "GND" in pins
     if "input" in t:
-        assert {t["input"], t["output"]} <= pins - supplies.keys()
+        signals = _outputs(t)
+        assert {t["input"], *signals} <= pins - supplies.keys() - {"GND"}
         branch.extend(
             [
                 ["@stimulus", "V", "@source", "GND", float(t["bias_v"]), {"ac": 1}],
                 ["@series", "R", "@source", t["input"], float(t["source_ohm"])],
-                ["@load", "R", t["output"], "GND", float(t["load_ohm"])],
             ]
         )
+        for net, row in sorted(signals.items()):
+            tag = "@load" if len(signals) == 1 else "@terminal/" + net
+            branch.append([tag, "R", net, "GND", float(row["load_ohm"])])
     digest = canonical(
         dict(ground="GND", parts=branch, devices=identities, conflicts=conflicts)
     )
@@ -496,9 +514,8 @@ def rail_conditions(ledger, values, parts, amps, request, *, overload=None):
             current = (values[p] - values[n]).real / value
             draws[p] += current
             draws[n] -= current
-    if "output" in request:
-        out = request["output"]
-        draws[out] += values[out].real / request["load_ohm"]
+    for net, port in _outputs(request).items():
+        draws[net] += values[net].real / port["load_ohm"]
     sourced = {z["id"]: max(draws[z["p"]], 0.0) for z in amps}
     results = {}
     pending = dict(ledger["outputs"])
@@ -556,6 +573,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     assert set(t) <= {
         "input",
         "output",
+        "outputs",
         "source_ohm",
         "load_ohm",
         "bias_v",
@@ -569,9 +587,28 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     assert mode in ("nominal", "corners", "interval")
     tr = spec["transfer"]
     assert tr["status"] == "conditional" and tr["scope"]
+    grouped = "outputs" in t
+    assert grouped == ("outputs" in tr) == ("fixture_solves" in tr)
     if "input" in t:
-        assert t["source_ohm"] > 0 and t["load_ohm"] > 0 and len(t.get("ac", [])) <= 16
-        assert t["input"] != t["output"] == tr["output"]
+        assert type(t["source_ohm"]) in (int, float) and t["source_ohm"] > 0
+        signals = _outputs(t)
+        assert isinstance(signals, dict) and signals and t["input"] not in signals
+        assert len(_frequencies(t)) <= 16
+        for signal in signals.values():
+            assert {"load_ohm", "dc_v"} <= set(signal) <= {"load_ohm", "dc_v", "ac"}
+            assert type(signal["load_ohm"]) in (int, float) and signal["load_ohm"] > 0
+            assert isinstance(signal.get("ac", []), list)
+            for bounds in [signal["dc_v"], *(b["gain_db"] for b in signal.get("ac", []))]:
+                assert len(bounds) == 2 and all(type(x) in (int, float) for x in bounds)
+                assert bounds[0] <= bounds[1]
+        if grouped:
+            assert not {"output", "load_ohm", "dc_v", "ac"}.intersection(t)
+            assert not {"output", "dc_v", "ac"}.intersection(tr)
+            assert tr["outputs"].keys() == signals.keys()
+            assert all(type(v) is int for v in tr["fixture_solves"].values())
+            assert tr["fixture_solves"] == {"dc": 1, "ac": len(_frequencies(t))}
+        else:
+            assert t["output"] == tr["output"]
     else:
         assert set(t) in ({"rail_load_ma"}, {"rail_load_ma", "rail_screen"})
         assert not {"output", "dc_v", "ac", "corners"}.intersection(tr)
@@ -582,7 +619,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     assert tr["rating_conflicts"] == conflicts and tr["devices"] == identities
     assert digest == tr["eir_sha256"]
     dc_capture = []
-    bias = _solve(nodes, fixed, passive, amps, t, 0, dc_capture)
+    _solve(nodes, fixed, passive, amps, t, 0, dc_capture)
     rails = rail_conditions(ledger, dc_capture[0][1], passive, amps, t)
     assert bool(rails) == ("rails" in tr) == ("rail_scope" in tr)
     if rails:
@@ -605,13 +642,49 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         )
     if "input" not in t:
         return result
-    dc = bias.real
+    assert ("corners" in tr) == (mode != "nominal")
+    details = tr.get("corners", {})
+    if grouped and details:
+        assert set(details["outputs"]) == set(signals)
+        assert not {"dc_v", "gain_db", "masks"}.intersection(details)
+        if mode == "interval":
+            assert set(details["interval"]["ac"]) == set(signals)
+    for net, port in signals.items():
+        # Independently solve each measurement, always keeping every other
+        # termination connected. Do not reuse the engine's frequency grouping.
+        req = dict(t, output=net, **port)
+        reported = dict(tr["outputs"][net]) if grouped else tr
+        if grouped:
+            assert set(reported) == {"dc_v", "ac"}
+            if details:
+                field = details["outputs"][net]
+                assert set(field) == {"dc_v", "gain_db", "masks"}
+                report = reported["corners"] = dict(details, **field)
+                if "interval" in details:
+                    interval = details["interval"]
+                    report["interval"] = dict(interval, ac=interval["ac"][net])
+        value = _verify_output(
+            req, reported, dc_capture[0][1][net].real,
+            nodes, fixed, passive, amps, tolerances, ledger, rails,
+        )
+        if grouped:
+            result.setdefault("outputs", {})[net] = value
+        else:
+            result.update(value)
+    return result
+
+
+def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, rails):
+    result = {}
+    mode = t.get("tolerance", "nominal")
     assert isclose(dc, tr["dc_v"], rel_tol=1e-8, abs_tol=1e-9)
     lo, hi = t["dc_v"]
     assert lo <= dc <= hi
     hz = 0
     bands = []
+    assert isinstance(tr["ac"], list) and len(t.get("ac", [])) == len(tr["ac"])
     for band, row in zip(t.get("ac", []), tr["ac"], strict=True):
+        assert type(band["hz"]) in (int, float) and type(row["hz"]) in (int, float)
         assert set(band) == {"hz", "gain_db"} and hz < band["hz"] == row["hz"]
         hz = band["hz"]
         h = _solve(nodes, dict.fromkeys(fixed, 0.0), passive, amps, t, hz)

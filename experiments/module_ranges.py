@@ -234,11 +234,29 @@ def counterexample(parent, q, reply, source):
         rating, = [row[-1]["rated_w"] for row in parts if row[0] == ident]
         assert bounds[0] in (None, 0) and bounds[1] == rating
         assert actual > rating and isclose(y, actual, abs_tol=1e-12, rel_tol=1e-7)
-        if len(parts) == 1 and "interior" in reply:
+        if len(parts) == 1 and "interior" in reply and "load_ohm" in t:
             assert isclose(x, t["source_ohm"] + t["load_ohm"])
             assert isclose(y, x * (t["bias_v"] / (x + t["source_ohm"] + t["load_ohm"])) ** 2)
         return
     assert not bounds[0] <= y <= bounds[1]
+    if "outputs" in t:
+        net = reply["location"]
+        assert net in t["outputs"]
+        t = dict(t, output=net, **t["outputs"][net])
+    assert reply["location"] == t["output"]
+    dc = metric["metric"] == "dc_v"
+    if "interior" not in reply:
+        assert dc or metric["metric"] == "gain_db"
+        assert bounds == (t["dc_v"] if dc else next(
+            r["gain_db"] for r in t["ac"] if r["hz"] == metric["hz"]
+        ))
+        if "corner" not in reply:
+            value = tx._solve(
+                nodes, fixed if dc else dict.fromkeys(fixed, 0.0), parts, amps,
+                t, 0 if dc else metric["hz"]
+            )
+            assert isclose(value.real if dc else 20 * log10(abs(value)), y, abs_tol=1e-8)
+            return
     if "corner" in reply:
         hit = reply["corner"]
         axes, rows = tx.endpoints(
@@ -247,19 +265,17 @@ def counterexample(parent, q, reply, source):
             lambda ps, f: tx._solve(
                 nodes, dict.fromkeys(fixed, 0.0) if f else fixed, ps, amps, t, f
             ),
-            [metric["hz"]],
+            [] if dc else [metric["hz"]],
         )
         low, high = (
             [a["id"] for i, a in enumerate(axes) if bool(hit["mask"] & (1 << i)) == bit]
             for bit in [False, True]
         )
         assert (low, high) == (hit["low"], hit["high"])
-        assert metric["metric"] == "gain_db" and bounds == next(
-            r["gain_db"] for r in t["ac"] if r["hz"] == metric["hz"]
-        )
-        assert isclose(rows[hit["mask"]][1], y, abs_tol=1e-8)
+        col = 0 if dc else 1
+        assert isclose(rows[hit["mask"]][col], y, abs_tol=1e-8)
         possible = {
-            a["id"]: rows[hit["mask"] ^ (1 << i)][1] for i, a in enumerate(axes)
+            a["id"]: rows[hit["mask"] ^ (1 << i)][col] for i, a in enumerate(axes)
         }
         alt = hit["largest_step"]
         delta = max(abs(v - y) for v in possible.values())

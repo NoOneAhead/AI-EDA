@@ -258,13 +258,18 @@ fn trace(root: &Value, q: &Value, temp: f64) -> Value {
 fn trace_input(serialized: &str, q: &Value, temp: f64) -> Value {
     json!({"engine":env!("CARGO_PKG_VERSION"),"model":"eir1","input":hash(serialized),"query":hash(&q.to_string()),"temp_c":temp,"units":"SI","scope":"declared equivalent circuit only"})
 }
-pub(crate) fn run(root: &Value, q: &Value) -> Res<Value> {
+fn evaluate(root: &Value, q: &Value, solver: &mut Solver) -> Res<(Circuit, Value, State)> {
     crate::job::spend("simulations")?;
     let c = Circuit::build(root)?;
-    let mut result = analyze(&c, q, &mut Solver::default(), None)?.0;
+    let (mut result, state) = analyze(&c, q, solver, None)?;
     result["trace"] = trace(root, q, c.temp);
-    Ok(result)
+    Ok((c, result, state))
 }
+
+pub(crate) fn run(root: &Value, q: &Value) -> Res<Value> {
+    Ok(evaluate(root, q, &mut Solver::default())?.1)
+}
+
 pub fn error(e: &str) -> Value {
     let code = e.split_whitespace().next().unwrap_or("E_SIM");
     let status = match code {

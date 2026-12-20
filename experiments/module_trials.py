@@ -29,7 +29,14 @@ def patched(original, changes):
             for key in ("electrical", "access"):
                 if key in change:
                     assert change[key]
-                    q["brief"].setdefault(key, {}).update(deepcopy(change[key]))
+                    field = q["brief"].setdefault(key, {})
+                    if key == "electrical":
+                        if "outputs" in change[key]:
+                            for name in ("output", "load_ohm", "dc_v", "ac"):
+                                field.pop(name, None)
+                        elif "output" in change[key]:
+                            field.pop("outputs", None)
+                    field.update(deepcopy(change[key]))
             continue
         if op == "add":
             assert not any(x["id"] == change["instance"]["id"] for x in rows)
@@ -2951,6 +2958,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("simultaneous"):
+        from module_loads import audit
+        return audit(root, api)
     if plan.get("edge_space"):
         from module_edge import audit
         return audit(root, api)

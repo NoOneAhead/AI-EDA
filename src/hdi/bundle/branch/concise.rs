@@ -25,6 +25,14 @@ fn transfer(t: &Value) -> Value {
     if let Some(points) = t["ac"].as_array().filter(|v| !v.is_empty()) {
         r["ac_points"] = json!(points.len());
     }
+    if let Some(rows) = t["outputs"].as_object() {
+        r["outputs"] = json!({});
+        for (net, row) in rows {
+            r["outputs"][net] =
+                json!({"dc_v":row["dc_v"],"ac_points":row["ac"].as_array().map(Vec::len)});
+        }
+        copy(t, &mut r, &["fixture_solves"]);
+    }
     if let Some(rails) = t["rails"].as_object() {
         for (id, rail) in rails {
             copy(

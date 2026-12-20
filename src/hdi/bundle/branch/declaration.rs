@@ -89,6 +89,20 @@ fn apply(brief: &mut Value, change: Change) -> Res<()> {
                     if fields.is_empty() {
                         return Err(format!("empty {key} update"));
                     }
+                    // A port map replaces the complete fixture termination set.
+                    // Keep source and rail constraints when crossing between
+                    // the one-port shorthand and the map spelling.
+                    if key == "electrical"
+                        && let Some(previous) = brief[key].as_object_mut()
+                    {
+                        if fields.contains_key("outputs") {
+                            for name in ["output", "load_ohm", "dc_v", "ac"] {
+                                previous.remove(name);
+                            }
+                        } else if fields.contains_key("output") {
+                            previous.remove("outputs");
+                        }
+                    }
                     for (k, v) in fields {
                         brief[key][k] = v;
                     }

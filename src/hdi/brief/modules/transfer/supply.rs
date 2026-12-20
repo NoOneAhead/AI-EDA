@@ -20,6 +20,26 @@ pub(super) fn fixture(raw: &Value) -> Res<(Option<Transfer>, Loads)> {
             return Ok((None, loads));
         }
     }
+    // Normalize the original single-output declaration before validation.
+    // Both spellings use exactly one circuit and one set of fixture loads.
+    if let Some(row) = fields.as_object_mut()
+        && let Some(output) = row.remove("output")
+    {
+        valid(
+            !row.contains_key("outputs"),
+            "use output or outputs, not both",
+        )?;
+        let net = output
+            .as_str()
+            .ok_or("E_MODULE_MODEL output must name a signal")?;
+        let mut target = json!({});
+        for key in ["load_ohm", "dc_v", "ac"] {
+            if let Some(value) = row.remove(key) {
+                target[key] = value;
+            }
+        }
+        row.insert("outputs".into(), json!({(net):target}));
+    }
     let stimulus: Transfer = parse(&fields).map_err(|e| format!("E_MODULE_MODEL fixture {e}"))?;
     validate(&stimulus)?;
     Ok((Some(stimulus), loads))

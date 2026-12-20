@@ -19,7 +19,18 @@ fn assembly_key(spec: &Value) -> Option<Value> {
         return None;
     }
     let mut key = spec.clone();
-    key.as_object_mut()?.remove("access");
+    let fields = key.as_object_mut()?;
+    fields.remove("access");
+    // A signal source and its terminations never enter placement or routing.
+    // Rebind the freshly solved fixture in access::bind. Keep any rail screen
+    // in the key: load-dependent pad spreading can change actual copper.
+    if spec["electrical"]["input"].is_string()
+        && spec["electrical"].get("rail_screen").is_none()
+        && spec["transfer"].get("rail_screen").is_none()
+    {
+        fields.remove("electrical");
+        fields.remove("transfer");
+    }
     Some(key)
 }
 
@@ -147,6 +158,27 @@ mod tests {
         assert!(!prior.hit);
         assert!(prior.module(&spec, &lib, &edges).is_some());
         assert!(prior.hit);
+    }
+
+    #[test]
+    fn ignore_only_external_signal_loads_without_copper_dependencies() {
+        let mut spec = json!({"op":"module_assembly","composition":{"ir":{"nets":["A","B"]}},
+            "material":{"copper_um":35},"electrical":{"input":"I","output":"A","load_ohm":1000},
+            "transfer":{"output":"A","dc_v":0.5}});
+        let first = assembly_key(&spec).unwrap();
+        spec["electrical"] = json!({"input":"I","outputs":{"B":{"load_ohm":500}}});
+        spec["transfer"] = json!({"outputs":{"B":{"dc_v":0.3}}});
+        assert_eq!(assembly_key(&spec).unwrap(), first);
+        for key in ["transfer", "electrical"] {
+            let mut changed = spec.clone();
+            changed[key]["rail_screen"] = json!({"spread":true});
+            assert_ne!(assembly_key(&changed).unwrap(), first);
+        }
+        let mut changed = spec.clone();
+        changed["material"]["copper_um"] = json!(70);
+        assert_ne!(assembly_key(&changed).unwrap(), first);
+        spec["composition"]["ir"]["nets"][1] = json!("C");
+        assert_ne!(assembly_key(&spec).unwrap(), first);
     }
 
     #[test]

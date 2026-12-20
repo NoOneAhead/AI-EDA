@@ -330,18 +330,25 @@ def verify_measurements(root, inputs, edits):
         wire = read(folder / "build.json")["reply"]
         brief[k] = {
             field: result[field]
-            for field in ("status", "output", "dc_v", "ac", "rails", "dc_p70")
+            for field in ("status", "output", "outputs", "fixture_solves", "dc_v", "ac", "rails", "dc_p70")
             if field in result
         }
         brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
         if "corners" in result:
             c = result["corners"]
-            ext = {key: c[key] for key in ("vertices", "dc_v", "gain_db")}
+            ext = {"vertices": c["vertices"]}
             if "interval" in c:
-                ext.update(
-                    dc_interval=True,
-                    interval_gain_db=[row["gain_db"] for row in c["interval"]["ac"]],
-                )
+                ext["dc_interval"] = True
+            for net, row in c.get("outputs", {None: c}).items():
+                span = {field: row[field] for field in ("dc_v", "gain_db")}
+                if "interval" in c:
+                    ac = c["interval"]["ac"]
+                    reports = ac[net] if net is not None else ac
+                    span["interval_gain_db"] = [point["gain_db"] for point in reports]
+                if net is None:
+                    ext.update(span)
+                else:
+                    ext.setdefault("outputs", {})[net] = span
             brief[k]["corners"] = ext
         assert wire["transfer"] == brief[k]
         index = read(folder / "package/receipt.json")
@@ -355,6 +362,7 @@ def verify_measurements(root, inputs, edits):
         assert checked["status"] == independent["status"] == "conditional"
         assert independent["rating_conflicts"] == checked["rating_conflicts"]
         assert independent.get("corners") == checked.get("corners")
+        assert independent.get("outputs") == checked.get("outputs")
         assert independent.get("nominal_dc_w", {}).keys() == checked.get("nominal_dc_w", {}).keys()
         for ref, row in checked.get("nominal_dc_w", {}).items():
             for field, value in row.items():
