@@ -39,6 +39,35 @@ pub(super) fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Opti
     (!slot_guard::covered(pad, line, all)).then(|| (xy(Pt(lo, bottom)), xy(Pt(hi, top))))
 }
 
+// The normal can be shortest everywhere along two parallel track faces.
+// A single point witness would only bridge an end of the slit.
+fn track_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Option<(Pt, Pt)> {
+    if [a, b]
+        .iter()
+        .any(|s| s.radius <= 0 || s.diagonal != 0 || s.lo == s.hi)
+    {
+        return None;
+    }
+    let vertical = a.lo.0 == a.hi.0;
+    let xy = |Pt(x, y)| if vertical { Pt(y, x) } else { Pt(x, y) };
+    if xy(b.lo).1 != xy(b.hi).1 {
+        return None;
+    }
+    let lo = xy(a.lo).0.max(xy(b.lo).0);
+    let hi = xy(a.hi).0.min(xy(b.hi).0);
+    let (left, right) = if xy(a.lo).1 <= xy(b.lo).1 {
+        (a, b)
+    } else {
+        (b, a)
+    };
+    let bottom = xy(left.lo).1 + left.radius;
+    let top = xy(right.lo).1 - right.radius;
+    if lo >= hi || !(1..gap).contains(&(top - bottom)) || slot_guard::covered(a, b, all) {
+        return None;
+    }
+    Some((xy(Pt(lo, bottom)), xy(Pt(hi, top))))
+}
+
 fn primitives(b: &Board, r: &Run, l: usize) -> Res<Vec<Shape>> {
     let mut items: Vec<_> = b.nets[&r.net]
         .iter()
@@ -97,7 +126,13 @@ fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)
     let mut spots = Vec::new();
     for (i, &a) in items.iter().enumerate() {
         for &z in &items[..i] {
-            if let Some(bounds) = parallel_slot(a, z, &items, b.d.gap) {
+            if let Some(bounds) = parallel_slot(a, z, &items, b.d.gap).or_else(|| {
+                if parallel_only {
+                    None
+                } else {
+                    track_slot(a, z, &items, b.d.gap)
+                }
+            }) {
                 spots.push(bounds);
             } else if (!parallel_only || (a.radius > 0 && a.lo == a.hi && z.radius == 0))
                 && let Some((p, q)) = witness(a, z, &features, b.d.gap)
@@ -112,7 +147,8 @@ fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)
     if parallel_only {
         return Ok(spots);
     }
-    for cells in pocket::diagonal::sealed(&items)? {
+    let diameter = board::two_layer::cavity_limit(&b.d);
+    for cells in pocket::diagonal::sealed_below(&items, diameter)? {
         let mut lo = cells[0];
         let mut hi = lo;
         for p in cells {
@@ -537,6 +573,26 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn track_slot_checks_the_whole_projection_in_either_order() {
+        for turn in [0, 90, 180, 270] {
+            let point = |x, y| Pt(x, y).rotate(turn);
+            let a = Shape::stroke(point(-800, 0), point(600, 0), 180);
+            let b = Shape::stroke(point(-400, 350), point(900, 350), 200);
+            let edge = Shape::stroke(point(-400, 0), point(-400, 350), 180);
+            let cap = Shape::stroke(point(600, 0), point(600, 350), 180);
+            let cover = Shape::stroke(point(-400, 170), point(600, 170), 180);
+            let partial = [a, b, edge, cap];
+            let (p, q) = track_slot(a, b, &partial, 161).unwrap();
+            assert_eq!(p.d2(q), 1000 * 1000 + 160 * 160);
+            assert_eq!(track_slot(b, a, &partial, 161), Some((p, q)));
+            assert!(track_slot(a, b, &partial, 160).is_none());
+            assert!(track_slot(a, b, &[a, b, cover], 161).is_none());
+            assert!(track_slot(a, edge, &partial, 161).is_none());
+            assert!(track_slot(a, cover, &[a, cover], 161).is_none());
+        }
+    }
 
     // Two parallel elbow routes on a test coupon. No board-specific library
     // record, pin number, electrical function or nominated target position.

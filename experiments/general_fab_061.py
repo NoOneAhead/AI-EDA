@@ -249,7 +249,7 @@ def cam(d, files, src, root, geom=None, *, package=None, stitch_base=None):
         check(not spec.get("mechanical_finish"), "E_FINISH")
     components = leads.keys() | fixed.keys()
     if opening:
-        expected = rb.through_openings(d)
+        expected = rb.through_openings(d, leads=leads)
         routed = {rb.via_label(pt) for pt in holes.keys() - components}
         check(expected.keys() == routed, "E_THROUGH_OWNER")
         drill["open_through"] = dict(count=len(routed), mask_opening_um=opening,
@@ -360,6 +360,36 @@ def controls(
         cmd = f"X{x*1000}Y{y*1000}D03*".encode()
         file_case("missing_exit", key, files[key].replace(cmd, b"", 1), "E_MASK", mask)
 
+    basis = d["board"].get("rules", {}).get("pth_file_diameter", "tool")
+    if basis == "finished_leads":
+        # Drive the reader through altered Excellon bytes with a fresh manifest.
+        # Derive the lead set from pin coordinates, never from the drill table.
+        cfg = deepcopy(spec)
+        cfg["pth_file_diameter"] = "finished"
+        file_case("all_finished", "process.json", rb.encode(cfg), "E_DRILL_BASIS", fabrication)
+        drill = f"PTH_L1-L{len(d['board']['copper'])}.drl"
+        for component, name in ((True, "lead_as_tool"), (False, "via_as_bore")):
+            examples = [(pt, v) for pt, (v, _) in g["holes"].items()
+                        if (pt in g["leads"]) == component]
+            if not examples:
+                continue
+            (x, y), v = min(examples)
+            old, new = (v["finished"], v["tool"]) if component else (v["tool"], v["finished"])
+
+            def drill_tag(diameter):
+                return f"C{diameter / 1000:.3f}".encode()
+
+            changed = files[drill].replace(drill_tag(old), drill_tag(new), 1)
+            file_case(name, drill, changed, "E_DRILL_BIND", fabrication)
+            file_case(name + "_topology", drill, changed, "E_DRILL_CAM",
+                      lambda item: geo.topology(d, item, root))
+            if not component and "through_opening_um" in d["board"]["rules"]:
+                flash = f"X{x*1000}Y{y*1000}D03*".encode()
+                for layer in [1, len(d["board"]["copper"])]:
+                    key = f"Mask{layer}.gbr"
+                    file_case(f"tented_L{layer}", key, files[key].replace(flash, b"", 1),
+                              "E_MASK", mask)
+
     cfg = deepcopy(spec)
     cfg["mechanical"] = "untented"
     file_case("open_via", "process.json", rb.encode(cfg), "E_TENT", fabrication)
@@ -375,7 +405,8 @@ def controls(
     cfg = deepcopy(spec)
     # Change the dimension not encoded in the file. This exercises the
     # plating equation after the independent file-diameter check.
-    other = "tool" if d["board"].get("rules", {}).get("pth_file_diameter") == "finished" else "finished"
+    lead_first = tuple(spec["drill_table"][0]["hole"]["at"]) in g.get("leads", {})
+    other = "tool" if basis == "finished" or (basis == "finished_leads" and lead_first) else "finished"
     cfg["drill_table"][0]["hole"][other] += 2
     file_case(
         "unsupported_bore", "process.json", rb.encode(cfg), "E_PLATE", fabrication

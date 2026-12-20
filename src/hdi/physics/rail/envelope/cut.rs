@@ -155,7 +155,7 @@ pub(super) fn certificate(
     };
     require(!cases.is_empty(), "cut no load cases")?;
     for row in cases {
-        let c: Case = parse(&row["conditions"])?;
+        let c = paired_case(row)?;
         if let Err(e) = excitation(g, source, &c.loads) {
             return Ok(json!({"proved":false,"source":source,"case":row["id"],"reason":e}));
         }

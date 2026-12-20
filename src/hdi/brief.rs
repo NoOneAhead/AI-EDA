@@ -15,6 +15,22 @@ mod thermal;
 mod units;
 
 const POLICY: &str = include_str!("../../library/brief/screen.json");
+// Keep the original four-layer schedule, and allow a symmetric pair
+// only when the two-face product can be checked against its own rules.
+#[derive(Deserialize, serde::Serialize)]
+#[serde(try_from = "Vec<u16>")]
+pub(in crate::hdi) struct CopperSchedule(Vec<u16>);
+impl TryFrom<Vec<u16>> for CopperSchedule {
+    type Error = &'static str;
+    fn try_from(layers: Vec<u16>) -> Result<Self, Self::Error> {
+        match layers.as_slice() {
+            [a, b] if a == b => Ok(Self(layers)),
+            [_, _, _, _] => Ok(Self(layers)),
+            _ => Err("expected a symmetric pair or four copper thicknesses in um"),
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Brief {
@@ -26,7 +42,7 @@ struct Brief {
     access: Option<Value>,
     #[serde(default)]
     coupled: Vec<pair::ReturnLimit>,
-    copper_um: Option<[u16; 4]>,
+    copper_um: Option<CopperSchedule>,
     laminate_entry: Option<u64>,
     size_mm: [f64; 2],
     layers: usize,
@@ -398,10 +414,14 @@ fn execute(
     }
     if q.get("copper_um").is_some() || q.get("laminate_entry").is_some() {
         if spec["op"] == "module_assembly"
-            && (req.layers != 4 || req.copper_um.is_none() || spec["plane_policy"] != "bypass")
+            && (req
+                .copper_um
+                .as_ref()
+                .is_none_or(|x| x.0.len() != req.layers)
+                || (req.layers == 4 && spec["plane_policy"] != "bypass"))
         {
             return Err(
-                "E_MODULE_BOARD copper_um requires a four-layer assembly with a bypass plane"
+                "E_MODULE_BOARD copper_um must match two faces or four layers with a bypass plane"
                     .into(),
             );
         }
@@ -409,12 +429,11 @@ fn execute(
             (common.is_some() || stage == "compile")
                 && req.instances.is_some()
                 && req.copper_um.is_some()
-                && matches!(
-                    spec["op"].as_str(),
-                    Some("mixed_capture" | "module_assembly")
-                )
-                && req.layers == 4,
-            "copper schedule requires a structured four-layer project",
+                && (spec["op"] == "module_assembly" && matches!(req.layers, 2 | 4)
+                    || spec["op"] == "mixed_capture"
+                        && req.layers == 4
+                        && req.copper_um.as_ref().is_some_and(|x| x.0.len() == 4)),
+            "copper schedule requires a structured project and matching layer count",
         )?;
         spec["copper_um"] = json!(req.copper_um);
         if q.get("laminate_entry").is_some() {

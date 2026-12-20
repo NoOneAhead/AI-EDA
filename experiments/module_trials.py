@@ -1731,7 +1731,7 @@ def _check_layers(live, q):
     board = live["board"]
     assert len(board["copper"]) == q["brief"]["layers"]
     if q["brief"]["layers"] == 2:
-        assert not board["planes"] and board["copper"] == [35, 35]
+        assert not board["planes"] and board["copper"] == q["brief"].get("copper_um", [35, 35])
         assert all(v["last"] == 2 for r in live["routes"] for v in r["vias"])
 
 
@@ -2897,7 +2897,12 @@ def _audit_projects(root, api, groups):
             assert q["brief"] == read(folder / "package/request.json")
             report = api.audit(folder / "package")
             assert report["revision"] == reply["revision"] == expected["revision"]
-            assert report["checks"] == read(folder / "audit.json")["checks"]
+            saved = read(folder / "audit.json")["checks"]
+            changed = {k: v for k, v in report["checks"].items() if saved.get(k) != v}
+            assert report["checks"] == saved, (
+                key, "archived review differs under current rules", changed,
+                "Use the archived checker revision for historical results. Regenerate CAM to test current rules."
+            )
             assert {k: v["status"] for k, v in report["checks"].items()} == expected["checks"]
             assert (
                 read(folder / "independent.json")["fabrication"]["identity"]["revision"]
@@ -2958,6 +2963,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("dc_ports"):
+        import module_bias
+        return module_bias.audit(root, api)
     if plan.get("short_confirm"):
         from module_confirm import audit
         return audit(root, api)

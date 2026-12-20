@@ -493,7 +493,10 @@ def check_edits(root, api, summary, plan, edits, checks, *, allow_constraints=Fa
         assert log["preview"]["impact"] == saved["impact"]
         assert saved["impact"]["bom"] or (
             allow_constraints
-            and any(saved["impact"].get(k) for k in ("electrical", "board", "access"))
+            and (
+                any(saved["impact"].get(k) for k in ("electrical", "board", "access"))
+                or saved["impact"]["nets"] and any(c["op"] == "bind" for c in changes)
+            )
         )
         assert log["cost"] == saved["cold"] and saved["mcp"] == api.pipe_cost(
             log["transport"]

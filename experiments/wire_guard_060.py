@@ -443,16 +443,19 @@ def rectangles(board, step):
                 continue
             dx, dy = shifts.get(p["id"], [0, 0])
             w, h = land["size"]
+            mw, mh = land["mask"]
             if p["bottom"]:
                 x = -x
             for _ in range(p["rot"] // 90):
                 x, y, w, h = -y, x, h, w
+                mw, mh = mh, mw
             yield (
                 f"{p['id']}.{pin}",
                 p["id"] in shifts,
                 p["bind"].get(pin),
                 len(board["copper"]) if p["bottom"] else 1,
                 (x + dx + p["at"][0], y + dy + p["at"][1], w / 2, h / 2),
+                (x + dx + p["at"][0], y + dy + p["at"][1], mw / 2, mh / 2),
             )
 
 
@@ -462,7 +465,7 @@ def distance(a, b):
     return hypot(max(0, abs(x - p) - u - r), max(0, abs(y - q) - v - s))
 
 
-def obstruction(board, runs, step):
+def obstruction(board, runs, step, *, detailed=False):
     """Witnesses that necessarily precede local::connect. Unknown geometry
     (e.g. compound copper, via masks) can only cause an earlier rejection.
     Do not assign a stage or certify that reason without a witness.
@@ -476,18 +479,25 @@ def obstruction(board, runs, step):
 
     # World::new inserts the ordinary pads first. It uses k="", so same-net
     # pads must also respect the nominal minimum. Only previous sites exist.
-    for j, (name, shifted, _, face, rect) in enumerate(rs):
-        for _, moved, net, z, other in rs[:j]:
-            if (
-                (moved or shifted)
-                and face == z
-                and distance(rect, other) < gap("", net)
-            ):
-                return (
-                    "E_HDI pad/bridge " + name,
-                    None,
-                    ["pad_clearance_um", distance(rect, other)],
-                )
+    # Reconstruct the diagnostic from the design before reading the report.
+    # ML23 has an 80 um mask web, raised by any stricter board override.
+    dam = max(80 if board.get("process") == "ML23" else 0, board["rules"].get("mask_dam_um") or 0)
+    for j, (name, shifted, _, face, rect, mask) in enumerate(rs):
+        for prev, moved, net, z, other, opening in rs[:j]:
+            if not (moved or shifted) or face != z:
+                continue
+            value, minimum = distance(rect, other), gap("", net)
+            material = "copper"
+            if value >= minimum:
+                if not detailed or distance(mask, opening) >= dam:
+                    continue
+                material, value, minimum = "mask", distance(mask, opening), dam
+            cause = "E_HDI pad/bridge " + name
+            if detailed:
+                cause += (f" at Pt({rect[0]}, {rect[1]}) layer {face} {material} {prev}"
+                          f" clearance_um={value:.1f} minimum={minimum}")
+            key = "pad_clearance_um" if material == "copper" else "mask_web_um"
+            return cause, None, [key, value]
     changed = [v for v in rs if v[1]]
     for r in runs:
         key = r["net"]
@@ -507,7 +517,7 @@ def obstruction(board, runs, step):
         for i, (a, b, z) in enumerate(r["lines"]):
             if i in tails:
                 continue
-            for _, _, net, face, rect in changed:
+            for _, _, net, face, rect, _ in changed:
                 if face != z or net == key:
                     continue
                 # End-point test is sufficient to prove, never to exclude, a clash.
@@ -522,7 +532,7 @@ def obstruction(board, runs, step):
     return None
 
 
-def rejection(old, step, item):
+def rejection(old, step, item, *, detailed=False):
     reason = item["rejection"]
     blocked = item["blocked"]
     work = item["expanded"]
@@ -537,7 +547,7 @@ def rejection(old, step, item):
         blocked is None or blocked in {r["net"] for r in old["routes"]},
         "unknown blocked net",
     )
-    first = obstruction(board, old["routes"], step)
+    first = obstruction(board, old["routes"], step, detailed=detailed)
     if first:
         cause, net, evidence = first
         need(work == 0, "planning failure cannot consume route credit")
@@ -714,7 +724,7 @@ def verify(folder, package, q, frames, record, *, bpe=None, generation=None):
              "unexpected precision screen")
         need(same(record["preview"]["impact"], record["updated"]["impact"]), "changed preview")
     need(
-        obstruction(old["board"], old["routes"], move) is None,
+        obstruction(old["board"], old["routes"], move, detailed=modern) is None,
         "commit with known obstruction",
     )
     need(
@@ -812,7 +822,7 @@ def verify(folder, package, q, frames, record, *, bpe=None, generation=None):
                         active = edited
                 else:
                     keys |= {"blocked", "rejection"}
-                    proof = rejection(old, steps, item)
+                    proof = rejection(old, steps, item, detailed=modern)
                     if proof is None:
                         unchecked.append(number)
                     else:

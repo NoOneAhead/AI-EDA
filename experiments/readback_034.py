@@ -169,7 +169,7 @@ def via_label(at):
     return f"VIA:{at[0]},{at[1]}"
 
 
-def through_openings(d):
+def through_openings(d, *, leads=None):
     """Both surface masks get the same round flashes, excluding all device holes."""
     b = d["board"]
     diameter = through_opening(b)
@@ -190,7 +190,9 @@ def through_openings(d):
                   and [v["tool"], v["finished"], v["land"]] == b["through_um"],
                   "E_THROUGH_KIND", at)
             windows[key] = ((True, "round", diameter, diameter, at, None), route["net"])
-    check(windows, "E_MISSING_DRILL")
+    # A declared finish is a rule for each routed via. A board with only
+    # connector leads still has a complete, independently checked drill file.
+    check(windows or leads, "E_MISSING_DRILL")
     return windows
 
 
@@ -488,10 +490,16 @@ def drill_basis(b, spec, fixed):
     p = spec["policy"]
     basis = b.get("rules", {}).get("pth_file_diameter", "tool")
     check((basis == "tool" and "pth_file_diameter" not in spec)
-          or (basis == "finished" and spec.get("pth_file_diameter") == basis
+          or (basis in ("finished", "finished_leads") and spec.get("pth_file_diameter") == basis
               and not p.get("buildup") and b.get("through_um") and not fixed),
           "E_DRILL_BASIS")
     return basis
+
+
+def drill_value(hole, basis, lead):
+    if basis == "finished_leads":
+        return hole["finished" if lead else "tool"]
+    return hole[basis]
 
 
 def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
@@ -514,7 +522,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
         v = entry["hole"]
         at = tuple(v["at"])
         check(type(v["tool"]) is int and type(v["finished"]) is int
-              and at not in by_at and actual.get(at) == v[basis], "E_DRILL_BIND", at)
+              and at not in by_at and actual.get(at) == drill_value(v, basis, at in (leads or {})), "E_DRILL_BIND", at)
         check(
             entry["file"] == drill
             and entry["operation"] == "finished_core_mechanical"

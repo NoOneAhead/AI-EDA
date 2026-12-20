@@ -361,10 +361,6 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         .as_object_mut()
         .and_then(|o| o.remove("rail_screen"));
     let (signal, loads) = supply::fixture(&fixture)?;
-    valid(
-        screen.is_none() || (signal.is_none() && !loads.is_empty()),
-        "rail_screen supports regulated DC loads without a signal source",
-    )?;
     let (m, tolerances) = circuit(&spec["composition"]["ir"], signal.as_ref(), &loads)?;
     let mut select = supply::measures(&m)?;
     let regulated = !select.is_empty();
@@ -382,10 +378,13 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     if screen.is_some() {
         valid(regulated, "rail_screen requires a regulated supply")?;
         for part in m["parts"].as_array().ok_or("E_MODULE_MODEL components")? {
-            if part["type"] == "R" {
+            if matches!(part["type"].as_str(), Some("R" | "amp")) {
                 let id = text(part, "id")?;
                 select.extend([format!("i:{id}"), format!("w:{id}")]);
             }
+        }
+        if signal.is_some() {
+            select.push("i:@series".to_owned());
         }
     }
     let limits = dissipation::select(&m, &mut select)?;
@@ -401,7 +400,8 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         );
     }
     if let Some(raw) = screen {
-        spec["transfer"]["rail_screen"] = screen::derive(spec, &raw, &m, &dc, &loads)?;
+        spec["transfer"]["rail_screen"] =
+            screen::derive(spec, &raw, &m, &dc, &loads, signal.as_ref())?;
     }
     let Some(t) = &signal else {
         spec["transfer"]["scope"] = spec["transfer"]["rail_scope"].clone();

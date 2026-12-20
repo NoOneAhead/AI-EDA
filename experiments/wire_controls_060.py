@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import argparse
 import json
+import re
 import transport_060 as t
 import wire_guard_060 as guard
 from common_024 import read, enc, save, sha
@@ -123,6 +124,23 @@ def replay(folder, pkg, q, use, *, compare=False):
         for i in range(8, 8 + wire["rejected"]):
             r = t.parse(t.parse(original[i][1])["result"]["content"][0]["text"])
             candidate = {k: r[k] for k in ("rejection", "blocked", "expanded")}
+            reason = r["rejection"]
+            if reason.startswith("E_HDI pad/bridge ") and " clearance_um=" in reason:
+                # Keep the recomputed transcript and failure summary in sync.
+                # Each field of a modern geometry witness must stand on its own.
+                for field, fake in (
+                    ("short", reason.split(" at Pt(")[0]),
+                    ("origin", re.sub(r"Pt\([^)]+\)", "Pt(-1, -1)", reason)),
+                    ("layer", re.sub(r"layer \d+", "layer 0", reason)),
+                    ("other", re.sub(r"(copper|mask) \S+", r"\1 UNKNOWN", reason)),
+                    ("distance", re.sub(r"clearance_um=\S+", "clearance_um=999.9", reason)),
+                    ("limit", re.sub(r"minimum=\d+", "minimum=0", reason)),
+                ):
+                    t.need(fake != reason, "witness mutation")
+                    x, y = deepcopy(original), deepcopy(record)
+                    patch(x, y, i, dict(rejection=fake))
+                    y["failed"][i - 8]["reason"] = fake
+                    probe(f"geometry_{field}_{i + 1}", x, y)
             if previous is not None and previous != candidate:
                 for at, fields in [(i - 1, candidate), (i, previous)]:
                     x = deepcopy(original)

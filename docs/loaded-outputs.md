@@ -1,5 +1,7 @@
 # 多个输出接上负载后，电路还能否满足约束
 
+> 历史复验使用提交 `bf748ba77964d67090376d1cf825b2243d2e778c` 的脚本和依赖。在该提交的独立工作树内运行下文命令。现行双层工艺对开窗和元件成品孔有补充要求。见[工艺勘误及重新生成记录](dc-ports.md)。
+
 同一份程序只改声明，交付了 17 份工程，完成 13 次修改与回滚。21 个反例在直接交付和分支预览均未通过。这里的端点是连接器上实际引出的不同信号网。两个负载同时接入时，B 的负载会改变 A 的电压、器件耗散和电源电流。逐次只接一只负载容易漏掉这个影响。
 
 [两层跨接滤波器](../examples/composition/shared-filter.json) · [四层稳压缓冲器](../examples/composition/buffer-fanout.json) · [冻结的输入、程序和库摘要](../output/composition-modules/loads/freeze.json) · [回读汇总](../output/composition-modules/loads/audit.json)

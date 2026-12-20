@@ -1,6 +1,7 @@
 //! Bind a nominal power deck to physical force and return pads, then
 //! evaluate every declared cooling and grid assumption on the final copper.
 use super::*;
+mod bias;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -48,7 +49,14 @@ struct Tap {
     amperes: f64,
 }
 
-pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &supply::Loads) -> V {
+pub(super) fn derive(
+    spec: &Value,
+    raw: &Value,
+    m: &Value,
+    dc: &Value,
+    loads: &supply::Loads,
+    signal: Option<&Transfer>,
+) -> V {
     let s: Setup = parse(raw).map_err(|e| format!("E_MODULE_MODEL rail_screen {e}"))?;
     let Pt(w, h) = parse(&spec["size_um"])?;
     let layers: i64 = parse(&spec["layers"])?;
@@ -82,10 +90,18 @@ pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &s
             ));
         }
     }
-    valid(
-        !loads.is_empty() && loads.keys().eq(s.ports.keys()),
-        "rail_screen ports must cover each declared output once",
-    )?;
+    let mut required = loads.keys().collect::<std::collections::BTreeSet<_>>();
+    if let Some(t) = signal {
+        required.insert(&t.input);
+        required.extend(t.outputs.keys());
+    }
+    for net in required.iter().copied().chain(s.ports.keys()) {
+        if !required.contains(net) || !s.ports.contains_key(net) {
+            return Err(format!(
+                "E_MODULE_MODEL net={net} rail_screen ports must cover each declared external load and signal once"
+            ));
+        }
+    }
     let ir = &spec["composition"]["ir"];
     let parts = m["parts"].as_array().ok_or("E_MODULE_MODEL circuit")?;
     let metric = |name: &str, id: &str| number(&dc["metrics"], &format!("{name}:{id}"));
@@ -131,11 +147,27 @@ pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &s
             },
         );
     }
-    for part in parts {
+    let powered: Set<_> = parts
+        .iter()
+        .filter(|p| matches!(p["type"].as_str(), Some("V" | "ldo")))
+        .map(|p| text(p, "p"))
+        .collect::<Res<_>>()?;
+    let mut bias = bias::Injections::default();
+    // Compact arrays are solely external fixture elements created by circuit().
+    for part in parts.iter().filter(|p| p.is_object()) {
         let id = text(part, "id")?;
         let net = text(part, "p")?;
         match text(part, "type")? {
-            "V" | "C" | "load" => (),
+            "V" | "C" => (),
+            "load" if id.starts_with('@') => (),
+            "load" if signal.is_some() => {
+                let bias::Draw { pins, amps, loss } = bias.active(ir, part, dc)?;
+                watts.insert(pins[1].clone(), display(loss)?);
+                paths.push((net, pins, amps));
+            }
+            "amp" if signal.is_some() => {
+                bias.channels.insert(id.to_string());
+            }
             "ldo" => {
                 let mpn = text(&ir["bom"][id], "mpn")?;
                 let model = model(mpn)?.ok_or("E_MODULE_MODEL regulator")?;
@@ -164,6 +196,17 @@ pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &s
             }
             "R" => {
                 let other = text(part, "n")?;
+                if signal.is_some() && !powered.contains(net) && !powered.contains(other) {
+                    let card = crate::catalog::load(text(part, "mpn")?, false)?;
+                    let current = metric("i", id)?;
+                    let heat = display(metric("w", id)? / 2.)?;
+                    for (idx, node, flow) in [(0, net, -current), (1, other, current)] {
+                        let key = contact(ir, id, &card.pins[idx].0, node)?;
+                        watts.insert(key.clone(), heat);
+                        bias.inject(node, &key, flow);
+                    }
+                    continue;
+                }
                 let rail = match (net, other) {
                     (k, "GND") | ("GND", k) if k != "GND" => k,
                     _ => {
@@ -199,7 +242,9 @@ pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &s
             ports[0].split('.').next() == ports[1].split('.').next(),
             "rail_screen power and return must share a connector",
         )?;
-        paths.push((net.as_str(), ports.clone(), loads[net] * 0.001));
+        if let Some(ma) = loads.get(net) {
+            paths.push((net.as_str(), ports.clone(), ma * 0.001));
+        }
     }
     let mut legs = vec![];
     for (rail, sink, amps) in paths {
@@ -229,8 +274,15 @@ pub(super) fn derive(spec: &Value, raw: &Value, m: &Value, dc: &Value, loads: &s
             "rail_screen current conservation",
         )?;
     }
-    Ok(json!({"loads":legs,"watts":watts,"headroom_mv":headroom,
-        "scope":"Conditional DC. All regulator heat at the return force pad, shunt loss split between pads. Ideal sources, no package, contact or junction model."}))
+    let mut report = json!({"loads":legs,"watts":watts,"headroom_mv":headroom,
+        "scope":"Conditional DC. All regulator heat at the return force pad, shunt loss split between pads. Ideal sources, no package, contact or junction model."});
+    if let Some(t) = signal {
+        report["bias_injections_a"] = bias.finish(t, dc, &s.ports)?;
+        report["scope"] = json!(
+            "Nominal DC only. Positive pad current enters copper. Bias currents supplement supply paths and relocate amplifier returns. Regulator and amplifier losses at return pads, resistor heat split equally. External loads off board. No current feedback from copper drops, AC heating, contact or junction model."
+        );
+    }
+    Ok(report)
 }
 
 pub(in crate::hdi) fn cases(spec: &Value) -> Res<Option<Value>> {
@@ -248,10 +300,14 @@ pub(in crate::hdi) fn cases(spec: &Value) -> Res<Option<Value>> {
     let mut rows = vec![];
     for h in setup.h_w_m2k {
         for pitch in &setup.pitch_um {
-            rows.push(json!({"conditions":{"loads":m["loads"],"watts":m["watts"],
+            let mut condition = json!({"loads":m["loads"],"watts":m["watts"],
                 "heat_model":"slices","plane_refinement":2,"pitch_um":pitch,
                 "basis":setup.basis,"h_w_m2k":h,"ambient_c":ambient,
-                "max_rise_c":rise,"max_drop_fraction":drop}}));
+                "max_rise_c":rise,"max_drop_fraction":drop});
+            if let Some(currents) = m.get("bias_injections_a") {
+                condition["bias_injections_a"] = currents.clone();
+            }
+            rows.push(json!({"conditions":condition}));
         }
     }
     Ok(Some(json!({"cases":rows})))
@@ -365,6 +421,78 @@ mod tests {
         assert_eq!(number(last, "ambient_c").unwrap(), 45.);
         assert_eq!(last["loads"], data["loads"]);
     }
+    fn biased() -> Value {
+        let mut q: Value = serde_json::from_slice(
+            &std::fs::read("examples/composition/buffer-fanout.json").unwrap(),
+        )
+        .unwrap();
+        q["brief"]["stage"] = json!("compile");
+        q["brief"]["electrical"]["rail_screen"] = json!({
+            "basis":"nominal DC, assumed boundary", "h_w_m2k":[12], "pitch_um":[1000,500],
+            "ports":{"V33":["J1.3","J1.4"],"AIN":["J1.1","J1.4"],"AOUT":["J1.2","J1.4"],
+                "BUFFERED":["taps_J.1","taps_J.3"], "BOUT":["taps_J.2","taps_J.4"]}
+        });
+        q
+    }
+
+    #[test]
+    fn dc_bias_returns_at_the_actual_load_and_heats_only_on_board_devices() {
+        let q = biased();
+        let spec = compile(&q).unwrap();
+        let model = &spec["transfer"];
+        let power = &model["rail_screen"];
+        let pads = &power["bias_injections_a"];
+        let out = number(&model["outputs"]["BUFFERED"], "dc_v").unwrap();
+        let expected = out * (1. / 10000. + 1. / 101000. + 1. / 32000.);
+        let check = |x: f64, y: f64| assert!((x - y).abs() < 1e-10, "{x} vs {y}");
+        check(number(pads, "buffer_U1.1").unwrap(), expected);
+        check(number(pads, "buffer_U1.4").unwrap(), -expected);
+        check(number(pads, "taps_J.3").unwrap(), out / 10000.);
+        check(number(pads, "taps_J.4").unwrap(), out / 32000.);
+        check(number(pads, "J1.4").unwrap(), out / 101000.);
+        check(
+            number(&power["watts"], "buffer_U1.4").unwrap(),
+            3.3 * 0.00012 + (3.3 - out) * expected,
+        );
+        check(
+            number(&power["watts"], "aux_R1.2").unwrap(),
+            (out / 32000.).powi(2) * 5000.,
+        );
+        assert!(power["watts"].get("J1.2").is_none());
+        let load = power["loads"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|leg| leg["sink"][0] == "buffer_U1.8")
+            .unwrap();
+        check(number(load, "amps").unwrap(), 0.00012 + expected);
+        let grid = cases(&spec).unwrap().unwrap();
+        assert_eq!(grid["cases"][1]["conditions"]["bias_injections_a"], *pads);
+        let revived: Value = serde_json::from_str(&pads.to_string()).unwrap();
+        assert_eq!(revived, *pads);
+    }
+
+    #[test]
+    fn signal_ports_require_the_declared_connector_and_return() {
+        for (name, val) in [
+            ("AIN", json!(["J1.2", "J1.4"])),
+            ("AOUT", json!(["J1.2", "taps_J.3"])),
+            ("BUFFERED", json!(["buffer_U1.1", "buffer_U1.4"])),
+            ("GROUND", json!(["J1.2", "J1.4"])),
+            ("watts", json!({})),
+        ] {
+            let mut q = biased();
+            q["brief"]["electrical"]["rail_screen"]["ports"][name] = val;
+            assert!(compile(&q).unwrap_err().starts_with("E_MODULE_MODEL"));
+        }
+        let mut q = biased();
+        q["brief"]["electrical"]["rail_screen"]["ports"]
+            .as_object_mut()
+            .unwrap()
+            .remove("BOUT");
+        assert!(compile(&q).unwrap_err().contains("net=BOUT"));
+    }
+
     #[test]
     fn stack_errors_report_both_the_foil_and_the_conflicting_entry() {
         let mut q = request();

@@ -383,10 +383,7 @@ impl Deck {
         match self.copper.len() {
             2 => {
                 self.process == "ML23"
-                    && self.copper == [35, 35]
-                    && self.dielectric == [1530]
-                    && (self.through_um == Some([340, 300, 600])
-                        || two_layer::accepts(self.through_um))
+                    && two_layer::stack_allowed(self)
                     && self
                         .min_finished_um
                         .is_some_and(|d| (250..=300).contains(&d))

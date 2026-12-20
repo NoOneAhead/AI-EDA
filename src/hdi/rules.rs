@@ -9,9 +9,15 @@ pub enum PthDiameter {
     #[default]
     Tool,
     Finished,
+    /// Component PTH sizes are compensated by the fabricator, vias are not.
+    FinishedLeads,
 }
 
 impl PthDiameter {
+    pub fn finished(self, component: bool) -> bool {
+        self == Self::Finished || self == Self::FinishedLeads && component
+    }
+
     pub fn tool(&self) -> bool {
         *self == Self::Tool
     }

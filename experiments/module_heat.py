@@ -242,6 +242,16 @@ def rejected_sources(root, api, exe=None):
         assert api.fingerprint(exe) == frozen["frozen"]
 
 
+def bias_work(c, result):
+    currents = c.get("bias_injections_a")
+    if not currents:
+        assert "bias_port_offset_v" not in result
+        return 0.0
+    offsets = result["bias_port_offset_v"]
+    assert offsets.keys() == currents.keys() and result["bias_reference"]
+    return fsum(offsets[pad] * i for pad, i in currents.items())
+
+
 def solve(folder, query, result, subdivisions=8):
     start = perf_counter()
     live, _, index, _ = geo.package(folder)
@@ -270,7 +280,7 @@ def solve(folder, query, result, subdivisions=8):
         load["amps"] * (point["feed_mv"] + point["return_mv"]) / 1000
         for load, point in zip(c["loads"], result["terminals"], strict=True)
     )
-    assert abs(total - losses.sum()) < 1e-8
+    assert abs(total + bias_work(c, result) - losses.sum()) < 1e-8
     boundary = np.zeros(shape)
     boundary[[0, -1]] = c["h_w_m2k"] * (pitch * 1e-6) ** 2
     power = (devices + losses).ravel()

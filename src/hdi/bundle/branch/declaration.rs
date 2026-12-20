@@ -27,7 +27,7 @@ enum Change {
         #[serde(default, deserialize_with = "supplied")]
         layers: Option<usize>,
         #[serde(default, deserialize_with = "supplied")]
-        copper_um: Option<[i32; 4]>,
+        copper_um: Option<brief::CopperSchedule>,
         #[serde(default, deserialize_with = "supplied")]
         laminate_entry: Option<u64>,
         #[serde(default, deserialize_with = "supplied")]
@@ -403,8 +403,13 @@ mod tests {
             serde_json::from_slice::<Value>(&bytes).unwrap()
         };
         let mut b = Branch::begin(&input("buffer/input.json")).unwrap();
-        let step = input("buffer_filter/edit/session.json")["step"].clone();
+        let mut step = input("buffer_filter/edit/session.json")["step"].clone();
         let original = b.current.index.clone();
+        // The archived parent predates the through-via mask windows.
+        assert_ne!(step["from"], original["revision"]);
+        assert!(b.advance(&step, true, None, false).is_err());
+        assert!(b.preview.is_none() && b.undo.is_none());
+        step["from"] = original["revision"].clone();
         let preview = b.advance(&step, true, None, false).unwrap();
         let expected = preview["revision"].as_str().unwrap();
         assert_eq!(b.current.index, original);

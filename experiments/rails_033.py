@@ -51,7 +51,7 @@ def direct(branches, rhs, shunts=None, *, dot=np.dot, ordering=None):
     )
 
 
-def review(v, c, *, dot=np.dot):
+def electrical(v, c, *, dot=np.dot):
     rows = {}
     potentials = {}
     for f in v["conductors"]:
@@ -75,7 +75,16 @@ def review(v, c, *, dot=np.dot):
                 abs(r["actual_v"] - (d["voltage_v"] - feed - ret)),
             ]
         )
+    if c.get("bias_injections_a"):
+        bias = v["bias_port_offset_v"]
+        assert bias.keys() == c["bias_injections_a"].keys()
+        err.extend(abs(value-potentials[pad]) for pad, value in bias.items())
     assert max(err) < 1e-7
+    return rows, max(err)
+
+
+def review(v, c, *, dot=np.dot):
+    rows, error = electrical(v, c, dot=dot)
     heat = v["heat_system"]
     assert all(k is None for k in heat["fixed"])
     temp, thermal = direct(heat["edges"], heat["rhs"], heat["shunt"], dot=dot)
@@ -88,7 +97,7 @@ def review(v, c, *, dot=np.dot):
     assert abs(thermal["input_w"] - sum(c["watts"].values()) - v["copper_w"]) < 1e-8
     assert abs(thermal["input_w"] - thermal["export_w"]) < 1e-8
     assert abs(v["balance_w"]) < 1e-6
-    return dict(conductors=rows, thermal=thermal, max_delta_v=max(err))
+    return dict(conductors=rows, thermal=thermal, max_delta_v=error)
 
 
 def checks(query):

@@ -63,7 +63,7 @@ struct Region {
 // if one primitive covers it. All other cells are retained, including
 // boundary cells with their centres in copper. A 3 um radius bounds a cell.
 fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res<Option<Region>> {
-    gridded(s, seed, cost, excluded, Grid::Regular)
+    gridded(s, seed, cost, excluded, Grid::Regular, LIMIT)
 }
 
 // A 4 um cell can straddle two nearest copper features near a local
@@ -71,13 +71,13 @@ fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res
 // on each 2 um quadrant distance to a fixed conductor grows by at
 // most sqrt(2) um from the quadrant centre. The four conductors can
 // differ. A failed bound leaves the cell unresolved.
-fn small_cell(s: &[Shape], p: Pt) -> bool {
+fn small_cell(s: &[Shape], p: Pt, limit: f64) -> bool {
     debug_assert_eq!(STEP, 4);
     [-1, 1].into_iter().all(|dx| {
         [-1, 1].into_iter().all(|dy| {
             let centre = Shape::circle(p.plus(Pt(dx, dy)), 0);
             s.iter()
-                .any(|g| 2. * (g.clearance(centre).max(0.) + SQRT_2) + 1e-8 < LIMIT)
+                .any(|g| 2. * (g.clearance(centre).max(0.) + SQRT_2) + 1e-8 < limit)
         })
     })
 }
@@ -117,6 +117,7 @@ fn gridded(
     cost: &mut Cost,
     excluded: &mut Set<Pt>,
     grid: Grid,
+    limit: f64,
 ) -> Res<Option<Region>> {
     // A 1 um square lies within radius 1. Keep separate exclusion sets at
     // the two resolutions. The same MAX_CELLS and MAX_VISITS apply to both.
@@ -150,8 +151,8 @@ fn gridded(
             || seen.len() > MAX_CELLS
             || (s
                 .iter()
-                .all(|g| 2. * (g.clearance(pt) + f64::from(guard)) >= LIMIT)
-                && (fine || !small_cell(s, p)))
+                .all(|g| 2. * (g.clearance(pt) + f64::from(guard)) >= limit)
+                && (fine || !small_cell(s, p, limit)))
         {
             // All previously popped, passable cells share a path to this
             // rejected component in the conservative eight-neighbour graph.
@@ -531,7 +532,7 @@ fn elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
 // Adjacent diagonal strokes can leave the only accessible corner of a
 // pocket beside a barrel. Offset the common endpoint along the inward
 // bisector, accounting for the two stroke radii independently.
-fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
+fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape], limit: f64) -> Option<Pt> {
     if a.diagonal == 0 || a.diagonal != -b.diagonal || a.radius <= 0 || b.radius <= 0 {
         return None;
     }
@@ -548,8 +549,8 @@ fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
     if !items.iter().any(|g| {
         g.lo == g.hi
             && g.radius > 0
-            && g.too_close(a, LIMIT as i32)
-            && g.too_close(b, LIMIT as i32)
+            && g.too_close(a, limit as i32)
+            && g.too_close(b, limit as i32)
             && (g.touches(a) || g.touches(b))
     }) {
         return None;
@@ -608,6 +609,12 @@ fn tangent_seeds(a: Shape, b: Shape, items: &[Shape]) -> Vec<Pt> {
 /// already used by the diagonal checker resolves the same-net void outline.
 /// A missed seed is not a pass; CAM independently checks the final union.
 pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
+    sealed_below(items, LIMIT)
+}
+
+// Thick outer foils can require a larger etched gap. The same flood
+// budget and conservative cell bounds apply at either diameter.
+pub(in crate::hdi::carrier) fn sealed_below(items: &[Shape], limit: f64) -> Res<Vec<Vec<Pt>>> {
     let mut cost = Cost::default();
     let mut regions = Vec::new();
     let mut excluded = Set::new();
@@ -617,7 +624,7 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
     let mut joined_excluded = Set::new();
     for (i, &a) in items.iter().enumerate() {
         for &b in &items[..i] {
-            if !a.too_close(b, LIMIT as i32) {
+            if !a.too_close(b, limit as i32) {
                 continue;
             }
             let mut seeds = if a.radius > 0 && b.radius > 0 && !a.touches(b) {
@@ -630,18 +637,29 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
             if let Some(seed) = elbow(a, b, items) {
                 seeds.push(seed);
             }
-            if let Some(seed) = diagonal_elbow(a, b, items)
-                && let Some(r) =
-                    gridded(items, seed, &mut cost, &mut joined_excluded, Grid::Joined)?
+            if let Some(seed) = diagonal_elbow(a, b, items, limit)
+                && let Some(r) = gridded(
+                    items,
+                    seed,
+                    &mut cost,
+                    &mut joined_excluded,
+                    Grid::Joined,
+                    limit,
+                )?
             {
                 joined_excluded.extend(r.cells.iter().copied());
                 regions.push(r.cells);
                 continue;
             }
             for seed in tangent_seeds(a, b, items) {
-                if let Some(r) =
-                    gridded(items, seed, &mut cost, &mut joined_excluded, Grid::Joined)?
-                {
+                if let Some(r) = gridded(
+                    items,
+                    seed,
+                    &mut cost,
+                    &mut joined_excluded,
+                    Grid::Joined,
+                    limit,
+                )? {
                     joined_excluded.extend(r.cells.iter().copied());
                     regions.push(r.cells);
                 }
@@ -687,6 +705,7 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
                     &mut cost,
                     cache,
                     if fine { Grid::Fine } else { Grid::Regular },
+                    limit,
                 )? {
                     cache.extend(r.cells.iter().copied());
                     regions.push(r.cells);
@@ -794,6 +813,16 @@ mod tests {
                 assert_eq!(sealed(&shapes).unwrap().is_empty(), span == 396);
             }
         }
+    }
+
+    #[test]
+    fn process_diameter_changes_only_the_size_filter() {
+        let edge = |p, q| Shape::stroke(p, q, 180);
+        let square = [Pt(0, 0), Pt(330, 0), Pt(330, 330), Pt(0, 330)];
+        let s = [0, 1, 2, 3].map(|i| edge(square[i], square[(i + 1) % 4]));
+        assert!(sealed(&s).unwrap().is_empty());
+        assert!(!sealed_below(&s, 175.).unwrap().is_empty());
+        assert!(sealed_below(&s[..3], 175.).unwrap().is_empty());
     }
 
     #[test]

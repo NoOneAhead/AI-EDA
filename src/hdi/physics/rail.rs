@@ -43,6 +43,8 @@ struct Case {
     ambient_c: f64,
     h_w_m2k: f64,
     loads: Vec<Load>,
+    #[serde(default)]
+    bias_injections_a: std::collections::BTreeMap<String, f64>,
     watts: Map<String, f64>,
     max_rise_c: f64,
     max_drop_fraction: f64,
@@ -648,6 +650,24 @@ fn evaluate(
     let mut nets = Map::new();
     let mut drivers = Map::new();
     let pins: Map<_, _> = b.pins.iter().map(|p| (p.id.as_str(), p)).collect();
+    let mut inject = |key: &String, pad: &str, amps: f64| -> Res<()> {
+        if !nets.contains_key(key) {
+            require(nets.len() < 16, "PI rail budget")?;
+            let graph = if let Some(mut g) = reusable.remove(key) {
+                g.rhs.fill(0.);
+                g
+            } else {
+                // Never hold more than the original 16 graphs across both maps.
+                reusable.clear();
+                scope.drive(key, &m)?
+            };
+            nets.insert(key.clone(), graph);
+        }
+        let g = nets.get_mut(key).ok_or("E_RAIL graph")?;
+        let node = *g.graph.ports.get(pad).ok_or("E_RAIL injection contact")?;
+        g.rhs[node] += amps;
+        Ok(())
+    };
     for load in &c.loads {
         require(
             (0.0..=10.).contains(&load.amps)
@@ -677,22 +697,43 @@ fn evaluate(
                     "multiple source references on rail",
                 )?;
             }
-            if !nets.contains_key(key) {
-                require(nets.len() < 16, "PI rail budget")?;
-                let graph = if let Some(mut g) = reusable.remove(key) {
-                    g.rhs.fill(0.);
-                    g
-                } else {
-                    // Never hold more than the original 16 graphs across both maps.
-                    reusable.clear();
-                    scope.drive(key, &m)?
-                };
-                nets.insert(key.clone(), graph);
-            }
-            let g = nets.get_mut(key).ok_or("E_RAIL graph")?;
             let i = if j == 0 { load.amps } else { -load.amps };
-            g.rhs[g.graph.ports[a]] += i;
-            g.rhs[g.graph.ports[z]] -= i;
+            inject(key, a, i)?;
+            inject(key, z, -i)?;
+        }
+    }
+    if !c.bias_injections_a.is_empty() {
+        require(
+            c.bias_injections_a.len() <= 256
+                && feedback.is_none()
+                && ports.is_none()
+                && c.heat_model == HeatModel::Slices,
+            "bias injections require fixed slice loads",
+        )?;
+        let mut balance = Map::new();
+        for (pad, &amps) in &c.bias_injections_a {
+            let pin = pins.get(pad.as_str()).ok_or("E_RAIL missing bias pad")?;
+            let key = &pin.net;
+            require(
+                amps.abs() <= 10.
+                    && !key.is_empty()
+                    && key != "-"
+                    && !drivers.contains_key(key)
+                    && (*key == b.d.ground
+                        || b.nets
+                            .get(key)
+                            .is_some_and(|ids| ids.iter().all(|&i| b.pins[i].role != "source"))),
+                "bias injections require signal or ground pads, not a rail",
+            )?;
+            *balance.entry(key).or_insert(0.) += amps;
+        }
+        for (net, amps) in balance {
+            if amps.abs() > 1e-10 {
+                return Err(format!("E_RAIL net={net} unbalanced bias injections"));
+            }
+        }
+        for (pad, &amps) in &c.bias_injections_a {
+            inject(&pins[pad.as_str()].net, pad, amps)?;
         }
     }
     drop(drivers);
@@ -854,6 +895,17 @@ fn evaluate(
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if !c.bias_injections_a.is_empty() {
+                out["bias_port_offset_v"] = json!(
+                    c.bias_injections_a
+                        .keys()
+                        .map(|pin| (pin, step.volts[pin]))
+                        .collect::<std::collections::BTreeMap<_, _>>()
+                );
+                out["bias_reference"] = json!(
+                    "Separate copper reference per net, for loss accounting. Not absolute signal voltage."
+                );
+            }
             if export_joule {
                 // Only the electrical losses, before land heat. Let an independent
                 // reader reconstruct the thermal network from delivered artwork.
@@ -1037,6 +1089,17 @@ mod tests {
             "routes":[trace("P",5000),trace("G",7000)],"detail":true,
             "conditions":{"basis":"test","ambient_c":25,"h_w_m2k":10,"max_rise_c":30,"max_drop_fraction":0.05,"pitch_um":500,
                 "watts":{"LOAD.1":0.01},"loads":[{"source":["SRC.1","SRC.2"],"sink":["LOAD.1","LOAD.2"],"amps":0.01,"voltage_v":3.3}]}});
+        let mut biased = q.clone();
+        biased["conditions"]["heat_model"] = json!("slices");
+        for invalid in [
+            json!({"LOAD.2":0.001}),
+            json!({"SRC.1":0.001,"LOAD.1":-0.001}),
+            json!({"SRC.2":0.001,"ghost":-0.001}),
+            json!({"SRC.2":11.,"LOAD.2":-11.}),
+        ] {
+            biased["conditions"]["bias_injections_a"] = invalid;
+            assert!(run(&biased).is_err());
+        }
         let baseline = run(&q).unwrap();
         assert!(baseline["conductors"][0].get("nodes").is_none());
         q["matrices"] = json!(true);

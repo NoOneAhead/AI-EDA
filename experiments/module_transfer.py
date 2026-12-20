@@ -635,10 +635,11 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     if "rail_screen" in t:
         from module_screen import verify_loads
 
-        assert rails and not amps and "input" not in t
+        assert rails and (not amps or "input" in t)
         verify_loads(
             t, tr["rail_screen"], cards, assignments,
-            dict(spec["composition"]["ir"]["roles"]), fixed, passive, rails
+            dict(spec["composition"]["ir"]["roles"]), fixed, passive, rails,
+            values=dc_capture[0][1], amps=amps,
         )
     if "input" not in t:
         return result

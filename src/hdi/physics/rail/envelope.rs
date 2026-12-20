@@ -2,6 +2,18 @@
 //! Independent bounded current splits on each domain and return bank.
 use super::*;
 mod cut;
+
+// The extrema and cut arguments both use the sign of every withdrawal.
+// A DC signal circuit has additional signed sources on shared returns.
+fn paired_case(row: &Value) -> Res<Case> {
+    let case: Case = parse(&row["conditions"])?;
+    require(
+        case.bias_injections_a.is_empty(),
+        "ordered rail proof requires paired loads without bias injections",
+    )?;
+    Ok(case)
+}
+
 type PairKey = (String, String);
 
 #[derive(Deserialize)]
@@ -373,7 +385,7 @@ pub(in crate::hdi) fn differences(
         .map(|((high, low), v)| json!({"higher":high, "lower":low, "volts_per_amp":v}))
         .collect();
     for row in cases {
-        let c: Case = parse(&row["conditions"])?;
+        let c = paired_case(row)?;
         require((1..=64).contains(&c.loads.len()), "ordered load count")?;
         for ((a, z), v) in &response.table {
             let mut voltage = 0.;
@@ -478,6 +490,16 @@ pub(in crate::hdi) fn bank_cut(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn signed_return_currents_cannot_enter_a_paired_load_proof() {
+        let mut row = json!({"conditions":{"basis":"test","pitch_um":500,"ambient_c":25,"h_w_m2k":10,
+            "watts":{},"max_rise_c":30,"max_drop_fraction":0.03,
+            "loads":[{"source":["F","G"],"sink":["A","B"],"voltage_v":3.3,"amps":0.02}]}});
+        assert!(paired_case(&row).is_ok());
+        row["conditions"]["bias_injections_a"] = json!({"G":0.005,"B":-0.005});
+        assert!(paired_case(&row).is_err());
+    }
+
     #[test]
     fn caps_and_signed_transfer() {
         let mut x = [(-0.2, "a"), (0.3, "b"), (0.7, "c")];

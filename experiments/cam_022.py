@@ -262,6 +262,11 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
     )
     holes = Counter(h for f in path.glob("*.drl") for h in parse_drill(f))
     parts_by_id = {p["id"]:p for p in d["parts"]}
+    basis = d.get("rules", {}).get("pth_file_diameter", "tool")
+    check(basis in ("tool", "finished", "finished_leads")
+          and (basis == "tool" and "pth_file_diameter" not in tech
+               or basis != "tool" and tech.get("pth_file_diameter") == basis),
+          "plated drill sizes")
     holes_np = d["npth"] + [(trans(parts_by_id[owner], *at),t) for owner,at,t in d.get("mounts", [])]
     expect = Counter(("NPTH", 1, n, *at, t) for at, t in holes_np)
     flashes = defaultdict(Counter)
@@ -325,7 +330,8 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
                 pt=trans(part,u+dx,v+dy)
                 gap=max(d["gap"],d.get("rules",{}).get("clearance",{}).get(net,0))
                 anti=max(diameter+2*gap,tool+2*tech["policy"]["hole_gap"])
-                expect[("PTH",1,n,*pt,tool)]+=1
+                diam = finished if basis == "finished" or (lead and basis == "finished_leads") else tool
+                expect[("PTH",1,n,*pt,diam)]+=1
                 if lead:
                     mark("Mask"+str(n+1-face),pt,disc(a["mask"][0]))
                 for l in range(1,n+1):
@@ -339,6 +345,13 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
                 fixed.append((part["id"]+"."+label,hole))
     contacts = {}
     rules=d.get("rules",{})
+    via_window = rules.get("through_opening_um")
+    if "through_opening_um" in rules:
+        check(
+            type(via_window) is int and via_window > 0 and via_window % 2 == 0
+            and tech.get("mechanical_finish", {}).get("routed_through") == "open_both_sides",
+            "through finish",
+        )
     pairs={pair["nets"][0]:pair["nets"] for pair in d.get("coupled",[])}
     widths=dict(rules.get("width_um",{}))
     for name,width in rules.get("pair_width_um",{}).items():
@@ -360,7 +373,18 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
             mark("Mask" + str(layer), at, disc(opening))
         for v in r["vias"]:
             kind = {"through": "PTH", "laser": "LASER", "buried": "CORE"}[v["drill"]]
-            expect[(kind, v["first"], v["last"], *v["at"], v["tool"])] += 1
+            file_size = v["finished" if basis == "finished" else "tool"]
+            expect[(kind, v["first"], v["last"], *v["at"], file_size)] += 1
+            if via_window is not None:
+                check(
+                    kind == "PTH" and (v["first"], v["last"]) == (1, n)
+                    and v["tool"] <= via_window <= v["land"]
+                    and [v["tool"], v["finished"], v["land"]] == d["through_um"]
+                    and not any(v[k] for k in ("filled", "capped", "vip", "backdrill", "nfp")),
+                    "open routed via",
+                )
+                for face in (1, n):
+                    mark("Mask" + str(face), v["at"], disc(via_window))
             for layer in range(v["first"], v["last"] + 1):
                 mark(layer, v["at"], disc(v["land"]))
                 if d["planes"].get(str(layer), r["net"]) != r["net"]:
@@ -377,6 +401,9 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
     for row in tech["drill_table"]:
         if "component_terminal" in row:
             check(row["assembly"]==("filled_capped" if row["hole"]["vip"] else "lead"),"hole finish")
+        elif via_window is not None:
+            check(row.get("finish") == "open_both_sides"
+                  and row.get("mask_opening_um") == via_window, "via drill finish")
     idx = {}
     count = 0
     for layer in list(range(1, n + 1)) + [

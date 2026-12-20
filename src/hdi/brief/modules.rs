@@ -427,11 +427,8 @@ pub(in crate::hdi) fn material(spec: &Value) -> V {
 fn select_material(spec: &Value) -> V {
     let entry = spec.get("laminate_entry").map(parse::<u64>).transpose()?;
     let m = if spec["layers"] == 2 {
-        require(
-            entry.is_none() && spec.get("copper_um").is_none(),
-            "two-face stock is fixed",
-        )?;
-        board::two_layer::selection()?.clone()
+        require(entry.is_none(), "two-face stock selected by copper pair")?;
+        board::two_layer::with_copper(spec.get("copper_um"))?.clone()
     } else if let Some(layers) = spec.get("copper_um")
         && *layers != json!([35, 35, 35, 35])
     {
@@ -463,8 +460,8 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         carrier::project::check_conditions(common, spec)?;
         if spec.get("copper_um").is_some() {
             require(
-                spec["layers"] == 4 && spec["plane_policy"] == "bypass",
-                "module copper schedule requires four-layer plane selection",
+                spec["layers"] == 2 || (spec["layers"] == 4 && spec["plane_policy"] == "bypass"),
+                "copper schedule requires two faces or four-layer plane selection",
             )?;
             spec["material"] = material(spec)?;
         }

@@ -1159,7 +1159,7 @@ def mask_data(d, files, p):
     policy = rb.read(files["process.json"])["policy"]
     dam = b["rules"].get("mask_dam_um", policy["mask_bridge"])
     check(type(dam) is int and policy["mask_bridge"] <= dam <= 5000, "E_MASK_DAM_RULE")
-    via_windows = rb.through_openings(d) if "through_opening_um" in b["rules"] else {}
+    via_windows = rb.through_openings(d, leads=p.get("leads"))
     masks = {}
     paste = {}
     marks = []
@@ -1348,6 +1348,7 @@ def measure(d, p, geo, masks):
     via_land_to_mask = []
     slits = []
     cavities = []
+    cavity_radius = 87.5 if b["copper"] == [70, 70] else 63.5
     dimensions = []
     ball = (ball_geometry(p, geo)
             if any(v[1] == "round" for v in p.get("shaped", {}).values()) else {})
@@ -1357,7 +1358,8 @@ def measure(d, p, geo, masks):
     smd = {(layer, at) for layer, at, *_ in p["pads"].values()
            if at not in geo.get("leads", {})} if ball else set()
     drilled = np.asarray([sh.Point(at) for at in holes], dtype=object)
-    exposed = ({rb.via_label(xy): xy for xy in holes}
+    exposed = ({rb.via_label(tuple(v["at"])): tuple(v["at"])
+                for r in d["routes"] for v in r["vias"]}
                if "through_opening_um" in b["rules"] else {})
     min_edge = min(x.distance(geo["outline"].boundary) for x in geo["metal"].values())
     for i, items in geo["items"].items():
@@ -1373,7 +1375,7 @@ def measure(d, p, geo, masks):
             for island in sh.get_parts(board):
                 for ring in island.interiors:
                     void = sh.Polygon(ring).difference(board)
-                    if not void.is_empty and void.buffer(-63.5).is_empty:
+                    if not void.is_empty and void.buffer(-cavity_radius).is_empty:
                         cavities.append(
                             dict(layer=i, bounds_um=void.bounds, area_um2=void.area)
                         )
@@ -1952,7 +1954,10 @@ def declaration(d, source, root):
     if n == 8:
         return eight_layer(d, source, root)
     if n == 2:
-        raw = (Path(root) / "library/laminate/two_layer.json").read_bytes()
+        surface = {(35, 35): "two_layer.json", (70, 70): "two_layer_heavy.json"}
+        filename = surface.get(tuple(b["copper"]))
+        check(filename is not None, "E_STOCK")
+        raw = (Path(root) / "library/laminate" / filename).read_bytes()
         check(
             name == rb.read(raw)
             and name["vendor"] == "AISLER"
@@ -2096,8 +2101,7 @@ def tent_applicable(d, metrics):
     if metrics["min_tent_clear_um"] is not None:
         return True
     check(metrics.get("tent_scope") == "all_drills_are_component_leads"
-          and all(not r["vias"] for r in d["routes"])
-          and "through_opening_um" not in d["board"]["rules"], "E_TENT_MEASUREMENT")
+          and all(not r["vias"] for r in d["routes"]), "E_TENT_MEASUREMENT")
     return False
 
 
@@ -2276,6 +2280,36 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None, s
                 project_drill(dict(through_um=start), source) == b["through_um"],
                 "E_DRILL_DESIGN",
             )
+        # Both 1.6 mm AISLER ENIG rules exclude tented vias. The parser has
+        # already matched the actual mask artwork on each face to the deck.
+        if any(r["vias"] for r in d["routes"]):
+            opening = rb.through_opening(b)
+            if opening is None:
+                failed.append("UNSUPPORTED_TENTED_VIA")
+            else:
+                ordinary["other_mask_to_tool_um"] = ordinary.pop("tent_um")
+                stressed["other_mask_to_tool_um"] = stressed.pop("tent_um")
+                ordinary["opening_over_tool_um"] = (opening-tool)/2
+                ordinary["opening_inside_land_um"] = (land-opening)/2
+                ordinary["via_land_other_mask_um"] = (
+                    details["min_via_land_to_other_mask_um"]-limits["dam_min_um"])
+                registration = hypot(15, 15)
+                stressed["opening_over_tool_um"] = (opening-tool-75)/2-shift-registration
+                stressed["opening_inside_land_um"] = (land-opening)/2-registration
+        plated = [pad for part in b["parts"]
+                  for pad in part["package"]["lands"].values() if "pth_um" in pad]
+        basis = b["rules"].get("pth_file_diameter","tool")
+        if basis == "finished" and any(r["vias"] for r in d["routes"]):
+            failed.append("VIA_NEEDS_TOOL_DIAMETER")
+        if plated:
+            if basis not in ("finished_leads", "finished"):
+                failed.append("PTH_NEEDS_FINISHED_DIAMETER")
+            lower, upper = limits.get("pth_tool_um", [500, 5600])
+            ordinary["pth_tool_um"] = min(
+                min(pad["pth_um"][1]-lower, upper-pad["pth_um"][0]) for pad in plated)
+            ordinary["pth_annulus_um"] = min(
+                (min(pad["size"])-pad["pth_um"][0])/2 for pad in plated
+            ) - limits.get("pth_annulus_min_um", 200)
         lo, hi = limits["via_tool_um"]
         ordinary.update(
             tool_um=min(tool - lo, hi - tool),
@@ -2620,7 +2654,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         and metrics["minimum_net_margin_um"] + tol >= 0
         and metrics["mask_foreign_clear_um"] >= policy["registration"]
         and limits["mask_dam_um"] >= max(policy["mask_bridge"], rule.get("mask_dam_um", 0))
-        and ("through_opening_um" not in rule or
+        and ("through_opening_um" not in rule or not any(r["vias"] for r in d["routes"]) or
              metrics["min_via_land_to_other_mask_um"]+tol >= policy["mask_bridge"])
         and limits["paste_gap_um"] > 0
         and (not tent_applicable(d, metrics) or metrics["min_tent_clear_um"] >= policy["registration"]),

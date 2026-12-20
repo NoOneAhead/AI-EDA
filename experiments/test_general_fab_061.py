@@ -177,7 +177,11 @@ def opening_controls(d, files, model, objects, src, root, pkg):
     diameter = rb.through_opening(d["board"])
     if diameter is None:
         return rejected
-    command, _ = next(iter(rb.through_openings(d).values()))
+    windows = rb.through_openings(d, leads=objects.get("leads"))
+    if not windows:
+        check(set(objects["holes"]) == set(objects["leads"]), "E_EMPTY_OPENINGS")
+        return rejected
+    command, _ = next(iter(windows.values()))
     x, y = command[4]
     mark = f"X{x*1000}Y{y*1000}D03*".encode()
 
@@ -610,23 +614,34 @@ def run(pkg, root, data=None):
         return g.window.geometry_drc(changed, layout, model, geometry, limits, spec)
 
     odd_width_control(d, files, root, drc)
-    loc, (hole, net) = next((a, v) for a, v in objects["holes"].items()
-                            if a not in objects.get("leads", {}) and a not in objects.get("fixed", {}))
+    routed = set(objects["holes"]) - objects.get("leads", {}).keys() - objects.get("fixed", {}).keys()
+    if not routed:
+        check(objects.get("leads"), "E_MISSING_LEAD")
+        key = f"PTH_L1-L{len(d['board']['copper'])}.drl"
+        record = re.search(rb"(?m)^X[0-9.]+Y[0-9.]+\r?\n", files[key])[0]
+        for case, replacement in (("missing_lead", b""), ("extra_drill", b"X0.001Y0.001\n"+record)):
+            altered = dict(files)
+            altered[key] = files[key].replace(record, replacement, 1)
+            altered["manifest.json"] = rb.encode(rb.digests(altered))
+            g.mutation(case, "E_DRILL_CAM", lambda: topology(d, altered, root), actual)
+    else:
+        loc = next(a for a in objects["holes"] if a in routed)
+        hole, net = objects["holes"][loc]
 
-    def shift(at):
-        holes = dict(objects["holes"])
-        del holes[loc]
-        holes[at] = (dict(hole, at=list(at)), net)
-        return dict(objects, holes=holes)
+        def shift(at):
+            holes = dict(objects["holes"])
+            del holes[loc]
+            holes[at] = (dict(hole, at=list(at)), net)
+            return dict(objects, holes=holes)
 
-    g.mutation(
-        "antipad_at_edge",
-        "E_ANTI_EDGE",
-        lambda: drc(d, shift((hole["anti"] // 2 + 449, loc[1]))),
-        actual,
-    )
-    pad = next(m for m in model["masks"].values() if m[4] not in objects["holes"])
-    g.mutation("via_land_in_mask", "E_VIA_MASK", lambda: drc(d, shift(pad[4])), actual)
+        g.mutation(
+            "antipad_at_edge",
+            "E_ANTI_EDGE",
+            lambda: drc(d, shift((hole["anti"] // 2 + 449, loc[1]))),
+            actual,
+        )
+        pad = next(m for m in model["masks"].values() if m[4] not in objects["holes"])
+        g.mutation("via_land_in_mask", "E_VIA_MASK", lambda: drc(d, shift(pad[4])), actual)
     fake = deepcopy(d)
     contact = fake["contacts"][0]
     contact.update(layer=len(d["board"]["copper"]), at=d["board"]["parts"][0]["at"])
@@ -693,7 +708,8 @@ def run(pkg, root, data=None):
         actual,
     )
     changed = deepcopy(src)
-    rules = (changed if src.get("mode") == "usb_uart" else changed["solution"])["board"]["rules"]
+    direct = src.get("mode") == "usb_uart" or src.get("source", {}).get("op") == "module_assembly"
+    rules = (changed if direct else changed["solution"])["board"]["rules"]
     if rules.get("near"):
         rules["near"][0][2] += 1
     else:
@@ -758,7 +774,27 @@ def run(pkg, root, data=None):
         g.mutation("gap_laundering", "E_ESCAPE",
                    lambda: g.window.declaration(deck, src, root), actual)
     b = d["board"]
-    if rb.through_opening(b) is not None:
+    if len(b["copper"]) == 2 and "laminate" in src:
+        for field, value, reason in (
+            ("through_opening_um", None, "UNSUPPORTED_TENTED_VIA"),
+            ("pth_file_diameter", "tool", "PTH_NEEDS_FINISHED_DIAMETER"),
+            ("pth_file_diameter", "finished", "VIA_NEEDS_TOOL_DIAMETER"),
+        ):
+            if reason.startswith("PTH_") and not objects.get("leads"):
+                continue
+            if not reason.startswith("PTH_") and not any(r["vias"] for r in d["routes"]):
+                continue
+            bad = deepcopy(d)
+            if value is None:
+                bad["board"]["rules"].pop(field)
+            else:
+                bad["board"]["rules"][field] = value
+            rejected = g.window.margins(
+                bad, src, dict(**geometry, **limits), stats, masks, prints, root, package=pkg
+            )
+            check(reason in rejected["failures"], "E_SURFACE_CONTROL")
+            actual["surface_" + reason] = reason
+    if len(b["copper"]) == 8 and rb.through_opening(b) is not None:
         # A genuine source for one rule cannot certify unrelated process limits.
         profile = data["checks"]["M09"]["profile"]
         if profile and profile["stock"]["vendor"] in g.window.OPEN_BOOKS:

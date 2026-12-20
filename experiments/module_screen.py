@@ -11,8 +11,77 @@ def close(a, b, tol=1e-10):
     )
 
 
-def verify_loads(t, recorded, cards, nets, roles, volts, passive, rails):
-    from module_transfer import _device
+def verify_injections(
+    t, recorded, cards, nets, values, passive, amps, taps, sinks, heat
+):
+    """Recover connector, passive and active pad currents from nodal voltages.
+
+    The independent solver eliminates ideal amplifier outputs. Recover each
+    delivered current from downstream demand, without using branch measurements.
+    """
+    from collections import defaultdict
+    from module_transfer import _device, _outputs
+
+    expected = defaultdict(float)
+    dc = {key: float(value.real) for key, value in values.items()}
+    ports = t["rail_screen"]["ports"]
+
+    def stamp(pair, amps):
+        expected[pair[0]] += amps
+        expected[pair[1]] -= amps
+
+    for part, p, n, kind, resistance, _ in passive:
+        if kind != "R" or p in taps or n in taps:
+            continue
+        a, b = (f"{part}.{pin['number']}" for pin in cards[part]["pins"])
+        assert (nets[a], nets[b]) == (p, n)
+        current = (dc[p] - dc[n]) / resistance
+        stamp((a, b), -current)
+        heat[a] = heat[b] = current**2 * resistance / 2
+
+    source = t["input"]
+    stamp(ports[source], (t["bias_v"] - dc[source]) / t["source_ohm"])
+    for net, row in _outputs(t).items():
+        stamp(ports[net], -dc[net] / row["load_ohm"])
+
+    seen = set()
+    for part in sorted({stage["id"].split("/")[0] for stage in amps}):
+        pkg = cards[part]
+        pins = {p["name"]: f"{part}.{p['number']}" for p in pkg["pins"]}
+        branches = _device(pkg["mpn"])[0]["branches"]
+        (iq,) = [b for b in branches if b["type"] == "load"]
+        supply, ground = pins[iq["p"]], pins[iq["n"]]
+        rail = nets[supply]
+        assert nets[ground] == "GND" and rail in taps
+        total = iq["value"]
+        delivered = 0.0
+        for b in branches:
+            if b["type"] != "amp":
+                continue
+            seen.add(part + "/" + b["suffix"])
+            out = pins[b["p"]]
+            node = nets[out]
+            assert pins[b["n"]] == ground and node not in taps and node != "GND"
+            draw = -fsum(v for pin, v in expected.items() if nets[pin] == node)
+            total += max(0.0, draw)
+            delivered += draw * dc[node]
+            stamp((out, ground), draw)
+        sinks[(supply, ground)] = (rail, total)
+        heat[ground] = total * dc[rail] - delivered
+        assert heat[ground] >= -1e-12
+    assert seen == {stage["id"] for stage in amps}
+    readback = recorded["bias_injections_a"]
+    assert all(p in expected and 0 < abs(i) <= 10 for p, i in readback.items())
+    for pin, target in expected.items():
+        close(readback.get(pin, 0), target, 1e-11)
+    for node in {nets[p] for p in readback}:
+        close(fsum(i for p, i in readback.items() if nets[p] == node), 0, 1e-10)
+
+
+def verify_loads(
+    t, recorded, cards, nets, roles, volts, passive, rails, *, values, amps
+):
+    from module_transfer import _device, _outputs
 
     s = t["rail_screen"]
     assert (
@@ -21,11 +90,13 @@ def verify_loads(t, recorded, cards, nets, roles, volts, passive, rails):
     )
     assert type(s.get("spread", False)) is bool
     assert 0 < len(s["basis"].encode()) <= 256
-    assert s["ports"].keys() == t["rail_load_ma"].keys()
-    assert (
-        set(recorded) == {"loads", "watts", "headroom_mv", "scope"}
-        and recorded["scope"]
-    )
+    ports = set(t.get("rail_load_ma", {}))
+    fields = {"loads", "watts", "headroom_mv", "scope"}
+    if "input" in t:
+        ports |= {t["input"], *_outputs(t)}
+        fields.add("bias_injections_a")
+    assert s["ports"].keys() == ports
+    assert set(recorded) == fields and recorded["scope"]
     taps, sinks, heat, margin = {}, {}, {}, {}
 
     def plug(hi, lo, net):
@@ -60,8 +131,12 @@ def verify_loads(t, recorded, cards, nets, roles, volts, passive, rails):
         margin[pi] = details["headroom_mv"]
         heat[ret] = details["loss_mw"] / 1000
         sinks[(pi, ret)] = (feed, details["modeled_ma"] / 1000 + branch["iq"])
+    if "input" in t:
+        verify_injections(
+            t, recorded, cards, nets, values, passive, amps, taps, sinks, heat
+        )
     for part, a, b, kind, value, _ in passive:
-        if kind == "C":
+        if kind == "C" or ("input" in t and a not in taps and b not in taps):
             continue
         assert kind == "R" and ((a == "GND") != (b == "GND"))
         rail = a if b == "GND" else b
@@ -77,6 +152,9 @@ def verify_loads(t, recorded, cards, nets, roles, volts, passive, rails):
         sinks[pair] = (rail, volts[rail] / value)
     for rail, (hi, lo) in s["ports"].items():
         plug(hi, lo, rail)
+        if rail not in t.get("rail_load_ma", {}):
+            assert rail not in taps
+            continue
         assert rail in rails
         if t["rail_load_ma"][rail]:
             sinks[(hi, lo)] = (rail, t["rail_load_ma"][rail] / 1000)
@@ -132,6 +210,7 @@ def verify_review(d, src, review, receipt):
             plane_refinement=2,
             max_rise_c=limit,
             max_drop_fraction=drop,
+            **{k: model[k] for k in ("bias_injections_a",) if k in model},
         )
         result = row["solved"]
         assert (
@@ -167,6 +246,9 @@ def verify_review(d, src, review, receipt):
             if start in model["headroom_mv"]:
                 headroom.append(model["headroom_mv"][start] - dv)
         assert len(headroom) == len(model["headroom_mv"])
+        from module_heat import bias_work
+
+        losses.append(bias_work(c, result))
         close(result["copper_w"], fsum(losses), 1e-8)
         close(row["headroom_mv"], min(headroom))
         close(row["drop_margin_mv"], min(gaps))
@@ -418,7 +500,7 @@ def rejected(folder, api, holds, exe=None):
         assert any(not row["ok"] for row in log["audit"]["diagnostic"]["cases"])
 
 
-def review_cases(folder, cases, edits):
+def review_cases(folder, cases, edits, *, baseline=BASELINE):
     from common_024 import read
 
     outcomes = {}
@@ -429,12 +511,12 @@ def review_cases(folder, cases, edits):
         d, src, r, i = (
             read(pkg / (k + ".json")) for k in ("design", "source", "review", "receipt")
         )
-        if key in BASELINE:
+        if key in baseline:
             assert (
                 "rail_screen" not in reply
                 and "rail_screen" not in d["source"]["transfer"]
             )
-            paired = read(folder / BASELINE[key] / "package/design.json")
+            paired = read(folder / baseline[key] / "package/design.json")
             assert all(
                 d[f] == paired[f] for f in ("schematic", "board", "routes", "key")
             )

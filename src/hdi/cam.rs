@@ -84,7 +84,7 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     let d = &b.d;
     let mut groups: Map<String, Vec<(Pt, i32)>> = Map::new();
     let pth = d.rules.pth_file_diameter;
-    let file_diameter = |v: &Via| -> Res<i32> {
+    let file_diameter = |v: &Via, component: bool| -> Res<i32> {
         if pth.tool() {
             return Ok(v.tool);
         }
@@ -97,7 +97,11 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
                 && !v.capped,
             "E_CAM finished PTH requires ordinary barrels",
         )?;
-        Ok(v.finished)
+        Ok(if pth.finished(component) {
+            v.finished
+        } else {
+            v.tool
+        })
     };
     let mut table = vec![];
     for r in runs {
@@ -116,7 +120,7 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             groups
                 .entry(file.clone())
                 .or_default()
-                .push((v.at, file_diameter(v)?));
+                .push((v.at, file_diameter(v, false)?));
             table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2}));
         }
     }
@@ -125,7 +129,7 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         groups
             .entry(file.clone())
             .or_default()
-            .push((v.at, file_diameter(v)?));
+            .push((v.at, file_diameter(v, true)?));
         table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2,
             "component_terminal":b.pins[*pin].id,"assembly":if v.vip{"filled_capped"}else{"lead"}}));
     }
