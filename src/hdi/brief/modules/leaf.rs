@@ -3,6 +3,51 @@
 use super::*;
 use crate::{erc::Role, lang::ident};
 
+fn pad_index(d: &crate::catalog::Device, id: &str, key: &str) -> Res<usize> {
+    let mpn = &d.mpn;
+    d.pins
+        .iter()
+        .position(|(name, _)| name == key)
+        .or_else(|| {
+            key.parse::<usize>()
+                .ok()
+                .filter(|n| (1..=d.pins.len()).contains(n) && n.to_string() == key)
+                .map(|n| n - 1)
+        })
+        .ok_or_else(|| {
+            format!(
+                "E_MODULE {id}.{key} unknown pad on {mpn}, use names or 1..{}",
+                d.pins.len()
+            )
+        })
+}
+
+/// A change may name the same physical pad by either accepted spelling.
+/// Retain the original key so edit replay agrees with a literal cold rebuild.
+pub(in crate::hdi) fn binding_key(item: &Value, requested: &str) -> Res<String> {
+    let id = text(item, "id")?;
+    let d = crate::catalog::load(text(item, "mpn")?, false).map_err(|e| format!("{e} at {id}"))?;
+    let i = pad_index(&d, id, requested)?;
+    let bound = item["bind"]
+        .as_object()
+        .ok_or_else(|| format!("E_MODULE {id}.bind expected pad map"))?;
+    let name = &d.pins[i].0;
+    let number = (i + 1).to_string();
+    let by_number = bound.contains_key(&number) && pad_index(&d, id, &number)? == i;
+    if name != &number && bound.contains_key(name) && by_number {
+        return Err(format!(
+            "E_MODULE {id}.{name} duplicate binding of pad {number}"
+        ));
+    }
+    if by_number {
+        Ok(number)
+    } else if bound.contains_key(name) {
+        Ok(name.clone())
+    } else {
+        Ok(requested.to_owned())
+    }
+}
+
 pub(super) fn part(item: &Value, globals: &mut Set<String>) -> V {
     let id = text(item, "id")?;
     let mpn = text(item, "mpn")?;
@@ -19,23 +64,7 @@ pub(super) fn part(item: &Value, globals: &mut Set<String>) -> V {
         }
     }
     let d = crate::catalog::load(mpn, false).map_err(|e| format!("{e} at {id}"))?;
-    let pad = |key: &str| -> Res<usize> {
-        d.pins
-            .iter()
-            .position(|(name, _)| name == key)
-            .or_else(|| {
-                key.parse::<usize>()
-                    .ok()
-                    .filter(|n| (1..=d.pins.len()).contains(n) && n.to_string() == key)
-                    .map(|n| n - 1)
-            })
-            .ok_or_else(|| {
-                format!(
-                    "E_MODULE {id}.{key} unknown pad on {mpn}, use names or 1..{}",
-                    d.pins.len()
-                )
-            })
-    };
+    let pad = |key: &str| pad_index(&d, id, key);
     let mut pins = vec![None; d.pins.len()];
     for (key, value) in item["bind"]
         .as_object()

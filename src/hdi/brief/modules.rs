@@ -4,6 +4,7 @@ use super::*;
 pub(in crate::hdi) mod access;
 mod declaration;
 mod leaf;
+pub(in crate::hdi) use leaf::binding_key;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
 pub(in crate::hdi) mod transfer;

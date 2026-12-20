@@ -413,6 +413,12 @@ def verify_measurements(root, inputs, edits):
             impact = log["preview"]["impact"]
             if "electrical" in impact:
                 assert set(impact["electrical"]) == {"rail_screen"}
+            elif impact["nets"] and any(c["op"]=="bind" for c in edits[k][1]):
+                # Exchanging equivalent amplifier channels keeps the transfer
+                # while changing the terminal partition on the physical board.
+                a=read(root/parent/"package/design.json")["schematic"]["nets"]
+                b=read(root/k/"package/design.json")["schematic"]["nets"]
+                assert a!=b and impact["nets"]==sorted(n for n in a.keys()|b.keys() if a.get(n)!=b.get(n))
             else:
                 assert impact.get("board") or impact["access"]
         for field in ["opened", "restored"]:
@@ -721,3 +727,283 @@ def check_extension(root, api):
             failures.append((name, inputs[name], case, before["frozen"]))
             _compare_tree(old / name, root / name)
     return dict(before_open=trials._audit_projects(old, api, failures), after=current)
+
+
+def pad_plan():
+    """Wire catalog devices using the other legal spelling of a physical terminal."""
+    inputs, _ = measured()
+    cases = {k: inputs[k] for k in ("ladder", "cascade", "gain")}
+    edits = {}
+
+    def edit(name, parent, *changes):
+        cases[name] = trials.patched(cases[parent], changes)
+        edits[name] = parent, list(changes)
+
+    def bind(ref, port, net):
+        return dict(op="bind", id=ref, port=port, net=net)
+
+    move = bind("C1", "A", "OUT")
+    resistor = dict(op="set", id="R2", param="mpn", value="ERA6AEB472V")
+    edit("output", "ladder", move, resistor)
+    for parent in ("cascade", "gain"):
+        parts = cases[parent]["brief"]["instances"]
+        pins = next(x["bind"] for x in parts if x["id"] == "U1")
+        ports = {
+            str(i): pins[p]
+            for i, p in [
+                (1, "OUTB"),
+                (2, "INB_N"),
+                (3, "INB_P"),
+                (5, "INA_P"),
+                (6, "INA_N"),
+                (7, "OUTA"),
+            ]
+        }
+        edit(parent + "_ba", parent, dict(op="bind", id="U1", ports=ports))
+    misses = {
+        "response": ("ladder", [move], "E_MODULE_LIMIT"),
+        "unknown": ("ladder", [bind("C1", "03", "OUT")], "E_MODULE"),
+        "drivers": ("cascade", [bind("U1", "1", "VIN")], "E_MODULE_MODEL"),
+    }
+    return cases, edits, misses
+
+
+def long_form(cases, edits):
+    """Spell exactly the same changes using the keys stored in the original input."""
+    changes = {}
+    for name, (parent, _) in edits.items():
+        q = cases[parent]
+        bundle = []
+        for before, after in zip(
+            q["brief"]["instances"], cases[name]["brief"]["instances"], strict=True
+        ):
+            assert (
+                before["id"] == after["id"]
+                and before["bind"].keys() == after["bind"].keys()
+            )
+            for key, value in after["bind"].items():
+                if before["bind"][key] != value:
+                    bundle.append(dict(op="bind", id=before["id"], port=key, net=value))
+            if before.get("mpn") != after.get("mpn"):
+                bundle.append(
+                    dict(op="set", id=before["id"], param="mpn", value=after["mpn"])
+                )
+        # Keep the order of a reroute followed by the part replacement.
+        bundle.sort(key=lambda c: c["op"] != "bind")
+        assert trials.patched(q, bundle) == cases[name]
+        changes[name] = (parent, bundle)
+    return changes
+
+
+def compare_pads(root, api, cases, edits, exe=None):
+    from math import isclose
+    import module_review_cost as review
+    import module_confirm as confirm
+
+    plan = read(root / "freeze.json")
+    bpe = hardware_037.tokenizer() if plan["tokenizer"] else None
+    full = long_form(cases, edits)
+    costs = {}
+    for label, changes in [("edit", edits), ("expanded", full)]:
+        per = {}
+        for k, (parent, patch) in changes.items():
+            base = root / parent
+            dest = root / k / label
+            if exe and label == "expanded":
+                proof = trials.exchange(
+                    exe, base, root / k, dict(changes=patch), bpe, api, session=label
+                )
+                save(dest / "result.json", proof)
+            original = read(base / "package/receipt.json")
+            saved = read(dest / "session.json")
+            index = read(dest / "cold/receipt.json")
+            assert saved["step"]["changes"] == patch
+            if label == "expanded":
+                result = read(dest / "result.json")
+                proof = trials.audit_edit(root / k, label)
+                assert trials._edit_checks(proof) == result["checks"]
+                assert (
+                    result["mcp"] == api.pipe_cost(saved["transport"])
+                    and result["cold"] == saved["cost"]
+                )
+                short = read(root / k / "edit/cold/receipt.json")
+                assert short["revision"] != index["revision"]
+                for key in ("physical_revision", "execution", "entries"):
+                    assert short[key] == index[key]
+            args = cases[parent], patch, saved, original, index
+            if exe:
+                assert api.fingerprint(exe) == plan["frozen"]
+                with review.capture(exe, dest, "brief") as live:
+                    confirm.aligned(live, "follow", *args)
+            record = review.Record(dest, "brief", bpe)
+            confirm.aligned(record, "follow", *args)
+            record.done()
+            assert len(record.rows) == 5
+            per[k] = api.pipe_cost(record.rows)
+        costs[label] = per
+    if exe:
+        save(root / "daily.json", costs)
+    assert costs == read(root / "daily.json")
+
+    def source(k):
+        return read(root / k / "package/design.json")
+
+    for parent in ("cascade", "gain"):
+        a, b = source(parent), source(parent + "_ba")
+        old, new = a["schematic"], b["schematic"]
+        assert old["nets"] != new["nets"] and old["bom"] == new["bom"]
+        left, right = (x["source"]["transfer"] for x in (a, b))
+        assert isclose(left["dc_v"], right["dc_v"], abs_tol=1e-8)
+        for f, g in zip(left["ac"], right["ac"], strict=True):
+            assert isclose(f["gain_db"], g["gain_db"], abs_tol=1e-8)
+        assert dict((n, a["schematic"]["nets"][n]) for n in ("GND", "V33")) == dict(
+            (n, b["schematic"]["nets"][n]) for n in ("GND", "V33")
+        )
+    old, new = [source(k)["schematic"] for k in ("ladder", "output")]
+    assert "C1.1" in old["nets"]["MID"] and "C1.1" in new["nets"]["OUT"]
+    assert new["bom"]["R2"] != old["bom"]["R2"] and new["bom"]["R2"] == "ERA6AEB472V"
+    return costs
+
+
+def guard_pads(root, api, cases, edits, exe=None, before=None):
+    """Old behavior and invalid changes are both checked against the parent receipt."""
+    freeze = read(root / "freeze.json")["frozen"]
+    old = root / "before.json"
+    if before:
+        assert not old.exists()
+        save(old, api.fingerprint(before))
+
+    def reject(key, parent, patch, why, *, prior=False):
+        path = root / parent
+        rev = read(path / "package/receipt.json")["revision"]
+        movement = {"from": rev, "changes": patch}
+        trials._reject_preview(
+            path,
+            movement,
+            root / "refused" / (key + ".json"),
+            read(old) if prior else freeze,
+            api,
+            before if prior else exe,
+            target=None,
+            expected=why,
+        )
+
+    _, (move, swap) = edits["output"]
+    if old.exists():
+        prior = read(old)
+        assert (
+            prior["executable"] != freeze["executable"]
+            and prior["library_json"] == freeze["library_json"]
+        )
+        reject(
+            "prior", "ladder", [move, swap], "duplicate binding of pad 1", prior=True
+        )
+    reject(
+        "alias",
+        "ladder",
+        [move, dict(move, port="1", net="IN")],
+        "same pad already addressed",
+    )
+    reject(
+        "map_alias",
+        "ladder",
+        [dict(op="bind", id="C1", ports={"1": "OUT", "A": "IN"})],
+        "same pad already addressed",
+    )
+    reject("extra", "ladder", [dict(move, ports={"A": "OUT"})], "either port")
+    reject(
+        "count",
+        "ladder",
+        [dict(op="bind", id="C1", ports={str(i): "OUT" for i in range(1, 18)})],
+        "1..16 changes",
+    )
+    rejected = deepcopy(cases["ladder"])
+    part = next(p for p in rejected["brief"]["instances"] if p["id"] == "C1")
+    part["bind"]["A"] = "OUT"
+    out = root / "refused" / "duplicate"
+    if exe:
+        save(
+            out.with_suffix(".json"),
+            blocked(exe, rejected, out, api, hardware_037.tokenizer()),
+        )
+    r = read(out.with_suffix(".json"))
+    assert not out.exists() and r["input_sha256"] == sha256(enc(rejected)).hexdigest()
+    assert r["reply"]["code"] == "E_MODULE" and r["reply"]["location"] == "C1.A"
+    assert "duplicate binding of pad 1" in r["reply"]["error"]
+
+
+def opposed_control(root, api, cases, program=None):
+    """Compare physical copper and independent CAM on the same terminal edit."""
+    key = "unfilled"
+    path = root / key
+    receipt = root / "unfilled.json"
+    q = cases["output"]
+    plan = read(root / "freeze.json")
+    if program:
+        frozen = api.fingerprint(program)
+        row = trials._two_face_project(
+            program, path, q, api, hardware_037.tokenizer(), frozen
+        )
+        save(receipt, dict(frozen=frozen, result=row))
+    if not receipt.exists():
+        assert not path.exists()
+        return None
+    prior = read(receipt)
+    program = prior["frozen"]
+    assert program["executable"] != plan["frozen"]["executable"]
+    assert program["library_json"] == plan["frozen"]["library_json"]
+    trials._audit_projects(root, api, [(key, q, prior["result"], program)])
+    assert read(path / "audit.json")["checks"]["M09"] == dict(
+        status="UNKNOWN", failures=[], gaps=["SAME_NET_VOID_REVIEW"]
+    )
+    old, new = [
+        read(folder / "package/source.json") for folder in [path, root / "output"]
+    ]
+    first, last = [r["cleanup"]["surface"] for r in (old, new)]
+    (held,) = first["held"]
+    (action,) = last["actions"]
+    assert (
+        first["before_sha256"]
+        == first["after_sha256"]
+        == last["before_sha256"]
+        != last["after_sha256"]
+    )
+    assert not last["held"] and not first["actions"]
+    assert held["net"] == action["net"] and action["bands"]
+    assert sorted(held["spots"]) == sorted([action["opposite"], action["bounds"]])
+    assert action["before"] == len(action["added"]) == 2 and action["after"] == 0
+    changed = deepcopy(old)
+    (target,) = [r for r in changed["routes"] if r["net"] == action["net"]]
+    target["lines"].extend(action["added"])
+    changed["cleanup"]["surface"] = last
+    assert changed == new
+    return dict(
+        program=program, net=action["net"], spots=held["spots"], added=action["added"]
+    )
+
+
+def pad_study(root, api, exe, before=None, unfilled=None):
+    import module_ranges as ranges
+
+    cases, edits, misses = pad_plan()
+    ranges.execute(root, api, exe, cases, edits, misses, pad_bindings=True)
+    guard_pads(root, api, cases, edits, exe, before)
+    compare_pads(root, api, cases, edits, exe)
+    opposed_control(root, api, cases, unfilled)
+    assert api.fingerprint(exe) == read(root / "freeze.json")["frozen"]
+    return pad_audit(root, api)
+
+
+def pad_audit(root, api):
+    import module_ranges as ranges
+
+    cases, edits, misses = pad_plan()
+    report = ranges.verify(root, api, cases, edits, misses)
+    assert all(
+        len(row) == 6 and set(row.values()) == {"PASS"}
+        for row in report["checks"].values()
+    )
+    guard_pads(root, api, cases, edits)
+    report["daily"] = compare_pads(root, api, cases, edits)
+    report["opposed"] = opposed_control(root, api, cases)
+    return report

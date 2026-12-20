@@ -180,11 +180,29 @@ def counterexample(parent, q, reply, source):
     cards, _, roles, _, logical = rb.declarations(parent["brief"], board)
     pins = rb.rb.assign(logical)
     if q["brief"]["instances"] != parent["brief"]["instances"]:
-        # Only the failed last-stage substitution changes the resolved BOM.
-        assert q == trials.patched(
-            parent, [change("interval"), *unfold(parent, "last")]
-        )
-        cards["last_R1"] = rb.device("ERA6AEB103V")[0]
+        old, new = parent["brief"]["instances"], q["brief"]["instances"]
+        changed = [(a, b) for a, b in zip(old, new) if a != b]
+        if len(old) == len(new) and all(
+            "mpn" in a and dict(a, bind=b["bind"]) == b for a, b in changed
+        ):
+            # Rebuild the failed pad map, before any fabrication step. Restrict
+            # this witness to passive edits without a supply or topology change
+            # outside the changed device's terminal assignment.
+            assert q == dict(parent, brief=dict(parent["brief"], instances=new))
+            for a, b in changed:
+                assert a.keys() == {"id", "bind", "mpn"}
+                card = cards[a["id"]]
+                assert all(p["role"] == "passive" for p in card["pins"])
+                before, after = (rb._catalog_part(t)["pins"] for t in (a, b))
+                for i, (x, y) in enumerate(zip(before, after, strict=True), 1):
+                    k = f"{a['id']}.{i}"
+                    assert x == pins[k] and y in logical["nets"]
+                    pins[k] = y
+        else:
+            assert q == trials.patched(
+                parent, [change("interval"), *unfold(parent, "last")]
+            )
+            cards["last_R1"] = rb.device("ERA6AEB103V")[0]
     ledger = {}
     _, _, _, nodes, fixed, parts, amps, tol = tx.network(
         t, board["source"], cards, pins, roles, data["supplies_mv"], regulated=ledger

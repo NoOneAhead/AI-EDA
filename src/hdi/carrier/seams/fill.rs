@@ -215,11 +215,35 @@ fn strokes((p, q): (Pt, Pt), l: usize, width: i32) -> Vec<Edge> {
 // For an enclosed pocket wider than one track, cover its complete sampled
 // bounds with overlapping parallel strokes. The flood retains 4 um cells,
 // so reserve 3 um around every cell centre plus one for rounding.
-fn bands((lo, hi): (Pt, Pt), layer: usize, width: i32) -> Vec<Vec<Edge>> {
+fn bands(bounds: (Pt, Pt), layer: usize, width: i32) -> Vec<Vec<Edge>> {
+    band_options(bounds, layer, width, 4)
+}
+
+// A trace between two pads can leave narrow parallel openings on both
+// faces of the same line. Filling either alone can expose a different
+// slit at its round cap. Offer one transaction over the opposing pair.
+fn opposed(a: (Pt, Pt), b: (Pt, Pt), width: i32) -> Option<(Pt, Pt)> {
+    let (p, q) = a;
+    let (s, t) = b;
+    let across = |lo: i32, hi: i32, x: i32, y: i32| {
+        lo < hi && x < y && hi - lo < width && y - x < width && (x - hi == width || lo - y == width)
+    };
+    let overlap = |lo: i32, hi: i32, x: i32, y: i32| hi.min(y) - lo.max(x) >= width;
+    if !(overlap(p.0, q.0, s.0, t.0) && across(p.1, q.1, s.1, t.1)
+        || overlap(p.1, q.1, s.1, t.1) && across(p.0, q.0, s.0, t.0))
+    {
+        return None;
+    }
+    let lo = Pt(p.0.min(s.0), p.1.min(s.1));
+    let hi = Pt(q.0.max(t.0), q.1.max(t.1));
+    Some((lo, hi))
+}
+
+fn band_options((lo, hi): (Pt, Pt), layer: usize, width: i32, span: i32) -> Vec<Vec<Edge>> {
     const GUARD: i32 = 4;
     let reach = width / 2 - GUARD;
     let d = hi.minus(lo);
-    if reach < 1 || d.0.min(d.1) <= 2 * reach || d.0.max(d.1) > 4 * width {
+    if reach < 1 || d.0.min(d.1) <= 2 * reach || d.0.max(d.1) > span * width {
         return Vec::new();
     }
     let mut trials = Vec::new();
@@ -510,8 +534,19 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
                     }
                 }
                 if !parallel_only {
-                    for &bounds in &spots {
-                        for trial in bands(bounds, l, width) {
+                    let singles = spots.iter().map(|&a| (a, None));
+                    let pairs = spots.iter().take(16).enumerate().flat_map(|(j, &a)| {
+                        spots[..j].iter().filter_map(move |&peer| {
+                            opposed(a, peer, width).map(|bounds| (a, Some((peer, bounds))))
+                        })
+                    });
+                    for (bounds, other) in singles.chain(pairs) {
+                        let batches = if let Some((_, pair)) = other {
+                            band_options(pair, l, width, 8)
+                        } else {
+                            bands(bounds, l, width)
+                        };
+                        for trial in batches {
                             if checks >= 128 {
                                 break 'next;
                             }
@@ -533,9 +568,15 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
                                 && let Ok(rem) = detect(b, &runs[i], l, false)
                                 && rem.len() < spots.len()
                                 && !rem.contains(&bounds)
+                                && other.is_none_or(|(peer, _)| !rem.contains(&peer))
                                 && rem.iter().all(|s| spots.contains(s))
                             {
-                                actions.push(json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added,"bands":true}));
+                                let mut action = json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added,"bands":true});
+                                if let Some((peer, pair)) = other {
+                                    action["opposite"] = json!(peer);
+                                    action["combined"] = json!(pair);
+                                }
+                                actions.push(action);
                                 spots = rem;
                                 continue 'next;
                             }
@@ -909,6 +950,22 @@ mod tests {
             }
         }
         assert!(bands((Pt(0, 0), Pt(800, 160)), 1, 150).is_empty());
+    }
+
+    #[test]
+    fn join_only_overlapping_slots_across_one_trace() {
+        for flip in [false, true] {
+            let at = |x, y| if flip { Pt(y, x) } else { Pt(x, y) };
+            let a = (at(100, 0), at(780, 30));
+            let b = (at(215, 190), at(855, 230));
+            let pair = (at(100, 0), at(855, 230));
+            assert_eq!(opposed(a, b, 160), Some(pair));
+            assert_eq!(opposed(b, a, 160), Some(pair));
+            assert!(!band_options(pair, 2, 160, 8).is_empty());
+            assert!(opposed(a, b, 150).is_none());
+            assert!(opposed(a, (at(750, 190), b.1), 160).is_none());
+            assert!(opposed(a, a, 160).is_none());
+        }
     }
 
     #[test]

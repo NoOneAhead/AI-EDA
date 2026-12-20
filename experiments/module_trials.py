@@ -58,7 +58,21 @@ def patched(original, changes):
                 row.setdefault("params", {})[change["param"]] = change["value"]
         else:
             assert op == "bind"
-            row["bind"][change["port"]] = change["net"]
+            if "ports" in change:
+                assert set(change) == {"op", "id", "ports"} and change["ports"]
+                moves = change["ports"]
+            else:
+                moves = {change["port"]: change["net"]}
+            for pin, net in moves.items():
+                key = pin
+                if "mpn" in row and key not in row["bind"]:
+                    card, _ = module_readback.device(row["mpn"])
+                    for pad in card["pins"]:
+                        aliases = {str(pad["number"]), pad["name"]}
+                        if pin in aliases and aliases.intersection(row["bind"]):
+                            (key,) = aliases.intersection(row["bind"])
+                            break
+                row["bind"][key] = deepcopy(net)
     return q
 
 
@@ -2966,6 +2980,9 @@ def two_face_check(root, api):
     if plan.get("dc_ports"):
         import module_bias
         return module_bias.audit(root, api)
+    if plan.get("pad_bindings"):
+        import module_catalog
+        return module_catalog.pad_audit(root, api)
     if plan.get("declaration_help"):
         import module_nested
         return module_nested.help_audit(root, api)
