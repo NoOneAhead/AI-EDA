@@ -804,7 +804,7 @@ fn evaluate(
         assemble(&[])?
     } else {
         let mut cache = fixed;
-        super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
+        super::thermal_step(b, runs, &thermal, Some(&mut cache), Some(&scope.heat))?;
         (cache.ok_or("E_RAIL missing heat matrix")?, None)
     };
     timing.mark("heat_setup");
