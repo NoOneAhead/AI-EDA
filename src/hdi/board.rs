@@ -432,7 +432,7 @@ impl Board {
         let n = d.copper.len();
         if n == 2 && two_layer::accepts(d.through_um) {
             // The legacy coupon is replayed under its original process only.
-            let rule = &two_layer::selection()?["laminate"]["supplier"];
+            let rule = &two_layer::with_copper(Some(&json!(d.copper)))?["laminate"]["supplier"];
             proc.hole_gap = proc
                 .hole_gap
                 .max(parse::<i32>(&rule["drill_spacing_min_um"])?);

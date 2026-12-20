@@ -401,7 +401,7 @@ pub fn error(msg: &str) -> Value {
             "Use connected net names, top, bottom or both, and outer face exclusions in micrometres. Keep mandatory power and module contacts"
         }
         "E_MODULE_BOARD" if msg.contains("copper_um") => {
-            "Select a compatible four-layer copper_um and laminate_entry from the stack library, or omit both to use the default stack"
+            "Use matching copper_um for both faces without laminate_entry, or a compatible four-layer stack. Omit both fields for the default stack"
         }
         "E_MODULE_BOARD" => {
             "Set layers to 2 or 4 and size_mm to two dimensions between 12 and 200 mm"

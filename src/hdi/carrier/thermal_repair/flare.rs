@@ -59,8 +59,24 @@ fn profile(
     limit: i32,
     allows: impl Fn(Piece) -> bool,
 ) -> Option<Vec<Piece>> {
+    if old.a.0 != old.z.0 && old.a.1 != old.z.1 {
+        return None;
+    }
+    octilinear_profile(old, pitch, limit, allows)
+}
+
+fn octilinear_profile(
+    old: Piece,
+    pitch: i32,
+    limit: i32,
+    allows: impl Fn(Piece) -> bool,
+) -> Option<Vec<Piece>> {
     let Pt(x, y) = old.z.minus(old.a);
-    if pitch <= 0 || old.width <= 0 || limit <= old.width || (x != 0 && y != 0) {
+    if pitch <= 0
+        || old.width <= 0
+        || limit <= old.width
+        || (x != 0 && y != 0 && x.abs() != y.abs())
+    {
         return None;
     }
     let length = x.abs().max(y.abs());
@@ -192,23 +208,63 @@ fn plan(w: &World<'_>, r: &Run, i: usize, p: &Pin, watts: f64, limit: i32) -> Op
 }
 
 fn revise(r: &mut Run, edit: &Plan) -> bool {
-    if r.net != edit.net
-        || r.lines.len() + edit.parts.len() > 881
-        || !same_axis(edit.old, &edit.parts)
-    {
+    r.net == edit.net && replace(r, edit.index, 1, edit.old, &edit.parts)
+}
+
+// Limit the number of new vertices in a single late-stage rail edit.
+// Check both faces against the current incumbent, including any previous edit.
+pub(super) fn rail_profile(
+    world: &World<'_>,
+    run: &Run,
+    index: usize,
+    limit: i32,
+) -> Option<(Run, Value)> {
+    let (a, z, layer) = *run.lines.get(index)?;
+    let b = world.b;
+    if b.n() != 2 || !(1..=2).contains(&layer) || !unlocked(b, &run.net) || run.probe.is_some() {
+        return None;
+    }
+    let old = Piece {
+        a,
+        z,
+        width: b.trace_width(run, index),
+    };
+    let Pt(x, y) = z.minus(a);
+    let length = x.abs().max(y.abs());
+    if length < b.d.line || old.width >= limit {
+        return None;
+    }
+    // Up to 64 samples on an existing segment. An octilinear diagonal
+    // uses the same integer step on each coordinate.
+    let pitch = b.d.line.max((length + MAX_STEPS - 1) / MAX_STEPS);
+    let parts = octilinear_profile(old, pitch, limit, |s| {
+        world.clear(&run.net, Shape::stroke(s.a, s.z, s.width), layer)
+    })?;
+    let mut next = run.clone();
+    let base = next.lines.len();
+    if parts.len() > MAX_STEPS as usize || !replace(&mut next, index, layer, old, &parts) {
+        return None;
+    }
+    let log = json!({"net":run.net,"edge":index,"layer":layer,"from":old,
+        "overridden":run.width_um.contains_key(&index),"append":base,"parts":parts});
+    Some((next, log))
+}
+
+fn replace(r: &mut Run, index: usize, layer: usize, old: Piece, parts: &[Piece]) -> bool {
+    if r.lines.len() + parts.len() > 881 || !same_axis(old, parts) {
         return false;
     }
-    let Some(&(a, z, l)) = r.lines.get(edit.index) else {
+    let Some(&(a, z, l)) = r.lines.get(index) else {
         return false;
     };
-    if l != 1 || !((a == edit.old.a && z == edit.old.z) || (z == edit.old.a && a == edit.old.z)) {
+    if l != layer || !((a == old.a && z == old.z) || (z == old.a && a == old.z)) {
         return false;
     }
-    for (j, s) in edit.parts.iter().enumerate() {
-        let line = (s.a, s.z, 1);
+    for (j, s) in parts.iter().enumerate() {
+        let line = (s.a, s.z, layer);
         let id = if j == 0 {
-            r.lines[edit.index] = line;
-            edit.index
+            r.lines[index] = line;
+            index
         } else {
             r.lines.push(line);
             r.lines.len() - 1
@@ -456,6 +512,32 @@ pub(in crate::hdi::carrier) fn propose(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn diagonal_profile_respects_both_axes_and_reversed_legs() {
+        for (a, z) in [(Pt(50, 100), Pt(550, 600)), (Pt(400, 800), Pt(100, 1100))] {
+            let old = Piece { a, z, width: 250 };
+            let p = octilinear_profile(old, 100, 1600, |s| {
+                s.width <= if s.a == a { 250 } else { 440 }
+            })
+            .unwrap();
+            assert_eq!(p.len(), 2);
+            assert_eq!(p[0].width, 250);
+            assert_eq!(p[1].width, 440);
+            assert!(same_axis(old, &p));
+            assert!(
+                octilinear_profile(
+                    Piece {
+                        z: z.plus(Pt(1, 0)),
+                        ..old
+                    },
+                    100,
+                    1600,
+                    |_| true
+                )
+                .is_none()
+            );
+        }
+    }
     #[test]
     fn interrupted_profile_never_creates_gap_or_shortcut() {
         let old = Piece {

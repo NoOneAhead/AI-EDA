@@ -160,7 +160,7 @@ impl Search<'_> {
             prev.insert((l, p), parent);
             if world.terminal(net, p, l)
                 && f.fits(b, p, l, points, None)
-                && via_clear(f, b, runs, p, l)
+                && via_clear(f, self.nominal, b, runs, p, l)
                 && let Some(choice) = on_path(self, index, l, &trace(&prev, l, p))?
             {
                 return Ok(Some(choice));

@@ -176,19 +176,26 @@ fn check_lands(b: &Value, rules: &Value) -> Res<bool> {
     Ok(leads)
 }
 
+// Plan and placement use exactly the same rounded process minima.
+pub(in crate::hdi) fn line_gap(profile: &Value, mut values: [i32; 2]) -> Res<[i32; 2]> {
+    let rules = &profile["laminate"]["supplier"];
+    for (v, field) in values.iter_mut().zip(["line_min_um", "gap_min_um"]) {
+        let min: i32 = parse(&rules[field])?;
+        if *v < min {
+            *v = 10 * ((min + 9) / 10);
+        }
+    }
+    Ok(values)
+}
+
 pub(in crate::hdi) fn apply(plan: &mut Value, profile: &Value) -> Res<()> {
     let b = &mut plan["board"];
     let stock = &profile["laminate"];
     let rules = &stock["supplier"];
     let size: Pt = parse(&b["size"])?;
-    // Use a 10 um manufacturing grid, rounding up before placing parts.
-    for field in ["line", "gap"] {
-        let min: i32 = parse(&rules[format!("{field}_min_um")])?;
-        let actual: i32 = parse(&b[field])?;
-        if actual < min {
-            b[field] = json!(10 * ((min + 9) / 10));
-        }
-    }
+    let [line, gap] = line_gap(profile, [parse(&b["line"])?, parse(&b["gap"])?])?;
+    b["line"] = json!(line);
+    b["gap"] = json!(gap);
     if check_lands(b, rules)? {
         b["rules"]["pth_file_diameter"] = json!("finished_leads");
     }

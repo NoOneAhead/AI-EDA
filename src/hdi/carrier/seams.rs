@@ -537,6 +537,110 @@ fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
     out
 }
 
+// Stop at the first pad, junction or barrel. Never cut through a branch.
+// Bound this local walk independently of the whole-board replay budget.
+fn stem(b: &Board, r: &Run, start: Pt, face: usize) -> Option<(Pt, Vec<usize>)> {
+    let mut at = start;
+    let mut used = vec![];
+    for _ in 0..32 {
+        let mut next = r.lines.iter().enumerate().filter_map(|(i, &e)| {
+            (e.2 == face && Some(&i) != used.last())
+                .then(|| opposite(e, at))
+                .flatten()
+                .map(|p| (i, p))
+        });
+        let (i, p) = next.next()?;
+        if next.next().is_some() {
+            return (!used.is_empty()).then_some((at, used));
+        }
+        if p == start || used.contains(&i) {
+            return None;
+        }
+        used.push(i);
+        at = p;
+        if b.nets[&r.net]
+            .iter()
+            .any(|&k| b.pins[k].at == at && b.pins[k].l == face)
+            || r.vias.iter().any(|v| v.at == at)
+        {
+            return Some((at, used));
+        }
+    }
+    None
+}
+
+// Two branches leaving the same pad or junction sometimes drill separate
+// holes on their way to the other face. Share one of those holes only if
+// the far-side leads can be rejoined with a shorter, simple trace.
+pub(super) fn share(b: &Board, r: &Run, issues: &slot_guard::Openings) -> Vec<(Run, Pt, Pt)> {
+    if b.n() != 2
+        || r.net == b.d.ground
+        || b.d.locked.contains(&r.net)
+        || b.plane(&r.net).is_some()
+        || r.probe.is_some()
+        || b.d.rules.width_um.contains_key(&r.net)
+        || b.d.rules.clearance.contains_key(&r.net)
+        || !fill::plain_route(r, b.n())
+        || r.lines.len() > 384
+    {
+        return vec![];
+    }
+    let mut out = vec![];
+    let mut seen = Set::new();
+    for &(l, p) in &issues.slits {
+        let close: Vec<_> = r
+            .vias
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| Shape::circle(v.at, v.land).too_close(Shape::circle(p, 0), b.d.gap))
+            .collect();
+        for &(i, old) in &close {
+            let mut arm = r.lines.iter().enumerate().filter_map(|(j, &e)| {
+                (e.2 == l)
+                    .then(|| opposite(e, old.at))
+                    .flatten()
+                    .map(|other| (j, other))
+            });
+            let Some((edge, target)) = arm.next() else {
+                continue;
+            };
+            if arm.next().is_some() {
+                continue;
+            }
+            let Some((root, mut cut)) = stem(b, r, old.at, 3 - l) else {
+                continue;
+            };
+            cut.push(edge);
+            for &(j, keep) in &close {
+                if i == j
+                    || !seen.insert((l, i, j))
+                    || !stem(b, r, keep.at, 3 - l).is_some_and(|(other, _)| root == other)
+                {
+                    continue;
+                }
+                for path in eco::local::paths(keep.at, target, l) {
+                    let mut trial = replace(r, &cut, &path);
+                    trial.vias.remove(i);
+                    if trial.length() < r.length()
+                        && simple_tree(
+                            &trial
+                                .lines
+                                .iter()
+                                .copied()
+                                .filter(|e| e.2 == l)
+                                .collect::<Vec<_>>(),
+                        )
+                    {
+                        out.push((trial, old.at, keep.at));
+                    }
+                }
+            }
+        }
+    }
+    out.sort_by_key(|(q, _, _)| q.length());
+    out
+}
+
 pub(super) fn repair(b: &Board, runs: &mut [Run], limits: &Value) -> V {
     repair_with(b, runs, |paths| check_links(b, paths, limits).is_ok())
 }
@@ -905,6 +1009,74 @@ pub(super) fn count(b: &Board, runs: &[Run]) -> Res<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_branches_can_share_a_barrel_only_from_a_common_root() {
+        for bottom in [false, true] {
+            let (board, mut runs, _) = bypass::tests::coupon();
+            let mut d = board.d;
+            d.copper = vec![35, 35];
+            d.dielectric = vec![1530];
+            d.through_um = Some([390, 350, 740]);
+            d.min_finished_um = Some(250);
+            d.rules.through_opening_um = Some(650);
+            d.rules.mask_dam_um = Some(100);
+            let root = Pt(13000, 6500);
+            let pad = d.parts.iter().find(|p| p.id == "A").unwrap().clone();
+            let taps = [Pt(10400, 9500), Pt(16400, 9500)];
+            let mut branch = Run {
+                net: "mixed".into(),
+                ..Run::default()
+            };
+            let face = if bottom { 2 } else { 1 };
+            for (index, at) in [root, taps[0], taps[1]].into_iter().enumerate() {
+                let mut p = pad.clone();
+                p.id = format!("contact{index}");
+                p.at = at;
+                p.bottom = bottom ^ (index > 0);
+                p.bind.insert("1".into(), branch.net.clone());
+                d.parts.push(p);
+            }
+            let mut b = Board::compile(d, &library().unwrap()).unwrap();
+            for (delta, to) in [(-400, taps[0]), (400, taps[1])] {
+                let corner = root.plus(Pt(delta, 400));
+                let via = Pt(corner.0, to.1);
+                branch.lines.extend([
+                    (root, corner, face),
+                    (corner, via, face),
+                    (via, to, 3 - face),
+                ]);
+                branch.vias.push(b.via(via, None));
+            }
+            runs.push(branch.clone());
+            assert!(b.verify(&runs).unwrap().is_empty());
+            let survey = |b: &Board, rs: &[Run]| {
+                slot_guard::survey(&route::replay(b, rs).unwrap(), "mixed").unwrap()
+            };
+            let before = survey(&b, &runs);
+            assert!(!before.slits.is_empty());
+            let choices = share(&b, &branch, &before);
+            assert_eq!(choices.len(), 2);
+            for (q, _, _) in choices {
+                assert_eq!(q.vias.len(), 1);
+                assert!(q.length() < branch.length());
+                *runs.last_mut().unwrap() = q;
+                assert!(b.verify(&runs).unwrap().is_empty());
+                assert!(survey(&b, &runs).clear());
+            }
+            let mut broken = branch.clone();
+            broken.lines[0].0 = Pt(12800, 6700);
+            assert!(share(&b, &broken, &before).is_empty());
+            let mut protected = branch.clone();
+            protected.probe = Some((root, face));
+            assert!(share(&b, &protected, &before).is_empty());
+            protected.probe = None;
+            protected.vias[0].filled = true;
+            assert!(share(&b, &protected, &before).is_empty());
+            b.d.locked.insert(branch.net.clone());
+            assert!(share(&b, &branch, &before).is_empty());
+        }
+    }
 
     #[test]
     fn narrow_slot_and_covered_junction_are_distinct() {

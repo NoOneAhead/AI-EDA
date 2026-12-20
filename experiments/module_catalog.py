@@ -475,6 +475,34 @@ def without_fixture(root, api, exe=None):
         } == {"design.json", "source.json", "request.json"}
 
 
+def load_only(root, parent, key, changes, impact):
+    """A scalar load can change copper without changing the BOM or netlist."""
+    if len(changes) != 1 or changes[0].get("param") != "external_ma":
+        return False
+    (patch,) = changes
+    assert patch["op"] == "set" and not impact["nets"] and not impact["bom"]
+    q = read(root / parent / "input.json")
+    assert trials.patched(q, changes) == read(root / key / "input.json")
+    values = []
+    for label, name in (("before", parent), ("after", key)):
+        folder = root / name
+        brief = read(folder / "input.json")["brief"]
+        (part,) = [m for m in brief["instances"] if m["id"] == patch["id"]]
+        value = part["params"]["external_ma"]
+        assert (
+            value
+            == read(folder / "package/design.json")["source"]["digital"]["external_ma"]
+        )
+        check = impact["screen"][label]
+        assert (
+            check["power_ok"]
+            and check["thermal_sensitivity"]
+            == read(folder / "build.json")["reply"]["thermal_sensitivity"]
+        )
+        values.append(value)
+    return values[0] != values[1] == patch["value"]
+
+
 def check_edits(root, api, summary, plan, edits, checks, *, allow_constraints=False):
     for key, (parent, changes) in edits.items():
         assert plan["catalog_edits"][key] == [parent, changes]
@@ -496,6 +524,7 @@ def check_edits(root, api, summary, plan, edits, checks, *, allow_constraints=Fa
             and (
                 any(saved["impact"].get(k) for k in ("electrical", "board", "access"))
                 or saved["impact"]["nets"] and any(c["op"] == "bind" for c in changes)
+                or load_only(root, parent, key, changes, saved["impact"])
             )
         )
         assert log["cost"] == saved["cold"] and saved["mcp"] == api.pipe_cost(

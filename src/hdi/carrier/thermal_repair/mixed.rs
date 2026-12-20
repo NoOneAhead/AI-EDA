@@ -114,7 +114,7 @@ fn taps(
 
 // Fit the local supply conductors in order of distance to the updated
 // hotspot. The replayed world includes widths already chosen on other nets.
-fn fit(b: &Board, runs: &mut [Run], pin: &Pin, at: Pt, c: &Value) -> V {
+fn fit(b: &Board, runs: &mut [Run], pin: &Pin, at: Pt, c: &Value, refine: bool) -> V {
     let limit =
         b.d.rules
             .power
@@ -156,25 +156,39 @@ fn fit(b: &Board, runs: &mut [Run], pin: &Pin, at: Pt, c: &Value) -> V {
     order.sort();
     let mut log = vec![];
     for (_, k, i) in order.into_iter().take(EDGE_BUDGET * reach as usize) {
+        if refine && log.len() >= EDGE_BUDGET {
+            break;
+        }
         let run = &runs[k];
         let (u, v, l) = run.lines[i];
         let old = b.trace_width(run, i);
         let w = route::replay(b, runs)?;
-        let mut width = (limit / 50) * 50;
-        while width > old && !w.clear(&run.net, Shape::stroke(u, v, width), l) {
-            width -= 50;
-        }
-        if width <= old {
-            continue;
-        }
-        let mut trial = run.clone();
-        trial.width_um.insert(i, width);
+        let (trial, edit) = if refine {
+            let Some(change) = flare::rail_profile(&w, run, i, limit) else {
+                continue;
+            };
+            change
+        } else {
+            let mut width = (limit / 50) * 50;
+            while width > old && !w.clear(&run.net, Shape::stroke(u, v, width), l) {
+                width -= 50;
+            }
+            if width <= old {
+                continue;
+            }
+            let mut trial = run.clone();
+            trial.width_um.insert(i, width);
+            (
+                trial,
+                json!({"net":run.net,"edge":i,"from_um":old,"to_um":width}),
+            )
+        };
         let mut next = runs.to_vec();
         next[k] = trial;
         if let Ok(world) = route::replay(b, &next)
             && slot_guard::survey(&world, &run.net)?.clear()
         {
-            log.push(json!({"net":run.net,"edge":i,"from_um":old,"to_um":width}));
+            log.push(edit);
             runs[k] = next.swap_remove(k);
         }
     }
@@ -196,7 +210,7 @@ fn screen(
     }
     row["contact"] = json!(lead.id);
     row["initial_pre_dft_k"] = initial["max_rise_k"].clone();
-    let mut next = if pass == MAX_PASSES - 1 {
+    let mut next = if pass >= MAX_PASSES - 1 {
         runs.to_vec()
     } else {
         let skip = usize::from(pass > 0 && row["retry_first"] != true);
@@ -245,7 +259,14 @@ fn screen(
         }
         row["secondary"] = second;
     }
-    row["widths"] = fit(b, &mut next, pin, at, c)?;
+    let refine = pass == MAX_PASSES;
+    let changes = fit(b, &mut next, pin, at, c, refine)?;
+    if refine {
+        row["profiles"] = changes;
+        row["widths"] = json!([]);
+    } else {
+        row["widths"] = changes;
+    }
     require(next != runs, "no eligible change")?;
     check(b, &next, links)?;
     let world = route::replay(b, &next)?;
@@ -271,15 +292,38 @@ pub(in crate::hdi) fn retry_probe(
     deadline: Instant,
     probe: &mut Value,
 ) {
-    if probe["status"] != "FAIL" || d.get("thermal_search").is_some() {
+    if probe["status"] != "FAIL" {
         return;
     }
-    match recover(d, review, deadline, Some(probe)) {
-        Ok(()) if d["thermal_search"]["adopted"] == true => {
-            *probe = d["thermal_sensitivity"].take();
+    let previous = d.get("thermal_search");
+    if let Some(p) = previous
+        && (p["adopted"] != true
+            || p.get("previous").is_some()
+            || !d["solution"]["board"]["copper"]
+                .as_array()
+                .is_some_and(|v| v.len() == 2))
+    {
+        return;
+    }
+    // Keep the nominal success and its complete post-fixture evidence
+    // until the same limits pass on both the nominal and finer grids.
+    let mut next = d.clone();
+    next.as_object_mut().unwrap().remove("thermal_search");
+    let mut checked = review.clone();
+    match recover(&mut next, &mut checked, deadline, Some(probe)) {
+        Ok(()) if next["thermal_search"]["adopted"] == true => {
+            *probe = next["thermal_sensitivity"].take();
+            if let Some(old) = previous {
+                next["thermal_search"]["previous"] = old.clone();
+            }
+            *d = next;
+            *review = checked;
         }
         Ok(()) => {
-            if let Some(log) = d.as_object_mut().and_then(|m| m.remove("thermal_search")) {
+            if let Some(log) = next
+                .as_object_mut()
+                .and_then(|m| m.remove("thermal_search"))
+            {
                 probe["retry"] = log;
             }
         }
@@ -312,7 +356,11 @@ pub(in crate::hdi) fn recover(
     deadline: Instant,
     mesh: Option<&Value>,
 ) -> Res<()> {
-    let (idx, nominal) = peak(review)?;
+    let (peak_case, nominal) = peak(review)?;
+    let idx = match mesh {
+        Some(probe) => parse(&probe["case"])?,
+        None => peak_case,
+    };
     let cases = d["mixed_cases"]["cases"]
         .as_array()
         .ok_or("E_HEAT declared cases")?;
@@ -350,10 +398,11 @@ pub(in crate::hdi) fn recover(
     require(Instant::now() < deadline, "thermal retry budget")?;
     let initial = physics::rail::audit(&b, &original, &json!({"conditions":c}))?;
     let mut winner = None;
-    // Two-layer candidates can use the width-only pass. Do not pretend a
-    // via has an inner reference or accept a trial with failed load cases.
+    // Use existing centre lines on two-layer boards. If uniform widening
+    // fails, spread only the clear part of each line and recheck all cases.
+    let profile = b.n() == 2;
     let first = if b.n() == 2 { MAX_PASSES - 1 } else { 0 };
-    for pass in first..MAX_PASSES {
+    for pass in first..(MAX_PASSES + usize::from(profile)) {
         if Instant::now() >= deadline {
             break;
         }
@@ -399,7 +448,7 @@ pub(in crate::hdi) fn recover(
                 )?;
             }
             row["after_access"] = digest(&paths);
-            if mesh.is_some() {
+            if mesh.is_some() || pass == MAX_PASSES {
                 let check = sensitivity(&candidate, &new_review, deadline)?;
                 row["mesh"] = check.clone();
                 require(
@@ -407,14 +456,21 @@ pub(in crate::hdi) fn recover(
                     "revised thermal mesh still blocked",
                 )?;
                 // A changed peak case must not conceal the original failing corner.
-                if check["case"] != idx {
-                    let corner = probe(
-                        &physics::rail::batch::Scope::new(&board, &paths),
-                        &cases[idx]["conditions"],
-                        idx,
-                        number(&new_review["power"]["cases"][idx], "rise_k")?,
-                        deadline,
-                    )?;
+                if mesh.is_some() && check["case"] != idx {
+                    let corner = if let Some(rest) = check["other_cases"].as_array() {
+                        rest.iter()
+                            .find(|p| p["case"] == idx)
+                            .ok_or("E_HEAT missing prior corner")?
+                            .clone()
+                    } else {
+                        probe(
+                            &physics::rail::batch::Scope::new(&board, &paths),
+                            &cases[idx]["conditions"],
+                            idx,
+                            number(&new_review["power"]["cases"][idx], "rise_k")?,
+                            deadline,
+                        )?
+                    };
                     row["prior_corner"] = corner.clone();
                     require(
                         corner["status"] == "screened",
@@ -446,11 +502,14 @@ pub(in crate::hdi) fn recover(
     Ok(())
 }
 
-// Probe the warmest post-fixture case at two distinct finer pitches. A
-// screen can discover a violation but never certify mesh independence.
+// Preserve the two original probes and try an additional fine grid for
+// two-face artwork. Agreement does not certify mesh independence.
 pub(in crate::hdi) fn pitches(size: Pt, layers: usize, base: i32) -> Vec<i32> {
     let mut picks = vec![];
-    for pct in [60, 70] {
+    for pct in [60, 70, 40]
+        .into_iter()
+        .take(if layers == 2 { 3 } else { 2 })
+    {
         if let Some(h) = (100..base)
             .step_by(2)
             .filter(|h| {
@@ -473,7 +532,7 @@ fn assess(rows: &[Value], limit: f64) -> &'static str {
         .any(|r| r["max_rise_k"].as_f64().is_some_and(|x| x > limit))
     {
         "FAIL"
-    } else if rows.len() == 2
+    } else if (2..=3).contains(&rows.len())
         && rows
             .iter()
             .all(|r| r["ok"] == true && r["max_rise_k"].is_number())
@@ -489,13 +548,87 @@ pub(in crate::hdi) fn sensitivity(d: &Value, review: &Value, deadline: Instant) 
     let case = &review["candidate"];
     let b = Board::compile(parse(&case["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&case["routes"])?;
-    probe(
-        &physics::rail::batch::Scope::new(&b, &runs),
-        &d["mixed_cases"]["cases"][idx]["conditions"],
-        idx,
-        nominal,
-        deadline,
-    )
+    let scope = physics::rail::batch::Scope::new(&b, &runs);
+    let cases = &d["mixed_cases"]["cases"];
+    let first = probe(&scope, &cases[idx]["conditions"], idx, nominal, deadline)?;
+    if b.n() != 2 {
+        return Ok(first);
+    }
+    let declared = cases.as_array().ok_or("E_HEAT cases")?.len();
+    let solved = review["power"]["cases"]
+        .as_array()
+        .ok_or("E_HEAT missing case data")?;
+    require(
+        solved.len() == declared && idx < declared,
+        "thermal case count",
+    )?;
+    let mut samples = vec![first];
+    // Stop on a real limit violation. A successful screen needs every
+    // channel at both input corners. Reuse the bounded rail scheduler.
+    if samples[0]["status"] != "FAIL" {
+        let remaining: Vec<_> = (0..declared).filter(|&i| i != idx).collect();
+        physics::rail::batch::ordered(
+            &d["source"]["common"]["budget"],
+            false,
+            &remaining,
+            |i| {
+                require(solved[i]["index"] == i, "thermal case order")?;
+                probe(
+                    &scope,
+                    &cases[i]["conditions"],
+                    i,
+                    number(&solved[i], "rise_k")?,
+                    deadline,
+                )
+            },
+            |_, result| {
+                let record = result?;
+                let more = record["status"] != "FAIL";
+                samples.push(record);
+                Ok(more)
+            },
+        )?;
+    }
+    summarize(idx, declared, samples)
+}
+
+fn summarize(nominal: usize, count: usize, mut samples: Vec<Value>) -> V {
+    // Retain the limiting case at the top level for callers using the
+    // original single-case interface. Never let an unknown clear a failure.
+    let severity = |v: &Value| match v["status"].as_str() {
+        Some("FAIL") => 2,
+        Some("screened") => 0,
+        _ => 1,
+    };
+    let rise = |v: &Value| {
+        v["rows"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| r["max_rise_k"].as_f64())
+            .reduce(f64::max)
+            .unwrap_or(f64::NEG_INFINITY)
+    };
+    let i = samples
+        .iter()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| {
+            severity(a)
+                .cmp(&severity(b))
+                .then_with(|| rise(a).total_cmp(&rise(b)))
+        })
+        .ok_or("E_HEAT missing screens")?
+        .0;
+    let complete = samples.len() == count;
+    let mut out = samples.remove(i);
+    require(
+        complete || out["status"] == "FAIL",
+        "incomplete thermal screen",
+    )?;
+    out["nominal_case"] = json!(nominal);
+    out["declared_cases"] = json!(count);
+    out["other_cases"] = Value::Array(samples);
+    Ok(out)
 }
 
 pub(in crate::hdi) fn probe(
@@ -591,6 +724,29 @@ mod tests {
         assert!(failed_grid(&sample, 2, 30.0).is_err());
     }
 
+    #[test]
+    fn order_operating_points_by_verdict_then_temperature() {
+        let r = |i: usize, rise: f64, status: &str| json!({"case":i,"rows":[{"max_rise_k":rise}],"status":status});
+        let a = vec![
+            r(2, 16., "screened"),
+            r(1, 17., "screened"),
+            r(0, 16.3, "screened"),
+        ];
+        let complete = summarize(2, 3, a.clone()).unwrap();
+        assert_eq!(complete["case"], 1);
+        assert_eq!(complete["nominal_case"], 2);
+        assert_eq!(complete["other_cases"].as_array().unwrap().len(), 2);
+        assert!(summarize(2, 4, a.clone()).is_err());
+        let mut unknown = a;
+        unknown.push(r(3, 0., "UNKNOWN"));
+        assert_eq!(
+            summarize(2, 4, unknown.clone()).unwrap()["status"],
+            "UNKNOWN"
+        );
+        unknown.push(r(4, 31., "FAIL"));
+        assert_eq!(summarize(2, 6, unknown).unwrap()["case"], 4);
+        assert_eq!(pitches(Pt(88000, 52000), 2, 500), [250, 400, 200]);
+    }
     #[test]
     fn incomplete_screen_cannot_clear_a_limit() {
         let pass = json!({"ok":true,"max_rise_k":29.9});

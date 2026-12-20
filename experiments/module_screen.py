@@ -652,7 +652,7 @@ def witness_grid(folder):
             )
 
 
-def reference_point(folder, key, index, counts, api, exe=None):
+def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
     from common_024 import read, enc, save, sha
     from hashlib import sha256
     from math import prod
@@ -664,20 +664,23 @@ def reference_point(folder, key, index, counts, api, exe=None):
     pkg = folder / key / "package"
     d = read(pkg / "design.json")
     row = read(pkg / "review.json")["power"]["cases"][index]
-    q = dict(
-        op="rail_audit",
-        board=d["board"],
-        routes=d["routes"],
-        conditions=row["conditions"],
-        joule_map=True,
-    )
     tag = f"{key}-{index}"
+    if mesh is None:
+        q = dict(op="rail_audit", board=d["board"], routes=d["routes"], conditions=row["conditions"])
+    else:
+        from module_heat import request
+        assert mesh["index"] == index and row["index"] == index
+        q = request(d, index, mesh)
+        assert sha256(enc(q)).hexdigest() == mesh["input_sha256"]
+        tag += f"-{mesh['pitch_um']}-{mesh['plane_refinement']}"
+    q["joule_map"] = True
     loss = folder / "loss" / (tag + ".json.gz")
     out = folder / "loss" / (tag + ".json")
     if exe:
         live, stats = api.measure(exe, q, None, hardware_037.tokenizer())
         m = live.pop("joule_map")
-        assert live == row["solved"]
+        if mesh is None:
+            assert live == row["solved"]
         loss.parent.mkdir(exist_ok=True, parents=True)
         loss.write_bytes(gzip.compress(enc(m), compresslevel=5, mtime=0))
         record = dict(
@@ -688,8 +691,16 @@ def reference_point(folder, key, index, counts, api, exe=None):
             loss_sha256=sha(loss),
             cost=stats,
         )
+        if mesh is not None:
+            record["solved"] = live
     else:
         record = read(out)
+    if mesh is not None:
+        solved = record["solved"]
+        assert solved["board"] == d["key"] and solved["converged"]
+        for field in ("hotspot", "max_rise_k", "pitch_um", "plane_refinement", "balance_w"):
+            assert solved[field] == mesh[field], field
+        row = dict(solved=solved)
     assert (
         record["input_sha256"] == sha256(enc(q)).hexdigest() and record["case"] == index
     )

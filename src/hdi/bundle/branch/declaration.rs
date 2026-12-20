@@ -177,6 +177,21 @@ fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
         .collect()
 }
 
+// Legal pin allocations may change even when the bill of materials is
+// identical. Compare the solved role bindings, not the requested ports.
+fn port_changes(a: &Value, b: &Value) -> Option<Value> {
+    let mut delta = json!({});
+    for field in ["unit", "config", "hz"] {
+        if a[field] != b[field] {
+            delta[field] = json!({"before":a[field],"after":b[field]});
+        }
+    }
+    for role in changed_keys(&a["roles"], &b["roles"]) {
+        delta["roles"][&role] = json!({"before":a["roles"][&role],"after":b["roles"][&role]});
+    }
+    (delta != json!({})).then_some(delta)
+}
+
 pub(super) struct Solution {
     full: Value,
     receipt: String,
@@ -267,6 +282,9 @@ impl Branch {
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         if let Some(impact) = &mut next.impact {
+            if let Some(delta) = port_changes(&a["port"], &b["port"]) {
+                impact["port"] = delta;
+            }
             for field in ["size_mm", "layers", "copper_um", "laminate_entry"] {
                 let before = &parent.index["execution"]["brief"][field];
                 let after = &q["brief"][field];
@@ -334,6 +352,26 @@ impl Branch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edits_show_controller_reassignment_and_deleted_roles() {
+        let a = json!({"unit":"P","hz":100,"roles":{"CLK":{"pin":"A"},"RX":{"pin":"B"}}});
+        let b = json!({"unit":"Q","hz":100,"roles":{"CLK":{"pin":"C"},"TX":{"pin":"B"}}});
+        assert_eq!(port_changes(&a, &a), None);
+        assert_eq!(port_changes(&Value::Null, &Value::Null), None);
+        let delta = port_changes(&a, &b).unwrap();
+        assert!(delta.get("hz").is_none());
+        assert_eq!(delta["unit"], json!({"before":"P","after":"Q"}));
+        assert_eq!(delta["roles"]["CLK"]["after"], b["roles"]["CLK"]);
+        assert_eq!(
+            delta["roles"]["RX"],
+            json!({"before":{"pin":"B"},"after":null})
+        );
+        assert_eq!(
+            delta["roles"]["TX"],
+            json!({"before":null,"after":{"pin":"B"}})
+        );
+    }
 
     #[test]
     fn fixture_edit_reuses_only_unprobed_routes_and_rebinds_mandatory_signals() {

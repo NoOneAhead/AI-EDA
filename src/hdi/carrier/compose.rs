@@ -520,6 +520,7 @@ pub(in crate::hdi) fn layout(
     let mut score = usize::MAX;
     let mut hints = Guidance::default();
     let mut trials = 96;
+    let mut backups: Vec<((usize, usize, usize), Value)> = vec![];
     let mut placed = Set::new();
     // Retry the same legal windows with a different placement lattice.
     // Learned rotations belong only to the placement which produced them.
@@ -656,6 +657,32 @@ pub(in crate::hdi) fn layout(
                 v["narrow_start"] = json!(narrow);
                 v["planes_last"] = json!(rear);
             }
+            if recover
+                && b.n() == 2
+                && (2..=6).contains(&missed.len())
+                && v["clock"]
+                    .as_array()
+                    .is_some_and(|rows| rows.iter().all(|r| r["ok"] == true))
+                && v["bypass"]
+                    .as_array()
+                    .is_some_and(|rows| rows.iter().all(|r| r["ok"] == true))
+                && let Some(failures) = v["missed"].as_array()
+            {
+                // A single open supply can represent dozens of stranded
+                // terminals. Keep a few alternatives with fewer broken legs
+                // for negotiation if the best net count cannot be closed.
+                let rank = (failures.len(), missed.len(), history.len() - 1);
+                if backups.len() < 4 || backups.last().is_some_and(|(k, _)| rank < *k) {
+                    let mut saved = v.clone();
+                    saved["board"] = json!(board.d);
+                    saved["key"] = json!(board.key);
+                    saved["alignment"] = p["alignment"].clone();
+                    saved["analog_limits"] = json!(analog);
+                    backups.push((rank, saved));
+                    backups.sort_by_key(|row| row.0);
+                    backups.truncate(4);
+                }
+            }
             if missed.len() < score || v["ok"] == true {
                 score = missed.len();
                 v["board"] = json!(board.d);
@@ -690,27 +717,45 @@ pub(in crate::hdi) fn layout(
     }
     let mut answer =
         best.unwrap_or_else(|| json!({"ok":false,"status":"unplaced","analog_limits":analog}));
-    if let Some(end) = deadline
-        && trials > 0
-        && Instant::now() < end
-        && answer["open"]
-            .as_array()
-            .is_some_and(|v| (2..=6).contains(&v.len()))
-        && answer["board"]["copper"]
-            .as_array()
-            .is_some_and(|v| v.len() == 2)
-    {
-        let board = Board::compile(parse(&answer["board"])?, lib)?;
+    if let Some(end) = deadline {
         let links = json!(job.links);
-        let mut records = vec![];
-        let before = json!({"failed":answer["missed"],"open":answer["open"]});
-        fanout::joint::multiple(&board, &mut answer, &links, &mut records, &mut trials, end)?;
-        if !records.is_empty() {
-            account(&mut answer, &records)?;
-            if answer["ok"] == true {
-                finalize(&board, &mut answer, &links, true)?;
+        let mut choices = vec![(None, answer.clone())];
+        for ((_, _, index), v) in backups {
+            if v["key"] != answer["key"] || v["routes"] != answer["routes"] {
+                choices.push((Some(index), v));
             }
-            history.push(json!({"stage":"reconnect","board":board.key,"initial":before,"open":answer["open"], "ok":answer["ok"],"connected":answer["connected"],"trials":records}));
+        }
+        for (index, mut trial) in choices {
+            if trials == 0 || Instant::now() >= end || answer["ok"] == true {
+                break;
+            }
+            if !trial["open"]
+                .as_array()
+                .is_some_and(|v| (2..=6).contains(&v.len()))
+                || !trial["board"]["copper"]
+                    .as_array()
+                    .is_some_and(|v| v.len() == 2)
+            {
+                continue;
+            }
+            let board = Board::compile(parse(&trial["board"])?, lib)?;
+            let mut records = vec![];
+            let before = json!({"failed":trial["missed"],"open":trial["open"]});
+            fanout::joint::multiple(&board, &mut trial, &links, &mut records, &mut trials, end)?;
+            if !records.is_empty() {
+                account(&mut trial, &records)?;
+                if trial["ok"] == true {
+                    finalize(&board, &mut trial, &links, true)?;
+                }
+                let mut row = json!({"stage":"reconnect","board":board.key,"initial":before,"open":trial["open"], "ok":trial["ok"],"connected":trial["connected"],"trials":records});
+                if let Some(pos) = index {
+                    row["source_trial"] = json!(pos);
+                }
+                history.push(row);
+                if index.is_none() || trial["ok"] == true {
+                    answer = trial;
+                }
+            }
         }
     }
     answer["history"] = json!(history);

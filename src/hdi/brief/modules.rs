@@ -413,7 +413,7 @@ pub(super) fn compile(
 
 pub(in crate::hdi) fn material(spec: &Value) -> V {
     select_material(spec).map_err(|reason| {
-        if spec["op"] == "module_assembly" && spec.get("copper_um").is_some() {
+        if spec.get("copper_um").is_some() {
             format!(
                 "E_MODULE_BOARD copper_um={} laminate_entry={} {reason}",
                 spec["copper_um"], spec["laminate_entry"]
@@ -480,7 +480,9 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         spec["digital"][field] = common[limit].clone();
     }
     let material = material(spec)?;
-    let [line, gap] = if let Some(pair) = material.get("line_gap_um") {
+    let [line, gap] = if spec["layers"] == 2 {
+        board::two_layer::line_gap(&material, [150, 150])?
+    } else if let Some(pair) = material.get("line_gap_um") {
         parse::<[i32; 2]>(pair)?
     } else {
         [150, 150]
@@ -591,8 +593,35 @@ mod tests {
         assert_eq!(spec, rebuild(&spec).unwrap());
         spec["laminate_entry"] = json!(1);
         assert!(rebuild(&spec).is_err());
-        req["brief"]["copper_um"] = json!([35, 35, 35, 35]);
-        assert!(super::super::run(&req["brief"], None).is_err());
+        for foil in [35, 70] {
+            req["brief"]["copper_um"] = json!([foil, foil]);
+            let mut s = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+            assert_eq!(
+                s["material"]["laminate"]["copper_um"],
+                req["brief"]["copper_um"]
+            );
+            constrain(&mut s, &req["common"]).unwrap();
+            assert_eq!(
+                s["material"]["laminate"]["copper_um"],
+                req["brief"]["copper_um"]
+            );
+            s["detail"] = json!(true);
+            assert_eq!(rebuild(&s).unwrap(), s);
+            let mut stricter = req["common"].clone();
+            stricter["minimum_trace_gap_mm"] = json!([0.18, 0.18]);
+            assert_eq!(constrain(&mut s, &stricter).is_ok(), foil == 70);
+            stricter["minimum_trace_gap_mm"] = json!([0.181, 0.18]);
+            assert!(constrain(&mut s, &stricter).is_err());
+        }
+        for schedule in [
+            json!([35, 35, 35, 35]),
+            json!([105, 105]),
+            json!([35, 70]),
+            Value::Null,
+        ] {
+            req["brief"]["copper_um"] = schedule;
+            assert!(super::super::run(&req["brief"], None).is_err());
+        }
     }
 
     #[test]
@@ -605,6 +634,7 @@ mod tests {
         ] {
             req["brief"]["copper_um"] = schedule.clone();
             let mut spec = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+            assert_eq!(spec["material"]["laminate"]["copper_um"], schedule);
             constrain(&mut spec, &req["common"]).unwrap();
             assert_eq!(spec["material"]["laminate"]["copper_um"], schedule);
             spec["detail"] = json!(true);

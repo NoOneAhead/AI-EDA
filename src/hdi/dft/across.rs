@@ -71,7 +71,7 @@ impl Search<'_> {
                 // Reject the new drill even if it would only dislodge a
                 // previously accepted contact on a different net or face.
                 if points.iter().any(|p| {
-                    !via_clear(self.nominal, b, &candidate, p.at, p.layer)
+                    !via_clear(self.nominal, self.nominal, b, &candidate, p.at, p.layer)
                         || !self.nominal.drill_clear(b, &candidate, p.at, p.layer)
                 }) {
                     self.drill_rejections += 1;
@@ -93,7 +93,7 @@ impl Search<'_> {
                     let p = at.plus(exit);
                     if origin.taxicab(at) + at.taxicab(p) > MAX_BEND_LENGTH
                         || !self.f.fits(b, p, l, points, None)
-                        || !via_clear(self.f, b, &candidate, p, l)
+                        || !via_clear(self.f, self.nominal, b, &candidate, p, l)
                         || !next.terminal(net, p, l)
                         || !next.clear(net, Shape::stroke(at, p, width), l)
                     {
