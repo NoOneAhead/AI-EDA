@@ -1395,7 +1395,7 @@ def inspect(brief, live, receipt):
     cards, positions, roles, anchors, logical = declarations(brief, live)
     assignments = rb.assign(logical)
     supplies, required, feeds = _supply_graph(cards, assignments, roles)
-    assert not feeds or ("electrical" in brief and "input" not in brief["electrical"])
+    assert not feeds or "electrical" in brief
     assert live["board"]["rules"].get("series_feed_from", {}) == feeds
     need = {
         (ref, row["pin"], row["value"])

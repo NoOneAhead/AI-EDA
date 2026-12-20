@@ -11,6 +11,7 @@ use std::f64::consts::{FRAC_PI_2, TAU};
 #[derive(Default)]
 pub(crate) struct Coverage {
     dc_sign: Option<bool>,
+    sourcing: Option<Vec<(usize, usize)>>,
     resistors: Vec<Power>,
     bands: Vec<Vec<(Z, Z)>>,
 }
@@ -110,6 +111,15 @@ impl Coverage {
     }
 
     pub(super) fn dc(&mut self, c: &Circuit, solver: &Solver, state: &State) -> Res<()> {
+        // One linear operator is required over the entire box. A switch
+        // between sinking and sourcing needs a separate piecewise proof.
+        let active = super::super::solve::sourcing(c, &state.x)?;
+        if self.sourcing.as_ref().is_some_and(|old| old != &active) {
+            return Err(
+                "E_MODULE_UNRESOLVED amplifier sourcing changes across private feed corners".into(),
+            );
+        }
+        self.sourcing = Some(active);
         let d = solver.factor.orientation()?;
         let positive = d.0 > 0.;
         if d.1 != 0.

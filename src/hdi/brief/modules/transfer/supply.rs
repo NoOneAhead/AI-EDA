@@ -189,6 +189,35 @@ mod tests {
     }
 
     #[test]
+    fn series_feed_tracks_a_loaded_signal_over_all_passive_ranges() {
+        let mut q = input("powered-filter");
+        q["brief"]["instances"][1]["bind"]["VIN"] = json!("MID");
+        q["brief"]["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"branch","mpn":"CRCW080533R0FKEA","bind":{"1":"MID","2":"VIN"}}));
+        q["brief"]["electrical"]["load_ohm"] = json!(1000.);
+        let s = compile(&q).unwrap();
+        let t = &s["transfer"];
+        let i = 0.005145 + 1e5 / 100001. / 1000.;
+        let f = &t["series_feeds"]["MID"];
+        for (k, expected) in [
+            ("current_a", i),
+            ("input_v", 5. - 33. * i),
+            ("loss_w", 33. * i * i),
+        ] {
+            assert!((number(f, k).unwrap() - expected).abs() < 1e-10, "{k}");
+        }
+        assert_eq!(t["corners"]["vertices"], 64);
+        assert!(t["corners"]["interval"].is_object());
+        q["brief"]["electrical"]["load_ohm"] = json!(38.);
+        let e = compile(&q).unwrap_err();
+        assert!(
+            e.contains("input_v:ldo_U2") && e.contains("E_MODULE_LIMIT"),
+            "{e}"
+        );
+    }
+    #[test]
     fn regulator_accounts_for_output_current_and_source_order() {
         let mut q = input("powered-filter");
         let v = compile(&q).unwrap();

@@ -56,6 +56,23 @@ pub struct Solver {
     pub stats: Stats,
 }
 impl Part {
+    pub(super) fn amplifier_loads(&self, c: &Circuit) -> Res<Vec<usize>> {
+        let mut seen = std::collections::BTreeSet::new();
+        let ids = self.opt["amp_loads"]
+            .as_array()
+            .ok_or("E_MODEL amplifier loads")?;
+        ids.iter()
+            .map(|key| {
+                let name = name(key)?;
+                c.parts
+                    .iter()
+                    .position(|p| p.id == name && p.kind == Amp && p.n == self.n)
+                    .filter(|&j| seen.insert(j))
+                    .ok_or_else(|| "E_MODEL missing or repeated amplifier".to_owned())
+            })
+            .collect()
+    }
+
     pub fn drop(&self, x: &[Z]) -> Z {
         at(x, self.p) - at(x, self.n)
     }
@@ -264,6 +281,30 @@ fn singular(c: &Circuit, mode: Mode, reason: String) -> Res<State> {
     }
     Err(reason)
 }
+// Ideal outputs are independent of a private regulator input. Determine
+// sourcing channels first, then stamp that fixed set into its KCL. An
+// amplifier sinking current dissipates it locally, never back into VIN.
+pub(super) fn sourcing(c: &Circuit, x: &[Z]) -> Res<Vec<(usize, usize)>> {
+    let mut active = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for (reg, stage) in c
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.kind == Ldo && p.opt.get("input_range_mv").is_some())
+    {
+        for j in stage.amplifier_loads(c)? {
+            if !seen.insert(j) {
+                return Err("E_MODEL shared private input amplifier".into());
+            }
+            if x[c.parts[j].row].0 < 0. {
+                active.push((reg, j));
+            }
+        }
+    }
+    Ok(active)
+}
+
 impl Solver {
     pub fn run(
         &mut self,
@@ -294,6 +335,34 @@ impl Solver {
             };
             self.stats.iterations += 1;
             self.stats.reused += hit as usize;
+            let mut z = z;
+            if matches!(mode, Mode::Dc) {
+                let active = sourcing(c, &z)?;
+                if !active.is_empty() {
+                    if nl {
+                        return Err("E_MODEL nonlinear private input".into());
+                    }
+                    crate::job::checkpoint()?;
+                    for &(stage, amp) in &active {
+                        let d = &c.parts[stage];
+                        let row = c.parts[amp].row;
+                        m.add(d.a, row, -Z::ONE);
+                        m.add(d.n, row, Z::ONE);
+                    }
+                    let (y, reused) = self.factor.solve(m, &c.labels)?;
+                    self.stats.iterations += 1;
+                    self.stats.reused += reused as usize;
+                    if sourcing(c, &y)? != active
+                        || active.iter().any(|&(_, idx)| {
+                            let row = c.parts[idx].row;
+                            (z[row] - y[row]).abs() > 1e-12 * (1. + z[row].abs())
+                        })
+                    {
+                        return Err("E_MODEL amplifier responds to private input".into());
+                    }
+                    z = y;
+                }
+            }
             if nl {
                 let mut delta = 0_f64;
                 let mut alpha = 1_f64;

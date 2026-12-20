@@ -303,7 +303,6 @@ pub(super) fn derive(
     let mut report = json!({"loads":legs,"watts":watts,"headroom_mv":headroom,
         "scope":"Conditional DC. All regulator heat at the return force pad, shunt loss split between pads. Ideal sources, no package, contact or junction model."});
     if !series.paths.is_empty() {
-        valid(signal.is_none(), "series feeds require fixed DC loads")?;
         report["bias_injections_a"] = json!(series.amps);
         report["feed_paths"] = json!(series.paths);
         report["scope"] = json!(
@@ -311,7 +310,20 @@ pub(super) fn derive(
         );
     }
     if let Some(t) = signal {
-        report["bias_injections_a"] = bias.finish(t, dc, &s.ports)?;
+        let currents = bias.finish(t, dc, &s.ports)?;
+        for (pin, amps) in currents
+            .as_object()
+            .ok_or("E_MODULE_MODEL signal injections")?
+        {
+            valid(
+                report["bias_injections_a"].get(pin).is_none(),
+                "overlapping power and signal terminal",
+            )?;
+            report["bias_injections_a"][pin] = amps.clone();
+        }
+        if report["bias_injections_a"].is_null() {
+            report["bias_injections_a"] = json!({});
+        }
         report["scope"] = json!(
             "Nominal DC only. Positive pad current enters copper. Bias currents supplement supply paths and relocate amplifier returns. Regulator and amplifier losses at return pads, resistor heat split equally. External loads off board. No current feedback from copper drops, AC heating, contact or junction model."
         );

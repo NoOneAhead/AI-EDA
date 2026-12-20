@@ -12,7 +12,7 @@ def close(a, b, tol=1e-10):
 
 
 def verify_injections(
-    t, recorded, cards, nets, values, passive, amps, taps, sinks, heat
+    t, recorded, cards, nets, values, passive, amps, taps, sinks, heat, offsets
 ):
     """Recover connector, passive and active pad currents from nodal voltages.
 
@@ -70,6 +70,8 @@ def verify_injections(
         heat[ground] = total * dc[rail] - delivered
         assert heat[ground] >= -1e-12
     assert seen == {stage["id"] for stage in amps}
+    assert not offsets.keys() & expected.keys()
+    expected.update(offsets)
     readback = recorded["bias_injections_a"]
     assert all(p in expected and 0 < abs(i) <= 10 for p, i in readback.items())
     for pin, target in expected.items():
@@ -135,14 +137,17 @@ def verify_loads(
         margin[pi] = details["headroom_mv"]
         heat[ret] = details["loss_mw"] / 1000
         sinks[(pi, ret)] = (feed, details["modeled_ma"] / 1000 + branch["iq"])
+    offsets = {}
+    if feeds:
+        from module_feeds import split, confirm
+
+        offsets = split(feeds, recorded, sinks, heat)
+        if "input" not in t:
+            confirm(recorded["bias_injections_a"], offsets)
     if "input" in t:
         verify_injections(
-            t, recorded, cards, nets, values, passive, amps, taps, sinks, heat
+            t, recorded, cards, nets, values, passive, amps, taps, sinks, heat, offsets
         )
-    if feeds:
-        from module_feeds import split
-
-        split(feeds, recorded, sinks, heat)
     for part, a, b, kind, value, _ in passive:
         if feeds and (a in feeds or b in feeds):
             continue

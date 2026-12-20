@@ -218,6 +218,35 @@ def counterexample(parent, q, reply, source):
         assert isclose(metric["actual"], rail["modeled_ma"] / 1000.0, abs_tol=1e-10)
         return
     y, bounds = metric["actual"], metric["range"]
+    if metric["metric"].startswith("input_v:"):
+        from module_feeds import draws
+
+        ident = metric["metric"].split(":", 1)[1]
+        (reg,) = [v for v in ledger["outputs"].values() if v["id"] == ident]
+        assert reply["location"] == ident
+        assert bounds == [mv / 1000 for mv in cards[ident]["supply_mv"]]
+        feeds = board["board"]["rules"]["series_feed_from"]
+        assert reg["cp"] in feeds and q["brief"]["instances"] == parent["brief"]["instances"]
+        if "corner" in reply:
+            hit = reply["corner"]
+            axis = [r[0] for r in sorted(parts, key=lambda x: (x[3],x[0]))]
+            assert 0 <= hit["mask"] < (1 << len(axis))
+            for sign, key in ((True,"high"),(False,"low")):
+                assert hit[key] == [n for j,n in enumerate(axis) if bool(hit["mask"] & (1 << j)) == sign]
+            parts = [
+                (ref, p, n, kind, v * (1 + tol[ref] * (1 if ref in hit["high"] else -1)), limits)
+                for ref,p,n,kind,v,limits in parts
+            ]
+        # Use the independent amplifier output KCL before applying the load
+        # to the private node. Its resulting voltage must violate the card.
+        log = []
+        tx._solve(nodes, fixed, parts, amps, t, 0, log)
+        demand = draws(feeds, ledger, tx.rail_conditions(ledger, log[-1][1], parts, amps, t))
+        tx._solve(nodes, fixed, parts, amps, t, 0, log, input_loads=demand)
+        actual = log[-1][1][reg["cp"]].real
+        assert not bounds[0] <= actual <= bounds[1]
+        assert isclose(actual, y, rel_tol=1e-11, abs_tol=1e-12)
+        return
     if metric["metric"].startswith("power_w:"):
         ident = metric["metric"].split(":", 1)[1]
         overrides = {}

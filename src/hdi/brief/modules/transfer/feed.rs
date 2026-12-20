@@ -32,7 +32,6 @@ pub(super) struct Bank<'a> {
 pub(super) fn identify<'a>(
     ir: &Value,
     m: &'a Value,
-    signal: bool,
     select: &mut Vec<String>,
 ) -> Res<Vec<Bank<'a>>> {
     let parts = m["parts"].as_array().ok_or("E_MODULE_MODEL circuit")?;
@@ -59,8 +58,8 @@ pub(super) fn identify<'a>(
         {
             continue;
         }
-        if signal || input == "GND" {
-            return Err(fail("requires a private input and fixed DC loads"));
+        if input == "GND" {
+            return Err(fail("requires a private input"));
         }
         for part in parts.iter().filter(|p| p["p"] == input || p["n"] == input) {
             let other = text(part, if part["p"] == input { "n" } else { "p" })?;
@@ -156,7 +155,7 @@ impl Bank<'_> {
         for stage in &self.stages {
             let id = text(stage, "id")?;
             valid(
-                metric("amp_draw_a", id)? == 0.,
+                metric("amp_draw_a", id)? == 0. || stage.get("input_range_mv").is_some(),
                 "series feed cannot omit active amplifier draw",
             )?;
             current += metric("demand_a", id)? + number(stage, "iq")?;
@@ -225,10 +224,19 @@ impl Bank<'_> {
             resistors[arm.id] = json!({"pads":arm.pads,"ohm":arm.ohm,"tolerance":arm.tolerance,"current_a":display(a)?,
                 "loss_w":display(w)?,"max_loss_w":display(worst)?,"limit_w":arm.watts,"rated_v":arm.volts});
         }
+        let scope = if self
+            .stages
+            .iter()
+            .any(|r| r.get("input_range_mv").is_some())
+        {
+            "Fixed source at nominal DC signal bias including amplifier sourcing. Range varies only feed resistances. Other passive tolerances checked separately when requested. Copper solved at nominal R. Inrush, stability, device and supply variation, temperature derating and transient limits unverified."
+        } else {
+            "Fixed source and forward DC loads. Initial resistor tolerance only. Copper solved at nominal R. Inrush, stability, device and supply variation, temperature derating and transient limits unverified."
+        };
         Ok(
             json!({"source":self.external,"source_v":self.source_v,"input_v":display(nominal)?,"input_range_v":[display(min_v)?,display(max_v)?],
             "current_a":display(current)?,"equivalent_ohm":display(eq)?,"loss_w":display(watts)?,"resistors":resistors,"regulators":stages,
-            "scope":"Fixed source and forward DC loads. Initial resistor tolerance only. Copper solved at nominal R. Inrush, stability, device and supply variation, temperature derating and transient limits unverified."}),
+            "scope":scope}),
         )
     }
 }
@@ -281,7 +289,9 @@ impl Injections {
             ));
             branches.push([hi, lo]);
         }
-        self.amps.insert(input.clone(), -current);
+        // Adding Iq after the DC solve can introduce a new rounding bit.
+        // Stabilize the applied current just like the other pad excitations.
+        self.amps.insert(input.clone(), display(-current)?);
         self.paths.insert(input,json!({"ground":ground,"branches":branches,"source_v":bank["source_v"],"window":bank["regulators"][id]}));
         Ok(())
     }
@@ -362,6 +372,29 @@ mod tests {
         Ok(spec)
     }
 
+    #[test]
+    fn current_after_adding_iq_survives_reopening_the_rail_case() {
+        let current = 0.010137161348576536 + 0.000025;
+        let bank = json!({"source":"vin","source_v":5.0,"current_a":display(current).unwrap(),
+            "resistors":{"r":{"pads":["r.1","r.2"],"current_a":display(current).unwrap(),"loss_w":0.01}},
+            "regulators":{"U":{}}});
+        let mut feed = Injections::default();
+        feed.distribute(
+            &bank,
+            "U",
+            ["U.1".into(), "U.2".into()],
+            current,
+            &mut BTreeMap::new(),
+            &mut vec![],
+        )
+        .unwrap();
+        let wire = serde_json::to_string(&feed.amps).unwrap();
+        assert_eq!(
+            feed.amps,
+            serde_json::from_str::<BTreeMap<String, f64>>(&wire).unwrap()
+        );
+        assert!(same(-feed.amps["U.1"], current));
+    }
     #[test]
     fn feed_current_drop_and_pad_heat() {
         let q = request(5, 110.);

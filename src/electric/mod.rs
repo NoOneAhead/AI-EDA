@@ -85,21 +85,24 @@ fn dc(c: &Circuit, s: &State, q: &Value, checks: &mut Vec<Value>) -> Res<Value> 
                 "no reverse operation",
             ));
             w = vin * (d.aux - i) + u * i;
-            if let Some(ids) = d.opt.get("amp_loads") {
+            if let Some(range) = d.opt.get("input_range_mv") {
+                let [lo, hi]: [u32; 2] = serde_json::from_value(range.clone())
+                    .map_err(|_| "E_MODEL regulator input range")?;
+                checks.push(check(
+                    &format!("input_v:{id}"),
+                    vin,
+                    Some(f64::from(lo) / 1000.),
+                    Some(f64::from(hi) / 1000.),
+                    "private regulator operating window",
+                ));
+            }
+            if d.opt.get("amp_loads").is_some() {
                 // The ideal amplifier stamp only constrains its output. At a
                 // fixed regulated voltage, account for positive output current
                 // separately. Sinking current returns to ground. Leave raw MNA
                 // branch measurements intact.
                 let mut demand = 0.;
-                let mut seen = std::collections::BTreeSet::new();
-                for key in ids.as_array().ok_or("E_MODEL amplifier loads")? {
-                    let ref_id = name(key)?;
-                    let index = c
-                        .parts
-                        .iter()
-                        .position(|p| p.id == ref_id && p.kind == Amp && p.n == d.n)
-                        .filter(|&j| seen.insert(j))
-                        .ok_or("E_MODEL missing or repeated amplifier")?;
+                for index in d.amplifier_loads(c)? {
                     demand += (-s.currents[index].0).max(0.);
                 }
                 let total = demand - i;

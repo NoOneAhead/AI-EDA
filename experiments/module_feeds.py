@@ -62,7 +62,6 @@ def draws(feeds, ledger, rails):
     inputs = defaultdict(float)
     for net, reg in ledger["outputs"].items():
         if reg["cp"] in feeds:
-            assert rails[net]["amp_draw_ma"] == 0
             inputs[reg["cp"]] += rails[net]["modeled_ma"] / 1000 + reg["iq"]
     assert inputs.keys() == feeds.keys()
     return inputs
@@ -74,7 +73,6 @@ def verify(t, transfer, cards, nets, devices, passive, ledger, feeds, values, ra
     assert bool(feeds) == ("series_feeds" in transfer)
     if not feeds:
         return {}
-    assert "input" not in t
     currents = draws(feeds, ledger, rails)
     verified = {}
     for name, source in sorted(feeds.items()):
@@ -185,8 +183,8 @@ def split(feeds, recorded, sinks, heat):
                 source_v=bank["source_v"],
                 window=bank["regulators"][pin.rsplit(".", 1)[0]],
             )
-    confirm(recorded["bias_injections_a"], offsets)
     confirm(recorded["feed_paths"], paths)
+    return offsets
 
 
 def copper(model, result, row, fraction, headroom, gaps):

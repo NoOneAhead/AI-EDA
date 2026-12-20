@@ -466,6 +466,8 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
                 break
             downstream |= extra
         row["amp_loads"] = [amp for n in sorted(downstream) for amp in feeds.get(n, [])]
+        if "input" in t and row["cp"] not in supplies:
+            row["input_range_mv"] = cards[row["id"]]["supply_mv"]
     if "rail_load_ma" in t:
         assert t["rail_load_ma"]
         for net, ma in sorted(t["rail_load_ma"].items()):
@@ -517,7 +519,7 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
     )
 
 
-def rail_conditions(ledger, values, parts, amps, request, *, overload=None):
+def rail_conditions(ledger, values, parts, amps, request, *, overload=None, active=None):
     """Recompute DC KCL from the external loads and solved voltage differences."""
     from collections import defaultdict
 
@@ -543,6 +545,10 @@ def rail_conditions(ledger, values, parts, amps, request, *, overload=None):
         vin, vout = values[feed].real, values[net].real
         headroom = vin - vout - branch["dropout"]
         delta = sum(sourced[key] for key in branch["amp_loads"])
+        if active is not None and "input_range_mv" in branch:
+            low, high = branch["input_range_mv"]
+            assert low <= vin * 1000 <= high
+            active.update(k for k in branch["amp_loads"] if sourced[k] > 0)
         demand = draws[net] + delta
         assert headroom >= -1e-12
         assert -1e-12 <= draws[net] <= demand
@@ -568,6 +574,29 @@ def rail_conditions(ledger, values, parts, amps, request, *, overload=None):
             loss_mw=1000 * loss,
         )
     return results
+
+
+def _biased(nodes, fixed, parts, amps, t, ledger, feeds, capture, signs=None):
+    """Solve the signal network first, then load each private input once."""
+    from module_feeds import draws
+
+    currents = None
+    if feeds:
+        unloaded = []
+        _solve(nodes, fixed, parts, amps, t, 0, unloaded)
+        pilot = rail_conditions(ledger, unloaded[0][1], parts, amps, t)
+        currents = draws(feeds, ledger, pilot)
+    value = _solve(nodes, fixed, parts, amps, t, 0, capture, input_loads=currents)
+    active = set()
+    rails = rail_conditions(ledger, capture[-1][1], parts, amps, t, active=active)
+    if feeds:
+        again = draws(feeds, ledger, rails)
+        for pin, amps_requested in currents.items():
+            assert isclose(again[pin], amps_requested, rel_tol=1e-10, abs_tol=1e-12)
+        if signs is not None:
+            signs.add(frozenset(active))
+            assert len(signs) == 1
+    return value, rails
 
 
 def compare_rails(actual, measured):
@@ -644,16 +673,8 @@ def verify(t, spec, cards, assignments, roles, supplies_mv, *, feeds=None):
     assert tr["rating_conflicts"] == conflicts and tr["devices"] == identities
     assert digest == tr["eir_sha256"]
     dc_capture = []
-    _solve(nodes, fixed, passive, amps, t, 0, dc_capture)
-    rails = rail_conditions(ledger, dc_capture[0][1], passive, amps, t)
+    _, rails = _biased(nodes, fixed, passive, amps, t, ledger, feeds, dc_capture)
     import module_feeds
-
-    if feeds:
-        assert not amps and "input" not in t
-        draw = module_feeds.draws(feeds, ledger, rails)
-        dc_capture = []
-        _solve(nodes, fixed, passive, amps, t, 0, dc_capture, input_loads=draw)
-        rails = rail_conditions(ledger, dc_capture[0][1], passive, amps, t)
     banks = module_feeds.verify(t,tr,cards,assignments,identities,passive,ledger,
                                 feeds or {},dc_capture[0][1],rails)
     assert bool(rails) == ("rails" in tr) == ("rail_scope" in tr)
@@ -720,7 +741,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv, *, feeds=None):
                     report["interval"] = dict(interval, ac=interval["ac"][net])
         value = _verify_output(
             req, reported, dc_capture[0][1][net].real,
-            nodes, fixed, passive, amps, tolerances, ledger, rails,
+            nodes, fixed, passive, amps, tolerances, ledger, rails, feeds,
         )
         if grouped:
             result.setdefault("outputs", {})[net] = value
@@ -729,7 +750,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv, *, feeds=None):
     return result
 
 
-def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, rails):
+def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, rails, feeds):
     result = {}
     mode = t.get("tolerance", "nominal")
     assert isclose(dc, tr["dc_v"], rel_tol=1e-8, abs_tol=1e-9)
@@ -752,6 +773,7 @@ def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, r
     assert ("corners" in tr) == (mode != "nominal")
     if mode != "nominal":
         records = [] if mode == "interval" else None
+        signs = set() if mode == "interval" else None
 
         def solve(parts, hz):
             if records is not None and not hz:
@@ -762,10 +784,9 @@ def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, r
                 if records is not None
                 else ([] if rails and not hz else None)
             )
-            value = _solve(nodes, bias, parts, amps, t, hz, capture)
             if rails and not hz:
-                rail_conditions(ledger, capture[-1][1], parts, amps, t)
-            return value
+                return _biased(nodes, bias, parts, amps, t, ledger, feeds, capture, signs)[0]
+            return _solve(nodes, bias, parts, amps, t, hz, capture)
 
         axes, rows = endpoints(passive, tolerances, solve, [b["hz"] for b in bands])
         result["corners"] = envelope(axes, rows, t, tr["corners"])
@@ -783,7 +804,7 @@ def _verify_output(t, tr, dc, nodes, fixed, passive, amps, tolerances, ledger, r
                     for k, p, n, kind, _, rating in passive
                 ]
                 log = []
-                _solve(nodes, fixed, trial, amps, t, 0, log)
+                _biased(nodes, fixed, trial, amps, t, ledger, feeds, log, signs)
                 return log[0][1]
 
             test = continuous(

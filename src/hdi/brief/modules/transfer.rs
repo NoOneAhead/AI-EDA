@@ -313,6 +313,16 @@ fn circuit(
         }
     }
     supply::account(&mut parts, sourced)?;
+    // Signal-dependent demand must enter the KCL of any private,
+    // resistively fed input. Bind the device window into every DC solve.
+    if t.is_some() {
+        for part in parts.iter_mut().filter(|p| p["type"] == "ldo") {
+            if !supplies.contains_key(text(part, "cp")?) {
+                let card = crate::catalog::load(text(part, "mpn")?, false)?;
+                part["input_range_mv"] = card.raw["supply_mv"].clone();
+            }
+        }
+    }
     supply::drive(&mut parts, &ports, loads)?;
     if let Some(t) = t {
         for signal in t.inputs().chain(t.outputs.keys()) {
@@ -446,12 +456,7 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     let (m, tolerances) = circuit(&spec["composition"]["ir"], signal.as_ref(), &loads)?;
     let mut select = supply::measures(&m)?;
     let regulated = !select.is_empty();
-    let banks = feed::identify(
-        &spec["composition"]["ir"],
-        &m,
-        signal.is_some(),
-        &mut select,
-    )?;
+    let banks = feed::identify(&spec["composition"]["ir"], &m, &mut select)?;
     if regulated && banks.is_empty() {
         // No ideal output without its physical input, ground, ties and bypass parts.
         super::physical::assemble(spec)?;

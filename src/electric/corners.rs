@@ -145,6 +145,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn amplifier_in_a_private_feed_can_source_or_sink() {
+        let mut root = json!({"ground":"0","parts":[
+            ["VIN","V","vin","0",5.],
+            ["IN","V","in","0",1.,{"ac":1.}],
+            ["PULL","V","up","0",2.],
+            ["FEED","R","vin","pre",33.],
+            {"id":"U","type":"ldo","p":"out","n":"0","cp":"pre","value":3.3,"dropout":0.25,"rated_a":0.5,"iq":0.000025,"amp_loads":["A"],"input_range_mv":[4000,5500]},
+            ["I","load","out","0",0.01],
+            {"id":"A","type":"amp","p":"signal","n":"0","cp":"in","cn":"0","value":1.0},
+            ["R1","R","up","signal",1000.],
+            ["R2","R","signal","0",1000.]
+        ]});
+        let axes = BTreeMap::from([("R2".into(), 0.1)]);
+        let mut plan = Observations::default();
+        plan.add("signal", std::iter::empty());
+        let error = sweep(&root, &axes, "in", &plan, true, |c| c.to_string())
+            .err()
+            .unwrap();
+        assert!(
+            error.contains("sourcing changes") && error.contains("corner=1"),
+            "{error}"
+        );
+        let endpoints = sweep(&root, &axes, "in", &plan, false, |c| c.to_string()).unwrap();
+        assert_eq!(endpoints.dc_solves, 2);
+        for (r, extra) in [(500., 0.001), (2000., 0.)] {
+            root["parts"][8][4] = json!(r);
+            let row = run(
+                &root,
+                &json!({"op":"dc","select":["v:pre","i:FEED","amp_draw_a:U","loss_w:U"]}),
+            )
+            .unwrap();
+            let m = &row["metrics"];
+            let a = 0.010025 + extra;
+            let vin = 5. - 33. * a;
+            for (k, expected) in [
+                ("i:FEED", a),
+                ("v:pre", vin),
+                ("amp_draw_a:U", extra),
+                ("loss_w:U", vin * a - 3.3 * (0.01 + extra)),
+            ] {
+                assert!((m[k].as_f64().unwrap() - expected).abs() < 1e-11, "{row}");
+            }
+        }
+    }
+    #[test]
     fn reuse_matches_independent_full_analyses() {
         let root = json!({"ground":"0","parts":[
             ["V","V","in","0",1.25,{"ac":2.}],
