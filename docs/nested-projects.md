@@ -45,3 +45,31 @@ python -B -c "from pathlib import Path; import composition as api, module_nested
 |拒绝编辑含父修订复核|32|50,968|18,956|1.944|
 
 直接及编辑独立复核另计 7.288 s，直接调用采样峰值 RSS 为 16,846,848 字节。首轮无分词表，补测用同一程序和声明，交付、冷算及重放文件完全一致。不同用途的调用分开统计，不能据此推断提速。另从空目录重放整组实验，直接交付、冷算和编辑重放共 588 份文件逐字节一致。通用 Rust 和板型专用 Rust 增量均为 0。模块数据新增 250 行，Python 层级复核与实验编排合计 +606/−143 行，复用现有编辑、冷算、负例和计费脚本。
+
+## 在同一会话修正声明
+
+[诊断复验](../output/composition-modules/diagnostics/freeze.json)冻结优化开发程序 `e01a105d0c254ec5b6949f321698031cd3a4c388ac87e29e9e86c8f8ebaea82c`，沿用本页 353 个库文件、11 份声明、6 次修改和 8 个反例。仍用 `hardware_project`、`set`、`bind`、`review_move`。CLI 与 MCP 预览指向同一个实例和字段，拒绝后保持原修订。生产、实测、认证状态均未改变。
+
+* [端接填成 1k](../output/composition-modules/diagnostics/refused/end-direct.json)时，`E_MODULE_PARAM` 指明 `phy.termination`。用 `parameter.expected.choices` 读取该版本可选值，在明确总线位置后自行选择。例中在总线末端将 `changes` 改为 `[{"op":"set","id":"phy","param":"termination","value":"120R"}]`，仍从原修订预览。
+* [A 与 B 绑到同一网络](../output/composition-modules/diagnostics/refused/alias-direct.json)时，`E_MODULE_PORT` 列出网络及冲突的两个端口。`location` 指向检测到冲突时的端口，不能据此认定应改哪个端口。需核对原意后用 `bind` 修正。向量宽度、漏绑和多绑的诊断另有 Rust 单测。
+* [5 组原始会话](../output/composition-modules/diagnostics/retry.json)覆盖级数、阻值、端接、驱动器和单位。逐次核对错误预览、重新预览、沿用预览确认、回滚和关闭。修正值由测试给定，核对确实属于库定义且产生目标电路，程序不自动接受默认值。另保留原增益越界的 `E_MODULE_LIMIT`。
+
+[重新交付和重放](../output/composition-modules/diagnostics/summary.json)的 102 项独立判据通过。逐目录比对 588 份文件，程序修改前后字节一致。反例的声明和协议输入相同。增加的答复开销主要用于返回允许值和冲突上下文。单次计时受并发影响。
+
+|用途|调用|收发字节|o200k_base Token|耗时 s|
+|---|---:|---:|---:|---:|
+|直接简报|11|25,633|8,770|3.265|
+|默认 MCP 编辑|30|40,956|14,303|4.198|
+|详细冷算|11|300,295|110,118|3.045|
+|详细编辑|36|75,119|27,152|4.288|
+|编辑冷重放|6|14,659|5,532|3.672|
+|拒绝直接调用|8|12,155|3,872|0.277|
+|拒绝编辑含父修订复核|32|53,792|19,594|3.101|
+|同会话拒绝再修正|30|43,904|15,052|3.725|
+
+另计独立复核 7.363 s。通用 Rust +156/−37，单测 +69，板型专用 Rust 增量为 0。Python +160/−3，复用原有计费、分支及冷算脚本。开发复验不增加公开题得分。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/diagnostics
+python -B -c "from pathlib import Path; import composition as api, module_nested as test; print(test.help_study(Path('build/test-help'), api, Path('target/release/aieda.exe')))"
+```

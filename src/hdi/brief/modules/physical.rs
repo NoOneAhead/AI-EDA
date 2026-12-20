@@ -24,13 +24,25 @@ pub(super) fn compile(
             continue;
         }
         let ports = instance["bind"].as_object().ok_or("E_MODULE ports")?;
-        let mut bound = Set::new();
+        let mut bound = Map::new();
         for (port, value) in ports {
             let net = value.as_str().ok_or("E_MODULE scalar binding")?;
-            require(
-                (port == "GND") == (net == "GND") && bound.insert(net),
-                "distinct ports and explicit ground required",
-            )?;
+            if (port == "GND") != (net == "GND") {
+                return Err(declaration::port(
+                    instance,
+                    port,
+                    "explicit ground required",
+                    json!({"net":net,"ground_port":"GND","ground_net":"GND"}),
+                ));
+            }
+            if let Some(other) = bound.insert(net, port) {
+                return Err(declaration::port(
+                    instance,
+                    port,
+                    "distinct ports required",
+                    json!({"net":net,"ports":[other,port]}),
+                ));
+            }
         }
     }
     let material = if layers == 2 {

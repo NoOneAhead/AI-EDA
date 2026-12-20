@@ -672,7 +672,7 @@ impl Branch {
                 r["rejection"] = json!(reason);
                 if reason.starts_with("E_MODULE_") || reason.starts_with("E_AUTO ") {
                     let mut d = crate::edit::error(&reason);
-                    d.as_object_mut().unwrap().remove("error");
+                    r["rejection"] = d.as_object_mut().unwrap().remove("error").unwrap();
                     r["diagnostic"] = d;
                 }
                 r["blocked"] = json!(meter.blocked);

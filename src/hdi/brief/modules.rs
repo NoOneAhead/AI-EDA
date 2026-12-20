@@ -2,6 +2,7 @@
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
 pub(in crate::hdi) mod access;
+mod declaration;
 mod leaf;
 pub(in crate::hdi) mod physical;
 pub(in crate::hdi) mod pins;
@@ -45,33 +46,12 @@ fn resolve(instances: &Value) -> V {
                         "id" | "module" | "requires" | "bind" | "params" | "mux"
                     )
                 })
-            }) && instance.get("params").is_none_or(|v| {
-                v.as_object().is_some_and(|p| {
-                    p.values().all(|x| {
-                        x.is_number()
-                            || x.is_string()
-                            || (x["value"].is_number()
-                                && x["unit"].is_string()
-                                && x.as_object().is_some_and(|a| a.len() == 2))
-                    })
-                })
             }),
-            "module declaration or quantity",
+            "module declaration",
         )?;
         let name = text(instance, "module")?;
         let mut def = hierarchy::library(name, text(instance, "requires")?)?;
-        // Only accept literal library choices. Never pass a string expression
-        // through the public parameter boundary.
-        for (k, raw) in instance["params"].as_object().into_iter().flatten() {
-            if raw.is_string() {
-                require(
-                    def["params"][k]["choices"]
-                        .as_array()
-                        .is_some_and(|a| a.contains(raw)),
-                    "unknown module option",
-                )?;
-            }
-        }
+        declaration::parameters(instance, &def)?;
         let mut child = instance.clone();
         let mux = child.as_object_mut().unwrap().remove("mux");
         let mut target = None;
@@ -101,16 +81,22 @@ fn resolve(instances: &Value) -> V {
             )?;
         }
         child["prefix"] = json!(format!("{id}_"));
-        let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
+        let ports = child["bind"].as_object_mut().ok_or_else(|| {
+            declaration::port(instance, "bind", "expected port map", def["ports"].clone())
+        })?;
         if let Some(v) = def["constraints"].get("vector").cloned() {
             let key = text(&v, "name")?;
-            let wires: Vec<String> =
-                parse(&ports.remove(key).ok_or("E_MODULE missing port vector")?)?;
+            let wires: Vec<String> = parse(&ports.remove(key).unwrap_or_default())
+                .map_err(|_| declaration::port(instance, key, "expected port vector", v.clone()))?;
             let range = parse::<usize>(&v["min"])?..=parse::<usize>(&v["max"])?;
-            require(
-                range.contains(&wires.len()) && wires.len() <= 32,
-                "port vector width",
-            )?;
+            if !range.contains(&wires.len()) || wires.len() > 32 {
+                return Err(declaration::port(
+                    instance,
+                    key,
+                    "port vector width",
+                    v.clone(),
+                ));
+            }
             for (i, net) in wires.into_iter().enumerate() {
                 let pin = format!("{key}{}", i + 1);
                 require(
@@ -159,6 +145,7 @@ fn resolve(instances: &Value) -> V {
             host["ports"][k] = v.clone();
         }
     }
+    declaration::bindings(&children, &definitions)?;
     definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":parts,"ports":{},"globals":globals,"instances":children});
     let mut root = json!({"module":"project_root","definitions":definitions});
     let selected = if let Some((mpn, spec)) = controller {

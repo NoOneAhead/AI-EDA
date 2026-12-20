@@ -368,7 +368,35 @@ impl Snapshot {
         cost
     }
 }
+// The project API shares one error channel with text edits. Decode only
+// the typed declaration records built by the module compiler.
+fn declaration_error(msg: &str) -> Option<Value> {
+    let (code, context) = msg.split_once(' ')?;
+    let (field, hint) = match code {
+        "E_MODULE_PARAM" => (
+            "parameter",
+            "Use set with the instance id, parameter name and one declared value. Preview the change before committing.",
+        ),
+        "E_MODULE_PORT" => (
+            "binding",
+            "Check bind against the declared ports. Correct the listed net or vector and preview the change.",
+        ),
+        _ => return None,
+    };
+    let detail: Value = serde_json::from_str(context).ok()?;
+    let id = detail["id"].as_str()?;
+    let name = detail["field"].as_str()?;
+    let why = detail["reason"].as_str()?;
+    let location = format!("{id}.{name}");
+    let mut result = json!({"status":"error","code":code,"location":location,
+        "error":format!("{code} {location} {why}"),"hint":hint});
+    result[field] = detail;
+    Some(result)
+}
 pub fn error(msg: &str) -> Value {
+    if let Some(report) = declaration_error(msg) {
+        return report;
+    }
     let code = msg
         .split_whitespace()
         .find(|s| s.starts_with("E_"))

@@ -112,7 +112,7 @@ fn expr(v: &V, env: &V) -> Res<V> {
     }
     Ok(v.clone())
 }
-fn param(spec: &V, raw: &V) -> Res<V> {
+pub(crate) fn param(spec: &V, raw: &V) -> Res<V> {
     let mut x = raw.clone();
     if let Some(unit) = spec.get("unit") {
         if raw.is_object() {

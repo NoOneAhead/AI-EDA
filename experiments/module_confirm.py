@@ -27,8 +27,8 @@ def inputs(root):
             yield suite, name, cases[parent], changes, ref, read(old), read(new)
 
 
-def aligned(c, label, q, changes, ref, old, new):
-    log = review.session(c, q, changes, explicit=label == "explicit", diff=False)
+def aligned(c, label, q, changes, ref, old, new, *, before_preview=None):
+    log = review.session(c, q, changes, explicit=label == "explicit", diff=False, before_preview=before_preview)
     for tag in review.SCENES:
         ix = new if tag in ("preview", "committed") else old
         head = new if tag == "committed" else old

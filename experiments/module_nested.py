@@ -323,3 +323,155 @@ def audit(root, api):
     report["tampered"] = integrity(root, cases)
     report["nominal_gain_10khz_db"] = effects(root)
     return report
+
+
+def help_plan():
+    cases, edits, controls, denials = plan()
+    for key, (parent, changes) in denials.items():
+        code = "E_MODULE_PARAM" if changes[0]["op"] == "set" else "E_MODULE_PORT"
+        controls[key] = (parent, changes, code)
+    return cases, edits, controls
+
+
+def diagnose(root, cases, controls):
+    """Derive the domain from the selected library file, independent of the reply."""
+    from pathlib import Path
+
+    bad = {}
+    for k, (parent, changes, code) in controls.items():
+        if code == "E_MODULE_LIMIT":
+            continue
+        [step] = changes
+        declaration = next(
+            x for x in cases[parent]["brief"]["instances"] if x["id"] == step["id"]
+        )
+        r = read(root / "refused" / (k + "-direct.json"))["reply"]
+        is_param = code == "E_MODULE_PARAM"
+        d = r["parameter" if is_param else "binding"]
+        assert d["id"] == declaration["id"] and d["module"] == declaration["module"]
+        assert r["location"] == d["id"] + "." + d["field"]
+        assert r["error"] == " ".join([code, r["location"], d["reason"]])
+        expected = d["expected"]
+        if is_param:
+            assert d["field"] == step["param"]
+            version = declaration["requires"].removeprefix("=")
+            lib = read(Path("library/modules") / d["module"] / (version + ".json"))
+            assert expected == lib["params"][step["param"]]
+            assert step["value"] not in expected["choices"]
+        else:
+            collides = {p for p, n in declaration["bind"].items() if n == step["net"]}
+            collides.add(step["port"])
+            assert expected == dict(net=step["net"], ports=sorted(collides))
+            assert len(collides) == 2 and d["field"] in collides
+        bad[k] = d
+    return bad
+
+
+def retry(root, api, cases, edits, exe=None):
+    """Interleave an invalid choice before a corrected preview in one session."""
+    import module_confirm as confirm
+    from module_review_cost import Record, capture
+
+    frozen = read(root / "freeze.json")
+    bpe = hardware_037.tokenizer() if frozen["tokenizer"] else None
+    totals = []
+    bad = misses(cases)
+    for key, denial in [
+        ("both", "count"),
+        ("fast", "resistor"),
+        ("terminated", "end"),
+        ("replaced", "driver"),
+        ("cascade", "units"),
+    ]:
+        parent, changes = edits[key]
+        path = root / key / "edit"
+        original = read(root / parent / "package/receipt.json")
+        final = read(path / "cold/receipt.json")
+        args = (cases[parent], changes, read(path / "session.json"), original, final)
+        [fault] = bad[denial][1]
+        desired = changes[0]
+        assert desired["op"] == "set" and desired["param"] == fault["param"]
+        broken = [dict(desired, value=fault["value"]), *changes[1:]]
+        expected = read(root / "refused" / (denial + "-direct.json"))["reply"]
+
+        def fail(client, start):
+            head = start["revision"]
+            attempt = dict(changes=broken, **{"from": head})
+            r = client.call(dict(op="review_move", step=attempt, preview=True))
+            assert r["status"] == "rejected" and not r["ok"] and not r["committed"]
+            assert r["revision"] == r["head"] == head
+            assert r["receipt_sha256"] == start["receipt_sha256"]
+            assert r["depth"] == start["depth"] == 0
+            assert r["independent_review"] == "UNKNOWN" and not r["production"]
+            detail = r["diagnostic"]
+            ctx = detail["parameter"]
+            assert detail["code"] == expected["code"]
+            assert ctx == dict(expected["parameter"], id=desired["id"])
+            assert detail["location"] == desired["id"] + "." + desired["param"]
+            opts = ctx["expected"]["choices"]
+            assert fault["value"] not in opts and desired["value"] in opts
+
+        if exe:
+            assert api.fingerprint(exe) == frozen["frozen"]
+            with capture(exe, path, "retry") as live:
+                confirm.aligned(live, "follow", *args, before_preview=fail)
+        record = Record(path, "retry", bpe)
+        confirm.aligned(record, "follow", *args, before_preview=fail)
+        record.done()
+        assert len(record.rows) == 6
+        totals.extend(record.rows)
+    cost = api.pipe_cost(totals)
+    if exe:
+        save(root / "retry.json", cost)
+    assert cost == read(root / "retry.json")
+    return cost
+
+
+def help_study(root, api, exe):
+    cases, edits, controls = help_plan()
+    ranges.execute(root, api, exe, cases, edits, controls, declaration_help=True)
+    daily(root, api, cases, edits, exe)
+    retry(root, api, cases, edits, exe)
+    assert api.fingerprint(exe) == read(root / "freeze.json")["frozen"]
+    return help_audit(root, api)
+
+
+def help_audit(root, api):
+    cases, edits, controls = help_plan()
+    report = ranges.verify(root, api, cases, edits, controls)
+    assert all(
+        len(v) == 6 and set(v.values()) == {"PASS"} for v in report["checks"].values()
+    )
+    report["diagnostics"] = diagnose(root, cases, controls)
+    old = root.parent / "nested"
+    if (old / "freeze.json").is_file():
+        report["unchanged_files"] = unchanged(root, old, cases, edits)
+    report["brief"] = daily(root, api, cases, edits)
+    report["retry"] = retry(root, api, cases, edits)
+    report["nominal_gain_10khz_db"] = effects(root)
+    return report
+
+
+def unchanged(root, old, cases, edits):
+    """Compare every file in each original, cold and edited artifact tree."""
+    from common_024 import sha
+
+    before, after = (read(p / "freeze.json") for p in (old, root))
+    assert before["inputs"] == after["inputs"]
+    assert before["catalog_edits"] == after["catalog_edits"]
+    assert before["frozen"]["library_json"] == after["frozen"]["library_json"]
+    count = 0
+    for key in cases:
+        paths = ["package", "cold"]
+        if key in edits:
+            paths.append("edit/cold")
+        for name in paths:
+            a, b = (p / key / name for p in (old, root))
+            files = {p.relative_to(a) for p in a.rglob("*") if p.is_file()}
+            assert files and files == {
+                p.relative_to(b) for p in b.rglob("*") if p.is_file()
+            }
+            for path in files:
+                assert sha(a / path) == sha(b / path), (key, name, path)
+            count += len(files)
+    return count
