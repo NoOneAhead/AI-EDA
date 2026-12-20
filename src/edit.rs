@@ -486,6 +486,12 @@ pub fn error(msg: &str) -> Value {
             reading["metric"] = json!(metric);
             reading["hz"] = json!(hz);
         }
+        if field("basis=") == Some("standard_p70") && key.starts_with("power_w:") {
+            reading["basis"] = json!("standard_p70");
+            result["hint"] = json!(
+                "Reduce dissipation, change the circuit or choose a part rated for this load in standard mode. Recheck film temperature and derating."
+            );
+        }
         result["violation"] = reading;
     }
     if matches!(code, "E_MODULE_LIMIT" | "E_MODULE_MODEL")

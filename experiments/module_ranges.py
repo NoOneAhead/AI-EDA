@@ -31,7 +31,7 @@ def unfold(q, stage):
     return edits
 
 
-def divider():
+def divider(*, standard=True):
     q = read(Path("examples/composition/ladder.json"))
     t = q["brief"]
     t["instances"] = [
@@ -41,7 +41,7 @@ def divider():
     t["electrical"] = dict(
         input="IN",
         output="OUT",
-        bias_v=sqrt(4 * 33.165 * 0.2500005),
+        bias_v=sqrt(4 * 33.165 * (0.12500025 if standard else 0.2500005)),
         source_ohm=16.0,
         load_ohm=17.165,
         dc_v=[1.0, 2.0],
@@ -49,7 +49,7 @@ def divider():
     return q
 
 
-def inputs():
+def inputs(*, standard=True):
     cases, _ = catalog.measured()
     edits, misses = {}, {}
     fixes = {
@@ -72,10 +72,15 @@ def inputs():
     )
     for k, q in [
         ("notch", read(Path("examples/composition/twin-t.json"))),
-        ("divider", divider()),
+        ("divider", divider(standard=standard)),
     ]:
         cases[k] = trials.patched(q, [change("corners")])
         misses[k] = k, [change("interval")], "E_MODULE_LIMIT"
+    if standard:
+        old = divider(standard=False)["brief"]["electrical"]["bias_v"]
+        misses["previous_divider"] = (
+            "divider", [dict(op="constrain", electrical=dict(bias_v=old))], "E_MODULE_LIMIT"
+        )
     misses["injected"] = (
         "ladder",
         [dict(op="constrain", electrical={"tolerance": {"R1": 0.001}})],
@@ -155,7 +160,7 @@ def execute(folder, api, exe, cases, edits, misses, **metadata):
 
 def study(folder, api, exe, before=None):
     cases, edits, misses = inputs()
-    execute(folder, api, exe, cases, edits, misses)
+    execute(folder, api, exe, cases, edits, misses, standard_p70=True)
     substitution(folder, api, cases, exe)
     assert api.fingerprint(exe) == read(folder / "freeze.json")["frozen"]
     if before:
@@ -195,6 +200,44 @@ def counterexample(parent, q, reply, source):
         assert isclose(metric["actual"], rail["modeled_ma"] / 1000.0, abs_tol=1e-10)
         return
     y, bounds = metric["actual"], metric["range"]
+    if metric["metric"].startswith("power_w:"):
+        ident = metric["metric"].split(":", 1)[1]
+        overrides = {}
+        if "corner" in reply:
+            hit = reply["corner"]
+            assert set(hit["low"]).isdisjoint(hit["high"])
+            assert set(hit["low"] + hit["high"]) == set(tol)
+            for i, name in enumerate(sorted(tol)):
+                assert bool(hit["mask"] & (1 << i)) == (name in hit["high"])
+            overrides = {
+                k: v * (1 + tol[k] * (1 if k in hit["high"] else -1))
+                for k, _, _, _, v, _ in parts if k in tol
+            }
+        if "interior" in reply:
+            assert not overrides
+            info = reply["interior"]
+            overrides = info["values_si"]
+            assert set(overrides) <= set(tol) and info["unspecified"] == "nominal"
+            assert any(0 < abs(overrides[k] / v - 1) < tol[k]
+                       for k, _, _, _, v, _ in parts if k in overrides)
+        used = []
+        for k, p, n, kind, v, limit in parts:
+            x = overrides.get(k, v)
+            assert abs(x/v-1) <= tol.get(k, 0) + 1e-12
+            used.append((k, p, n, kind, x, {}))
+        results = []
+        tx._solve(nodes, fixed, used, amps, t, 0, results)
+        voltages = results[0][1]
+        (_, p, n, kind, x, _), = [row for row in used if row[0] == ident]
+        assert kind == "R"
+        actual = abs(voltages[p] - voltages[n])**2 / x
+        rating, = [row[-1]["rated_w"] for row in parts if row[0] == ident]
+        assert bounds[0] in (None, 0) and bounds[1] == rating
+        assert actual > rating and isclose(y, actual, abs_tol=1e-12, rel_tol=1e-7)
+        if len(parts) == 1 and "interior" in reply:
+            assert isclose(x, t["source_ohm"] + t["load_ohm"])
+            assert isclose(y, x * (t["bias_v"] / (x + t["source_ohm"] + t["load_ohm"])) ** 2)
+        return
     assert not bounds[0] <= y <= bounds[1]
     if "corner" in reply:
         hit = reply["corner"]
@@ -236,22 +279,16 @@ def counterexample(parent, q, reply, source):
             for k, _, _, _, v, _ in parts
             if k in values
         )
-        if metric["metric"] == "gain_v_per_v":
-            assert 0 < witness["evaluations"] <= 256
-            actual = abs(
-                tx._solve(nodes, dict.fromkeys(fixed, 0.0), used, amps, t, metric["hz"])
-            )
-            expected = next(b["gain_db"] for b in t["ac"] if b["hz"] == metric["hz"])
-            assert all(
-                isclose(20 * log10(x), db)
-                for x, db in zip(bounds, expected, strict=True)
-            )
-        else:
-            assert metric["metric"] == "power_w:R1" and len(parts) == 1
-            assert bounds == [0, parts[0][-1]["rated_w"]]
-            r = values["R1"]
-            assert isclose(r, t["source_ohm"] + t["load_ohm"])
-            actual = r * (t["bias_v"] / (r + t["source_ohm"] + t["load_ohm"])) ** 2
+        assert metric["metric"] == "gain_v_per_v"
+        assert 0 < witness["evaluations"] <= 256
+        actual = abs(
+            tx._solve(nodes, dict.fromkeys(fixed, 0.0), used, amps, t, metric["hz"])
+        )
+        expected = next(b["gain_db"] for b in t["ac"] if b["hz"] == metric["hz"])
+        assert all(
+            isclose(20 * log10(x), db)
+            for x, db in zip(bounds, expected, strict=True)
+        )
         assert isclose(y, actual, abs_tol=1e-12, rel_tol=1e-7)
 
 
@@ -318,7 +355,7 @@ def verify(folder, api, cases, edits, misses):
 
 
 def audit(folder, api):
-    cases, edits, misses = inputs()
+    cases, edits, misses = inputs(standard=read(folder/"freeze.json").get("standard_p70", False))
     if (folder / "cost.json").exists():
         price(folder, api)
     return dict(

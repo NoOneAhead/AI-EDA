@@ -604,7 +604,7 @@ pub fn serve() {
     let mut session = Session::default();
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines().map_while(Result::ok) {
-        let reply = match serde_json::from_str::<Value>(&line) {
+        let reply = match crate::hdi::wire::decode(&line, true) {
             Ok(msg) => session.reply(&msg),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),

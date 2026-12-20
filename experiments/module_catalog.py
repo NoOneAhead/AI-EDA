@@ -330,7 +330,7 @@ def verify_measurements(root, inputs, edits):
         wire = read(folder / "build.json")["reply"]
         brief[k] = {
             field: result[field]
-            for field in ("status", "output", "dc_v", "ac", "rails")
+            for field in ("status", "output", "dc_v", "ac", "rails", "dc_p70")
             if field in result
         }
         brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
@@ -355,6 +355,11 @@ def verify_measurements(root, inputs, edits):
         assert checked["status"] == independent["status"] == "conditional"
         assert independent["rating_conflicts"] == checked["rating_conflicts"]
         assert independent.get("corners") == checked.get("corners")
+        assert independent.get("nominal_dc_w", {}).keys() == checked.get("nominal_dc_w", {}).keys()
+        for ref, row in checked.get("nominal_dc_w", {}).items():
+            for field, value in row.items():
+                assert isclose(value, independent["nominal_dc_w"][ref][field],
+                               rel_tol=1e-8, abs_tol=1e-12)
         if "rails" in checked:
             from module_transfer import compare_rails
 

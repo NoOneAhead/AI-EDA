@@ -39,16 +39,20 @@ mod lab;
 mod validate;
 
 pub(crate) fn sealed(name: &str) -> Res<V> {
+    sealed_record(name).map(|(record, _)| record)
+}
+pub(crate) fn sealed_record(name: &str) -> Res<(V, String)> {
     let path = catalog::root()?.join("system").join(format!("{name}.json"));
     let raw = fs::read_to_string(&path).map_err(err)?;
+    let digest = crate::fab::hash(&raw);
     ensure(
-        crate::fab::hash(&raw)
+        digest
             == fs::read_to_string(path.with_extension("sha256"))
                 .map_err(err)?
                 .trim(),
         "model digest",
     )?;
-    serde_json::from_str(&raw).map_err(err)
+    Ok((serde_json::from_str(&raw).map_err(err)?, digest))
 }
 fn numeric(x: &V, low: f64, high: f64) -> bool {
     x.as_f64().is_some_and(|f| f >= low && f <= high)

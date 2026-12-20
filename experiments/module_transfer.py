@@ -26,6 +26,63 @@ def _device(name):
     raise AssertionError(name)
 
 
+def _standard(book, digest, name, card, model, model_digest):
+    # Derive limits independently of the package's operating-mode claim.
+    assert book["schema"] == "PassiveRatings/1"
+    if name not in book["parts"]:
+        return None
+    link = book["parts"][name]
+    record = book["profiles"][link["profile"]]
+    assert link["model_sha256"] == model_digest
+    assert model["mpn"] == card["mpn"] == name
+    assert record["maker"] == card["manufacturer"]
+    assert record["package"] == card["package"] and card["package"].startswith("R")
+    assert record["url"].startswith("https://")
+    for obj in (card, model):
+        assert record["url"] in [line.split()[0] for line in obj["sources"]]
+    assert re.fullmatch("[0-9a-f]{64}", record["pdf_sha256"])
+    assert record["document"] and record["revision"] and record["pages"] and record["scope"]
+    std, ext = record["standard_w_70c"], record["extended_w_70c"]
+    params = model["parameters"]
+    assert 0 < std < ext == params["rated_w"] and record["film_max_c"] > 70
+    assert 0 < record["rated_v"] == params["rated_v"]
+    return dict(
+        profile=link["profile"], book_sha256=digest, mode="standard",
+        standard_w=std, extended_w=ext, film_max_c=record["film_max_c"],
+        pdf_sha256=record["pdf_sha256"],
+    )
+
+
+def _dissipation(tr, identities, cards, passive, values):
+    # Compute nominal heating from independent node potentials.
+    rows = {}
+    for ref, p, n, kind, ohm, rating in passive:
+        if "p70" not in identities[cards[ref]["mpn"]]:
+            continue
+        assert kind == "R"
+        limit = rating["rated_w"]
+        watts = float(abs(values[p] - values[n]) ** 2 / ohm)
+        assert 0 <= watts <= limit
+        rows[ref] = dict(dc_w=watts, limit_w=limit, margin_w=limit - watts)
+    assert bool(rows) == ("dc_p70" in tr) == ("dissipation" in tr)
+    if not rows:
+        return None
+    reported = tr["dissipation"]["nominal"]
+    assert tr["dissipation"]["scope"] and set(rows) == set(reported)
+    for ref, row in rows.items():
+        assert row.keys() == reported[ref].keys()
+        for k, value in row.items():
+            assert isclose(value, reported[ref][k], rel_tol=1e-8, abs_tol=1e-12)
+    info = tr["dc_p70"]
+    ref = info["limiting"]
+    assert info == dict(mode="standard", count=len(rows), limiting=ref,
+                        dc_w=reported[ref]["dc_w"], limit_w=reported[ref]["limit_w"])
+    assert isclose(rows[ref]["dc_w"]/rows[ref]["limit_w"],
+                   max(row["dc_w"]/row["limit_w"] for row in rows.values()),
+                   rel_tol=1e-8, abs_tol=1e-12)
+    return rows
+
+
 def _passive(card, params, limits, ref, conflicts):
     from catalog_029 import nominal
 
@@ -259,6 +316,11 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
 
     mode = t.get("tolerance", "nominal")
     records = rb.reference("library/analog/parts.json")["parts"]
+    book = None
+    if "dc_p70" in spec.get("transfer", {}):
+        path = Path("library/system/passive_ratings.json")
+        book = rb.reference(path)
+        book_digest = sha(path)
     nodes = {v for v in assignments.values() if not v.startswith("!")}
     feeds = {}
     pins, passive, amps, conflicts = set(), [], [], []
@@ -303,9 +365,13 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
         if re.fullmatch(r"[RC][0-9]{4}", card["package"]):
             assert all(p["role"] == "passive" for p in card["pins"])
             limits = records.get(name, {}).get("limits", {})
-            kind, num, rating = _passive(
-                card, model["parameters"], limits, ref, conflicts
-            )
+            params = model["parameters"]
+            if book is not None:
+                mode_record = _standard(book, book_digest, name, card, model, h)
+                if mode_record:
+                    identities[name]["p70"] = mode_record
+                    params = dict(params, rated_w=mode_record["standard_w"])
+            kind, num, rating = _passive(card, params, limits, ref, conflicts)
             p, n = mapping.values()
             if mode != "nominal":
                 tolerances[ref] = model["parameters"]["tolerance"]
@@ -523,6 +589,9 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         assert tr["rail_scope"]
         compare_rails(tr["rails"], rails)
     result = dict(status="conditional", eir_sha256=digest, rating_conflicts=conflicts)
+    power = _dissipation(tr, identities, cards, passive, dc_capture[0][1])
+    if power:
+        result["nominal_dc_w"] = power
     if rails:
         result["rails"] = rails
     assert ("rail_screen" in t) == ("rail_screen" in tr)

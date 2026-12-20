@@ -4,6 +4,7 @@ use super::*;
 use crate::{electric, erc::Role};
 use electric::board::{branches, model};
 use std::collections::BTreeMap;
+mod dissipation;
 mod endpoints;
 pub(in crate::hdi) mod screen;
 mod supply;
@@ -107,6 +108,7 @@ fn circuit(
             }
         }
     }
+    let modes = dissipation::Book::read()?;
     let analog = assembly::Book::read("analog", "AnalogParts/1")?;
     for (id, row) in ir["bom"].as_object().ok_or("E_MODULE_MODEL BOM")? {
         let mpn = text(row, "mpn")?;
@@ -177,6 +179,7 @@ fn circuit(
                     p[k] = limit.clone();
                 }
             }
+            modes.bind(&card, &model, &mut devices[mpn], &mut p)?;
             if let Some(other) = analog.parts.get(mpn)
                 && let Some(w) = other.limits["rated_w_70c"].as_f64()
                 && let Some(old) = p["rated_w"].as_f64()
@@ -254,11 +257,16 @@ fn circuit(
     ))
 }
 
-fn rating_error(c: &Value) -> String {
+fn rating_error(m: &Value, c: &Value) -> String {
     let metric = c["metric"].as_str().unwrap_or("unknown");
     let id = metric.split_once(':').map_or("fixture", |(_, id)| id);
+    let note = if metric.starts_with("power_w:") {
+        dissipation::basis(m, id)
+    } else {
+        ""
+    };
     format!(
-        "E_MODULE_LIMIT terminal={id} {metric}={} outside {}",
+        "E_MODULE_LIMIT terminal={id} {metric}={} outside {}{note}",
         c["actual"], c["range"]
     )
 }
@@ -272,7 +280,7 @@ fn solve(m: &Value, q: &Value) -> V {
         }
     })?;
     if result["status"] != "pass" {
-        return Err(rating_error(&result["checks"][0]));
+        return Err(rating_error(m, &result["checks"][0]));
     }
     Ok(result)
 }
@@ -288,7 +296,7 @@ fn display(x: f64) -> Res<f64> {
 
 pub(in crate::hdi) fn summary(t: &Value) -> Value {
     let mut out = json!({"status":t["status"],"rating_conflicts":t["rating_conflicts"].as_array().map(Vec::len)});
-    for key in ["output", "dc_v", "ac", "rails"] {
+    for key in ["output", "dc_v", "ac", "rails", "dc_p70"] {
         if let Some(value) = t.get(key) {
             out[key] = value.clone();
         }
@@ -341,9 +349,11 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
             }
         }
     }
+    let limits = dissipation::select(&m, &mut select)?;
     let dc = solve(&m, &json!({"op":"dc","select":select}))?;
     spec["electrical"] = raw.clone();
     spec["transfer"] = json!({"status":"conditional","devices":m["devices"],"rating_conflicts":m["conflicts"],"eir_sha256":dc["trace"]["input"]});
+    dissipation::report(&limits, &dc, &mut spec["transfer"])?;
     if regulated {
         let report = &mut spec["transfer"];
         report["rails"] = supply::report(&m, &loads, &dc)?;
@@ -430,8 +440,15 @@ mod tests {
             let gain = dc / 1f64.hypot(std::f64::consts::TAU * 1000. * tau);
             assert!((number(t, "dc_v").unwrap() - dc).abs() < 1e-9);
             assert!((number(&t["ac"][0], "gain_db").unwrap() - 20. * gain.log10()).abs() < 1e-8);
-            assert_eq!(t["rating_conflicts"][0]["id"], "R3");
-            assert_eq!(t["rating_conflicts"][0]["qualified"], false);
+            assert_eq!(t["rating_conflicts"], json!([]));
+            assert_eq!(t["dc_p70"]["mode"], "standard");
+            assert_eq!(t["dc_p70"]["count"], 3);
+            assert_eq!(t["dissipation"]["nominal"]["R3"]["limit_w"], 0.125);
+            assert!(
+                (number(&t["dissipation"]["nominal"]["R3"], "dc_w").unwrap() - dc * dc / 4700.)
+                    .abs()
+                    < 1e-13
+            );
             assert_eq!(t["eir_sha256"].as_str().unwrap().len(), 64);
             constrain(&mut spec, &q["common"]).unwrap();
             spec["detail"] = json!(true);
@@ -546,6 +563,64 @@ mod tests {
     }
 
     #[test]
+    fn standard_power_bound_blocks_nominal_and_corner_loads() {
+        let mut q = request("ladder", "IN");
+        let b = &mut q["brief"];
+        b["instances"] = json!([b["instances"][0],
+            {"id":"feed","mpn":"CRCW080533R0FKEA","bind":{"1":"IN","2":"OUT"}},
+            {"id":"shunt","mpn":"CRCW08051K00FKEA","bind":{"1":"OUT","2":"GND"}}]);
+        b["electrical"] = json!({"input":"IN","output":"OUT","bias_v":3.0,"source_ohm":2.,"load_ohm":5.,"dc_v":[0.,1.]});
+        let why = crate::edit::error(&compile(&q).unwrap_err());
+        assert_eq!(why["violation"]["metric"], "power_w:feed", "{why}");
+        assert_eq!(why["violation"]["basis"], "standard_p70");
+        let watts = 9. * 33. / (35_f64 + 1. / (1. / 5. + 1. / 1000.)).powi(2);
+        assert!((number(&why["violation"], "actual").unwrap() - watts).abs() < 1e-10);
+        q["brief"]["electrical"]["bias_v"] = json!(2.455);
+        let tr = compile(&q).unwrap();
+        let transfer = &tr["transfer"];
+        assert_eq!(transfer["dc_p70"]["limiting"], "feed");
+        let mut spoof = tr.clone();
+        constrain(&mut spoof, &q["common"]).unwrap();
+        spoof["detail"] = json!(true);
+        assert_eq!(rebuild(&spoof).unwrap(), spoof);
+        spoof["transfer"]["devices"]["CRCW080533R0FKEA"]["p70"]["mode"] = json!("extended");
+        let rebuilt = rebuild(&spoof).unwrap();
+        assert_ne!(rebuilt, spoof);
+        assert_eq!(
+            rebuilt["transfer"]["devices"]["CRCW080533R0FKEA"]["p70"]["mode"],
+            "standard"
+        );
+        q["brief"]["electrical"]["tolerance"] = json!("corners");
+        let why = crate::edit::error(&compile(&q).unwrap_err());
+        assert_eq!(why["corner"]["low"], json!(["feed", "shunt"]));
+        assert_eq!(why["violation"]["basis"], "standard_p70");
+        q["brief"]["electrical"]["bias_v"] = json!(2.4);
+        assert!(compile(&q).is_ok());
+        q["brief"]["electrical"]["p70"] = json!("extended");
+        assert!(compile(&q).is_err());
+    }
+
+    #[test]
+    fn serialized_excitation_and_limits_preserve_the_declared_bits() {
+        let v = 10.892101332186005_f64;
+        let mut q = request("ladder", "IN");
+        for bits in v.to_bits() - 128..=v.to_bits() + 128 {
+            let value = f64::from_bits(bits);
+            q["brief"]["electrical"]["bias_v"] = json!(value);
+            q["brief"]["electrical"]["dc_v"] = json!([value, value]);
+            let encoded = serde_json::to_string(&q).unwrap();
+            let restored = crate::hdi::wire::decode(&encoded, false).unwrap();
+            assert_eq!(
+                restored["brief"]["electrical"]["bias_v"]
+                    .as_f64()
+                    .unwrap()
+                    .to_bits(),
+                bits
+            );
+            assert_eq!(restored, q);
+        }
+    }
+    #[test]
     fn continuous_screen_reconstructs_thevenin_peak_and_reopens() {
         let mut q = request("ladder", "IN");
         let b = &mut q["brief"];
@@ -556,15 +631,20 @@ mod tests {
         fixture["ac"] = json!([]);
         fixture["bias_v"] = json!((4_f64 * 33.165 * 0.2500005).sqrt());
         fixture["tolerance"] = json!("corners");
+        let previous = crate::edit::error(&compile(&q).unwrap_err());
+        assert_eq!(previous["violation"]["basis"], "standard_p70");
+        q["brief"]["electrical"]["bias_v"] = json!((4_f64 * 33.165 * 0.12500025).sqrt());
         assert!(compile(&q).is_ok());
         q["brief"]["electrical"]["tolerance"] = json!("interval");
         let why = crate::edit::error(&compile(&q).unwrap_err());
         assert_eq!(why["violation"]["metric"], "power_w:R1", "{why}");
         assert!((why["interior"]["values_si"]["R1"].as_f64().unwrap() - 33.165).abs() < 1e-9);
         q["brief"]["electrical"]["bias_v"] = json!(5.);
+        assert!(compile(&q).is_err());
+        q["brief"]["electrical"]["bias_v"] = json!(4.);
         let mut spec = compile(&q).unwrap();
         let r = &spec["transfer"]["corners"]["interval"]["power"]["R1"];
-        assert!((r["peak_w"].as_f64().unwrap() - 25. / (4. * 33.165)).abs() < 1e-12);
+        assert!((r["peak_w"].as_f64().unwrap() - 16. / (4. * 33.165)).abs() < 1e-12);
         constrain(&mut spec, &q["common"]).unwrap();
         spec["detail"] = json!(true);
         let saved: Value = serde_json::from_str(&spec.to_string()).unwrap();

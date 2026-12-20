@@ -379,5 +379,77 @@
     "document_sha256": "6a796f4857d65d6cf2c67ea2b7d43c59896e9fb96f831b787b11ef54b46f3a36",
     "manufacturer_url": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_commercial_general_en.pdf",
     "page": 37
+  },
+  "CRCW08053K30FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "38091a8799f089bec8763a21d21cc3e25e2b31c562c8efdcc430159a4e83a185"
+  },
+  "CRCW08053K90FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "38091a8799f089bec8763a21d21cc3e25e2b31c562c8efdcc430159a4e83a185"
+  },
+  "CRCW08056K80FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "38091a8799f089bec8763a21d21cc3e25e2b31c562c8efdcc430159a4e83a185"
   }
 }

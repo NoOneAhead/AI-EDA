@@ -1,0 +1,66 @@
+{
+  "schema": "PassiveRatings/1",
+  "profiles": {
+    "d12-e3": {
+      "maker": "Vishay",
+      "package": "R0805",
+      "series": "D12/CRCW0805 e3",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "document": "20035",
+      "revision": "14-Apr-2026",
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "pdf_sha256": "38091a8799f089bec8763a21d21cc3e25e2b31c562c8efdcc430159a4e83a185",
+      "rated_v": 150,
+      "film_max_c": 155,
+      "standard_w_70c": 0.125,
+      "extended_w_70c": 0.25,
+      "scope": "P70 only while the assembled film stays within its temperature limit. Standard and extended modes allow different resistance drift. No high-temperature derating, board thermal or pulse approval."
+    }
+  },
+  "parts": {
+    "CRCW080510K0FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "1b92c30a68446baf509e6c4c0219c2142836c1b1dce0b8471864fc06236bfdc0"
+    },
+    "CRCW08051K00FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "42a25aa6a9e4556af4d5274fddbda630cd11b1f66bde6508d10a5c7783dc348e"
+    },
+    "CRCW08051K80FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "8ceae7bdad827628c9c385df8ec33031de50f5bb8ad9ada144cf4c505ad71d6e"
+    },
+    "CRCW08052K20FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "fe063b11b4182449d0ab8aad87b8596c1210ca598a61e695167b124ffd474024"
+    },
+    "CRCW0805330RFKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "de61ab78ea9e18ec191e94fef978316af5f92f931f08feffc43d3c9064b84062"
+    },
+    "CRCW080533R0FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "d2cfb7e6f7f932c88cf09538555ef2b341e93fb47c28908bc629aa01a1c653d5"
+    },
+    "CRCW08053K30FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "9e49e1ca5058cca0c253b950b27aa6d3836e92e93fa4e00feafbd5a363059250"
+    },
+    "CRCW08053K90FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "0527508b50029ed39c3484c63b8f63e3525c4276db959544e9a9e77fbd332c45"
+    },
+    "CRCW08054K70FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "24dd387fee4d4749263f0f102d8be52e34d2cd8034fc9fc2073425376826570d"
+    },
+    "CRCW08056K80FKEA": {
+      "profile": "d12-e3",
+      "model_sha256": "4629665f149b4bf539d61168da8443864724ec1e359f7e3f82b3734bc94e8c1b"
+    }
+  }
+}

@@ -79,8 +79,9 @@ fn interval(m: &Value, t: &Transfer, trial: &Corners) -> V {
                 .collect::<Vec<_>>()
                 .join(",");
             return Err(format!(
-                "E_MODULE_LIMIT terminal={id} power_w:{id}={watts} outside [0,{}] interior={point}",
-                peak.limit
+                "E_MODULE_LIMIT terminal={id} power_w:{id}={watts} outside [0,{}] interior={point}{}",
+                peak.limit,
+                dissipation::basis(m, id)
             ));
         }
         dissipation[id] = json!({"peak_w":display(watts)?,"ohm":display(peak.ohm)?,
@@ -145,7 +146,7 @@ pub(super) fn measure(
         &t.output,
         &frequencies,
         t.tolerance == Tolerance::Interval,
-        rating_error,
+        |e| rating_error(m, e),
     )
     .map_err(|e| match e.split_whitespace().next() {
         Some("E_MODULE_LIMIT" | "E_TIMEOUT" | "E_BUDGET" | "E_MODULE_UNRESOLVED") => e,

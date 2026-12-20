@@ -29,6 +29,7 @@ mod sheet;
 mod spread;
 mod usb;
 mod usb_repair;
+pub(crate) mod wire;
 pub use session::Session;
 pub(crate) mod cam;
 mod physics;
@@ -139,7 +140,7 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
     };
     require(s.len() <= 33554432, "input limit")?;
     query(
-        &serde_json::from_str(&s).map_err(|e| format!("E_ARGUMENT {e}"))?,
+        &wire::decode(&s, false).map_err(|e| format!("E_ARGUMENT {e}"))?,
         out,
     )
 }

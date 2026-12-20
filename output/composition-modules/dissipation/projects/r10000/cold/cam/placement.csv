@@ -1,0 +1,4 @@
+ref,x_um,y_um,face,ccw_after_mirror
+feed,9425,11695,T,0
+io_J,5000,14000,T,90
+shunt,9200,14295,T,90
