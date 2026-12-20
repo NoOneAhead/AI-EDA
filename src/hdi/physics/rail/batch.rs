@@ -13,6 +13,7 @@ pub(in crate::hdi) struct Scope<'a> {
     board: &'a Board,
     runs: &'a [Run],
     nets: Mutex<Networks>,
+    pub(super) heat: crate::physics::HeatPool,
 }
 
 impl<'a> Scope<'a> {
@@ -21,6 +22,7 @@ impl<'a> Scope<'a> {
             board,
             runs,
             nets: Mutex::default(),
+            heat: crate::physics::HeatPool::default(),
         }
     }
 
