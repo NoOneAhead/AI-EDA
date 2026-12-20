@@ -30,9 +30,15 @@ pub(super) fn condition(
     let vdd = parse::<usize>(&pins["vdd"])?;
     let gnd = parse::<usize>(&pins["gnd"])?;
     let host = text(&old["design"]["trace"]["mux"], "controller")?;
+    let bus = design["source"]["composition"]
+        .get("spi_groups")
+        .map(|v| parse::<usize>(&v[channel - 1]))
+        .transpose()?
+        .unwrap_or(0);
+    let data_role = analog::bank_id("SDATA", bus);
     let host_sink = c.ordinal(&format!(
         "{host}.{}",
-        text(&design["port"]["roles"]["SDATA"], "pin")?
+        text(&design["port"]["roles"][&data_role], "pin")?
     ))?;
     let origin = &cond["loads"][0]["source"];
     let header = json!({"source":origin,"sink":["AUR.4","AUR.1"],"voltage_v":vin,"amps":input});
@@ -279,7 +285,8 @@ pub(in crate::hdi) fn check(target: &Value, conditions: &Value, result: &Value) 
     let channels = target["channels"].as_u64().unwrap_or(2) as usize;
     require(
         n >= 2
-            && matches!(channels, 2 | 4)
+            && (2..=8).contains(&channels)
+            && channels.is_multiple_of(2)
             && n.checked_add(3 + channels + channels / 2) == Some(tc.len())
             && tc.len() == terms.len(),
         "combined load count",

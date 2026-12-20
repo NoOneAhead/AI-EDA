@@ -62,6 +62,7 @@ fn port_summary(d: &Value, answer: &mut Value) {
 }
 
 fn cooling_summary(d: &Value, answer: &mut Value) {
+    carrier::mixed::summarize_buses(d, answer);
     brief::modules::transfer::shunt::summarize(&d["port"], answer);
     if let Some(copper) = d["source"].get("copper_um") {
         let mut stock = json!({"copper_um":copper,"supplier_verified":false});

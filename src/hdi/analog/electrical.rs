@@ -164,7 +164,7 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
             && a.parameters["reference"] == "VDD"
             && f.parameters["output_v"] == v
             && (r.logic_v - v).abs() < 1e-9
-            && (r.channels == 2 || (r.embedded && r.channels == 4)),
+            && (r.channels == 2 || (r.embedded && matches!(r.fanout(), 2 | 4))),
         "ADC bits, channel count or logic level",
     )?;
     require(
@@ -219,9 +219,10 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     // The receiver and all inactive converters share the SDATA test load.
     // CS and SCLK are driven by the host.
     let sdata_ma = 0.2;
-    let leak = number(&a.limits, "sdata_off_leak_ua")? * (channels - 1.);
+    let inactive = r.fanout() as f64 - 1.;
+    let leak = number(&a.limits, "sdata_off_leak_ua")? * inactive;
     let [min_duty, max_duty] = bounds(&a.limits, "duty_pct")?;
-    let off = number(&a.limits, "sdata_off_cap_pf")? * (channels - 1.);
+    let off = number(&a.limits, "sdata_off_cap_pf")? * inactive;
     require(
         min_duty <= 50.
             && max_duty >= 50.

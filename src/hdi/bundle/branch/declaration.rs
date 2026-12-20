@@ -230,7 +230,7 @@ fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
 // identical. Compare the solved role bindings, not the requested ports.
 fn port_changes(a: &Value, b: &Value) -> Option<Value> {
     let mut delta = json!({});
-    for field in ["unit", "config", "hz"] {
+    for field in ["unit", "config", "hz", "buses"] {
         if a[field] != b[field] {
             delta[field] = json!({"before":a[field],"after":b[field]});
         }

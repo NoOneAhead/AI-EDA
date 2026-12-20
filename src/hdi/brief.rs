@@ -620,6 +620,7 @@ fn execute(
             ans["adc_mpn"] = d["adc"].clone();
             let p = &d["port"];
             ans["port"] = json!({"unit":p["unit"],"divider":p["divider"],"hz":p["hz"],"adc":d["adc"],"timing":d["spi_screen"]["status"],"setup_before_pcb_ns":d["spi_screen"]["min_setup_before_pcb_ns"]});
+            carrier::mixed::summarize_buses(&d, &mut ans);
             ans["evidence_gaps"] = d["holds"].clone();
             if let Some(bus) = p.get("can") {
                 ans["evidence_gaps"]

@@ -2023,6 +2023,16 @@ def _tree_evidence(root, probes):
     return results
 
 
+def verify_reconnect_budget(a, b, event):
+    for trial in event["trials"]:
+        assert sum(x["used"] for x in trial["steps"]) == trial["expanded"]
+        assert sum(trial["counts"].values()) == trial["expanded"] <= 350_000
+        assert len(trial["steps"]) <= 32 and max(trial["counts"].values()) <= a["board"]["budget"]
+    for net, count in a["counts"].items():
+        assert b["counts"][net] == count + sum(t["counts"].get(net, 0) for t in event["trials"])
+    assert sum(b["counts"].values()) == b["expanded"]
+
+
 def _check_repair_baseline(root, probes):
     """Compare the two saved failures with the same placement before probe insertion."""
     old = Path("output/composition-modules/joint")
@@ -2046,13 +2056,7 @@ def _check_repair_baseline(root, probes):
         assert event["stage"] == "reconnect" and event["initial"]["open"] == a["open"]
         assert b["open"] == event["open"] == [] and event["trials"][-1]["accepted"]
         assert event["board"] == a["key"] == b["key"] == before["cases"][key]["board"]
-        for trial in event["trials"]:
-            assert sum(x["used"] for x in trial["steps"]) == trial["expanded"]
-            assert sum(trial["counts"].values()) == trial["expanded"] <= 350_000
-            assert len(trial["steps"]) <= 32 and max(trial["counts"].values()) <= a["board"]["budget"]
-        for net, count in a["counts"].items():
-            assert b["counts"][net] == count + sum(t["counts"].get(net, 0) for t in event["trials"])
-        assert sum(b["counts"].values()) == b["expanded"]
+        verify_reconnect_budget(a, b, event)
         left, right = [{r["net"]: r for r in s["routes"]} for s in (a, b)]
         assert all(left[n] == right[n] for n in a["board"]["rules"]["priority"])
 
@@ -2985,6 +2989,9 @@ def two_face_check(root, api):
     if plan.get("component_values") or plan.get("series_values"):
         import module_values
         return module_values.audit(root, api)
+    if plan.get("spi_buses"):
+        from module_buses import audit
+        return audit(root, api)
     if plan.get("two_sheet_shunts"):
         import module_capture
         return module_capture.bridge_audit(root, api)

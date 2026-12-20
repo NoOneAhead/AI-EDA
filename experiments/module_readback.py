@@ -232,11 +232,22 @@ def declarations(brief, live, *, attached=False):
 
 def explicit_trees(board, routes, nets, library, channels):
     """Check endpoint continuity directly, without requiring CAM or accepting same-XY layer jumps."""
+    assert len(board["copper"]) == 2 and not board["planes"]
+    return outer_trees(board, routes, nets, library, channels)
+
+
+def outer_trees(board, routes, nets, library, channels):
+    """Check only external trace trees. Plane connectivity needs separate artwork review."""
     from collections import defaultdict
     from compose_review_050 import poses
 
     points, assignment, _ = poses(board, library, channels)
-    assert len(board["copper"]) == 2 and not board["planes"]
+    last = len(board["copper"])
+    planes = set(board["planes"].values())
+    assert (last == 2 and not planes) or (
+        last == 4 and set(board["planes"]) == {"2", "3"} and len(planes) == 2
+    )
+    assert planes <= nets.keys()
     assert {pin: n for n, pins in nets.items() for pin in pins} == assignment
     through = set()
     for part in board["parts"]:
@@ -247,6 +258,8 @@ def explicit_trees(board, routes, nets, library, channels):
     assert len(routes) == len(nets) and {r["net"] for r in routes} == set(nets)
     failed = []
     for r in routes:
+        if r["net"] in planes:
+            continue
         graph = defaultdict(set)
 
         def connect(a, b):
@@ -257,12 +270,12 @@ def explicit_trees(board, routes, nets, library, channels):
             node = (*points[pin], 1)
             graph.setdefault(node, set())
             if pin in through:
-                connect(node, (*points[pin], 2))
+                connect(node, (*points[pin], last))
         for via in r["vias"]:
-            assert via["first"] == 1 and via["last"] == 2 and via["drill"] == "through"
-            connect((*via["at"], 1), (*via["at"], 2))
+            assert via["first"] == 1 and via["last"] == last and via["drill"] == "through"
+            connect((*via["at"], 1), (*via["at"], last))
         for a, b, layer in r["lines"]:
-            assert layer in (1, 2) and a != b
+            assert layer in (1, last) and a != b
             connect((*a, layer), (*b, layer))
         if r.get("probe"):
             point, layer = r["probe"]

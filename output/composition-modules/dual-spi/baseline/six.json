@@ -1,0 +1,1 @@
+{"reply":{"code":"E_HDI","error":"E_HDI shared rails or select count","hint":"Check the referenced declaration, identifiers and units","location":null,"status":"error"},"cost":{"seconds":0.036261299974285066,"input_bytes":1538,"input_tokens":559,"output_bytes":160,"output_tokens":37},"input_sha256":"4d26288cc08d7b73ac0a023d1b92f91663b9a6d606a3224a1013b336c4a6e215"}

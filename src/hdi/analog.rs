@@ -46,6 +46,19 @@ struct Request {
     // Only the internal module caller can supply shared rails and SPI.
     #[serde(skip)]
     embedded: bool,
+    // Assigned by the checked controller graph, never from a stand-alone request.
+    #[serde(skip)]
+    spi_groups: Vec<usize>,
+}
+
+impl Request {
+    fn fanout(&self) -> usize {
+        if self.spi_groups.is_empty() {
+            return self.channels;
+        }
+        let first = self.spi_groups.iter().filter(|&&n| n == 0).count();
+        first.max(self.spi_groups.len() - first)
+    }
 }
 
 pub(in crate::hdi) fn bank_id(prefix: &str, pair: usize) -> String {
@@ -154,6 +167,7 @@ fn topology(book: &Book, review: &Value, r: &Request) -> Res<Assembly> {
                 Assignment::ordered(&pair),
             )?;
         }
+        let bus = r.spi_groups.get(n - 1).copied().unwrap_or(0);
         a.add(
             book,
             &format!("U{n}"),
@@ -162,9 +176,9 @@ fn topology(book: &Book, review: &Value, r: &Request) -> Res<Assembly> {
                 adc,
                 &[
                     ("vdd", "VREF"),
-                    ("sdata", "SDATA"),
+                    ("sdata", &bank_id("SDATA", bus)),
                     ("cs_n", &cs),
-                    ("sclk", "SCLK"),
+                    ("sclk", &bank_id("SCLK", bus)),
                     ("gnd", "GND"),
                     ("vin", &out),
                 ],
@@ -409,8 +423,23 @@ fn solve(
 pub(super) fn recheck_sensor(q: &Value, board: &Board, routes: &[Run]) -> V {
     precision::sensor::replay(q, board, routes)
 }
-pub(super) fn module(q: &Value, project: Option<[f64; 2]>) -> V {
+pub(super) fn valid_groups(channels: usize, buses: &[usize]) -> bool {
+    if buses.is_empty() {
+        return matches!(channels, 2 | 4);
+    }
+    buses.len() == channels
+        && buses.as_chunks::<2>().0.iter().all(|x| x[0] == x[1])
+        && (0..2).all(|i| matches!(buses.iter().filter(|&&b| b == i).count(), 2 | 4))
+        && buses.iter().all(|&b| b < 2)
+}
+
+pub(super) fn module(q: &Value, project: Option<[f64; 2]>, buses: &[usize]) -> V {
     let mut r: Request = parse(q)?;
+    require(
+        valid_groups(r.channels, buses),
+        "invalid paired ADC grouping",
+    )?;
+    r.spi_groups = buses.to_vec();
     r.project = project;
     r.embedded = true;
     require(

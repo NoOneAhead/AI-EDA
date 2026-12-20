@@ -357,6 +357,7 @@ mod tests {
         let lib = library().unwrap();
         let option = &old["options"][0];
         let (c, d) = compile(&q, &old, option, &lib).unwrap();
+        assert!(d["port"].get("buses").is_none());
         assert_eq!(d["port"]["attachment"]["signals"]["TX"], "uart.TX");
         assert_eq!(d["port"]["attachment"]["signals"]["DIR"], "gpio.IO");
         assert_eq!(c.interface["module_loads"].as_array().unwrap().len(), 3);

@@ -309,7 +309,14 @@ fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: 
 // A via can terminate a single surface escape at an internal plane. Move
 // along the existing ray only, leaving its pad and angle intact. The caller
 // checks all openings, drills, and connectivity before keeping a trial.
-fn plane_escape(b: &Board, r: &Run, i: usize, arm: (usize, Pt, usize), out: &mut Vec<Run>) {
+fn plane_escape(
+    b: &Board,
+    r: &Run,
+    i: usize,
+    arm: (usize, Pt, usize),
+    checked_power: bool,
+    out: &mut Vec<Run>,
+) {
     let (edge, pin, layer) = arm;
     let via = &r.vias[i];
     if b.plane(&r.net).is_none()
@@ -323,7 +330,7 @@ fn plane_escape(b: &Board, r: &Run, i: usize, arm: (usize, Pt, usize), out: &mut
         || !via.nfp.is_empty()
         || r.probe.is_some()
         || !r.width_um.is_empty()
-        || b.d.rules.power.is_some()
+        || (!checked_power && b.d.rules.power.is_some())
     {
         return;
     }
@@ -336,12 +343,57 @@ fn plane_escape(b: &Board, r: &Run, i: usize, arm: (usize, Pt, usize), out: &mut
         if step > b.d.gap {
             continue;
         }
-        let at = via.at.plus(Pt(x.signum() * step, y.signum() * step));
-        let mut trial = r.clone();
-        trial.vias[i].at = at;
-        set_end(&mut trial.lines[edge], via.at, at);
-        out.push(trial);
+        for delta in [step, -step] {
+            if delta < 0 && (!checked_power || x.abs().max(y.abs()) - step < b.d.grid) {
+                continue;
+            }
+            let at = via.at.plus(Pt(x.signum() * delta, y.signum() * delta));
+            let mut trial = r.clone();
+            trial.vias[i].at = at;
+            set_end(&mut trial.lines[edge], via.at, at);
+            out.push(trial);
+        }
     }
+}
+
+// A complete plane carries the rest of this connection. Move a lone
+// through-via along its incident leg without moving the remote anchor.
+// A nearby land may face either end, so consider both signs of the gap.
+pub(super) fn plane_taps(b: &Board, r: &Run, issues: &slot_guard::Openings) -> Vec<(Run, Pt, Pt)> {
+    if b.n() != 4
+        || b.plane(&r.net).is_none()
+        || b.d.locked.contains(&r.net)
+        || r.probe.is_some()
+        || r.lines.len() + r.vias.len() > 384
+    {
+        return Vec::new();
+    }
+    let mut taps = vec![];
+    for (i, v) in r.vias.iter().enumerate() {
+        if !issues.slits.iter().any(|&(l, p)| {
+            Shape::circle(v.at, v.pad(l)).too_close(Shape::circle(p, 0), b.d.gap + 1)
+        }) {
+            continue;
+        }
+        let mut edges = r
+            .lines
+            .iter()
+            .copied()
+            .enumerate()
+            .filter_map(|(j, e)| opposite(e, v.at).map(|p| (j, p, e.2)));
+        if let (Some(arm), None) = (edges.next(), edges.next()) {
+            let mut proposals = vec![];
+            plane_escape(b, r, i, arm, true, &mut proposals);
+            for candidate in proposals {
+                let to = candidate.vias[i].at;
+                taps.push((candidate, v.at, to));
+                if taps.len() >= 64 {
+                    return taps;
+                }
+            }
+        }
+    }
+    taps
 }
 
 // Near a second trace, the admissible interval can lie entirely
@@ -460,7 +512,7 @@ fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
                 .filter_map(|(j, e)| opposite(e, origin).map(|p| (j, p, e.2)))
                 .collect();
             if private && let [arm] = incident[..] {
-                plane_escape(b, r, i, arm, &mut out);
+                plane_escape(b, r, i, arm, false, &mut out);
             }
             if incident.len() > 2 {
                 junction(b, r, i, &incident, &mut out);
