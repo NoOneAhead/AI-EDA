@@ -10,9 +10,20 @@ import module_capture as capture
 import module_trials as trials
 
 
-def crossover(root, api, old, new):
+def inputs(api, stacked):
+    if stacked:
+        from module_values import series_changes
+
+        return {
+            "quad": api.second_bank(read("examples/composition/request.json")),
+            "change_both": series_changes()[0]["change_both"],
+        }
     cases = capture.thermal_plan(api)[0]
-    sample = ("quad30", "heavy30")
+    return {k: cases[k] for k in ("quad30", "heavy30")}
+
+
+def crossover(root, api, old, new, *, stacked=False):
+    cases = inputs(api, stacked)
     folder = root / "pairs"
     bpe = hw.tokenizer()
     assert bpe is not None
@@ -24,9 +35,11 @@ def crossover(root, api, old, new):
     plan = dict(
         frozen=frozen,
         tokenizer=bpe.name,
-        inputs={k: sha256(enc(cases[k])).hexdigest() for k in sample},
+        inputs={k: sha256(enc(cases[k])).hexdigest() for k in cases},
         order=["prior", "next", "next", "prior"],
     )
+    if stacked:
+        plan["stacked"] = True
     if not folder.exists():
         save(folder / "freeze.json", plan)
     assert read(folder / "freeze.json") == plan
@@ -55,8 +68,10 @@ def crossover(root, api, old, new):
         )
 
     for seq, kind in enumerate(plan["order"]):
-        for name in sample:
+        for name in cases:
             project(name, kind, seq)
+    if stacked:
+        _fields(root, api, dict(prior=old, next=new))
 
 
 def _hashes(folder):
@@ -75,7 +90,13 @@ def _compare(a, b, key, deltas):
     if isinstance(a, dict):
         assert a.keys() == b.keys(), key
         for field in a:
-            _compare(a[field], b[field], field, deltas)
+            # This map is indexed by physical pad, with the unit on the
+            # owning field. Retain the same per-voltage tolerance.
+            label = field
+            if key == "bias_port_offset_v":
+                assert type(a[field]) is float
+                label = key
+            _compare(a[field], b[field], label, deltas)
     elif isinstance(a, list):
         for x, y in zip(a, b, strict=True):
             _compare(x, y, key, deltas)
@@ -144,16 +165,14 @@ def _row(folder, api, q, frozen):
 
 
 def pairs(root, api):
-    cases = capture.thermal_plan(api)[0]
     folder = root / "pairs"
     plan = read(folder / "freeze.json")
+    cases = inputs(api, plan.get("stacked", False))
     before, after = [plan["frozen"][k] for k in ("prior", "next")]
     assert before["executable"] != after["executable"]
     assert before | {"executable": after["executable"]} == after
     assert plan["order"] == ["prior", "next", "next", "prior"]
-    assert plan["inputs"] == {
-        k: sha256(enc(cases[k])).hexdigest() for k in ("quad30", "heavy30")
-    }
+    assert plan["inputs"] == {k: sha256(enc(cases[k])).hexdigest() for k in cases}
     results = {}
     for k in plan["inputs"]:
         runs = [folder / str(i) / k for i in range(4)]
@@ -225,6 +244,8 @@ def full(root, api, baseline):
 
 def audit(root, api):
     result = pairs(root, api)
+    if read(root / "pairs/freeze.json").get("stacked") is True:
+        return dict(pairs=result, fields=_fields(root, api))
     checked = capture.thermal_audit(root / "full", api)
     comparison = full(root, api, root.parent / "thermal-copper")
     for k in result:
@@ -232,3 +253,80 @@ def audit(root, api):
             left = root / "pairs" / str(i) / k / "package"
             assert _hashes(left) == _hashes(folder / k / "package")
     return dict(pairs=result, comparison=comparison, checks=checked)
+
+
+def _fields(root, api, programs=None):
+    """Replay the delivered peak with an independent CAM-built conductance matrix."""
+    import gzip
+    import json
+    import module_heat as heat
+
+    folder = root / "pairs"
+    plan = read(folder / "freeze.json")
+    bpe = hw.tokenizer() if programs else None
+    checks = {}
+    for name in plan["inputs"]:
+        points = {}
+        for i, method in enumerate(("prior", "next")):
+            direct = method == "next"
+            frozen = plan["frozen"][method]
+            p = folder / str(i) / name
+            package = p / "package"
+            live = read(package / "design.json")
+            rows = read(package / "review.json")["power"]["cases"]
+            idx = max(range(len(rows)), key=lambda j: rows[j]["rise_k"])
+            c = live["mixed_cases"]["cases"][idx]["conditions"]
+            q = dict(heat.request(live, idx, c), detail=True, joule_map=True)
+            assert len(q["board"]["copper"]) == 4 and c["heat_model"] == "slices"
+            binding = dict(
+                case=idx,
+                input_sha256=sha256(enc(q)).hexdigest(),
+                engine=frozen["executable"],
+                receipt=sha(package / "receipt.json"),
+            )
+            spec = p / "heat.json"
+            wire = p / "heat.json.gz"
+            if programs and not spec.exists():
+                exe = programs[method]
+                assert api.fingerprint(exe) == frozen
+                x, cost = api.measure(exe, q, None, bpe)
+                assert api.fingerprint(exe) == frozen
+                wire.write_bytes(gzip.compress(enc(x), mtime=0))
+                save(spec, dict(**binding, cost=cost, response_sha256=sha(wire)))
+            record = read(spec)
+            assert all(record[k] == v for k, v in binding.items())
+            assert sha(wire) == record["response_sha256"]
+            x = json.loads(gzip.decompress(wire.read_bytes()))
+            assert x["board"] == live["key"]
+            assert not x["qualified"] and not x["measured"] and not x["mesh_qualified"]
+            assert x["converged"] and abs(x["balance_w"]) < 1e-7
+            assert (
+                x["thermal"].get("method") == "nested_dissection_cholesky"
+            ) == direct
+            assert x["thermal"]["residual_inf"] <= 1e-10
+            assert abs(x["max_rise_k"] - rows[idx]["rise_k"]) < 1e-6
+            # Rebuild from the submitted copper, not from an exported matrix.
+            refs = [
+                heat.solve(package, q, x, j) for j in ([8, 16, 32] if direct else [8])
+            ]
+            assert refs[0]["same_cell"] and abs(refs[0]["delta_k"]) < 1e-5
+            assert all(
+                r["within_rise_limit"] and abs(r["balance_w"]) < 1e-7 for r in refs
+            )
+            for r in refs:
+                del r["seconds"]
+            points[method] = dict(
+                case=idx, peak_k=x["max_rise_k"], cells=x["thermal"]["nodes"], refs=refs
+            )
+            if programs:
+                print(
+                    name,
+                    method,
+                    idx,
+                    [round(r["delta_k"], 8) for r in refs],
+                    flush=True,
+                )
+        assert points["prior"]["case"] == points["next"]["case"]
+        assert points["prior"]["cells"] == points["next"]["cells"]
+        checks[name] = points
+    return checks

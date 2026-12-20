@@ -40,3 +40,32 @@
 $env:PYTHONPATH = "build/gerberparser;build/em19/independent;experiments"
 python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/thermal-solver
 ```
+
+## 四层板与跨层导热
+
+在两层网格的基础上，[同一求解器](../src/physics/grid/separator.rs)支持 4、6、8 张对齐网格。每个外表面网格都要有正散热系数，内层允许为零。四层及以上须有完整的相邻层垂直导热通路。原有节点数、短边、长宽比、预算计量和缓存限制保持不变，另外限制节点总数乘以层数平方不超过 3,000,000。非相邻跨层连接、缺少垂直通路或超出规模时保留通用迭代法。没有共享载荷、反馈温度或收敛判定。
+
+[四层交叉复验](../output/composition-modules/stacked-thermal/pairs/freeze.json)使用相同的 353 份库数据。旧程序 `1bbea93cde2fc2007dc0594c2c81b82747bf2bcaa3831ed597b4c0f4a2bfb86d`，新程序 `7388398c38c1849b81eddee122ab6df74522abc0c61e29740c3be76eaeb085c5`。顺序为旧、新、新、旧。每次各一条 `hardware_project` 简报。四通道为 60 器件、37 网，双支路板含 CAN 与 RS-485，共 58 器件、38 网。共八次交付，每份均通过结构、几何、制造窗口、装配、探测与 CAM 独立检查。重复运行同一程序，每个包的 26 个文件逐字节一致。跨程序只变更 review.json 和 receipt.json，修订、原理图、PCB、器件、走线和制造文件相同。
+
+|整板简报均值|字节|Token|墙钟秒|采样 CPU 秒|峰值内存 MiB|另计独立复核秒|
+|---|---:|---:|---:|---:|---:|---:|
+|四通道|2,546|884 → 883|153.23 → 153.20|284.39 → 267.26|220.8 → 247.8|7.82 → 8.86|
+|双支路改值|3,805|1,292 → 1,296|75.61 → 73.21|177.41 → 151.02|222.4 → 251.2|7.48 → 7.50|
+
+按 o200k_base 合计请求和应答。并行回归期间整板 CPU 均值分别减少 6.0% 和 14.9%，墙钟收益很小，内存增加约 27–29 MiB。只有两次独立运行，不能外推到所有四层设计。另对最高温升工况逐项导出热源和解，每种程序每板一次。单独冷算四通道 CPU 从 25.02 增至 28.80 秒，双支路从 36.72 降至 15.97 秒。该调用还包含电气求解、热源导出与序列化，不能当作单独的矩阵分解时间。
+
+|详细调用|字节|Token|墙钟秒|最热工况索引|网格节点|新程序温升 K|
+|---|---:|---:|---:|---:|---:|---:|
+|[四通道](../output/composition-modules/stacked-thermal/pairs/1/quad/heat.json)|1,079,100 → 1,079,316|611,335 → 611,382|26.95 → 33.21|5|73,216|16.127371|
+|[双支路](../output/composition-modules/stacked-thermal/pairs/1/change_both/heat.json)|1,129,518 → 1,129,896|644,053 → 644,248|49.07 → 16.46|3|77,760|22.649285|
+
+以 Gerber 和钻孔独立重建导热矩阵，使用原工况的热源、铜耗与边界条件。两程序的同网格热点与独立解落在相同单元，最大差小于 1.44×10⁻⁷ K。所有工况跨程序的最大温升差小于 1.54×10⁻⁷ K，电压差小于 6.51×10⁻¹³ V。带中间节点的电阻支路把电位单位写在 `bias_port_offset_v` 映射上。最初比较器把焊盘键 `lead.1` 当成未知单位，现按所属映射使用原 10⁻⁹ V 阈值，保留对未知量和越限的拒绝。
+
+相同 0.5 mm 网格下，铜面采样从每格 8×8 加密到 16×16、32×32 后，四通道的独立温升变化 −0.173 K、−0.270 K，双支路变化 +0.186 K、+0.052 K。这部分离散误差、材料和散热边界仍需验证。六层、八层仅做数值测试，实物温度、额定与认证均未知。未增加冻结公开题得分。
+
+本轮复用既有批处理、误差检查、工艺复核和独立导热求解。Rust 通用逻辑 +32/−10 行，测试 +78/−4 行，板型专用 0 行。Python 验证 +107/−9 行。完整 Rust 回归通过 902 项，按原配置忽略 1 项。已有两层归档也完成复验。重做时在 [module_operator.crossover](../experiments/module_operator.py) 传入全新目录、`composition`、前后程序路径和 `stacked=True`。以下命令核对新归档。
+
+```powershell
+$env:PYTHONPATH = "build/gerberparser;build/em19/independent;experiments"
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/stacked-thermal
+```

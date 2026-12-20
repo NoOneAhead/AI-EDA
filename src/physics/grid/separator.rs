@@ -1,10 +1,21 @@
-//! Nested dissection for two aligned sheets with a positive sink in every cell.
+//! Nested dissection on aligned layers with convection on both outer faces.
 //! Only exact matches of the fixed network can share a factor. The right hand
 //! side, feedback temperatures and solve history belong to a single load.
 use super::{Grid, Link, Res, Solution, norm};
 use std::sync::{Arc, Mutex};
 
 const CACHE_BYTES: usize = 384 << 20;
+
+// Storage scales with the number of cells times layer count. Work on
+// separator fronts grows faster. Bound both before allocating a stencil.
+fn stack(nx: usize, ny: usize, n: usize) -> Option<usize> {
+    let cells = nx.checked_mul(ny)?;
+    let layers = n.checked_div(cells)?;
+    (matches!(layers, 2 | 4 | 6 | 8)
+        && n.is_multiple_of(cells)
+        && n <= 3_000_000 / (layers * layers))
+        .then_some(layers)
+}
 
 #[derive(Default)]
 pub(crate) struct HeatPool(Mutex<Vec<Arc<Sheet>>>);
@@ -30,8 +41,7 @@ impl HeatPool {
         let n = g.shunt.len();
         if !(8192..=240_000).contains(&n)
             || nx.min(ny) < 16
-            || nx.checked_mul(ny) != Some(n / 2)
-            || !n.is_multiple_of(2)
+            || stack(nx, ny, n).is_none()
             || nx.max(ny) > 4 * nx.min(ny)
             || g.fixed.iter().any(Option::is_some)
             || g.edges.len() > 4 * n
@@ -129,9 +139,14 @@ struct Heat {
 }
 impl Heat {
     fn stencil(g: &Grid, nx: usize, ny: usize) -> Option<Self> {
+        let n = g.shunt.len();
+        let layers = stack(nx, ny, n)?;
         let m = nx * ny;
-        let n = m * 2;
-        if g.shunt.len() != n || g.shunt.iter().any(|&s| !s.is_finite() || s <= 0.) {
+        if g.shunt
+            .iter()
+            .enumerate()
+            .any(|(i, &s)| !s.is_finite() || s < 0. || ((i < m || i >= n - m) && s == 0.))
+        {
             return None;
         }
         let mut h = Self {
@@ -140,7 +155,7 @@ impl Heat {
             diag: g.shunt.clone(),
             e: vec![0.; n],
             up: vec![0.; n],
-            down: vec![0.; m],
+            down: vec![0.; n - m],
             nonzero: n,
         };
         for &Link { a, b, g } in &g.edges {
@@ -165,6 +180,11 @@ impl Heat {
             *value -= g;
             h.diag[i] += g;
             h.diag[j] += g;
+        }
+        // Every interior node must reach a positive sink. A complete
+        // column of vertical links suffices, even without lateral paths.
+        if layers > 2 && h.down.contains(&0.) {
+            return None;
         }
         Some(h)
     }
@@ -305,11 +325,12 @@ impl Heat {
     fn split(&self, f: &mut Direct, index: &mut [usize], r: Rect) -> Res<Update> {
         let Rect { x, y, w, h } = r;
         let m = self.nx * self.ny;
+        let layers = self.diag.len() / m;
         let mut sides = Vec::with_capacity(2);
         let mut ids = vec![];
         let mut add = |x: usize, y: usize| {
             let k = y * self.nx + x;
-            ids.extend([k, k + m]);
+            ids.extend((0..layers).map(|l| k + l * m));
         };
         if w * h <= 9 {
             for j in y..y + h {
@@ -347,7 +368,7 @@ impl Heat {
         let s = ids.len();
         let mut add = |x: usize, y: usize| {
             let k = y * self.nx + x;
-            ids.extend([k, k + m]);
+            ids.extend((0..layers).map(|l| k + l * m));
         };
         for i in x..x + w {
             if y > 0 {
@@ -410,7 +431,8 @@ impl Heat {
             }
             if u >= m {
                 put(u - m, self.down[u - m]);
-            } else {
+            }
+            if u + m < self.diag.len() {
                 put(u + m, self.down[u]);
             }
         }
@@ -428,17 +450,24 @@ mod tests {
     use crate::physics::{FixedHeat, HeatOperator};
 
     fn pair(nx: usize, ny: usize) -> Grid {
+        stack_grid(nx, ny, 2)
+    }
+
+    fn stack_grid(nx: usize, ny: usize, layers: usize) -> Grid {
         let m = nx * ny;
-        let mut g = Grid::new(2 * m);
-        for i in 0..2 * m {
-            g.shunt[i] = 0.0001 + 0.00001 * (i % 7) as f64;
+        let n = m * layers;
+        let mut g = Grid::new(n);
+        for i in 0..n {
+            if i < m || i >= n - m {
+                g.shunt[i] = 0.0001 + 0.00001 * (i % 7) as f64;
+            }
             if !(i + 1).is_multiple_of(nx) {
                 g.edge(i + 1, i, 0.01 + 0.002 * (i % 3) as f64);
             }
             if i % m + nx < m {
                 g.edge(i, i + nx, 0.012 + 0.002 * (i % 5) as f64);
             }
-            if i < m {
+            if i + m < n {
                 g.edge(i, i + m, 0.0003);
                 if i % 23 == 1 {
                     g.edge(i + m, i, 0.7);
@@ -446,6 +475,73 @@ mod tests {
             }
         }
         g
+    }
+
+    #[test]
+    fn uncooled_inner_layers_use_conduction_to_both_skins() {
+        for (nx, ny, layers) in [(65, 37, 4), (44, 33, 6), (32, 35, 8)] {
+            let mut g = stack_grid(nx, ny, layers);
+            let n = g.shunt.len();
+            let mid = n / 2 + nx + 3;
+            g.rhs[mid] = 0.235;
+            g.rhs[n - 4] = 0.145;
+            let pool = HeatPool::default();
+            let op = pool.get(&g, nx, ny).unwrap().unwrap();
+            let exact = op.solve(&g, None, 1e-10).unwrap();
+            let cold = g.solve(None, 1e-12, 4000).unwrap();
+            assert_eq!(cold.nz, exact.nz);
+            assert!(exact.error < 1e-11);
+            assert!(
+                exact
+                    .x
+                    .iter()
+                    .zip(&cold.x)
+                    .all(|(a, b)| (a - b).abs() < 1e-8)
+            );
+            let rejected: f64 = g.shunt.iter().zip(&exact.x).map(|(s, t)| s * t).sum();
+            assert!((rejected - 0.38).abs() < 1e-10);
+            g.rhs.fill(0.);
+            g.rhs[2 * nx] = 0.1;
+            assert!(Arc::ptr_eq(&op, &pool.get(&g, nx, ny).unwrap().unwrap()));
+            let next = op.solve(&g, Some(&exact.x), 1e-10).unwrap();
+            assert!(next.error < 1e-10 && next.x[mid] < exact.x[mid]);
+            g.edge(mid, mid + 1, 0.005);
+            assert!(op.solve(&g, None, 1e-10).is_err());
+        }
+    }
+    #[test]
+    fn interior_crossings_and_missing_vertical_paths_use_the_general_solver() {
+        let (nx, ny) = (48, 48);
+        let m = nx * ny;
+        let g = stack_grid(nx, ny, 4);
+        let pool = HeatPool::default();
+        let reject = |x: &Grid| assert!(pool.get(x, nx, ny).unwrap().is_none());
+        let mut bad = g.clone();
+        bad.shunt[m + 4] = -0.001;
+        reject(&bad);
+        bad.shunt[m + 4] = f64::NAN;
+        reject(&bad);
+        let mut bad = g.clone();
+        bad.shunt[4 * m - 2] = 0.;
+        reject(&bad);
+        let mut bad = g.clone();
+        bad.edges.retain(|e| e.b != e.a + m || e.a != m + 4);
+        reject(&bad);
+        for (a, b) in [
+            (5, 2 * m + 5),
+            (m + 2, 2 * m + 4),
+            (m - 1, m),
+            (3 * m - 1, 3 * m - 1 + nx),
+        ] {
+            let mut wrong = g.clone();
+            wrong.edge(a, b, 0.05);
+            reject(&wrong);
+        }
+        assert!(stack(50, 55, 50 * 55 * 3).is_none());
+        assert!(stack(80, 80, 80 * 80 * 8).is_none());
+        assert!(stack(64, 64, 64 * 64 * 4 + 1).is_none());
+        assert!(stack(usize::MAX, 2, 10240).is_none());
+        assert!(pool.0.lock().unwrap().is_empty());
     }
 
     #[test]
