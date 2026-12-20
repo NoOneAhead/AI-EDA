@@ -221,7 +221,7 @@ def exchange(exe, parent, root, step, bpe, api, session="edit"):
     ) as proc:
         try:
             c = branch_048.Client(proc)
-            opened = c.call(dict(op="review_open", package=q))
+            opened = c.open_detail(q)
             base = opened["revision"]
             assert base == step["from"]
             preview = c.call(dict(op="review_move", step=step, preview=True))
@@ -356,7 +356,7 @@ def refusals(exe, root, api):
     ) as proc:
         try:
             c = branch_048.Client(proc)
-            original = c.call(dict(op="review_open", package=q))
+            original = c.open_detail(q)
             base = original["revision"]
             for name, changes in (
                 (
@@ -2271,7 +2271,7 @@ def _reject_preview(package, step, output, frozen, api, exe=None, *, target, sta
         ) as proc:
             try:
                 client = branch_048.Client(proc)
-                opened = client.call(dict(op="review_open", package=q))
+                opened = client.open_detail(q)
                 followup = {}
                 if stale is not None:
                     client.call(dict(op="review_move", step=stale, preview=True), fail=True)
@@ -2545,7 +2545,7 @@ def _confirmation_guards(exe, reference, api):
         ) as proc:
             try:
                 c = branch_048.Client(proc)
-                opened = c.call(dict(op="review_open", package=read(parent / "input.json")))
+                opened = c.open_detail(read(parent / "input.json"))
                 base = opened["revision"]
                 assert base == step["from"]
                 preview = dict(op="review_move", step=step, preview=True)
@@ -2951,6 +2951,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("review_cost"):
+        from module_review_cost import audit
+        return audit(root, api)
     if plan.get("dissipation"):
         from module_dissipation import audit
         return audit(root, api)

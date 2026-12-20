@@ -11,8 +11,9 @@ import cam_022
 
 
 class Client:
-    def __init__(self, p):
+    def __init__(self, p, *, wire=None):
         self.proc = p
+        self.wire = wire
         self.bpe = tokenizer()
         self.rows = []
 
@@ -24,6 +25,8 @@ class Client:
         self.proc.stdin.flush()
         raw = self.proc.stdout.readline()
         ms = (perf_counter()-t)*1000
+        if self.wire is not None:
+            self.wire.append((body, raw, ms))
         result = json.loads(raw)
         err = "error" in result or result["result"]["isError"]
         assert err == fail, str(result)[:320]
@@ -34,6 +37,14 @@ class Client:
         self.rows.append(row)
         if not fail:
             return json.loads(result["result"]["content"][0]["text"])
+
+    def open_detail(self, package):
+        """The proof harness needs the complete manifest and change set."""
+        if (package.get("op") == "hardware_project"
+                and (package.get("brief") or {}).get("instances")
+                and "detail" not in package):
+            package = dict(package, detail=True)
+        return self.call(dict(op="review_open", package=package))
 
     def get(self, rev, filename=None):
         q=dict(op="review_read",revision=rev)

@@ -1254,7 +1254,7 @@ def daily_move(exe, folder, source, net, *, compact, probe=False):
     extra = []
 
     def exercise(c):
-        opened = c.call(dict(op="review_open", package=q))
+        opened = c.open_detail(q)
         base = opened["revision"]
         select = dict(op="review_read", revision=base, net=net)
         if compact:

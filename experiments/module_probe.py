@@ -57,7 +57,7 @@ def inspect_sessions(q, program, api, head, offsets=STEPS, *, budget=3000):
     ) as proc:
         try:
             c = branch_048.Client(proc)
-            opened = c.call(dict(op="review_open", package=q))
+            opened = c.open_detail(q)
             assert opened["revision"] == head
             trials = []
             for delta in offsets:

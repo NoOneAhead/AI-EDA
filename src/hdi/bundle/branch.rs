@@ -2,6 +2,7 @@
 //! can seed it. Local routing keeps unrelated copper and fixture contacts.
 use super::*;
 use crate::hdi::eco::{Edit, local};
+mod concise;
 mod declaration;
 mod impact;
 
@@ -47,6 +48,8 @@ enum Command {
         net: Option<String>,
         offset: Option<usize>,
         changes_from: Option<String>,
+        #[serde(default, deserialize_with = "supplied")]
+        report_sha256: Option<String>,
         diagnostic_sha256: Option<String>,
         diagnostic: Option<diagnostic::View>,
     },
@@ -68,6 +71,8 @@ struct Branch {
     undo: Option<Undo>,
     preview: Option<Preview>,
     failure: Option<diagnostic::Snapshot>,
+    compact_reports: bool,
+    last: Option<concise::Report>,
 }
 
 // One single-use proposal per live branch. Physical shifts retain only their
@@ -341,7 +346,12 @@ impl Branch {
         {
             state.layout = carrier::mixed::Layout::extract(&mut full["design"], &h);
         }
+        // Output preferences belong to the session. A committed edit
+        // replaces req with the normalized execution declaration.
         Ok(Self {
+            compact_reports: !req.detail
+                && req.op == "hardware_project"
+                && req.brief["instances"].is_array(),
             req,
             provenance,
             library_hash: h,
@@ -349,6 +359,7 @@ impl Branch {
             undo: None,
             preview: None,
             failure: None,
+            last: None,
         })
     }
     fn check(&self, rev: &str) -> Res<()> {
@@ -702,7 +713,12 @@ impl Branch {
 impl Live {
     pub(in crate::hdi) fn request(&mut self, q: &Value) -> V {
         let start = Instant::now();
-        let mut r = match parse::<Command>(q)? {
+        let command = parse::<Command>(q)?;
+        let summarize = matches!(
+            command,
+            Command::Open { .. } | Command::Move { .. } | Command::Undo { .. }
+        );
+        let mut r = match command {
             Command::Open { package } => {
                 require(
                     self.0.is_none(),
@@ -722,6 +738,7 @@ impl Live {
                         net,
                         offset,
                         changes_from,
+                        report_sha256,
                         diagnostic_sha256,
                         diagnostic,
                     } => {
@@ -731,10 +748,14 @@ impl Live {
                             net,
                             offset,
                             changes_from,
+                            report_sha256,
                             diagnostic_sha256,
                             diagnostic,
                         ) {
-                            (None, None, None, None, Some(digest), Some(view)) => {
+                            (None, None, None, None, Some(digest), None, None) => {
+                                b.details(&digest)?
+                            }
+                            (None, None, None, None, None, Some(digest), Some(view)) => {
                                 let mut reply = b
                                     .failure
                                     .as_ref()
@@ -743,13 +764,13 @@ impl Live {
                                 reply["head"] = json!(revision);
                                 reply
                             }
-                            (file, None, None, None, None, None) => {
+                            (file, None, None, None, None, None, None) => {
                                 b.current.read(file.as_deref())?
                             }
-                            (None, Some(net), offset, None, None, None) => {
+                            (None, Some(net), offset, None, None, None, None) => {
                                 b.current.net(&net, offset.unwrap_or(0))?
                             }
-                            (None, None, None, Some(from), None, None) => {
+                            (None, None, None, Some(from), None, None, None) => {
                                 b.current.changes_from(&from)?
                             }
                             _ => return Err("E_PACKAGE conflicting review selectors".into()),
@@ -782,6 +803,9 @@ impl Live {
                 }
             }
         };
+        if summarize && let Some(b) = &mut self.0 {
+            r = b.concise(r);
+        }
         r["elapsed_us"] = json!(start.elapsed().as_micros());
         Ok(r)
     }

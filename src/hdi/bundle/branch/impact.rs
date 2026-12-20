@@ -147,6 +147,8 @@ mod tests {
             undo: None,
             preview: None,
             failure: None,
+            compact_reports: false,
+            last: None,
             current: State {
                 layout: None,
                 index: json!({"revision":"current","parent":"previous"}),
