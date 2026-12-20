@@ -65,6 +65,20 @@ fn trials(rows: &mut Value, old: &str, fresh: &str) -> Option<()> {
     Some(())
 }
 
+// Only an early retry points to the immediately preceding route. A
+// fallback may refer to a different placement, so rebuild those cases.
+fn early(event: &mut Value, index: usize, terminal: bool, old: &str, fresh: &str) -> Option<()> {
+    if event["stage"] != "reconnect"
+        || event["early"] != true
+        || event["source_trial"] != index
+        || event["selected"] != terminal
+        || (terminal && event["ok"] != true)
+    {
+        return None;
+    }
+    rebind(event.get_mut("board")?, old, fresh)
+}
+
 pub(in crate::hdi::carrier) fn reuse_routes(
     old: &Value,
     solution: &Value,
@@ -78,7 +92,7 @@ pub(in crate::hdi::carrier) fn reuse_routes(
         return None;
     }
     let zone = side(&d, &pair(&d).ok()?.0.id).ok()?;
-    let job = Job {
+    let mut job = Job {
         d,
         plan,
         zone,
@@ -90,11 +104,26 @@ pub(in crate::hdi::carrier) fn reuse_routes(
     let rows = result["history"].as_array_mut()?;
     let mut consumed = 0;
     let mut hints = Guidance::default();
-    // Decline alternate lattices, failed placements, duplicate boards and
-    // connectivity recovery. These require the original cold search.
-    for pass in 0..2 {
+    // Recompute the placement sequence with the new labels. The old
+    // history is from this live branch, never read from a user document.
+    // A placement's identity after undoing just those labels must match
+    // at every pass before we can reuse any routing work.
+    let steps = alternate_steps(plan, &job.d);
+    let mut owners = Set::new();
+    for pass in 0..2 * (1 + steps.len()) {
+        job.next_lattice(pass, &steps, &mut hints);
         let mut next = Guidance::default();
-        let p = job.place(&hints, &mut next).ok()?;
+        let p = match job.placement(pass, &hints, &mut next, true) {
+            Ok(p) => p,
+            Err(failure) => {
+                if rows.get(consumed)? != &failure {
+                    return None;
+                }
+                consumed += 1;
+                hints = next;
+                continue;
+            }
+        };
         let b = Board::compile(parse(&p["board"]).ok()?, lib).ok()?;
         let mut parent = b.d.clone();
         for &i in &changes {
@@ -107,6 +136,16 @@ pub(in crate::hdi::carrier) fn reuse_routes(
             part.package.clone_from(&before.package);
         }
         let key = Board::compile(parent, lib).ok()?.key;
+        if !owners.insert(b.key.clone()) {
+            let row = rows.get_mut(consumed)?;
+            if row["stage"] != "placement" || row["pass"] != pass {
+                return None;
+            }
+            rebind(row.get_mut("duplicate")?, &key, &b.key)?;
+            consumed += 1;
+            hints = next;
+            continue;
+        }
         let mut attempt = 0;
         while let Some(row) = rows.get_mut(consumed) {
             if row["pass"] != pass {
@@ -115,6 +154,7 @@ pub(in crate::hdi::carrier) fn reuse_routes(
             if row["stage"] != "route"
                 || row["alignment"] != p["alignment"]
                 || row["attempt"] != attempt
+                || row["placement_step_um"] != job.plan["placement"]["step"]
                 || attempt >= 12
             {
                 return None;
@@ -127,12 +167,19 @@ pub(in crate::hdi::carrier) fn reuse_routes(
             next.spread |= job.spread(&b, &missed);
             consumed += 1;
             attempt += 1;
+            let terminal = consumed + 1 == rows.len();
+            if let Some(event) = rows.get_mut(consumed)
+                && event["stage"] == "reconnect"
+            {
+                early(event, consumed - 1, terminal, &key, &b.key)?;
+                consumed += 1;
+            }
         }
         if attempt == 0 {
             return None;
         }
         if consumed == rows.len() {
-            if rows.last()?["ok"] != true {
+            if rows.last()?["ok"] != true || result["alignment"] != p["alignment"] {
                 return None;
             }
             rebind(result.get_mut("key")?, &key, &b.key)?;
@@ -198,6 +245,26 @@ mod tests {
         }
         plan["board"]["grid"] = json!(110);
         assert!(replacements(&prior, &plan).is_none());
+    }
+
+    #[test]
+    fn negotiation_belongs_to_one_search_and_placement() {
+        let event = json!({"stage":"reconnect","early":true,"board":"old","ok":true,"selected":true,"source_trial":3});
+        let mut copy = event.clone();
+        assert!(early(&mut copy, 3, true, "old", "next").is_some());
+        assert_eq!(copy["board"], "next");
+        for (field, value) in [
+            ("stage", json!("placement")),
+            ("early", json!(false)),
+            ("board", json!("elsewhere")),
+            ("selected", json!(false)),
+            ("ok", json!(false)),
+            ("source_trial", json!(2)),
+        ] {
+            let mut bad = event.clone();
+            bad[field] = value;
+            assert!(early(&mut bad, 3, true, "old", "next").is_none());
+        }
     }
 
     #[test]

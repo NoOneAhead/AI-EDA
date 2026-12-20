@@ -298,7 +298,50 @@ struct Job<'a> {
     zone: (Pt, Pt),
     lib: &'a Value,
 }
-impl Job<'_> {
+// The live substitution path must reproduce every placement trial,
+// including retries which never yielded a board. Keep the schedule here.
+fn alternate_steps(plan: &Value, deck: &Deck) -> [Value; 2] {
+    [deck.grid * 2, deck.line * 2].map(|step| {
+        let mut variant = plan.clone();
+        variant["placement"]["step"] = json!(step);
+        variant
+    })
+}
+
+impl<'a> Job<'a> {
+    fn next_lattice(&mut self, pass: usize, alternates: &'a [Value; 2], hints: &mut Guidance) {
+        if pass > 0 && pass.is_multiple_of(2) {
+            self.plan = &alternates[pass / 2 - 1];
+            *hints = Guidance {
+                spread: true,
+                ..Guidance::default()
+            };
+        }
+    }
+
+    fn placement(
+        &self,
+        pass: usize,
+        hints: &Guidance,
+        next: &mut Guidance,
+        recover: bool,
+    ) -> Result<Value, Value> {
+        self.place(hints, next).map_err(|e| {
+            let mut row = json!({"stage":"placement","pass":pass,"spread":hints.spread,"error":e});
+            if next.face.is_empty() {
+                next.spread = true;
+            }
+            if recover && pass.is_multiple_of(2) {
+                let requested = self.plan["placement"]["beam"].as_u64().unwrap_or(4);
+                next.beam = narrower_retry(hints, next, &e, requested);
+                if let Some(beam) = next.beam {
+                    row["retry_beam"] = json!(beam);
+                }
+            }
+            row
+        })
+    }
+
     fn spread(&self, b: &Board, missed: &[String]) -> bool {
         missed.iter().any(|key| {
             b.nets.get(key).is_some_and(|g| {
@@ -635,11 +678,7 @@ pub(in crate::hdi) fn layout(
     let mut placed = Set::new();
     // Retry the same legal windows with a different placement lattice.
     // Learned rotations belong only to the placement which produced them.
-    let alternates = [job.d.grid * 2, job.d.line * 2].map(|step| {
-        let mut candidate = plan.clone();
-        candidate["placement"]["step"] = json!(step);
-        candidate
-    });
+    let alternates = alternate_steps(plan, &job.d);
     'place: for pass in 0..if recover {
         2 * (1 + alternates.len())
     } else {
@@ -648,29 +687,12 @@ pub(in crate::hdi) fn layout(
         if deadline.is_some_and(|t| Instant::now() >= t) {
             break;
         }
-        if pass > 0 && pass % 2 == 0 {
-            job.plan = &alternates[pass / 2 - 1];
-            hints = Guidance {
-                spread: true,
-                ..Guidance::default()
-            };
-        }
+        job.next_lattice(pass, &alternates, &mut hints);
         let mut next = Guidance::default();
         let spread = hints.spread;
-        let p = match job.place(&hints, &mut next) {
+        let p = match job.placement(pass, &hints, &mut next, recover) {
             Ok(v) => v,
-            Err(e) => {
-                let mut row = json!({"stage":"placement","pass":pass,"spread":spread,"error":e});
-                if next.face.is_empty() {
-                    next.spread = true;
-                }
-                if recover && pass % 2 == 0 {
-                    let requested = job.plan["placement"]["beam"].as_u64().unwrap_or(4);
-                    next.beam = narrower_retry(&hints, &next, &e, requested);
-                    if let Some(beam) = next.beam {
-                        row["retry_beam"] = json!(beam);
-                    }
-                }
+            Err(row) => {
                 history.push(row);
                 hints = next;
                 continue;

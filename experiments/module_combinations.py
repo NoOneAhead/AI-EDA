@@ -178,8 +178,6 @@ def crossover():
 
 
 def crossover_audit(root, api):
-    from common_024 import sha
-
     cases, edits, misses = crossover()
     result = module_ranges.verify(root, api, cases, edits, misses)
     assert len(result["checks"]) == len(cases) + len(edits)
@@ -212,6 +210,28 @@ def crossover_audit(root, api):
             == (name not in {"dual", "triple"})
         )
         assert ("THVD1410DR" in components) == (name in {"full", "reverse"})
+    swap_artwork(root, designs, report)
+    t = {k: d["source"].get("transfer") for k, d in designs.items()}
+    for name, inputs in (("mix", 2), ("analog", 3)):
+        assert len(t[name]["drives"]["ports"]) == inputs
+    assert t["mix"]["dc_v"] != t["analog"]["dc_v"]
+    assert t["mix"]["ac"][0]["gain_db"] != t["analog"]["ac"][0]["gain_db"]
+    for name, arms in (("shared_bank", 1), ("independent", 2), ("cooled", 1)):
+        assert len(t[name]["series_feeds"]) == arms
+        p = read(root / name / "package/review.json")["power"]["rail_screen"]
+        assert p["status"] == "screened"
+        assert p["max_rise_k"] <= cases[name]["common"]["max_temperature_rise_c"]
+    return dict(**result, physical=counts)
+
+
+def crossover_study(root, api, exe):
+    module_ranges.execute(root, api, exe, *crossover(), crossover=True)
+    return crossover_audit(root, api)
+
+
+def swap_artwork(root, designs, report):
+    from common_024 import sha
+
     # Swap two different resistors. Compare connectivity, artwork and tooling
     # directly, without treating a fresh receipt as a physical change.
     a, b = (designs[k] for k in ("full", "reverse"))
@@ -234,19 +254,92 @@ def crossover_audit(root, api):
     assert changes == {"cam/BOM.csv", "cam/process.json", "cam/manifest.json"}
     old, new = [read(pkg / "cam/process.json") for pkg in (x, y)]
     assert old.pop("key") != new.pop("key") and old == new
-    t = {k: d["source"].get("transfer") for k, d in designs.items()}
-    for name, inputs in (("mix", 2), ("analog", 3)):
-        assert len(t[name]["drives"]["ports"]) == inputs
-    assert t["mix"]["dc_v"] != t["analog"]["dc_v"]
-    assert t["mix"]["ac"][0]["gain_db"] != t["analog"]["ac"][0]["gain_db"]
-    for name, arms in (("shared_bank", 1), ("independent", 2), ("cooled", 1)):
-        assert len(t[name]["series_feeds"]) == arms
-        p = read(root / name / "package/review.json")["power"]["rail_screen"]
-        assert p["status"] == "screened"
-        assert p["max_rise_k"] <= cases[name]["common"]["max_temperature_rise_c"]
-    return dict(**result, physical=counts)
 
 
-def crossover_study(root, api, exe):
-    module_ranges.execute(root, api, exe, *crossover(), crossover=True)
-    return crossover_audit(root, api)
+def compare_reuse(root, api, after=None, before=None):
+    from common_024 import sha
+
+    evidence = read(root / "freeze.json")["frozen"]
+    previous = root.parent / "crossover"
+    prior = read(previous / "freeze.json")["frozen"]
+    assert (
+        evidence["library_json"] == prior["library_json"]
+        and evidence["executable"] != prior["executable"]
+    )
+    saved = {}
+    for path, new in ((previous, False), (root, True)):
+        for name in ("full", "reverse"):
+            assert sha(path / name / "package/receipt.json") == sha(
+                root / name / "package/receipt.json"
+            )
+            assert read(path / name / "input.json") == read(root / name / "input.json")
+        log = read(path / "reverse/edit/session.json")
+        step = dict(changes=log["step"]["changes"])
+        saved["first" if not new else "second"] = log
+    assert set(
+        trials._edit_checks(trials.audit_edit(previous / "reverse")).values()
+    ) == {"PASS"}
+    for label, program, identity in (
+        ("third", after, evidence),
+        ("fourth", before, prior),
+    ):
+        if program:
+            assert api.fingerprint(program) == identity
+            trials.exchange(
+                program,
+                root / "full",
+                root / "reverse",
+                step,
+                hardware_037.tokenizer(),
+                api,
+                session=label,
+            )
+            assert api.fingerprint(program) == identity
+        log = read(root / "reverse" / label / "session.json")
+        saved[label] = log
+        proof = trials.audit_edit(root / "reverse", label)
+        assert set(trials._edit_checks(proof).values()) == {"PASS"}
+    times = []
+    for label, log in saved.items():
+        new = label in ("second", "third")
+        assert log["preview"].get("layout_reused", False) is new
+        assert log["committed"]["preview_reused"]
+        assert log["step"] == saved["first"]["step"]
+        assert (
+            log["opened"]["revision"]
+            == log["restored"]["revision"]
+            == saved["first"]["restored"]["revision"]
+        )
+        assert (
+            log["cold"]["revision"]
+            == log["committed"]["revision"]
+            == saved["first"]["cold"]["revision"]
+        )
+        for k in ("impact", "revision"):
+            assert log["preview"][k] == saved["first"]["preview"][k]
+        assert log["mcp"] == api.pipe_cost(log["transport"])
+        times.append([r["ms"] for r in log["transport"]])
+    return times
+
+
+def reuse_plan():
+    cases, edits, _ = crossover()
+    return {k: cases[k] for k in ("full", "reverse")}, {"reverse": edits["reverse"]}, {}
+
+
+def reuse_audit(root, api):
+    cases, edits, misses = reuse_plan()
+    result = module_ranges.verify(root, api, cases, edits, misses)
+    assert len(result["checks"]) == 3
+    assert all(
+        len(v) == 6 and set(v.values()) == {"PASS"} for v in result["checks"].values()
+    )
+    designs = {k: read(root / k / "package/design.json") for k in cases}
+    swap_artwork(root, designs, read(root / "summary.json"))
+    return dict(**result, session_ms=compare_reuse(root, api))
+
+
+def reuse_study(root, api, exe, before):
+    module_ranges.execute(root, api, exe, *reuse_plan(), mixed_reuse=True)
+    compare_reuse(root, api, exe, before)
+    return reuse_audit(root, api)

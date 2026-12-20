@@ -3061,6 +3061,9 @@ def two_face_check(root, api):
         from module_probe import audit
 
         return audit(root, api)
+    if plan.get("mixed_reuse"):
+        from module_combinations import reuse_audit
+        return reuse_audit(root, api)
     if plan.get("crossover"):
         from module_combinations import crossover_audit
         return crossover_audit(root, api)
