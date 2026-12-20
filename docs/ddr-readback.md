@@ -47,3 +47,47 @@ cargo build --locked --offline --release --jobs 4 --target-dir target/compositio
 python -B experiments/ddr_contacts.py build/contact-replay --capture target/composition/release/aieda.exe
 python -B experiments/general_fab_061.py build/contact-replay/triple/initial/package build/triple-check.json --stitch-base build/contact-replay/original/cold/initial/package
 ```
+
+## 迁移前的可比性
+
+本节记录一次 Windows 候选验收失败及修复。开发程序 `b32e77d7` 在73 例矩阵的[一个分布式扇出案例](../output/development/transfer-prefix/request.json)触发原迁移验证器第 47 行。该例只比较平面迁移，未开启时序重调。出现差异时，总线增广已到第 18 轮。几何算法发现受阻的回接目标被包围，提前停止了 BA2 修复中的 GND 搜索。该轮实际展开从 210,008 变为 204,060，迁移阶段不再具有相同的出发点。
+
+现在仅在显式允许重调、允许迁移、指定控制层且受保护网络全部连通时跳过这类已证实无效的搜索。没有修改比较脚本和预算。[原始数据及程序摘要](../output/development/transfer-prefix/report.json)保留两个程序的结果。
+
+|模式|前置轮次一致|连通|展开|
+|---|---:|---:|---:|
+|[不开迁移](../output/development/transfer-prefix/baseline.json)|18/18|99/110|894,931|
+|[原失败](../output/development/transfer-prefix/failed.json)|17/18|100/110|903,602|
+|[修复后](../output/development/transfer-prefix/fixed.json)|18/18|100/110|909,550|
+
+修复后[定向复验](../output/development/transfer-prefix/targeted.json)由 `271f904e` 完成，只增加一轮、14,619 次展开，新增 CKE。与失败记录比较，最终走线和 10 个未连网络相同。三种费用及结果篡改、三种铜图错误和六种非法输入都被检出。单次求解计 8.315 秒，CPU 正并发执行其他验证。上限 1,500,000，原始验证器未记录传输字节和 Token。通用总线实现 +7/−4 行，测试 +21/−4 行，板型专用改动 0。
+
+这是受控搜索实验。公开第 11 题使用重调模式，另做两次冷算，仍为 110/110 且 41 份文件均与上方开发归档一致。独立判级保持 L2，L3、L4 未通过。原 [v0.52 迁移实验](ddr-transfer-052.md)和公开题历史保持不变。
+
+```powershell
+@'
+import sys
+sys.path.insert(0, "experiments")
+from pathlib import Path
+from common_024 import read, sha
+from ddr_transfer_052 import audit, tamper
+p = Path("output/development/transfer-prefix")
+r = read(p / "report.json")
+assert all(sha(p / k) == v for k, v in r["sha256"].items())
+assert sha(Path("experiments/ddr_transfer_052.py")) == r["comparison_script"]
+a, b, c = [read(p / (k + ".json")) for k in ("baseline", "failed", "fixed")]
+try:
+    audit(a, b)
+except AssertionError:
+    pass
+else:
+    raise AssertionError("prior regression disappeared")
+assert audit(a, c) == r["transfer"]
+assert tamper(a, c) == ["charges", "duplicate", "gain"]
+assert b["routes"] == c["routes"] and b["open"] == c["open"]
+assert c["diagnostic"]["rounds"][:-1] == a["diagnostic"]["rounds"]
+print(c["connected"], c["nets"], c["expanded"] - a["expanded"])
+'@ | python -B -
+```
+
+装有历史程序和原有测试依赖时，可在独立目录用 `experiments/ddr_transfer_052.py --baseline <增广矩阵目录> --exe <待测程序> --out <新目录> --names distributed-73-0` 从冻结的增广结果复算。完整验收仍需覆盖整个矩阵。

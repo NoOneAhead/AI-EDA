@@ -495,10 +495,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         let y = b.pins[pins[1]].at;
         x.taxicab(y)
     });
-    // Reclaimed work changes later donor eligibility. Preserve the original
-    // ordering while a coupled or length-constrained net still needs repair.
-    let check_cover =
-        goals.transfer && m.flight && open.iter().all(|k| !goals.protected.contains(k));
+    let check_cover = goals.prune_enclosed(m.flight, open);
     let mut stalled = Set::new();
     let mut events = vec![];
     for k in todo {

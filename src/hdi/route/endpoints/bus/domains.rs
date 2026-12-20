@@ -35,6 +35,12 @@ pub(super) struct Goals {
     source_only: Set<String>,
 }
 impl Goals {
+    // A transfer-only run must replay augmentation exactly before using donors.
+    // Skipping enclosed goals reclaims work, which changes later donor eligibility.
+    fn prune_enclosed(&self, flight: bool, open: &[String]) -> bool {
+        self.retune && self.transfer && flight && open.iter().all(|k| !self.protected.contains(k))
+    }
+
     pub(super) fn declare(b: &Board, q: &Value, enabled: bool) -> Res<Option<Self>> {
         let Some(object) = q.get("bus_domains") else {
             return Ok(None);
@@ -898,9 +904,8 @@ mod tests {
             assert!(parse::<Input>(&json!({"retune":invalid})).is_err());
         }
     }
-    #[test]
-    fn lower_open_count_cannot_replace_a_closed_domain() {
-        let goals = Goals {
+    fn sample_goals() -> Goals {
+        Goals {
             retune: false,
             augment: false,
             transfer: false,
@@ -912,7 +917,25 @@ mod tests {
             protected: Set::from(["d".into()]),
             source_only: Set::new(),
             passive_sources: Set::new(),
-        };
+        }
+    }
+    #[test]
+    fn only_retuned_transfers_can_prune_after_timing_closes() {
+        let mut goals = sample_goals();
+        goals.augment = true;
+        let ordinary = ["x".to_owned()];
+        goals.transfer = true;
+        assert!(!goals.prune_enclosed(true, &ordinary));
+        goals.retune = true;
+        assert!(goals.prune_enclosed(true, &ordinary));
+        assert!(!goals.prune_enclosed(false, &ordinary));
+        assert!(!goals.prune_enclosed(true, &["d".into()]));
+        goals.transfer = false;
+        assert!(!goals.prune_enclosed(true, &ordinary));
+    }
+    #[test]
+    fn lower_open_count_cannot_replace_a_closed_domain() {
+        let goals = sample_goals();
         let ordinary = goals.rank(&["x".into(), "y".into()]);
         assert!(ordinary < goals.rank(&["r".into()]));
         assert!(ordinary < goals.rank(&["v".into()]));
