@@ -41,6 +41,10 @@ pub(super) fn fixture(raw: &Value) -> Res<(Option<Transfer>, Loads)> {
         row.insert("outputs".into(), json!({(net):target}));
     }
     let stimulus: Transfer = parse(&fields).map_err(|e| format!("E_MODULE_MODEL fixture {e}"))?;
+    valid(
+        fields.get("drives").is_none() || !stimulus.drives.is_empty(),
+        "drives requires at least one additional connector signal",
+    )?;
     validate(&stimulus)?;
     Ok((Some(stimulus), loads))
 }

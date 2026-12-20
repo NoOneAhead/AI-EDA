@@ -1,0 +1,7 @@
+ref,x_um,y_um,face,ccw_after_mirror
+RA,21200,15200,T,0
+RB,28200,15270,T,0
+hold,30775,13730,T,270
+inlet_J,5000,14000,T,270
+link,30800,16905,T,270
+taps_J,35000,14000,T,270

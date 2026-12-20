@@ -1,0 +1,5 @@
+ref,x_um,y_um,face,ccw_after_mirror
+J1,5000,14000,T,270
+R1,18800,14300,T,270
+R2,9600,15270,T,0
+monitor_J,35000,14000,T,270

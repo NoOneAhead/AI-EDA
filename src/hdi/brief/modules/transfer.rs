@@ -26,8 +26,55 @@ struct Transfer {
     bias_v: f64,
     source_ohm: f64,
     #[serde(default)]
+    drives: BTreeMap<String, Drive>,
+    #[serde(default)]
     tolerance: Tolerance,
     outputs: BTreeMap<String, Target>,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+struct Drive {
+    bias_v: f64,
+    source_ohm: f64,
+    #[serde(default)]
+    ac_ratio: f64,
+}
+
+impl Transfer {
+    fn driven(&self, net: &str) -> bool {
+        net == self.input || self.drives.contains_key(net)
+    }
+
+    fn inputs(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.input).chain(self.drives.keys())
+    }
+
+    fn current(&self, net: &str) -> String {
+        if net == self.input {
+            "i:@series".to_owned()
+        } else {
+            format!("i:@series/{net}")
+        }
+    }
+
+    fn report_inputs(&self, dc: &Value) -> V {
+        let mut ports = json!({});
+        for net in self.inputs() {
+            let row = self.drives.get(net).copied().unwrap_or(Drive {
+                bias_v: self.bias_v,
+                source_ohm: self.source_ohm,
+                ac_ratio: 1.,
+            });
+            let metrics = &dc["metrics"];
+            let terminal = number(metrics, &format!("v:{net}"))?;
+            let injection = number(metrics, &self.current(net))?;
+            ports[net] = json!({"terminal_v":display(terminal)?,"injected_a":display(injection)?,
+                               "bias_v":row.bias_v,"source_ohm":row.source_ohm,"ac_ratio":row.ac_ratio});
+        }
+        Ok(json!({"reference":self.input,"ports":ports,
+            "scope":"Simultaneous Thevenin drives to GND. Positive DC current enters the board. Signed AC ratios relative to the unloaded reference source."}))
+    }
 }
 
 #[derive(Deserialize)]
@@ -59,10 +106,23 @@ fn validate(t: &Transfer) -> Res<()> {
         t.input != "GND" && t.source_ohm > 0. && !t.outputs.is_empty(),
         "expected input, positive source resistance and at least one output",
     )?;
+    for (net, drive) in &t.drives {
+        if net == "GND"
+            || net == &t.input
+            || drive.source_ohm <= 0.
+            || !drive.source_ohm.is_finite()
+            || !drive.bias_v.is_finite()
+            || !drive.ac_ratio.is_finite()
+        {
+            return Err(format!(
+                "E_MODULE_MODEL net={net} additional drive needs a distinct signal and positive finite source_ohm, finite bias_v and signed ac_ratio"
+            ));
+        }
+    }
     let mut hz = Set::new();
     for (net, target) in &t.outputs {
         let [lo, hi] = target.dc_v;
-        if &t.input == net || net == "GND" || target.load_ohm <= 0. || lo > hi {
+        if t.driven(net) || net == "GND" || target.load_ohm <= 0. || lo > hi {
             return Err(format!(
                 "E_MODULE_MODEL net={net} distinct signal ports, positive load resistance and ordered DC limits"
             ));
@@ -114,7 +174,7 @@ fn circuit(
                 parts.push(json!({"id":format!("@rail/{net}"),"type":"V","p":net,"n":"GND","value":v,"supply":true}));
             }
             Role::Ground if net == "GND" => (),
-            Role::Output if t.is_some_and(|s| net == s.input) => (),
+            Role::Output if t.is_some_and(|s| s.driven(net)) => (),
             _ => {
                 return Err(format!(
                     "E_MODULE_MODEL terminal={key} net={net} unmodelled driver or role"
@@ -150,7 +210,7 @@ fn circuit(
                 }
                 continue;
             }
-            if pin_net == "-" || (*role == Role::Output && t.is_some_and(|s| pin_net == s.input)) {
+            if pin_net == "-" || (*role == Role::Output && t.is_some_and(|s| s.driven(pin_net))) {
                 return Err(format!(
                     "E_MODULE_MODEL terminal={id}.{label} unusable fixture connection on {pin_net}"
                 ));
@@ -254,7 +314,7 @@ fn circuit(
     supply::account(&mut parts, sourced)?;
     supply::drive(&mut parts, &ports, loads)?;
     if let Some(t) = t {
-        for signal in std::iter::once(&t.input).chain(t.outputs.keys()) {
+        for signal in t.inputs().chain(t.outputs.keys()) {
             if !ports.contains(signal.as_str()) || supplies.contains_key(signal.as_str()) {
                 return Err(format!(
                     "E_MODULE_MODEL net={signal} expected connector signal"
@@ -263,6 +323,19 @@ fn circuit(
         }
         parts.push(json!(["@stimulus","V","@source","GND",t.bias_v,{"ac":1}]));
         parts.push(json!(["@series", "R", "@source", t.input, t.source_ohm]));
+        // Fixture nodes are outside the physical BOM. The primary source
+        // stays at one AC volt, including with a negative secondary drive.
+        for (net, drive) in &t.drives {
+            let node = format!("@source/{net}");
+            parts.push(json!([format!("@stimulus/{net}"),"V",node,"GND",drive.bias_v,{"ac":drive.ac_ratio}]));
+            parts.push(json!([
+                format!("@series/{net}"),
+                "R",
+                node,
+                net,
+                drive.source_ohm
+            ]));
+        }
         for (net, target) in &t.outputs {
             let id = if t.outputs.len() == 1 {
                 "@load".to_owned()
@@ -328,6 +401,7 @@ pub(in crate::hdi) fn summary(t: &Value) -> Value {
         "output",
         "outputs",
         "fixture_solves",
+        "drives",
         "dc_v",
         "ac",
         "rails",
@@ -384,8 +458,15 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
                 select.extend([format!("i:{id}"), format!("w:{id}")]);
             }
         }
-        if signal.is_some() {
-            select.push("i:@series".to_owned());
+    }
+    if let Some(t) = &signal {
+        for net in t.inputs() {
+            if !t.drives.is_empty() {
+                select.push(format!("v:{net}"));
+            }
+            if screen.is_some() || !t.drives.is_empty() {
+                select.push(t.current(net));
+            }
         }
     }
     let limits = dissipation::select(&m, &mut select)?;
@@ -428,6 +509,9 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         row["dc_v"] = json!(display(bias)?);
         row["ac"] = json!(curve);
     }
+    if !t.drives.is_empty() {
+        result["drives"] = t.report_inputs(&dc)?;
+    }
     if grouped {
         result["fixture_solves"] = json!({"dc":1,"ac":plan.frequencies()});
     }
@@ -466,6 +550,60 @@ mod tests {
     fn compile(q: &Value) -> V {
         Ok(crate::hdi::brief::run(&q["brief"], None)?["spec"].clone())
     }
+
+    #[test]
+    fn signed_drives_share_the_loaded_network_and_the_reference() {
+        let mut q = tapped();
+        q["brief"]["electrical"] = json!({
+            "input":"IN","source_ohm":1000.,"bias_v":1.,
+            "drives":{"B":{"source_ohm":1000.,"bias_v":0.}},
+            "output":"A","load_ohm":1000.,"dc_v":[0.24,0.26],
+            "ac":[{"hz":800.,"gain_db":[-22.,-5.]}]
+        });
+        for (ratio, gain) in [(None, 0.25_f64), (Some(1.), 0.5), (Some(-0.5), 0.125)] {
+            if let Some(r) = ratio {
+                q["brief"]["electrical"]["drives"]["B"]["ac_ratio"] = json!(r);
+            }
+            let d = compile(&q).unwrap();
+            let report = &d["transfer"];
+            let ports = &report["drives"]["ports"];
+            assert_eq!(report["drives"]["reference"], "IN");
+            for (net, v, i) in [("IN", 0.625, 0.000375), ("B", 0.125, -0.000125)] {
+                assert!((number(&ports[net], "terminal_v").unwrap() - v).abs() < 1e-9);
+                assert!((number(&ports[net], "injected_a").unwrap() - i).abs() < 1e-12);
+            }
+            assert!((number(report, "dc_v").unwrap() - 0.25).abs() < 1e-10);
+            assert!(
+                (number(&report["ac"][0], "gain_db").unwrap() - 20. * gain.log10()).abs() < 1e-8
+            );
+            assert_eq!(summary(report)["drives"], report["drives"]);
+        }
+        let mut corners = q.clone();
+        corners["brief"]["electrical"]["tolerance"] = json!("interval");
+        let d = compile(&corners).unwrap();
+        assert!(d["transfer"]["corners"]["interval"].is_object());
+        q["brief"]["electrical"]["drives"]["B"]["ac_ratio"] = json!(-1.);
+        assert!(compile(&q).unwrap_err().contains("E_MODULE_LIMIT"));
+    }
+
+    #[test]
+    fn auxiliary_source_cannot_alias_or_inject_an_internal_model() {
+        let mut q = tapped();
+        let d = json!({"bias_v":1.0,"source_ohm":100.});
+        for drivers in [
+            json!({}),
+            json!({"A":d}),
+            json!({"GND":d}),
+            json!({"IN":d}),
+            json!({"X":d}),
+            json!({"B":{"source_ohm":0.,"bias_v":1.}}),
+            json!({"B":{"bias_v":1.,"source_ohm":100.,"current_a":0.}}),
+        ] {
+            q["brief"]["electrical"]["drives"] = drivers;
+            assert!(compile(&q).unwrap_err().contains("E_MODULE_MODEL"));
+        }
+    }
+
     fn tapped() -> Value {
         let mut q = request("ladder", "IN");
         q["brief"]["instances"] = json!([

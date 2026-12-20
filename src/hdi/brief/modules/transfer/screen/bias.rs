@@ -94,7 +94,9 @@ impl Injections {
             self.inject(net, &ports[net][0], amps);
             self.inject("GND", &ports[net][1], -amps);
         };
-        pair(&t.input, number(&dc["metrics"], "i:@series")?);
+        for net in t.inputs() {
+            pair(net, number(&dc["metrics"], &t.current(net))?);
+        }
         for (net, target) in &t.outputs {
             let voltage = number(&dc["metrics"], &format!("v:{net}"))?;
             pair(net, -voltage / target.load_ohm);

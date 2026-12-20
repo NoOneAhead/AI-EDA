@@ -140,6 +140,10 @@ def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
     for ref, p, n, kind, num, ratings in passive:
         conduct(p, n, 1 / num if kind == "R" else 1j * tau * hz * num)
     if "input" in t:
+        for net, row in t.get("drives", {}).items():
+            conduct(net, "GND", 1 / row["source_ohm"])
+            amplitude = row.get("ac_ratio", 0.0) if hz else row["bias_v"]
+            rhs[index[net]] += amplitude / row["source_ohm"]
         conduct(t["input"], "GND", 1 / t["source_ohm"])
         for net, row in _outputs(t).items():
             conduct(net, "GND", 1 / row["load_ohm"])
@@ -148,6 +152,7 @@ def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
     for part in amps:
         out = part["p"]
         assert out not in used and part["n"] == "GND" and out != t.get("input")
+        assert out not in t.get("drives", {})
         used.add(out)
         i = index[out]
         m[i] = 0
@@ -360,6 +365,7 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
             assert (role, assignments[key]) in {
                 ("ground", "GND"),
                 ("output", t.get("input")),
+                *(("output", key) for key in t.get("drives", {})),
             }
     for ref, card in sorted(cards.items()):
         name = card["mpn"]
@@ -476,13 +482,20 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
     assert "GND" in pins
     if "input" in t:
         signals = _outputs(t)
-        assert {t["input"], *signals} <= pins - supplies.keys() - {"GND"}
+        assert {t["input"], *t.get("drives", {}), *signals} <= pins - supplies.keys() - {"GND"}
         branch.extend(
             [
                 ["@stimulus", "V", "@source", "GND", float(t["bias_v"]), {"ac": 1}],
                 ["@series", "R", "@source", t["input"], float(t["source_ohm"])],
             ]
         )
+        for net, drive in sorted(t.get("drives", {}).items()):
+            source = "@source/" + net
+            branch.extend([
+                ["@stimulus/" + net, "V", source, "GND", float(drive["bias_v"]),
+                 {"ac": float(drive.get("ac_ratio", 0.0))}],
+                ["@series/" + net, "R", source, net, float(drive["source_ohm"])],
+            ])
         for net, row in sorted(signals.items()):
             tag = "@load" if len(signals) == 1 else "@terminal/" + net
             branch.append([tag, "R", net, "GND", float(row["load_ohm"])])
@@ -575,6 +588,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         "output",
         "outputs",
         "source_ohm",
+        "drives",
         "load_ohm",
         "bias_v",
         "dc_v",
@@ -589,6 +603,14 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     assert tr["status"] == "conditional" and tr["scope"]
     grouped = "outputs" in t
     assert grouped == ("outputs" in tr) == ("fixture_solves" in tr)
+    assert ("drives" in t) == ("drives" in tr)
+    if "drives" in t:
+        assert t["drives"] and "input" in t
+        assert not t["drives"].keys() & {t["input"], *_outputs(t)}
+        for drive in t["drives"].values():
+            assert {"source_ohm", "bias_v"} <= drive.keys() <= {"source_ohm", "bias_v", "ac_ratio"}
+            assert all(type(x) in (int, float) and np.isfinite(x) for x in drive.values())
+            assert drive["source_ohm"] > 0
     if "input" in t:
         assert type(t["source_ohm"]) in (int, float) and t["source_ohm"] > 0
         signals = _outputs(t)
@@ -626,6 +648,23 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         assert tr["rail_scope"]
         compare_rails(tr["rails"], rails)
     result = dict(status="conditional", eir_sha256=digest, rating_conflicts=conflicts)
+    if "drives" in t:
+        actual = tr["drives"]
+        assert actual["reference"] == t["input"] and actual["scope"]
+        ports = actual["ports"]
+        assert ports.keys() == {t["input"], *t["drives"]}
+        for net, drive in {t["input"]: t, **t["drives"]}.items():
+            ac = 1.0 if net == t["input"] else drive.get("ac_ratio", 0.0)
+            voltage = float(dc_capture[0][1][net].real)
+            injected = (drive["bias_v"] - voltage) / drive["source_ohm"]
+            expected = dict(source_ohm=drive["source_ohm"], bias_v=drive["bias_v"],
+                            ac_ratio=ac, terminal_v=voltage, injected_a=injected)
+            assert ports[net].keys() == expected.keys()
+            for key, v in expected.items():
+                observed = ports[net][key]
+                assert type(observed) in (int, float)
+                assert isclose(observed, v, rel_tol=1e-9, abs_tol=1e-12 if key=="injected_a" else 1e-9)
+            result.setdefault("drives", {})[net] = expected
     power = _dissipation(tr, identities, cards, passive, dc_capture[0][1])
     if power:
         result["nominal_dc_w"] = power

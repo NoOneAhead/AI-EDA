@@ -92,7 +92,7 @@ pub(super) fn derive(
     }
     let mut required = loads.keys().collect::<std::collections::BTreeSet<_>>();
     if let Some(t) = signal {
-        required.insert(&t.input);
+        required.extend(t.inputs());
         required.extend(t.outputs.keys());
     }
     for net in required.iter().copied().chain(s.ports.keys()) {

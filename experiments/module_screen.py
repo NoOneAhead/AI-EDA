@@ -39,8 +39,8 @@ def verify_injections(
         stamp((a, b), -current)
         heat[a] = heat[b] = current**2 * resistance / 2
 
-    source = t["input"]
-    stamp(ports[source], (t["bias_v"] - dc[source]) / t["source_ohm"])
+    for source, drive in {t["input"]:t, **t.get("drives", {})}.items():
+        stamp(ports[source], (drive["bias_v"] - dc[source]) / drive["source_ohm"])
     for net, row in _outputs(t).items():
         stamp(ports[net], -dc[net] / row["load_ohm"])
 
@@ -93,7 +93,7 @@ def verify_loads(
     ports = set(t.get("rail_load_ma", {}))
     fields = {"loads", "watts", "headroom_mv", "scope"}
     if "input" in t:
-        ports |= {t["input"], *_outputs(t)}
+        ports |= {t["input"], *t.get("drives", {}), *_outputs(t)}
         fields.add("bias_injections_a")
     assert s["ports"].keys() == ports
     assert set(recorded) == fields and recorded["scope"]
