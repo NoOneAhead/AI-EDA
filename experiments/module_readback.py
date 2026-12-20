@@ -1066,7 +1066,7 @@ def passive_network(brief, live, source, *, expansion=None):
 
     Never infer that a shared parent implies any particular electrical model.
     """
-    import module_transfer as tx
+    import module_series
 
     if expansion is None:
         cards, _, _, anchors, extra = declarations(brief, live, attached=True)
@@ -1106,9 +1106,13 @@ def passive_network(brief, live, source, *, expansion=None):
         if c.get("module") == "can_phy":
             headers.add(frozenset(c["bind"][k] for k in ("H", "L")))
     direction, termination = set(), set()
-    expected = {}
+    high = intent["rail_v"] * (1 + intent["output_tolerance"])
+    exempt = bypass | set(port.get("devices", {}))
+    expected, owners = module_series.branches(
+        live, cards, extra["nets"], exempt, high, controller_loads
+    )
     for ref, card in cards.items():
-        if ref in port.get("devices", {}) or ref in bypass:
+        if ref in exempt or ref in owners:
             continue
         assert all(p["role"] == "passive" for p in card["pins"])
         pair = frozenset(wires(ref).values())
@@ -1117,52 +1121,6 @@ def passive_network(brief, live, source, *, expansion=None):
             continue
         assert len(pair) == len(card["pins"]) == 2
         mpn = card["mpn"]
-        if pair == {"VCC", "GND"}:
-            assert card["package"].startswith("R")
-            (line,) = [t for t in extra["nets"]["VCC"] if t.startswith(ref + ".")]
-            (ret,) = [t for t in extra["nets"]["GND"] if t.startswith(ref + ".")]
-            # Obtain values and rating from the independent component reader.
-            model, digest = tx._device(mpn)
-            book = Path("library/system/passive_ratings.json")
-            standard = tx._standard(
-                rb.reference(book), sha(book), mpn, card, model, digest
-            )
-            assert standard is not None
-            params = model["parameters"]
-            kind, r, limit = tx._passive(card, params, {}, ref, [])
-            tol = params["tolerance"]
-            assert kind == "R" and 0 < tol < 1
-            high = intent["rail_v"] * (1 + intent["output_tolerance"])
-            amps = high / (r - r * tol)
-            watts = high * amps
-            assert 0 < watts <= standard["standard_w"] and high <= limit["rated_v"]
-            expected[ref] = dict(
-                sink=[line, ret],
-                mpn=mpn,
-                ohm=r,
-                tolerance=tol,
-                rail_max_v=high,
-                power_w=watts,
-                amps=amps,
-                model_sha256=digest,
-                p70=standard,
-                qualified=False,
-            )
-            for row in live["mixed_cases"]["cases"]:
-                case = row["conditions"]
-                branches = [
-                    v for v in controller_loads(live, case)["VCC"] if line in v["sink"]
-                ]
-                assert len(branches) == 1, ("rail load count", line, len(branches))
-                branch = branches[0]
-                assert branch["sink"] == [line, ret] and isclose(
-                    branch["amps"], amps, abs_tol=1e-12
-                )
-                assert all(
-                    isclose(case["watts"][t], watts / 2, abs_tol=1e-12)
-                    for t in (line, ret)
-                )
-            continue
         # Check the role of a termination or local bias against its declared
         # library reference, not a substring of its MPN or of the net name.
         rule = models["passives"][mpn]
@@ -1188,11 +1146,7 @@ def passive_network(brief, live, source, *, expansion=None):
     for ref, values in expected.items():
         actual = graph["rail_shunts"][ref]
         assert set(actual) == values.keys() | {"scope"} and actual["scope"]
-        for key, v in values.items():
-            if type(v) == float:
-                assert isclose(actual[key], v, abs_tol=1e-12)
-            else:
-                assert actual[key] == v and (type(v) != bool or actual[key] is v)
+        module_series.confirm({k: actual[k] for k in values}, values)
     return expected
 
 

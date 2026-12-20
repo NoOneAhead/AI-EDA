@@ -172,6 +172,11 @@ fn resolve(instances: &Value) -> V {
     }
     if v.get("attachment_mux").is_some()
         || list.iter().any(|row| row.get("mpn").is_some())
+        || ir.bom.values().any(|p| {
+            p["pins"]
+                .as_object()
+                .is_some_and(|m| m.len() == 2 && m.values().any(|v| v["net"] == "VCC"))
+        })
         || ir
             .instances
             .values()
@@ -213,6 +218,7 @@ pub(super) fn compile(
     {
         return physical::compile(instances, size, layers, ir);
     }
+    let mut passive = vec![];
     let mut controller = None;
     let mut inputs = vec![];
     let mut bus = None;
@@ -220,19 +226,17 @@ pub(super) fn compile(
         let path = format!("root/{}[0]", text(row, "id")?);
         if row.get("mpn").is_some() {
             let id = text(row, "id")?;
-            let power_pair = row["bind"].as_object().is_some_and(|pads| {
-                pads.len() == 2
-                    && ["VCC", "GND"]
-                        .iter()
-                        .all(|n| pads.values().any(|v| v == *n))
-            }) && row.get("roles").is_none()
-                && row.get("bypass").is_none()
-                && row.get("mux").is_none();
-            if ir["owner"][id] != "root" || (!power_pair && ir.get("attachment_mux").is_none()) {
-                return Err(format!(
-                    "E_UNSUPPORTED {} requires an explicit carrier peripheral mux",
-                    text(row, "id")?
-                ));
+            if ir["owner"][id] != "root" {
+                return Err(format!("E_UNSUPPORTED {id} conflicting physical owner"));
+            }
+            if ir.get("attachment_mux").is_none() {
+                require(
+                    row.get("roles").is_none()
+                        && row.get("bypass").is_none()
+                        && row.get("mux").is_none(),
+                    "rail branch cannot override pin roles or supply anchors",
+                )?;
+                passive.push(id);
             }
             continue;
         }
@@ -267,6 +271,20 @@ pub(super) fn compile(
                             .is_some_and(|parts| parts.values().any(|v| v == &path)),
                     "missing or unsupported physical attachment",
                 )?;
+            }
+            None => {
+                let owned = ir["owner"]
+                    .as_object()
+                    .ok_or("E_MODULE owners")?
+                    .iter()
+                    .filter(|(_, v)| *v == &path)
+                    .map(|(k, _)| k.as_str())
+                    .collect::<Vec<_>>();
+                require(
+                    !owned.is_empty() && ir["holes"].as_array().is_some_and(Vec::is_empty),
+                    "unbound physical module",
+                )?;
+                passive.extend(owned);
             }
             _ => {
                 return Err(format!(
@@ -370,6 +388,14 @@ pub(super) fn compile(
     analog["adc_choice"] = json!("auto");
     analog["stage"] = json!("netlist");
     let loads = transfer::shunt::loads(&ir, &digital)?;
+    let members = transfer::shunt::members(&loads)?;
+    for id in passive {
+        if !members.contains(id) {
+            return Err(format!(
+                "E_UNSUPPORTED {id} requires an explicit carrier peripheral mux or a complete modeled VCC to GND resistor path"
+            ));
+        }
+    }
     let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
     if loads.as_object().is_some_and(|m| !m.is_empty()) {

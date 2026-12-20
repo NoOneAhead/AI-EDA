@@ -137,6 +137,7 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
         |row: &Value, key: &str| -> Res<String> { Ok(c.ordinal(text(row, key)?)?.to_string()) };
     let mut loads = vec![];
     let mut watts = Map::new();
+    let mut bias = Map::new();
     let mut total = 0.;
     let n = number(r, "core_ma")?;
     let dt = drift(r)?;
@@ -178,19 +179,41 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
                 "module load terminals",
             )?;
             total += amps;
-            // Same connected-lead sensitivity as the interface and SAR
-            // modules. Keep all die power on the board, excluding NC pads.
-            let component = owner(&sink[0])?;
-            let leads =
-                c.a.parts
-                    .iter()
-                    .find(|p| p["id"] == component)
-                    .and_then(|p| p["bind"].as_object())
-                    .ok_or("E_CARRIER module contacts")?;
-            require(!leads.is_empty(), "module heat distribution")?;
-            for lead in leads.keys() {
-                *watts.entry(format!("{component}.{lead}")).or_default() +=
-                    upper * amps / leads.len() as f64;
+            if let Some(parts) = item["series"].as_array() {
+                // Deliver the full branch current to every intermediate
+                // conductor as balanced signed injections. Each element
+                // receives its own worst-case power split across both lands.
+                for (j, part) in parts.iter().enumerate() {
+                    let [a, z]: [String; 2] = parse(&part["pads"])?;
+                    let power = number(part, "max_power_w")? / 2.;
+                    require(
+                        power > 0.
+                            && watts.insert(a.clone(), power).is_none()
+                            && watts.insert(z.clone(), power).is_none(),
+                        "duplicate series heat terminals",
+                    )?;
+                    if j > 0 {
+                        bias.insert(a, -amps);
+                    }
+                    if j + 1 < parts.len() {
+                        bias.insert(z, amps);
+                    }
+                }
+            } else {
+                // Same connected-lead sensitivity as the interface and SAR
+                // modules. Keep all die power on the board, excluding NC pads.
+                let component = owner(&sink[0])?;
+                let leads =
+                    c.a.parts
+                        .iter()
+                        .find(|p| p["id"] == component)
+                        .and_then(|p| p["bind"].as_object())
+                        .ok_or("E_CARRIER module contacts")?;
+                require(!leads.is_empty(), "module heat distribution")?;
+                for lead in leads.keys() {
+                    *watts.entry(format!("{component}.{lead}")).or_default() +=
+                        upper * amps / leads.len() as f64;
+                }
             }
             loads.push(
                 json!({"source":[mapping(rail,"source")?,mapping(rail,"return")?],
@@ -213,13 +236,15 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
     }
     loads.insert(0,json!({"source":[mapping(inp,"source")?,mapping(inp,"return")?],
         "sink":[mapping(&inp["loads"][0],"pin")?,mapping(&inp["loads"][0],"return")?],"amps":total+iq,"voltage_v":supply}));
-    Ok(
-        json!({"basis":format!("{} core {core_ma}mA, VIN {supply}V, split IC heat on supply contacts. DC low VCC and high power envelopes, not one energy-balanced operating point",
+    let mut result = json!({"basis":format!("{} core {core_ma}mA, VIN {supply}V, split IC heat on supply contacts. DC low VCC and high power envelopes, not one energy-balanced operating point",
         if tight{"100 ppm/K pulls and indicator, idle IQ upper sensitivity"}else{"original declared corner"}),
         "loads":loads,"ambient_c":x["ambient_c"],"h_w_m2k":x["h_w_m2k"],"watts":watts,
         "max_rise_c":r["max_rise_c"],"max_drop_fraction":r["max_drop_fraction"],
-        "heat_model":"slices","pitch_um":500,"plane_refinement":4}),
-    )
+        "heat_model":"slices","pitch_um":500,"plane_refinement":4});
+    if !bias.is_empty() {
+        result["bias_injections_a"] = json!(bias);
+    }
+    Ok(result)
 }
 
 pub(super) fn evaluate(c: &Circuit, r: &Value, conditions: Value, solved: Value) -> V {
