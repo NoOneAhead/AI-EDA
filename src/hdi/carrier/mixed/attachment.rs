@@ -75,14 +75,17 @@ pub(super) fn attach(
     let models = crate::system::sealed("peripheral_loads")?;
     let levels = Book::read("mixed_spi", "MixedSPI/1")?;
     let ctrl = &levels.interfaces["controller"];
+    let active = port.get("attachment").is_some();
     require(
-        ctrl["mpn"] == port["attachment"]["mpn"] && models["format"] == "peripheral-loads/1",
+        (!active || ctrl["mpn"] == port["attachment"]["mpn"])
+            && models["format"] == "peripheral-loads/1",
         "peripheral data identity",
     )?;
     let [low, high]: [f64; 2] = parse(&ctrl["vi_ttl_fraction"])?;
     let drop = number(ctrl, "vo_drop_v")?;
     let mut signals = Set::new();
     let mut bus = Set::new();
+    let mut pairs = Set::new();
     let mut devices = json!({});
     let mut loads = vec![];
     for (id, mpn) in &a.bom {
@@ -135,13 +138,16 @@ pub(super) fn attach(
                 require(signals.insert(net), "shared peripheral logic")?;
             }
         }
+        let mut pair = Set::new();
         for pin in parse::<Vec<String>>(&model["bus"])? {
             let net = text(&pins[pin], "net")?;
             require(
                 !c.a.nets.contains_key(net) && bus.insert(net),
                 "peripheral bus alias",
             )?;
+            pair.insert(net);
         }
+        require(pair.len() == 2 && pairs.insert(pair), "peripheral bus pair")?;
         let terminal = |key: &str, net: &str| -> Res<String> {
             let pin = &pins[text(model, key)?];
             require(pin["net"] == net, "peripheral supply binding")?;
@@ -157,44 +163,96 @@ pub(super) fn attach(
         devices[id] = json!({"mpn":mpn,"model":model,"supply_v":[lo,hi],"level_margins_v":margins,"verified":false});
     }
     require(
-        !loads.is_empty()
-            && port["attachment"]["signals"]
-                .as_object()
-                .is_some_and(|x| x.len() == signals.len()),
+        if active {
+            !loads.is_empty()
+                && port["attachment"]["signals"]
+                    .as_object()
+                    .is_some_and(|x| x.len() == signals.len())
+        } else {
+            loads.is_empty() && signals.is_empty()
+        },
         "unused host group",
     )?;
-    // Other leaves may terminate an exposed bus, never introduce an
-    // unmodelled supply load or bridge two unrelated host signals.
+    // Derive the passive topology from the physical pins, never from a
+    // common hierarchy owner. A flat declaration can own unrelated loads.
     let mut terminated = Set::new();
-    for (id, owner) in ir["owner"].as_object().ok_or("E_MODULE owners")? {
-        let path = owner.as_str().ok_or("E_MODULE owner")?;
-        if devices
-            .as_object()
-            .is_some_and(|m| m.keys().any(|key| ir["owner"][key] == *owner))
-            || q["composition"]["can"]["header"]
-                .as_str()
-                .is_some_and(|h| path == format!("root/{h}[0]"))
+    let mut biased = Set::new();
+    let mut rail = vec![];
+    let mut headers = pairs.clone();
+    let mut allowed = Set::from(["GND", "VCC"]);
+    allowed.extend(signals);
+    allowed.extend(bus);
+    if let Some(can) = q["composition"].get("can") {
+        let wires = &ir["hierarchy"]["instances"][text(can, "path")?]["nets"];
+        let lines = [text(wires, "H")?, text(wires, "L")?];
+        headers.insert(Set::from(lines));
+        allowed.extend(lines);
+    }
+    for (id, mpn) in &a.bom {
+        if devices.get(id).is_some()
+            || links
+                .iter()
+                .any(|(cap, _, _, _)| cap.split_once('.').is_some_and(|x| x.0 == id))
         {
             continue;
         }
         let pins = ir["bom"][id]["pins"]
             .as_object()
             .ok_or("E_MODULE passive pins")?;
-        let pair = pins
+        let nets = pins
             .values()
-            .map(|p| text(p, "net"))
+            .map(|pin| text(pin, "net"))
             .collect::<Res<Set<_>>>()?;
-        require(
-            pins.len() == 2 && pair.len() == 2 && pair == bus && terminated.insert(pair),
-            "unsupported peripheral termination",
-        )?;
+        let rule = &models["passives"][mpn];
+        let unsupported = |role: &str| {
+            format!(
+                "E_MODULE_MODEL terminal={id}.1 unsupported or repeated peripheral {role} {mpn} on {nets:?}"
+            )
+        };
+        if let Some(load) = q["composition"]["rail_shunts"].get(id) {
+            require(
+                load["mpn"] == *mpn && pins.len() == 2 && nets == Set::from(["VCC", "GND"]),
+                "rail load identity",
+            )?;
+            rail.push(json!({"sink":load["sink"],"amps":load["amps"]}));
+        } else if pins.len() == 2 && nets.len() == 2 && pairs.contains(&nets) {
+            if rule["role"] != "termination" || !terminated.insert(nets.clone()) {
+                return Err(unsupported("termination"));
+            }
+        } else if pins.len() == 2
+            && nets.len() == 2
+            && nets.contains("GND")
+            && rule["role"] == "pulldown"
+        {
+            let net = nets
+                .iter()
+                .copied()
+                .find(|n| *n != "GND")
+                .ok_or("E_MODULE bias net")?;
+            if port["attachment"]["signals"][net] != rule["signal"]
+                || port["roles"][net]["role"] != "output"
+                || !biased.insert(net)
+            {
+                return Err(unsupported("bias"));
+            }
+        } else if crate::catalog::query(mpn, None)?["parameters"]["type"] == "connector"
+            && headers
+                .iter()
+                .any(|pair| nets == pair.iter().copied().chain(["GND"]).collect())
+        {
+            continue;
+        } else {
+            return Err(unsupported("load"));
+        }
     }
-    let mut allowed = Set::from(["GND", "VCC"]);
-    allowed.extend(signals);
-    allowed.extend(bus);
-    if let Some(can) = q["composition"].get("can") {
-        let wires = &ir["hierarchy"]["instances"][text(can, "path")?]["nets"];
-        allowed.extend([text(wires, "H")?, text(wires, "L")?]);
+    if let Some(loads) = q["composition"].get("rail_shunts") {
+        require(
+            loads
+                .as_object()
+                .is_some_and(|m| m.len() == rail.len() && !rail.is_empty()),
+            "missing rail shunt",
+        )?;
+        port["rail_shunts"] = loads.clone();
     }
     require(
         a.nets.keys().all(|n| allowed.contains(n.as_str())),
@@ -225,8 +283,11 @@ pub(super) fn attach(
     for (net, pads) in a.nets {
         c.a.nets.entry(net).or_default().extend(pads);
     }
-    port["attachment"]["devices"] = devices;
-    port["attachment"]["loads"] = json!(loads);
+    if active {
+        port["attachment"]["devices"] = devices;
+        port["attachment"]["loads"] = json!(loads);
+    }
+    loads.extend(rail);
     if c.interface.get("module_loads").is_none() {
         c.interface["module_loads"] = json!([]);
     }
@@ -280,6 +341,93 @@ mod tests {
             let mut bad = q.clone();
             *bad["composition"]["ir"].pointer_mut(path).unwrap() = value;
             assert!(compile(&bad, &old, option, &lib).is_err(), "{path}");
+        }
+    }
+
+    fn with_shunt(attached: bool, mpn: &str) -> Res<Value> {
+        let input = if attached {
+            include_str!("../../../../examples/composition/attached.json")
+        } else {
+            include_str!("../../../../examples/composition/request.json")
+        };
+        let mut q = serde_json::from_str::<Value>(input).unwrap()["brief"].clone();
+        q["stage"] = json!("compile");
+        q["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"Raux","mpn":mpn,"bind":{"1":"GND","2":"VCC"}}));
+        Ok(brief::run(&q, None)?["spec"].clone())
+    }
+
+    #[test]
+    fn rail_resistor_is_a_real_load_with_and_without_an_extra_host_peripheral() {
+        for attached in [false, true] {
+            let q = with_shunt(attached, "CRCW08051K00FKEA").unwrap();
+            let old = controller(&q).unwrap();
+            let (c, mut d) = compile(&q, &old, &old["options"][0], &library().unwrap()).unwrap();
+            screen(&mut d, &c, &old).unwrap();
+            let load = &d["port"]["rail_shunts"]["Raux"];
+            let part = c.a.parts.iter().find(|p| p["id"] == "Raux").unwrap();
+            assert_eq!(part["package"]["kind"], "0805");
+            assert_eq!(part["package"]["sites"][0][3], json!([-975, 0]));
+            for key in [
+                "sink",
+                "amps",
+                "power_w",
+                "model_sha256",
+                "p70",
+                "mpn",
+                "remove",
+            ] {
+                let mut bad = q.clone();
+                if key == "remove" {
+                    bad["composition"]
+                        .as_object_mut()
+                        .unwrap()
+                        .remove("rail_shunts");
+                } else {
+                    bad["composition"]["rail_shunts"]["Raux"][key] = json!(0);
+                }
+                assert!(
+                    compile(&bad, &old, &old["options"][0], &library().unwrap()).is_err(),
+                    "{key}"
+                );
+            }
+            let high = 3.3 * 1.03;
+            let amps = high / 990.;
+            assert_eq!(load["sink"], json!(["Raux.2", "Raux.1"]));
+            assert_eq!(load["p70"]["mode"], "standard");
+            assert!((load["amps"].as_f64().unwrap() - amps).abs() < 1e-12);
+            assert_eq!(d["port"].get("attachment").is_some(), attached);
+            for p in d["mixed_cases"]["cases"].as_array().unwrap() {
+                let powers = &p["conditions"];
+                let mut rows = powers["loads"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|r| r["sink"] == load["sink"]);
+                assert_eq!(rows.next().unwrap()["amps"], load["amps"]);
+                assert!(rows.next().is_none());
+                for pad in ["Raux.1", "Raux.2"] {
+                    assert!(
+                        (powers["watts"][pad].as_f64().unwrap() - amps * high / 2.).abs() < 1e-12
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unmodeled_and_overloaded_shunts_never_become_terminations() {
+        for (mpn, why) in [
+            ("CRCW0805120RFKEA", "missing resistor model"),
+            ("CRCW080533R0FKEA", "standard_p70_w="),
+            ("C2012X7R2A104K125AA", "bypass anchor"),
+        ] {
+            for attached in [true, false] {
+                let err = with_shunt(attached, mpn).unwrap_err();
+                assert!(err.contains(why) && err.contains("Raux.2"), "{err}");
+            }
         }
     }
 }

@@ -157,7 +157,11 @@ impl State {
             files,
             artwork,
             layout: None,
-            screen: impact::screen(&full["review"]),
+            screen: {
+                let mut info = impact::screen(&full["review"]);
+                brief::modules::transfer::shunt::summarize(&full["design"]["port"], &mut info);
+                info
+            },
             impact: None,
         })
     }
@@ -177,6 +181,7 @@ impl State {
             r["scope"] = self.index["scope"].clone();
         }
         if status != "file" {
+            brief::modules::transfer::shunt::summarize(&self.design["port"], &mut r);
             if let Some(t) = self.screen.get("precision") {
                 r["precision"] = t.clone();
             }

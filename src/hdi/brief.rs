@@ -631,6 +631,13 @@ fn execute(
                     .push(json!("can_external_termination_timing_and_emc"));
                 ans["port"]["can"] = bus["timing"].clone();
             }
+            if p.get("rail_shunts").is_some() {
+                ans["evidence_gaps"]
+                    .as_array_mut()
+                    .ok_or("E_MODULE evidence gaps")?
+                    .push(json!("rail_shunt_film_temperature_drift_and_pulses"));
+                modules::transfer::shunt::summarize(p, &mut ans["port"]);
+            }
             if let Some(extra) = p.get("attachment") {
                 ans["evidence_gaps"]
                     .as_array_mut()

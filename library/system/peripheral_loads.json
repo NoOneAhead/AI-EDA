@@ -27,5 +27,25 @@
       "locator": "SLLSEY3E pp.9-10, recommended operating conditions and electrical characteristics",
       "scope": "Engineering sensitivity at 70 mA including local bias. No manufacturer maximum for loaded ICC inferred from no-load limits or typical curves. No cable, termination heating, dynamic, startup, protocol or EMC qualification."
     }
+  },
+  "passives": {
+    "CRCW080510K0FKEA": {
+      "role": "pulldown",
+      "source": "library/modules/rs485/1.0.0.json",
+      "reference": "R6",
+      "signal": "gpio.IO",
+      "scope": "One direction bias per logic net, included in the conditional transceiver scenario."
+    },
+    "CRCW0805120RFKEA": {
+      "role": "termination",
+      "source": "library/modules/termination/1.0.0.json",
+      "reference": "RT",
+      "scope": "One shunt per exposed pair. No cable loading or termination heating claim."
+    }
+  },
+  "imports": {
+    "usb_parts": [
+      "CRCW08051K00FKEA"
+    ]
   }
 }

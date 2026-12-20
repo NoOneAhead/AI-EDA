@@ -367,6 +367,12 @@ def inspect(folder, source, brief, *, edited=False):
         result["attachment"] = attachment(brief, live, source)
     else:
         assert "attachment" not in live["port"]
+        if any("mpn" in i for i in brief["instances"]):
+            from module_readback import passive_network
+            result["rail_shunts"] = passive_network(brief, live, source)
+            assert result["rail_shunts"]
+        else:
+            assert "rail_shunts" not in live["port"]
     if "thermal_search" in source or "thermal_sensitivity" in source:
         from module_readback import thermal_readback
 
@@ -657,10 +663,13 @@ def tx_transaction(exe, q, folder, bpe, *, existing=False):
 
 
 def fingerprint(exe):
+    return dict(executable=sha(exe), **library_snapshot())
+
+
+def library_snapshot():
     # Include data-only dependencies as well as the executable.
     library = [(p.as_posix(), sha(p)) for p in sorted(Path("library").rglob("*.json"))]
     return dict(
-        executable=sha(exe),
         library_json=sha256(enc(library)).hexdigest(),
         library_files=len(library),
     )

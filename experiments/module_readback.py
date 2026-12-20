@@ -905,6 +905,141 @@ def thermal_readback(brief, live, src, review):
     return result
 
 
+def passive_network(brief, live, source, *, expansion=None):
+    """Trace each passive from device ordinals on the assembled schematic.
+
+    Never infer that a shared parent implies any particular electrical model.
+    """
+    import module_transfer as tx
+
+    if expansion is None:
+        cards, _, _, anchors, extra = declarations(brief, live, attached=True)
+    else:
+        cards, anchors, extra = expansion
+    for section in ("mixed_cases", "port", "source"):
+        assert live[section] == source[section]
+    graph = live["source"]["composition"]
+    intent = live["source"]["digital"]
+    (host,) = [i for i in brief["instances"] if i.get("module") == "spi_host"]
+    version = host["requires"].removeprefix("=")
+    assert version and all(n.isdecimal() for n in version.split("."))
+    params = read(Path("library/modules/spi_host") / (version + ".json"))["params"]
+    for name in ("rail_v", "output_tolerance"):
+        spec = params[name]
+        value = host.get("params", {}).get(name, spec["default"])
+        assert spec["min"] <= value <= spec["max"] and intent[name] == value
+        assert live["mixed_cases"]["limits"][name] == value
+    carrier = live["port"]
+    port = carrier.get("attachment", {})
+    names = {t: net for net, terms in extra["nets"].items() for t in terms}
+    models = rb.reference(Path("library/system/peripheral_loads.json"))
+    bypass = {pad.split(".")[0] for pad, _ in anchors}
+
+    def wires(ref):
+        return {p["name"]: names[f"{ref}.{p['number']}"] for p in cards[ref]["pins"]}
+
+    buses = set()
+    for ref in port.get("devices", {}):
+        model = models["devices"][cards[ref]["mpn"]]
+        pins = wires(ref)
+        pair = frozenset(pins[k] for k in model["bus"])
+        assert len(pair) == 2 and all(pair.isdisjoint(old) for old in buses)
+        buses.add(pair)
+    headers = set(buses)
+    for c in brief["instances"]:
+        if c.get("module") == "can_phy":
+            headers.add(frozenset(c["bind"][k] for k in ("H", "L")))
+    direction, termination = set(), set()
+    expected = {}
+    for ref, card in cards.items():
+        if ref in port.get("devices", {}) or ref in bypass:
+            continue
+        assert all(p["role"] == "passive" for p in card["pins"])
+        pair = frozenset(wires(ref).values())
+        if card["parameters"].get("type") == "connector":
+            assert any(pair == line | {"GND"} for line in headers)
+            continue
+        assert len(pair) == len(card["pins"]) == 2
+        mpn = card["mpn"]
+        if pair == {"VCC", "GND"}:
+            assert card["package"].startswith("R")
+            (line,) = [t for t in extra["nets"]["VCC"] if t.startswith(ref + ".")]
+            (ret,) = [t for t in extra["nets"]["GND"] if t.startswith(ref + ".")]
+            # Obtain values and rating from the independent component reader.
+            model, digest = tx._device(mpn)
+            book = Path("library/system/passive_ratings.json")
+            standard = tx._standard(
+                rb.reference(book), sha(book), mpn, card, model, digest
+            )
+            assert standard is not None
+            params = model["parameters"]
+            kind, r, limit = tx._passive(card, params, {}, ref, [])
+            tol = params["tolerance"]
+            assert kind == "R" and 0 < tol < 1
+            high = intent["rail_v"] * (1 + intent["output_tolerance"])
+            amps = high / (r - r * tol)
+            watts = high * amps
+            assert 0 < watts <= standard["standard_w"] and high <= limit["rated_v"]
+            expected[ref] = dict(
+                sink=[line, ret],
+                mpn=mpn,
+                ohm=r,
+                tolerance=tol,
+                rail_max_v=high,
+                power_w=watts,
+                amps=amps,
+                model_sha256=digest,
+                p70=standard,
+                qualified=False,
+            )
+            for row in live["mixed_cases"]["cases"]:
+                case = row["conditions"]
+                branches = [
+                    v for v in controller_loads(live, case)["VCC"] if line in v["sink"]
+                ]
+                assert len(branches) == 1, ("rail load count", line, len(branches))
+                branch = branches[0]
+                assert branch["sink"] == [line, ret] and isclose(
+                    branch["amps"], amps, abs_tol=1e-12
+                )
+                assert all(
+                    isclose(case["watts"][t], watts / 2, abs_tol=1e-12)
+                    for t in (line, ret)
+                )
+            continue
+        # Check the role of a termination or local bias against its declared
+        # library reference, not a substring of its MPN or of the net name.
+        rule = models["passives"][mpn]
+        (part,) = [
+            p for p in read(rule["source"])["parts"] if p["ref"] == rule["reference"]
+        ]
+        assert part["mpn"] == mpn
+        if pair in buses:
+            assert pair not in termination and rule["role"] == "termination"
+            termination.add(pair)
+        else:
+            (signal,) = pair - {"GND"}
+            assert (
+                "GND" in pair and signal not in direction and rule["role"] == "pulldown"
+            )
+            assert (
+                port["signals"][signal] == rule["signal"]
+                and carrier["roles"][signal]["role"] == "output"
+            )
+            direction.add(signal)
+    assert graph.get("rail_shunts", {}) == carrier.get("rail_shunts", {})
+    assert graph.get("rail_shunts", {}).keys() == expected.keys()
+    for ref, values in expected.items():
+        actual = graph["rail_shunts"][ref]
+        assert set(actual) == values.keys() | {"scope"} and actual["scope"]
+        for key, v in values.items():
+            if type(v) == float:
+                assert isclose(actual[key], v, abs_tol=1e-12)
+            else:
+                assert actual[key] == v and (type(v) != bool or actual[key] is v)
+    return expected
+
+
 def attachment(brief, live, source):
     """Reconstruct spare pins, driver directions, power loads and heat from library data."""
     cards, _, kinds, anchors, extra = declarations(brief, live, attached=True)
@@ -1014,7 +1149,9 @@ def attachment(brief, live, source):
         and loads == info["loads"]
         and used == signals.keys()
     )
+    resistors = passive_network(brief, live, source, expansion=(cards, anchors, extra))
     return dict(
+        **({"rail_shunts": resistors} if resistors else {}),
         bom=extra["bom"],
         pins=selected,
         loads=loads,

@@ -171,6 +171,7 @@ fn resolve(instances: &Value) -> V {
         v["attachment_mux"] = groups;
     }
     if v.get("attachment_mux").is_some()
+        || list.iter().any(|row| row.get("mpn").is_some())
         || ir
             .instances
             .values()
@@ -218,7 +219,16 @@ pub(super) fn compile(
     for row in instances.as_array().ok_or("E_MODULE instances")? {
         let path = format!("root/{}[0]", text(row, "id")?);
         if row.get("mpn").is_some() {
-            if ir.get("attachment_mux").is_none() || ir["owner"][text(row, "id")?] != "root" {
+            let id = text(row, "id")?;
+            let power_pair = row["bind"].as_object().is_some_and(|pads| {
+                pads.len() == 2
+                    && ["VCC", "GND"]
+                        .iter()
+                        .all(|n| pads.values().any(|v| v == *n))
+            }) && row.get("roles").is_none()
+                && row.get("bypass").is_none()
+                && row.get("mux").is_none();
+            if ir["owner"][id] != "root" || (!power_pair && ir.get("attachment_mux").is_none()) {
                 return Err(format!(
                     "E_UNSUPPORTED {} requires an explicit carrier peripheral mux",
                     text(row, "id")?
@@ -359,8 +369,12 @@ pub(super) fn compile(
     analog["detail"] = json!(true);
     analog["adc_choice"] = json!("auto");
     analog["stage"] = json!("netlist");
+    let loads = transfer::shunt::loads(&ir, &digital)?;
     let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    if loads.as_object().is_some_and(|m| !m.is_empty()) {
+        graph["rail_shunts"] = loads;
+    }
     if let Some(rail) = external {
         graph["external_rail"] = rail;
     }
@@ -535,6 +549,17 @@ mod tests {
             .as_array_mut()
             .unwrap()
             .push(json!({"id":"R","mpn":"CRCW08054K70FKEA","bind":{"1":"VCC","2":"GND"}}));
+        let report = super::super::run(&q["brief"], None).unwrap();
+        assert_eq!(
+            report["spec"]["composition"]["rail_shunts"]["R"]["sink"],
+            json!(["R.1", "R.2"])
+        );
+        let part = q["brief"]["instances"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        part["bind"]["1"] = json!("VIN");
         let error = super::super::run(&q["brief"], None).unwrap_err();
         assert!(error.contains("explicit carrier peripheral mux"), "{error}");
     }

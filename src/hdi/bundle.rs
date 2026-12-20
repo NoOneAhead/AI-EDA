@@ -55,6 +55,7 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
 }
 
 fn cooling_summary(d: &Value, answer: &mut Value) {
+    brief::modules::transfer::shunt::summarize(&d["port"], answer);
     if let Some(copper) = d["source"].get("copper_um") {
         answer["stock"] = json!({"copper_um":copper,"entry":d["laminate"]["entry"],"line_gap_um":d["source"]["material"]["line_gap_um"],"supplier_verified":false});
     }

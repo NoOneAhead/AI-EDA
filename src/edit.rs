@@ -404,6 +404,12 @@ pub fn error(msg: &str) -> Value {
     let hint = match code {
         "E_STALE" => "Inspect current revision and rebase",
         "E_MODULE" => "Check the catalog pins and bind each pad once by name or number",
+        "E_MODULE_MODEL" if msg.contains(" VCC to GND ") => {
+            "Check both pads. Use a resistor with verified DC tolerance and standard P70 data, or declare a bypass on its actual supply pin"
+        }
+        "E_MODULE_MODEL" if msg.contains("peripheral") => {
+            "Check the indicated passive and its nets against the peripheral model. Bind one termination across the physical bus and at most one supported direction bias"
+        }
         "E_MODULE_MODEL" => {
             "Check the grounded connector fixture, catalog models, supply rails and declared ports"
         }
@@ -433,6 +439,9 @@ pub fn error(msg: &str) -> Value {
         }
         "E_MODULE_BOARD" => {
             "Set layers to 2 or 4 and size_mm to two dimensions between 12 and 200 mm"
+        }
+        "E_MODULE_POWER" if msg.contains(" standard_p70_w=") => {
+            "Check maximum rail voltage and initial resistance tolerance. Raise resistance or use a verified part rated for the computed DC load"
         }
         "E_MODULE_POWER" if msg.contains(" tie=") => {
             "Bind both listed device pins to the same non-NC net required by the component card"
@@ -515,6 +524,16 @@ pub fn error(msg: &str) -> Value {
         )
     {
         result["tie"] = json!({"terminals":[a,b],"nets":[net,other]});
+    }
+    if code == "E_MODULE_POWER" && field("standard_p70_w=").is_some() {
+        for key in ["rail_max_v", "demand_w", "standard_p70_w"] {
+            if let Some(n) = field(&format!("{key}="))
+                .and_then(|s| s.parse::<f64>().ok())
+                .filter(|x| x.is_finite())
+            {
+                result["stress"][key] = json!(n);
+            }
+        }
     }
     if code == "E_MODULE_LIMIT"
         && let Some((context, tail)) = msg.split_once(" outside ")

@@ -212,6 +212,7 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
     }
     if let Some(graph) = q.get("composition")
         && graph["ir"].get("attachment_mux").is_none()
+        && graph.get("rail_shunts").is_none()
     {
         connect_passives(c, &graph["ir"])?;
     }
@@ -317,6 +318,14 @@ fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
 }
 fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit, Value)> {
     let t = &old["design"]["trace"];
+    if let Some(graph) = q.get("composition") {
+        let expected = brief::modules::transfer::shunt::loads(&graph["ir"], &q["digital"])?;
+        let matches = graph.get("rail_shunts").map_or_else(
+            || expected.as_object().is_some_and(|m| m.is_empty()),
+            |m| m.as_object().is_some_and(|rows| !rows.is_empty()) && binding::same(m, &expected),
+        );
+        require(matches, "rail shunt model or load changed")?;
+    }
     let mut c = bind::bind(t, lib)?;
     match q["composition"].get("external_rail").map(Value::as_str) {
         Some(Some("independent")) => {
@@ -364,7 +373,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
             revisions[mpn] = json!(v);
         }
     }
-    if port.get("attachment").is_some() {
+    if port.get("attachment").is_some() || q["composition"].get("rail_shunts").is_some() {
         attachment::attach(q, &mut c, &mut plan, &mut port, &mut revisions, lib)?;
     }
     append(&mut c, &a, &mut plan, q)?;
@@ -552,6 +561,14 @@ pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) ->
         if success {
             break;
         }
+    }
+    if selected.is_none()
+        && let Some(why) = variants.first().and_then(|v| v["error"].as_str())
+        && why.starts_with("E_MODULE_")
+        && variants.len() == old["options"].as_array().map_or(0, Vec::len)
+        && variants.iter().all(|row| row["error"] == why)
+    {
+        return Err(why.into());
     }
     let mut d = selected.unwrap_or_else(|| json!({"ok":false,"status":"no_candidate"}));
     d["variants"] = json!(variants);

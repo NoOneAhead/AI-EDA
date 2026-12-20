@@ -2980,6 +2980,9 @@ def two_face_check(root, api):
     if plan.get("dc_ports"):
         import module_bias
         return module_bias.audit(root, api)
+    if plan.get("rail_shunts"):
+        import module_catalog
+        return module_catalog.rail_audit(root, api)
     if plan.get("pad_bindings"):
         import module_catalog
         return module_catalog.pad_audit(root, api)

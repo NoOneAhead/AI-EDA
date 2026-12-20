@@ -390,7 +390,7 @@ def module_device(library, name, interface):
     return path, part, dims
 
 
-def catalog_records(required, library, *, expanded=False):
+def catalog_records(required, library, *, expanded=False, carrier=False):
     """Reconstruct carrier pads from the locked device DSL, not board lands."""
     from delivery_042 import footprint
 
@@ -400,6 +400,16 @@ def catalog_records(required, library, *, expanded=False):
     cards = {name: book["parts"][name] for name in required & book["parts"].keys()}
     if expanded:
         available = rb.reference(library / "analog/parts.json")["parts"].copy()
+        if carrier:
+            rules = rb.reference(library / "system/peripheral_loads.json")
+            check(rules["format"] == "peripheral-loads/1", "E_CARRIER_RULES")
+            for section, imported in rules.get("imports", {}).items():
+                check(section == "usb_parts", "E_CARRIER_IMPORT")
+                other = rb.reference(library / section / "parts.json")
+                check(other["schema"] == "UsbParts/1", "E_CARRIER_BOOK")
+                for name in imported:
+                    check(name not in available, "E_CARRIER_SHADOW", name)
+                    available[name] = other["parts"][name]
         for section, imported in interface["imports"].items():
             if section == "analog" or not required.intersection(imported):
                 continue
@@ -537,13 +547,14 @@ def records_for(required, root, source):
             check(records.setdefault(k, record) == record, "E_RECORD_CONFLICT", k)
             origins.setdefault(k, set()).add(path.parent)
     if source.get("mixed_cases") and source.get("source", {}).get("op") == "mixed_capture":
-        ir = source["source"].get("composition", {}).get("ir", {})
+        graph = source["source"].get("composition", {})
+        ir = graph.get("ir", {})
         attached = ({entry["mpn"] for entry in ir["bom"].values()}
-                    if "attachment_mux" in ir else set())
+                    if "attachment_mux" in ir or "rail_shunts" in graph else set())
         check(attached <= required, "E_MISSING_ATTACHED_PART")
         catalog = catalog_records(required - attached, library)
         if attached:
-            catalog.update(catalog_records(attached, library, expanded=True))
+            catalog.update(catalog_records(attached, library, expanded=True, carrier=True))
         for mpn, card in catalog.items():
             # Shared passives may have different sourcing notes. Never replace
             # a conflicting pad, pin function, polarity or physical envelope.

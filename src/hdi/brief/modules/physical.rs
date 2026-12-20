@@ -181,6 +181,39 @@ pub(in crate::hdi) fn assemble_with_ports(
     let ir = &spec["composition"]["ir"];
     let mut book = carrier::catalog_book()?;
     let mut analog = assembly::Book::read("analog", "AnalogParts/1")?;
+    if host.is_some() {
+        // Shared order codes must use the same board book as the host. The
+        // ordinal, body, pin functions and copper are still checked below.
+        let parts = ir["bom"].as_object().ok_or("E_MODULE component list")?;
+        let rules = crate::system::sealed("peripheral_loads")?;
+        for (name, list) in rules["imports"]
+            .as_object()
+            .ok_or("E_MODULE peripheral imports")?
+        {
+            let ids: Vec<String> = parse(list)?;
+            if !parts
+                .values()
+                .any(|row| ids.iter().any(|id| row["mpn"] == *id))
+            {
+                continue;
+            }
+            let schema = match name.as_str() {
+                "usb_parts" => "UsbParts/1",
+                _ => return Err("E_MODULE unknown peripheral import".into()),
+            };
+            let mut source = assembly::Book::read(name, schema)?;
+            for id in ids {
+                let card = source
+                    .parts
+                    .remove(&id)
+                    .ok_or("E_MODULE missing peripheral land")?;
+                require(
+                    analog.parts.insert(id, card).is_none(),
+                    "peripheral land shadow",
+                )?;
+            }
+        }
+    }
     let models = crate::system::sealed("envelopes")?;
     let mut roles = Map::new();
     for (key, role) in parse::<Vec<(String, String)>>(&ir["roles"])? {

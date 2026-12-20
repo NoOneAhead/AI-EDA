@@ -205,3 +205,55 @@ python -B -c "from pathlib import Path as P; import composition as a, module_cat
 python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/terminals
 python -B -c "from pathlib import Path; import composition as api, module_catalog as c; print(c.pad_study(Path('build/test-terminal-edits'),api,Path('target/release/aieda.exe')))"
 ```
+
+## 跨电源的无源器件要进入每个工况
+
+下面这个实例可以附加在双路采集工程的 `brief.instances` 末尾。两端可用脚号或器件符号名。供电端取实际焊盘，反接会交换热源与支路的端子次序。相同声明也用于 MCP 的 `add` 修改。
+
+```json
+{"id":"sense","mpn":"CRCW08051K00FKEA","bind":{"A":"VCC","B":"GND"}}
+```
+
+[旧程序反例](../output/composition-modules/rail-shunts/before/missing)把收发器和无关电阻声明在同一层。原先按层级归属处理附件，VCC 到 GND 的电阻已出现在原理图、BOM 和 PCB，电源工况却漏了它。120 Ω 一例的六项几何和制造检查全部通过。[换成有模型的 1 kΩ](../output/composition-modules/rail-shunts/before/loaded)仍漏算。[中间试验](../output/composition-modules/rail-shunts/before/alias)已加入电流，装配检查仍因 R0805 与 0805 来源不一致而失败，M11 为 UNKNOWN。
+
+现在按展开后的物理端子区分已锚定的旁路、方向偏置、总线终端、连接器和电源电阻。共享封装记录从既有装配库导入，器件资料仍须匹配外形、铜面、脚序和功能，独立回读保留冲突检查。偏置和终端各自限用一份，收发器负载仍为条件值。只有两端直接接 VCC 与 GND 的已建模电阻可走本节的直流筛查。任意信号支路、VIN 负载及未锚定旁路没有因此获得通用支持。
+
+[冻结程序](../output/composition-modules/rail-shunts/freeze.json)为 `186deee55807696b1303953af6196f8c0a31784496657e693d2be43d840fad97`，基础库 353 份 JSON。电源电压上界为 3.399 V，用初始公差下的最小电阻求电流及发热，将发热等分给两端，重算稳压器输入电流、损耗以及全部供电角点与采样通道。低压压降和高压发热分别取包络。简报和修改影响保留支路数、电流、功耗与膜温未知状态。
+
+|声明|器件 / 网络|新增支路合计 mA|新增发热 mW|
+|---|---:|---:|---:|
+|[MCU 与双路 ADC](../output/composition-modules/rail-shunts/host/input.json)|46 / 29|0|0|
+|[反向 4.7 kΩ](../output/composition-modules/rail-shunts/flip/input.json)|47 / 29|0.7305|2.4830|
+|[直接声明 RS-485 器件](../output/composition-modules/rail-shunts/flat/input.json)|50 / 32|0|0|
+|[再加 1 kΩ](../output/composition-modules/rail-shunts/loaded/input.json)|51 / 32|3.4333|11.6699|
+|[再并联 4.7 kΩ](../output/composition-modules/rail-shunts/parallel/input.json)|52 / 32|4.1638|14.1529|
+|[模块化 CAN 和 RS-485](../output/composition-modules/rail-shunts/module/input.json)|54 / 36|0|0|
+|[同板加 1.8 kΩ](../output/composition-modules/rail-shunts/plus/input.json)|55 / 36|1.9074|6.4833|
+
+[七个直接工程和四次编辑](../output/composition-modules/rail-shunts/summary.json)均通过连通、几何、CAM、M09、M10 和 M11。每次编辑只加一个器件，VCC 和 GND 的端子集合改变，需重布线。确认复用预览，重放与直接交付一致，撤销恢复父修订。[七次冷算](../output/composition-modules/rail-shunts/cold.json)含收据共 179 个文件逐字节相同。另有 14 个篡改反例。[六项拒绝](../output/composition-modules/rail-shunts/refused)覆盖缺少模型、33 Ω 的 353.63 mW 超过标准 125 mW、未声明旁路、重复偏置、重复终端和错接。CLI 与 MCP 返回相同位置和诊断，父修订不变。
+
+### 只补数据的原输入复测
+
+[新库试验](../output/composition-modules/rail-shunts/data-test/overlay.json)使用隔离副本，复用 [Vishay 20035 的 D12 资料](https://www.vishay.com/docs/20035/dcrcwe3.pdf#page=2)和[具体订货号](https://www.newark.com/vishay/crcw0805120rfkea/res-120r-1-0-125w-0805-thick-film/dp/24W3326)，增加 120 Ω、1% 的直流模型及原有标准 P70 关联。基础库和拒绝记录不改。程序与[原输入](../output/composition-modules/rail-shunts/data-test/input.json)相同，库增至 354 份 JSON。新增支路 28.611 mA、97.249 mW，原父板收据未变，修改、确认、撤销和独立回读通过。新建目录再跑数据试验，交付、详细冷算与修改重放各 26 个文件分别与前次相同。未证明膜温、高温降额、漂移、脉冲或终端动态发热，独立核对电流和分摊热源不构成独立热场解。所有结果均为开发实验。
+
+|用途|调用|收发字节|o200k_base Token|耗时 s|
+|---|---:|---:|---:|---:|
+|同库原程序，120 Ω 与 1 kΩ|2|6,094|2,134|71.980|
+|同输入新程序，拒绝前者|2|5,255|1,833|20.980|
+|七份交付简报|7|20,837|7,140|172.791|
+|详细冷算|7|188,774|72,002|171.917|
+|详细 MCP 修改|24|51,196|18,085|169.879|
+|修改重放|4|11,441|4,334|182.704|
+|拒绝 CLI / MCP|6 / 24|11,089 / 37,043|3,785 / 13,416|0.488 / 124.989|
+|数据复测父板 / 加载后|1 / 1|2,945 / 3,213|1,023 / 1,124|25.998 / 25.348|
+|数据复测详细冷算|1|27,536|10,640|26.298|
+|数据复测 MCP / 重放|6 / 1|12,768 / 2,978|4,474 / 1,127|34.741 / 32.977|
+
+成本集合重叠，且拒绝和交付耗时不同，不能按总时差推算加速。七份交付采样 CPU 466.20 秒、最高 RSS 230,313,984 字节，独立复核另用 19.506 秒，四次编辑复核 9.687 秒。数据复测第一次 MCP 缺 Token，按相同操作重测，身份、影响及复核结果相同。相对 `7ef525ac` 通用 Rust +269/−32，测试 +98，按题名分支增量 0，Python 验证 +596/−11。调试回归 880 项通过，历史消融按原设置单列。
+
+```powershell
+python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/rail-shunts
+python -B -c "from pathlib import Path; import composition as api, module_catalog as c; print(c.rail_study(Path('build/test-rail-shunts'), api, Path('target/release/aieda.exe'), Path('build/prior/aieda.exe')))"
+```
+
+首条命令复用模块实验的归档入口，本组是四层板。第二条在当前库运行，需要 `7ef525ac` 的前版程序对照，并自动准备数据副本。保留的中间失败仅作历史复核。
