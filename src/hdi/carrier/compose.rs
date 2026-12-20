@@ -501,6 +501,106 @@ fn account(v: &mut Value, repairs: &[Value]) -> Res<()> {
     Ok(())
 }
 
+// Give a promising partial board a chance before exhausting every other
+// placement and grid. Early negotiations pay from the same budget and
+// leave half of it for the existing end-of-search alternatives.
+const RECONNECT_BUDGET: usize = 96;
+const RESERVE: usize = RECONNECT_BUDGET / 2;
+
+#[derive(Default)]
+struct Frontier {
+    best: Option<(usize, usize)>,
+    tried: Set<(String, String)>,
+}
+
+impl Frontier {
+    fn key(v: &Value) -> (String, String) {
+        (
+            v["key"].as_str().unwrap_or_default().to_owned(),
+            hash(&v["routes"].to_string()),
+        )
+    }
+    fn improves(&self, open: usize, legs: usize) -> bool {
+        self.best.is_none_or(|rank| (open, legs) < rank)
+    }
+    fn promote(
+        &mut self,
+        b: &Board,
+        trial: &mut Value,
+        links: &Value,
+        history: &mut Vec<Value>,
+        left: &mut usize,
+        end: Instant,
+    ) -> Res<bool> {
+        let Some(mut early) = left.checked_sub(RESERVE).filter(|n| *n > 0) else {
+            return Ok(false);
+        };
+        if b.n() != 4 || Instant::now() >= end {
+            return Ok(false);
+        }
+        let rank = (
+            trial["open"].as_array().ok_or("E_CARRIER open")?.len(),
+            trial["missed"]
+                .as_array()
+                .ok_or("E_CARRIER failures")?
+                .len(),
+        );
+        if !self.improves(rank.0, rank.1) {
+            return Ok(false);
+        }
+        let key = Self::key(trial);
+        if self.tried.contains(&key) {
+            return Ok(false);
+        }
+        let from = history.len() - 1;
+        let credit = early;
+        let mut candidate = trial.clone();
+        let Some(mut event) = reconnect(b, &mut candidate, links, &mut early, end)? else {
+            return Ok(false);
+        };
+        *left -= credit - early;
+        self.best = Some(rank);
+        // A connected board with unresolved manufacturing work can still
+        // serve as a final fallback. It cannot preempt the normal search.
+        let accepted = candidate["ok"] == true
+            && candidate["process_search"]["after"] == json!({})
+            && candidate["process_search"]["balance"]["after"]["all_within_15"] == true;
+        event["source_trial"] = json!(from);
+        event["early"] = json!(true);
+        event["selected"] = json!(accepted);
+        event["remaining"] = json!(*left);
+        history.push(event);
+        if accepted {
+            *trial = candidate;
+        } else if candidate["ok"] != true && early > 0 {
+            self.tried.insert(key);
+        }
+        Ok(accepted)
+    }
+}
+
+fn reconnect(
+    board: &Board,
+    trial: &mut Value,
+    links: &Value,
+    remaining: &mut usize,
+    end: Instant,
+) -> Res<Option<Value>> {
+    let mut records = vec![];
+    let before = json!({"failed":trial["missed"],"open":trial["open"]});
+    fanout::joint::multiple(board, trial, links, &mut records, remaining, end)?;
+    if records.is_empty() {
+        return Ok(None);
+    }
+    account(trial, &records)?;
+    if trial["ok"] == true {
+        finalize(board, trial, links, true)?;
+    }
+    Ok(Some(
+        json!({"stage":"reconnect","board":board.key,"initial":before,"open":trial["open"], "ok":trial["ok"],"connected":trial["connected"],"trials":records}),
+    ))
+}
+
 pub(in crate::hdi) fn layout(
     plan: &Value,
     bypass: &[(String, String, i32, i32)],
@@ -529,7 +629,8 @@ pub(in crate::hdi) fn layout(
     let mut best = None;
     let mut score = usize::MAX;
     let mut hints = Guidance::default();
-    let mut trials = 96;
+    let mut trials = RECONNECT_BUDGET;
+    let mut frontier = Frontier::default();
     let mut backups: Vec<((usize, usize, usize), Value)> = vec![];
     let mut placed = Set::new();
     // Retry the same legal windows with a different placement lattice.
@@ -684,6 +785,19 @@ pub(in crate::hdi) fn layout(
                     saved["key"] = json!(board.key);
                     saved["alignment"] = p["alignment"].clone();
                     saved["analog_limits"] = json!(analog);
+                    if let Some(end) = deadline
+                        && frontier.promote(
+                            &board,
+                            &mut saved,
+                            &json!(job.links),
+                            &mut history,
+                            &mut trials,
+                            end,
+                        )?
+                    {
+                        saved["history"] = json!(history);
+                        return Ok(saved);
+                    }
                     backups.push((rank, saved));
                     backups.sort_by_key(|row| row.0);
                     backups.truncate(4);
@@ -753,15 +867,10 @@ pub(in crate::hdi) fn layout(
                 continue;
             }
             let board = Board::compile(parse(&trial["board"])?, lib)?;
-            let mut records = vec![];
-            let before = json!({"failed":trial["missed"],"open":trial["open"]});
-            fanout::joint::multiple(&board, &mut trial, &links, &mut records, &mut trials, end)?;
-            if !records.is_empty() {
-                account(&mut trial, &records)?;
-                if trial["ok"] == true {
-                    finalize(&board, &mut trial, &links, true)?;
-                }
-                let mut row = json!({"stage":"reconnect","board":board.key,"initial":before,"open":trial["open"], "ok":trial["ok"],"connected":trial["connected"],"trials":records});
+            if !frontier.tried.is_empty() && frontier.tried.contains(&Frontier::key(&trial)) {
+                continue;
+            }
+            if let Some(mut row) = reconnect(&board, &mut trial, &links, &mut trials, end)? {
                 if let Some(pos) = index {
                     row["source_trial"] = json!(pos);
                 }
@@ -802,6 +911,62 @@ mod tests {
         assert!(!records.is_empty());
         assert_eq!(left + records.len(), 4);
         assert!(records.iter().all(|r| r["accepted"] == false));
+        assert_eq!(raw, before);
+        // The same miss on the early path cannot spend the late reserve,
+        // change the original routes, or debit a duplicate trial twice.
+        let mut frontier = Frontier::default();
+        let mut history = vec![json!({"stage":"route"})];
+        let mut credit = RESERVE;
+        assert!(
+            !frontier
+                .promote(&b, &mut raw, &links, &mut history, &mut credit, end)
+                .unwrap()
+        );
+        assert_eq!(history.len(), 1);
+        credit += 1;
+        assert!(
+            !frontier
+                .promote(
+                    &b,
+                    &mut raw,
+                    &links,
+                    &mut history,
+                    &mut credit,
+                    Instant::now()
+                )
+                .unwrap()
+        );
+        assert_eq!(credit, RESERVE + 1);
+        assert!(
+            !frontier
+                .promote(&b, &mut raw, &links, &mut history, &mut credit, end)
+                .unwrap()
+        );
+        assert_eq!(credit, RESERVE);
+        assert_eq!(history.len(), 2);
+        assert_eq!(history[1]["selected"], false);
+        assert_eq!(history[1]["source_trial"], 0);
+        assert_eq!(history[1]["remaining"], RESERVE);
+        assert_eq!(history[1]["trials"].as_array().unwrap().len(), 1);
+        assert!(frontier.tried.is_empty());
+        assert_eq!(raw, before);
+        let mut frontier = Frontier::default();
+        credit = RECONNECT_BUDGET;
+        history.truncate(1);
+        assert!(
+            !frontier
+                .promote(&b, &mut raw, &links, &mut history, &mut credit, end)
+                .unwrap()
+        );
+        assert!(frontier.tried.contains(&Frontier::key(&raw)));
+        let rest = credit;
+        assert!(
+            !frontier
+                .promote(&b, &mut raw, &links, &mut history, &mut credit, end)
+                .unwrap()
+        );
+        assert_eq!(credit, rest);
+        assert_eq!(history.len(), 2);
         assert_eq!(raw, before);
         let done = left;
         b.d.locked.insert(b.d.ground.clone());
