@@ -153,6 +153,11 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         ] {
             project[k] = d[k].clone();
         }
+        // Keep the budget and provenance for regenerated connector edges.
+        // The ordinary placement has no alternative drawing to certify.
+        if brief::modules::physical::fitted(d) {
+            project["candidates"] = d["candidates"].clone();
+        }
         brief::modules::physical::verify(&project)?;
     }
     if d.get("mixed_cases").is_some() {

@@ -2,6 +2,7 @@
 //! device definitions are accepted from the caller.
 use super::*;
 use assembly::{Assembly, Assignment};
+mod edge;
 
 pub(super) fn compile(
     instances: &Value,
@@ -560,6 +561,12 @@ fn gaps() -> Value {
     ])
 }
 
+pub(in crate::hdi) fn fitted(d: &Value) -> bool {
+    d["candidates"]
+        .as_array()
+        .is_some_and(|rows| rows.iter().any(|r| r["edge_search"]["selected"] == true))
+}
+
 pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     let spec = &d["source"];
     require(
@@ -575,8 +582,15 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         d.get("bypass").cloned() == (!links.is_empty()).then(|| json!(links)),
         "module bypass binding",
     )?;
-    let mut expected = carrier::compose::source(&plan(spec, &a, &links)?)?;
+    let input = plan(spec, &a, &links)?;
+    let mut expected = carrier::compose::source(&input)?;
     let actual: Deck = parse(&d["board"])?;
+    let alternative = expected.rules.edge != actual.rules.edge;
+    let presented = fitted(d);
+    require(alternative == presented, "changed edge selection")?;
+    if alternative {
+        edge::verify(d, input, &mut expected)?;
+    }
     for (part, placed) in expected.parts.iter_mut().zip(&actual.parts) {
         part.at = placed.at;
         part.rot = placed.rot;
@@ -605,6 +619,18 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
 }
 
 pub(super) const ROUTE_LIMIT: usize = 350000;
+
+fn blocked_row(
+    grid: usize,
+    width: usize,
+    error: &str,
+    meter: &arrange::SearchBudget,
+    spread: bool,
+    positions: usize,
+) -> Value {
+    json!({"step_um":grid,"beam":width,"error":error,"blocked":meter.blocked,
+           "tried":meter.tried,"spread":spread,"positions_remaining":positions})
+}
 
 // A placed candidate can trap the return around nearby supply traces. Search
 // within one shared placement and routing budget. Keep the best partial board.
@@ -652,6 +678,9 @@ fn resume(
         let mut meter = arrange::SearchBudget::default();
         meter.guide = guide.clone();
         meter.perimeter = blocked.is_some() && width < beam;
+        if meter.perimeter && best.is_none() && log.len() == 2 && prior.is_none() {
+            meter.fitted = edge::profiles(&carrier::compose::source(&plan)?, lib, beam)?;
+        }
         let attempt = arrange::measured(&plan, &mut meter, blocked.is_some());
         positions = positions
             .checked_sub(meter.tried)
@@ -659,10 +688,14 @@ fn resume(
         let placed = match attempt {
             Ok(v) => v,
             Err(e) if meter.blocked.is_some() => {
-                log.push(
-                    json!({"step_um":grid,"beam":width,"error":e,"blocked":meter.blocked,
-                    "tried":meter.tried,"spread":blocked.is_some(),"positions_remaining":positions}),
-                );
+                log.push(blocked_row(
+                    grid,
+                    width,
+                    &e,
+                    &meter,
+                    blocked.is_some(),
+                    positions,
+                ));
                 blocked = meter.blocked;
                 continue;
             }
@@ -682,6 +715,13 @@ fn resume(
                 None,
             )?;
             if links.is_empty() || initial["ok"] != true {
+                if let Some(fit) = placed.get("edge_search") {
+                    log.push(json!({"key":initial["key"],"step_um":grid,"beam":width,
+                        "edge_search":fit,"spread":true,"perimeter":placed["perimeter"],
+                        "placement_tried":meter.tried,"positions_remaining":positions,
+                        "solver":"quality","expanded":initial["expanded"],"open":initial["open"],
+                        "bypass":links.is_empty()}));
+                }
                 return Ok((initial, log));
             }
             b = Board::compile(parse(&placed["board"])?, lib)?;
@@ -743,7 +783,17 @@ fn resume(
             let early = growth == 0
                 && remaining >= 2 * initial
                 && (b.n() == 4 || open_before == 2 || displaced);
-            if narrow && congested && (growth == 1 || early) {
+            // When the final pass fitted the connectors, prefer growing
+            // a large missing return as a tree before displacing signals.
+            // Keep negotiation for the smaller nets displaced by that tree.
+            let fitted = placed["edge_search"]["selected"] == true && b.n() == 2;
+            let grow_return = fitted
+                && !first.contains(&b.d.ground)
+                && growth == 1
+                && open_before == 1
+                && v["open"][0] == b.d.ground;
+            let displaced_one = fitted && growth >= 2 && open_before == 1;
+            if narrow && congested && !grow_return && (growth == 1 || early || displaced_one) {
                 carrier::fanout::joint::modules(
                     &b,
                     &mut v,
@@ -769,6 +819,9 @@ fn resume(
                         .checked_sub(initial)
                         .ok_or("E_MODULE reused prefix budget")?
                 );
+            }
+            if let Some(fit) = placed.get("edge_search") {
+                row["edge_search"] = fit.clone();
             }
             if blocked.is_some() {
                 row["spread"] = json!(true);
@@ -849,6 +902,7 @@ pub(in crate::hdi) fn run(spec: &Value, previous: Option<&mut carrier::mixed::Pr
         access::bind(&mut d, spec)?;
         return Ok(d);
     }
+    edge::capacity(&carrier::compose::source(&q)?, &lib)?;
     let result = search(q, &a, &links, &lib)?;
     complete(spec, &a, &links, lib, result)
 }
@@ -975,6 +1029,147 @@ mod tests {
         compile(i, [40000, 28000], 2, resolve(i).unwrap())
             .unwrap()
             .0
+    }
+
+    #[test]
+    fn capacity_counts_each_face_separately_and_gives_conservative_limits() {
+        let s = spec(include_str!(
+            "../../../../examples/composition/controller.json"
+        ));
+        let (a, links) = assemble(&s).unwrap();
+        let q = plan(&s, &a, &links).unwrap();
+        let mut d = carrier::compose::source(&q).unwrap();
+        let lib = library().unwrap();
+        edge::capacity(&d, &lib).unwrap();
+        d.size = Pt(20_000, 18_000);
+        let problem = crate::edit::error(&edge::capacity(&d, &lib).unwrap_err());
+        let proof = &problem["placement"]["capacity"];
+        assert_eq!(problem["code"], "E_AUTO");
+        assert_eq!(proof["face"], "top");
+        assert_eq!(proof["parts"], d.parts.len());
+        assert_eq!(proof["available_um2"], 337560000);
+        let area = proof["required_um2"].as_u64().unwrap();
+        assert!(area > 337560000);
+        for (key, cross) in [
+            ("min_width_at_current_height_um", 17400),
+            ("min_height_at_current_width_um", 19400),
+        ] {
+            let required = proof[key].as_u64().unwrap() - 600;
+            assert!(required * cross >= area && (required - 1) * cross < area);
+        }
+        for p in &mut d.parts {
+            p.rot = 90;
+            p.bottom = true;
+        }
+        let other = crate::edit::error(&edge::capacity(&d, &lib).unwrap_err());
+        assert_eq!(other["placement"]["capacity"]["face"], "bottom");
+        assert_eq!(other["placement"]["capacity"]["required_um2"], area);
+        d.parts
+            .iter_mut()
+            .max_by_key(|p| p.bind.len())
+            .unwrap()
+            .bottom = false;
+        edge::capacity(&d, &lib).unwrap();
+    }
+
+    #[test]
+    fn alternative_insets_keep_edge_and_orientation_and_need_actual_exhaustion() {
+        let s = spec(include_str!(
+            "../../../../examples/composition/controller.json"
+        ));
+        let (a, links) = assemble(&s).unwrap();
+        let q = plan(&s, &a, &links).unwrap();
+        let mut d = carrier::compose::source(&q).unwrap();
+        let old = d.rules.edge.clone();
+        let lib = library().unwrap();
+        edge::fit(&mut d, &lib).unwrap();
+        assert_ne!(old, d.rules.edge);
+        for (key, rows) in &d.rules.edge {
+            assert_eq!(rows.len(), old[key].len());
+            for ((side, offset, rot), (prior, baseline, angle)) in rows.iter().zip(&old[key]) {
+                assert_eq!((side, rot), (prior, angle));
+                assert!(*offset > 0 && offset < baseline);
+                assert_eq!(*offset % d.grid, 0);
+            }
+        }
+        let forged = json!({"candidates":[{}, {}, {"edge_search":{"selected":true}}]});
+        assert!(edge::verify(&forged, q, &mut d).is_err());
+    }
+
+    #[test]
+    fn a_pair_bound_is_invariant_under_rotation_and_not_sufficient_for_packing() {
+        let s = spec(include_str!(
+            "../../../../examples/composition/controller.json"
+        ));
+        let (a, links) = assemble(&s).unwrap();
+        let mut d = carrier::compose::source(&plan(&s, &a, &links).unwrap()).unwrap();
+        let lib = library().unwrap();
+        let extent = |p: &Part| {
+            let (b, _) = p.map(&lib, 2, true).unwrap();
+            let Pt(w, h) = b.hi.minus(b.lo);
+            w.min(h)
+        };
+        d.parts.sort_by_key(|p| std::cmp::Reverse(extent(p)));
+        d.parts.truncate(2);
+        let floor = d.parts.iter().map(extent).sum::<i32>() + 2 * arrange::BODY_EDGE_UM;
+        d.size = Pt(floor - 1, floor - 1);
+        let conflict = crate::edit::error(&edge::capacity(&d, &lib).unwrap_err());
+        assert_eq!(conflict["placement"]["pair"]["min_long_side_um"], floor);
+        d.parts[0].rot = 90;
+        assert!(edge::capacity(&d, &lib).is_err());
+        d.size.1 += 1;
+        edge::capacity(&d, &lib).unwrap();
+        d.size.1 -= 1;
+        d.parts[0].bottom = true;
+        edge::capacity(&d, &lib).unwrap();
+    }
+
+    #[test]
+    fn real_edge_search_replays_prior_failures_and_charges_each_beam_once() {
+        let raw: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/powered-filter.json"
+        ))
+        .unwrap();
+        let items = &raw["brief"]["instances"];
+        let (spec, _, _) = compile(items, [20_000, 18_000], 4, resolve(items).unwrap()).unwrap();
+        let (a, links) = assemble(&spec).unwrap();
+        let plan = plan(&spec, &a, &links).unwrap();
+        let lib = library().unwrap();
+        let (placed, history) = search(plan.clone(), &a, &links, &lib).unwrap();
+        let last = &history[2];
+        let info = &last["edge_search"];
+        assert_eq!(info["selected"], true);
+        let lanes = info["alternatives"].as_array().unwrap();
+        assert_eq!(lanes.len(), info["choice"].as_u64().unwrap() as usize + 1);
+        let total = info["standard"].as_u64().unwrap()
+            + lanes
+                .iter()
+                .map(|r| r["tried"].as_u64().unwrap())
+                .sum::<u64>();
+        assert_eq!(last["placement_tried"], total);
+        assert_eq!(
+            last["positions_remaining"].as_u64().unwrap() + total,
+            history[1]["positions_remaining"]
+        );
+        let check = |r: &Value| {
+            let mut d = carrier::compose::source(&plan).unwrap();
+            edge::verify(r, plan.clone(), &mut d)?;
+            require(
+                json!(d.rules.edge) == placed["board"]["rules"]["edge"],
+                "edge projection",
+            )
+        };
+        let actual = json!({"candidates":history});
+        check(&actual).unwrap();
+        for pointer in [
+            "/candidates/0/tried",
+            "/candidates/2/key",
+            "/candidates/2/edge_search/choice",
+        ] {
+            let mut fake = actual.clone();
+            *fake.pointer_mut(pointer).unwrap() = json!(-1);
+            assert!(check(&fake).is_err());
+        }
     }
 
     #[test]

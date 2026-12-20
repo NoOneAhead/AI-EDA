@@ -270,7 +270,24 @@ pub(super) fn attach(
         } else {
             &full["open"]
         };
-        if let Some(nets) = pending.as_array() {
+        let d = &full["design"];
+        let stopped = d["candidates"]
+            .as_array()
+            .and_then(|rows| rows.iter().rev().find(|row| row["key"] == d["key"]))
+            .and_then(|row| row.get("blocked_bypass"));
+        if access["status"] == "input_open"
+            && d["status"] == "routing_failed"
+            && let Some(link) = stopped
+            && let Some(net) = link["net"]
+                .as_str()
+                .filter(|&k| snapshot.pads.contains_key(k))
+        {
+            blocked["bypass"] = link.clone();
+            blocked["hint"] = json!(
+                "Inspect the indicated bypass pads and their escape. Increase size_mm or change the package while preserving centre and copper-path limits."
+            );
+            targets.push(net.to_owned());
+        } else if let Some(nets) = pending.as_array() {
             targets = nets
                 .iter()
                 .filter_map(Value::as_str)

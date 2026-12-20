@@ -295,6 +295,12 @@ def sweep(root, api, cases, exe=None, *, jobs=None, prior=False):
             assert results[k] and not r.get("artifacts")
             if results[k] == "E_AUTO" and r.get("error", "").startswith("E_AUTO board check E_HDI pad/bridge "):
                 assert r["location"] and r["location"] in r["error"] and not r.get("placement")
+            elif results[k] == "E_AUTO" and {"capacity", "pair"} & r.get("placement", {}).keys():
+                # An analytical area conflict is checked separately from an
+                # exhausted placement search, and only in a declared study.
+                assert plan.get("courtyard_limits")
+                from module_edge import conflict
+                conflict(q, r)
             elif results[k] == "E_AUTO":
                 assert (
                     0 < r["placement"]["tried"] <= 1200000

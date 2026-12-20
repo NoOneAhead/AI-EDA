@@ -441,6 +441,17 @@ mod tests {
         step["changes"][0]["size_mm"] = json!([12, 12]);
         let failed = branch.advance(&step, true, None, false).unwrap();
         assert_eq!(failed["diagnostic"]["code"], "E_AUTO");
+        let proof = &failed["diagnostic"]["placement"];
+        assert_eq!(proof["attempts"], 0);
+        assert_eq!(proof["tried"], 0);
+        assert_eq!(proof["capacity"]["required_um2"], 132670000);
+        assert_eq!(proof["capacity"]["available_um2"], 129960000);
+        assert_eq!(branch.current.index, parent);
+        // This outline has sufficient area but still exhausts placement.
+        step["changes"][0]["size_mm"] = json!([12, 13]);
+        let failed = branch.advance(&step, true, None, false).unwrap();
+        assert_eq!(failed["diagnostic"]["code"], "E_AUTO");
+        assert!(failed["diagnostic"]["placement"]["tried"].as_u64().unwrap() > 0);
         assert_eq!(failed["diagnostic"]["placement"]["attempts"], 3);
         assert_eq!(branch.current.index, parent);
         step["changes"][0]["size_mm"] = json!([38, 52]);

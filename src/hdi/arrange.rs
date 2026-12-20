@@ -20,9 +20,11 @@ fn by_edge(side: &str, p: Pt, size: Pt) -> Option<i32> {
     }
 }
 
+pub(super) const BODY_EDGE_UM: i32 = 300;
+
 pub(super) fn body_inside(d: &Deck, id: &str, body: Shape) -> bool {
     let Some((side, extra)) = d.overhang.get(id) else {
-        return body.inside(d.size, 300);
+        return body.inside(d.size, BODY_EDGE_UM);
     };
     if !(0..=5000).contains(extra) || by_edge(side, Pt(0, 0), d.size).is_none() {
         return false;
@@ -166,18 +168,27 @@ pub(super) fn verify(b: &Board) -> Res<()> {
     Ok(())
 }
 
+type EdgeChoices = Map<String, Vec<(String, i32, i32)>>;
+
 #[derive(Default, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Settings {
     step: Option<i32>,
     beam: Option<usize>,
     budget: Option<usize>,
-    edge: Map<String, Vec<(String, i32, i32)>>,
+    edge: EdgeChoices,
     near: Vec<(String, String, i32)>,
     fixed: Set<String>,
     npth: Vec<(String, Pt, i32)>,
     corridor: Option<i32>,
     escape_um: Map<String, i32>,
+}
+
+pub(super) struct EdgeTrial {
+    pub name: &'static str,
+    pub edges: EdgeChoices,
+    pub beam: usize,
+    pub spread: bool,
 }
 
 #[derive(Default)]
@@ -186,8 +197,12 @@ pub(super) struct SearchBudget {
     pub tried: usize,
     pub blocked: Option<String>,
     pub perimeter: bool,
+    pub fitted: Vec<EdgeTrial>,
     pub guide: Option<(String, String)>,
     spread: bool,
+    pack: bool,
+    pocket_tried: usize,
+    depth: usize,
 }
 
 pub(super) fn arrange(q: &Value) -> Res<Value> {
@@ -200,6 +215,7 @@ pub(super) fn measured(q: &Value, meter: &mut SearchBudget, spread: bool) -> Res
     *meter = SearchBudget {
         guide: meter.guide.take(),
         perimeter: meter.perimeter,
+        fitted: std::mem::take(&mut meter.fitted),
         spread,
         ..SearchBudget::default()
     };

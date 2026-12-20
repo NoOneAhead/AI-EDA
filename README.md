@@ -4,6 +4,8 @@ AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功
 
 [Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.71.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
+[开发分支 · 紧凑板布局与尺寸冲突](docs/edge-space.md) 新增[两层缓冲板](examples/composition/dense-filter.json)与[四层 RS‑485 节点](examples/composition/dense-node.json)，支持在落位前给出器件占用面积和板边下界。
+
 [开发分支 · MCP 修改简报](docs/review-cost.md) 复验 41 次局部修改，保留修订、风险和按需读取。日常五步调用回复 Token 减少 41.5%。
 
 [开发分支 · 电阻额定功耗](docs/standard-dissipation.md) 用[带载分压示例](examples/composition/standard-dissipation.json)复验标称、端点和区间内部超限。

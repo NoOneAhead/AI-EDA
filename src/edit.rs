@@ -385,6 +385,12 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_LIMIT" => {
             "Check source bias, loads and feedback against the reported limit before rerouting"
         }
+        "E_AUTO" if msg.ends_with("courtyards cannot separate") => {
+            "The two expanded bodies cannot separate on either axis. Enlarge one side of size_mm or use smaller packages. The area and routing may require additional space."
+        }
+        "E_AUTO" if msg.ends_with("courtyard area exceeds board") => {
+            "Increase size_mm or use smaller packages. Each minimum fixes the other dimension. These necessary area bounds do not guarantee a layout."
+        }
         "E_AUTO" if msg.contains("exhausted geometric candidates") => {
             "Check the listed part's edge and proximity requirements. Enlarge size_mm or select a smaller compatible package."
         }
@@ -457,6 +463,20 @@ pub fn error(msg: &str) -> Value {
         )
     {
         result["placement"] = json!({"tried":tried,"attempts":attempts});
+        if msg.ends_with("courtyards cannot separate") {
+            result["placement"]["pair"] = json!({"face":field("face="),"refs":[field("terminal="),field("peer=")],
+               "short_um":[count("short_um="),count("other_um=")],"edge_um":count("edge_um="),
+               "available_um":count("span_um="),"min_long_side_um":count("long_floor_um=")});
+        }
+        if msg.ends_with("courtyard area exceeds board") {
+            result["placement"]["capacity"] = json!({
+                "face":field("face="),"parts":count("parts="),
+                "edge_um":count("edge_um="),
+                "required_um2":count("body_um2="),"available_um2":count("usable_um2="),
+                "min_width_at_current_height_um":count("width_floor_um="),
+                "min_height_at_current_width_um":count("height_floor_um=")
+            });
+        }
     }
     if code == "E_MODULE_POWER"
         && let (Some(a), Some(b), Some(net), Some(other)) = (

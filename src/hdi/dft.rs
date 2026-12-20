@@ -736,8 +736,8 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, assembly: Option<&Value>) -> 
         allow_bend,
         allow_walk,
     } = parse(q)?;
-    let allow_walk = allow_walk || cross;
-    let allow_bend = allow_bend || allow_walk;
+    let mut allow_walk = allow_walk || cross;
+    let mut allow_bend = allow_bend || allow_walk;
     let budget = budget.unwrap_or(DEFAULT_BUDGET);
     require(
         op == "power_access" && (1..=1000000).contains(&budget),
@@ -815,6 +815,17 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, assembly: Option<&Value>) -> 
             }
             if !bent {
                 straight_checks = search.checks;
+                // Required rail access merits the same bounded recovery
+                // even if the brief does not repeat it as a signal port.
+                if refine
+                    && search
+                        .blocked
+                        .values()
+                        .any(|reason| reason == "search_exhausted")
+                {
+                    allow_walk = true;
+                    allow_bend = true;
+                }
             }
         }
         if allow_walk {
@@ -833,7 +844,7 @@ pub(super) fn solve(q: &Value, out: Option<&Path>, assembly: Option<&Value>) -> 
     }
     let via_start = search.checks;
     let mut transfer = vec![];
-    if repair && start["ok"] == true && cross {
+    if repair && start["ok"] == true && refine {
         for net in missing(&wanted, &points) {
             let count = search.checks;
             let prior = search.blocked.get(&net).cloned();

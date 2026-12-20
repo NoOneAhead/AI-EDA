@@ -99,7 +99,9 @@ fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)
         for &z in &items[..i] {
             if let Some(bounds) = parallel_slot(a, z, &items, b.d.gap) {
                 spots.push(bounds);
-            } else if !parallel_only && let Some((p, q)) = witness(a, z, &features, b.d.gap) {
+            } else if (!parallel_only || (a.radius > 0 && a.lo == a.hi && z.radius == 0))
+                && let Some((p, q)) = witness(a, z, &features, b.d.gap)
+            {
                 spots.push((
                     Pt(p.0.min(q.0), p.1.min(q.1)),
                     Pt(p.0.max(q.0), p.1.max(q.1)),
@@ -374,6 +376,7 @@ fn covers(bounds: (Pt, Pt), (a, z, _): Edge, width: i32) -> bool {
 fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_only: bool) -> V {
     let before = hash(&json!(runs).to_string());
     let mut actions = vec![];
+    let mut corner = false;
     let mut held = vec![];
     let mut checks = 0;
     for i in 0..runs.len() {
@@ -391,7 +394,24 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
             };
             'next: while !spots.is_empty() && actions.len() < 16 && checks < 128 {
                 for &bounds in &spots {
-                    for edge in strokes(bounds, l, width) {
+                    let mut options = strokes(bounds, l, width);
+                    if parallel_only && bounds.0.0 != bounds.1.0 && bounds.0.1 != bounds.1.1 {
+                        corner = true;
+                        // A round barrel and pad corner can leave a diagonal
+                        // opening. Slide the bridge towards the routed axis,
+                        // requiring full coverage and centreline incidence.
+                        for (a, z, k) in options.clone() {
+                            for offset in [width / 3, -width / 3] {
+                                let shift = if a.0 == z.0 {
+                                    Pt(offset, 0)
+                                } else {
+                                    Pt(0, offset)
+                                };
+                                options.push((a.plus(shift), z.plus(shift), k));
+                            }
+                        }
+                    }
+                    for edge in options {
                         if checks >= 128 {
                             break 'next;
                         }
@@ -501,9 +521,15 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
     if parallel_only {
         report["layers"] = json!([1, b.n()]);
         report["protected"] = json!(excluded);
-        report["scope"] = json!(
-            "Parallel pad/trace openings only. Bounded search. Independent final DRC, CAM, mask, probe, power and thermal checks required."
-        );
+        report["scope"] = if corner {
+            json!(
+                "Parallel openings and round lands at rectangular pad corners. Bounded search. Independent final DRC, CAM, mask, probe, power and thermal checks required."
+            )
+        } else {
+            json!(
+                "Parallel pad/trace openings only. Bounded search. Independent final DRC, CAM, mask, probe, power and thermal checks required."
+            )
+        };
     }
     Ok(report)
 }

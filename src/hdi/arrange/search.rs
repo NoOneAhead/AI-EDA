@@ -1,5 +1,6 @@
 use super::*;
 pub(super) mod groups;
+mod pockets;
 
 type Ref = (usize, Option<usize>);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -462,6 +463,67 @@ impl Scene<'_> {
             .minus(u.pins[pad].at),
         )
     }
+    // Check the unoccupied span for each remaining connector on this
+    // edge. An individual free interval must be large enough for the
+    // longest unplaced body. This only filters the automatic grouped lanes.
+    fn bank_room(&self, state: &State, i: usize) -> bool {
+        let choices = &self.d.rules.edge;
+        let Some(options) = choices.get(&self.d.parts[i].id) else {
+            return true;
+        };
+        let edge = &options[0].0;
+        let along_y = matches!(edge.as_str(), "left" | "right");
+        let span = |s: Shape| {
+            if along_y {
+                (s.lo.1, s.hi.1)
+            } else {
+                (s.lo.0, s.hi.0)
+            }
+        };
+        let mut occupied = vec![];
+        let mut remaining = 0;
+        let mut widest = 0;
+        for (j, p) in self.d.parts.iter().enumerate() {
+            let Some(rows) = choices.get(&p.id).filter(|v| v[0].0 == *edge) else {
+                continue;
+            };
+            if let Some(seat) = state[j] {
+                occupied.push(span(self.poses[j][seat.r].body.shifted(seat.at)));
+            } else {
+                let shortest = self.poses[j]
+                    .iter()
+                    .filter(|pose| rows.iter().any(|r| r.2 == pose.rot))
+                    .map(|p| {
+                        let (a, b) = span(p.body);
+                        b - a
+                    })
+                    .min()
+                    .unwrap_or(0);
+                remaining += shortest;
+                widest = widest.max(shortest);
+            }
+        }
+        if remaining == 0 {
+            return true;
+        }
+        occupied.sort_unstable();
+        let mut cursor = BODY_EDGE_UM;
+        let mut total = 0;
+        let mut largest = 0;
+        let end = if along_y {
+            self.d.size.1
+        } else {
+            self.d.size.0
+        };
+        for (lo, hi) in occupied.into_iter().chain([(end - BODY_EDGE_UM, end)]) {
+            let room = (lo - cursor).max(0);
+            total += room;
+            largest = largest.max(room);
+            cursor = cursor.max(hi);
+        }
+        widest <= largest && remaining <= total
+    }
+
     fn seats(&self, s: &State, i: usize, r: usize) -> Set<Pt> {
         let d = self.d;
         let p = &d.parts[i];
@@ -956,6 +1018,76 @@ pub(super) fn solve(
     corridor: i32,
     escapes: &Map<String, i32>,
 ) -> Res<Value> {
+    let profiles = std::mem::take(&mut meter.fitted);
+    if profiles.is_empty() {
+        return place(d, lib, step, beam, meter, corridor, escapes);
+    }
+    // Exhaust the original centre and perimeter beams first. Expand only
+    // the edge policies needed for the current board, in deterministic
+    // order. All positions are charged to the same final-pass counter.
+    let initial = place(d.clone(), lib, step, beam, meter, corridor, escapes);
+    if meter.blocked.is_none() {
+        return initial;
+    }
+    let standard = meter.tried;
+    let mut rows = vec![];
+    let mut result = initial;
+    let mut furthest = (meter.depth, meter.blocked.clone());
+    for (index, policy) in profiles.into_iter().enumerate() {
+        let start = meter.tried;
+        let mut adjusted = d.clone();
+        adjusted.rules.edge = policy.edges;
+        let mut sub = SearchBudget {
+            limit: meter.limit,
+            tried: start,
+            spread: policy.spread,
+            pack: true,
+            ..SearchBudget::default()
+        };
+        result = place(
+            adjusted,
+            lib,
+            step,
+            policy.beam,
+            &mut sub,
+            corridor,
+            escapes,
+        );
+        meter.tried = sub.tried;
+        let mut row = json!({"rule":policy.name,"beam":policy.beam,"tried":meter.tried-start});
+        if sub.pocket_tried > 0 {
+            row["pocket_tried"] = json!(sub.pocket_tried);
+        }
+        if let Some(ref id) = sub.blocked {
+            row["blocked"] = json!(id);
+            if sub.depth > furthest.0 {
+                furthest = (sub.depth, sub.blocked.clone());
+            }
+        }
+        rows.push(row);
+        if let Ok(placed) = &mut result {
+            placed["edge_search"] =
+                json!({"selected":true,"choice":index,"standard":standard,"alternatives":rows});
+            placed["perimeter"] = json!(false);
+        }
+        if sub.blocked.is_none() {
+            meter.blocked = None;
+            return result;
+        }
+    }
+    meter.blocked = furthest.1;
+    result
+}
+
+fn place(
+    d: Deck,
+    lib: &Value,
+    step: i32,
+    beam: usize,
+    meter: &mut SearchBudget,
+    corridor: i32,
+    escapes: &Map<String, i32>,
+) -> Res<Value> {
     let mut scene = Scene::new(&d, lib, step, corridor, 2048)?;
     let shared = share_patterns(&mut scene);
     let guide = meter.guide.as_ref().map(|p| scene.guide(p)).transpose()?;
@@ -975,7 +1107,7 @@ pub(super) fn solve(
     // seats that release space in the middle. Both debit the same meter.
     let lanes = 1 + usize::from(meter.perimeter);
     let mut states = vec![vec![(Cost::default(), vec![None; n])]; lanes];
-    for _ in 0..n {
+    for depth in 0..n {
         let first = &states.iter().flatten().next().unwrap().1;
         let i = (0..n)
             .filter(|&i| first[i].is_none())
@@ -999,6 +1131,7 @@ pub(super) fn solve(
                     })
                 })
             });
+        let reserve = meter.pack.then(|| first.clone());
         for (lane, pool) in states.iter_mut().enumerate() {
             let mut next = vec![];
             for (cost, mut state) in pool.drain(..) {
@@ -1013,6 +1146,10 @@ pub(super) fn solve(
                             continue;
                         }
                         state[i] = Some(seat);
+                        if meter.pack && !scene.bank_room(&state, i) {
+                            state[i] = None;
+                            continue;
+                        }
                         if let Some(score) = scene.score(&state, i) {
                             let aligned =
                                 scene.opposed_shunt(&state, i, &scene.poses[i][r]) == Some(at);
@@ -1053,6 +1190,19 @@ pub(super) fn solve(
             *pool = next;
         }
         if states.iter().all(Vec::is_empty) {
+            if let Some(s) = reserve {
+                let start = meter.tried;
+                let result = scene.fill(s, beam * beam, meter)?;
+                meter.pocket_tried += meter.tried - start;
+                if let Some((cost, full, free)) = result {
+                    order.retain(|id| !free.iter().any(|&k| id == &d.parts[k].id));
+                    order.extend(free.into_iter().map(|k| d.parts[k].id.clone()));
+                    states[0].push(((0, 0, cost), full));
+                    break;
+                }
+            }
+
+            meter.depth = depth;
             meter.blocked = Some(id.to_owned());
             return Err(format!(
                 "E_AUTO {id} exhausted geometric candidates after {} trials",

@@ -9,6 +9,7 @@ pub(super) fn surface(b: &Board, runs: &[Run]) -> V {
 }
 mod seed;
 pub(in crate::hdi) mod sparse;
+mod supplement;
 const MAX_GENERATED: usize = 120_000;
 const MAX_POOL: usize = 8192;
 const MAX_USED: usize = 32;
@@ -82,7 +83,7 @@ impl Search<'_> {
             .sum::<f64>();
         f64::from(c.length) * f64::from(self.width) + caps - bends - prior
     }
-    fn legal(&self, points: &[Pt]) -> bool {
+    fn legal(&self, points: &[Pt], join: bool) -> bool {
         let last = points[points.len() - 1];
         points.windows(2).all(|e| {
             let s = Shape::stroke(e[0], e[1], self.width);
@@ -94,6 +95,9 @@ impl Search<'_> {
                             || !s.too_close(m.s, self.pair_keepout)
                     }))
                 && self.w.near(s, self.layer, self.margin).all(|(_, m)| {
+                    if join && m.k == self.ground.net {
+                        return true;
+                    }
                     if let Some(i) = m.via {
                         let (net, hole) = &self.w.holes[i];
                         if net == &self.ground.net && (hole.at == points[0] || hole.at == last) {
@@ -106,6 +110,11 @@ impl Search<'_> {
     }
 
     fn generate(&self, step: i32, max_path: i32) -> (Vec<Link>, Stats) {
+        self.pool(step, max_path, None)
+    }
+    fn pool(&self, step: i32, max_path: i32, extra: Option<usize>) -> (Vec<Link>, Stats) {
+        let join = extra.is_some();
+        let limit = extra.unwrap_or(MAX_GENERATED);
         let mut anchors: Vec<_> = self
             .ground
             .vias
@@ -133,7 +142,7 @@ impl Search<'_> {
                     max_path / 2,
                     self.width + self.margin,
                     |points| {
-                        if stats.generated >= MAX_GENERATED || pool.len() >= MAX_POOL {
+                        if stats.generated >= limit || pool.len() >= MAX_POOL {
                             stats.truncated = true;
                             return;
                         }
@@ -141,7 +150,7 @@ impl Search<'_> {
                         let length = points.windows(2).map(|p| p[0].taxicab(p[1])).sum::<i32>();
                         if length < self.width
                             || length > max_path.min(4 * direct)
-                            || !self.legal(points)
+                            || !self.legal(points, join)
                         {
                             return;
                         }
@@ -436,7 +445,17 @@ pub(in crate::hdi) fn adaptive(
     initial: &[Run],
     lib: &Value,
 ) -> Res<(Board, Vec<Run>, Value)> {
-    balance_impl(old, initial, lib, 0, true)
+    let (b, mut routes, mut trace) = balance_impl(old, initial, lib, 0, true)?;
+    if trace["changed"] == true
+        && trace["layer"] == b.n()
+        && trace["after"]["denser_pct"]
+            .as_f64()
+            .is_some_and(|x| x > 15.)
+    {
+        let count = trace["bridges"].as_array().map_or(0, Vec::len);
+        trace["supplement"] = supplement::apply(&b, &mut routes, MAX_USED.saturating_sub(count))?;
+    }
+    Ok((b, routes, trace))
 }
 
 /// GND on both internal layers. The additional 8h exclusion is a search guard only.

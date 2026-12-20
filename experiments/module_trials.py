@@ -2951,6 +2951,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("edge_space"):
+        from module_edge import audit
+        return audit(root, api)
     if plan.get("review_cost"):
         from module_review_cost import audit
         return audit(root, api)
