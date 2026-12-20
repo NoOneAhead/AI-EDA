@@ -3065,6 +3065,9 @@ def two_face_check(root, api):
         from module_probe import audit
 
         return audit(root, api)
+    if plan.get("capture_mounts"):
+        from module_mounts import capture_audit
+        return capture_audit(root, api)
     if plan.get("mounts"):
         from module_mounts import audit
         return audit(root, api)

@@ -136,7 +136,7 @@ def leaves(brief, ir, attached, tests, catalog_part):
         assert nets.keys() == module["ports"].keys()
         env = parameters(module, args, index)
         for hole in module.get("holes", []):
-            assert not attached and set(hole) == {"at", "diameter", "guard"}
+            assert set(hole) == {"at", "diameter", "guard"}
             holes.append(dict(id=f"H{len(holes)}", type="NPTH",
                               at=[literal(v, env) for v in hole["at"]],
                               diameter=hole["diameter"], guard=hole["guard"]))

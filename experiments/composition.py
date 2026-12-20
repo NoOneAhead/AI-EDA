@@ -362,6 +362,19 @@ def inspect(folder, source, brief, *, edited=False):
 
     live = read(folder / "design.json")
     ports = crosscheck(brief, live)
+    if "composition" in live["source"]:
+        import module_readback
+        import module_tree
+
+        ir = live["source"]["composition"]["ir"]
+        if live["board"].get("npth") or ir.get("holes") or any(
+            item.get("module") and module_tree.library(item["module"],item["requires"]).get("holes")
+            for item in brief["instances"]
+        ):
+            # A controller-only provider may have no directly attached
+            # devices. Still reconstruct and check every mechanical leaf.
+            list(module_tree.leaves(brief, ir, True, set(), module_readback._catalog_part))
+            module_readback.board_mounts(ir, live["board"])
     lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
     links = compose_review_050.readback(
         source["request"], source["bypass"], live, lib, True, input_count=len(ports)

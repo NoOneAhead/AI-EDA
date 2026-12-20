@@ -2495,7 +2495,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         "E_FOOTPRINT_CONSTRAINT",
     )
     if b.get("npth"):
-        check(d["source"]["op"] == "module_assembly" and not b.get("mounts"),
+        check(d["source"]["op"] in ("module_assembly","mixed_capture") and not b.get("mounts"),
               "E_SCOPE_PAIR_OR_MOUNT")
         gap = rb.npth_clearance(b)
         bare = geo.get("mounts", {})

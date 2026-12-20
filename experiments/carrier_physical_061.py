@@ -313,8 +313,13 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
     b = d["board"]
     q = d["schematic"]
     n, drill, _ = rb.stack_info(b["copper"])
+    origin = d.get("source", {})
+    if b["npth"]:
+        holes = origin.get("composition", {}).get("ir", {}).get("holes", [])
+        check(holes and all(h.get("type") == "NPTH" for h in holes)
+              and [[h["at"],h["diameter"]] for h in holes] == b["npth"], "E_MOUNT_TABLE")
     check(
-        (not b["npth"] or (d.get("source", {}).get("op") == "module_assembly" and not b.get("mounts")))
+        (not b["npth"] or (origin.get("op") in ("module_assembly","mixed_capture") and not b.get("mounts")))
         and set(map(int, b["planes"])) <= set(range(2, n)),
         "E_SCOPE_STACK",
     )

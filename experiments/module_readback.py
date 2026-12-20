@@ -112,10 +112,10 @@ def _catalog_part(item):
     return leaf
 
 
-def board_mounts(ir, board, attached):
+def board_mounts(ir, board):
     """Map library mechanics to board drills, not plated net contacts."""
     holes = ir.get("holes", [])
-    assert not holes or (not attached and len(holes) <= 500)
+    assert len(holes) <= 500
     assert len(holes) == len(board.get("npth", []))
     if not holes:
         return
@@ -222,7 +222,7 @@ def declarations(brief, live, *, attached=False):
             assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
         if "bypass" in leaf:
             anchors.append([ref + ".1", prefix + leaf["bypass"]])
-    board_mounts(ir, board, attached)
+    board_mounts(ir, board)
     assert bom.keys() == ir["bom"].keys() == ir["identity"].keys() and ir["owner"] == owners
     assert bom.keys() <= actual.keys() if attached else bom.keys() == actual.keys()
 

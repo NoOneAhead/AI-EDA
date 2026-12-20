@@ -73,6 +73,26 @@ fn mounting(ir: &Value, size: Pt, layers: usize) -> Res<Mounts> {
     Ok(result)
 }
 
+pub(super) fn check_mounts(ir: &Value, size: Pt, layers: usize) -> Res<()> {
+    mounting(ir, size, layers).map(|_| ())
+}
+
+pub(in crate::hdi) fn install_mounts(board: &mut Value, ir: &Value, layers: usize) -> Res<()> {
+    let mounts = mounting(ir, parse(&board["size"])?, layers)?;
+    if mounts.drills.is_empty() {
+        return Ok(());
+    }
+    for field in [&board["npth"], &board["rules"]["no_body"]] {
+        if !field.is_null() && !field.as_array().is_some_and(Vec::is_empty) {
+            return Err("E_MODULE_MOUNT conflicting pre-existing mechanical constraints".into());
+        }
+    }
+    board["npth"] = json!(mounts.drills);
+    board["rules"]["no_body"] = json!(mounts.no_body);
+    board["rules"]["npth_clearance_um"] = json!(mounts.gap);
+    Ok(())
+}
+
 pub(super) fn compile(
     instances: &Value,
     size: [u64; 2],
@@ -656,12 +676,11 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
             q["board"]["rules"]["mask_dam_um"] = json!(100);
         }
     }
-    let mounts = mounting(&spec["composition"]["ir"], size, parse(&spec["layers"])?)?;
-    if !mounts.drills.is_empty() {
-        q["board"]["npth"] = json!(mounts.drills);
-        q["board"]["rules"]["no_body"] = json!(mounts.no_body);
-        q["board"]["rules"]["npth_clearance_um"] = json!(mounts.gap);
-    }
+    install_mounts(
+        &mut q["board"],
+        &spec["composition"]["ir"],
+        parse(&spec["layers"])?,
+    )?;
     if let Some(common) = spec.get("common") {
         carrier::project::check_rules(common, spec, &q["board"])?;
     }

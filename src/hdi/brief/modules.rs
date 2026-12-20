@@ -11,7 +11,12 @@ pub(in crate::hdi) mod transfer;
 use crate::system::hierarchy;
 use assembly::{number, text};
 
+#[cfg(test)]
 fn resolve(instances: &Value) -> V {
+    resolve_with_mechanics(instances, &mut Set::new())
+}
+
+fn resolve_with_mechanics(instances: &Value, mechanical: &mut Set<String>) -> V {
     let list = instances.as_array().ok_or("E_MODULE instances")?;
     require((2..=128).contains(&list.len()), "instance count 2..128")?;
     let mut ids = Set::new();
@@ -53,6 +58,15 @@ fn resolve(instances: &Value) -> V {
         let name = text(instance, "module")?;
         let mut def = hierarchy::library(name, text(instance, "requires")?)?;
         declaration::parameters(instance, &def)?;
+        // Only library leaves containing actual mechanical features may
+        // have neither pins nor a component owner beside a host provider.
+        if def["holes"].as_array().is_some_and(|a| !a.is_empty())
+            && def["ports"].as_object().is_some_and(|o| o.is_empty())
+            && def["parts"].as_array().is_some_and(Vec::is_empty)
+            && def["instances"].as_array().is_none_or(Vec::is_empty)
+        {
+            mechanical.insert(id.to_owned());
+        }
         let mut child = instance.clone();
         let mux = child.as_object_mut().unwrap().remove("mux");
         let mut target = None;
@@ -208,7 +222,8 @@ pub(super) fn compile(
             "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2 or 4 layers and 12000..200000 um per side"
         ));
     }
-    let ir = resolve(instances)?;
+    let mut mechanical = Set::new();
+    let ir = resolve_with_mechanics(instances, &mut mechanical)?;
     let scope = &ir["hierarchy"]["instances"];
     if scope
         .as_object()
@@ -218,6 +233,7 @@ pub(super) fn compile(
     {
         return physical::compile(instances, size, layers, ir);
     }
+    physical::check_mounts(&ir, parse(&json!(size))?, layers)?;
     let mut passive = vec![];
     let mut controller = None;
     let mut inputs = vec![];
@@ -263,12 +279,12 @@ pub(super) fn compile(
                 )?;
             }
             None if leaf["module"] == "probe" => {}
+            None if mechanical.contains(text(row, "id")?) => {}
             None if ir.get("attachment_mux").is_some() => {
                 require(
-                    ir["holes"].as_array().is_some_and(Vec::is_empty)
-                        && ir["owner"]
-                            .as_object()
-                            .is_some_and(|parts| parts.values().any(|v| v == &path)),
+                    ir["owner"]
+                        .as_object()
+                        .is_some_and(|parts| parts.values().any(|v| v == &path)),
                     "missing or unsupported physical attachment",
                 )?;
             }
@@ -280,10 +296,7 @@ pub(super) fn compile(
                     .filter(|(_, v)| *v == &path)
                     .map(|(k, _)| k.as_str())
                     .collect::<Vec<_>>();
-                require(
-                    !owned.is_empty() && ir["holes"].as_array().is_some_and(Vec::is_empty),
-                    "unbound physical module",
-                )?;
+                require(!owned.is_empty(), "unbound physical module")?;
                 passive.extend(owned);
             }
             _ => {
@@ -614,6 +627,28 @@ mod tests {
         v["brief"]["stage"] = json!("compile");
         v
     }
+    #[test]
+    fn provider_and_passive_module_keep_the_same_mechanical_intent() {
+        let mut q = input();
+        let rows = q["brief"]["instances"].as_array_mut().unwrap();
+        rows.push(json!({"id":"anchor","module":"mount","requires":"=1.0.0","bind":{},"params":{"x":4500,"y":4100}}));
+        rows.push(json!({"id":"R","mpn":"CRCW08054K70FKEA","bind":{"1":"VCC","2":"GND"}}));
+        let report = super::super::run(&q["brief"], None).unwrap();
+        let graph = &report["spec"]["composition"];
+        assert!(graph["rail_shunts"]["R"].is_object());
+        assert_eq!(graph["ir"]["holes"][0]["at"], json!([4500, 4100]));
+        let mut board = json!({"size":[64000,48000],"rules":{}});
+        physical::install_mounts(&mut board, &graph["ir"], 4).unwrap();
+        assert_eq!(board["npth"], json!([[[4500, 4100], 3200]]));
+        assert_eq!(board["rules"]["no_body"][1][0], 4);
+        assert!(physical::install_mounts(&mut board, &graph["ir"], 4).is_err());
+        let holes = q["brief"]["instances"].as_array_mut().unwrap();
+        let fix = holes.iter_mut().find(|r| r["id"] == "anchor").unwrap();
+        fix["params"]["x"] = json!(3000);
+        let error = super::super::run(&q["brief"], None).unwrap_err();
+        assert!(error.starts_with("E_MODULE_MOUNT"), "{error}");
+    }
+
     #[test]
     fn no_unbound_catalog_part_can_disappear_into_a_provider() {
         let mut q = input();

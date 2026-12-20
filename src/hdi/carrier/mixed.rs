@@ -448,6 +448,9 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         attachment::attach(q, &mut c, &mut plan, &mut port, &mut revisions, lib)?;
     }
     append(&mut c, &a, &mut plan, q)?;
+    if let Some(ir) = q["composition"].get("ir") {
+        brief::modules::physical::install_mounts(&mut plan["board"], ir, parse(&q["layers"])?)?;
+    }
     if let Some(policy) = q.get("surface_policy") {
         plan["board"]["rules"]["power"]["spread_max_um"] = policy["spread_max_um"].clone();
     }
