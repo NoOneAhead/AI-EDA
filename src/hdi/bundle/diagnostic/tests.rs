@@ -8,6 +8,43 @@ fn failed(path: &str) -> Value {
 }
 
 #[test]
+fn unplaced_diagnosis_is_bound_to_the_trial_and_invalidates_the_prior_read() {
+    let earlier = Snapshot::capture(&failed("combined/attempts")).unwrap();
+    let mut slot = readonly::Slot::default();
+    slot.failure = Some(earlier);
+    let mut out = json!({"written":false,"next":{"retry_patch":{"detail":true}}});
+    let mut full = json!({"source_sha256":hash("q"),"design":{
+    "request":{"board":{"size":[60000,38000],"npth":[[[5000,6000],2600]],
+        "parts":[{"id":"J","mpn":"connector"},{"id":"R","mpn":"resistor"}]}},
+    "solution":{"status":"unplaced","history":[{},{}],"stopped":[
+        {"pass":0,"stop":"no_candidate","phase":"anchors","part":"J","tested":90,
+            "window_um":[[0,0],[11000,9500]],"edge_um_deg":[["left",4000,90]]},
+        {"pass":1,"stop":"budget","phase":"alignment","part":"R","tested":4000}
+    ]}}});
+    attach(&full, None, Some(&mut slot), &mut out).unwrap();
+    let v = &out["placement"];
+    assert_eq!(v["sample"]["part"], "J");
+    assert_eq!(v["sample"]["occurrences"], 1);
+    assert_eq!(v["source_sha256"], hash("q"));
+    assert_eq!(v["budget_stops"], 1);
+    assert_eq!(v["geometric_stops"], 1);
+    assert_eq!(v["npth"], 1);
+    assert!(slot.failure.is_none() && out.get("diagnostic_unavailable").is_none());
+    assert!(out["next"]["retry_patch"]["detail"] == true && out["written"] == false);
+    full["design"]["solution"]["stopped"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    let mut out = json!({});
+    attach(&full, Some(&View::Power {}), None, &mut out).unwrap();
+    assert_eq!(out["placement"]["sample"]["stop"], "budget");
+    assert!(out["diagnostic_unavailable"].is_string());
+    assert!(out.get("diagnostic").is_none());
+    full["review"] = json!({"candidate":{}});
+    assert!(placement(&full).is_none());
+}
+
+#[test]
 fn net_projection_is_exact_and_bound_to_the_solve() {
     let mut full = failed("combined/attempts");
     let ports = View::Ports {

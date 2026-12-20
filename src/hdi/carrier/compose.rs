@@ -137,6 +137,31 @@ fn surface_policy(d: &Deck) -> bool {
         .is_some_and(|p| p["spread_max_um"].is_number())
 }
 
+// A failed placement has no board to query. Keep the exact trial limits
+// and component from the geometric solver, separate from any routed state.
+fn place_step(q: &Value, stage: &str, stop: &mut Option<Value>) -> V {
+    let mut meter = arrange::SearchBudget::default();
+    let result = arrange::measured(q, &mut meter, false);
+    if result.is_err()
+        && let Some(id) = meter.blocked.as_ref().or(meter.budget_part.as_ref())
+    {
+        let rules = &q["board"]["rules"];
+        let mut item = json!({"phase":stage,"part":id,"tested":meter.tried,
+            "stop":if meter.blocked.is_some(){"no_candidate"}else{"budget"}});
+        for (source, target) in [
+            ("window", "window_um"),
+            ("edge", "edge_um_deg"),
+            ("rotation", "rotation_deg"),
+        ] {
+            if let Some(limits) = rules[source].get(id) {
+                item[target] = limits.clone();
+            }
+        }
+        *stop = Some(item);
+    }
+    result
+}
+
 fn anchors(
     plan: &Value,
     d: &Deck,
@@ -144,6 +169,7 @@ fn anchors(
     xtal: &str,
     hints: &Guidance,
     dam: Option<i32>,
+    stop: &mut Option<Value>,
 ) -> V {
     let spread = hints.spread;
     let mut q = plan.clone();
@@ -192,7 +218,7 @@ fn anchors(
         .ok_or("E_COMPOSE placement")?;
     opt.remove("near");
     opt.remove("edge");
-    arrange::arrange(&q)
+    place_step(&q, "anchors", stop)
 }
 
 fn narrow(d: &mut Deck, id: &str, lo: Pt, hi: Pt) -> Res<()> {
@@ -212,6 +238,7 @@ struct Guidance {
     face: Map<String, Vec<i32>>,
     spread: bool,
     beam: Option<u64>,
+    stopped: Option<Value>,
 }
 
 // When anchor placement ran out of trials, keep fewer partial layouts on
@@ -320,7 +347,15 @@ impl Job<'_> {
                 dam = Some(100);
             }
         }
-        let p = anchors(self.plan, &self.d, self.zone, &xtal.id, hints, dam)?;
+        let p = anchors(
+            self.plan,
+            &self.d,
+            self.zone,
+            &xtal.id,
+            hints,
+            dam,
+            &mut next.stopped,
+        )?;
         let mut b = Board::compile(parse(&p["board"])?, self.lib)?;
         let (chip, crystal) = pair(&b.d)?;
         let chip_name = chip.id.as_str();
@@ -440,8 +475,12 @@ impl Job<'_> {
         b.d.rules.fixed = fixed;
         b.d.rules.near = self.d.rules.near.clone();
         let opts = &self.plan["placement"];
-        let mut out = arrange::arrange(&json!({"op":"arrange","board":b.d,
-        "placement":{"beam":hints.beam.unwrap_or(opts["beam"].as_u64().unwrap_or(4).min(4)),"step":opts["step"],"budget":opts["budget"]}}))?;
+        let mut out = place_step(
+            &json!({"op":"arrange","board":b.d,
+        "placement":{"beam":hints.beam.unwrap_or(opts["beam"].as_u64().unwrap_or(4).min(4)),"step":opts["step"],"budget":opts["budget"]}}),
+            "alignment",
+            &mut next.stopped,
+        )?;
         out["board"]["rules"] = json!(self.d.rules);
         out["alignment"] = json!({"pair":xy,"crystal":xtal,"rotation":rot,"outward_um":clearance,
         "window":b.d.rules.window[&xtal],"released_after_placement":true,"outside_ring_um":ring,
@@ -626,6 +665,7 @@ pub(in crate::hdi) fn layout(
         links,
     };
     let mut history = vec![];
+    let mut stops = vec![];
     let mut best = None;
     let mut score = usize::MAX;
     let mut hints = Guidance::default();
@@ -670,6 +710,10 @@ pub(in crate::hdi) fn layout(
                     if let Some(beam) = next.beam {
                         row["retry_beam"] = json!(beam);
                     }
+                }
+                if let Some(mut stop) = next.stopped.take() {
+                    stop["pass"] = json!(pass);
+                    stops.push(stop);
                 }
                 history.push(row);
                 hints = next;
@@ -880,6 +924,9 @@ pub(in crate::hdi) fn layout(
                 }
             }
         }
+    }
+    if answer["status"] == "unplaced" && !stops.is_empty() {
+        answer["stopped"] = json!(stops);
     }
     answer["history"] = json!(history);
     Ok(answer)

@@ -1138,6 +1138,7 @@ fn place(
                 for r in 0..scene.poses[i].len() {
                     for at in scene.seats(&state, i, r) {
                         if meter.tried == meter.limit {
+                            meter.budget_part = Some(id.to_owned());
                             return Err(format!("E_BUDGET arrange {id} tested={}", meter.tried));
                         }
                         meter.tried += 1;

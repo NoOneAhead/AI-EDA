@@ -3061,6 +3061,9 @@ def two_face_check(root, api):
         from module_probe import audit
 
         return audit(root, api)
+    if plan.get("placement_diagnostics"):
+        from module_diagnostics import audit
+        return audit(root, api)
     if plan.get("driven_rails"):
         from module_driven_rails import audit
         return audit(root, api)

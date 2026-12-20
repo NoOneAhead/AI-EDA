@@ -214,12 +214,68 @@ impl Snapshot {
     }
 }
 
+fn placement(full: &Value) -> Option<Value> {
+    let d = &full["design"];
+    let solve = &d["solution"];
+    if solve["status"] != "unplaced" || !full["review"]["candidate"].is_null() {
+        return None;
+    }
+    let history = solve["history"].as_array()?;
+    let blocked = solve["stopped"].as_array()?;
+    let chosen = blocked
+        .iter()
+        .filter(|row| row["stop"] == "no_candidate")
+        .max_by_key(|row| {
+            blocked
+                .iter()
+                .filter(|item| item["part"] == row["part"] && item["stop"] == row["stop"])
+                .count()
+        })
+        .or_else(|| blocked.last())?;
+    let request = &d["request"]["board"];
+    let part = request["parts"]
+        .as_array()?
+        .iter()
+        .find(|p| p["id"] == chosen["part"])?;
+    let geometry = blocked
+        .iter()
+        .filter(|p| p["stop"] == "no_candidate")
+        .count();
+    let mut view = json!({"stage":"placement","size_um":request["size"],
+        "npth":request["npth"].as_array().map_or(0, Vec::len),
+        "passes":history.len(),"geometric_stops":geometry,"budget_stops":blocked.len()-geometry,
+        "sample":chosen,"mpn":part["mpn"],"source_sha256":full["source_sha256"]});
+    view["sample"]["occurrences"] = json!(
+        blocked
+            .iter()
+            .filter(|row| row["stop"] == chosen["stop"] && row["part"] == chosen["part"])
+            .count()
+    );
+    Some(view)
+}
+
 pub(super) fn attach(
     full: &Value,
     requested: Option<&View>,
     slot: Option<&mut readonly::Slot>,
     blocked: &mut Value,
 ) -> Res<()> {
+    if let Some(view) = placement(full) {
+        if let Some(slot) = slot {
+            slot.failure = None;
+        }
+        blocked["hint"] = json!(if view["sample"]["stop"] == "budget" {
+            "Placement reached its search budget. Retry with more area or fewer components. Feasibility is unknown."
+        } else {
+            "Inspect the part window, edge and keepouts in the failed trial. Retry with more area or a smaller compatible package. Feasibility is unknown."
+        });
+        blocked["placement"] = view;
+        if requested.is_some() {
+            blocked["diagnostic_unavailable"] =
+                json!("No placed board. Ports and power have not been solved.");
+        }
+        return Ok(());
+    }
     let snapshot = match Snapshot::capture(full) {
         Ok(v) => v,
         Err(reason) => {

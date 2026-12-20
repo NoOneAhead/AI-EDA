@@ -196,6 +196,7 @@ pub(super) struct SearchBudget {
     limit: usize,
     pub tried: usize,
     pub blocked: Option<String>,
+    pub budget_part: Option<String>,
     pub perimeter: bool,
     pub fitted: Vec<EdgeTrial>,
     pub guide: Option<(String, String)>,
