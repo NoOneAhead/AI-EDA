@@ -90,6 +90,45 @@ class ReleaseWorkers(unittest.TestCase):
             finally:
                 witness.communicate(b"done\n", timeout=3)
 
+    def test_rejected_worker_has_released_its_log_before_return(self):
+        # A venv launcher owns a second process that keeps the log open.
+        # Simulate a handshake error while that process is waiting for EOF.
+        helper = Path("delayed_exit.py")
+        helper.write_text(
+            "from pathlib import Path\n"
+            "import sys, time\n"
+            "print('invalid response', flush=True)\n"
+            "if sys.stdin.buffer.read() == b'':\n"
+            "    time.sleep(0.15)\n"
+            "    Path('closed').write_text('no permission')\n",
+            encoding="utf8",
+        )
+        batch = release_workers.Batch(Path("."), "probe", time.perf_counter())
+        self.addCleanup(batch.close)
+        output = Path("handshake.log")
+        with patch.object(release_workers, "__file__", str(helper)), output.open("wb") as log:
+            with self.assertRaisesRegex(RuntimeError, "missing worker identity"):
+                batch.worker("probe", log, dict(os.environ))
+        self.assertTrue(Path("closed").is_file())
+        output.unlink()
+        self.assertFalse(batch.owners)
+
+    def test_hung_handshake_falls_back_to_the_original_process_handle(self):
+        from io import BytesIO
+        child = Mock(stdin=BytesIO())
+        child.wait.side_effect = [subprocess.TimeoutExpired("probe", 2), 1]
+        batch = release_workers.Batch(Path("."), "probe", time.perf_counter())
+        self.addCleanup(batch.close)
+        with patch.object(subprocess, "Popen", return_value=child), \
+                patch.object(release_workers, "_wait_line", return_value=b"invalid"), \
+                Path("rejected.log").open("wb") as log:
+            with self.assertRaisesRegex(RuntimeError, "missing worker identity"):
+                batch.worker("probe", log, {})
+        self.assertTrue(child.stdin.closed)
+        child.kill.assert_called_once_with()
+        self.assertEqual(child.wait.call_count, 2)
+        self.assertFalse(batch.owners)
+
     def test_success_and_legacy(self):
         self.probe("ok")
         self.gate.assert_called_once_with("0.68.0")
