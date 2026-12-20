@@ -479,9 +479,19 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
                         .transpose()?
                         .unwrap_or_default();
                     analog::valid_groups(n, &groups) && cases.len() == 2 * n
+                } else if module.is_some() {
+                    // Internally regenerated grid only. Preserve the eight cooling
+                    // points per density, the external deck limit and the job budget.
+                    let samples = d["source"]["electrical"]["rail_screen"]
+                        .get("slice_counts")
+                        .and_then(Value::as_array)
+                        .map_or(1, Vec::len);
+                    (1..=4).contains(&samples)
+                        && cases.len().is_multiple_of(samples)
+                        && (1..=8 * samples).contains(&cases.len())
                 } else {
                     (1..=8).contains(&cases.len())
-                        && (module.is_some() || pending || screens["all_screens_met"].is_boolean())
+                        && (pending || screens["all_screens_met"].is_boolean())
                 },
             "power cases",
         )?;

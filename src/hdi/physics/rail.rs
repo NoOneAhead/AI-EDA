@@ -38,6 +38,7 @@ struct Case {
     rebuild_channels: bool,
     #[serde(default)]
     heat_model: HeatModel,
+    slice_samples: Option<usize>,
     basis: String,
     pitch_um: i32,
     ambient_c: f64,
@@ -514,7 +515,7 @@ struct Operators {
     nets: Map<String, Driven>,
     // The uniform mesh solves for rise above ambient, so only the model
     // and boundary conductance remain variable in its left-hand side.
-    heat: Option<(HeatModel, f64, crate::physics::FixedHeat)>,
+    heat: Option<((HeatModel, usize), f64, crate::physics::FixedHeat)>,
 }
 
 #[cfg(test)]
@@ -561,6 +562,13 @@ fn evaluate(
     let (b, runs) = scope.design();
     let seed = graphs.take();
     let mut c: Case = parse(&q["conditions"])?;
+    require(
+        q["conditions"].get("slice_samples").is_none()
+            || c.heat_model == HeatModel::Slices
+                && matches!(c.slice_samples, Some(8 | 16 | 32 | 64)),
+        "slice_samples needs slices and 8, 16, 32 or 64",
+    )?;
+    let heat_key = (c.heat_model, c.slice_samples.unwrap_or(8));
     require(
         q["conditions"].get("child_pitch_um").is_none()
             || (q["op"] == "rail_audit"
@@ -645,7 +653,7 @@ fn evaluate(
         .map(|s| (s.nets, s.heat))
         .unwrap_or_default();
     let fixed = heat
-        .filter(|(model, htc, _)| *model == c.heat_model && *htc == c.h_w_m2k)
+        .filter(|(model, htc, _)| *model == heat_key && *htc == c.h_w_m2k)
         .map(|(_, _, op)| op);
     let mut nets = Map::new();
     let mut drivers = Map::new();
@@ -739,7 +747,10 @@ fn evaluate(
     drop(drivers);
     drop(reusable);
     timing.mark("net_setup");
-    let thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
+    let mut thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
+    if let Some(n) = c.slice_samples {
+        thermal["slice_samples"] = json!(n);
+    }
     let mut temperature = vec![c.ambient_c; size];
     let mut previous = vec![];
     let mut steps = vec![];
@@ -932,6 +943,9 @@ fn evaluate(
                 out["plane_refinement"] = json!(refine);
                 out["mesh_qualified"] = json!(false);
             }
+            if let Some(n) = c.slice_samples {
+                out["slice_samples"] = json!(n);
+            }
             if c.heat_model != HeatModel::Point {
                 out["heat_model"] = json!(c.heat_model);
                 out["mesh_qualified"] = json!(false);
@@ -973,11 +987,8 @@ fn evaluate(
                     *graphs = Some(Operators {
                         mesh: (h, refine),
                         nets,
-                        heat: (c.heat_model != HeatModel::Refined).then_some((
-                            c.heat_model,
-                            c.h_w_m2k,
-                            cache,
-                        )),
+                        heat: (c.heat_model != HeatModel::Refined)
+                            .then_some((heat_key, c.h_w_m2k, cache)),
                     });
                 }
                 return Ok(out);

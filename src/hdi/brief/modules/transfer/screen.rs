@@ -10,6 +10,8 @@ struct Setup {
     spread: bool,
     #[serde(default)]
     thermal_vias: usize,
+    #[serde(default)]
+    slice_counts: Vec<usize>,
     ports: BTreeMap<String, [String; 2]>,
     h_w_m2k: Vec<f64>,
     pitch_um: Vec<i32>,
@@ -64,6 +66,15 @@ pub(super) fn derive(
         s.thermal_vias <= 4 && (s.thermal_vias == 0 || s.spread),
         "rail_screen thermal_vias expects 0..4 with spread enabled",
     )?;
+    if raw.get("slice_counts").is_some() {
+        valid(
+            (2..=4).contains(&s.slice_counts.len())
+                && s.slice_counts[0] == 8
+                && s.slice_counts.windows(2).all(|p| p[0] < p[1])
+                && s.slice_counts.iter().all(|v| matches!(v, 8 | 16 | 32 | 64)),
+            "rail_screen slice_counts must start with 8 and add distinct, increasing values from 16, 32, 64",
+        )?;
+    }
     let Pt(w, h) = parse(&spec["size_um"])?;
     let layers: i64 = parse(&spec["layers"])?;
     valid(
@@ -341,7 +352,14 @@ pub(in crate::hdi) fn cases(spec: &Value) -> Res<Option<Value>> {
             if let Some(currents) = m.get("bias_injections_a") {
                 condition["bias_injections_a"] = currents.clone();
             }
-            rows.push(json!({"conditions":condition}));
+            if setup.slice_counts.is_empty() {
+                rows.push(json!({"conditions":condition}));
+            } else {
+                for count in &setup.slice_counts {
+                    condition["slice_samples"] = json!(count);
+                    rows.push(json!({"conditions":condition}));
+                }
+            }
         }
     }
     Ok(Some(json!({"cases":rows})))
@@ -389,15 +407,16 @@ pub(in crate::hdi) fn summary(spec: &Value, results: &[Value]) -> V {
         .reduce(f64::max);
     let setup: Setup = parse(&spec["electrical"]["rail_screen"])?;
     let n = setup.pitch_um.len();
+    let samples = setup.slice_counts.len().max(1);
     valid(
-        n >= 2 && results.len() == n * setup.h_w_m2k.len(),
+        n >= 2 && results.len() == n * setup.h_w_m2k.len() * samples,
         "incomplete cooling grid",
     )?;
     let i = results
         .iter()
         .position(|r| r["rise_k"].as_f64() == peak)
         .ok_or("E_MODULE_MODEL missing thermal screen")?;
-    let worst = json!({"index":i,"pitch_um":setup.pitch_um[i%n],"h_w_m2k":setup.h_w_m2k[i/n]});
+    let mut worst = json!({"index":i,"pitch_um":setup.pitch_um[i/samples%n],"h_w_m2k":setup.h_w_m2k[i/samples/n]});
     let min_drop = results
         .iter()
         .filter_map(|r| r["drop_margin_mv"].as_f64())
@@ -410,11 +429,34 @@ pub(in crate::hdi) fn summary(spec: &Value, results: &[Value]) -> V {
         .iter()
         .any(|r| r["converged"] == true && r["ok"] == false);
     let uncertain = results.iter().any(|r| r["converged"] != true);
-    Ok(
-        json!({"status":if exceed{"FAIL"}else if uncertain{"UNKNOWN"}else{"screened"},
+    if samples > 1 {
+        worst["slice_samples"] = json!(setup.slice_counts[i % samples]);
+    }
+    let mut report = json!({"status":if exceed{"FAIL"}else if uncertain{"UNKNOWN"}else{"screened"},
         "mesh_qualified":false,"qualified":false,"max_rise_k":peak,"limit_k":limit,"hottest":worst,
-        "cases":results.len(),"minimum_drop_margin_mv":min_drop,"minimum_headroom_mv":min_headroom}),
-    )
+        "cases":results.len(),"minimum_drop_margin_mv":min_drop,"minimum_headroom_mv":min_headroom});
+    if samples > 1 {
+        let mut span = 0_f64;
+        let mut crossings = 0;
+        let mut complete = 0;
+        for group in results.chunks_exact(samples) {
+            if group.iter().all(|r| r["converged"] == true) {
+                let values = group
+                    .iter()
+                    .map(|r| number(r, "rise_k"))
+                    .collect::<Res<Vec<_>>>()?;
+                let lo = values.iter().copied().fold(f64::INFINITY, f64::min);
+                let hi = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                span = span.max(hi - lo);
+                crossings += usize::from(lo <= limit && hi > limit);
+                complete += 1;
+            }
+        }
+        report["integration"] = json!({"slice_counts":setup.slice_counts,"complete_groups":complete,
+            "groups":results.len()/samples,"max_span_k":(complete>0).then_some(span),"limit_crossings":crossings,
+            "scope":"Same pitch and cooling. Every density is binding. Spread is a sensitivity, not a bound on mesh error."});
+    }
+    Ok(report)
 }
 
 #[cfg(test)]
@@ -437,6 +479,49 @@ mod tests {
         let mut spec = crate::hdi::brief::run(&q["brief"], None)?["spec"].clone();
         crate::hdi::brief::modules::constrain(&mut spec, &q["common"])?;
         Ok(spec)
+    }
+    #[test]
+    fn paired_integration_does_not_replace_a_failed_grid() {
+        let mut q = request();
+        for bad in [
+            json!(null),
+            json!([]),
+            json!([8]),
+            json!([16, 32]),
+            json!([8, 32, 16]),
+            json!([8, 8]),
+            json!([8, 128]),
+        ] {
+            q["brief"]["electrical"]["rail_screen"]["slice_counts"] = bad;
+            assert!(compile(&q).is_err());
+        }
+        q["brief"]["electrical"]["rail_screen"]["slice_counts"] = json!([8, 32, 64]);
+        let spec = compile(&q).unwrap();
+        let grid = cases(&spec).unwrap().unwrap();
+        let rows = grid["cases"].as_array().unwrap();
+        assert_eq!(rows.len(), 12);
+        assert_eq!(rows[8]["conditions"]["slice_samples"], 64);
+        assert_eq!(rows[8]["conditions"]["pitch_um"], 500);
+        let limit = number(&spec["common"], "max_temperature_rise_c").unwrap();
+        let mut results = vec![json!({"rise_k":limit-1.,"converged":true,"ok":true}); rows.len()];
+        for index in [3, 5] {
+            results[index] = json!({"rise_k":limit+1.,"converged":true,"ok":false});
+            let r = summary(&spec, &results).unwrap();
+            assert_eq!(r["status"], "FAIL");
+            assert_eq!(r["integration"]["limit_crossings"], 1);
+            assert_eq!(r["integration"]["max_span_k"], 2.);
+            assert_eq!(
+                r["hottest"]["slice_samples"],
+                rows[index]["conditions"]["slice_samples"]
+            );
+            assert_eq!(r["hottest"]["pitch_um"], 250);
+            results[index] = results[0].clone();
+        }
+        results[3]["converged"] = json!(false);
+        let r = summary(&spec, &results).unwrap();
+        assert_eq!(r["status"], "UNKNOWN");
+        assert_eq!(r["integration"]["complete_groups"], 3);
+        assert!(summary(&spec, &results[..11]).is_err());
     }
     #[test]
     fn force_pins_and_device_watts_follow_the_sealed_circuit() {

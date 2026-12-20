@@ -85,7 +85,7 @@ def verify_loads(
 
     s = t["rail_screen"]
     assert (
-        set(s) - {"spread", "thermal_vias"} == {"ports", "h_w_m2k", "pitch_um", "basis"}
+        set(s) - {"spread", "thermal_vias", "slice_counts"} == {"ports", "h_w_m2k", "pitch_um", "basis"}
         and s["basis"].strip()
     )
     assert type(s.get("spread", False)) is bool
@@ -203,8 +203,15 @@ def verify_review(d, src, review, receipt):
     limit = common["max_temperature_rise_c"]
     drop = common["dc_path_drop_fraction_max"]
     results = stats["cases"]
-    for (film, pitch), row in zip(product(h, grid), results, strict=True):
-        assert row["index"] == h.index(film) * len(grid) + grid.index(pitch)
+    counts = setup.get("slice_counts", [8])
+    multi = "slice_counts" in setup
+    if multi:
+        assert 2 <= len(counts) <= 4 and counts == sorted(set(counts))
+        assert all(type(n) is int and n in (8, 16, 32, 64) for n in counts)
+        assert counts[0] == 8
+    plan = product(h, grid, counts)
+    for index, ((film, pitch, samples), row) in enumerate(zip(plan, results, strict=True)):
+        assert row["index"] == index
         assert (
             type(pitch) is int
             and 100 <= pitch <= 1500
@@ -221,11 +228,15 @@ def verify_review(d, src, review, receipt):
             basis=setup["basis"],
             heat_model="slices",
             plane_refinement=2,
+            **(dict(slice_samples=samples) if multi else {}),
             max_rise_c=limit,
             max_drop_fraction=drop,
             **{k: model[k] for k in ("bias_injections_a",) if k in model},
         )
         result = row["solved"]
+        assert ("slice_samples" in result) is multi
+        if multi:
+            assert result["slice_samples"] == samples
         assert (
             result["board"] == d["key"] and result["max_rise_k"] == row["rise_k"] >= 0
         )
@@ -299,6 +310,29 @@ def verify_review(d, src, review, receipt):
         qualified=False,
         mesh_qualified=False,
     )
+    if multi:
+        summary["hottest"]["slice_samples"] = hottest["conditions"]["slice_samples"]
+        spans = []
+        crossings = 0
+        for film, pitch in product(h, grid):
+            group = [
+                row for row in results
+                if row["conditions"]["pitch_um"] == pitch
+                and row["conditions"]["h_w_m2k"] == film
+            ]
+            assert len(group) == len(counts)
+            if all(row["converged"] for row in group):
+                rise = [row["rise_k"] for row in group]
+                spans.append(max(rise) - min(rise))
+                crossings += min(rise) <= limit < max(rise)
+        summary["integration"] = dict(
+            slice_counts=counts,
+            complete_groups=len(spans),
+            groups=len(h) * len(grid),
+            max_span_k=max(spans, default=None),
+            limit_crossings=crossings,
+            scope="Same pitch and cooling. Every density is binding. Spread is a sensitivity, not a bound on mesh error.",
+        )
     assert summary == stats["rail_screen"] == receipt["power"]["rail_screen"]
     assert stats["ok"] is ok and receipt["power"]["ok"] is ok
     if (
@@ -748,7 +782,7 @@ def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
         for k in ("peak_k", "delta_k", "device_w", "copper_w", "balance_w"):
             close(old[k], new[k], 1e-7)
     first = rows[0]
-    assert first["subdivisions"] == 8
+    assert first["subdivisions"] == q["conditions"].get("slice_samples", 8)
     status = (
         "matched" if first["same_cell"] and abs(first["delta_k"]) < 1e-5 else "UNKNOWN"
     )

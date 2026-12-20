@@ -140,6 +140,7 @@ pub fn report(b: &Board, runs: &[Run]) -> Value {
 struct Conditions {
     #[serde(default)]
     heat_model: HeatModel,
+    slice_samples: Option<usize>,
     pitch: i32,
     ambient_c: f64,
     h_w_m2k: f64,
@@ -173,6 +174,12 @@ fn thermal_step(
     require(
         c.heat_model == HeatModel::Point || cache.is_some(),
         "land and slices need rail_audit",
+    )?;
+    require(
+        q.get("slice_samples").is_none()
+            || c.heat_model == HeatModel::Slices
+                && matches!(c.slice_samples, Some(8 | 16 | 32 | 64)),
+        "slice_samples needs slices and 8, 16, 32 or 64",
     )?;
     let h = c.pitch;
     let nx = (b.d.size.0 / h) as usize;
@@ -246,7 +253,15 @@ fn thermal_step(
             .chain(b.npth_voids())
             .collect();
         let slices = if c.heat_model == HeatModel::Slices {
-            Some(sheet::layer(&world, l, h, nx, ny, &voids)?)
+            Some(sheet::layer(
+                &world,
+                l,
+                h,
+                nx,
+                ny,
+                &voids,
+                c.slice_samples.unwrap_or(8),
+            )?)
         } else {
             None
         };

@@ -111,6 +111,9 @@ impl Snapshot {
                     for key in ["pitch_um", "h_w_m2k"] {
                         status[key] = c[key].clone();
                     }
+                    if let Some(count) = c.get("slice_samples") {
+                        status["slice_samples"] = count.clone();
+                    }
                     for key in ["ok", "converged", "headroom_mv", "drop_margin_mv"] {
                         status[key] = row[key].clone();
                     }

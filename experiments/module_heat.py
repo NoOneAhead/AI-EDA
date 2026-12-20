@@ -47,7 +47,7 @@ def raster(files, layer, holes, size, pitch, subdivisions):
     # Native samples lie at integer micrometres, with nearest-integer
     # half-up rounding within each cell. Higher counts probe integration error.
     w, h = size
-    assert pitch % 2 == w % pitch == h % pitch == 0 and subdivisions in (8, 16, 32)
+    assert pitch % 2 == w % pitch == h % pitch == 0 and subdivisions in (8, 16, 32, 64)
 
     def axis(length):
         offsets = np.floor((np.arange(subdivisions) + 0.5) * pitch / subdivisions + 0.5)

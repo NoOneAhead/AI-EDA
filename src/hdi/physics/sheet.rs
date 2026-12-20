@@ -2,6 +2,7 @@
 //! Isothermal slices across the heat-flow direction, in series between
 //! neighbouring cell centres. This is still a thin-sheet approximation.
 use super::*;
+mod raster;
 pub(super) mod refined;
 
 #[derive(Default, Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
@@ -81,10 +82,16 @@ fn halves(thickness: f64, metal: impl Fn(usize, usize) -> bool) -> [f64; 4] {
             }
         }
     }
+    resistance(thickness, &cols, &rows)
+}
+
+fn resistance(thickness: f64, cols: &[u8], rows: &[u8]) -> [f64; 4] {
+    let n_samples = cols.len();
     let mut r = [0.; 4];
     for (axis, counts) in [cols, rows].iter().enumerate() {
         for (j, &n) in counts.iter().enumerate() {
-            r[axis * 2 + j / (N / 2)] += 1. / (N as f64 * BASE + f64::from(n) * thickness * 390e-6);
+            r[axis * 2 + j / (n_samples / 2)] +=
+                1. / (n_samples as f64 * BASE + f64::from(n) * thickness * 390e-6);
         }
     }
     r
@@ -128,6 +135,7 @@ pub(super) fn layer(
     nx: usize,
     ny: usize,
     voids: &[Shape],
+    samples: usize,
 ) -> Res<Vec<[f64; 4]>> {
     let b = w.b;
     let plane = b.d.planes.contains_key(&l);
@@ -148,7 +156,14 @@ pub(super) fn layer(
     )?;
     let mut cut_hits = row_hits(voids, |s| s);
     let mut bore_hits = row_hits(&drills, |s| s);
-    let offset = |i: usize| ((2 * i + 1) as i32 * h + N as i32) / (2 * N as i32);
+    let sampler = raster::Samples::new(h, samples, thickness)?;
+    let e = b.d.rules.copper_edge();
+    let fill = plane.then_some(Shape {
+        lo: Pt(e, e),
+        hi: b.d.size.minus(Pt(e, e)),
+        radius: 0,
+        diagonal: 0,
+    });
     for i in 0..nx * ny {
         let corner = Pt((i % nx) as i32 * h, (i / nx) as i32 * h);
         let cell = Shape::rect(corner.plus(Pt(h / 2, h / 2)), Pt(h + 2, h + 2));
@@ -161,15 +176,7 @@ pub(super) fn layer(
             cut_hits(cell, &mut cuts);
         }
         bore_hits(cell, &mut bores);
-        let copper = |x, y| {
-            let p = Shape::circle(corner.plus(Pt(offset(x), offset(y))), 0);
-            (plane
-                && p.inside(b.d.size, b.d.rules.copper_edge())
-                && !cuts.iter().any(|s| s.touches(p))
-                || marks.iter().any(|s| s.touches(p)))
-                && !bores.iter().any(|s| s.touches(p))
-        };
-        result.push(halves(thickness, copper));
+        result.push(sampler.sample(corner, fill, &cuts, &marks, &bores));
     }
     Ok(result)
 }
