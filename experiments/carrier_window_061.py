@@ -2494,6 +2494,24 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         ),
         "E_FOOTPRINT_CONSTRAINT",
     )
+    if b.get("npth"):
+        check(d["source"]["op"] == "module_assembly" and not b.get("mounts"),
+              "E_SCOPE_PAIR_OR_MOUNT")
+        gap = rb.npth_clearance(b)
+        bare = geo.get("mounts", {})
+        check(len(bare) == len(b["npth"]), "E_MOUNT_TABLE")
+        for at, dia in b["npth"]:
+            x,y = at
+            pt = sh.Point(at)
+            check(bare.get(tuple(at)) == dia and min(x,y,w-x,h-y) >= dia/2 + max(gap,300)
+                  and all(dist(at,z) >= (dia+t)/2 + 2*gap for z,t in bare.items() if z != tuple(at)),
+                  "E_NPTH_EDGE", at)
+            for name, (_, region) in p["bodies"].items():
+                check(pt.distance(region) > dia/2+gap, "E_NPTH_BODY", name)
+            for items in geo["items"].values():
+                for cmd, net in items:
+                    axis, r = rb.core(cmd)
+                    check(pt.distance(axis) + tol >= dia/2 + gap + r, "E_NPTH_GAP", net)
     widths = rule.get("width_um", {})
     power = rule.get("power")
     ceiling = (power or {}).get("spread_max_um", 0)

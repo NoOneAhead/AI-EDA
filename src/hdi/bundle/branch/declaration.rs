@@ -335,6 +335,10 @@ impl Branch {
             if let Some(delta) = port_changes(&a["port"], &b["port"]) {
                 impact["port"] = delta;
             }
+            let (from, to) = (&a["board"]["npth"], &b["board"]["npth"]);
+            if from != to {
+                impact["board"]["npth"] = json!({"before":from,"after":to});
+            }
             for field in ["size_mm", "layers", "copper_um", "laminate_entry"] {
                 let before = &parent.index["execution"]["brief"][field];
                 let after = &q["brief"][field];

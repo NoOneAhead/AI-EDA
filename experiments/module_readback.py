@@ -112,6 +112,36 @@ def _catalog_part(item):
     return leaf
 
 
+def board_mounts(ir, board, attached):
+    """Map library mechanics to board drills, not plated net contacts."""
+    holes = ir.get("holes", [])
+    assert not holes or (not attached and len(holes) <= 500)
+    assert len(holes) == len(board.get("npth", []))
+    if not holes:
+        return
+    assert not board.get("mounts")
+    gap = max(250, max((v["guard"] - v["diameter"]) // 2 for v in holes))
+    assert rb.npth_clearance(board) == gap
+    w, h = board["size"]
+    faces = (1, len(board["copper"]))
+    records = []
+    for i, hole in enumerate(holes):
+        at, bore = hole["at"], hole["diameter"]
+        assert 2 <= bore <= hole["guard"] <= 30000
+        assert all(type(n) is int and n % 2 == 0 for n in (bore, hole["guard"]))
+        assert len(at) == 2 and all(type(v) is int for v in at)
+        assert board["npth"][i] == [at, bore]
+        x, y = at
+        assert min(x, w-x, y, h-y) >= bore // 2 + max(300, gap)
+        assert all(
+            dist(at, q["at"]) >= (bore + q["diameter"]) / 2 + 2 * gap
+            for q in holes[:i]
+        )
+        extent = bore + 2 * gap
+        records.extend([layer, at, [extent, extent], 0] for layer in faces)
+    assert board["rules"]["no_body"] == records
+
+
 def declarations(brief, live, *, attached=False):
     """Reconstruct each pad from local module data, without using the router's netlist."""
     spec, board = live["source"], live["board"]
@@ -192,6 +222,7 @@ def declarations(brief, live, *, attached=False):
             assert logical[pair[0]]["net"] == logical[pair[1]]["net"] != "-"
         if "bypass" in leaf:
             anchors.append([ref + ".1", prefix + leaf["bypass"]])
+    board_mounts(ir, board, attached)
     assert bom.keys() == ir["bom"].keys() == ir["identity"].keys() and ir["owner"] == owners
     assert bom.keys() <= actual.keys() if attached else bom.keys() == actual.keys()
 

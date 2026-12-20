@@ -276,9 +276,14 @@ def extensions(site, xy, land):
 
 
 def mounting(files, b, order):
-    """Reconstruct package-relative mechanical holes using the checked placement table."""
+    """Check absolute board drills and resolve package-relative locator pins."""
     n=len(b["copper"])
     expected = {}
+    for at, dia in b.get("npth", []):
+        check(isinstance(at, list) and len(at) == 2 and all(type(v) is int for v in at)
+              and type(dia) is int and 2 <= dia <= 30000 and dia % 2 == 0
+              and tuple(at) not in expected, "E_MOUNT", at)
+        expected[tuple(at)] = dia
     for name, offset, diameter in b.get("mounts", []):
         check(isinstance(offset, list) and len(offset) == 2 and all(type(v) is int for v in offset)
               and type(diameter) is int and 2 <= diameter <= 30000 and diameter % 2 == 0,
@@ -309,7 +314,8 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
     q = d["schematic"]
     n, drill, _ = rb.stack_info(b["copper"])
     check(
-        not b["npth"] and set(map(int, b["planes"])) <= set(range(2, n)),
+        (not b["npth"] or (d.get("source", {}).get("op") == "module_assembly" and not b.get("mounts")))
+        and set(map(int, b["planes"])) <= set(range(2, n)),
         "E_SCOPE_STACK",
     )
     check(not d["open"], "E_DESIGN_OPEN")
@@ -323,10 +329,10 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
         "E_STACK_BIND",
     )
     rb.npth_clearance(b, spec)
-    order = rb.inventory(files,b,q,mounts=bool(b.get("mounts")))
+    order = rb.inventory(files,b,q,mounts=bool(b.get("mounts") or b["npth"]))
     if fixed is None:
         fixed={}
-    if b.get("mounts"):
+    if b.get("mounts") or b["npth"]:
         check(mounts is not None, "E_SCOPE_MOUNTS")
         mounts.update(mounting(files,b,order))
     edge = rb.outline(files, b)
@@ -646,7 +652,7 @@ def negative(d, files, root="."):
         x["manifest.json"] = rb.encode(rb.digests(x))
         test(label, lambda: topology(d, x, root), code)
 
-    if d["board"].get("mounts"):
+    if d["board"].get("mounts") or d["board"]["npth"]:
         npth=f'NPTH_L1-L{len(d["board"]["copper"])}.drl'
         change("missing_mount",npth,re.sub(rb"(?m)^X[-0-9.]+Y[-0-9.]+\r?\n", b"",files[npth],count=1),"E_NPTH_CAM")
         change("plated_mount",npth,files[npth].replace(b"M48",b"M48\n;TYPE=PLATED",1),"E_NPTH_PLATING")

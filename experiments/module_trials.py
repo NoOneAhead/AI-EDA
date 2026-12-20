@@ -116,10 +116,14 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         )
         change = log["preview"]["impact"]
         fields = [v["execution"]["brief"] for v in (before, head)]
-        assert change.get("board", {}) == {
+        expected_board = {
             k: dict(before=fields[0].get(k), after=fields[1].get(k))
             for k in ("layers", "size_mm", "copper_um", "laminate_entry") if fields[0].get(k) != fields[1].get(k)
         }
+        a, b = old["board"].get("npth"), d["board"].get("npth")
+        if a != b:
+            expected_board["npth"] = dict(before=a, after=b)
+        assert change.get("board", {}) == expected_board
         for key in ("electrical", "access"):
             a, b = (v.get(key, {}) for v in fields)
             assert change.get(key, {}) == {
@@ -3060,6 +3064,9 @@ def two_face_check(root, api):
     if plan.get("probe_moves"):
         from module_probe import audit
 
+        return audit(root, api)
+    if plan.get("mounts"):
+        from module_mounts import audit
         return audit(root, api)
     if plan.get("rail_grid"):
         from module_screen import audit

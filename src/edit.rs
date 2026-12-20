@@ -437,6 +437,9 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_ACCESS" => {
             "Use connected net names, top, bottom or both, and outer face exclusions in micrometres. Keep mandatory power and module contacts"
         }
+        "E_MODULE_MOUNT" => {
+            "Move the board hole using x and y in um. Keep the full guard inside size_mm and separate it from other holes, or remove this mount"
+        }
         "E_MODULE_BOARD" if msg.contains("copper_um") => {
             "Use matching copper_um for both faces without laminate_entry, or a compatible four-layer stack. Omit both fields for the default stack"
         }

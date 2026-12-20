@@ -4,6 +4,75 @@ use super::*;
 use assembly::{Assembly, Assignment};
 mod edge;
 
+// Board-coordinate holes are not part-owned locator pins. Carry the
+// actual drill separately from the screw-head and copper keepouts.
+#[derive(Default)]
+struct Mounts {
+    drills: Vec<(Pt, i32)>,
+    no_body: Vec<(usize, Pt, Pt, i32)>,
+    gap: i32,
+}
+
+fn mounting(ir: &Value, size: Pt, layers: usize) -> Res<Mounts> {
+    let openings = ir["holes"].as_array().ok_or("E_MODULE_MOUNT hole list")?;
+    if openings.len() > 500 {
+        return Err("E_MODULE_MOUNT too many drills".into());
+    }
+    let mut result = Mounts {
+        gap: 250,
+        ..Mounts::default()
+    };
+    for hole in openings {
+        let id = text(hole, "id")?;
+        let dia: i32 = parse(&hole["diameter"])?;
+        let guard: i32 = parse(&hole["guard"])?;
+        if hole["type"] != "NPTH"
+            || !between(dia)
+            || !between(guard)
+            || guard < dia
+            || guard - dia > 10000
+        {
+            return Err(format!(
+                "E_MODULE_MOUNT hole={id} invalid NPTH diameter={dia} guard={guard}"
+            ));
+        }
+        result.gap = result.gap.max((guard - dia) / 2);
+    }
+    let mut reserved: Vec<Shape> = vec![];
+    for hole in openings {
+        let id = text(hole, "id")?;
+        let at: Pt = parse(&hole["at"])?;
+        let dia: i32 = parse(&hole["diameter"])?;
+        // One signal and plane separation for this board. If several
+        // mounting sizes coexist retain the most restrictive radial gap.
+        let guard = dia + 2 * result.gap;
+        let r = (dia / 2 + 300).max(guard / 2);
+        if !between(guard) || !(r..=size.0 - r).contains(&at.0) || !(r..=size.1 - r).contains(&at.1)
+        {
+            return Err(format!(
+                "E_MODULE_MOUNT hole={id} x_um={} y_um={} edge_um={r} size_um={}x{}",
+                at.0, at.1, size.0, size.1
+            ));
+        }
+        let keepout = Shape::circle(at, guard);
+        if let Some(j) = reserved.iter().position(|s| s.too_close(keepout, 0)) {
+            return Err(format!(
+                "E_MODULE_MOUNT hole={id} peer={} separation_um={}",
+                text(&openings[j], "id")?,
+                (dia + result.drills[j].1) / 2 + 2 * result.gap
+            ));
+        }
+        reserved.push(keepout);
+        result.drills.push((at, dia));
+        // The existing placement constraint is rectangular. Reserve
+        // the enclosing square on both faces before the first search.
+        for face in [1, layers] {
+            result.no_body.push((face, at, Pt(guard, guard), 0));
+        }
+    }
+    Ok(result)
+}
+
 pub(super) fn compile(
     instances: &Value,
     size: [u64; 2],
@@ -11,12 +80,12 @@ pub(super) fn compile(
     ir: Value,
 ) -> Res<(Value, Value, Value)> {
     require(
-        ir["holes"].as_array().is_some_and(Vec::is_empty)
-            && ir["bom"]
-                .as_object()
-                .is_some_and(|b| (1..=128).contains(&b.len())),
-        "populated module assembly without fixed holes",
+        ir["bom"]
+            .as_object()
+            .is_some_and(|b| (1..=128).contains(&b.len())),
+        "populated module assembly",
     )?;
+    mounting(&ir, parse(&json!(size))?, layers)?;
     for instance in instances.as_array().ok_or("E_MODULE instances")? {
         if instance.get("mpn").is_some() {
             // Device pads can share a net, e.g. ground or negative feedback.
@@ -587,6 +656,12 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
             q["board"]["rules"]["mask_dam_um"] = json!(100);
         }
     }
+    let mounts = mounting(&spec["composition"]["ir"], size, parse(&spec["layers"])?)?;
+    if !mounts.drills.is_empty() {
+        q["board"]["npth"] = json!(mounts.drills);
+        q["board"]["rules"]["no_body"] = json!(mounts.no_body);
+        q["board"]["rules"]["npth_clearance_um"] = json!(mounts.gap);
+    }
     if let Some(common) = spec.get("common") {
         carrier::project::check_rules(common, spec, &q["board"])?;
     }
@@ -753,13 +828,22 @@ fn resume(
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
         if links.is_empty() || (links.len() == 1 && log.is_empty()) {
+            // A through-board keepout cuts both faces. Reserve enough work
+            // for a constrained bypass-first pass when quality routing
+            // spends its local allowance on the wrong side of the cut.
+            let split = b.n() == 2 && !b.d.npth.is_empty() && !links.is_empty();
+            let limit = if split {
+                remaining.min(4 * b.d.budget)
+            } else {
+                remaining
+            };
             let initial = route::execute(
-                &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
+                &json!({"op":"solve","solver":"quality","board_limit":limit,"detail":true}),
                 b,
                 lib,
                 None,
             )?;
-            if links.is_empty() || initial["ok"] != true {
+            if links.is_empty() || (initial["ok"] != true && !split) {
                 if let Some(fit) = placed.get("edge_search") {
                     log.push(json!({"key":initial["key"],"step_um":grid,"beam":width,
                         "edge_search":fit,"spread":true,"perimeter":placed["perimeter"],
@@ -773,13 +857,28 @@ fn resume(
             // The generic shortest solution can connect both pads through
             // the far face. Keep it only if the direct bypass also passes.
             let runs: Vec<Run> = parse(&initial["routes"])?;
-            if carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok() {
+            let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
+            if initial["ok"] == true && bypass {
                 return Ok((initial, log));
             }
             remaining = remaining
                 .checked_sub(parse::<usize>(&initial["expanded"])?)
                 .ok_or("E_MODULE route budget")?;
-            log.push(json!({"key":b.key,"expanded":initial["expanded"],"solver":"quality","bypass":false}));
+            let mut row = json!({"key":b.key,"expanded":initial["expanded"],"solver":"quality","bypass":bypass});
+            if split {
+                row["limit"] = json!(limit);
+                row["open"] = initial["open"].clone();
+                row["positions_remaining"] = json!(positions);
+                if initial["ok"] != true && bypass {
+                    let open = initial["open"]
+                        .as_array()
+                        .ok_or("E_MODULE quality open")?
+                        .len();
+                    score = 2 * open + 1;
+                    best = Some(initial);
+                }
+            }
+            log.push(row);
         }
         // Keep the two deterministic endpoint orders. On a congested two-layer
         // board, preserve early escapes while growing multi-terminal trees
@@ -1074,6 +1173,91 @@ mod tests {
         compile(i, [40000, 28000], 2, resolve(i).unwrap())
             .unwrap()
             .0
+    }
+
+    #[test]
+    fn mounting_holes_have_independent_bores_and_guards() {
+        let mut q: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/passive.json"
+        ))
+        .unwrap();
+        let rows = &mut q["brief"]["instances"];
+        let fix = |name: &str, x: i32, y: i32| json!({"module":"mount","requires":"=1.0.0","id":name,"bind":{},"params":{"x":x,"y":y}});
+        rows.as_array_mut()
+            .unwrap()
+            .extend([fix("left", 4000, 4000), fix("right", 36000, 24000)]);
+        let ir = resolve(rows).unwrap();
+        for layers in [2, 4] {
+            let s = compile(rows, [40000, 28000], layers, ir.clone()).unwrap().0;
+            let (a, links) = assemble(&s).unwrap();
+            let input = plan(&s, &a, &links).unwrap();
+            let tree = carrier::compose::source(&input).unwrap();
+            assert_eq!(
+                tree.npth,
+                vec![(Pt(4000, 4000), 3200), (Pt(36000, 24000), 3200)]
+            );
+            assert_eq!(tree.rules.npth_clearance(), 1900);
+            assert_eq!(tree.rules.no_body.len(), 4);
+            assert_eq!(
+                tree.rules.no_body[1],
+                (layers, Pt(4000, 4000), Pt(7000, 7000), 0)
+            );
+        }
+        for (pt, key) in [
+            (json!([3499, 12000]), "edge_um=3500"),
+            (json!([10999, 4000]), "separation_um=7000"),
+        ] {
+            let mut bad = ir.clone();
+            bad["holes"][1]["at"] = pt;
+            assert!(
+                compile(rows, [40000, 28000], 2, bad)
+                    .unwrap_err()
+                    .contains(key)
+            );
+        }
+        for guard in [3000, 7001, 14000] {
+            let mut bad = ir.clone();
+            bad["holes"][0]["guard"] = json!(guard);
+            assert!(mounting(&bad, Pt(40000, 28000), 2).is_err());
+        }
+    }
+
+    #[test]
+    fn budget_reserve_can_restore_a_missing_return_around_fixed_drills() {
+        let mut q: Value =
+            serde_json::from_str(include_str!("../../../../examples/composition/link.json"))
+                .unwrap();
+        let rows = &mut q["brief"]["instances"];
+        for (name, x, y) in [("fix0", 4000, 4000), ("fix1", 46000, 31000)] {
+            rows.as_array_mut().unwrap().push(json!({"module":"mount","requires":"=1.0.0","id":name,"bind":{},"params":{"x":x,"y":y}}));
+        }
+        let s = compile(rows, [50000, 35000], 2, resolve(rows).unwrap())
+            .unwrap()
+            .0;
+        let (a, links) = assemble(&s).unwrap();
+        let p = plan(&s, &a, &links).unwrap();
+        let lib = library().unwrap();
+        let baseline = arrange::measured(&p, &mut arrange::SearchBudget::default(), false).unwrap();
+        let old = route::execute(
+            &json!({"op":"solve","solver":"quality","detail":true,"board_limit":ROUTE_LIMIT}),
+            Board::compile(parse(&baseline["board"]).unwrap(), &lib).unwrap(),
+            &lib,
+            None,
+        )
+        .unwrap();
+        assert_eq!(old["open"], json!(["GND"]));
+        assert_eq!(old["expanded"], ROUTE_LIMIT);
+        let (new, history) = search(p, &a, &links, &lib).unwrap();
+        assert_eq!(new["board"], old["board"]);
+        assert_eq!(new["ok"], true);
+        let used: usize = history
+            .iter()
+            .map(|x| x["expanded"].as_u64().unwrap() as usize)
+            .sum();
+        assert_eq!(new["expanded"], used);
+        assert!(used < ROUTE_LIMIT);
+        assert_eq!(history[0]["open"], old["open"]);
+        assert_eq!(history.last().unwrap()["bypass"], true);
     }
 
     #[test]

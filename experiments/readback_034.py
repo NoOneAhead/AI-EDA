@@ -196,7 +196,7 @@ def through_openings(d, *, leads=None):
     return windows
 
 
-def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), process="ML23"):
+def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), process="ML23", board_holes=None):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
     check(
@@ -218,7 +218,7 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
     opening = through_opening(board)
     dam = board.get("rules", {}).get("mask_dam_um", spec["policy"]["mask_bridge"])
     check(type(dam) is int and spec["policy"]["mask_bridge"] <= dam <= 5000, "E_MASK_RULE")
-    by_row = bool(leads or board.get("mounts") or opening)
+    by_row = bool(leads or board.get("mounts") or board.get("npth") or opening)
     mask = "mask per drill_table" if by_row else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
           and spec["mechanical"] == ("see mechanical_finish and drill_table"
@@ -238,7 +238,9 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
     )
     check(
         spec["planes"] == board["planes"]
-        and not board.get("npth")
+        and (not board.get("npth") or (board_holes and not board.get("mounts")
+             and len(board_holes) == len(board["npth"])
+             and all(board_holes.get(tuple(pt)) == dia for pt, dia in board["npth"])))
         and set(board["planes"]) <= {str(j) for j in range(2, n)},
         "E_PLANES",
     )
@@ -560,7 +562,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
             if opening:
                 check(type(entry.get("mask_opening_um")) is int
                       and entry["mask_opening_um"] == opening, "E_VIA_OPENING", at)
-            if opening or leads or b.get("mounts"):
+            if opening or leads or b.get("mounts") or b.get("npth"):
                 finish = "open_both_sides" if opening else "tented_both_sides"
                 check(entry.get("finish") == finish
                       and not {"component_terminal", "assembly"}.intersection(entry),

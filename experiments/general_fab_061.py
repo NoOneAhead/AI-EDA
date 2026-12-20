@@ -232,14 +232,15 @@ def cam(d, files, src, root, geom=None, *, package=None, stitch_base=None):
         process = "ML"
         lib = rb.reference(Path(root) / "library/hdi/index.json")["entries"]
     fixed={pt:(name,geom["holes"][pt][0]) for pt,name in (geom or {}).get("fixed",{}).items()}
-    spec = rb.stack(files,b,lib,leads=leads,fixed=fixed,minimums=minimums,process=process)
+    spec = rb.stack(files,b,lib,leads=leads,fixed=fixed,minimums=minimums,process=process,
+                    board_holes=(geom or {}).get("mounts"))
     holes, drill = rb.holes(
         files, spec, b, leads=leads, fixed=fixed,
         minimum_finished_um=ceil(common["min_finished_via_mm"] * 1000),
     )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
     opening = rb.through_opening(b)
-    if opening or leads or b.get("mounts"):
+    if opening or leads or b.get("mounts") or b.get("npth"):
         fields.add("finish")
         if leads:
             drill["open_component_holes"] = len(leads)
@@ -302,7 +303,7 @@ def controls(
         return cam(d, item, src, root, g, package=folder, stitch_base=stitch_base)
 
     def inventory(item):
-        return rb.inventory(item, d["board"], d["schematic"], mounts=bool(d["board"].get("mounts")))
+        return rb.inventory(item, d["board"], d["schematic"], mounts=bool(d["board"].get("mounts") or d["board"].get("npth")))
 
     if g.get("mounts"):
         import re

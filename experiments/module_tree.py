@@ -120,6 +120,7 @@ def leaves(brief, ir, attached, tests, catalog_part):
 
     hierarchy = ir["hierarchy"]
     seen, used = set(), set()
+    holes = []
 
     def visit(item, name, scope, owner, prefix, nets, args, index, ancestors):
         assert name not in ancestors and len(ancestors) < 40
@@ -133,8 +134,12 @@ def leaves(brief, ir, attached, tests, catalog_part):
             deprecated=bool(module.get("deprecated")),
         )
         assert nets.keys() == module["ports"].keys()
-        assert not module.get("holes")
         env = parameters(module, args, index)
+        for hole in module.get("holes", []):
+            assert not attached and set(hole) == {"at", "diameter", "guard"}
+            holes.append(dict(id=f"H{len(holes)}", type="NPTH",
+                              at=[literal(v, env) for v in hole["at"]],
+                              diameter=hole["diameter"], guard=hole["guard"]))
         if name == "project_root":
             nets.update({k: k for k in root["globals"]})
         else:
@@ -209,4 +214,5 @@ def leaves(brief, ir, attached, tests, catalog_part):
                 )
 
     yield from visit(None, "project_root", "root", "root", "", {}, {}, 0, set())
+    assert holes == ir.get("holes", [])
     assert set(hierarchy["lock"]) == used and set(hierarchy["instances"]) == seen
