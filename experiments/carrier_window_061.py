@@ -778,7 +778,9 @@ def package_data(d, geometry, root=".", source=None):
         "E_SCOPE_UNKNOWN_PARTS",
         sorted(required - records.keys()),
     )
-    controller = (source or {}).get("mode") in {"ether_controller", "ddr_controller"}
+    # ADC modes are structured converter settings. Only these two string
+    # modes permit controller-specific footprint and underside placement.
+    controller = (source or {}).get("mode") in ("ether_controller", "ddr_controller")
     n = len(d["board"]["copper"])
     positions = {p["id"]: (*p["at"], n if p["bottom"] else 1, p["rot"]) for p in partlist}
     check(all(type(p["bottom"]) is bool and (controller or not p["bottom"]) for p in partlist),

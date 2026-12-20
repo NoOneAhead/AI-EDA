@@ -132,7 +132,11 @@ def project_control(folder, job, engine):
             refused.append(str(exc))
         else:
             raise ValueError("accepted untyped controller link result")
+    actions = ()
+    if args[2].get("engine") == "ddr_controller":
+        actions = ((0, "next", "memory project actions"),)
     for frame, change, expected in (
+        *actions,
         (0, "elapsed_us", "MCP summary differs from CLI"),
         (0, "written", "MCP summary differs from CLI"),
         (0, "receipt_sha256", "MCP summary differs from CLI"),
@@ -147,6 +151,8 @@ def project_control(folder, job, engine):
         file = parse(obj["text"])
         if change == "written":
             file[change] = True
+        elif change == "next":
+            file["next"]["receipt_sha256"] = "0" * 64
         elif change == "elapsed_us":
             file[change] = 10**12
         else:

@@ -821,6 +821,31 @@ def inspect_calls(raw):
     return invoke, it
 
 
+def fabrication_action(package):
+    return [
+        "python", "-B", "experiments/general_fab_061.py",
+        str(package), str(package.with_suffix(".fabrication.json")),
+    ]
+
+
+def recorded_action(package, trace):
+    # The archive can move as one project. Bind its original --out argument
+    # to the capture and keep the same project, peer and package when moved.
+    from pathlib import PureWindowsPath
+
+    if "cli_output" not in trace:
+        return fabrication_action(package)
+    original = PureWindowsPath(trace["cli_output"])
+    if original != PureWindowsPath(package):
+        need(
+            len(original.parts) >= 5
+            and ".." not in original.parts
+            and original.parts[-5:] == PureWindowsPath(package).parts[-5:],
+            "different archived CLI target",
+        )
+    return fabrication_action(original)
+
+
 def project_messages(raw, job, summary, idx, package, engine):
     """Replay the actual inspect stream; file details do not count as a normal call."""
     from peer_origin_061 import semantic_signature
@@ -842,6 +867,9 @@ def project_messages(raw, job, summary, idx, package, engine):
         receipt_sha256=digest,
         file="receipt.json",
     )
+    # Check the receipt binding before any engine-specific follow-up. A
+    # corrupted summary digest must not be diagnosed as a bad next action.
+    need(same(opened["evidence"]["read"], reader), "MCP summary differs from CLI")
 
     if idx["engine"] == "ddr_controller":
         from peer_origin_061 import reply_register
@@ -849,12 +877,11 @@ def project_messages(raw, job, summary, idx, package, engine):
         # Both channels supply an executable next action. Only the CLI has
         # a filesystem package. MCP must read the exact in-memory receipt.
         need(not job.get("detail") and reply_register(summary, idx, job)
-             and summary["next"] == ["python","-B","experiments/general_fab_061.py",
-                                     str(package),str(package.with_suffix(".fabrication.json"))]
+             and summary["next"] == recorded_action(package, raw)
              and same(opened["next"], reader)
              and opened["independent_review"] == "UNKNOWN"
-             and opened["signal_check"] == idx["signal_check"]
-             and opened["blockers"] == idx["holds"], "memory project actions")
+             and same(opened["signal_check"], idx["signal_check"])
+             and same(opened["blockers"], idx["holds"]), "memory project actions")
         summary = dict(summary, next=reader)
 
     def stable(o):
@@ -870,7 +897,6 @@ def project_messages(raw, job, summary, idx, package, engine):
         and opened["elapsed_us"] <= raw["rows"][0]["ms"] * 1000
         and opened["written"] is False
         and opened["evidence"]["stored"] is True
-        and same(opened["evidence"]["read"], reader)
         and same(stable(opened), stable(summary))
         and all(v == opened["evidence"][k] for k, v in summary["evidence"].items()),
         "MCP summary differs from CLI",
@@ -954,12 +980,15 @@ def capture_project(exe, folder, q):
     finally:
         proc.cpu_affinity(saved)
     data = dict(rows=client.rows, frames=recorder.frames, engine=sha(exe))
+    index = read(folder / "package/receipt.json")
+    if index["engine"] == "ddr_controller":
+        data["cli_output"] = str(folder / "package")
     save(folder / "mcp.json", data)
     project_messages(
         data,
         q,
         read(folder / "stdout.json"),
-        read(folder / "package/receipt.json"),
+        index,
         folder / "package",
         data["engine"],
     )

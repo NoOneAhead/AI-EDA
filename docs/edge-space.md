@@ -82,3 +82,9 @@ python -B experiments/composition.py --audit build/node-small
 python -B experiments/composition.py --modules --two-layer --audit output/composition-modules/edge-space
 python -B -c "from pathlib import Path as P; import composition as a, module_edge as m; print(m.study(P('build/edge-repeat'),a,P('build/edgeroom/fitted.exe'),P('build/briefs/session.exe'),P('output/composition-modules/edge-space')))"
 ```
+
+## Windows 便携预检
+
+在两个隔离目录使用同一开发程序、受版本控制的库和全部 20 个[组合示例](../examples/composition)。运行子进程时移除 Python、Cargo 和 AI-EDA 环境参数，PATH 仅保留 Windows 系统目录。两次各生成 20 个包，含收据的 435 个文件逐字节一致。每遍在包外独立复核 120 项，全部通过。第二遍 20 次 CLI 累计 113.958 秒，输入文件共 43,197 字节、14,067 Token，原始标准输出 26,650 字节、9,233 Token。单列第一遍回读 18.953 秒，另一遍未单列计时。保留[逐项摘要与成本](../output/development/offline-composition.json)。便携包发布门槛现在包含解压后逐个执行组合示例，并从源代码验收环境独立复核交付件。开发预检与正式程序分别记录。
+
+公开项目的开发预检也发现了三处验证流程问题。ADC 配置对象触发了检查器的类型异常，DDR 收据摘要被改动时先报了下一步命令错误，v0.71 两层板的旧热计算记录在改用 Rust 浮点序列化后报 `E_MATRIX_BIND`。分别修正配置比较、收据核对顺序和历史格式的摘要计算，补测伪造归档目标。原失败 ADC 包无需更改，DDR 对照分别拒绝伪造收据与伪造命令。v0.71 复验的完整分级报告与其原归档相等。

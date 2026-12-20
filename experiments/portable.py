@@ -16,7 +16,7 @@ def smoke_peers(folder, run, project, generation):
     """Cold default CLI replay in the unpacked kit, checked against the audited archives."""
     from cold_052 import request
     from peer_origin_061 import inventory, semantic_signature
-    from peer_061 import verify_schedule, check_blocked_compact
+    from peer_061 import verify_schedule, check_blocked_compact, recorded_action, fabrication_action
     from wire_guard_060 import integer, parse, same
 
     def read(file):
@@ -57,6 +57,10 @@ def smoke_peers(folder, run, project, generation):
         assert integer(archived["elapsed_us"])
         assert sha((dest/"receipt.json").read_bytes())==reply["receipt_sha256"]
         assert sha((base/"compact/package/receipt.json").read_bytes())==archived["receipt_sha256"]
+        if index["engine"] == "ddr_controller":
+            trace = read(base / "compact/mcp.json")
+            assert archived["next"] == recorded_action(base / "compact/package", trace)
+            archived = dict(archived, next=fabrication_action(Path(dest.name)))
         assert same(reply, dict(archived, elapsed_us=reply["elapsed_us"], receipt_sha256=reply["receipt_sha256"]))
         assert reply["written"] is True and "receipt" not in reply and reply["evidence"]["index"]=="receipt.json"
         assert all(reply[k] is False for k in ("qualified","measured","production"))
@@ -67,6 +71,43 @@ def smoke_peers(folder, run, project, generation):
         assert index["board"]==reply["board"]==expected["board"]
         assert semantic_signature(read(dest/"source.json"),index)==read(base/"origin.json")["semantic"]
         assert inventory(dest)==index["entries"]
+
+
+def smoke_compositions(folder, run):
+    """Exercise tracked declarations using only the unpacked offline runtime."""
+    from composition import audit
+    from peer_origin_061 import inventory
+    from wire_guard_060 import parse, same
+
+    examples = folder / "examples/composition"
+    names = sorted(examples.glob("*.json"))
+    assert names and {p.name for p in names} == {
+        p.name for p in (ROOT / "examples/composition").glob("*.json")
+    }
+    for sample in names:
+        request = parse(sample.read_bytes())
+        assert request["op"] == "hardware_project" and request["brief"]["instances"]
+        budget = request["common"]["budget"]
+        assert budget["manual_edits"] == 0 and 0 < budget["time_s"] <= 1800
+        dest = folder / ("demo-" + sample.stem)
+        result = parse(run("hdi", str(sample.relative_to(folder)), "--out", dest.name,
+                           timeout=budget["time_s"]))
+        receipt = dest / "receipt.json"
+        assert result["ok"] is result["written"] is True and result["status"] == "review_only"
+        assert result["receipt_sha256"] == sha(receipt.read_bytes())
+        index = parse(receipt.read_bytes())
+        assert same(request["brief"], parse((dest / "request.json").read_bytes()))
+        assert result["revision"] == index["revision"] and result["board"] == index["board"]
+        assert result["independent_review"] == "UNKNOWN" and result["evidence"]["index"] == receipt.name
+        assert all(obj[k] is False for obj in (result, index) for k in ("measured", "production", "qualified"))
+        assert {"design.json", "schematic.json", "source.json", "cam/manifest.json",
+                "cam/BOM.csv", "cam/placement.csv"} <= index["entries"].keys()
+        assert inventory(dest) == index["entries"]
+        external = audit(dest)
+        assert external["revision"] == index["revision"] and external["board"] == index["board"]
+        assert set(external["checks"]) == {"l2", "geometry", "cam", "M09", "M10", "M11"}
+        assert all(row["status"] == "PASS" for row in external["checks"].values())
+    print("offline composition examples", len(names), flush=True)
 
 
 def parallel_replay():
@@ -119,6 +160,8 @@ def _generate(folder, release, run):
 
 
 def _checks(folder, version, release, run, exe, env, peers, primary):
+    if release >= (0, 72, 0):
+        smoke_compositions(folder, run)
     assert json.loads(run("component", '{"op":"audit"}'))["sha256"] == sha(
         (folder / "library/components/index.sqlite").read_bytes()
     )
@@ -477,10 +520,12 @@ def package():
         p = ROOT / name
         if name.startswith("docs/") and not (
             name.endswith(suffixes) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            or ((major, minor) >= (0, 72) and p.parent == ROOT / "docs" and p.suffix in (".md", ".svg"))
         ):
             continue
         if name.startswith("examples/") and not (
             name.startswith(("examples/acceptance/", "examples/repair28/", "examples/adc_data/"))
+            or ((major, minor) >= (0, 72) and p.parent == ROOT / "examples/composition" and p.suffix == ".json")
             or (p.parent == ROOT / "examples" and p.suffix in (".board", ".circuit"))
         ):
             continue

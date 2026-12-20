@@ -1,13 +1,22 @@
 """Rebuild terminal loads and point heat on the final two-layer ADC copper."""
 
 import gzip
+import json
 from math import fsum, isclose
 from pathlib import Path
 
 import rails_033
-from carrier_physical_061 import canonical, copper_input, package, rb
+from carrier_physical_061 import copper_input, package, rb
 from common_024 import enc, run, sha
 from thermal_corner_053 import bind
+
+
+def canonical(x):
+    # CaptureMatrix/1 is a Python archive, including the two checksums
+    # inside each gzip. Its exponent spelling predates the Rust wire codec.
+    return rb.sha(json.dumps(
+        x, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")
+    ).encode())
 
 
 def request(d, case):

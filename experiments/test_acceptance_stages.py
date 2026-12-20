@@ -21,6 +21,44 @@ from contract_051 import FAIL, PASS, UNKNOWN, UNSUPPORTED
 PROJECT = Path("output/v0.59.0/project59")
 
 
+class ArchiveBinding(unittest.TestCase):
+    def test_capture_matrix_and_wire_exponents(self):
+        import hashlib
+        import capture_heat
+        from carrier_physical_061 import canonical
+
+        obj = {"x": 1e-5, "label": "1e-05", "y": 2e-7}
+        archived = b'{"label":"1e-05","x":1e-05,"y":2e-07}'
+        wire = b'{"label":"1e-05","x":0.00001,"y":2e-7}'
+        self.assertEqual(capture_heat.canonical(obj), hashlib.sha256(archived).hexdigest())
+        self.assertEqual(canonical(obj), hashlib.sha256(wire).hexdigest())
+
+    def test_edited_converter_uses_structured_mode(self):
+        import general_fab_061
+
+        root = Path("output/development/transactions/3")
+        child = root / "branch/cold"
+        self.assertIsInstance(read(child / "source.json")["mode"], dict)
+        parent = read(root / "cold/initial/package/receipt.json")
+        r = general_fab_061.audit(child, mutate=False, parent=parent, require_pressure=True)
+        for check in (r["geometry_drc"], r["cam"], *r["checks"].values()):
+            self.assertEqual(check["status"], PASS, check)
+
+    def test_archived_cli_keeps_original_output_argument(self):
+        from pathlib import PureWindowsPath
+        from peer_061 import recorded_action, fabrication_action
+
+        name = "project72/peers/11/compact/package"
+        source = PureWindowsPath("build/s72pre/results") / name
+        archive = PureWindowsPath("output/v0.72.0") / name
+        original = {"cli_output": str(source)}
+        self.assertEqual(recorded_action(archive, original), fabrication_action(source))
+        self.assertEqual(recorded_action(source, {}), fabrication_action(source))
+        for bad in (str(source).replace("11", "15"), "../" + name, "package"):
+            with self.assertRaisesRegex(ValueError, "different archived CLI target"):
+                recorded_action(archive, {"cli_output": bad})
+
+
 class ReplayCLI(unittest.TestCase):
     def setUp(self):
         # The 0.60 archive predates CLI capture. Build a wire fixture only in
