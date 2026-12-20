@@ -426,6 +426,17 @@ pub(in crate::hdi::carrier) fn make_room(
 // itself needs both strokes to move together. Preserve the two outer
 // anchors, the face, the trace width and the total path length.
 pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    bends(b, r, i, false)
+}
+
+// On elongated pads a trace can run beside the land for longer than the
+// short offsets cover. Enter the pad along the other leg, preserving both
+// anchors and the octile length. Only after the short trials have failed.
+pub(in crate::hdi::carrier) fn signal_entries(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    bends(b, r, i, true)
+}
+
+fn bends(b: &Board, r: &Run, i: usize, entry: bool) -> Vec<Run> {
     let l = r.lines[i].2;
     if ![1, b.n()].contains(&l) || !ordinary_signal(b, r) {
         return vec![];
@@ -445,9 +456,22 @@ pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec
         }) {
             continue;
         }
-        // Keep the distant part of either stroke in its existing corridor.
-        // Each retained stub meets its replacement on the same centerline.
-        for span in [2 * b.d.gap, 4 * b.d.gap] {
+        let local = [2 * b.d.gap, 4 * b.d.gap];
+        let spans = if entry {
+            if !b.nets[&r.net].iter().any(|&k| {
+                let pin = &b.pins[k];
+                (pin.l == l || pin.land.as_ref().is_some_and(|p| p.pth_um.is_some()))
+                    && [x, y].contains(&pin.at)
+            }) || r.lines.len() > FACE_CAP
+            {
+                continue;
+            }
+            // A conflict at the far anchor may still allow a partial slide.
+            &[8 * b.d.gap, i32::MAX]
+        } else {
+            &local
+        };
+        for &span in spans {
             let trim = |end: Pt| {
                 let d = end.minus(joint);
                 let t = span.min(d.0.abs().max(d.1.abs()));
@@ -470,6 +494,22 @@ pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec
                     continue;
                 }
                 let trial = replace(r, &keys, &added);
+                if entry
+                    && (!simple_tree(
+                        &trial
+                            .lines
+                            .iter()
+                            .copied()
+                            .filter(|e| e.2 == l)
+                            .collect::<Vec<_>>(),
+                    ) || added.iter().any(|&(p, q, _)| {
+                        ports.iter().any(|&t| {
+                            t != x && t != y && Shape::stroke(p, q, 0).touches(Shape::circle(t, 0))
+                        })
+                    }))
+                {
+                    continue;
+                }
                 if !out.contains(&trial) {
                     out.push(trial);
                 }

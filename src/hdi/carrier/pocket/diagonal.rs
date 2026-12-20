@@ -617,20 +617,27 @@ fn tangent_seeds(a: Shape, b: Shape, items: &[Shape]) -> Vec<Pt> {
     }
     let mut out = vec![];
     for (x, y, lo, hi, r) in [(p, q, u, v, a.radius), (u, v, p, q, b.radius)] {
-        let level = x.1 + (lo.1 - x.1).signum() * (r - STEP);
-        let edge = (f64::from(STEP) * f64::from(2 * r - STEP)).sqrt().ceil() as i32;
         for (end, sign) in [(x.0, -1), (y.0, 1)] {
-            let along = end + sign * (edge + STEP);
-            if !(lo.0..=hi.0).contains(&along) {
-                continue;
-            }
-            let pt = axes(Pt(along, level));
-            if !covered(items, pt)
-                && items
-                    .iter()
-                    .any(|&m| m != a && m != b && m.too_close(Shape::circle(pt, 0), 2 * STEP))
-            {
-                out.push(pt);
+            // A diagonal closing the rim can leave a crescent thinner
+            // than one flood cell. The integer probe is only a seed.
+            for offset in [STEP, 1] {
+                let level = x.1 + (lo.1 - x.1).signum() * (r - offset);
+                let edge = (f64::from(offset) * f64::from(2 * r - offset))
+                    .sqrt()
+                    .ceil() as i32;
+                let along = end + sign * (edge + offset);
+                if !(lo.0..=hi.0).contains(&along) {
+                    continue;
+                }
+                let pt = axes(Pt(along, level));
+                if !covered(items, pt)
+                    && items
+                        .iter()
+                        .any(|&m| m != a && m != b && m.too_close(Shape::circle(pt, 0), 2 * STEP))
+                {
+                    out.push(pt);
+                    break;
+                }
             }
         }
     }
@@ -772,6 +779,23 @@ mod tests {
                         .unwrap()
                         .is_empty()
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn tangent_ends_cut_by_a_diagonal_below_one_cell() {
+        for turn in [0, 90, 180, 270] {
+            for sign in [-1, 1] {
+                let p = |x, y| Pt(x * sign, y).rotate(turn);
+                let axis = Shape::stroke(p(-750, 0), p(0, 0), 150);
+                let lip = Shape::stroke(p(-300, -150), p(350, -150), 150);
+                let slope = Shape::stroke(p(400, 200), p(-200, -400), 150);
+                let parts = [axis, lip, slope];
+                let points = tangent_seeds(axis, lip, &parts);
+                assert!(points.contains(&p(14, -74)));
+                assert!(!sealed(&parts).unwrap().is_empty());
+                assert!(sealed(&parts[..2]).unwrap().is_empty());
             }
         }
     }

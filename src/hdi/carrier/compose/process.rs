@@ -204,7 +204,12 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
             }
             // Only spend the remaining trial budget on joint movement
             // after the existing single-stroke proposals are exhausted.
-            for generate in [proposals, seams::repair::signal_bends, widen_ends] {
+            for generate in [
+                proposals,
+                seams::repair::signal_bends,
+                widen_ends,
+                seams::repair::signal_entries,
+            ] {
                 for i in 0..prior.lines.len() {
                     if !near(prior, b, i, &issues) {
                         continue;
@@ -327,7 +332,6 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
 #[cfg(test)]
 mod tests {
     use super::*;
-
     #[test]
     fn repair_oblique_landing_after_branch_negotiation() {
         let data =

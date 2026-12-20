@@ -2980,6 +2980,9 @@ def _corner_archive(root, api, plan, summary):
 
 
 def two_face_check(root, api):
+    if (root / 'entry/freeze.json').is_file():
+        from module_combinations import entries
+        return entries(root, api)
     if (root / 'pairs/freeze.json').is_file():
         from module_operator import audit
         return audit(root, api)

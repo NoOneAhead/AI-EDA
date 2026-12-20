@@ -187,6 +187,17 @@ mod tests {
             ..Run::default()
         };
         let options = |r: &Run| seams::repair::signal_bends(&b, r, 0);
+        let entries = |r: &Run| seams::repair::signal_entries(&b, r, 0);
+        let full = entries(&run);
+        let at = pad.plus(Pt(600, 600));
+        assert!(
+            full.iter()
+                .any(|r| r.lines.len() == 2 && r.lines.iter().all(|&(a, z, _)| a == at || z == at))
+        );
+        assert!(full.iter().all(|r| r.length().abs_diff(run.length()) <= 1));
+        run.probe = Some((pad, 1));
+        assert!(entries(&run).is_empty());
+        run.probe = None;
         let bends = options(&run);
         assert!(!bends.is_empty());
         for bend in bends {
@@ -203,6 +214,7 @@ mod tests {
         assert!(options(&run).is_empty());
         run.width_um.clear();
         run.lines.push((joint, joint.minus(Pt(0, 600)), 1));
+        assert!(entries(&run).is_empty());
         assert!(options(&run).is_empty());
         run.lines.pop();
         run.vias.push(b.via(joint, None));
