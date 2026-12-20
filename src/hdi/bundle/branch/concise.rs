@@ -57,6 +57,14 @@ fn transfer(t: &Value) -> Value {
 fn impact(full: &Value) -> Value {
     let mut out = json!({});
     copy(full, &mut out, &["routes_unchanged"]);
+    if let Some(port) = full.get("port") {
+        let mut delta = json!({});
+        copy(port, &mut delta, &["unit", "config", "hz"]);
+        if let Some(roles) = port["roles"].as_object() {
+            delta["roles"] = json!(roles.keys().collect::<Vec<_>>());
+        }
+        out["port"] = delta;
+    }
     for field in ["bom", "nets"] {
         if let Some(list) = full[field].as_array() {
             out[field] = json!(list.len());
@@ -82,7 +90,12 @@ fn impact(full: &Value) -> Value {
 
 impl Branch {
     pub(super) fn concise(&mut self, reply: Value) -> Value {
-        if !self.compact_reports || reply["engine"] != "module_assembly" {
+        if !self.compact_reports
+            || !matches!(
+                reply["engine"].as_str(),
+                Some("module_assembly" | "mixed_capture")
+            )
+        {
             return reply;
         }
         let digest = hash(&reply.to_string());
@@ -116,6 +129,8 @@ impl Branch {
                 "access",
                 "rail_screen",
                 "surface_estimate",
+                "port",
+                "thermal_sensitivity",
                 "expanded",
                 "rail_cases",
                 "phases_us",
@@ -221,6 +236,17 @@ mod tests {
             assert_eq!(compact[key], report[key]);
         }
         report
+    }
+
+    #[test]
+    fn changed_functions_are_visible_even_without_a_bom_change() {
+        let delta = json!({"unit":{"before":"A","after":"B"},
+            "roles":{"RX":{"before":{"pin":"P"},"after":{"pin":"Q"}}}});
+        let summary = impact(&json!({"port":delta,"bom":[]}));
+        assert_eq!(summary["bom"], 0);
+        assert_eq!(summary["port"]["unit"], delta["unit"]);
+        assert_eq!(summary["port"]["roles"], json!(["RX"]));
+        assert!(impact(&json!({})).get("port").is_none());
     }
 
     #[test]

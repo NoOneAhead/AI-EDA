@@ -151,13 +151,23 @@ impl State {
             "stored design mismatch",
         )?;
         require(design["key"] == index["board"], "package key")?;
+        let mut screen = impact::screen(&full["review"]);
+        // The post-access mesh belongs to this revision. Never copy the old
+        // peak across a physical edit which only solved the nominal cases.
+        if index["engine"] == "mixed_capture" {
+            let mut summary = json!({});
+            cooling_summary(&full["design"], &mut summary);
+            if let Some(probe) = summary.get("thermal_sensitivity") {
+                screen["thermal_sensitivity"] = probe.clone();
+            }
+        }
         Ok(Self {
             index,
             design,
             files,
             artwork,
             layout: None,
-            screen: impact::screen(&full["review"]),
+            screen,
             impact: None,
         })
     }
@@ -177,6 +187,17 @@ impl State {
             r["scope"] = self.index["scope"].clone();
         }
         if status != "file" {
+            if self.index["engine"] == "mixed_capture" {
+                port_summary(&self.design, &mut r);
+                if let Some(probe) = self.screen.get("thermal_sensitivity") {
+                    r["thermal_sensitivity"] = probe.clone();
+                    if probe["status"] == "FAIL" {
+                        r["risk"] = json!("thermal_mesh_limit_exceeded");
+                    }
+                } else {
+                    r["thermal_sensitivity"] = json!({"status":"UNKNOWN","mesh_qualified":false});
+                }
+            }
             if let Some(t) = self.screen.get("precision") {
                 r["precision"] = t.clone();
             }

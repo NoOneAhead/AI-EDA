@@ -257,6 +257,25 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     }
                 }
             }
+            for (proposal, removed, kept) in seams::share(b, prior, &issues) {
+                if tried >= 384 || screened >= 6_000 {
+                    break 'next;
+                }
+                tried += 1;
+                let mut trial = runs.clone();
+                trial[idx] = proposal;
+                if let Ok(w) = route::replay(b, &trial)
+                    && let Ok(after) = slot_guard::survey(&w, &name)
+                    && after.improves(&issues)
+                    && guard(&trial).is_ok()
+                {
+                    edits.push(
+                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after}),
+                    );
+                    *runs = trial;
+                    continue 'next;
+                }
+            }
             break;
         }
     }
@@ -288,6 +307,7 @@ mod tests {
     use super::*;
 
     #[test]
+
     fn split_rail_repairs_a_slit_without_moving_the_centreline() {
         let data = std::fs::read("output/composition-modules/corner/can/blocked.json").unwrap();
         let report: Value = serde_json::from_slice(&data).unwrap();

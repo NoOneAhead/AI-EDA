@@ -1933,7 +1933,8 @@ def _two_face_project(binary, folder, q, api, bpe, fingerprint):
             assert sol["open"] == result["open"] and d["nets"] == len(d["schematic"]["nets"])
             assert d["nets"] == sol["connected"] + len(sol["open"])
             assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
-            assert not sol["board"]["planes"] and sol["board"]["copper"] == [35, 35]
+            assert q["brief"]["layers"] == 2
+            _check_layers(sol, q)
             result.update(
                 detail_cost=expense,
                 nets=d["nets"],
@@ -2926,7 +2927,8 @@ def _audit_projects(root, api, groups):
                 assert s["open"] == expected["open"] and s["key"] == expected["board"]
                 assert s["connected"] == expected["connected"] == d["nets"] - len(s["open"])
                 assert d["source"]["composition"]["instances"] == q["brief"]["instances"]
-                assert not s["board"]["planes"] and s["board"]["copper"] == [35, 35]
+                assert q["brief"]["layers"] == 2
+                _check_layers(s, q)
             results[key] = dict(open=expected["open"])
     return results
 
@@ -2963,6 +2965,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("capture_foil"):
+        import module_capture
+        return module_capture.audit(root, api)
     if plan.get("dc_ports"):
         import module_bias
         return module_bias.audit(root, api)

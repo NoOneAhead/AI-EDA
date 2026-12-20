@@ -224,15 +224,33 @@ fn targets(b: &Board, extra: Set<String>) -> Res<Set<String>> {
     Ok(nets)
 }
 
-fn via_clear(f: &Fixture, b: &Board, runs: &[Run], p: Pt, l: usize) -> bool {
+fn via_clear(f: &Fixture, nominal: &Fixture, b: &Board, runs: &[Run], p: Pt, l: usize) -> bool {
     let tip = Shape::circle(p, f.tip_um + 2 * f.position_um);
     let cone = f.envelope(p);
+    // An exposed via's mask aperture can exceed the drill diameter.
+    // Search reserve and the nominal positioning allowance overlap.
+    let mask =
+        b.d.rules
+            .through_opening_um
+            .filter(|_| l == 1 || l == b.n())
+            .map(|d| {
+                (
+                    d,
+                    Shape::circle(
+                        p,
+                        2 * f.keepout_radius_um.max(
+                            nominal.keepout_radius_um + nominal.position_um + b.proc.registration,
+                        ),
+                    ),
+                )
+            });
     runs.iter()
         .flat_map(|r| r.vias.iter())
         .filter(|v| v.layers().contains(&l))
         .all(|v| {
             !tip.touches(Shape::circle(v.at, v.pad(l)))
                 && !cone.too_close(Shape::circle(v.at, v.tool), b.proc.registration)
+                && mask.is_none_or(|(d, area)| !area.too_close(Shape::circle(v.at, d), 0))
         })
 }
 
@@ -242,7 +260,7 @@ fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Poin
         if let Some((at, l)) = runs.iter().find(|r| r.net == *k).and_then(|r| r.probe)
             && f.margin(b, 500, b.d.rules.probe_opening()) >= 0
             && f.fits(b, at, l, &points, None)
-            && via_clear(f, b, runs, at, l)
+            && via_clear(f, f, b, runs, at, l)
             && f.drill_clear(b, runs, at, l)
         {
             points.push(point(f, b, k, at, l));
@@ -259,7 +277,7 @@ fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Poin
             let margin = f.margin(b, copper, opening);
             if margin >= 0
                 && f.fits(b, pin.at, pin.l, &points, Some(&owner))
-                && via_clear(f, b, runs, pin.at, pin.l)
+                && via_clear(f, f, b, runs, pin.at, pin.l)
                 && f.drill_clear(b, runs, pin.at, pin.l)
             {
                 points.push(Point {
@@ -659,7 +677,7 @@ impl Search<'_> {
                     }
                 }
                 if !f.fits(b, p, l, points, None)
-                    || !via_clear(f, b, runs, p, l)
+                    || !via_clear(f, self.nominal, b, runs, p, l)
                     || !world.terminal(k, p, l)
                     || (!bent && p != a && !world.clear(k, Shape::stroke(a, p, b.d.line), l))
                 {
@@ -1519,6 +1537,37 @@ mod tests {
     }
 
     #[test]
+    fn exposed_via_reserves_its_actual_mask_window_on_both_faces() {
+        let mut q = coupon();
+        q["board"]["through_um"] = json!([390, 350, 740]);
+        q["board"]["rules"]["through_opening_um"] = json!(650);
+        let mut b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        let f = Fixture::default();
+        let at = Pt(8000, 7500);
+        let via = b.via(at, None);
+        let runs = [Run {
+            vias: vec![via],
+            ..Default::default()
+        }];
+        let required = f.keepout_radius_um + f.position_um + b.proc.registration + 325;
+        let search = Fixture {
+            keepout_radius_um: f.keepout_radius_um + f.position_um + b.proc.registration,
+            ..f.clone()
+        };
+        for face in [1, b.n()] {
+            let edge = at.plus(Pt(required, 0));
+            let close = at.plus(Pt(required - 1, 0));
+            assert!(via_clear(&f, &f, &b, &runs, edge, face));
+            assert!(via_clear(&search, &f, &b, &runs, edge, face));
+            assert!(!via_clear(&f, &f, &b, &runs, close, face));
+            assert!(!via_clear(&search, &f, &b, &runs, close, face));
+            b.d.rules.through_opening_um = None;
+            assert!(via_clear(&f, &f, &b, &runs, close, face));
+            b.d.rules.through_opening_um = Some(650);
+        }
+    }
+
+    #[test]
     fn shaft_and_drill_clearance_are_checked_beyond_copper() {
         let q = coupon();
         let mut b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
@@ -1535,7 +1584,7 @@ mod tests {
             vias: vec![via],
             ..Default::default()
         }];
-        assert!(!via_clear(&f, &b, &runs, at, 1));
+        assert!(!via_clear(&f, &f, &b, &runs, at, 1));
         b.holes.push((at.plus(Pt(1000, 0)), 500));
         assert!(!f.fits(&b, at, 1, &[], None));
     }

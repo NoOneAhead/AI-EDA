@@ -413,37 +413,34 @@ fn execute(
         spec["coupled"] = json!(req.coupled);
     }
     if q.get("copper_um").is_some() || q.get("laminate_entry").is_some() {
-        if spec["op"] == "module_assembly"
-            && (req
-                .copper_um
-                .as_ref()
-                .is_none_or(|x| x.0.len() != req.layers)
-                || (req.layers == 4 && spec["plane_policy"] != "bypass"))
+        require(
+            (common.is_some() || stage == "compile")
+                && req.instances.is_some()
+                && matches!(
+                    spec["op"].as_str(),
+                    Some("module_assembly" | "mixed_capture")
+                ),
+            "copper schedule requires a structured project",
+        )?;
+        if req
+            .copper_um
+            .as_ref()
+            .is_none_or(|x| x.0.len() != req.layers)
+            || (req.layers == 4
+                && spec["op"] == "module_assembly"
+                && spec["plane_policy"] != "bypass")
         {
             return Err(
                 "E_MODULE_BOARD copper_um must match two faces or four layers with a bypass plane"
                     .into(),
             );
         }
-        require(
-            (common.is_some() || stage == "compile")
-                && req.instances.is_some()
-                && req.copper_um.is_some()
-                && (spec["op"] == "module_assembly" && matches!(req.layers, 2 | 4)
-                    || spec["op"] == "mixed_capture"
-                        && req.layers == 4
-                        && req.copper_um.as_ref().is_some_and(|x| x.0.len() == 4)),
-            "copper schedule requires a structured project and matching layer count",
-        )?;
         spec["copper_um"] = json!(req.copper_um);
         if q.get("laminate_entry").is_some() {
             spec["laminate_entry"] = json!(req.laminate_entry.ok_or("E_PROJECT laminate entry")?);
         }
         if stage == "compile" {
-            let material = modules::material(&spec)?;
-            if spec["op"] == "module_assembly" {
-                spec["material"] = material;
-            }
+            spec["material"] = modules::material(&spec)?;
         }
     }
     if let Some(c) = common

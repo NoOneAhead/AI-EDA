@@ -258,7 +258,7 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
     repair_faces(b, runs, &b.d.locked, false)
 }
 
-fn plain_route(r: &Run, layers: usize) -> bool {
+pub(super) fn plain_route(r: &Run, layers: usize) -> bool {
     r.width_um.is_empty()
         && r.vias.iter().all(|v| {
             v.drill == Drill::Through

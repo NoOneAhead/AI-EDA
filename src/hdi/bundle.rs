@@ -54,9 +54,28 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
     };
 }
 
+fn port_summary(d: &Value, answer: &mut Value) {
+    let p = &d["port"];
+    if p["unit"].is_string() {
+        answer["port"] = json!({"unit":p["unit"],"config":p["config"],"hz":p["hz"]});
+    }
+}
+
 fn cooling_summary(d: &Value, answer: &mut Value) {
     if let Some(copper) = d["source"].get("copper_um") {
-        answer["stock"] = json!({"copper_um":copper,"entry":d["laminate"]["entry"],"line_gap_um":d["source"]["material"]["line_gap_um"],"supplier_verified":false});
+        let mut stock = json!({"copper_um":copper,"supplier_verified":false});
+        if let Some(entry) = d["laminate"].get("entry") {
+            stock["entry"] = entry.clone();
+        }
+        if let Some(board) = [&d["solution"]["board"], &d["request"]["board"]]
+            .into_iter()
+            .find(|b| b["line"].is_number() && b["gap"].is_number())
+        {
+            stock["line_gap_um"] = json!([board["line"], board["gap"]]);
+        } else if let Some(pair) = d["source"]["material"].get("line_gap_um") {
+            stock["line_gap_um"] = pair.clone();
+        }
+        answer["stock"] = stock;
     }
     if let Some(s) = d["port"].get("external_output") {
         answer["external_output"] = json!({"port":s["port"],"net":s["net"],"reg":s["reg"],"do_not_tie_to":"VCC","verified":false});
@@ -887,6 +906,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         let stored = out.is_some() || answer["evidence"]["stored"] == true;
         if full["engine"] == "mixed_capture" {
             answer["channels"] = full["spec"]["analog"]["channels"].clone();
+            port_summary(&full["design"], &mut answer);
         }
         if let Some(bus) = full["design"]["port"].get("can") {
             answer["can"] = json!({"mpn":bus["mpn"],"bps":bus["timing"]["nominal_bps"],"termination":bus["termination"],"verified":false});
