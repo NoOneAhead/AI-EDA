@@ -155,7 +155,7 @@ def report(root, project, engine, *, generation=None):
     return public
 
 
-def bind(project, live, proof, receipt, *, legacy=False):
+def bind(project, live, proof, receipt, *, legacy=False, generation=53):
     """Bind the independently recalculated grade and the actual delivered copper."""
     from contract_053 import verify_report
 
@@ -181,7 +181,7 @@ def bind(project, live, proof, receipt, *, legacy=False):
             r["mode"]: [t["solved"]["max_rise_k"] for t in r["runs"]]
             for r in modes
         })
-    verify_report(live, proof, legacy=legacy)
+    verify_report(live, proof, legacy=legacy, generation=generation)
     for name in ("source.json", "design.json"):
         f = project / "cold/initial/package" / name
         need(sha(f) == receipt["entries"][name], "altered " + name)
@@ -206,7 +206,7 @@ def _replay(root, project, engine, checker, *, legacy, generation):
         == sha(project / "cold/initial/package/receipt.json"),
         "wrong artifacts",
     )
-    bind(project, live, proof, receipt, legacy=legacy)
+    bind(project, live, proof, receipt, legacy=legacy, generation=generation)
     current = replace_one(base, proof, cold, receipt, engine)
     rejects = {}
     for issue, change in {

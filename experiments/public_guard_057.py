@@ -9,16 +9,16 @@ from contract_051 import need
 from public_matrix_052 import bind, report
 
 
-def mutations(project, live):
+def mutations(project, live, *, generation=57):
     package = project / "cold/initial/package"
     receipt = read(package / "receipt.json")
     stored = read(project / "contract.json")
-    bind(project, live, stored, receipt)
+    bind(project, live, stored, receipt, generation=generation)
     rejected = {}
 
     def reject(label, changed, index=receipt, audit=live):
         try:
-            bind(project, audit, changed, index)
+            bind(project, audit, changed, index, generation=generation)
         except ValueError as err:
             rejected[label] = str(err)
         else:
@@ -70,5 +70,5 @@ if __name__ == "__main__":
         data = read(p / "contract.json")
         # The earlier archived records only test the binding code.
         baseline = {k: v for k, v in data.items() if k != "rejections"}
-        ctrls = mutations(p, json.loads(enc(baseline)))
+        ctrls = mutations(p, json.loads(enc(baseline)), generation=n)
         print(n, len(ctrls["rejected"]))
