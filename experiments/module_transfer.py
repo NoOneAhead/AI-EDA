@@ -116,7 +116,7 @@ def _frequencies(t):
     return {b["hz"] for row in _outputs(t).values() for b in row.get("ac", [])}
 
 
-def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
+def _solve(nodes, fixed, passive, amps, t, hz, capture=None, *, input_loads=None):
     # Use a Norton equivalent at the input. Ideal voltage drivers have no
     # output impedance in these models, so eliminate their output KCL rows.
     order = sorted(nodes - fixed.keys())
@@ -160,6 +160,9 @@ def _solve(nodes, fixed, passive, amps, t, hz, capture=None):
         add(i, out, 1 / part["value"])
         add(i, part["cp"], -1)
         add(i, part["cn"], 1)
+    for pin, current in (input_loads or {}).items():
+        assert not hz and 0 < current <= 10
+        rhs[index[pin]] -= current
     v = np.linalg.solve(m, rhs)
     assert np.all(np.isfinite(v)) and np.allclose(m @ v, rhs, rtol=1e-9, atol=1e-10)
     values = {**fixed, **dict(zip(order, v, strict=True))}
@@ -581,7 +584,7 @@ def compare_rails(actual, measured):
                 )
 
 
-def verify(t, spec, cards, assignments, roles, supplies_mv):
+def verify(t, spec, cards, assignments, roles, supplies_mv, *, feeds=None):
     assert t == spec["electrical"]
     assert set(t) <= {
         "input",
@@ -643,6 +646,16 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     dc_capture = []
     _solve(nodes, fixed, passive, amps, t, 0, dc_capture)
     rails = rail_conditions(ledger, dc_capture[0][1], passive, amps, t)
+    import module_feeds
+
+    if feeds:
+        assert not amps and "input" not in t
+        draw = module_feeds.draws(feeds, ledger, rails)
+        dc_capture = []
+        _solve(nodes, fixed, passive, amps, t, 0, dc_capture, input_loads=draw)
+        rails = rail_conditions(ledger, dc_capture[0][1], passive, amps, t)
+    banks = module_feeds.verify(t,tr,cards,assignments,identities,passive,ledger,
+                                feeds or {},dc_capture[0][1],rails)
     assert bool(rails) == ("rails" in tr) == ("rail_scope" in tr)
     if rails:
         assert tr["rail_scope"]
@@ -666,6 +679,8 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
                 assert isclose(observed, v, rel_tol=1e-9, abs_tol=1e-12 if key=="injected_a" else 1e-9)
             result.setdefault("drives", {})[net] = expected
     power = _dissipation(tr, identities, cards, passive, dc_capture[0][1])
+    if banks:
+        result["series_feeds"] = banks
     if power:
         result["nominal_dc_w"] = power
     if rails:
@@ -678,7 +693,7 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
         verify_loads(
             t, tr["rail_screen"], cards, assignments,
             dict(spec["composition"]["ir"]["roles"]), fixed, passive, rails,
-            values=dc_capture[0][1], amps=amps,
+            values=dc_capture[0][1], amps=amps, feeds=banks,
         )
     if "input" not in t:
         return result

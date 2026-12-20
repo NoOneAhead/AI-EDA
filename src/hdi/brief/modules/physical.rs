@@ -426,6 +426,25 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
     }
     require(roles.is_empty(), "unknown terminal role")?;
+    // Keep resistively fed nets passive in the PCB. The electrical
+    // compiler proves their full initial range before admitting a consumer.
+    if let Some(feeds) = spec["transfer"]["series_feeds"].as_object() {
+        for (net, f) in feeds {
+            let parent = text(f, "source")?;
+            let external = number(f, "source_v")?;
+            let mv = number(f, "input_v")? * 1000.;
+            require(
+                host.is_none()
+                    && sources
+                        .get(parent)
+                        .is_some_and(|v| f64::from(*v) == (external * 1000.).round())
+                    && net != "GND"
+                    && mv > 0.
+                    && sources.insert(net.clone(), mv.round() as u32).is_none(),
+                "E_MODULE_POWER series feed source mismatch",
+            )?;
+        }
+    }
     energize(&mut sources, derived)?;
     for (net, term) in outputs {
         if sources.contains_key(&net) {
@@ -540,6 +559,11 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
         "rules":{"edge_um":400,"probe_opening_um":600,
         "drill_reserve_um":carrier::project::drill::pair_reserve(&spec["material"]["drill_design"])?}},
         "placement":{"step":300,"budget":1200000,"beam":4,"edge":edges}});
+    if let Some(feeds) = spec["transfer"]["series_feeds"].as_object() {
+        for (name, b) in feeds {
+            q["board"]["rules"]["series_feed_from"][name] = b["source"].clone();
+        }
+    }
     if links.len() > 1 {
         for (net, pins) in &a.nets {
             if links.iter().any(|(_, lead, _, _)| pins.contains(lead)) {
@@ -1038,6 +1062,18 @@ fn complete(
                     &json!(links),
                     &spec["transfer"]["rail_screen"]["watts"],
                 )?;
+                if let Some(limit) = spec["electrical"]["rail_screen"]["thermal_vias"]
+                    .as_u64()
+                    .filter(|n| *n > 0)
+                {
+                    result["return_vias"] = carrier::thermal_repair::add_returns(
+                        &updated,
+                        &mut balanced,
+                        &json!(links),
+                        &spec["transfer"]["rail_screen"]["watts"],
+                        limit as usize,
+                    )?;
+                }
             }
             s["board"] = json!(updated.d);
             s["key"] = json!(updated.key);

@@ -584,6 +584,7 @@ impl Board {
                 }),
             "routing keepout owner or hole",
         )?;
+        banks::feed_paths(&d, &pins, &nets)?;
         for (name, ix) in &nets {
             let sources = banks.count(name, &pins, ix)?;
             let count = |role: &str| ix.iter().filter(|&&i| pins[i].role == role).count();
@@ -591,7 +592,9 @@ impl Board {
                 ix.len() + usize::from(d.probes.contains(name)) >= 2
                     && count("output") <= 1
                     && sources <= 1
-                    && (count("power") == 0 || (sources == 1 && *name != d.ground))
+                    && (count("power") == 0
+                        || ((sources == 1 || d.rules.series_feed_from.contains_key(name))
+                            && *name != d.ground))
                     && (count("ground") == 0 || (sources == 1 && *name == d.ground)),
                 &format!("ERC {name}"),
             )?

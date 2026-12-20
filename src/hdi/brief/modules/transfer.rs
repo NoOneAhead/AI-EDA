@@ -6,6 +6,7 @@ use electric::board::{branches, model};
 use std::collections::BTreeMap;
 mod dissipation;
 mod endpoints;
+mod feed;
 pub(in crate::hdi) mod screen;
 pub(in crate::hdi) mod shunt;
 mod supply;
@@ -411,6 +412,12 @@ pub(in crate::hdi) fn summary(t: &Value) -> Value {
             out[key] = value.clone();
         }
     }
+    if let Some(feeds) = t["series_feeds"].as_object() {
+        for (input, f) in feeds {
+            out["series_feeds"][input] =
+                json!({"input_range_v":f["input_range_v"],"loss_w":f["loss_w"]});
+        }
+    }
     if let Some(c) = t.get("corners") {
         out["corners"] = endpoints::summary(c);
     }
@@ -439,7 +446,13 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
     let (m, tolerances) = circuit(&spec["composition"]["ir"], signal.as_ref(), &loads)?;
     let mut select = supply::measures(&m)?;
     let regulated = !select.is_empty();
-    if regulated {
+    let banks = feed::identify(
+        &spec["composition"]["ir"],
+        &m,
+        signal.is_some(),
+        &mut select,
+    )?;
+    if regulated && banks.is_empty() {
         // No ideal output without its physical input, ground, ties and bypass parts.
         super::physical::assemble(spec)?;
     }
@@ -469,6 +482,10 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
             }
         }
     }
+    if !banks.is_empty() {
+        let mut seen = Set::new();
+        select.retain(|metric| seen.insert(metric.clone()));
+    }
     let limits = dissipation::select(&m, &mut select)?;
     let (dc, ac) = solve(&m, &json!({"op":"dc","select":select}), &plan)?;
     spec["electrical"] = raw.clone();
@@ -480,6 +497,10 @@ pub(in crate::hdi) fn apply(spec: &mut Value, raw: &Value) -> Res<()> {
         report["rail_scope"] = json!(
             "Nominal DC at 25 C, fixed setpoints, explicit loads and positive amplifier output current only. No PCB drops, tolerance of active devices, effective capacitance, transient, stability or thermal qualification."
         );
+    }
+    if !banks.is_empty() {
+        spec["transfer"]["series_feeds"] = feed::report(&banks, spec, &dc)?;
+        super::physical::assemble(spec)?;
     }
     if let Some(raw) = screen {
         spec["transfer"]["rail_screen"] =

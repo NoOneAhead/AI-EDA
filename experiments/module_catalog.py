@@ -335,6 +335,11 @@ def verify_measurements(root, inputs, edits):
             if field in result
         }
         brief[k]["rating_conflicts"] = len(result["rating_conflicts"])
+        if "series_feeds" in result:
+            brief[k]["series_feeds"] = {
+                name: {field: row[field] for field in ("input_range_v", "loss_w")}
+                for name, row in result["series_feeds"].items()
+            }
         if "corners" in result:
             c = result["corners"]
             ext = {"vertices": c["vertices"]}
@@ -370,6 +375,10 @@ def verify_measurements(root, inputs, edits):
             for field, value in row.items():
                 assert isclose(value, independent["nominal_dc_w"][ref][field],
                                rel_tol=1e-8, abs_tol=1e-12)
+        if "series_feeds" in checked or "series_feeds" in independent:
+            from module_feeds import confirm
+
+            confirm(independent["series_feeds"], checked["series_feeds"])
         if "rails" in checked:
             from module_transfer import compare_rails
 

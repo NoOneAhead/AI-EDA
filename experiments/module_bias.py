@@ -151,7 +151,7 @@ def electrical(row, data, nets, pads):
     )
 
 
-def matrices(folder, key, index, api, exe=None):
+def matrices(folder, key, index, api, exe=None, *, split_ground=False):
     from common_024 import enc
     from hashlib import sha256
     import gzip
@@ -180,7 +180,27 @@ def matrices(folder, key, index, api, exe=None):
     meta = dict(
         input_sha256=sha256(enc(q)).hexdigest(), receipt=sha(pkg / "receipt.json")
     )
-    if exe:
+    if split_ground:
+        assert not mixed
+        return_net = design["board"]["ground"]
+        other = [n for n in q["electric_nets"] if n != return_net]
+        assert other and return_net in q["electric_nets"]
+        batches = [dict(q, electric_nets=nets) for nets in ([return_net], other)]
+        meta["requests"] = [sha256(enc(r)).hexdigest() for r in batches]
+        if exe:
+            conductors, costs = [], []
+            for r in batches:
+                v, stats = api.measure(exe, r, None, hardware_037.tokenizer())
+                costs.append(stats)
+                # Only the projection changes. Both solves must cover the
+                # whole board with the exact same conditions and solution.
+                assert {k: v[k] for k in row["solved"]} == row["solved"]
+                detail = [u for u in v["conductors"] if "conductance_s" in u]
+                assert sorted(u["net"] for u in detail) == r["electric_nets"]
+                assert sum(len(u["conductance_s"]) for u in detail) <= 150_000
+                conductors.extend(detail)
+            cost = dict(calls=len(costs), batches=costs)
+    elif exe:
         v, cost = api.measure(exe, q, None, hardware_037.tokenizer())
         conductors = v["conductors"]
         if mixed:
@@ -193,6 +213,7 @@ def matrices(folder, key, index, api, exe=None):
                 screens.close(v["bias_port_offset_v"][pad], ref, 1e-10)
         else:
             assert {k: v[k] for k in row["solved"]} == row["solved"]
+    if exe:
         target.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(gzip.compress(enc(conductors), compresslevel=5, mtime=0))
     data = json.loads(gzip.decompress(path.read_bytes()))
@@ -235,6 +256,10 @@ def matrices(folder, key, index, api, exe=None):
     out = read(target)
     assert out["sha256"] == sha(path) and all(out[k] == v for k, v in meta.items())
     assert out["measured"] is out["qualified"] is False
+    if split_ground:
+        assert out['cost']['calls'] == len(out['cost']['batches']) == len(batches)
+        for r, stats in zip(batches, out['cost']['batches'], strict=True):
+            assert stats['input_bytes'] == len(enc(r))
     assert out["audit"].keys() == checked.keys()
     for k, value in checked.items():
         screens.close(out["audit"][k], value, 1e-10)
