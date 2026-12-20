@@ -294,12 +294,11 @@ def compact(root, api, exe=None):
     return costs
 
 
-def same_artwork(root, api, exe=None):
+def same_artwork(root, api, exe=None, *, key="lite30"):
     """Vary foil and complementary core thickness only. Do not fabricate this sensitivity."""
     import module_heat as heat
     import module_screen as screens
 
-    key = "lite30"
     folder = root / key
     d = read(folder / "package/design.json")
     frozen = read(root / "freeze.json")["frozen"]
@@ -769,3 +768,282 @@ def thermal_audit(root, api):
     if (root / "before").exists():
         result["paired"] = profile_compare(root, api, cases)
     return result
+
+
+def bridge_plan(api):
+    import module_catalog as catalog
+
+    base = inputs(api)[0]["lite10"]
+    first = [catalog.resistor("bleed", "VCC", "GND", "CRCW08051K00FKEA")]
+    first[0]["instance"]["bind"] = {"A": "VCC", "B": "GND"}
+    second = [dict(op="constrain", copper_um=[70, 70])]
+    cases = {"base": base, "loaded": trials.patched(base, first)}
+    cases["thick"] = trials.patched(cases["loaded"], second)
+    edits = {"loaded": ("base", first), "thick": ("loaded", second)}
+    bad = {
+        "power": (
+            "loaded",
+            [catalog.resistor("another", "GND", "VCC", "CRCW080533R0FKEA")],
+            "E_MODULE_POWER",
+        )
+    }
+    return cases, edits, bad
+
+
+def verify_bridge(root, api, *, prior=False):
+    import module_readback as oracle
+    from math import isclose
+
+    cases, edits, bad = bridge_plan(api)
+    report = ranges.verify(root, api, cases, edits, bad)
+    for name, checks in report["checks"].items():
+        expected = {k: "PASS" for k in ("M09", "M10", "M11", "l2", "geometry", "cam")}
+        if prior and name in ("loaded", "edit/loaded"):
+            expected["M09"] = "UNKNOWN"
+        assert checks == expected, (name, checks)
+    profiles = check_screens(root, cases, edits)
+    shunts = {}
+    totals = {}
+    boards = {}
+    for key, q in cases.items():
+        folder = root / key
+        d = boards[key] = read(folder / "package/design.json")
+        src = read(folder / "package/source.json")
+        brief = read(folder / "build.json")["reply"]
+        if key == "base":
+            assert "rail_shunts" not in brief and "rail_shunts" not in d["port"]
+        else:
+            loads = oracle.passive_network(q["brief"], d, src)
+            assert set(loads) == {"bleed"}
+            e = loads["bleed"]
+            stats = shunts[key] = brief["rail_shunts"]
+            assert stats["count"] == 1 and stats["film_temperature"] == "UNKNOWN"
+            assert (
+                "rail_shunt_film_temperature_drift_and_pulses" in brief["evidence_gaps"]
+            )
+            assert isclose(e["amps"], 3.399 / (1000 * 0.99), abs_tol=1e-12)
+            assert isclose(e["power_w"], e["amps"] * 3.399, abs_tol=1e-12)
+            for field in ("power_w", "amps"):
+                assert isclose(e[field], stats[field], abs_tol=1e-12)
+            base = boards["base"]
+            assert d["schematic"]["bom"] == base["schematic"]["bom"] | {
+                "bleed": "CRCW08051K00FKEA"
+            }
+            assert d["schematic"]["nets"].keys() == base["schematic"]["nets"].keys()
+            for z, y in zip(
+                d["mixed_cases"]["cases"], base["mixed_cases"]["cases"], strict=True
+            ):
+                assert isclose(
+                    z["conditions"]["loads"][0]["amps"]
+                    - y["conditions"]["loads"][0]["amps"],
+                    e["amps"],
+                    abs_tol=1e-12,
+                )
+            log = read(folder / "edit/session.json")
+            parent, changes = edits[key]
+            for point in ("opened", "restored"):
+                assert log[point].get("rail_shunts") == shunts.get(parent)
+                assert log[point]["thermal_sensitivity"] == profiles[parent]["summary"]
+            for point in ("preview", "committed", "cold"):
+                assert log[point]["rail_shunts"] == stats
+                assert log[point]["thermal_sensitivity"] == profiles[key]["summary"]
+            screen = log["preview"]["impact"]["screen"]
+            assert screen["before"].get("rail_shunts") == shunts.get(parent)
+            assert screen["after"]["rail_shunts"] == stats
+        totals[key] = dict(
+            components=len(d["schematic"]["bom"]),
+            nets=len(d["schematic"]["nets"]),
+            foil=d["board"]["copper"],
+            revision=brief["revision"],
+            thermal=profiles[key],
+        )
+    # Foil can change the selected serial peripheral and pin mapping.
+    a, b = [boards[k] for k in ("loaded", "thick")]
+    assert a["schematic"]["bom"] == b["schematic"]["bom"]
+    left, right = [v["schematic"]["nets"] for v in (a, b)]
+    assert left.keys() == right.keys()
+    changed = {net for net in left if left[net] != right[net]}
+    impact = read(root / "thick/edit/session.json")["preview"]["impact"]
+    assert set(impact["nets"]) == changed and not impact["bom"]
+    assert impact["board"]["copper_um"] == dict(before=None, after=[70, 70])
+    if changed:
+        assert set(impact["port"]["roles"]) == changed
+        assert impact["port"]["unit"] == dict(
+            before=a["port"]["unit"], after=b["port"]["unit"]
+        )
+        for net in changed:
+            roles = impact["port"]["roles"][net]
+            assert roles == dict(
+                before=a["port"]["roles"][net], after=b["port"]["roles"][net]
+            )
+            assert set(left[net]) - set(right[net]) == {roles["before"]["terminal"]}
+            assert set(right[net]) - set(left[net]) == {roles["after"]["terminal"]}
+    delivery = read(root / "loaded/build.json")["reply"]
+    assert delivery["surface_estimate"]["pending_nets"] == int(prior)
+    fab = read(root / "loaded/independent.json")["fabrication"]["checks"]["M09"]
+    slits = fab["geometry"]["open_slits"]
+    holes = fab["geometry"]["cavities"]
+    if prior:
+        assert set(fab["gaps"]) == {"SAME_NET_VOID_REVIEW", "ENCLOSED_SAME_NET_CAVITY"}
+        assert slits and holes
+    else:
+        assert not slits and not holes
+    report["ports"] = impact.get("port")
+    report["surface"] = dict(slits=slits, holes=holes)
+    assert shunts["loaded"] == shunts["thick"]
+    assert totals["thick"]["foil"] == [70, 70] and totals["loaded"]["foil"] == [35, 35]
+    reply = read(root / "refused/power-direct.json")["reply"]
+    assert (
+        reply["hint"]
+        and reply["stress"]["demand_w"] > reply["stress"]["standard_p70_w"] == 0.125
+    )
+    return dict(report, loads=shunts, boards=totals)
+
+
+def bridge_runs(root, api, exe):
+    cases, edits, bad = bridge_plan(api)
+    ranges.execute(root, api, exe, cases, edits, bad, two_sheet_shunts=True)
+
+
+def bridge_study(root, api, exe, before):
+    bridge_runs(root, api, exe)
+    bridge_runs(root / "before", api, before)
+    bridge_heat(root, api, exe)
+    return bridge_audit(root, api)
+
+
+def bridge_heat(root, api, exe=None):
+    meshes = thermal(root, api, exe, keys=("loaded", "thick"))
+    for record in meshes.values():
+        assert max(record["peaks"].values()) <= 30
+    return dict(meshes=meshes, foil=same_artwork(root, api, exe, key="loaded"))
+
+
+def bridge_audit(root, api):
+    from common_024 import sha
+
+    old = root / "before"
+    for path in (root, old):
+        assert read(path / "freeze.json")["two_sheet_shunts"] is True
+    before = verify_bridge(old, api, prior=True)
+    report = verify_bridge(root, api)
+    left, right = [read(p / "freeze.json") for p in (old, root)]
+    assert left["frozen"]["executable"] != right["frozen"]["executable"]
+    assert (
+        left
+        | {"frozen": left["frozen"] | {"executable": right["frozen"]["executable"]}}
+        == right
+    )
+    changes = {}
+    for key in bridge_plan(api)[0]:
+        a, b = [p / key / "package" for p in (old, root)]
+
+        def files(folder):
+            return {
+                path.relative_to(folder).as_posix(): sha(path)
+                for path in folder.rglob("*")
+                if path.is_file()
+            }
+
+        x, y = files(a), files(b)
+        assert x.keys() == y.keys()
+        changes[key] = sorted(f for f in x if x[f] != y[f])
+        prior, now = [read(p / "design.json") for p in (a, b)]
+        assert prior["schematic"] == now["schematic"]
+        assert prior["board"]["parts"] == now["board"]["parts"]
+        if key == "loaded":
+            original, corrected = [
+                {r["net"]: r for r in d["routes"]} for d in (prior, now)
+            ]
+            assert original.keys() == corrected.keys()
+            altered = sorted(net for net in original if original[net] != corrected[net])
+            solution = read(b / "source.json")["solution"]["process_search"]
+            assert not solution["after"]
+            # The defect witness is taken from independent CAM, never injected into the design.
+            missed = {s["net"] for s in before["surface"]["slits"]}
+            joint = [e for e in solution["edits"] if "removed_via" in e]
+            assert {e["net"] for e in joint} == missed
+            for e in joint:
+                net = e["net"]
+                old_vias, new_vias = [
+                    {tuple(v["at"]) for v in r[net]["vias"]}
+                    for r in (original, corrected)
+                ]
+                assert tuple(e["removed_via"]) in old_vias - new_vias
+                assert tuple(e["shared_via"]) in old_vias & new_vias
+                assert len(old_vias) == len(new_vias) + 1
+            report["rerouted"] = altered
+    if (root / "regression").is_dir():
+        report["regression"] = bridge_regression(root, api)
+    return dict(report, before=before, changed_files=changes, **bridge_heat(root, api))
+
+
+def bridge_regression(root, api):
+    """Recheck changed thermal candidates and the inventory of companion builds."""
+    from pathlib import Path
+    from common_024 import sha
+
+    folder = root / "regression"
+    summary = read(folder / "summary.json")
+    frozen = read(root / "freeze.json")["frozen"]
+    assert frozen == summary["frozen"] == read(folder / "freeze.json")["frozen"]
+    cases = thermal_plan(api)[0]
+    rows = summary["rows"]
+    assert {
+        k.split("/", 1)[1] for k in rows if k.startswith("thermal/")
+    } == cases.keys()
+    changes = {}
+    rerouted = []
+
+    def inventory(pkg):
+        return {
+            p.relative_to(pkg).as_posix(): sha(p) for p in pkg.rglob("*") if p.is_file()
+        }
+
+    for key, row in rows.items():
+        group, name = key.split("/")
+        if group == "examples":
+            q = read(Path("examples/composition") / (name + ".json"))
+        elif group == "four":
+            q = read(root.parent / "rail-shunts" / name / "input.json")
+        else:
+            assert group == "thermal"
+            q = cases[name]
+        assert sha256(enc(q)).hexdigest() == row["input"]
+        assert len(row["checks"]) == 6 and set(row["checks"].values()) == {"PASS"}
+        if not row["changed"]:
+            continue
+        assert group == "thermal"
+        old = root.parent / "thermal-copper" / name / "package"
+        after = folder / name
+        new = after / "package"
+        a, b = inventory(old), inventory(new)
+        assert a.keys() == b.keys() and len(a) == row["files"]
+        assert sorted(k for k in a if a[k] != b[k]) == row["changed"]
+        run = read(after / "build.json")
+        control = read(after / "control.json")
+        assert run["frozen"] == frozen and run["cost"] == row["cost"]
+        assert control["frozen"] == read(root / "before/freeze.json")["frozen"]
+        assert control["reply"]["receipt_sha256"] == a["receipt.json"]
+        assert run["reply"]["receipt_sha256"] == b["receipt.json"]
+        assert read(new / "request.json") == q["brief"]
+        assert read(new / "receipt.json")["execution"]["common"] == q["common"]
+        audit = api.audit(new)
+        assert row["revision"] == audit["revision"] == run["reply"]["revision"]
+        assert {k: v["status"] for k, v in audit["checks"].items()} == row["checks"]
+        x, y = [read(p / "design.json") for p in (old, new)]
+        for field in ("schematic", "board", "mixed_cases"):
+            assert x[field] == y[field]
+        left, right = [{r["net"]: r for r in d["routes"]} for d in (x, y)]
+        assert left.keys() == right.keys()
+        changes[name] = sorted(net for net in left if left[net] != right[net])
+        if changes[name]:
+            rerouted.append(name)
+    assert len(rows) == 34 and len(changes) == 3 and len(rerouted) == 2
+    samples = thermal(folder, api, keys=rerouted)
+    for name in rerouted:
+        assert (
+            max(samples[name]["peaks"].values())
+            <= cases[name]["common"]["max_temperature_rise_c"]
+        )
+    return dict(recorded=len(rows), changed=changes, thermal=samples)

@@ -2979,6 +2979,9 @@ def two_face_check(root, api):
     """Replay all archived declarations and compare independent results, without routing."""
     plan, summary = (read(root / name) for name in ("freeze.json", "summary.json"))
     assert plan["frozen"] == summary["frozen"]
+    if plan.get("two_sheet_shunts"):
+        import module_capture
+        return module_capture.bridge_audit(root, api)
     if plan.get("thermal_profiles"):
         import module_capture
         return module_capture.thermal_audit(root, api)
