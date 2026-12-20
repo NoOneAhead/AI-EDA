@@ -391,7 +391,7 @@ fn thermal_step(
     }
     if let Some(target) = cache {
         let sheet = pool
-            .filter(|_| b.n() == 2 && c.heat_model == HeatModel::Slices)
+            .filter(|_| c.heat_model == HeatModel::Slices)
             .map(|p| (p, nx, ny));
         *target = Some(crate::physics::FixedHeat::assemble(
             watts, sink, &edges, sheet,
