@@ -1,5 +1,6 @@
 //! Weighted finite-volume links. Symmetric Dirichlet elimination and IC(0)-PCG.
 use super::*;
+pub(super) mod separator;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct Link {
     pub a: usize,
@@ -328,6 +329,23 @@ impl Grid {
             inv,
         })
     }
+    fn residual(&self, x: &[f64], r: &mut [f64]) {
+        let n = self.shunt.len();
+        // Check the original link fluxes, independent of triangular factors.
+        for i in 0..n {
+            r[i] = self.rhs[i] - self.shunt[i] * x[i]
+        }
+        for &Link { a, b, g } in &self.edges {
+            let f = (x[a] - x[b]) * g;
+            r[a] -= f;
+            r[b] += f
+        }
+        for i in 0..n {
+            if let Some(v) = self.fixed[i] {
+                r[i] = v - x[i]
+            }
+        }
+    }
     pub fn solve(&self, warm: Option<&[f64]>, tol: f64, limit: usize) -> Res<Solution> {
         self.solve_timed(warm, tol, limit, None)
     }
@@ -464,20 +482,7 @@ impl Grid {
         for iter in 0..=limit {
             crate::job::checkpoint()?;
             if err <= tol || iter == 0 || iter == limit {
-                // Check the original link fluxes, independent of triangular factors.
-                for i in 0..n {
-                    r[i] = self.rhs[i] - self.shunt[i] * x[i]
-                }
-                for &Link { a, b, g } in &self.edges {
-                    let f = (x[a] - x[b]) * g;
-                    r[a] -= f;
-                    r[b] += f
-                }
-                for i in 0..n {
-                    if let Some(v) = self.fixed[i] {
-                        r[i] = v - x[i]
-                    }
-                }
+                self.residual(&x, &mut r);
                 err = norm(&r);
                 if iter == 0 {
                     initial = err
