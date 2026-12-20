@@ -127,6 +127,17 @@ impl Branch {
         if reply.get("head").is_some() {
             out["head"] = head.clone();
         }
+        // The full, revision-bound report already owns the exact step. For a
+        // prepared edit only, let clients confirm it without sending it twice.
+        if reply["ok"] == true
+            && reply["committed"] == false
+            && out["next"]["op"] == "review_move"
+            && self.preview.as_ref().is_some_and(|p| {
+                out["next"]["expected"] == p.revision && reply["revision"] == p.revision
+            })
+        {
+            out["next"]["step"] = json!("preview");
+        }
         if let Some(t) = reply.get("transfer") {
             out["transfer"] = transfer(t);
         }
@@ -155,6 +166,28 @@ impl Branch {
             body: reply,
         });
         out
+    }
+
+    pub(super) fn preview_step(&self, expected: Option<&str>) -> V {
+        let (last, saved) = self
+            .last
+            .as_ref()
+            .zip(self.preview.as_ref())
+            .ok_or("E_PACKAGE no prepared preview")?;
+        let next = &last.body["next"];
+        require(
+            saved.binds(&next["step"], expected)
+                && next["expected"].as_str() == expected
+                && next["op"] == "review_move"
+                && last.body["ok"] == true
+                && last.body["committed"] == false
+                && last.body["revision"] == saved.revision
+                && next["step"]["from"] == self.current.index["revision"],
+            "stale or unbound preview",
+        )?;
+        // Keep the original float values and signed zero. The normal commit
+        // path still validates dependencies, the step and the final receipt.
+        Ok(next["step"].clone())
     }
 
     pub(super) fn details(&self, digest: &str) -> V {
@@ -238,7 +271,19 @@ mod tests {
             assert!(live.request(&request).is_err(), "{field}");
         }
         let read = detail(&mut live, &candidate);
-        assert_eq!(read["next"], candidate["next"]);
+        assert_eq!(read["next"]["step"], change["step"]);
+        assert_eq!(
+            candidate["next"],
+            json!({"op":"review_move","expected":candidate["revision"],"step":"preview"})
+        );
+        for attempt in [
+            json!({"op":"review_move","step":"preview"}),
+            json!({"op":"review_move","step":"preview","expected":head}),
+            json!({"op":"review_move","step":"preview","expected":candidate["revision"],"preview":true}),
+            json!({"op":"review_move","step":{"preview":true},"expected":candidate["revision"]}),
+        ] {
+            assert!(live.request(&attempt).is_err());
+        }
         assert_eq!(read, detail(&mut live, &candidate));
         assert_eq!(
             run(&mut live, &json!({"op":"review_read","revision":head}))["revision"],
@@ -246,13 +291,33 @@ mod tests {
         );
         let committed = run(&mut live, &candidate["next"]);
         assert_eq!(committed["preview_reused"], true);
+        assert!(live.request(&candidate["next"]).is_err());
         assert_eq!(committed["revision"], candidate["revision"]);
         assert!(live.request(more).is_err());
         detail(&mut live, &committed);
         let restored = run(&mut live, &committed["next"]);
+        assert!(live.request(&candidate["next"]).is_err());
         assert_eq!(restored["receipt_sha256"], a["receipt_sha256"]);
         assert!(live.request(more).is_err());
         detail(&mut live, &restored);
+        // Replacing a preview changes the confirmation target. A rejection
+        // clears it even though the live revision has not moved.
+        let again = run(&mut live, &change);
+        let mut adjusted = change.clone();
+        adjusted["step"]["changes"][0]["electrical"]["bias_v"] = json!(2.1);
+        let new = run(&mut live, &adjusted);
+        assert_eq!(new["ok"], true, "{new}");
+        assert_ne!(again["revision"], new["revision"]);
+        assert!(live.request(&again["next"]).is_err());
+        assert_eq!(detail(&mut live, &new)["revision"], new["revision"]);
+        adjusted["step"]["changes"][0]["electrical"]["bias_v"] = json!(3.0);
+        assert_eq!(run(&mut live, &adjusted)["ok"], false);
+        assert!(live.request(&new["next"]).is_err());
+        let after_reject = run(&mut live, &change);
+        let explicit = detail(&mut live, &after_reject);
+        let committed = run(&mut live, &explicit["next"]);
+        assert_eq!(committed["revision"], after_reject["revision"]);
+        run(&mut live, &committed["next"]);
         run(&mut live, &json!({"op":"review_close","revision":head}));
         assert!(live.request(&restored["next"]).is_err());
 
@@ -260,6 +325,7 @@ mod tests {
         let mut full = run(&mut live, &open);
         full.as_object_mut().unwrap().remove("elapsed_us");
         assert_eq!(initial, full);
+        assert!(live.request(&candidate["next"]).is_err());
         assert!(live.request(&restored["next"]).is_err());
         let full = run(&mut live, &change);
         assert!(full.get("more").is_none());

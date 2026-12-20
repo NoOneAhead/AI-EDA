@@ -88,7 +88,7 @@ class Record:
         assert len(self.rows) == len(self.tape)
 
 
-def session(c, q, changes, *, extra=False, guards=False, diff=True):
+def session(c, q, changes, *, extra=False, guards=False, diff=True, explicit=True):
     log = {}
 
     def frame(name, query):
@@ -113,7 +113,8 @@ def session(c, q, changes, *, extra=False, guards=False, diff=True):
     b = frame("preview", dict(op="review_move", step=step, preview=True))
     rev = b["revision"]
     assert b["ok"] and not b["committed"] and b["head"] == base != rev
-    assert b["next"] == dict(op="review_move", step=step, expected=rev)
+    original = dict(op="review_move", step=step, expected=rev)
+    assert b["next"] in (original, dict(original, step="preview"))
     if guards:
         more = b["more"]
         c.call(a["next"], True)
@@ -131,7 +132,12 @@ def session(c, q, changes, *, extra=False, guards=False, diff=True):
         assert c.call(more)["report"] == log["preview_full"]
         assert c.call(dict(op="review_read", revision=base))["revision"] == base
 
-    d = frame("committed", b["next"])
+    # The original command was emitted by a sorted serde_json map.
+    # Build the control with the same recursive key order on the wire.
+    control = b["next"]
+    if explicit and control["step"] == "preview":
+        control = json.loads(json.dumps(original, sort_keys=True))
+    d = frame("committed", control)
     assert d["head"] == d["revision"] == rev and d["committed"] and d["preview_reused"]
     if guards:
         c.call(b["more"], True)
@@ -262,7 +268,13 @@ def check_compact(actual, full, receipt, head):
     ):
         assert actual.get(field) == full.get(field), field
     if "next" in full:
-        assert actual["next"] == full["next"]
+        if actual["next"].get("step") == "preview":
+            assert actual["ok"] and not actual["committed"]
+            assert full["next"]["step"]["from"] == actual["head"]
+            assert full["next"]["expected"] == actual["revision"]
+            assert actual["next"] == dict(full["next"], step="preview")
+        else:
+            assert actual["next"] == full["next"]
     more = actual.get("more", actual["next"])
     assert more == dict(op="review_read", revision=head, report_sha256=canonical(full))
     if "transfer" in full:

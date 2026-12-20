@@ -89,13 +89,17 @@ struct Preview {
     prepared: Prepared,
 }
 impl Preview {
-    fn matching(self, raw: &Value, expected: Option<&str>) -> Option<Prepared> {
+    fn binds(&self, raw: &Value, expected: Option<&str>) -> bool {
         // Use exactly the encoding used by lineage, including signed zero.
         if expected != Some(self.revision.as_str()) {
-            return None;
+            return false;
         }
         let encoded = raw.to_string();
-        (self.step == encoded).then_some(self.prepared)
+        self.step == encoded
+    }
+
+    fn matching(self, raw: &Value, expected: Option<&str>) -> Option<Prepared> {
+        self.binds(raw, expected).then_some(self.prepared)
     }
 }
 // A rejection keeps only compact diagnostics. The parent package and the
@@ -781,7 +785,15 @@ impl Live {
                         preview,
                         expected,
                         profile,
-                    } => b.advance(&step, preview, expected.as_deref(), profile)?,
+                    } => {
+                        let step = if step == "preview" {
+                            require(!preview, "preview reference requires commit")?;
+                            b.preview_step(expected.as_deref())?
+                        } else {
+                            step
+                        };
+                        b.advance(&step, preview, expected.as_deref(), profile)?
+                    }
                     Command::Undo { revision } => {
                         b.check(&revision)?;
                         let u = b.undo.take().ok_or("E_PACKAGE no rollback")?;
