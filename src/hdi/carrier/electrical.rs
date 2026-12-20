@@ -171,6 +171,55 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
     if let Some(extra) = c.interface.get("module_loads") {
         for item in extra.as_array().ok_or("E_CARRIER module loads")? {
             let amps = number(item, "amps")?;
+            if let Some(elements) = item["network"].as_array() {
+                for part in elements {
+                    let ends: [String; 2] = parse(&part["pads"])?;
+                    let heat = number(part, "max_power_w")? / 2.;
+                    for pad in ends {
+                        require(
+                            heat > 0. && watts.insert(pad, heat).is_none(),
+                            "duplicate network heat terminal",
+                        )?;
+                    }
+                }
+                for node in item["junctions"]
+                    .as_object()
+                    .ok_or("E_CARRIER network junctions")?
+                    .values()
+                {
+                    for (pin, current) in node.as_object().ok_or("E_CARRIER network pads")? {
+                        let value = parse::<f64>(current)?;
+                        if value != 0. {
+                            require(
+                                bias.insert(pin.clone(), value).is_none(),
+                                "duplicate junction current",
+                            )?;
+                        }
+                    }
+                }
+                let mut delivered = 0.;
+                for port in item["loads"].as_array().ok_or("E_CARRIER network loads")? {
+                    let current = number(port, "amps")?;
+                    let sink: [String; 2] = parse(&port["sink"])?;
+                    require(
+                        current > 0.
+                            && c.a.nets["VCC"].contains(&sink[0])
+                            && c.a.nets["GND"].contains(&sink[1]),
+                        "network feed and return pads",
+                    )?;
+                    delivered += current;
+                    loads.push(
+                        json!({"source":[mapping(rail,"source")?,mapping(rail,"return")?],
+                                      "sink":sink,"amps":current,"voltage_v":vmin}),
+                    );
+                }
+                require(
+                    delivered > 0. && (delivered - amps).abs() < 1e-11,
+                    "rail network demand",
+                )?;
+                total += delivered;
+                continue;
+            }
             let sink: [String; 2] = parse(&item["sink"])?;
             require(
                 amps > 0.

@@ -65,9 +65,13 @@ def _power(rows, limits, high):
 
 
 def branches(live, cards, nets, exempt, high, controller_loads):
-    results, owners, biases, links = {}, set(), {}, {}
+    import module_networks
+    results, owners, mesh = module_networks.verify(
+        live, cards, nets, exempt, high, controller_loads
+    )
+    biases, links = {}, {}
     groups = live["mixed_cases"]
-    for branch in _branches(cards, nets, live["schematic"]["nets"], exempt):
+    for branch in _branches(cards, nets, live["schematic"]["nets"], exempt | owners):
         start = branch[0][0]
         sink = [branch[0][1][0], branch[-1][1][1]]
         rows, limits = [], []
@@ -113,8 +117,11 @@ def branches(live, cards, nets, exempt, high, controller_loads):
     assert groups["limits"].get("series_links", []) == [links[n] for n in sorted(links)]
     for entry in groups["cases"]:
         supplied = entry["conditions"].get("bias_injections_a", {})
-        assert supplied.keys() == biases.keys()
+        assert supplied.keys() - mesh.keys() == biases.keys()
         assert all(isclose(supplied[p], i, abs_tol=1e-12) for p, i in biases.items())
+        # Balanced bridge arms may be exactly zero in one solver and differ
+        # by a rounding unit in the other. Only declared terminals qualify.
+        assert all(isclose(supplied.get(p, 0.0), i, abs_tol=1e-12) for p, i in mesh.items())
     return results, owners
 
 

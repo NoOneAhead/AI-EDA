@@ -198,6 +198,28 @@ pub(super) fn attach(
         for load in shunts.as_object().ok_or("E_MODULE rail branches")?.values() {
             // 'compile' has rebuilt the model and traversal from the sealed
             // parts. Check the extra junctions against the carrier as well.
+            if let Some(nodes) = load["junctions"].as_object() {
+                for (net, terminals) in nodes {
+                    let pads = a
+                        .nets
+                        .get(net)
+                        .ok_or("E_MODULE missing branched junction")?;
+                    let actual = terminals
+                        .as_object()
+                        .ok_or("E_MODULE missing rail terminals")?;
+                    if c.a.nets.contains_key(net)
+                        || !allowed.insert(net)
+                        || actual.len() != pads.len()
+                        || !pads.iter().all(|pin| actual.contains_key(pin))
+                    {
+                        return Err(format!(
+                            "E_MODULE_NET net={net} private resistor junction overlaps another network"
+                        ));
+                    }
+                }
+                rail.push(load.clone());
+                continue;
+            }
             let mut item = json!({"sink":load["sink"],"amps":load["amps"]});
             if let Some(parts) = load["series"].as_array() {
                 for link in parts.windows(2) {
@@ -450,6 +472,113 @@ mod tests {
                 .push(json!({"id":id,"mpn":"CRCW08051K00FKEA","bind":{(pair[0]):a,(pair[1]):b}}));
         }
         Ok(brief::run(&q, None)?["spec"].clone())
+    }
+
+    fn rail_fork(edges: &[(&str, &str, &str, &str)]) -> Res<Value> {
+        let mut q = serde_json::from_str::<Value>(include_str!(
+            "../../../../examples/composition/request.json"
+        ))
+        .unwrap()["brief"]
+            .clone();
+        q["stage"] = json!("compile");
+        for (id, a, b, value) in edges {
+            q["instances"].as_array_mut().unwrap().push(json!({"id":id,
+                "mpn":format!("CRCW0805{value}FKEA"),"bind":{"1":a,"2":b}}));
+        }
+        Ok(brief::run(&q, None)?["spec"].clone())
+    }
+
+    #[test]
+    fn charged_network_uses_each_supply_pad_and_balanced_internal_injections() {
+        let edges = [
+            ("RA", "VCC", "X", "1K00"),
+            ("RB", "X", "GND", "1K00"),
+            ("RC", "GND", "X", "1K00"),
+            ("RD", "VCC", "Y", "1K00"),
+            ("RE", "GND", "Y", "1K00"),
+            ("RF", "X", "Y", "1K00"),
+        ];
+        for n in [3, 6] {
+            let q = rail_fork(&edges[..n]).unwrap();
+            let old = controller(&q).unwrap();
+            let option = &old["options"][0];
+            let lib = library().unwrap();
+            let (c, mut d) = compile(&q, &old, option, &lib).unwrap();
+            screen(&mut d, &c, &old).unwrap();
+            let row = &d["port"]["rail_shunts"]["RA"];
+            assert_eq!(row["vertices"], 1u32 << n);
+            let high = number(row, "rail_max_v").unwrap();
+            let load = number(row, "amps").unwrap();
+            // With six equal arms, 4X-Y=VCC and 3Y-X=VCC. X=4/11 VCC, Y=5/11 VCC.
+            let expected = if n == 3 { 2. / 3. } else { 13. / 11. };
+            assert!((load - expected * high / 990.).abs() < 1e-12, "{n} {load}");
+            assert_eq!(
+                row["loads"].as_array().unwrap().len(),
+                if n == 3 { 2 } else { 6 }
+            );
+            for case in d["mixed_cases"]["cases"].as_array().unwrap() {
+                let cond = &case["conditions"];
+                let mut sum = 0.;
+                for port in row["loads"].as_array().unwrap() {
+                    let actual = cond["loads"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|v| v["sink"] == port["sink"])
+                        .unwrap();
+                    assert_eq!(actual["amps"], port["amps"]);
+                    sum += number(port, "amps").unwrap();
+                }
+                assert!((sum - load).abs() < 1e-12);
+                for node in row["junctions"].as_object().unwrap().values() {
+                    let mut balance = 0.;
+                    for (key, v) in node.as_object().unwrap() {
+                        assert_eq!(cond["bias_injections_a"][key], *v);
+                        balance += v.as_f64().unwrap();
+                    }
+                    assert!(balance.abs() < 1e-12);
+                }
+                for e in row["network"].as_array().unwrap() {
+                    for pad in e["pads"].as_array().unwrap() {
+                        assert!(
+                            (number(&cond["watts"], pad.as_str().unwrap()).unwrap() * 2.
+                                - number(e, "max_power_w").unwrap())
+                            .abs()
+                                < 1e-12
+                        );
+                    }
+                }
+            }
+            for key in ["junctions", "network", "vertices", "loads"] {
+                let mut bad = q.clone();
+                bad["composition"]["rail_shunts"]["RA"][key] = json!(0);
+                assert!(compile(&bad, &old, option, &lib).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn bridge_can_reverse_inside_tolerance_and_is_never_ignored_for_heat() {
+        let q = rail_fork(&[
+            ("a", "VCC", "X", "1K00"),
+            ("b", "X", "GND", "1K00"),
+            ("c", "VCC", "Y", "1K00"),
+            ("d", "GND", "Y", "1K00"),
+            ("e", "X", "Y", "1K00"),
+        ])
+        .unwrap();
+        let bridge = &q["composition"]["rail_shunts"]["a"]["network"][4];
+        assert!(number(bridge, "current_a").unwrap().abs() < 1e-16);
+        assert!(number(bridge, "max_power_w").unwrap() > 1e-7);
+        for (value, msg) in [("33R0", "E_MODULE_POWER"), ("120R", "E_MODULE_MODEL")] {
+            let e = rail_fork(&[
+                ("a", "VCC", "X", value),
+                ("b", "X", "GND", value),
+                ("c", "GND", "X", value),
+            ])
+            .unwrap_err();
+            assert!(e.contains(msg), "{e}");
+        }
     }
 
     #[test]

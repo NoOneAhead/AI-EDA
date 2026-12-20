@@ -3000,6 +3000,9 @@ def two_face_check(root, api):
     if plan.get("multi_drives"):
         import module_drives
         return module_drives.audit(root, api)
+    if plan.get("resistor_graphs"):
+        import module_networks
+        return module_networks.audit(root, api)
     if plan.get("series_links"):
         import module_series
         return module_series.audit(root, api)

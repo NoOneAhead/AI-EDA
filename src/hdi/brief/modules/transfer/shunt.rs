@@ -1,7 +1,8 @@
 //! Fixed-current rail envelopes inferred from physical pads. Each private
-//! series junction also drives its own copper graph. P70 applies to each
+//! junction also drives its own copper graph. P70 applies to each
 //! resistor separately, not to the equivalent resistance of a branch.
 use super::*;
+mod graph;
 
 struct Element {
     id: String,
@@ -9,7 +10,11 @@ struct Element {
     nets: [String; 2],
 }
 
-fn chains(ir: &Value) -> Res<Vec<Vec<Element>>> {
+struct Groups {
+    paths: Vec<Vec<Element>>,
+    branched: Vec<Vec<Element>>,
+}
+fn chains(ir: &Value) -> Res<Groups> {
     let mut edges = BTreeMap::new();
     let mut links: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut starts = vec![];
@@ -32,6 +37,7 @@ fn chains(ir: &Value) -> Res<Vec<Vec<Element>>> {
         }
         edges.insert(id.as_str(), pins);
     }
+    let branched = graph::take(&mut starts, &edges, &links)?;
     let mut paths = vec![];
     for start in starts {
         let (mut id, mut from) = (start, "VCC");
@@ -74,7 +80,7 @@ fn chains(ir: &Value) -> Res<Vec<Vec<Element>>> {
         }
         paths.push(path);
     }
-    Ok(paths)
+    Ok(Groups { paths, branched })
 }
 
 struct Rating {
@@ -125,11 +131,14 @@ fn rating(book: &dissipation::Book, part: &Value, terminal: &str) -> Res<Rating>
 pub(in crate::hdi) fn loads(ir: &Value, digital: &Value) -> V {
     let mut extra = json!({});
     let high = number(digital, "rail_v")? * (1. + number(digital, "output_tolerance")?);
-    let paths = chains(ir)?;
-    if paths.is_empty() {
+    let Groups { paths, branched } = chains(ir)?;
+    if paths.is_empty() && branched.is_empty() {
         return Ok(extra);
     }
     let book = dissipation::Book::read()?;
+    for group in branched {
+        extra[&group[0].id] = graph::load(&book, ir, &group, high)?;
+    }
     for path in paths {
         let ratings = path
             .iter()
@@ -202,7 +211,10 @@ pub(in crate::hdi) fn loads(ir: &Value, digital: &Value) -> V {
 pub(in crate::hdi) fn members(loads: &Value) -> Res<Set<&str>> {
     let mut ids = Set::new();
     for (id, load) in loads.as_object().ok_or("E_MODULE shunt members")? {
-        if let Some(parts) = load["series"].as_array() {
+        if let Some(parts) = load["series"]
+            .as_array()
+            .or_else(|| load["network"].as_array())
+        {
             for part in parts {
                 let (name, _) = part["pads"][0]
                     .as_str()
@@ -222,14 +234,27 @@ pub(in crate::hdi) fn summarize(port: &Value, report: &mut Value) {
         let sum = |key: &str| m.values().map(|r| r[key].as_f64()).sum::<Option<f64>>();
         report["rail_shunts"] = json!({"count":m.len(),"amps":sum("amps"),"power_w":sum("power_w"),
             "basis":"initial_tolerance_max_vcc","film_temperature":"UNKNOWN"});
-        if m.values().any(|v| v["series"].is_array()) {
+        let branched = m.values().any(|v| v["network"].is_array());
+        if branched || m.values().any(|v| v["series"].is_array()) {
             report["rail_shunts"]["parts"] = json!(
                 m.values()
-                    .map(|v| v["series"].as_array().map_or(1, Vec::len))
+                    .map(|v| v["series"]
+                        .as_array()
+                        .or_else(|| v["network"].as_array())
+                        .map_or(1, Vec::len))
                     .sum::<usize>()
             );
             report["rail_shunts"]["power_basis"] =
                 json!("branch maximum. Board heat uses independent component maxima");
+            if branched {
+                report["rail_shunts"]["copper_basis"] =
+                    json!("all branches at minimum resistance, no interval copper guarantee");
+                report["rail_shunts"]["network_vertices"] = json!(
+                    m.values()
+                        .filter_map(|r| r["vertices"].as_u64())
+                        .sum::<u64>()
+                );
+            }
         }
     }
 }
