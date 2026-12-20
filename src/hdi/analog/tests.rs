@@ -12,13 +12,13 @@ fn shared_ports_are_independent_of_layer_count() {
     q["sclk_hz"] = json!(2500000);
     let solo = run(&q, None).unwrap();
     let limits = Some([30., 0.03]);
-    let pair = module(&q, limits).unwrap();
+    let pair = module(&q, limits, &[]).unwrap();
     for id in ["JPWR", "JSPI"] {
         assert!(solo["schematic"]["bom"].get(id).is_some());
         assert!(pair["schematic"]["bom"].get(id).is_none());
     }
     q["layers"] = json!(4);
-    let four = module(&q, limits).unwrap();
+    let four = module(&q, limits, &[]).unwrap();
     assert_eq!(pair["members"], four["members"]);
     assert_eq!(pair["schematic"], four["schematic"]);
     q["layers"] = json!(2);
@@ -35,7 +35,7 @@ fn embedded_header_provenance_keeps_legacy_replay() {
     let book = Book::read("analog", "AnalogParts/1").unwrap();
     let header = text(&book.interfaces["headers"], "six").unwrap();
     for limits in [None, Some([30., 0.03])] {
-        let d = module(&q, limits).unwrap();
+        let d = module(&q, limits, &[]).unwrap();
         assert_eq!(d["ok"], true);
         assert!(d["schematic"]["bom"].get("JSPI").is_none());
         assert_eq!(
@@ -47,7 +47,7 @@ fn embedded_header_provenance_keeps_legacy_replay() {
     }
     // An infeasible divider has no assembled BOM or comparison header.
     q["sclk_hz"] = json!(625000);
-    let rejected = module(&q, None).unwrap();
+    let rejected = module(&q, None, &[]).unwrap();
     assert_eq!(rejected["ok"], false);
     assert!(
         rejected["selection"]["knowledge"]["materials"]

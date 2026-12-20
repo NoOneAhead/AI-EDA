@@ -89,12 +89,14 @@ fn seek(
 struct Lattice<'a> {
     step: i32,
     occupied: Option<(&'a World<'a>, i32)>,
+    price_tail: bool,
 }
 impl From<i32> for Lattice<'_> {
     fn from(step: i32) -> Self {
         Self {
             step,
             occupied: None,
+            price_tail: false,
         }
     }
 }
@@ -110,7 +112,12 @@ fn traverse(
     left: &mut usize,
     lattice: Lattice<'_>,
 ) -> Option<Run> {
-    let Lattice { step, occupied } = lattice;
+    let Lattice {
+        step,
+        occupied,
+        price_tail,
+    } = lattice;
+    let mut pending: Option<(i32, Run)> = None;
     let b = w.b;
     let width = b.width(key);
     let mut q = BinaryHeap::new();
@@ -120,7 +127,14 @@ fn traverse(
         q.push(Reverse((0, 0_i32, site)));
         seen.insert(site, (site, 0));
     }
-    while let Some(Reverse((_, cost, (p, l)))) = q.pop() {
+    while let Some(Reverse((estimate, cost, (p, l)))) = q.pop() {
+        if *left == 0
+            || pending
+                .as_ref()
+                .is_some_and(|(price, _)| *price <= estimate)
+        {
+            break;
+        }
         if seen[&(p, l)].1 != cost {
             continue;
         }
@@ -148,6 +162,28 @@ fn traverse(
                         }
                         if u != p {
                             r.lines.push((u, p, l));
+                        }
+                        // Near a target two short legs can cut an adjacent
+                        // escape. Remember the collision at the same price as
+                        // grid steps and keep searching for a cheaper landing.
+                        if price_tail && let Some((all, price)) = occupied {
+                            let collisions = r
+                                .lines
+                                .iter()
+                                .filter(|&&(a, z, side)| {
+                                    !all.clear(key, Shape::stroke(a, z, width), side)
+                                })
+                                .count() as i32;
+                            if collisions > 0 {
+                                let extra = step.saturating_mul(price).saturating_mul(collisions);
+                                let quote = cost
+                                    .saturating_add(metric(p, u) + metric(u, at))
+                                    .saturating_add(extra);
+                                if pending.as_ref().is_none_or(|(best, _)| quote < *best) {
+                                    pending = Some((quote, unwind(b, key, (p, l), &seen, r)));
+                                }
+                                continue;
+                            }
                         }
                         return Some(unwind(b, key, (p, l), &seen, r));
                     }
@@ -213,7 +249,7 @@ fn traverse(
             push(p, if l == 1 { bottom } else { 1 }, step * 12);
         }
     }
-    None
+    pending.map(|(_, r)| r)
 }
 
 #[derive(Clone)]

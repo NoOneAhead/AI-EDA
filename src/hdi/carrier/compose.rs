@@ -658,8 +658,10 @@ pub(in crate::hdi) fn layout(
                 v["planes_last"] = json!(rear);
             }
             if recover
-                && b.n() == 2
-                && (2..=6).contains(&missed.len())
+                && ((b.n() == 2 && (2..=6).contains(&missed.len()))
+                    || (b.n() == 4
+                        && (1..=6).contains(&missed.len())
+                        && missed.iter().all(|k| b.plane(k).is_none())))
                 && v["clock"]
                     .as_array()
                     .is_some_and(|rows| rows.iter().all(|r| r["ok"] == true))
@@ -729,12 +731,20 @@ pub(in crate::hdi) fn layout(
             if trials == 0 || Instant::now() >= end || answer["ok"] == true {
                 break;
             }
+            let min_open = if trial["board"]["copper"]
+                .as_array()
+                .is_some_and(|v| v.len() == 4)
+            {
+                1
+            } else {
+                2
+            };
             if !trial["open"]
                 .as_array()
-                .is_some_and(|v| (2..=6).contains(&v.len()))
+                .is_some_and(|v| (min_open..=6).contains(&v.len()))
                 || !trial["board"]["copper"]
                     .as_array()
-                    .is_some_and(|v| v.len() == 2)
+                    .is_some_and(|v| matches!(v.len(), 2 | 4))
             {
                 continue;
             }
@@ -765,6 +775,36 @@ pub(in crate::hdi) fn layout(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interrupted_negotiation_never_publishes_the_partial_copper() {
+        let data = std::fs::read("output/composition-modules/dual-spi/initial/eight/blocked.json")
+            .unwrap();
+        let data: Value = serde_json::from_slice(&data).unwrap();
+        let d = &data["design"];
+        let mut raw = d["solution"].clone();
+        let before = raw.clone();
+        let mut b = Board::compile(parse(&raw["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut links = d["bypass"].clone();
+        links
+            .as_array_mut()
+            .unwrap()
+            .extend(raw["analog_limits"].as_array().unwrap().iter().cloned());
+        let mut records = vec![];
+        let mut left = 4;
+        let end = Instant::now() + std::time::Duration::from_secs(120);
+        b.d.budget = 8;
+        fanout::joint::multiple(&b, &mut raw, &links, &mut records, &mut left, end).unwrap();
+        assert!(!records.is_empty());
+        assert_eq!(left + records.len(), 4);
+        assert!(records.iter().all(|r| r["accepted"] == false));
+        assert_eq!(raw, before);
+        let done = left;
+        b.d.locked.insert(b.d.ground.clone());
+        fanout::joint::multiple(&b, &mut raw, &links, &mut records, &mut left, end).unwrap();
+        assert_eq!(left, done);
+        assert_eq!(raw, before);
+    }
 
     #[test]
     fn narrow_exhausted_anchor_on_first_or_repeated_spread() {

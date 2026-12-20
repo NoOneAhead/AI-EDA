@@ -198,8 +198,17 @@ def crosscheck(brief, d):
     (option,) = [x for x in banks_spi if all(x[k] == d["port"][k] for k in ("unit", "config"))]
     clk, _, data, select = option["pins"]
     roles = d["port"]["roles"]
-    assert [roles[k]["pin"] for k in ("SCLK", "SDATA", "CS1")] == [clk, data, select]
-    for k, net in [(k, host[k]) for k in ("SCLK", "SDATA")] + [
+    paired = "SCLK2" in host
+    assert paired == ("SDATA2" in host) == ("buses" in d["port"])
+    keys = ["SCLK", "SDATA"]
+    if paired:
+        import module_buses
+        module_buses.signals(d, host, banks, banks_spi, pad)
+        keys.extend(["SCLK2", "SDATA2"])
+    else:
+        assert len(ports) in (2, 4)
+        assert [roles[k]["pin"] for k in ("SCLK", "SDATA", "CS1")] == [clk, data, select]
+    for k, net in [(k, host[k]) for k in keys] + [
         (f"CS{i}", v) for i, v in enumerate(host["CS"], 1)
     ]:
         term = f"{chip}.{numbers[roles[k]['pin']]}"
@@ -213,7 +222,7 @@ def crosscheck(brief, d):
     for i, cs in enumerate(ports, 1):
         bank, j = divmod(i - 1, 2)
         x = banks[bank]
-        assert all(x[k] == host[k] for k in ("SCLK", "SDATA", "VIN", "GND"))
+        assert all(x[k] == host[k] for k in (("VIN", "GND") if paired else ("SCLK", "SDATA", "VIN", "GND")))
         assert pad[f"AJ{i}.1"] == pad[f"AR{i}.1"] == x[f"IN{j + 1}"]
         follower = "AUB" + (str(bank + 1) if bank else "")
         assert pad[f"AR{i}.2"] == pad[f"{follower}.{(3, 5)[j]}"] == pad[f"AC{i}.1"]
@@ -221,8 +230,8 @@ def crosscheck(brief, d):
             vdd="VREF",
             gnd="GND",
             cs_n=cs,
-            sclk=host["SCLK"],
-            sdata=host["SDATA"],
+            sclk=x["SCLK"],
+            sdata=x["SDATA"],
             vin=pad[f"{follower}.{(1, 7)[j]}"],
         )
         assert expected["vin"] == pad[f"{follower}.{(2, 6)[j]}"]

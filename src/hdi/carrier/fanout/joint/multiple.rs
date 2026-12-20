@@ -36,8 +36,9 @@ impl Scope<'_> {
         }
     }
     fn frozen(self, b: &Board, k: &str, rails: bool) -> bool {
-        if let Self::Modules(_, protected) = self
-            && (protected.contains(k) || b.plane(k).is_some())
+        // Plane returns are not two-face trees. Their exits must stay fixed.
+        if b.plane(k).is_some()
+            || matches!(self, Self::Modules(_, protected) if protected.contains(k))
         {
             return true;
         }
@@ -162,6 +163,7 @@ fn attempt(
         let lattice = Lattice {
             step,
             occupied: Some((&full, policy.price)),
+            price_tail: matches!(scope, Scope::Capture(_)) && b.n() == 4,
         };
         let result = reconnect(b, &mut w, &mut next, &mut left, lattice);
         let after = groups(b, &next).len();
@@ -221,10 +223,10 @@ pub(in crate::hdi) fn repair(
     left: &mut usize,
     end: Instant,
 ) -> Res<()> {
-    if b.n() != 2
+    let planes = b.n() == 4 && b.d.planes.len() == 2 && b.plane(&b.d.ground).is_some();
+    if !(planes || (b.n() == 2 && b.d.planes.is_empty()))
         || *left == 0
         || v["ok"] == true
-        || !b.d.planes.is_empty()
         || !b.d.coupled.is_empty()
         || !b.d.pairs.is_empty()
         || !b.d.probes.is_empty()
@@ -239,7 +241,9 @@ pub(in crate::hdi) fn repair(
         return Ok(());
     }
     let keys: Vec<String> = parse(&v["open"])?;
-    if !(2..=6).contains(&keys.len()) || keys.iter().any(|k| fixed(b, k)) {
+    if !((if planes { 1 } else { 2 })..=6).contains(&keys.len())
+        || keys.iter().any(|k| fixed(b, k) || b.plane(k).is_some())
+    {
         return Ok(());
     }
     let source: Vec<Run> = parse(&v["routes"])?;
@@ -254,36 +258,65 @@ pub(in crate::hdi) fn repair(
     }
     // Start with the supply trees reserved. If that fails, permit conflicts
     // farther along those trees at a higher price. Protect all local bonds.
-    for policy in [
-        Policy {
-            step: 2 * b.d.grid,
-            price: 32,
-            rails: false,
-        },
-        Policy {
-            step: b.d.line + 2 * b.d.gap,
-            price: 160,
-            rails: true,
-        },
-    ] {
-        if *left == 0 || Instant::now() >= end {
+    // On a board with fixed return planes, a negotiation can connect all
+    // requested nets while stranding a smaller tree. Start the next pass
+    // at the stalled tree, allowing the previous pass's joins to move again.
+    let mut partial: Option<(Vec<Run>, Vec<String>, Option<usize>)> = None;
+    let grid = b.d.grid;
+    let pitch = b.d.line + b.d.gap;
+    let wide = pitch + b.d.gap;
+    let initial = [(2 * grid, 32), (wide, 160)];
+    // Vary the cost of disturbing earlier joins in both directions.
+    // Alternate process and grid pitches so a previous via does not
+    // constrain all continuations to the same set of lattice points.
+    let rejoin = [
+        (pitch, 48),
+        (2 * grid, 24),
+        (3 * b.d.line, 80),
+        (grid, 12),
+        (2 * b.d.line, 120),
+    ];
+    let sweep = [(grid, 24), (pitch, 32), (2 * grid, 80), (wide, 16)];
+    let mut stalled = 0;
+    for (index, (step, price)) in initial.into_iter().chain(rejoin).chain(sweep).enumerate() {
+        if *left == 0
+            || Instant::now() >= end
+            || (index >= initial.len() && (partial.is_none() || stalled >= 3))
+        {
             break;
         }
+        let policy = Policy {
+            step,
+            price,
+            rails: index != 0,
+        };
+        stalled += 1;
         *left -= 1;
         let mut work = Work::default();
-        let mut trial = source.clone();
+        let (mut trial, remaining, from) = if index < initial.len() {
+            (source.clone(), keys.clone(), None)
+        } else {
+            partial.clone().ok_or("E_CARRIER missing partial")?
+        };
         let result = attempt(
             b,
             &mut trial,
             links,
-            &keys,
+            &remaining,
             policy,
             &mut work,
             Scope::Capture(end),
         );
         let mut note = json!({"step_um":policy.step,"conflict_price":policy.price,"mutable_rails":policy.rails,"expanded":work.expanded,"steps":work.steps,"counts":work.counts,"accepted":false});
+        if let Some(n) = from {
+            note["continued_from"] = json!(n);
+        }
         match result {
-            Ok(open) if open.is_empty() && Instant::now() < end => {
+            Ok(open)
+                if open.is_empty()
+                    && Instant::now() < end
+                    && (!planes || route::power_audit(b, &trial)?["ok"] == true) =>
+            {
                 note["accepted"] = json!(true);
                 note["open"] = json!([]);
                 v["ok"] = json!(true);
@@ -294,7 +327,23 @@ pub(in crate::hdi) fn repair(
                 history.push(note);
                 break;
             }
-            Ok(open) => note["open"] = json!(open),
+            Ok(open) => {
+                if open.is_empty() {
+                    note["reason"] = json!("deadline or power audit");
+                } else if planes
+                    && open.len() < keys.len()
+                    && open.len() <= 2
+                    && open.iter().all(|k| !fixed(b, k) && b.plane(k).is_none())
+                    && trial != source
+                    && partial.as_ref().is_none_or(|(last, stored, _)| {
+                        open.len() <= stored.len() && trial != *last
+                    })
+                {
+                    partial = Some((trial, open.clone(), Some(history.len())));
+                    stalled = 0;
+                }
+                note["open"] = json!(open);
+            }
             Err(e) => note["reason"] = json!(e),
         }
         history.push(note);

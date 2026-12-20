@@ -22,7 +22,7 @@ pub(super) fn timing(r: &Request, spec: &Value, adc: &assembly::Record, clock: f
     let conv = conversion - number(spec, "conversion_min_ns")?;
     let [lo, hi] = parse::<[f64; 2]>(&adc.limits["duty_pct"])?;
     let budget = number(spec, "sdata_load_pf_test")?
-        - number(&adc.limits, "sdata_off_cap_pf")? * (r.channels as f64 - 1.);
+        - number(&adc.limits, "sdata_off_cap_pf")? * (r.fanout() as f64 - 1.);
     require(
         lo <= 50.
             && hi >= 50.

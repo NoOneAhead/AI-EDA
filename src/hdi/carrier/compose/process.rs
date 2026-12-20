@@ -257,7 +257,9 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     }
                 }
             }
-            for (proposal, removed, kept) in seams::share(b, prior, &issues) {
+            let shared = seams::share(b, prior, &issues);
+            let moved = seams::plane_taps(b, prior, &issues);
+            for (proposal, removed, kept) in shared.into_iter().chain(moved) {
                 if tried >= 384 || screened >= 6_000 {
                     break 'next;
                 }
@@ -269,9 +271,11 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     && after.improves(&issues)
                     && guard(&trial).is_ok()
                 {
-                    edits.push(
-                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after}),
-                    );
+                    edits.push(if trial[idx].vias.len() == prior.vias.len() {
+                        json!({"net":name,"moved_via":removed,"to":kept,"after":after})
+                    } else {
+                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after})
+                    });
                     *runs = trial;
                     continue 'next;
                 }
@@ -307,7 +311,61 @@ mod tests {
     use super::*;
 
     #[test]
+    fn repair_oblique_landing_after_branch_negotiation() {
+        let data =
+            std::fs::read("output/composition-modules/dual-spi/reconnect/six/package/source.json")
+                .unwrap();
+        let d: Value = serde_json::from_slice(&data).unwrap();
+        let raw = &d["solution"];
+        let b = Board::compile(parse(&raw["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut runs: Vec<Run> = parse(&raw["routes"]).unwrap();
+        let before = survey(&b, &runs).unwrap();
+        assert!(!before.is_empty());
+        let res = apply(&b, &mut runs, &d["bypass"]).unwrap();
+        assert_eq!(res["after"], json!({}));
+        assert!(res["edits"].as_array().is_some_and(|rows| !rows.is_empty()));
+        assert!(survey(&b, &runs).unwrap().is_empty());
+    }
 
+    #[test]
+    fn move_plane_via_along_the_only_incident_leg_before_balancing() {
+        let data =
+            std::fs::read("output/composition-modules/dual-spi/initial/four/package/source.json")
+                .unwrap();
+        let d: Value = serde_json::from_slice(&data).unwrap();
+        let raw = &d["solution"];
+        let b = Board::compile(parse(&raw["board"]).unwrap(), &library().unwrap()).unwrap();
+        let mut runs: Vec<Run> = parse(&raw["routes"]).unwrap();
+        let before = survey(&b, &runs).unwrap();
+        let wire = runs.iter().find(|r| r.net == b.d.ground).unwrap();
+        let issues = &before[&b.d.ground];
+        let mut fixed = wire.clone();
+        fixed.probe = Some((wire.vias[0].at, 1));
+        assert!(seams::plane_taps(&b, &fixed, issues).is_empty());
+        let trials = seams::plane_taps(&b, wire, issues);
+        assert!(!trials.is_empty());
+        let n = wire.vias.len();
+        let res = apply(&b, &mut runs, &d["bypass"]).unwrap();
+        assert!(
+            res["edits"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v.get("moved_via").is_some())
+        );
+        assert_eq!(
+            runs.iter()
+                .find(|r| r.net == b.d.ground)
+                .unwrap()
+                .vias
+                .len(),
+            n
+        );
+        assert!(survey(&b, &runs).unwrap().is_empty());
+        assert_eq!(res["balance"]["after"]["all_within_15"], true);
+    }
+
+    #[test]
     fn split_rail_repairs_a_slit_without_moving_the_centreline() {
         let data = std::fs::read("output/composition-modules/corner/can/blocked.json").unwrap();
         let report: Value = serde_json::from_slice(&data).unwrap();

@@ -279,11 +279,17 @@ pub(super) fn compile(
     let host = controller.ok_or("E_MISSING SPI controller")?;
     let ports = &host["nets"];
     let n = inputs.len() * 2;
+    let buses = host["constraints"]
+        .get("spi_buses")
+        .map(parse::<usize>)
+        .transpose()?
+        .unwrap_or(1);
     require(
-        (2..=4).contains(&n)
+        (1..=2).contains(&buses)
+            && (2 * buses..=4 * buses).contains(&n)
             && ports
                 .as_object()
-                .is_some_and(|o| o.len() == 4 + n + if bus.is_some() { 3 } else { 0 })
+                .is_some_and(|o| o.len() == 2 + 2 * buses + n + if bus.is_some() { 3 } else { 0 })
             && ports["VIN"] == "VIN"
             && ports["GND"] == "GND",
         "shared rails or select count",
@@ -303,9 +309,14 @@ pub(super) fn compile(
     }
     let mut outputs = Set::new();
     let mut bindings = json!({});
-    for k in ["SCLK", "SDATA"] {
-        require(used.insert(text(ports, k)?), "shorted SPI bus")?;
-        bindings[k] = ports[k].clone();
+    let mut groups = Vec::new();
+    let mut receivers = vec![0; buses];
+    for bank in 0..buses {
+        for role in ["SCLK", "SDATA"] {
+            let k = analog::bank_id(role, bank);
+            require(used.insert(text(ports, &k)?), "shorted SPI bus")?;
+            bindings[&k] = ports[&k].clone();
+        }
     }
     for i in 1..=n {
         let cs = text(ports, &format!("CS{i}"))?;
@@ -319,11 +330,23 @@ pub(super) fn compile(
             parameters(bank)? == analog,
             "shared reference and schedule require identical channel parameters",
         )?;
-        for key in ["VIN", "GND", "SCLK", "SDATA"] {
+        for key in ["VIN", "GND"] {
             if nets[key] != ports[key] {
                 return Err(format!("E_CONFLICT disconnected {key}"));
             }
         }
+        if buses == 1
+            && let Some(key) = ["SCLK", "SDATA"]
+                .into_iter()
+                .find(|k| nets[*k] != ports[*k])
+        {
+            return Err(format!("E_CONFLICT disconnected {key}"));
+        }
+        let group = (0..buses).find(|&i| ["SCLK", "SDATA"].iter()
+            .all(|k| nets[*k] == ports[analog::bank_id(k,i)])).ok_or_else(||
+            format!("E_MODULE_NET terminal={path} bind SCLK and SDATA to the same declared host bus, got {} and {}", nets["SCLK"], nets["SDATA"]))?;
+        receivers[group] += 2;
+        groups.extend([group, group]);
         for j in 1..=2 {
             let k = index * 2 + j;
             let cs = text(nets, &format!("CS{j}"))?;
@@ -336,6 +359,24 @@ pub(super) fn compile(
             bindings[format!("IN{k}")] = json!(raw);
             owners.push(json!({"instance":path,"channel":j,"index":k}));
         }
+    }
+
+    let rate = number(&analog, "rate_hz")?;
+    let stop = number(&analog, "stop_hz")?;
+    let pass = number(&analog, "pass_hz")?;
+    if stop > rate / 2. || pass >= stop {
+        return Err(format!(
+            "E_MODULE_SAMPLE terminal={}.params rate_hz={rate} pass_hz={pass} stop_hz={stop} nyquist_hz={} expected pass_hz < stop_hz <= rate_hz/2",
+            inputs[0].0,
+            rate / 2.
+        ));
+    }
+    if let Some(index) = receivers.iter().position(|&n| !(2..=4).contains(&n)) {
+        return Err(format!(
+            "E_MODULE_NET net={} {} converters on receive bus. Bind one or two complete pairs per bus and redistribute the remaining channels",
+            text(ports, &analog::bank_id("SDATA", index))?,
+            receivers[index]
+        ));
     }
     for (x, y) in [
         ("rail_v", "logic_v"),
@@ -372,6 +413,9 @@ pub(super) fn compile(
     let loads = transfer::shunt::loads(&ir, &digital)?;
     let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    if buses > 1 {
+        graph["spi_groups"] = json!(groups);
+    }
     if loads.as_object().is_some_and(|m| !m.is_empty()) {
         graph["rail_shunts"] = loads;
     }

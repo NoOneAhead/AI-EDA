@@ -532,6 +532,38 @@ fn elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
 // Adjacent diagonal strokes can leave the only accessible corner of a
 // pocket beside a barrel. Offset the common endpoint along the inward
 // bisector, accounting for the two stroke radii independently.
+// A branch can land inside a diagonal. The two halves of that
+// continuous segment form different corners with the new leg. Test both.
+fn diagonal_elbows(a: Shape, b: Shape, items: &[Shape], limit: f64) -> Vec<Pt> {
+    if a.diagonal == 0 || a.diagonal != -b.diagonal || a.radius <= 0 || b.radius <= 0 {
+        return vec![];
+    }
+    let mut seeds = vec![];
+    for (line, branch) in [(a, b), (b, a)] {
+        let (x, y) = line.ends();
+        let (u, v) = branch.ends();
+        for joint in [u, v] {
+            if !Shape::stroke(x, y, 0).touches(Shape::circle(joint, 0)) {
+                continue;
+            }
+            for end in [x, y] {
+                if end != joint
+                    && let Some(seed) = diagonal_elbow(
+                        Shape::stroke(end, joint, 2 * line.radius),
+                        branch,
+                        items,
+                        limit,
+                    )
+                {
+                    seeds.push(seed);
+                }
+            }
+            return seeds;
+        }
+    }
+    seeds
+}
+
 fn diagonal_elbow(a: Shape, b: Shape, items: &[Shape], limit: f64) -> Option<Pt> {
     if a.diagonal == 0 || a.diagonal != -b.diagonal || a.radius <= 0 || b.radius <= 0 {
         return None;
@@ -637,18 +669,22 @@ pub(in crate::hdi::carrier) fn sealed_below(items: &[Shape], limit: f64) -> Res<
             if let Some(seed) = elbow(a, b, items) {
                 seeds.push(seed);
             }
-            if let Some(seed) = diagonal_elbow(a, b, items, limit)
-                && let Some(r) = gridded(
+            let mut enclosed = false;
+            for seed in diagonal_elbows(a, b, items, limit) {
+                if let Some(r) = gridded(
                     items,
                     seed,
                     &mut cost,
                     &mut joined_excluded,
                     Grid::Joined,
                     limit,
-                )?
-            {
-                joined_excluded.extend(r.cells.iter().copied());
-                regions.push(r.cells);
+                )? {
+                    joined_excluded.extend(r.cells.iter().copied());
+                    regions.push(r.cells);
+                    enclosed = true;
+                }
+            }
+            if enclosed {
                 continue;
             }
             for seed in tangent_seeds(a, b, items) {
@@ -720,6 +756,26 @@ pub(in crate::hdi::carrier) fn sealed_below(items: &[Shape], limit: f64) -> Res<
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn interior_diagonal_junction_checks_both_sides_of_the_through_segment() {
+        for rotation in [0, 90, 180, 270] {
+            for reflect in [-1, 1] {
+                let p = |x, y| Pt(x * reflect, y).rotate(rotation);
+                let diagonal = Shape::stroke(p(600, -600), p(-600, 600), 150);
+                let arm = Shape::stroke(p(0, 0), p(-262, -262), 150);
+                let ring = Shape::circle(p(0, -600), 740);
+                let items = [diagonal, arm, ring];
+                assert!(!sealed(&items).unwrap().is_empty());
+                assert!(sealed(&items[..2]).unwrap().is_empty());
+                assert!(
+                    sealed(&[diagonal, arm, Shape::circle(p(0, -720), 740)])
+                        .unwrap()
+                        .is_empty()
+                );
+            }
+        }
+    }
+
     #[test]
     fn tangent_capsule_sliver_requires_a_closed_rim_in_both_orientations() {
         for turn in [0, 90, 180, 270] {

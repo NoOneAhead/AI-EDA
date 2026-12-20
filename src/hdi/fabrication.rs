@@ -471,11 +471,17 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
             .ok_or("E_HDI missing power cases")?;
         require(
             conditions.is_none()
-                && (1..=8).contains(&cases.len())
                 && if mixed.is_some() {
-                    cases.len() == 2 * parse::<usize>(&d["source"]["analog"]["channels"])?
+                    let n = parse::<usize>(&d["source"]["analog"]["channels"])?;
+                    let groups = d["source"]["composition"]
+                        .get("spi_groups")
+                        .map(parse::<Vec<usize>>)
+                        .transpose()?
+                        .unwrap_or_default();
+                    analog::valid_groups(n, &groups) && cases.len() == 2 * n
                 } else {
-                    module.is_some() || pending || screens["all_screens_met"].is_boolean()
+                    (1..=8).contains(&cases.len())
+                        && (module.is_some() || pending || screens["all_screens_met"].is_boolean())
                 },
             "power cases",
         )?;

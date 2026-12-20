@@ -19,7 +19,18 @@ mod can;
 
 fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
     let chip = text(&old["design"]["trace"]["mux"], "controller")?;
-    let pins: [String; 4] = parse(&option["pins"])?;
+    let mut units = vec![option];
+    let graph = &q["composition"];
+    let count = parse::<usize>(&q["analog"]["channels"])?;
+    let groups = spi::groups(q)?;
+    if !groups.is_empty() {
+        units.push(
+            old["options"]
+                .as_array()
+                .and_then(|v| v.iter().find(|row| row["unit"] != option["unit"]))
+                .ok_or("E_MUX need independent SPI receivers")?,
+        );
+    }
     let gpio = parse::<Vec<Value>>(&old["gpio"])?;
     let gp: Set<String> = gpio
         .iter()
@@ -27,13 +38,44 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
         .collect::<Res<_>>()?;
     let spare = c.a.nc.iter().map(String::as_str).collect::<Set<_>>();
     let mut used = Set::new();
-    for pin in [&pins[0], &pins[2], &pins[3]] {
-        require(
-            used.insert(pin.clone()) && spare.contains(c.ordinal(&format!("{chip}.{pin}"))?),
-            "SPI pad is allocated",
-        )?;
+    let mut pins_used = vec![];
+    let mut buses = vec![];
+    let mut selected = Set::new();
+    for (index, unit) in units.iter().enumerate() {
+        let pins: [String; 4] = parse(&unit["pins"])?;
+        for pin in [&pins[0], &pins[2], &pins[3]] {
+            require(
+                used.insert(pin.clone()) && spare.contains(c.ordinal(&format!("{chip}.{pin}"))?),
+                "SPI pad is allocated",
+            )?;
+        }
+        require(gp.contains(&pins[3]), "select pin not GPIO")?;
+        let clock = analog::bank_id("SCLK", index);
+        let data = analog::bank_id("SDATA", index);
+        let select = if groups.is_empty() {
+            1
+        } else {
+            let channels: Vec<_> = (1..=count).filter(|i| groups[i - 1] == index).collect();
+            let head = (1..=count)
+                .find(|i| {
+                    channels
+                        .iter()
+                        .any(|j| graph["host"][format!("CS{i}")] == graph["bind"][format!("CS{j}")])
+                })
+                .ok_or("E_MUX missing select for receiver")?;
+            buses.push(
+                json!({"unit":unit["unit"],"config":unit["config"],"clock":clock,"data":data,
+                "select":format!("CS{head}"),"channels":channels}),
+            );
+            head
+        };
+        require(selected.insert(select), "duplicate primary select")?;
+        pins_used.extend([
+            (clock, "output", pins[0].clone()),
+            (data, "input", pins[2].clone()),
+            (format!("CS{select}"), "output", pins[3].clone()),
+        ]);
     }
-    require(gp.contains(&pins[3]), "select pin not GPIO")?;
     // Keep all alternative SPI banks available. Order remaining spare GPIOs
     // by pad-number distance to the first free SCK bank.
     let mut reserved = Set::new();
@@ -78,24 +120,18 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
         })
         .collect();
     extra.sort();
-    let count = parse::<usize>(&q["analog"]["channels"])?;
     require(
-        (2..=4).contains(&count) && extra.len() >= count - 1,
+        (2..=8).contains(&count) && extra.len() + selected.len() >= count,
         "insufficient independent GPIO selects",
     )?;
     let mut roles = json!({});
-    let mut pins_used = vec![
-        ("SCLK".to_string(), "output", &pins[0]),
-        ("SDATA".to_string(), "input", &pins[2]),
-        ("CS1".to_string(), "output", &pins[3]),
-    ];
-    for (i, (_, _, pin)) in extra.into_iter().take(count - 1).enumerate() {
-        pins_used.push((format!("CS{}", i + 2), "output", pin));
+    for (i, (_, _, pin)) in (1..=count).filter(|n| !selected.contains(n)).zip(extra) {
+        pins_used.push((format!("CS{i}"), "output", pin.clone()));
     }
     pins_used.extend(
         peripheral
             .iter()
-            .map(|(label, role, pad)| (label.clone(), *role, pad)),
+            .map(|(label, role, pad)| (label.clone(), *role, pad.clone())),
     );
     for (signal, role, pin) in pins_used {
         let name = q["composition"]["host"][&signal]
@@ -113,7 +149,7 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
             .and_then(|list| list.iter_mut().find(|s| s[0] == pad))
             .ok_or("E_MUX missing site")?;
         require(
-            site[1] == *pin && site[2] == "unused",
+            site[1] == pin && site[2] == "unused",
             "SPI pin already occupied",
         )?;
         site[2] = json!(role);
@@ -130,6 +166,9 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
         )?;
     }
     let mut port = json!({"unit":option["unit"],"config":option["config"],"roles":roles,"mosi":"unused","chip_select":"separate GPIO outputs"});
+    if buses.len() > 1 {
+        port["buses"] = json!(buses);
+    }
     if let Some(pins) = extension {
         port["attachment"] = pins;
     }
@@ -192,8 +231,10 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
     let mut unique = Set::new();
     for (local, terms) in terminals {
         let net = rename(&local);
-        let shared =
-            matches!(local.as_str(), "SCLK" | "SDATA" | "GND" | "VIN") || local.starts_with("CS");
+        let shared = matches!(local.as_str(), "SCLK" | "SDATA" | "GND" | "VIN")
+            || local.starts_with("CS")
+            || (q["composition"].get("spi_groups").is_some()
+                && matches!(local.as_str(), "SCLK2" | "SDATA2"));
         require(
             unique.insert(net.clone()) && c.a.nets.contains_key(&net) == shared,
             "module net collision or open port",
@@ -273,29 +314,53 @@ fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
             ])
         })
         .transpose()?;
-    let source = match port["unit"].as_str() {
-        Some("SPI1") => number(&e["i2c"], "hclk_hz")?,
-        Some("SPI2") => number(&e["i2c"], "pclk1_hz")?,
-        _ => return Err("E_MUX unmodeled source clock".into()),
-    };
+    let source = spi::frequency(e, port)?;
+    let groups = spi::groups(q)?;
+    let banks = port["buses"].as_array().map_or(&[][..], Vec::as_slice);
+    let clocks = banks
+        .iter()
+        .map(|lane| spi::frequency(e, lane))
+        .collect::<Res<Vec<_>>>()?;
     let drift = number(&e["hse"], "frequency_fraction")?;
+    let receiver = spi::receiver(q, &clocks, drift)?;
     let mut search = vec![];
     let mut ret = None;
     let mut minimum = f64::INFINITY;
-    for divisor in [2, 4, 8, 16, 32, 64, 128, 256] {
+    let divisors = [2, 4, 8, 16, 32, 64, 128, 256];
+    for divisor in divisors {
         let mut spec = analog.clone();
         let clock = source / f64::from(divisor);
+        // Only one CS is active globally. Every bus must meet the same
+        // wire rate and oscillator corners with its own integer divider.
+        let common: Option<Vec<_>> = clocks
+            .iter()
+            .map(|freq| {
+                divisors
+                    .into_iter()
+                    .find(|&k| *freq / f64::from(k) == clock)
+            })
+            .collect();
+        let Some(ratios) = common else {
+            search.push(
+                json!({"divisor":divisor,"hz":clock,"error":"incompatible peripheral clocks"}),
+            );
+            continue;
+        };
         spec["sclk_hz"] = json!(clock);
-        let a = analog::module(&spec, limits)?;
+        let a = analog::module(&spec, limits, &groups)?;
         search.push(json!({"divisor":divisor,"hz":clock,"selection":a["selection"]}));
-        if a["ok"] != true {
+        if a["ok"] != true
+            || receiver
+                .as_ref()
+                .is_some_and(|mpn| a["adc_mpn"] != mpn.as_str())
+        {
             continue;
         }
         let mut timing = vec![];
         for hz in [clock * (1. - drift), clock * (1. + drift)] {
             spec["adc_choice"] = a["adc_mpn"].clone();
             spec["sclk_hz"] = json!(hz);
-            if let Ok(v) = analog::module(&spec, limits)
+            if let Ok(v) = analog::module(&spec, limits, &groups)
                 && v["ok"] == true
             {
                 timing.push(v["electrical"]["spi"].clone());
@@ -307,6 +372,12 @@ fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
             port["divider"] = json!(divisor);
             port["hz"] = json!(clock);
             port["sensitivity"] = json!(timing);
+            if let Some(units) = port.get_mut("buses").and_then(Value::as_array_mut) {
+                for (row, ratio) in units.iter_mut().zip(ratios) {
+                    row["divider"] = json!(ratio);
+                    row["hz"] = json!(clock);
+                }
+            }
             ret = Some(a);
         }
     }
@@ -427,6 +498,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
 mod binding;
 mod spi;
 pub(in crate::hdi) use binding::verify;
+pub(in crate::hdi) use spi::summarize_buses;
 pub(in crate::hdi) mod power;
 fn screen(d: &mut Value, c: &Circuit, old: &Value) -> Res<()> {
     let mut cases = vec![];

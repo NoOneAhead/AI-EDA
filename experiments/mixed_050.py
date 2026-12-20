@@ -59,7 +59,12 @@ def negative(exe, brief, d):
 def check(d, review, channels=2):
     power=review["power"]
     cases=d["mixed_cases"]["cases"]
-    assert channels in (2, 4) and len(cases)==len(power["cases"])==2*channels and power["ok"]
+    if "buses" in d["port"]:
+        import module_buses
+        module_buses.operating_points(d, channels)
+    else:
+        assert channels in (2, 4)
+    assert len(cases)==len(power["cases"])==2*channels and power["ok"]
     assert d["electrical"]["nominal_screen"] and d["spi_screen"]["ok"]
     assert not d["spi_screen"]["verified"] and d["spi_screen"]["status"]=="conditional"
     assert d["source"]["analog"]["channels"]==channels and not d["open"]

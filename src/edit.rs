@@ -455,6 +455,18 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_POWER" => {
             "Check supply and ground connector roles against the device supply_mv range"
         }
+        "E_MODULE_SAMPLE" => {
+            "Set identical channel parameters with pass_hz < stop_hz <= rate_hz/2. Recheck frame timing and the filter"
+        }
+        "E_MODULE_SCHEDULE" => {
+            "Check common SPI dividers. Reduce channels per schedule or lower rate_hz and verify stop_hz and the filter again"
+        }
+        "E_MODULE_NET" if msg.contains("receive bus") => {
+            "Distribute complete ADC pairs over distinct clock/data pairs, one or two pairs per bus"
+        }
+        "E_MODULE_NET" if msg.contains("SCLK and SDATA") => {
+            "Match both SCLK and SDATA to one host bus and keep CS nets distinct"
+        }
         "E_MODULE_NET" => {
             "Check bind at the indicated terminal, including drivers, grounds and explicit NCs"
         }
@@ -513,6 +525,25 @@ pub fn error(msg: &str) -> Value {
                 "min_width_at_current_height_um":count("width_floor_um="),
                 "min_height_at_current_width_um":count("height_floor_um=")
             });
+        }
+    }
+    if matches!(code, "E_MODULE_SCHEDULE" | "E_MODULE_SAMPLE") {
+        for name in [
+            "rate_hz",
+            "pass_hz",
+            "stop_hz",
+            "nyquist_hz",
+            "channels",
+            "max_rate_hz",
+            "common_sclk_hz",
+            "min_slot_ns",
+        ] {
+            if let Some(n) = field(&format!("{name}="))
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| v.is_finite())
+            {
+                result["sampling"][name] = json!(n);
+            }
         }
     }
     if code == "E_MODULE_POWER"
