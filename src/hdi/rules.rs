@@ -59,6 +59,9 @@ pub struct Rules {
     /// Whitelist of plane supplies eligible for a two-pin mechanical escape.
     #[serde(skip_serializing_if = "Set::is_empty")]
     pub plane_fanout: Set<String>,
+    /// Private regulator input to the external net feeding its resistors.
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub series_feed_from: Map<String, String>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
@@ -119,6 +122,7 @@ impl Rules {
             && self.mask_dam_um.is_none()
             && self.plane_web_um.is_none()
             && self.plane_fanout.is_empty()
+            && self.series_feed_from.is_empty()
             && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()

@@ -8,6 +8,8 @@ mod bias;
 struct Setup {
     #[serde(default)]
     spread: bool,
+    #[serde(default)]
+    thermal_vias: usize,
     ports: BTreeMap<String, [String; 2]>,
     h_w_m2k: Vec<f64>,
     pitch_um: Vec<i32>,
@@ -33,7 +35,7 @@ fn terminal(ir: &Value, pad: &str, net: &str) -> Res<()> {
     Ok(())
 }
 
-fn contact(ir: &Value, id: &str, pin: &str, net: &str) -> Res<String> {
+pub(super) fn contact(ir: &Value, id: &str, pin: &str, net: &str) -> Res<String> {
     let v = &ir["bom"][id]["pins"][pin];
     if v["net"] != net {
         return Err(format!(
@@ -58,6 +60,10 @@ pub(super) fn derive(
     signal: Option<&Transfer>,
 ) -> V {
     let s: Setup = parse(raw).map_err(|e| format!("E_MODULE_MODEL rail_screen {e}"))?;
+    valid(
+        s.thermal_vias <= 4 && (s.thermal_vias == 0 || s.spread),
+        "rail_screen thermal_vias expects 0..4 with spread enabled",
+    )?;
     let Pt(w, h) = parse(&spec["size_um"])?;
     let layers: i64 = parse(&spec["layers"])?;
     valid(
@@ -152,6 +158,8 @@ pub(super) fn derive(
         .filter(|p| matches!(p["type"].as_str(), Some("V" | "ldo")))
         .map(|p| text(p, "p"))
         .collect::<Res<_>>()?;
+    let feeds = &spec["transfer"]["series_feeds"];
+    let mut series = feed::Injections::default();
     let mut bias = bias::Injections::default();
     // Compact arrays are solely external fixture elements created by circuit().
     for part in parts.iter().filter(|p| p.is_object()) {
@@ -184,7 +192,19 @@ pub(super) fn derive(
                 )?;
                 watts.insert(ground.clone(), display(loss)?);
                 headroom.insert(input.clone(), display(metric("headroom_v", id)? * 1000.)?);
-                paths.push((feed, [input, ground.clone()], current + number(part, "iq")?));
+                let amps = current + number(part, "iq")?;
+                if let Some(bank) = feeds.get(feed) {
+                    series.distribute(
+                        bank,
+                        id,
+                        [input, ground.clone()],
+                        amps,
+                        &mut watts,
+                        &mut paths,
+                    )?;
+                } else {
+                    paths.push((feed, [input, ground.clone()], amps));
+                }
                 taps.insert(
                     net.to_owned(),
                     Tap {
@@ -196,6 +216,12 @@ pub(super) fn derive(
             }
             "R" => {
                 let other = text(part, "n")?;
+                if [&feeds[net], &feeds[other]]
+                    .iter()
+                    .any(|bank| bank["resistors"].get(id).is_some())
+                {
+                    continue;
+                }
                 if signal.is_some() && !powered.contains(net) && !powered.contains(other) {
                     let card = crate::catalog::load(text(part, "mpn")?, false)?;
                     let current = metric("i", id)?;
@@ -276,6 +302,14 @@ pub(super) fn derive(
     }
     let mut report = json!({"loads":legs,"watts":watts,"headroom_mv":headroom,
         "scope":"Conditional DC. All regulator heat at the return force pad, shunt loss split between pads. Ideal sources, no package, contact or junction model."});
+    if !series.paths.is_empty() {
+        valid(signal.is_none(), "series feeds require fixed DC loads")?;
+        report["bias_injections_a"] = json!(series.amps);
+        report["feed_paths"] = json!(series.paths);
+        report["scope"] = json!(
+            "Nominal fixed DC currents. Regulator loss at return pad, resistor loss split across pads. Copper drops across both sides of each feed. No contact, junction, transient or drift model."
+        );
+    }
     if let Some(t) = signal {
         report["bias_injections_a"] = bias.finish(t, dc, &s.ports)?;
         report["scope"] = json!(
@@ -329,6 +363,7 @@ pub(in crate::hdi) fn assess(spec: &Value, row: &mut Value, solution: &Value) ->
             regulation = regulation.min(available - drop);
         }
     }
+    feed::margins(spec, row, solution, &mut drop_margin, &mut regulation)?;
     valid(
         drop_margin.is_finite() && regulation.is_finite(),
         "missing regulated path",
@@ -336,7 +371,10 @@ pub(in crate::hdi) fn assess(spec: &Value, row: &mut Value, solution: &Value) ->
     row["drop_margin_mv"] = json!(drop_margin);
     row["headroom_mv"] = json!(regulation);
     row["converged"] = solution["converged"].clone();
-    row["ok"] = json!(solution["ok"] == true && regulation >= 0.);
+    row["ok"] = json!(solution["ok"] == true && regulation >= 0. && drop_margin >= 0.);
+    if solution["ok"] == true && drop_margin < 0. {
+        row["status"] = json!("feed_drop_exceeded");
+    }
     if row["converged"] == true && regulation < 0. {
         row["status"] = json!("regulation_lost");
     }

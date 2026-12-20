@@ -270,3 +270,91 @@ pub(in crate::hdi) fn propose_with_envelope(
         "scope":"Route proposal with native DRC, power paths and bypass checks. Recompute all rail cases, DFT and final CAM. No production or measurement claim."});
     Ok((output, report))
 }
+// Reuse the via planner's bounded lattice, physical clearances and number
+// of squares. Keep additions on the return plane, before access placement.
+// No via in a mask opening, changes to existing drills, or board-specific sites.
+pub(in crate::hdi) fn add_returns(
+    b: &Board,
+    runs: &mut [Run],
+    bypass: &Value,
+    dissipation: &Value,
+    limit: usize,
+) -> V {
+    require(
+        b.n() == 4
+            && (1..=4).contains(&limit)
+            && b.d.probes.is_empty()
+            && runs.iter().all(|r| r.probe.is_none()),
+        "thermal return via budget",
+    )?;
+    let watts: Map<String, f64> = parse(dissipation)?;
+    let eligible = unlocked(b, &b.d.ground)
+        && b.plane(&b.d.ground).is_some()
+        && b.d.through_um.is_some()
+        && b.proc.buildup == 0;
+    let mut pads: Vec<_> = b
+        .pins
+        .iter()
+        .filter(|p| {
+            eligible && p.l == 1 && p.net == b.d.ground && watts.get(&p.id).is_some_and(|w| *w > 0.)
+        })
+        .collect();
+    pads.sort_by(|a, z| watts[&z.id].total_cmp(&watts[&a.id]).then(a.id.cmp(&z.id)));
+    let mut stats = Stats::default();
+    let mut actions = vec![];
+    let before = hash(&json!(runs).to_string());
+    'search: for _ in 0..limit {
+        let mut accepted = false;
+        for pin in pads.iter().take(8) {
+            if stats.checks >= 64 || stats.drill_trials >= 48000 {
+                stats.truncated = true;
+                break 'search;
+            }
+            let i = index(runs, &pin.net)?;
+            for tap in path::options(b, runs, pin, &mut stats)?.iter().take(200) {
+                let Some(revised) = tap.build(b, &runs[i]) else {
+                    stats.reject("parallel_or_duplicate");
+                    continue;
+                };
+                if stats.checks >= 64 {
+                    stats.truncated = true;
+                    break 'search;
+                }
+                stats.checks += 1;
+                let mut trial = runs.to_vec();
+                trial[i] = revised;
+                if !b.verify(&trial).is_ok_and(|open| open.is_empty())
+                    || !route::power_audit(b, &trial).is_ok_and(|r| r["ok"] == true)
+                    || fanout::check_bypass(b, &trial, bypass).is_err()
+                {
+                    stats.reject("geometry_power_or_bypass");
+                    continue;
+                }
+                let Ok(surface) = compose::process::surface(b, &trial) else {
+                    stats.reject("surface");
+                    continue;
+                };
+                if surface["openings"] != json!({}) || surface["balance"]["all_within_15"] != true {
+                    stats.reject("surface");
+                    continue;
+                }
+                actions.push(json!({"net":pin.net,"pin":pin.id,"via":tap.record(),"dissipated_w":watts[&pin.id],
+                    "added_strokes":trial[i].lines.len()-runs[i].lines.len()}));
+                runs.clone_from_slice(&trial);
+                accepted = true;
+                break;
+            }
+            if accepted {
+                break;
+            }
+        }
+        if !accepted {
+            break;
+        }
+    }
+    Ok(
+        json!({"before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),"limit":limit,
+       "eligible":eligible,"search":stats,"actions":actions,
+       "scope":"Pre-probe ground plane taps. Inspect access and process conditions, replay every load case and compare the retained board."}),
+    )
+}

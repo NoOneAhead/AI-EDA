@@ -1303,13 +1303,20 @@ def _supply_graph(cards, assignments, roles):
             required.add(pin)
         else:
             assert original == "passive" and card["parameters"]["type"] == "connector"
+    from module_feeds import discover
+
+    feeds = discover(cards, assignments, upstream, supplies, driven)
     assert driven.isdisjoint(supplies)
     if required:
         assert "ground" in roles.values()
     traced = set()
 
     def trace(net, seen):
-        assert net in supplies and net not in seen
+        assert net not in seen
+        if net in feeds:
+            trace(feeds[net], seen | {net})
+            return
+        assert net in supplies
         if net not in traced:
             for other in upstream.get(net, []):
                 trace(other, seen | {net})
@@ -1318,10 +1325,10 @@ def _supply_graph(cards, assignments, roles):
     for pin in required:
         net = assignments[pin]
         trace(net, set())
-        if roles[pin] == "power_in":
+        if roles[pin] == "power_in" and net not in feeds:
             lo, hi = cards[pin.split(".")[0]]["supply_mv"]
             assert lo <= supplies[net] <= hi
-    return supplies, required
+    return supplies, required, feeds
 
 
 def inspect_planes(source, board, assignments, links, runs):
@@ -1374,7 +1381,9 @@ def inspect_planes(source, board, assignments, links, runs):
 def inspect(brief, live, receipt):
     cards, positions, roles, anchors, logical = declarations(brief, live)
     assignments = rb.assign(logical)
-    supplies, required = _supply_graph(cards, assignments, roles)
+    supplies, required, feeds = _supply_graph(cards, assignments, roles)
+    assert not feeds or ("electrical" in brief and "input" not in brief["electrical"])
+    assert live["board"]["rules"].get("series_feed_from", {}) == feeds
     need = {
         (ref, row["pin"], row["value"])
         for ref, card in cards.items()
@@ -1404,7 +1413,7 @@ def inspect(brief, live, receipt):
             == "GND"
         )
         net = assignments[pin]
-        assert net == assignments[cap] and net in supplies
+        assert net == assignments[cap] and (net in supplies or net in feeds)
         assert roles[pin] == "power_in" or roles[pin].startswith("source(")
         (run,) = [r for r in live["routes"] if r["net"] == net]
         upper = paths.top(run, positions[cap], positions[pin])
@@ -1438,6 +1447,6 @@ def inspect(brief, live, receipt):
         from module_transfer import verify
 
         evidence["transfer"] = verify(
-            brief["electrical"], source, cards, assignments, roles, supplies
+            brief["electrical"], source, cards, assignments, roles, supplies, feeds=feeds
         )
     return evidence

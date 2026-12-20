@@ -79,22 +79,26 @@ def verify_injections(
 
 
 def verify_loads(
-    t, recorded, cards, nets, roles, volts, passive, rails, *, values, amps
+    t, recorded, cards, nets, roles, volts, passive, rails, *, values, amps, feeds=None
 ):
     from module_transfer import _device, _outputs
 
     s = t["rail_screen"]
     assert (
-        set(s) - {"spread"} == {"ports", "h_w_m2k", "pitch_um", "basis"}
+        set(s) - {"spread", "thermal_vias"} == {"ports", "h_w_m2k", "pitch_um", "basis"}
         and s["basis"].strip()
     )
     assert type(s.get("spread", False)) is bool
+    n = s.get("thermal_vias",0)
+    assert type(n) is int and 0 <= n <= 4 and (not n or s.get("spread"))
     assert 0 < len(s["basis"].encode()) <= 256
     ports = set(t.get("rail_load_ma", {}))
     fields = {"loads", "watts", "headroom_mv", "scope"}
     if "input" in t:
         ports |= {t["input"], *_outputs(t)}
         fields.add("bias_injections_a")
+    if feeds:
+        fields.update(("bias_injections_a","feed_paths"))
     assert s["ports"].keys() == ports
     assert set(recorded) == fields and recorded["scope"]
     taps, sinks, heat, margin = {}, {}, {}, {}
@@ -135,7 +139,13 @@ def verify_loads(
         verify_injections(
             t, recorded, cards, nets, values, passive, amps, taps, sinks, heat
         )
+    if feeds:
+        from module_feeds import split
+
+        split(feeds, recorded, sinks, heat)
     for part, a, b, kind, value, _ in passive:
+        if feeds and (a in feeds or b in feeds):
+            continue
         if kind == "C" or ("input" in t and a not in taps and b not in taps):
             continue
         assert kind == "R" and ((a == "GND") != (b == "GND"))
@@ -181,6 +191,9 @@ def verify_review(d, src, review, receipt):
     common = receipt["execution"]["common"]
     assert common == spec["common"]
     model = spec["transfer"]["rail_screen"]
+    from module_feeds import verify_returns
+
+    verify_returns(receipt["execution"]["brief"], d, src, setup, model["watts"])
     grid, h = setup["pitch_um"], setup["h_w_m2k"]
     assert grid == sorted(set(grid), reverse=True) and 2 <= len(grid) <= 4
     assert h == sorted(set(h)) and 1 <= len(h) <= 2 and all(0.1 <= v <= 500 for v in h)
@@ -245,6 +258,10 @@ def verify_review(d, src, review, receipt):
             start = point["sink"][0]
             if start in model["headroom_mv"]:
                 headroom.append(model["headroom_mv"][start] - dv)
+        from module_feeds import copper
+
+        original_drop_ok = min(gaps) >= 0
+        copper(model, result, row, drop, headroom, gaps)
         assert len(headroom) == len(model["headroom_mv"])
         from module_heat import bias_work
 
@@ -252,13 +269,13 @@ def verify_review(d, src, review, receipt):
         close(result["copper_w"], fsum(losses), 1e-8)
         close(row["headroom_mv"], min(headroom))
         close(row["drop_margin_mv"], min(gaps))
-        within = row["converged"] and row["rise_k"] <= limit and min(gaps) >= 0
+        within = row["converged"] and row["rise_k"] <= limit and original_drop_ok
         assert result["ok"] is within
-        assert row["ok"] is (within and min(headroom) >= 0)
+        assert row["ok"] is (within and min(headroom) >= 0 and min(gaps) >= 0)
         assert row["status"] == (
             "regulation_lost"
             if row["converged"] and min(headroom) < 0
-            else result["status"]
+            else "feed_drop_exceeded" if within and min(gaps) < 0 else result["status"]
         )
         if row["converged"]:
             assert result["status"] == ("screened" if within else "limit_exceeded")

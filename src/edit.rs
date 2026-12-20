@@ -413,6 +413,12 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_MODEL" if msg.contains("peripheral") => {
             "Check the indicated passive and its nets against the peripheral model. Bind one termination across the physical bus and at most one supported direction bias"
         }
+        "E_MODULE_MODEL" if msg.contains("rail_screen thermal_vias") => {
+            "Use zero or one to four return vias with spread enabled on a four-layer board"
+        }
+        "E_MODULE_MODEL" if msg.contains(" series feed ") => {
+            "Use two-pad resistors with verified standard P70 data and an initial tolerance for every branch"
+        }
         "E_MODULE_MODEL" => {
             "Check the grounded connector fixture, catalog models, supply rails and declared ports"
         }
@@ -442,6 +448,12 @@ pub fn error(msg: &str) -> Value {
         }
         "E_MODULE_BOARD" => {
             "Set layers to 2 or 4 and size_mm to two dimensions between 12 and 200 mm"
+        }
+        "E_MODULE_POWER" if msg.contains(" series feed input_min_v=") => {
+            "Compare the input range with both limits. For undervoltage, reduce feed resistance or load. For overvoltage, reduce the source or change the regulator. Recheck dropout, dissipation and copper drop at both supply endpoints."
+        }
+        "E_MODULE_POWER" if msg.contains(" series feed ") => {
+            "Connect the private regulator input through parallel resistors to one external DC supply. Keep signal drivers and other loads off this junction."
         }
         "E_MODULE_POWER" if msg.contains(" standard_p70_w=") => {
             "Check maximum rail voltage and initial resistance tolerance. Raise resistance or use a verified part rated for the computed DC load"
@@ -530,6 +542,22 @@ pub fn error(msg: &str) -> Value {
         )
     {
         result["tie"] = json!({"terminals":[a,b],"nets":[net,other]});
+    }
+    if code == "E_MODULE_POWER" && msg.contains(" series feed input_min_v=") {
+        result["feed"] = json!({"net":field("net=")});
+        for key in [
+            "input_min_v",
+            "input_max_v",
+            "required_min_v",
+            "required_max_v",
+        ] {
+            if let Some(n) = field(&format!("{key}="))
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| v.is_finite())
+            {
+                result["feed"][key] = json!(n);
+            }
+        }
     }
     if code == "E_MODULE_POWER" && field("standard_p70_w=").is_some() {
         for key in ["rail_max_v", "demand_w", "standard_p70_w"] {

@@ -3042,6 +3042,9 @@ def two_face_check(root, api):
         from module_probe import audit
 
         return audit(root, api)
+    if plan.get("feed_paths"):
+        from module_feed_trials import audit
+        return audit(root, api)
     if plan.get("rail_grid"):
         from module_screen import audit
 
