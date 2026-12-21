@@ -15,7 +15,7 @@ from time import perf_counter
 
 from common_024 import enc, save
 from module_readback import device
-from module_tree import library
+from module_tree import library, literal, parameters
 from readback_034 import reference
 
 
@@ -174,6 +174,9 @@ def requested_refs(spec, alias):
     for row in spec["choices"].values():
         if row.get("source") == alias:
             if "branch" in row:
+                if isinstance(row["branch"], dict):
+                    # Pin-directed discovery needs all neighbouring candidates.
+                    return None
                 refs.add(row["branch"])
             refs.update(row.get("verify", {}))
     return sorted(refs)
@@ -182,6 +185,15 @@ def requested_refs(spec, alias):
 def verify_selection(refs, card):
     branches = card["branches"]
     total = card["branch_count"]
+    if refs is None:
+        require(
+            "direct_refs" not in card
+            and card["partial"] is False
+            and type(total) is int
+            and len(branches) == total,
+            "incomplete direct discovery",
+        )
+        return
     require(
         card.get("direct_refs") == refs
         and sorted(row["ref"] for row in branches) == refs
@@ -235,8 +247,9 @@ async def page(session, spec, out, bpe, common, startup):
     boundaries = {r["source"] for r in spec["choices"].values() if "boundary" in r}
     for alias, choice in spec["sources"].items():
         extra = {"boundary": True} if alias in boundaries else {}
-        if selected:
-            extra["direct_refs"] = requested_refs(spec, alias)
+        requested = requested_refs(spec, alias)
+        if selected and requested is not None:
+            extra["direct_refs"] = requested
         if "follow" in choice:
             parent = cards[choice["follow"]]
             require(parent["source"]["id"] == choice["id"], "cross-project follow")
@@ -252,8 +265,8 @@ async def page(session, spec, out, bpe, common, startup):
                 review=True,
                 **extra,
             )
-            if selected:
-                verify_selection(extra["direct_refs"], card)
+            if selected or requested is None:
+                verify_selection(requested, card)
             validate(choice, card)
             first = spec["sources"][choice["follow"]]["bind"]
             shared = first.keys() & choice["bind"].keys()
@@ -320,8 +333,10 @@ async def page(session, spec, out, bpe, common, startup):
             and match["footprint"] == card["part"]["footprint"],
             "search and detail disagree",
         )
-        if selected:
-            verify_selection(extra["direct_refs"], card)
+        if selected or requested is None:
+            verify_selection(requested, card)
+        if spec["filters"].get("boundary") and alias in boundaries:
+            verify_crossings(match.get("boundary", {}), card)
         validate(choice, card)
         cards[alias] = card
     test = spec["reject"]
@@ -418,7 +433,12 @@ def external_passive(spec, choice, card):
     source = spec["sources"][choice["source"]]
     pin, unit, port = rule["pin"], rule["unit"], rule["port"]
     require(
-        set(rule) == {"pin", "unit", "port"}
+        set(rule) in ({"pin", "unit", "port"}, {"pin", "unit", "port", "rail_net"})
+        and (
+            "rail_net" not in rule
+            or isinstance(rule["rail_net"], str)
+            and bool(rule["rail_net"])
+        )
         and choice.get("change")
         and unit in ("ohm", "farad")
         and pin in source["pins"]
@@ -447,7 +467,8 @@ def external_passive(spec, choice, card):
     require(
         found["witness"] == "same_group"
         and not found.get("holds")
-        and not found.get("external_rail_name")
+        and (found.get("external_rail_name", False) is ("rail_net" in rule))
+        and ("rail_net" not in rule or rule["rail_net"] == outside)
         and not found.get("rail_names_only")
         and pin in found.get("from_pins", [])
         and unit in found
@@ -461,6 +482,68 @@ def external_passive(spec, choice, card):
     mpn = local_equivalent(spec, found)
     names = {outside: port, inside: source["bind"][inside]}
     return found["ref"], mpn, {p: names[n] for p, n in found["pads"].items()}
+
+
+def direct_ref(choice, card):
+    rule = choice["branch"]
+    if isinstance(rule, str):
+        return rule
+    require(
+        isinstance(rule, dict)
+        and set(rule) == {"unit", "pins"}
+        and rule["unit"] in ("ohm", "farad")
+        and isinstance(rule["pins"], list)
+        and len(rule["pins"]) == 2
+        and all(p in card["ports"] for p in rule["pins"]),
+        "invalid direct pin pair",
+    )
+    verify_selection(None, card)
+    nets = {card["ports"][p]["net"] for p in rule["pins"]}
+    require(len(nets) == 2 and all(nets), "shorted or unbound direct pin pair")
+    prefix = "R" if rule["unit"] == "ohm" else "C"
+    found = one(
+        (
+            b
+            for b in card["branches"]
+            if b["ref"].startswith(prefix) and set(b["pads"].values()) == nets
+        ),
+        "ambiguous or missing direct branch",
+    )
+    require(rule["unit"] in found, "unknown direct value")
+    return found["ref"]
+
+
+def verify_crossings(summary, card):
+    page = card["boundary"]
+    require(
+        summary.get("skipped") == 0
+        and summary.get("omitted") == 0
+        and not page["partial"]
+        and page["total"] == len(page["items"]),
+        "unresolved boundary in candidates",
+    )
+    edges = []
+    for row in page["items"]:
+        unit = one(
+            (u for u in ("ohm", "farad") if u in row), "unresolved external value"
+        )
+        require(
+            row["witness"] == "same_group"
+            and not row.get("holds")
+            and not row.get("rail_names_only"),
+            "external branch on hold",
+        )
+        edges.append(
+            [
+                row["ref"],
+                unit,
+                row[unit],
+                row["from_pins"],
+                row["external_net"],
+                bool(row.get("external_rail_name")),
+            ]
+        )
+    require(summary.get("items") == edges, "external search and detail disagree")
 
 
 def branch_data(source, card, ref):
@@ -514,12 +597,36 @@ def series_parts(choice, b, ends):
     ]
 
 
+def target_supply(request, port):
+    """A named source rail requires a single explicit local source on the target."""
+    providers = []
+    for item in request["brief"]["instances"]:
+        if "module" not in item or port not in item.get("bind", {}).values():
+            continue
+        module = library(item["module"], item["requires"])
+        env = parameters(module, item.get("params", {}), 0)
+        for part in module["parts"]:
+            if "when" in part or not isinstance(part.get("pins"), list):
+                continue
+            for i, key in enumerate(part["pins"], 1):
+                if item["bind"].get(key) != port:
+                    continue
+                role = literal(part.get("roles", {}).get(str(i), ""), env)
+                if isinstance(role, str) and re.fullmatch(
+                    r"source\([0-9]+(?:\.[0-9]+)?V\)", role
+                ):
+                    providers.append((item["id"], part["ref"], i))
+    return one(providers, "external rail needs one explicit local source")
+
+
 def verify_junctions(spec, case, request):
-    """New series taps must remain private to exactly two local resistor ends."""
+    """Check explicit rail providers and isolation of new series junctions."""
     base = spec.get("derived", {}).get(case, {}).get("from", case)
     items = request["brief"]["instances"]
     for key in spec["cases"][base]:
         rule = spec["choices"][key]
+        if "rail_net" in rule.get("boundary", {}):
+            target_supply(request, rule["boundary"]["port"])
         for i, net in enumerate(rule.get("junctions", [])):
             endpoints = [
                 (row["id"], pin)
@@ -605,7 +712,7 @@ def project(platform, spec, cards, case):
             )
 
         if "series" in choice:
-            ref = choice["branch"]
+            ref = direct_ref(choice, card)
             b, ends = branch_data(source, card, ref)
             for row in series_parts(choice, b, ends):
                 claim(ref, row["id"], row["mpn"], row["bind"])
@@ -616,7 +723,7 @@ def project(platform, spec, cards, case):
                 require("branch" not in choice, "ambiguous branch choice")
                 ref, mpn, binding = external_passive(spec, choice, card)
             else:
-                ref = choice["branch"]
+                ref = direct_ref(choice, card)
                 mpn, binding = branch(spec, source, card, ref)
             item = dict(id=choice["id"], mpn=mpn, bind=binding)
             claim(ref, item["id"], mpn, binding)

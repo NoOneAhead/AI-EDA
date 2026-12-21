@@ -776,14 +776,19 @@ pub(in crate::hdi) fn trim_outer(b: &Board, runs: &mut [Run], extra: &Set<String
     Ok(report)
 }
 
-// A narrow pad-to-barrel opening has no trace witness. Only nominate
-// arms actually incident on that barrel, on the same face.
-fn seed_arms(start: &mut Survey, v: &[Feature], r: &Run, l: usize) {
+// A barrel can leave an uncovered strip beside an incoming segment even
+// when a different line partly fills the chord. Try the arm on the barrel
+// side as well. Limit the existing trim pass to its pad-to-barrel case.
+fn seed_arms(start: &mut Survey, v: &[Feature], r: &Run, l: usize, assembly: bool) {
     for &Feature(h, k) in v {
         let Kind::Hole(i) = k else { continue };
-        if v.iter()
-            .any(|&Feature(p, k)| k == Kind::Pin && start.slits.contains(&(h.min(p), h.max(p))))
-        {
+        if v.iter().any(|&Feature(p, k)| {
+            (if assembly {
+                matches!(k, Kind::Trace(_))
+            } else {
+                k == Kind::Pin
+            }) && start.slits.contains(&(h.min(p), h.max(p)))
+        }) {
             for (j, &(a, z, side)) in r.lines.iter().enumerate() {
                 if side == l && (a == r.vias[i].at || z == r.vias[i].at) {
                     start.traces.insert(j);
@@ -868,8 +873,8 @@ fn search(
                 if start.count() == 0 {
                     break;
                 }
-                if trim.is_some() {
-                    seed_arms(&mut start, &v, &runs[idx], l);
+                if trim.is_some() || mode != Scan::Standard {
+                    seed_arms(&mut start, &v, &runs[idx], l, mode != Scan::Standard);
                 }
                 let Some(groups) = islands(&v) else {
                     held.push(json!({"net":net,"layer":l,"reason":"unanchored face"}));
@@ -1174,8 +1179,22 @@ mod tests {
             &[Feature(pad, Kind::Pin), Feature(barrel, Kind::Hole(0))],
             &r,
             1,
+            false,
         );
         assert_eq!(s.traces, Set::from([1]));
+        let mut adjacent = Survey::default();
+        let trace = Shape::circle(p, 150);
+        let pair = [
+            Feature(trace, Kind::Trace(0)),
+            Feature(barrel, Kind::Hole(0)),
+        ];
+        adjacent
+            .slits
+            .insert((barrel.min(trace), barrel.max(trace)));
+        seed_arms(&mut adjacent, &pair, &r, 1, false);
+        assert!(adjacent.traces.is_empty());
+        seed_arms(&mut adjacent, &pair, &r, 1, true);
+        assert_eq!(adjacent.traces, Set::from([1]));
         let plans = propose(&r, &s, &Set::from([p, t]), 150, 180);
         assert!(plans.iter().any(|m| !m.foot && minor(&r, m)));
         assert!(!plans.iter().any(|m| m.foot && minor(&r, m)));

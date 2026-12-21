@@ -292,17 +292,19 @@ impl Router<'_> {
         Err("E_CARRIER no direct bond".into())
     }
     fn tree(&mut self, net: &str, top: bool) -> Res<()> {
-        self.branch(net, top, false, false)
+        self.branch(net, top, false, false, None)
     }
-    fn branch(&mut self, net: &str, top: bool, narrow_first: bool, grow: bool) -> Res<()> {
+    fn branch(
+        &mut self,
+        net: &str,
+        top: bool,
+        narrow_first: bool,
+        grow: bool,
+        root: Option<usize>,
+    ) -> Res<()> {
         let b = self.w.b;
         let mut pins = b.nets[net].clone();
-        pins.sort_by_key(|&i| {
-            (
-                through(&b.pins[i]),
-                Reverse(b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1))),
-            )
-        });
+        pins.sort_by_key(|&i| (pad_order(&b.pins[i]), root != Some(i)));
         // On a two-face stack there is no internal plane. Grow a tree
         // from connected terminals and full-width line endpoints. Joining
         // to the middle of an unsplit line would break rail extraction.
@@ -408,6 +410,7 @@ pub(super) fn route_with(
             grow: false,
             prefix: None,
             signals: &[],
+            roots: None,
         },
     )
 }
@@ -421,12 +424,61 @@ pub(in crate::hdi) struct Prefix<'a> {
     rows: Vec<Value>,
     linked: Set<usize>,
 }
+fn pad_order(p: &Pin) -> (bool, Reverse<Option<i32>>) {
+    (
+        through(p),
+        Reverse(p.land.as_ref().map(|r| r.size.0.min(r.size.1))),
+    )
+}
+
+impl Prefix<'_> {
+    /// Prefer a root near the mandatory bypass pads when several surface
+    /// terminals have equal width. The usual order remains the first trial.
+    pub(in crate::hdi) fn central_roots(&self) -> Map<String, usize> {
+        let b = self.router.w.b;
+        let mut anchors: Map<&str, Vec<Pt>> = Map::new();
+        for &i in &self.linked {
+            let p = &b.pins[i];
+            anchors.entry(&p.net).or_default().push(p.at);
+        }
+        let mut roots = Map::new();
+        for (name, at) in anchors {
+            let pins = &b.nets[name];
+            if pins.len() < 3 || b.plane(name).is_some() {
+                continue;
+            }
+            let order = |i: &usize| pad_order(&b.pins[*i]);
+            let Some(&original) = pins.iter().min_by_key(|p| order(p)) else {
+                continue;
+            };
+            if through(&b.pins[original]) {
+                continue;
+            }
+            let chosen = pins
+                .iter()
+                .copied()
+                .filter(|i| order(i) == order(&original))
+                .min_by_key(|i| {
+                    let p = &b.pins[*i];
+                    let cost: i128 = at.iter().map(|&q| i128::from(p.at.d2(q))).sum();
+                    (cost, p.at, p.l)
+                });
+            if let Some(i) = chosen
+                && i != original
+            {
+                roots.insert(name.to_owned(), i);
+            }
+        }
+        roots
+    }
+}
 pub(in crate::hdi) struct Trial<'a, 'b> {
     pub limit: usize,
     pub first: &'a Set<String>,
     pub grow: bool,
     pub prefix: Option<&'a mut Option<Prefix<'b>>>,
     pub signals: &'a [Run],
+    pub roots: Option<&'a Map<String, usize>>,
 }
 pub(in crate::hdi) fn budgeted<'b>(
     b: &'b Board,
@@ -441,6 +493,7 @@ pub(in crate::hdi) fn budgeted<'b>(
         grow,
         prefix,
         signals,
+        roots,
     }: Trial<'_, 'b>,
 ) -> V {
     let find = |name: &str| {
@@ -643,6 +696,7 @@ pub(in crate::hdi) fn budgeted<'b>(
                         false,
                         narrow_first && !b.d.rules.width_um.contains_key(net),
                         grow,
+                        roots.and_then(|r| r.get(net)).copied(),
                     )?;
                 }
             }
@@ -809,7 +863,7 @@ fn subset_with(
         if reverse.contains(net) && b.nets[net].len() == 2 {
             router.join(b.nets[net][1], Some(b.nets[net][0]), false)?;
         } else {
-            router.branch(net, false, narrow, false)?;
+            router.branch(net, false, narrow, false, None)?;
         }
     }
     let mut routes = keep.to_vec();
@@ -828,6 +882,37 @@ mod stalled;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn central_retry_keeps_pad_priority_and_uses_bypass_positions() {
+        let (mut b, _, _) = bypass::tests::coupon();
+        let pin = |name| b.pins.iter().position(|p| p.id == name).unwrap();
+        let (p, q, a, mid) = (pin("P.1"), pin("Q.1"), pin("A.1"), pin("B.1"));
+        b.nets.insert("rail".into(), vec![p, q, a, mid]);
+        let roots = |board: &Board, linked| {
+            let prefix = Prefix {
+                links: &[],
+                router: Router {
+                    w: World::new(board).unwrap(),
+                    copper: Map::new(),
+                    counts: Map::new(),
+                    remain: 10,
+                    missed: vec![],
+                    prelinked: Set::new(),
+                },
+                rows: vec![],
+                linked,
+            };
+            prefix.central_roots()
+        };
+        assert!(roots(&b, Set::new()).is_empty());
+        let links = Set::from([p, q]);
+        assert_eq!(roots(&b, links.clone())["rail"], mid);
+        b.nets.insert("rail".into(), vec![q, a, mid, p]);
+        assert_eq!(roots(&b, links.clone())["rail"], mid);
+        b.nets.insert("rail".into(), vec![mid, a, q, p]);
+        assert!(roots(&b, links).is_empty());
+    }
 
     #[test]
     fn rail_branch_targets_real_endpoints_on_the_matching_face() {

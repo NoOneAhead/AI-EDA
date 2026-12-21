@@ -132,8 +132,19 @@ def check_projection(spec, case, cards, folder, claims):
         assert files == src["files_sha256"] and geom["project"]["state"] == "read"
         assert geom["board"]["tracks"]["min_um"] >= board["line"]
         origins[alias] = files
+        branch_ref = choice.get("branch")
+        if isinstance(branch_ref, dict):
+            assert "direct_refs" not in card and not card["partial"]
+            assert card["branch_count"] == len(card["branches"])
+            nets = sorted(card["ports"][k]["net"] for k in branch_ref["pins"])
+            assert len(nets) == 2 and nets[0] != nets[1]
+            (branch_ref,) = [
+                b["ref"]
+                for b in card["branches"]
+                if choice["branch"]["unit"] in b and sorted(b["pads"].values()) == nets
+            ]
         if "series" in choice:
-            (branch,) = [r for r in card["branches"] if r["ref"] == choice["branch"]]
+            (branch,) = [r for r in card["branches"] if r["ref"] == branch_ref]
             assert branch["witness"] == "same_group" and not branch.get("holds")
             assert branch["value"] == branch["schematic"]["value"] and choice["change"]
             rows = choice["series"]
@@ -172,9 +183,33 @@ def check_projection(spec, case, cards, folder, claims):
                 r for r in group["items"] if start in r["from_pins"] and unit in r
             ]
             assert lead["witness"] == "same_group" and not lead.get("holds")
-            assert not lead.get("external_rail_name") and not lead.get(
-                "rail_names_only"
-            )
+            assert not lead.get("rail_names_only")
+            if "rail_net" in rule:
+                assert (
+                    lead.get("external_rail_name") is True
+                    and rule["rail_net"] == lead["external_net"]
+                )
+                (provider,) = [
+                    r
+                    for r in sheet.values()
+                    if r["net"] == port and r["role"] == "source"
+                ]
+                # A small unbundled rail is drawn as NET. Verify which
+                # physical land actually sources it independent of styling.
+                assert (
+                    provider["kind"] in ("NET", "RAIL")
+                    and provider["part"] != choice["id"]
+                )
+                assert provider["id"] in graph["nets"][port]
+                terminal = positions[provider["part"]]
+                assert terminal["bind"][provider["pin"]] == port
+                assert [
+                    p[2]
+                    for p in terminal["package"]["sites"]
+                    if p[0] == provider["pin"]
+                ] == ["source"]
+            else:
+                assert not lead.get("external_rail_name")
             assert lead["value"] == lead["schematic"]["value"] and choice["change"]
             assert set(lead["pads"]) == {"1", "2"}
             (external,) = set(lead["pads"].values()) - set(src["bind"])
@@ -197,7 +232,7 @@ def check_projection(spec, case, cards, folder, claims):
             )
             continue
         if "branch" in choice:
-            refs = [(choice["branch"], choice["id"])]
+            refs = [(branch_ref, choice["id"])]
         elif "id" in choice:
             target = choice["id"]
             actual = bom[target]["part"]
@@ -349,8 +384,8 @@ def denials(exe, spec, cards, queries, *, wire=None):
             refs = link.requested_refs(spec, alias)
             link.verify_selection(refs, chosen)
             faults = {
-                "request": dict(direct_refs=refs + ["unexpected"]),
-                "count": dict(branch_count=len(refs) - 1),
+                "request": dict(direct_refs=(refs or []) + ["unexpected"]),
+                "count": dict(branch_count=-1),
                 "partial": dict(partial=not chosen["partial"]),
             }
             if refs:
@@ -444,7 +479,7 @@ def denials(exe, spec, cards, queries, *, wire=None):
                 elif reason == "unpaired":
                     part["witness"] = "unresolved"
                 elif reason == "rail":
-                    part["external_rail_name"] = True
+                    part["external_rail_name"] = not part.get("external_rail_name")
                 elif reason == "changed_value":
                     part["schematic"]["value"] = "?"
                 else:
@@ -462,11 +497,59 @@ def denials(exe, spec, cards, queries, *, wire=None):
                     rejected[key + "_" + reason] = str(err)
                 else:
                     raise AssertionError((key, reason))
+            rule = row["boundary"]
+            if "rail_net" in rule:
+                changed = deepcopy(row)
+                changed["boundary"]["rail_net"] += "_changed"
+                try:
+                    link.external_passive(spec, changed, card)
+                except link.Refused as err:
+                    rejected[key + "_wrong_source_net"] = str(err)
+                else:
+                    raise AssertionError(key)
+                case = next(name for name, keys in spec["cases"].items() if key in keys)
+                sample = queries[case][0]
+                owner, _, _ = link.target_supply(sample, rule["port"])
+                for fault in ("absent", "duplicate"):
+                    trial = deepcopy(sample)
+                    parts = trial["brief"]["instances"]
+                    (supply,) = [v for v in parts if v["id"] == owner]
+                    if fault == "absent":
+                        parts.remove(supply)
+                    else:
+                        parts.append(dict(supply, id=owner + "_other"))
+                    try:
+                        link.verify_junctions(spec, case, trial)
+                    except link.Refused as err:
+                        assert (
+                            str(err) == "external rail needs one explicit local source"
+                        )
+                        rejected[key + "_provider_" + fault] = str(err)
+                    else:
+                        raise AssertionError((key, fault))
+        if isinstance(row.get("branch"), dict):
+            card = cards[row["source"]]
+            for fault in ("same_pin", "ambiguous"):
+                trial, selection = deepcopy(card), deepcopy(row)
+                if fault == "same_pin":
+                    pins = selection["branch"]["pins"]
+                    pins[1] = pins[0]
+                else:
+                    ref = link.direct_ref(row, card)
+                    (edge,) = [b for b in card["branches"] if b["ref"] == ref]
+                    trial["branches"].append(dict(edge, ref=ref + "_other"))
+                    trial["branch_count"] += 1
+                try:
+                    link.direct_ref(selection, trial)
+                except link.Refused as err:
+                    rejected[key + "_" + fault] = str(err)
+                else:
+                    raise AssertionError((key, fault))
         if "series" not in row:
             continue
         alias = row["source"]
         branch, ends = link.branch_data(
-            spec["sources"][alias], cards[alias], row["branch"]
+            spec["sources"][alias], cards[alias], link.direct_ref(row, cards[alias])
         )
         changed = deepcopy(branch)
         changed["ohm"] = str(Decimal(changed["ohm"]) + 1)
@@ -711,12 +794,20 @@ def edits(exe, spec, cards, queries, root, bpe, api):
         plan = spec["edit"]
         old, new = plan["from"], plan["to"]
         before, after = queries[old][0], queries[new][0]
-        changes = [
-            dict(op="add", instance=row)
-            for row in after["brief"]["instances"]
-            if row not in before["brief"]["instances"]
-        ]
-        out["add"] = compare(old, new, changes, plan)
+        previous = {row["id"]: row for row in before["brief"]["instances"]}
+        changes = []
+        for row in after["brief"]["instances"]:
+            ref = row["id"]
+            if ref not in previous:
+                changes.append(dict(op="add", instance=row))
+            elif row != previous[ref]:
+                saved = previous[ref]
+                assert "bind" in row and row["bind"].keys() == saved["bind"].keys()
+                assert dict(saved, bind=row["bind"]) == row
+                ports = {k: v for k, v in row["bind"].items() if v != saved["bind"][k]}
+                changes.append(dict(op="bind", id=ref, ports=ports))
+        action = "rebind" if any(c["op"] == "bind" for c in changes) else "add"
+        out[action] = compare(old, new, changes, plan)
     shift = spec["shift"]
     base = shift["from"]
     before = root / base / "package"

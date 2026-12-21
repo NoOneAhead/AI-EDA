@@ -795,12 +795,15 @@ fn resume(
             std::collections::VecDeque::from([(true, Set::new(), 0u8), (false, Set::new(), 0u8)]);
 
         let mut prefix = None;
+        let mut roots = Map::new();
+        let mut grow_held = false;
         while let Some((narrow, mut first, growth)) = todo.pop_front() {
             if remaining == 0 {
                 break;
             }
             let reused = prefix.is_some();
-            let seed = !reused && !signals.is_empty();
+            let seed = (!reused || grow_held) && !signals.is_empty();
+            grow_held = false;
             let mut v = carrier::fanout::budgeted(
                 &b,
                 links,
@@ -814,6 +817,7 @@ fn resume(
                     grow: growth > 0,
                     prefix: Some(&mut prefix),
                     signals: if seed { signals } else { &[] },
+                    roots: narrow.then_some(&roots),
                 },
             )?;
             let initial: usize = parse(&v["expanded"])?;
@@ -846,7 +850,12 @@ fn resume(
                 && open_before == 1
                 && v["open"][0] == b.d.ground;
             let displaced_one = fitted && growth >= 2 && open_before == 1;
-            if narrow && congested && !grow_return && (growth == 1 || early || displaced_one) {
+            if narrow
+                && congested
+                && !grow_return
+                && !seed
+                && (growth == 1 || early || displaced_one)
+            {
                 carrier::fanout::joint::modules(
                     &b,
                     &mut v,
@@ -868,6 +877,14 @@ fn resume(
                 "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass});
             if seed {
                 row["prior_signals_tried"] = json!(signals.len());
+            }
+            if narrow && !roots.is_empty() {
+                row["spatial_roots"] = json!(
+                    roots
+                        .iter()
+                        .map(|(net, &i)| (net, &b.pins[i].id))
+                        .collect::<Map<_, _>>()
+                );
             }
             if reused {
                 let counted: Map<String, usize> = parse(&v["counts"])?;
@@ -912,20 +929,44 @@ fn resume(
                 row["blocked_bypass"] = link.clone();
                 todo.clear();
             }
+            let stalled = growth == 1
+                && open == 1
+                && log
+                    .last()
+                    .is_some_and(|last| last["key"] == row["key"] && last["open"] == row["open"]);
             log.push(row);
             if blocked_link.is_none() && open > 0 && remaining > 0 {
-                if seed {
+                if seed && growth == 0 && b.n() == 2 && remaining >= 4 * initial {
+                    // Give the changed trees one chance to grow around retained
+                    // copper before releasing the verified signal reservations.
+                    grow_held = true;
+                    todo.push_front((narrow, parse(&v["open"])?, 1));
+                } else if seed {
                     // Retry without reservations, with exactly the unspent budget.
                     todo.push_front((narrow, Set::new(), 0));
                 } else if first.is_empty() {
                     todo.push_front((narrow, parse(&v["open"])?, 0));
                 } else if narrow && b.n() == 2 && growth < 3 {
-                    let size = first.len();
-                    if growth > 0 {
-                        first.extend(parse::<Vec<String>>(&v["open"])?);
-                    }
-                    if growth == 0 || first.len() > size {
-                        todo.push_front((true, first, growth + 1));
+                    // Only switch roots if ordinary growth failed to clear
+                    // the same last tree. Preserve completed bypass work and
+                    // charge retries to the remaining expansion budget.
+                    if stalled
+                        && roots.is_empty()
+                        && let Some(alternate) = prefix
+                            .as_ref()
+                            .map(|v| v.central_roots())
+                            .filter(|t| !t.is_empty())
+                    {
+                        roots = alternate;
+                        todo.push_front((true, Set::new(), 0));
+                    } else {
+                        let size = first.len();
+                        if growth > 0 {
+                            first.extend(parse::<Vec<String>>(&v["open"])?);
+                        }
+                        if growth == 0 || first.len() > size {
+                            todo.push_front((true, first, growth + 1));
+                        }
                     }
                 }
             }
@@ -1308,6 +1349,7 @@ mod tests {
                     grow: false,
                     prefix: Some(slot),
                     signals: &[],
+                    roots: None,
                 },
             )
         }
@@ -1369,6 +1411,7 @@ mod tests {
                 grow: false,
                 prefix: Some(&mut prefix),
                 signals: &[],
+                roots: None,
             },
         )
         .unwrap();

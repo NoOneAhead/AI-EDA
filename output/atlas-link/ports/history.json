@@ -1,0 +1,809 @@
+{
+  "before": {
+    "freeze": {
+      "executable": "8e4e3ceb51b4848dbbdc8f48193210cd8189652403971f63bca92dd7f4995131",
+      "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+      "library_files": 353
+    },
+    "variants": [
+      {
+        "ids": [
+          "S1",
+          "R1"
+        ],
+        "ready": false,
+        "reason": "upstream",
+        "open": [
+          "GND"
+        ],
+        "expanded": 350000,
+        "attempts": 8,
+        "input_sha256": "1dd3e84438d387acd7800c5b374326344e0e47e9b93ddffc405b172acf648993",
+        "revision": null,
+        "spatial": []
+      },
+      {
+        "ids": [
+          "aS",
+          "aR"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "0fc117a7dd00ace9fa9abdcbb1267cb01f61b5a035454bdad6e01a600a1dbb80",
+        "revision": "f3a8ac905690c536dfb8013894af2659e13909a7ebe8de537c70a53e56e7a818",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "S1",
+          "R9"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "72c8595143d869537daf69ff4d73b16923f8340300ff57697cce48e435689505",
+        "revision": "193e0c16fcbd4a383d33c7af2a7a7ff733d68ac201fd8d084067889ee2184d17",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "S1",
+          "R3"
+        ],
+        "ready": false,
+        "reason": "upstream",
+        "open": [
+          "GND"
+        ],
+        "expanded": 350000,
+        "attempts": 8,
+        "input_sha256": "5b77b4dbd0b97425d89583dbe408b8aa824b594e3638bbbd58ce636aafbb8082",
+        "revision": null,
+        "spatial": []
+      },
+      {
+        "ids": [
+          "BUTTON",
+          "UP"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "05be3a75c96127ce9d926c7ac93672b550cab9871571227868f12bab70f03ee9",
+        "revision": "8f25154e29ef798c5b3e249a300813c2a9607bce4b705cec369526fb83092552",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "key",
+          "pull"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "fa875e9ba5b5eb072faea765415e7910d0fd6a9bf590b089d0589e28adb9600d",
+        "revision": "70e60de066327d29a0cd8dba5c86155545d923ffc64796eac0ac4766c6d62c42",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "b",
+          "c"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "6b4cbe1e26f82f3f2dee277af920c69dcf05ec2a004ae20578017ee6f331c753",
+        "revision": "d81ae9bcb3bb723dbce7185144b91b67a6084b346e023f62db61e6ea80beb9f9",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "z",
+          "y"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "71e8bc03607ac90a6d2a071092449ef44d2caff72443e1e90a70c5922c83d00a",
+        "revision": "d33fd90d9e07125bffae8ad597c353025ea8c488f4f76c6be21215a13a9b8815",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "SW_A",
+          "R_01"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "8c69b7ba8d284d60fefd712883d122fdaf792c5dbd6fd3ec089be06008d7c265",
+        "revision": "d50b2ce7534bf0a6b818d24433784dab891338fa01975e75aaca3d9cc398cbae",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "button",
+          "link"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "5cb534c6a6b3bfe6026f3b8a787d4e9d97e7b2da39d161fd565f812f37674872",
+        "revision": "7360345e226e28c176a8e9d3e82ab8341f059d77d510923742783568466f83fd",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "zSW",
+          "R01"
+        ],
+        "ready": false,
+        "reason": "upstream",
+        "open": [
+          "GND"
+        ],
+        "expanded": 350000,
+        "attempts": 8,
+        "input_sha256": "7bf137a8b98965818b095528c0f0a85ebd2fb74f8b973ad9b776ce82bccd028d",
+        "revision": null,
+        "spatial": []
+      },
+      {
+        "ids": [
+          "S0",
+          "aR"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "cc42ac313504d97772b7d2919ff01adc5231dec731777b6c7cca6dd84b208253",
+        "revision": "479a3173d769f1fe1b9d3418f6fb8c5de53d213fc0dcc529fc867cbb6cc08f83",
+        "spatial": []
+      }
+    ]
+  },
+  "after": {
+    "freeze": {
+      "executable": "e08578b7c6ad74ebcac36af69f42818806e9b3f2e5841c516495b8e0397c9286",
+      "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+      "library_files": 353
+    },
+    "variants": [
+      {
+        "ids": [
+          "S1",
+          "R1"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 262514,
+        "attempts": 6,
+        "input_sha256": "1dd3e84438d387acd7800c5b374326344e0e47e9b93ddffc405b172acf648993",
+        "revision": "1aeab24717c2b731bb4ae0980bbc59c5e8382084c6774d6040675e15e353c4ed",
+        "spatial": [
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          }
+        ]
+      },
+      {
+        "ids": [
+          "aS",
+          "aR"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "0fc117a7dd00ace9fa9abdcbb1267cb01f61b5a035454bdad6e01a600a1dbb80",
+        "revision": "f3a8ac905690c536dfb8013894af2659e13909a7ebe8de537c70a53e56e7a818",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "S1",
+          "R9"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "72c8595143d869537daf69ff4d73b16923f8340300ff57697cce48e435689505",
+        "revision": "193e0c16fcbd4a383d33c7af2a7a7ff733d68ac201fd8d084067889ee2184d17",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "S1",
+          "R3"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 262514,
+        "attempts": 6,
+        "input_sha256": "5b77b4dbd0b97425d89583dbe408b8aa824b594e3638bbbd58ce636aafbb8082",
+        "revision": "390dfd0a0a1b581d07a21bdd1210046fbe089dc135ccb637bf7e066a6319b8bb",
+        "spatial": [
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          }
+        ]
+      },
+      {
+        "ids": [
+          "BUTTON",
+          "UP"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "05be3a75c96127ce9d926c7ac93672b550cab9871571227868f12bab70f03ee9",
+        "revision": "8f25154e29ef798c5b3e249a300813c2a9607bce4b705cec369526fb83092552",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "key",
+          "pull"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "fa875e9ba5b5eb072faea765415e7910d0fd6a9bf590b089d0589e28adb9600d",
+        "revision": "70e60de066327d29a0cd8dba5c86155545d923ffc64796eac0ac4766c6d62c42",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "b",
+          "c"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "6b4cbe1e26f82f3f2dee277af920c69dcf05ec2a004ae20578017ee6f331c753",
+        "revision": "d81ae9bcb3bb723dbce7185144b91b67a6084b346e023f62db61e6ea80beb9f9",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "z",
+          "y"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "71e8bc03607ac90a6d2a071092449ef44d2caff72443e1e90a70c5922c83d00a",
+        "revision": "d33fd90d9e07125bffae8ad597c353025ea8c488f4f76c6be21215a13a9b8815",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "SW_A",
+          "R_01"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "8c69b7ba8d284d60fefd712883d122fdaf792c5dbd6fd3ec089be06008d7c265",
+        "revision": "d50b2ce7534bf0a6b818d24433784dab891338fa01975e75aaca3d9cc398cbae",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "button",
+          "link"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "5cb534c6a6b3bfe6026f3b8a787d4e9d97e7b2da39d161fd565f812f37674872",
+        "revision": "7360345e226e28c176a8e9d3e82ab8341f059d77d510923742783568466f83fd",
+        "spatial": []
+      },
+      {
+        "ids": [
+          "zSW",
+          "R01"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 262514,
+        "attempts": 6,
+        "input_sha256": "7bf137a8b98965818b095528c0f0a85ebd2fb74f8b973ad9b776ce82bccd028d",
+        "revision": "bd4aa2ae427ae456b81b610a44233452d40cbd2ec0a74e8bc986558135e9da5f",
+        "spatial": [
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          },
+          {
+            "VCC": "R8.1"
+          }
+        ]
+      },
+      {
+        "ids": [
+          "S0",
+          "aR"
+        ],
+        "ready": true,
+        "reason": null,
+        "open": [],
+        "expanded": 169336,
+        "attempts": 4,
+        "input_sha256": "cc42ac313504d97772b7d2919ff01adc5231dec731777b6c7cca6dd84b208253",
+        "revision": "479a3173d769f1fe1b9d3418f6fb8c5de53d213fc0dcc529fc867cbb6cc08f83",
+        "spatial": []
+      }
+    ]
+  },
+  "blocked": {
+    "revision": "af95f117916a797d3c8301f3f6a3c41e1d9bdeb5d56adcc7aad9fc1e00fe5766",
+    "M09": {
+      "status": "UNKNOWN",
+      "failures": [],
+      "gaps": [
+        "SAME_NET_VOID_REVIEW"
+      ],
+      "geometry": {
+        "min_trace_um": 150,
+        "min_copper_um": 150.0,
+        "worst_copper": [
+          150.0,
+          1,
+          "A",
+          "GND"
+        ],
+        "minimum_net_margin_um": 0.0,
+        "mask_foreign_clear_um": 84.0990257669732,
+        "worst_mask": [
+          84.0990257669732,
+          1,
+          "cpu_C2.1",
+          "NRST"
+        ],
+        "hole_gap_um": 540.3762679690406,
+        "min_via_land_to_other_mask_um": 104.34164902525691,
+        "min_tent_clear_um": 279.3416490252569,
+        "drill_foreign_clear_um": 330.0,
+        "open_slits": [
+          {
+            "layer": 1,
+            "net": "GND",
+            "gap_um": 112.13553108736482,
+            "open_um": 0.6885078140457509,
+            "points_um": [
+              [
+                7319.751291776301,
+                18932.436304755396
+              ],
+              [
+                7424.386578880089,
+                18892.07402058545
+              ]
+            ]
+          }
+        ],
+        "cavities": [],
+        "min_edge_um": 3230.0,
+        "mask_expansions_um": [
+          50
+        ],
+        "min_smd_um": 300,
+        "min_package_gap_um": 515.0
+      },
+      "contract_margins": {
+        "trace_um": 0.0,
+        "clearance_um": 0.0,
+        "finished_um": 100.0
+      },
+      "roundoff_um": 1.1641532182693481e-10,
+      "profile": {
+        "sha256": "4087fe58b0136455c0fe5694ad7812c2ea30c95a61c0e8a73a4f7aab0d78e75c",
+        "stock": {
+          "copper_um": [
+            35,
+            35
+          ],
+          "dielectric_um": [
+            1530
+          ],
+          "finish": "ENIG",
+          "locator": "2 Layer 1.6mm 35µm, Stackup, 2026-03-25",
+          "mask": "both",
+          "material": "variable FR-4",
+          "nominal_board_um": 1600,
+          "rules_locator": "2 Layer 1.6 mm 35 µm ENIG, PCB Dimension, Minimum Copper Features, Via, Minimum Drill Spacing and Soldermask, 2025-07-07",
+          "rules_source": "https://community.aisler.net/t/2-layer-1-6mm-35-m-enig-design-rules/3732",
+          "schema": "SurfaceLaminate/1",
+          "scope": "Nominal artwork. Variable FR-4 stock. Equivalent thickness subtracts both copper foils from the approximate board thickness, excluding surface coatings. Via drill is uncompensated. Bore, plating, aspect, XY, copper and tool tolerances are engineering sensitivity conditions without supplier guarantee. Mask on both faces is a design requirement. No material or impedance qualification.",
+          "screen": {
+            "aspect_limit": 8,
+            "bore_grid_um": 50,
+            "edge_loss_um": 15,
+            "finished_minus_um": 76,
+            "minimum_finished_um": 250,
+            "nominal_plate_um": 20,
+            "nominal_tool_ring_min_um": 127,
+            "thickness_plus_pct": 10
+          },
+          "source": "https://community.aisler.net/t/2-layer-1-6mm-35-m/5571",
+          "supplier": {
+            "dam_min_um": 100,
+            "drill_spacing_min_um": 300,
+            "edge_min_um": 300,
+            "gap_min_um": 125,
+            "line_min_um": 125,
+            "size_gt_um": 10000,
+            "size_max_um": 500000,
+            "smd_min_um": 200,
+            "suggested_expansion_um": 50,
+            "via_annulus_min_um": 100,
+            "via_tool_um": [
+              250,
+              450
+            ]
+          },
+          "vendor": "AISLER"
+        }
+      },
+      "declared_margins": {
+        "trace_um": 0.0,
+        "copper_um": 0.0,
+        "edge_um": 2930.0,
+        "foreign_um": 64.0990257669732,
+        "mask_dam_um": 0.0,
+        "paste_gap_um": 200.0,
+        "body_um": 515.0,
+        "other_mask_to_tool_um": 259.3416490252569,
+        "opening_over_tool_um": 130.0,
+        "opening_inside_land_um": 45.0,
+        "via_land_other_mask_um": 4.341649025256913,
+        "pth_tool_um": 520,
+        "pth_annulus_um": 170.0,
+        "tool_um": 60,
+        "annulus_um": 75.0,
+        "drill_pair_um": 240.37626796904055,
+        "smd_um": 100
+      },
+      "additional_pressure_margins": {
+        "retained_tool_ring_um": 1.789321881345245,
+        "retained_bore_ring_um": 21.289321881345245,
+        "finished_um": 24,
+        "drill_pair_um": 143.95491173173104,
+        "drill_foreign_um": 71.78932188134524,
+        "registration_um": 28.786796564403573,
+        "other_mask_to_tool_um": 149.91776747100573,
+        "opening_over_tool_um": 0.5761184457488184,
+        "opening_inside_land_um": 23.786796564403573,
+        "supplier_drill_pair_um": 23.954911731731045
+      },
+      "sensitivity": "Nominal geometry, tool +75, finished +/-76, drill shift 50 per axis and radial loss 15 um. Stress values alone are not supplier specifications.",
+      "paired_copper": [
+        {
+          "layers": [
+            1,
+            2
+          ],
+          "absolute_pp": 2.687613945110693,
+          "relative_to_max_pct": 70.8572158053168
+        }
+      ],
+      "minimum_stencil_ratio_110um_with_10um_edge_loss": 1.0286425902864258,
+      "lead_annulus": {
+        "count": 14,
+        "fit_verified": false,
+        "scope": "Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
+        "by_terminal": {
+          "debug_J2.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.5": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.6": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          }
+        }
+      }
+    }
+  },
+  "updated": {
+    "revision": "5e52192ed0b91c205b339f8190da496f9595a1fd7b4650e02f6881af907f249b",
+    "M09": {
+      "status": "PASS",
+      "failures": [],
+      "gaps": [],
+      "geometry": {
+        "min_trace_um": 150,
+        "min_copper_um": 150.0,
+        "worst_copper": [
+          150.0,
+          1,
+          "A",
+          "GND"
+        ],
+        "minimum_net_margin_um": 0.0,
+        "mask_foreign_clear_um": 84.0990257669732,
+        "worst_mask": [
+          84.0990257669732,
+          1,
+          "cpu_C2.1",
+          "NRST"
+        ],
+        "hole_gap_um": 540.3762679690406,
+        "min_via_land_to_other_mask_um": 104.34164902525691,
+        "min_tent_clear_um": 279.3416490252569,
+        "drill_foreign_clear_um": 330.0,
+        "open_slits": [],
+        "cavities": [],
+        "min_edge_um": 3230.0,
+        "mask_expansions_um": [
+          50
+        ],
+        "min_smd_um": 300,
+        "min_package_gap_um": 515.0
+      },
+      "contract_margins": {
+        "trace_um": 0.0,
+        "clearance_um": 0.0,
+        "finished_um": 100.0
+      },
+      "roundoff_um": 1.1641532182693481e-10,
+      "profile": {
+        "sha256": "4087fe58b0136455c0fe5694ad7812c2ea30c95a61c0e8a73a4f7aab0d78e75c",
+        "stock": {
+          "copper_um": [
+            35,
+            35
+          ],
+          "dielectric_um": [
+            1530
+          ],
+          "finish": "ENIG",
+          "locator": "2 Layer 1.6mm 35µm, Stackup, 2026-03-25",
+          "mask": "both",
+          "material": "variable FR-4",
+          "nominal_board_um": 1600,
+          "rules_locator": "2 Layer 1.6 mm 35 µm ENIG, PCB Dimension, Minimum Copper Features, Via, Minimum Drill Spacing and Soldermask, 2025-07-07",
+          "rules_source": "https://community.aisler.net/t/2-layer-1-6mm-35-m-enig-design-rules/3732",
+          "schema": "SurfaceLaminate/1",
+          "scope": "Nominal artwork. Variable FR-4 stock. Equivalent thickness subtracts both copper foils from the approximate board thickness, excluding surface coatings. Via drill is uncompensated. Bore, plating, aspect, XY, copper and tool tolerances are engineering sensitivity conditions without supplier guarantee. Mask on both faces is a design requirement. No material or impedance qualification.",
+          "screen": {
+            "aspect_limit": 8,
+            "bore_grid_um": 50,
+            "edge_loss_um": 15,
+            "finished_minus_um": 76,
+            "minimum_finished_um": 250,
+            "nominal_plate_um": 20,
+            "nominal_tool_ring_min_um": 127,
+            "thickness_plus_pct": 10
+          },
+          "source": "https://community.aisler.net/t/2-layer-1-6mm-35-m/5571",
+          "supplier": {
+            "dam_min_um": 100,
+            "drill_spacing_min_um": 300,
+            "edge_min_um": 300,
+            "gap_min_um": 125,
+            "line_min_um": 125,
+            "size_gt_um": 10000,
+            "size_max_um": 500000,
+            "smd_min_um": 200,
+            "suggested_expansion_um": 50,
+            "via_annulus_min_um": 100,
+            "via_tool_um": [
+              250,
+              450
+            ]
+          },
+          "vendor": "AISLER"
+        }
+      },
+      "declared_margins": {
+        "trace_um": 0.0,
+        "copper_um": 0.0,
+        "edge_um": 2930.0,
+        "foreign_um": 64.0990257669732,
+        "mask_dam_um": 0.0,
+        "paste_gap_um": 200.0,
+        "body_um": 515.0,
+        "other_mask_to_tool_um": 259.3416490252569,
+        "opening_over_tool_um": 130.0,
+        "opening_inside_land_um": 45.0,
+        "via_land_other_mask_um": 4.341649025256913,
+        "pth_tool_um": 520,
+        "pth_annulus_um": 170.0,
+        "tool_um": 60,
+        "annulus_um": 75.0,
+        "drill_pair_um": 240.37626796904055,
+        "smd_um": 100
+      },
+      "additional_pressure_margins": {
+        "retained_tool_ring_um": 1.789321881345245,
+        "retained_bore_ring_um": 21.289321881345245,
+        "finished_um": 24,
+        "drill_pair_um": 143.95491173173104,
+        "drill_foreign_um": 71.78932188134524,
+        "registration_um": 28.786796564403573,
+        "other_mask_to_tool_um": 149.91776747100573,
+        "opening_over_tool_um": 0.5761184457488184,
+        "opening_inside_land_um": 23.786796564403573,
+        "supplier_drill_pair_um": 23.954911731731045
+      },
+      "sensitivity": "Nominal geometry, tool +75, finished +/-76, drill shift 50 per axis and radial loss 15 um. Stress values alone are not supplier specifications.",
+      "paired_copper": [
+        {
+          "layers": [
+            1,
+            2
+          ],
+          "absolute_pp": 2.688103311901377,
+          "relative_to_max_pct": 70.86097527601054
+        }
+      ],
+      "minimum_stencil_ratio_110um_with_10um_edge_loss": 1.0286425902864258,
+      "lead_annulus": {
+        "count": 14,
+        "fit_verified": false,
+        "scope": "Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
+        "by_terminal": {
+          "debug_J2.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.5": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "debug_J2.6": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "phy_J3.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.1": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.2": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.3": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          },
+          "power_J1.4": {
+            "nominal_margin_um": 320.0,
+            "pressure_margin_um": 196.78932188134524
+          }
+        }
+      }
+    }
+  }
+}

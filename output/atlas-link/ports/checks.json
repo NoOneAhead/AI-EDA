@@ -1,0 +1,622 @@
+{
+  "old": [
+    {
+      "name": "atlas/biased/cold",
+      "revision": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/biased/edit/cold",
+      "revision": "ab3cdfc9505cb19aab26ff673ca07a54003ed9f4863d92cc6b2c01555e1f677b",
+      "entries": 21,
+      "same": false,
+      "receipt": false
+    },
+    {
+      "name": "atlas/biased/package",
+      "revision": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/capture/cold",
+      "revision": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "entries": 24,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/capture/package",
+      "revision": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "entries": 24,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/cold",
+      "revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/edit/cold",
+      "revision": "00e817f4fca42cc1fb8f269d7049a29cef3ed951fe67a6c9c68991443ae1981b",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/package",
+      "revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/cold",
+      "revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/edit/cold",
+      "revision": "6d70d0825bb8090f29ea4a6cf6b9f5a872426eb90627c131504faa9c8ffdbdce",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/package",
+      "revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/cold",
+      "revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/edit/cold",
+      "revision": "05c3627eba7f3d99aa858c20db5132b4a5cef1c4181c50050fdcb509e24d8916",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/package",
+      "revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/cold",
+      "revision": "69b901a21fd17660d822e09087393c8f64f1fb3b2bfba843d394c71a24a40916",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/edit/cold",
+      "revision": "fc27804cfdd0025c52782783f7ea0b2eb0eab9004323114a2401690d5b5735a1",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/package",
+      "revision": "69b901a21fd17660d822e09087393c8f64f1fb3b2bfba843d394c71a24a40916",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/node/cold",
+      "revision": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/node/package",
+      "revision": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/service/cold",
+      "revision": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/service/package",
+      "revision": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/shift/edit/cold",
+      "revision": "c6a18d48367693e5ee8752dfe529c09d2e319221de0f2b3f3e0ccbabf61c8bc0",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/cold",
+      "revision": "f2aa62076e0e74396ef12f157cf67c412e1cd29dea2dc03aa883e60dcae8664a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/edit/cold",
+      "revision": "bbf3f036bdaeba9c303eab1f305cd02feb34820d29ed85bdacf9f23cb74a928a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/package",
+      "revision": "f2aa62076e0e74396ef12f157cf67c412e1cd29dea2dc03aa883e60dcae8664a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/cold",
+      "revision": "703ea831ae737527f309faa5f764c865d436d2791922f4a5bfec09e029937e76",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/edit/cold",
+      "revision": "ac20d42ea25b3819dfdb2c92a5da594a182618a3aa5497a2e2de149d7437102a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/package",
+      "revision": "703ea831ae737527f309faa5f764c865d436d2791922f4a5bfec09e029937e76",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/linear/cold",
+      "revision": "2b534be22a608a9c5075e3018d9b28dc7b7d896fa9f373aa0bd3f4c6515fb5f7",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/linear/package",
+      "revision": "2b534be22a608a9c5075e3018d9b28dc7b7d896fa9f373aa0bd3f4c6515fb5f7",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/monitor/cold",
+      "revision": "e92c09d7e02588b2b0bc460f6a355bb42ac7960af4cbd9446bb07206a59f350d",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/monitor/package",
+      "revision": "e92c09d7e02588b2b0bc460f6a355bb42ac7960af4cbd9446bb07206a59f350d",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/shift/edit/cold",
+      "revision": "f0d45d66de36d428bf818c120cc535a77cc4697ecc0641f089609a4449f9ac47",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/linear/cold",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/linear/package",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/shift/edit/cold",
+      "revision": "92e965705ea1dc3b86a0b422f130423fef252517c5fb65ba3aa3b8bcd0e5ce94",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/cold",
+      "revision": "4dd8ab1091fbd28b91c5111e153bc32096bc0240d87e174c9a90f42a484d4f3c",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/edit/cold",
+      "revision": "b5615c397d56f72b39876caa732a59e680a31961d474c8d1098114d19244994b",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/package",
+      "revision": "4dd8ab1091fbd28b91c5111e153bc32096bc0240d87e174c9a90f42a484d4f3c",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    }
+  ],
+  "new": [
+    {
+      "name": "atlas/biased/cold",
+      "revision": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/biased/edit/cold",
+      "revision": "ab3cdfc9505cb19aab26ff673ca07a54003ed9f4863d92cc6b2c01555e1f677b",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/biased/package",
+      "revision": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/capture/cold",
+      "revision": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "entries": 24,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/capture/package",
+      "revision": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "entries": 24,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/cold",
+      "revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/edit/cold",
+      "revision": "00e817f4fca42cc1fb8f269d7049a29cef3ed951fe67a6c9c68991443ae1981b",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_biased/package",
+      "revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/cold",
+      "revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/edit/cold",
+      "revision": "6d70d0825bb8090f29ea4a6cf6b9f5a872426eb90627c131504faa9c8ffdbdce",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_node/package",
+      "revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/cold",
+      "revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/edit/cold",
+      "revision": "05c3627eba7f3d99aa858c20db5132b4a5cef1c4181c50050fdcb509e24d8916",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/foil_service/package",
+      "revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/cold",
+      "revision": "69b901a21fd17660d822e09087393c8f64f1fb3b2bfba843d394c71a24a40916",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/edit/cold",
+      "revision": "fc27804cfdd0025c52782783f7ea0b2eb0eab9004323114a2401690d5b5735a1",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/gateway/package",
+      "revision": "69b901a21fd17660d822e09087393c8f64f1fb3b2bfba843d394c71a24a40916",
+      "entries": 25,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/node/cold",
+      "revision": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/node/package",
+      "revision": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/service/cold",
+      "revision": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/service/package",
+      "revision": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "atlas/shift/edit/cold",
+      "revision": "c6a18d48367693e5ee8752dfe529c09d2e319221de0f2b3f3e0ccbabf61c8bc0",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/biased/cold",
+      "revision": "17d838bfba9da34178b1f602ef58db87b56d1e5bc2bb637e65382d6ad30a0207",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/biased/package",
+      "revision": "17d838bfba9da34178b1f602ef58db87b56d1e5bc2bb637e65382d6ad30a0207",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/filtered/cold",
+      "revision": "5e52192ed0b91c205b339f8190da496f9595a1fd7b4650e02f6881af907f249b",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/filtered/edit/cold",
+      "revision": "4689157563ab9da009d1c1fb33c63d1952dd63cd3454ebde0c7422c28baff2b7",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/filtered/package",
+      "revision": "5e52192ed0b91c205b339f8190da496f9595a1fd7b4650e02f6881af907f249b",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/panel/cold",
+      "revision": "d7765e8eb48559313bb80b9f514c1239d18c3c06e0637ea247b3b99bda671eaf",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/panel/package",
+      "revision": "d7765e8eb48559313bb80b9f514c1239d18c3c06e0637ea247b3b99bda671eaf",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/plain/cold",
+      "revision": "1aeab24717c2b731bb4ae0980bbc59c5e8382084c6774d6040675e15e353c4ed",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/plain/package",
+      "revision": "1aeab24717c2b731bb4ae0980bbc59c5e8382084c6774d6040675e15e353c4ed",
+      "entries": 21,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "key/shift/edit/cold",
+      "revision": "bed8d2f2cad4f617291e18c4a738c5d1a409863cf5c85010357839235de251da",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/cold",
+      "revision": "f2aa62076e0e74396ef12f157cf67c412e1cd29dea2dc03aa883e60dcae8664a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/edit/cold",
+      "revision": "bbf3f036bdaeba9c303eab1f305cd02feb34820d29ed85bdacf9f23cb74a928a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/buffered/package",
+      "revision": "f2aa62076e0e74396ef12f157cf67c412e1cd29dea2dc03aa883e60dcae8664a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/cold",
+      "revision": "703ea831ae737527f309faa5f764c865d436d2791922f4a5bfec09e029937e76",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/edit/cold",
+      "revision": "ac20d42ea25b3819dfdb2c92a5da594a182618a3aa5497a2e2de149d7437102a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/follower/package",
+      "revision": "703ea831ae737527f309faa5f764c865d436d2791922f4a5bfec09e029937e76",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/linear/cold",
+      "revision": "2b534be22a608a9c5075e3018d9b28dc7b7d896fa9f373aa0bd3f4c6515fb5f7",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/linear/package",
+      "revision": "2b534be22a608a9c5075e3018d9b28dc7b7d896fa9f373aa0bd3f4c6515fb5f7",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/monitor/cold",
+      "revision": "e92c09d7e02588b2b0bc460f6a355bb42ac7960af4cbd9446bb07206a59f350d",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/monitor/package",
+      "revision": "e92c09d7e02588b2b0bc460f6a355bb42ac7960af4cbd9446bb07206a59f350d",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "sensing/shift/edit/cold",
+      "revision": "f0d45d66de36d428bf818c120cc535a77cc4697ecc0641f089609a4449f9ac47",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/linear/cold",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/linear/package",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/shift/edit/cold",
+      "revision": "92e965705ea1dc3b86a0b422f130423fef252517c5fb65ba3aa3b8bcd0e5ce94",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/cold",
+      "revision": "4dd8ab1091fbd28b91c5111e153bc32096bc0240d87e174c9a90f42a484d4f3c",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/edit/cold",
+      "revision": "b5615c397d56f72b39876caa732a59e680a31961d474c8d1098114d19244994b",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    },
+    {
+      "name": "twopole/twopole/package",
+      "revision": "4dd8ab1091fbd28b91c5111e153bc32096bc0240d87e174c9a90f42a484d4f3c",
+      "entries": 20,
+      "same": true,
+      "receipt": true
+    }
+  ]
+}

@@ -1,0 +1,335 @@
+{
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "reject": {
+    "id": "36a1cf98a0f4579f54b214c6",
+    "ref": "U12",
+    "against": "line"
+  },
+  "filters": {
+    "limit": 8,
+    "min_coverage": 75,
+    "min_compared": 60,
+    "boundary": true
+  },
+  "sources": {
+    "host": {
+      "id": "a6db0246bce1844b49db913e",
+      "revision": "b03b181fbe3ea7c21387590ca5b7f76935c5c32a",
+      "ref": "U1",
+      "mpn": "STM32F103C8T6",
+      "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+      "pins": [
+        "12",
+        "13",
+        "19",
+        "30",
+        "31"
+      ],
+      "bind": {
+        "/RS485_TX": "TX",
+        "/RS485_RX": "RX",
+        "/RS485_DIR": "DIR",
+        "/UART1_TX": "LOG_TX",
+        "/UART1_RX": "LOG_RX"
+      },
+      "files_sha256": {
+        "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+        "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+        "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+      },
+      "observed_layers": [
+        2
+      ]
+    },
+    "line": {
+      "id": "5297e05cfcd63d8c7537c42f",
+      "revision": "4570b11955a0957dc0e0ecd1e8890fdc64ca5bb9",
+      "ref": "U2",
+      "mpn": "THVD1450DR",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "bind": {
+        "/RS485_TX": "TX",
+        "/RS485_RX": "RX",
+        "/RS485_DE": "DIR",
+        "/BUS_A": "A",
+        "/BUS_B": "B",
+        "GND": "GND",
+        "+3V3": "VCC"
+      },
+      "files_sha256": {
+        "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+        "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+        "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+      },
+      "observed_layers": [
+        2
+      ]
+    },
+    "hold": {
+      "id": "14200788ee1f4fa0a1b92d36",
+      "revision": "92f8d0503134861abd0ee957d3d8ed30b16a0ca4",
+      "ref": "SW1",
+      "mpn": "B3U-1000P",
+      "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "bind": {
+        "GND": "GND",
+        "~{RESET}": "NRST"
+      },
+      "files_sha256": {
+        "board": "f2f11ae00386030d71c1afcbaf40e4df940a12f917420cfc29c80eed87875e3f",
+        "schematic": "7977cbb6d2aa32f2b36d3361767bc905f69aa89f11b3f7d379979a6a4eb378ea",
+        "project": "d3dd5ac5c6f90b4b14837881a68c5189646942e50b51b908deae57baaa9c300e"
+      },
+      "observed_layers": [
+        2
+      ],
+      "offset": 8
+    },
+    "enable": {
+      "id": "a6d74eaf78396f18afa46bcc",
+      "revision": "2e579770d14f6dd5d962c47fa0074208f95eddad",
+      "ref": "SW1",
+      "mpn": "B3U-1000P",
+      "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "bind": {
+        "EN": "NRST",
+        "GND": "GND"
+      },
+      "files_sha256": {
+        "board": "a4a181ced89f603e0b2fcd2f1bd50828030a0abe6e8936b20cf7a589527ae94f",
+        "schematic": "b532b1e749b44e686e9c6bae575c51dd9711ffa28e1a386a56b32c3504c2aca1",
+        "project": "cae87b6b829bb0c8cdf190cf0070d5c763c53d7f2e735549e8c3fe7db5df453a",
+        "hierarchy": "e9679c1b620b51c398d959a8c48ab3ebc7baa2a8a6ab325737d3285a9602e8c8",
+        "anchor_sheet": "972b0ed42207673a916f6a61520ccd64827d342527075fb0e3df0555a6394c8e"
+      },
+      "observed_layers": [
+        4
+      ],
+      "offset": 0,
+      "locator": {
+        "sheet_file": "f4658af179825835f8de3266",
+        "path": "/f09f2a4d-6fe7-5e2c-baa7-62ab75590647/1e8f1a07-367c-5dfe-843e-ce321cd610a7",
+        "uuid": "67f2c5eb-1238-5107-92f4-a2e55de0ef03"
+      }
+    }
+  },
+  "catalog": {
+    "ohm": {
+      "4700": "CRCW08054K70FKEA",
+      "10000": "CRCW080510K0FKEA"
+    },
+    "farad": {
+      "0.0000001": "C2012X7R2A104K125AA",
+      "0.000001": "C2012X7R1C105K125AA"
+    }
+  },
+  "choices": {
+    "serial": {
+      "source": "host",
+      "extend": "cpu",
+      "part": "U1",
+      "mux": [
+        {
+          "kind": "uart",
+          "ports": [
+            "TX",
+            "RX"
+          ],
+          "nets": [
+            "TX",
+            "RX"
+          ]
+        },
+        {
+          "kind": "gpio",
+          "ports": [
+            "IO"
+          ],
+          "nets": [
+            "DIR"
+          ],
+          "role": "output"
+        }
+      ],
+      "providers": {
+        "spi_host": {
+          "ref": "U2",
+          "book": "mixed_spi",
+          "interface": "controller"
+        }
+      }
+    },
+    "interface": {
+      "source": "line",
+      "instance": {
+        "id": "phy",
+        "module": "rs485",
+        "requires": "=1.0.0"
+      },
+      "part": "U3",
+      "verify": {
+        "R7": "R6",
+        "C12": "CB"
+      }
+    },
+    "receiver": {
+      "source": "line",
+      "branch": "R8",
+      "id": "R8"
+    },
+    "high": {
+      "source": "line",
+      "branch": "R9",
+      "id": "R9"
+    },
+    "low": {
+      "source": "line",
+      "branch": "R10",
+      "id": "R10"
+    },
+    "hold": {
+      "source": "hold",
+      "id": "S1"
+    },
+    "hold_pull": {
+      "source": "hold",
+      "id": "R1",
+      "boundary": {
+        "pin": "2",
+        "unit": "ohm",
+        "port": "VCC",
+        "rail_net": "VCC"
+      },
+      "change": "只复用经图板对照的阻值和端点。目标电源来自显式 3.3 V 供电入口。"
+    },
+    "enable": {
+      "source": "enable",
+      "id": "S1"
+    },
+    "enable_pull": {
+      "source": "enable",
+      "id": "R1",
+      "boundary": {
+        "pin": "1",
+        "unit": "ohm",
+        "port": "VCC",
+        "rail_net": "+3V3"
+      },
+      "change": "只复用经图板对照的阻值和端点。目标电源来自显式 3.3 V 供电入口。"
+    },
+    "slow": {
+      "source": "enable",
+      "id": "C1",
+      "branch": {
+        "unit": "farad",
+        "pins": [
+          "1",
+          "2"
+        ]
+      }
+    }
+  },
+  "cases": {
+    "panel": [
+      "enable",
+      "enable_pull",
+      "slow"
+    ],
+    "plain": [
+      "serial",
+      "interface",
+      "receiver",
+      "hold",
+      "hold_pull"
+    ],
+    "filtered": [
+      "serial",
+      "interface",
+      "receiver",
+      "enable",
+      "enable_pull",
+      "slow"
+    ],
+    "biased": [
+      "serial",
+      "interface",
+      "receiver",
+      "enable",
+      "enable_pull",
+      "slow",
+      "high",
+      "low"
+    ]
+  },
+  "bases": {
+    "panel": {
+      "size_mm": [
+        40,
+        28
+      ],
+      "instances": [
+        {
+          "id": "power",
+          "module": "inlet",
+          "requires": "=2.0.0",
+          "bind": {
+            "VIN": "VCC",
+            "GND": "GND"
+          },
+          "params": {
+            "supply": "source(3.3V)"
+          }
+        },
+        {
+          "module": "header",
+          "id": "io",
+          "requires": "=1.0.0",
+          "bind": {
+            "P": "NRST",
+            "Q": "VCC",
+            "GND": "GND"
+          }
+        }
+      ]
+    }
+  },
+  "edit": {
+    "to": "filtered",
+    "from": "plain",
+    "keep_placement": true
+  },
+  "shift": {
+    "id": "R1",
+    "grid_steps": [
+      1,
+      0
+    ],
+    "budget": 3000,
+    "from": "panel"
+  },
+  "limits": [
+    "源板两种常开开关及 R/C 接法，电源网名仅为提示。目标采用本地明示 3.3 V 入口，未继承源板供电能力。",
+    "复位脚的内部上拉、触点弹跳、漏电和按键动作均待实测。串行接口与控制器的限制沿用原联调记录。"
+  ]
+}
