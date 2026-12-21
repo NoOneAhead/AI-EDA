@@ -53,6 +53,9 @@ impl Snapshot {
         let d = &full["design"];
         let review = &full["review"];
         let candidate = &review["candidate"];
+        if !candidate["board"].is_object() {
+            return Err("no physical candidate for pad or power diagnostics".into());
+        }
         let b = Board::compile(parse(&candidate["board"])?, &library()?)?;
         require(
             candidate["key"] == b.key

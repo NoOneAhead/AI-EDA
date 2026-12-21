@@ -12,6 +12,7 @@ pub(super) mod control_route;
 pub(super) mod copper_bridge;
 mod dominator;
 mod electrical;
+pub(in crate::hdi) const SCREEN_PITCH_UM: i32 = 500;
 mod feed;
 pub(super) mod inner_mesh;
 pub(super) mod mixed;

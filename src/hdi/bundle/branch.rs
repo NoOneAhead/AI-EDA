@@ -743,6 +743,16 @@ impl Branch {
 impl Live {
     pub(in crate::hdi) fn request(&mut self, q: &Value) -> V {
         let start = Instant::now();
+        if q["op"] == "review_read" && q.get("select").is_some() {
+            let current = &self.0.as_ref().ok_or("E_PACKAGE no active review")?.current;
+            return readonly::selected::read(
+                q,
+                "review_read",
+                &hash(&current.index.to_string()),
+                &current.index,
+                &current.design,
+            );
+        }
         let command = parse::<Command>(q)?;
         let summarize = matches!(
             command,

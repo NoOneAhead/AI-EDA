@@ -125,7 +125,9 @@ pub(in crate::hdi) fn check_knowledge(v: &Value) -> Res<()> {
     let (data, index) = registry()?;
     let (_, bytes) = Book::document("analog", "AnalogParts/1")?;
     require(
-        v["base_sha256"] == hash(&bytes) && v["index_sha256"] == index,
+        v["base_sha256"] == hash(&bytes)
+            && v["version"] == data.version
+            && v["index_sha256"] == index,
         "analog inputs changed",
     )?;
     for src in data.alternatives {
@@ -257,6 +259,40 @@ fn source_book(src: &Source) -> Res<(Book, Value)> {
     Ok((book, evidence))
 }
 
+/// Project the registered serial converters into the same finite choices
+/// accepted by the module. Package and limits come from the bound books.
+pub(in crate::hdi) fn options(choices: &Value) -> V {
+    let (base, _) = Book::document("analog", "AnalogParts/1")?;
+    let index = registry()?.0;
+    let mut out = json!({});
+    for mpn in parse::<Vec<String>>(choices)? {
+        if mpn == "auto" {
+            continue;
+        }
+        let other;
+        let selected = if base.interfaces["adc"]["mpn"] == mpn {
+            &base
+        } else {
+            let source = index
+                .alternatives
+                .iter()
+                .find(|a| a.mpn == mpn)
+                .ok_or_else(|| format!("E_BOOK missing converter {mpn}"))?;
+            other = source_book(source)?.0;
+            &other
+        };
+        let part = selected.get(&mpn)?;
+        let adc = &selected.interfaces["adc"];
+        require(out.get(&mpn).is_none(), "duplicate converter option")?;
+        out[&mpn] = json!({"package":part.package, "pads":part.pads_um.len(),
+            "spi":carrier::mixed::spi::describe(&mpn)?, "pin_map":adc["pin_map"],
+            "bits":adc["bits"],"sclk_hz":[adc["min_sclk_hz"],adc["max_sclk_hz"]],
+            "frame_clocks":adc["frame_clocks"],"max_sps":adc["max_sps"],
+            "test_ma":adc["iq_test_ma"],"bypass_mpn":adc["bypass_mpn"],"source":part.source});
+    }
+    Ok(out)
+}
+
 pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>) -> V {
     let (mut b, base_bytes) = Book::document("analog", "AnalogParts/1")?;
     let base = text(&b.interfaces["adc"], "mpn")?.to_owned();
@@ -283,7 +319,9 @@ pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>)
     }
     let mut options = vec![(base.clone(), None)];
     let mut names = Set::from([base.clone()]);
-    if pref != base {
+    // An explicit selection is still a registry decision. Bind the index for
+    // the default part too, without opening any unselected alternative book.
+    if pref != base || r.adc_choice.is_some() {
         let (data, digest) = registry()?;
         knowledge["index_sha256"] = json!(digest);
         knowledge["version"] = json!(data.version);
@@ -316,6 +354,22 @@ pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>)
             }
         }
         let spec = &b.interfaces["adc"];
+        if r.embedded && pref != "auto" {
+            let bits = parse::<usize>(&spec["bits"])?;
+            if r.min_bits > bits {
+                return Err(format!(
+                    "E_ADC {mpn} bits={bits} below min_bits={}",
+                    r.min_bits
+                ));
+            }
+            let max = number(spec, "max_sps")?;
+            if r.rate_hz > max {
+                return Err(format!(
+                    "E_ADC {mpn} max_sps={max} below rate_hz={}",
+                    r.rate_hz
+                ));
+            }
+        }
         let Some(ma) = spec["iq_test_ma"].as_f64().filter(|v| *v > 0.) else {
             if pref != "auto" {
                 return Err("E_ADC missing or invalid iq_test_ma".into());
@@ -348,7 +402,9 @@ pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>)
                     winner = Some(result)
                 }
             }
-            Err(e) if pref == "auto" => {
+            // Embedded requests can try another divider for the same part.
+            // A failed timing point never authorizes substitution.
+            Err(e) if pref == "auto" || r.embedded => {
                 rows.push(json!({"mpn":mpn,"ok":false,"status":"rejected","error":e}))
             }
             Err(e) => return Err(e),

@@ -1,0 +1,2077 @@
+[
+  {
+    "number": 0,
+    "kind": "setup",
+    "method": "initialize",
+    "seconds": 0.0041034999885596335,
+    "request": {
+      "bytes": 160,
+      "tokens": 47,
+      "sha256": "4160bb0c85d6d2ab74e67570cb72ebb614ccb814619897344b197c92f3072668"
+    },
+    "reply": {
+      "bytes": 144,
+      "tokens": 50,
+      "sha256": "623018c130e50125b06345ebcdb6d8ea2ad64202ab1c54fc5d454cf84e6f1a7b"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4878336,
+    "peak_rss_session": 4878336
+  },
+  {
+    "number": 1,
+    "kind": "setup",
+    "method": "notifications/initialized",
+    "seconds": 1.1599971912801266e-05,
+    "request": {
+      "bytes": 67,
+      "tokens": 18,
+      "sha256": "450e643eb7e4b12bdbc1751b4260b4d00fff686b36f67d6bbea0b22c897bed56"
+    },
+    "reply": {
+      "bytes": 0,
+      "tokens": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4878336,
+    "peak_rss_session": 4878336
+  },
+  {
+    "number": 2,
+    "kind": "setup",
+    "method": "tools/list",
+    "seconds": 0.00027680001221597195,
+    "request": {
+      "bytes": 59,
+      "tokens": 21,
+      "sha256": "28b5f9a3689c070645f9fef19142be09f35b0446ec9fd757d124b0dc5b4b6ee7"
+    },
+    "reply": {
+      "bytes": 6734,
+      "tokens": 1608,
+      "sha256": "603b8124d3060ff94f353af9a18c4c5d6210598528727b203d3112138df42ce3"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 5009408,
+    "peak_rss_session": 5083136
+  },
+  {
+    "number": 3,
+    "kind": "negative",
+    "method": "tools/call",
+    "seconds": 0.22389969998039305,
+    "request": {
+      "bytes": 1801,
+      "tokens": 631,
+      "sha256": "86289595e2d84424adfc208d59afb113647765e48fec23131adbe9b49e5da3cd"
+    },
+    "reply": {
+      "bytes": 590,
+      "tokens": 145,
+      "sha256": "9a49d945eaac77a64b767d3715b570c5cc98b68a76434ba53b882f32a9e9de02"
+    },
+    "error": false,
+    "cpu_s": 0.09375,
+    "rss_after": 8949760,
+    "peak_rss_session": 10743808,
+    "tool": "inspect",
+    "input": {
+      "bytes": 1744,
+      "tokens": 612,
+      "sha256": "57036096fdb3de9c367f7d444f304775d131aeea471cf2098c1d1e200d6823e4"
+    },
+    "output": {
+      "bytes": 446,
+      "tokens": 114,
+      "sha256": "0f67484ee32b16e94647f2c38aa78fd213b89730df87e459de9b759ad0e73d4f"
+    }
+  },
+  {
+    "number": 4,
+    "kind": "negative",
+    "method": "tools/call",
+    "seconds": 0.18323979998240247,
+    "request": {
+      "bytes": 1803,
+      "tokens": 631,
+      "sha256": "082894ecfe6aeb371b3f5134bfa917136036dc500db2e56784848ca9c3791ad8"
+    },
+    "reply": {
+      "bytes": 601,
+      "tokens": 150,
+      "sha256": "13ee9dd683caab28a717f3286d39e754998a8a5ab4bc1fd6c4274d8fff8bb531"
+    },
+    "error": false,
+    "cpu_s": 0.109375,
+    "rss_after": 9216000,
+    "peak_rss_session": 11026432,
+    "tool": "inspect",
+    "input": {
+      "bytes": 1746,
+      "tokens": 612,
+      "sha256": "9f80fefe6fb7a1332633b93d55ac1ca69c100f55c43a2a7cbbd4ac61e2dd393f"
+    },
+    "output": {
+      "bytes": 457,
+      "tokens": 119,
+      "sha256": "4a344d16c1099fcf4b441b036b90cdb8106e534d838fa474505ceecbc4ba2466"
+    }
+  },
+  {
+    "number": 5,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 67.06551280000713,
+    "request": {
+      "bytes": 1832,
+      "tokens": 639,
+      "sha256": "f46719d54a70e0472b442aabc1c40100248d8804990c44f4d26ba3dd28a2ce4d"
+    },
+    "reply": {
+      "bytes": 1203,
+      "tokens": 387,
+      "sha256": "be3cb5b6538d74a231240134c3b82a426e5b83cd826cc38732aff8c21874b2a0"
+    },
+    "error": false,
+    "cpu_s": 104.171875,
+    "rss_after": 27951104,
+    "peak_rss_session": 213278720,
+    "tool": "inspect",
+    "input": {
+      "bytes": 1775,
+      "tokens": 619,
+      "sha256": "a0e575bbc484d813bddb3eb71a57f3862f088da77c5cf91904f6dbedcba86d1a"
+    },
+    "output": {
+      "bytes": 1013,
+      "tokens": 351,
+      "sha256": "ed4000953c171e4b53944d057eb42aa0677bb356b6e79755335a43e8fc8ac530"
+    }
+  },
+  {
+    "number": 6,
+    "kind": "audit",
+    "method": "tools/call",
+    "seconds": 0.0005579999997280538,
+    "request": {
+      "bytes": 293,
+      "tokens": 122,
+      "sha256": "8bfcf98adbc59009d15bc3323c8af46b4e9651b60f8922c5e2aed3182466d4bc"
+    },
+    "reply": {
+      "bytes": 1437,
+      "tokens": 550,
+      "sha256": "fc85a8e222cf603485a9d3d924cbfd45587035b05687dc0282ffd7ce6ac370fc"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 27967488,
+    "peak_rss_session": 213278720,
+    "tool": "inspect",
+    "input": {
+      "bytes": 236,
+      "tokens": 103,
+      "sha256": "568864671324d398b57d887f790a4d540ddeb0605c728d47574d1407b939a068"
+    },
+    "output": {
+      "bytes": 1245,
+      "tokens": 516,
+      "sha256": "8a53cfbd51be6475a635cd97f13fc6dc5e74421d09f95743ad53e347d9dff8df"
+    }
+  },
+  {
+    "number": 7,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.0005291999550536275,
+    "request": {
+      "bytes": 497,
+      "tokens": 182,
+      "sha256": "30e9fbe63a7d4ed93164e836e87ae2e86921f389e2441d3807832449f1ded2bf"
+    },
+    "reply": {
+      "bytes": 2981,
+      "tokens": 1084,
+      "sha256": "b77a657c683fa9a77d1db68969f381d83be94bf328d6dbc3ddfca89bbcaedd25"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 27996160,
+    "peak_rss_session": 213278720,
+    "tool": "inspect",
+    "input": {
+      "bytes": 440,
+      "tokens": 162,
+      "sha256": "f2c78345f222d1a2d9d7dafab98c474b80a3264ec8f4943de6db531585384aab"
+    },
+    "output": {
+      "bytes": 2523,
+      "tokens": 1001,
+      "sha256": "4061d7526ed7969dd2b8fb129dc989d96efdea74cd499a1545dd909b79525cb6"
+    }
+  },
+  {
+    "number": 8,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 33.946429800009355,
+    "request": {
+      "bytes": 314,
+      "tokens": 110,
+      "sha256": "b69f17d1e9988e5daacf4a59f71add57ec9913c7b2a2ebdecab1e0fd4ad4c4bb"
+    },
+    "reply": {
+      "bytes": 1922,
+      "tokens": 620,
+      "sha256": "bcd0ac7d6a477b9c87a4858dfc2a1d1aba0729ecb693ef551ebe38e6a2fba438"
+    },
+    "error": false,
+    "cpu_s": 66.140625,
+    "rss_after": 37052416,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 257,
+      "tokens": 91,
+      "sha256": "e1e0eb75a580712e4aae620b9222d485a27ad38af5b4dcca2d20fef5b227d76a"
+    },
+    "output": {
+      "bytes": 1658,
+      "tokens": 580,
+      "sha256": "c4b11babd63ab6e00ae4efacef45479210c083c394d66e3d1322826b1761a4f3"
+    }
+  },
+  {
+    "number": 9,
+    "kind": "audit",
+    "method": "tools/call",
+    "seconds": 0.0003341999836266041,
+    "request": {
+      "bytes": 293,
+      "tokens": 119,
+      "sha256": "84582d0c47c5d8558ec5c968fa7741719e787fbc1e7af5fd168b5e089a1d25b6"
+    },
+    "reply": {
+      "bytes": 3539,
+      "tokens": 1196,
+      "sha256": "be4af48a186a594151940210e9839a7350145c65fa5938f917f170635d7e10dd"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37052416,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 236,
+      "tokens": 100,
+      "sha256": "350f023bc70bdc7f9f1cdfd1d767b9707ddff13fa1797aad0333ef43ffca1a08"
+    },
+    "output": {
+      "bytes": 3127,
+      "tokens": 1144,
+      "sha256": "98be72ec8558c857d2aef9c83264e1a053874de0726cfc80c6ad061455b8980e"
+    }
+  },
+  {
+    "number": 10,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.30037070001708344,
+    "request": {
+      "bytes": 378,
+      "tokens": 147,
+      "sha256": "6043388cdf5870c2124ccd3e43dbc1bf591480dbd204df69a0e9a60c0ecf3a58"
+    },
+    "reply": {
+      "bytes": 1457,
+      "tokens": 489,
+      "sha256": "520930bcc70e712d82215b67a19e598906f3b6f1168d5ecbd990011a13038e34"
+    },
+    "error": false,
+    "cpu_s": 0.296875,
+    "rss_after": 37199872,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 320,
+      "tokens": 127,
+      "sha256": "bde8cf951155ed4edbd111667e97656a2f9e50e3b53ed3aa9869ce8f9c251a99"
+    },
+    "output": {
+      "bytes": 1246,
+      "tokens": 452,
+      "sha256": "d6cfbf9d32cac7d1fcdabef64fe4c38fe1649109b1577d3dbb13a93220a1cb90"
+    }
+  },
+  {
+    "number": 11,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0008771999855525792,
+    "request": {
+      "bytes": 233,
+      "tokens": 84,
+      "sha256": "56cf1142ecf8e95f1ecb3a79c51c7c82915bc3d94f27b08f744fabdf0b6756ff"
+    },
+    "reply": {
+      "bytes": 29433,
+      "tokens": 9888,
+      "sha256": "443456ba18875da06ed31a9043afde93687007441e28c35d56dcaaabaa0a2a83"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37208064,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 65,
+      "sha256": "2e6aa1f13f889b70d6e106eb69bfd564a327e88501c8906ee9de862c87480791"
+    },
+    "output": {
+      "bytes": 25938,
+      "tokens": 9525,
+      "sha256": "6ebc269348953f4ce25f1e245b0aba88004a1af5d77db825bb75cea327cddcda"
+    }
+  },
+  {
+    "number": 12,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00045250001130625606,
+    "request": {
+      "bytes": 234,
+      "tokens": 84,
+      "sha256": "1f49ce6f8964f5da5c6fc06d8372644862e2173be45a898376bdb45a6b486804"
+    },
+    "reply": {
+      "bytes": 27498,
+      "tokens": 12427,
+      "sha256": "a9ad58d39c68d088bdcf21197a91316ed1f2a848f58c23b1450bb24f9a3a5215"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37212160,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 65,
+      "sha256": "e6834da1c4a67d916206d75e34970a6c0bafae6b7784244671468a8dd5b622a9"
+    },
+    "output": {
+      "bytes": 20395,
+      "tokens": 7642,
+      "sha256": "0bb08124890d1a8ef1af8126f92e48d3524f42c7aed2d1cc6d63e03c9f6bd189"
+    }
+  },
+  {
+    "number": 13,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0007150999736040831,
+    "request": {
+      "bytes": 233,
+      "tokens": 84,
+      "sha256": "8b92b486f44e45b3c3ffadf603e9c385cffb301c7b9ab7e725fa7cfe284c14a6"
+    },
+    "reply": {
+      "bytes": 50946,
+      "tokens": 21288,
+      "sha256": "d07303b2c7452257bb4d32b9fa9fc252d3b49565f1b099ba6399d245f09f5f52"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 65,
+      "sha256": "8389077cae1f73085c43a8e6420125e946d929df28d0017fd99825d677699d4f"
+    },
+    "output": {
+      "bytes": 41622,
+      "tokens": 13884,
+      "sha256": "169bb07c703c72d0e3be303368096780340201ef4a11cffb6d2a16d07d539982"
+    }
+  },
+  {
+    "number": 14,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0002528000040911138,
+    "request": {
+      "bytes": 232,
+      "tokens": 86,
+      "sha256": "20b1abcfd5fc68354f9bb5dc4bc51e6b09272833dee89c4ec5df372e55b263fe"
+    },
+    "reply": {
+      "bytes": 2044,
+      "tokens": 1023,
+      "sha256": "799a2a9982cae985d847a60c554a3ee9e0cadeafa5e78962e6fadb029a80b2a4"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 67,
+      "sha256": "04df711f51886d635366974ced1dca65dff0f1c03919dd759c0f037e601df31a"
+    },
+    "output": {
+      "bytes": 1847,
+      "tokens": 941,
+      "sha256": "ca217f7d5b7af77e27fc320e5f522688cc530fb1365d184033d48a578a9fa963"
+    }
+  },
+  {
+    "number": 15,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0007270000060088933,
+    "request": {
+      "bytes": 231,
+      "tokens": 87,
+      "sha256": "5cc0fa94438c73627f20b4cdacba98008bf3b2ad085e8a32ed0d6942d8cb8eba"
+    },
+    "reply": {
+      "bytes": 28703,
+      "tokens": 15703,
+      "sha256": "b9dfa7a73d2c19f417b705ff9cb9ab0157385a387175a2132c733ef71cd5071c"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 68,
+      "sha256": "aeba2dff9e0fd69ff6f50a866453141df966ec803addaf70937abce67dec9d8b"
+    },
+    "output": {
+      "bytes": 27009,
+      "tokens": 14124,
+      "sha256": "6f276e37dc0bb66e4f97bc00fdbc710ae3db0ce83e7052f15645359599707cfe"
+    }
+  },
+  {
+    "number": 16,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00025889999233186245,
+    "request": {
+      "bytes": 231,
+      "tokens": 87,
+      "sha256": "f1091d2c016700fbd3db5357c048a9110226a6b59df0cdb0534c21d0d778f24a"
+    },
+    "reply": {
+      "bytes": 6324,
+      "tokens": 3413,
+      "sha256": "8935f53f7bd2da4a7df8751446081b76a39694d413a5ad25663048f14c2c50ff"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 68,
+      "sha256": "de85b8fdb1b0799959e200763509fc31b839fc2a5e3936108f3d919534ecfc7f"
+    },
+    "output": {
+      "bytes": 5837,
+      "tokens": 3041,
+      "sha256": "e2ecf69097add966210ad38e3ebc9a5c04df4c663cefec3a8e639e0a5afb681f"
+    }
+  },
+  {
+    "number": 17,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00019760004943236709,
+    "request": {
+      "bytes": 231,
+      "tokens": 87,
+      "sha256": "6b0dece8e7df8e12b1506432bc05526a0a6b0f0fd48a5d7e5278d3052547a10c"
+    },
+    "reply": {
+      "bytes": 7087,
+      "tokens": 3850,
+      "sha256": "8ca367425572066315d932f6e8e53f6f9f4add76a0e55d426f8148dbd088856a"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 68,
+      "sha256": "a922911889fc37f230493e82e18485c4deae050af4ebe7bbc9b5946c488f0881"
+    },
+    "output": {
+      "bytes": 6552,
+      "tokens": 3430,
+      "sha256": "db38378b55164e896cf73398454f56ab7770386bb17262074547dad98952be3c"
+    }
+  },
+  {
+    "number": 18,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00023259996669366956,
+    "request": {
+      "bytes": 231,
+      "tokens": 87,
+      "sha256": "80f579aed832a6e73d7014c2052e4c9d07bb7717b98bef1c625ed84d167f639c"
+    },
+    "reply": {
+      "bytes": 8247,
+      "tokens": 4426,
+      "sha256": "577601e6d3c9a533ee2d6bcfa343a7b9e8d21960f5ad5e27c7b62acb73d7b0ff"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 68,
+      "sha256": "01714705e800dab7446effadd1380360d4523c9d9e3344a3d92c64944371e9b0"
+    },
+    "output": {
+      "bytes": 7678,
+      "tokens": 3972,
+      "sha256": "44a534909cbd6880e6c4c3352f69653d89ca4dc752b01120a7ca1971f5f2d1ae"
+    }
+  },
+  {
+    "number": 19,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00022300001000985503,
+    "request": {
+      "bytes": 234,
+      "tokens": 88,
+      "sha256": "e7b5f1a95aa8eeb77630c2ea4f9de60c190a4f0ea4db650989560b58a5e28ec7"
+    },
+    "reply": {
+      "bytes": 7281,
+      "tokens": 3983,
+      "sha256": "139f0d050c3d3c555c2e5674120a060177a2a0d64c58f759abce9b973b9f007e"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 69,
+      "sha256": "ec0fe70ec455c5049c20131d83f5cc8e6cacc27ec968429a4b5b668596608f4c"
+    },
+    "output": {
+      "bytes": 6742,
+      "tokens": 3559,
+      "sha256": "18cd9c0aa731b61e9ec985f289b2888457f1aac64461cf5ca3eb53e6be955613"
+    }
+  },
+  {
+    "number": 20,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0002332000294700265,
+    "request": {
+      "bytes": 234,
+      "tokens": 88,
+      "sha256": "b1b44c80fdc4d480ce8723b74f574e13b8e4b15357af72a0621f394a5e37b19e"
+    },
+    "reply": {
+      "bytes": 1772,
+      "tokens": 847,
+      "sha256": "c285de54048f3866bedd37d87a7eaf51798fc114baa6e28f4ceabc99f032a417"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 69,
+      "sha256": "5cd02e76ba15969b083a8f94ee2e0b2dcc191a5d66cc14c8bd1094de39950903"
+    },
+    "output": {
+      "bytes": 1570,
+      "tokens": 760,
+      "sha256": "47ff3c10dd82a9b350c04c398c7bf656a0ed9e6b2ff512ffadb2a66382aa74e4"
+    }
+  },
+  {
+    "number": 21,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00017660000594332814,
+    "request": {
+      "bytes": 236,
+      "tokens": 87,
+      "sha256": "486e887fa5c6bd3d4725ecc66be076fa05ef8d12df05654dc11dab7b24f60651"
+    },
+    "reply": {
+      "bytes": 1171,
+      "tokens": 508,
+      "sha256": "3e5a63f43a119863c3b3ba9f98b2ff1d259c1908f2e95aa7c50e6ab0f05b65b6"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 178,
+      "tokens": 68,
+      "sha256": "ac2dcee2e8632a7293df785dd05bcc068cbc5f89a032248cba429741682606d8"
+    },
+    "output": {
+      "bytes": 1006,
+      "tokens": 458,
+      "sha256": "9726b7b6b3a47f88ee02a6feb512eb2f8d8705042fb71430147bee62cebac894"
+    }
+  },
+  {
+    "number": 22,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00010920001659542322,
+    "request": {
+      "bytes": 238,
+      "tokens": 91,
+      "sha256": "520325a30e9f40e19168c26d5230aab129c77aa70286932813e80a267a999fa9"
+    },
+    "reply": {
+      "bytes": 2742,
+      "tokens": 1432,
+      "sha256": "a4f45c89e95450430dffb607d53bd66e3a7b1753dbe6b1ae4d67cc1f0d0d6345"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 72,
+      "sha256": "2a87a230c0d1ffe20d916d3e7fcc229495f57bf704d231277acb7551a75a99a2"
+    },
+    "output": {
+      "bytes": 2482,
+      "tokens": 1287,
+      "sha256": "b05f4a29115d570660b914f2d150079ab30e85916d51243c356854ddd6431810"
+    }
+  },
+  {
+    "number": 23,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003220000071451068,
+    "request": {
+      "bytes": 235,
+      "tokens": 88,
+      "sha256": "1d10d46b752967675be4c4ba8c160c3be7123c87513d1b59e133dcbd86f7a1eb"
+    },
+    "reply": {
+      "bytes": 6489,
+      "tokens": 3525,
+      "sha256": "ca4f7e26b6450b90c474f393bd486f27400b74a34a1cf9d2d62c5c8b94607c25"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 69,
+      "sha256": "659c40f3db96db2d18b2646aa258bfed0fbaa842fd344869726c51e65292130d"
+    },
+    "output": {
+      "bytes": 6000,
+      "tokens": 3151,
+      "sha256": "6e91bab1a3b101cd5e7822e457ee243b6323433b87cacda0dcb42bacc192ced2"
+    }
+  },
+  {
+    "number": 24,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0002204999909736216,
+    "request": {
+      "bytes": 235,
+      "tokens": 88,
+      "sha256": "c129ef4e93238f984451a96cd89302275b72f4bb4b9335e95994c01042d54ef8"
+    },
+    "reply": {
+      "bytes": 981,
+      "tokens": 389,
+      "sha256": "e9acd8abb2b7cefe98e5f8be73537c759f665f8313e0df251c2007be68e52372"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 69,
+      "sha256": "c2f68dbe7fe2533ff5f3d6d64af4b2d85f45c62ea0c7196cc8901d1f179938e9"
+    },
+    "output": {
+      "bytes": 829,
+      "tokens": 352,
+      "sha256": "f09605ba7665f1c7ceb0c1d2997db9738172c972cb07e1aa448ee71b69c9bb59"
+    }
+  },
+  {
+    "number": 25,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00015219999477267265,
+    "request": {
+      "bytes": 238,
+      "tokens": 86,
+      "sha256": "01d8ecf99f25732f3b036abc39931b3687a8e020683071f7a709a6b7eee06a90"
+    },
+    "reply": {
+      "bytes": 2117,
+      "tokens": 989,
+      "sha256": "8554c6dfbd48fb6e8e12313559c8a74485cb25b8ee80eb28a9bbcd2b0cf4cf6e"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 67,
+      "sha256": "e97162c68a74364679816b827f83f50244db79a283d0289876d3ffe6a0b2d2a7"
+    },
+    "output": {
+      "bytes": 1866,
+      "tokens": 878,
+      "sha256": "16fb12360ca2af813cbf5e79062592a5981695d10bc1414fe4e8d1a20928248e"
+    }
+  },
+  {
+    "number": 26,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00019290001364424825,
+    "request": {
+      "bytes": 238,
+      "tokens": 86,
+      "sha256": "c2add7d0d7039ca9a6a67830bab0b088ff2e999d34c30a122627302436f5c6af"
+    },
+    "reply": {
+      "bytes": 2099,
+      "tokens": 1006,
+      "sha256": "afb4393f33934369c12b0c8f4f43f5319c9528c9eb55d432b65392c4731d8b82"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 67,
+      "sha256": "8f8adf3b64cf722a4085cfb9e0f5941f3eba883a23e507df7a629c8dce945f5c"
+    },
+    "output": {
+      "bytes": 1902,
+      "tokens": 924,
+      "sha256": "b4b22817f08197e12667ccd45868329df2ec9007653fbd4ea205307b3e1474ee"
+    }
+  },
+  {
+    "number": 27,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0008936000522226095,
+    "request": {
+      "bytes": 237,
+      "tokens": 85,
+      "sha256": "f5e2b9cad9fdc47ae06dbc6d431cc7aa78f8711579e8e665ee041be31f331678"
+    },
+    "reply": {
+      "bytes": 51982,
+      "tokens": 20109,
+      "sha256": "4332394770680645a8e804ed9fc6e255a1766a635c8ad076f390e9af5af7cab3"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37216256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 179,
+      "tokens": 66,
+      "sha256": "69af8b0ea350f4a4801964c6b402408577df6b0fccc1d979481eed360f8499e5"
+    },
+    "output": {
+      "bytes": 41331,
+      "tokens": 12517,
+      "sha256": "2f25ecdf681442ee77ae836558d76fd180aa334bcd5ad5aec52dd1fe85c6469a"
+    }
+  },
+  {
+    "number": 28,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0025948999682441354,
+    "request": {
+      "bytes": 232,
+      "tokens": 84,
+      "sha256": "67452f06a9524014c66de7296b1cebb0c2c75117877d3a4d05b83cda584ec5a7"
+    },
+    "reply": {
+      "bytes": 190887,
+      "tokens": 81081,
+      "sha256": "c6748f9b12b352195a89417be1f34e44e10879b0d01eed7b18b9048dde211a6c"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37466112,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 65,
+      "sha256": "3de83e9b83bfbe2797bc46fa59683e07c44854d80e76b1b1a42cbd8db1e94a98"
+    },
+    "output": {
+      "bytes": 157952,
+      "tokens": 58555,
+      "sha256": "d0e1f2f56d1f300842119b7e008c253ba82245173dd7357ef5c7eccc39371790"
+    }
+  },
+  {
+    "number": 29,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0006104999920353293,
+    "request": {
+      "bytes": 233,
+      "tokens": 86,
+      "sha256": "9cd8024764b4d1909d3c6cd2f2727e9ed1c708bdbfccb914e160027565b209f8"
+    },
+    "reply": {
+      "bytes": 87605,
+      "tokens": 31393,
+      "sha256": "3b1ba9a37501bc32e45ce1b0269d781ea33bc759cbbec09739c9e6e8b1df503a"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37482496,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 67,
+      "sha256": "346963e4c0244cf8514c72af1ac33939ef0394f5eb46b2012a0291c954ed8d31"
+    },
+    "output": {
+      "bytes": 87457,
+      "tokens": 31360,
+      "sha256": "93c0a41d5a4ffc8174c2b1797d76371e499c1e217dafbf69d0118e89b307958e"
+    }
+  },
+  {
+    "number": 30,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0005549999768845737,
+    "request": {
+      "bytes": 233,
+      "tokens": 86,
+      "sha256": "e4e2df074f9e08f98142389ce7eb690d3e3f5b4f8e22ff578e4a8f42947b3131"
+    },
+    "reply": {
+      "bytes": 76829,
+      "tokens": 27623,
+      "sha256": "75d73953ce45cddc6439959c3d85b629f0397c27af8e36a926a9cdaabaf184ba"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37482496,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 67,
+      "sha256": "2ec0b3ad9fa317f3ad83ebe64ac8236e5aec54f1f0a5195024d489781121f7ac"
+    },
+    "output": {
+      "bytes": 76681,
+      "tokens": 27590,
+      "sha256": "2131241450713798ec4ad876a35e4aeff1cf877678e6db7ca04e5377ce5571b6"
+    }
+  },
+  {
+    "number": 31,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0005712999845854938,
+    "request": {
+      "bytes": 233,
+      "tokens": 86,
+      "sha256": "7dbf62710c3d8a59d866e019469c0c5e99b2dc818a277266bb4b6623b7b16828"
+    },
+    "reply": {
+      "bytes": 65151,
+      "tokens": 23384,
+      "sha256": "106589f178976e7545e2278ca5d22ada78afb0afed51b0463eec5f840d9e83e5"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37490688,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 67,
+      "sha256": "293348c7e2862f7bbbe66721bbfee05b2460b04d9828dece00ed03496a3d5c16"
+    },
+    "output": {
+      "bytes": 65003,
+      "tokens": 23351,
+      "sha256": "eccba9762874571c23738c8f21958b50f58214d0e6c78474211623690eceb31f"
+    }
+  },
+  {
+    "number": 32,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00019869999960064888,
+    "request": {
+      "bytes": 233,
+      "tokens": 84,
+      "sha256": "3cd36fe7885f62f133063e87b873ea45375145f789730eac59464ce056c0f87a"
+    },
+    "reply": {
+      "bytes": 2725,
+      "tokens": 1119,
+      "sha256": "2a598e8cc78fdf21cba544f5cce95f77ce6fcf61f9745543c69a2cda4af76657"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37490688,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 65,
+      "sha256": "a85b77db1f515165d04a4e6d0577371f675c8a7fba2f04be941dd7167c4657d9"
+    },
+    "output": {
+      "bytes": 2130,
+      "tokens": 760,
+      "sha256": "265ca447e2a045861197b7134854d2bd9ab7b12949a9833d6084abbb64f05a2e"
+    }
+  },
+  {
+    "number": 33,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0016086000250652432,
+    "request": {
+      "bytes": 232,
+      "tokens": 84,
+      "sha256": "d9c5e5b25df72059ceb9235c02a384e01a3d0b2db723ac0223eb098340cdba69"
+    },
+    "reply": {
+      "bytes": 135248,
+      "tokens": 57796,
+      "sha256": "d488f5c38a03196f53c2cd34095155f8d1633c1cd433446d9f03fb40a5ef203c"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37494784,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 65,
+      "sha256": "5c761100b9771960a642ca4d72731230e41d3b89a840b4f0976530c81124c28d"
+    },
+    "output": {
+      "bytes": 110957,
+      "tokens": 41471,
+      "sha256": "6e80cc81a333f26a85f291520ef6de7631ab464fb962648fcb8a4c0e26716dca"
+    }
+  },
+  {
+    "number": 34,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0009046000195667148,
+    "request": {
+      "bytes": 235,
+      "tokens": 85,
+      "sha256": "a95574f97ccffb30cd7eb4fe5980d40cacaa1724424b37a1d8c17f14a3674a97"
+    },
+    "reply": {
+      "bytes": 82428,
+      "tokens": 36441,
+      "sha256": "13fe752210747f56e9f00714eaef0dee2c3c6bf2aee666999057abbf3487fb18"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37494784,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 66,
+      "sha256": "305595d41a9330b2afcd825629d9102a6777fa82c0099cca63d49d952269dcaa"
+    },
+    "output": {
+      "bytes": 60933,
+      "tokens": 21201,
+      "sha256": "dc08dc6ffac0069dd3dc5f5b61d88a3b5dfa590f8601e395c5cbc6a4cc266e35"
+    }
+  },
+  {
+    "number": 35,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.004533900006208569,
+    "request": {
+      "bytes": 232,
+      "tokens": 84,
+      "sha256": "76c8c4ffd4de0581f67cad9cb6f2ee2ca958d4f24233e86bdf55f3341370271a"
+    },
+    "reply": {
+      "bytes": 309581,
+      "tokens": 133183,
+      "sha256": "3aeaa4407caf268d203bd898242561b0283ed441875ca7273b35dbe1113f3c70"
+    },
+    "error": false,
+    "cpu_s": 0.015625,
+    "rss_after": 37494784,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 65,
+      "sha256": "c7e4a3113510ac39cfd2c5a3359d484537c9cfc9269e9936b502b1ebac1b30ed"
+    },
+    "output": {
+      "bytes": 252258,
+      "tokens": 93874,
+      "sha256": "e58e55f89be8d8e118c50b62188db0bd2c1cb7fad579d24b1d16911616c415e6"
+    }
+  },
+  {
+    "number": 36,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.0006075000273995101,
+    "request": {
+      "bytes": 498,
+      "tokens": 183,
+      "sha256": "935ace1b5c77e41db116b025a0e52909bc9d2b48523125aa673342f3e37fc590"
+    },
+    "reply": {
+      "bytes": 2963,
+      "tokens": 1075,
+      "sha256": "d25ffabac810cf50327780f4b6896c6c0e5ab4cfa90c1c00bbf8ba4c11f09cc0"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37494784,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 440,
+      "tokens": 163,
+      "sha256": "ddce25eef976d99538bb8701950d9a750aa45df4100bc552ec8bc7599cb45e89"
+    },
+    "output": {
+      "bytes": 2512,
+      "tokens": 996,
+      "sha256": "8c20f312c0c832ac3a37f19998829299ce50d7d3f644f6eaae14d457d9525df1"
+    }
+  },
+  {
+    "number": 37,
+    "kind": "audit",
+    "method": "tools/call",
+    "seconds": 0.0002014999627135694,
+    "request": {
+      "bytes": 294,
+      "tokens": 119,
+      "sha256": "a982ed41c1fd7f53ba80dd5da777123893daffb2c6ff2803ef3d33ce3ac43268"
+    },
+    "reply": {
+      "bytes": 1724,
+      "tokens": 655,
+      "sha256": "28bad8e8cf5df99fd448f701aa47f235f219ce1537cb14d4341e4e59d21773dc"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 37494784,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 236,
+      "tokens": 100,
+      "sha256": "8a3f846268e3a28173a50fafd4eac0e64008aad06b4f56231b0d39a7e74b7af6"
+    },
+    "output": {
+      "bytes": 1511,
+      "tokens": 620,
+      "sha256": "4d21b44825911d205e7fc13c7bda15a90c0a315f282c6141df5a510279f25ce2"
+    }
+  },
+  {
+    "number": 38,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.0051954000373370945,
+    "request": {
+      "bytes": 211,
+      "tokens": 80,
+      "sha256": "5a30009fc9a92ff87d6d51aa985c00acf7c941f75112a598e08053b03324ac37"
+    },
+    "reply": {
+      "bytes": 1198,
+      "tokens": 381,
+      "sha256": "3634f116ff238be6aed84158058e100b3e4a617d20295979ea48129d4e890f3e"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25354240,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 153,
+      "tokens": 61,
+      "sha256": "b141fd66948731de15d09918fe1c61a8ff692293e5737718bd9d6427cc0d3cc7"
+    },
+    "output": {
+      "bytes": 1007,
+      "tokens": 345,
+      "sha256": "798f29b1eb31c863097fab5f542009fb27a5099e73ee300158f4f28190e5627c"
+    }
+  },
+  {
+    "number": 39,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.001178200007416308,
+    "request": {
+      "bytes": 233,
+      "tokens": 81,
+      "sha256": "3743aa52b77e4a55a497424c998a85bb563e2d0f5c80d44fd414dee183173131"
+    },
+    "reply": {
+      "bytes": 30209,
+      "tokens": 10082,
+      "sha256": "db02ac3abec7562e83ba4dedcc0dc25b69454f467960534dc756e496e5d39a67"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25423872,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 62,
+      "sha256": "e996e8e487089c769a586b84d66d49455f83359d34f4cb5dde1fab430f252da2"
+    },
+    "output": {
+      "bytes": 26690,
+      "tokens": 9707,
+      "sha256": "16da64c627c32d5c5370234c3f2c5b680b0408205918e8f7c3d02088dfa776cf"
+    }
+  },
+  {
+    "number": 40,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0008251999970525503,
+    "request": {
+      "bytes": 234,
+      "tokens": 81,
+      "sha256": "d3c95a3aca3af71b51955cd59ca62fb0a7e6f7d013eb791c3a952ec7240ca9ad"
+    },
+    "reply": {
+      "bytes": 27860,
+      "tokens": 12600,
+      "sha256": "ba622ecc5f6268fc93dce371864667162fefd008254342ec23cb95ba9c88fc42"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25481216,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 62,
+      "sha256": "6fda7a36c6c685f392999dba750bdc8c9ef320cf2db64ae3c3e54fd709296aa8"
+    },
+    "output": {
+      "bytes": 20645,
+      "tokens": 7739,
+      "sha256": "b88481caf3aa5ba03b9800d27d12144dc1764d5cc7fa28a2f77ed14792c8b084"
+    }
+  },
+  {
+    "number": 41,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.001025899953674525,
+    "request": {
+      "bytes": 233,
+      "tokens": 81,
+      "sha256": "5fc9ceb67bfbc3286b8091daf73704e131abd77d370f4b375247fac181760c9b"
+    },
+    "reply": {
+      "bytes": 51320,
+      "tokens": 21461,
+      "sha256": "e7ef3abeb81ef7f7ba86f7a4dfb8e8c049e93bde971790ecf9ab96cd168314cc"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25640960,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 62,
+      "sha256": "eb29468c4b968b20bf85a382e123533d02a6ffc50e8a4e57dfb358e7c17a580c"
+    },
+    "output": {
+      "bytes": 41916,
+      "tokens": 13993,
+      "sha256": "554a733c753784856d669b0a54d5dda65f008e2f82f105d35e9281e00ec0891c"
+    }
+  },
+  {
+    "number": 42,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00028390000807121396,
+    "request": {
+      "bytes": 232,
+      "tokens": 83,
+      "sha256": "b5be1ed209d7156cd060110d0e5762634f179d5e2736c2b15e1b46b017cde58e"
+    },
+    "reply": {
+      "bytes": 2017,
+      "tokens": 1020,
+      "sha256": "ccee8688e27bb84a96a1d62239e944a70a21cc9b463b687de83f44e328e57580"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25640960,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 64,
+      "sha256": "3a9caef92e3736976c4b4769a851f46d3863d7a105532dba823b6c3c3dd2eb6c"
+    },
+    "output": {
+      "bytes": 1820,
+      "tokens": 938,
+      "sha256": "452d715c1a6213a71d4084714d26bcc3b96a944249a13a311975577e54651f73"
+    }
+  },
+  {
+    "number": 43,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0007342000026255846,
+    "request": {
+      "bytes": 231,
+      "tokens": 84,
+      "sha256": "033ad7cf7e6b86460e633de78090dc95a75c13193f0a4fd23dfe2c73f6c2ab78"
+    },
+    "reply": {
+      "bytes": 27747,
+      "tokens": 15204,
+      "sha256": "adf36bcfd96d33b0f8cd59bf012cff77404c10325217a30885cdc72bf9120cf6"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25694208,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 65,
+      "sha256": "745bb433818e43549d9dc66b05017ef07eb444df9f9237f0eee3e428fa4800fd"
+    },
+    "output": {
+      "bytes": 26101,
+      "tokens": 13673,
+      "sha256": "a1a5682caf2a494988501439ad3651fdb3719fd4d8cbe7530bb018d5e574ec8f"
+    }
+  },
+  {
+    "number": 44,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003228000132367015,
+    "request": {
+      "bytes": 231,
+      "tokens": 84,
+      "sha256": "89f3c0b446d47137944fe78811ac4581770d68a103db80aff9f6f8b1a47df172"
+    },
+    "reply": {
+      "bytes": 6295,
+      "tokens": 3412,
+      "sha256": "c6cd4cefb5cc69871147b448a99080e6222244f84381b2d5bca991bc58d580a7"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 65,
+      "sha256": "5ce39316fc7ac220b858a8e1a392ef8b38ba966e57a4afce6eb2be8469bcb86e"
+    },
+    "output": {
+      "bytes": 5808,
+      "tokens": 3040,
+      "sha256": "10b55a02d2794830044feaae40c494437667335606c0deeecc209d946738876d"
+    }
+  },
+  {
+    "number": 45,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003372000064700842,
+    "request": {
+      "bytes": 231,
+      "tokens": 84,
+      "sha256": "08ad5d4f5890a5c8278210c1becb0d8f28da97812de0a11112da1d71236f07f0"
+    },
+    "reply": {
+      "bytes": 7060,
+      "tokens": 3849,
+      "sha256": "9268ea3cc2c30404430664e87cdd4f3ebf6b5c0695b7356641625ef167643494"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 65,
+      "sha256": "6d005bfeb9a795a6fea2623403a29316119a4a29ff7815d33299f246bc09f07a"
+    },
+    "output": {
+      "bytes": 6525,
+      "tokens": 3429,
+      "sha256": "47f772cb6ef39d71d28c2a3517c9405bbe5f47a35e5041ad05bbf792f7f6b926"
+    }
+  },
+  {
+    "number": 46,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00032490002922713757,
+    "request": {
+      "bytes": 231,
+      "tokens": 84,
+      "sha256": "55b40109a8bc132a1fe6b48fd12084f3cfd61852e18771299bb4f7ad4fff32f5"
+    },
+    "reply": {
+      "bytes": 8499,
+      "tokens": 4576,
+      "sha256": "d5c5a44dca1db042bfd70d2477dcd646f88d77efa89a2179482bf32003ac05be"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 173,
+      "tokens": 65,
+      "sha256": "68db5c35f5b9b61bd8190737a97bafced08e6f1b2e02e901b5f64a5206617943"
+    },
+    "output": {
+      "bytes": 7915,
+      "tokens": 4107,
+      "sha256": "a09e72ca19251a3917fff0d03fd6d3f21bfa958be493bf9f931a57f806a70966"
+    }
+  },
+  {
+    "number": 47,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0004588000010699034,
+    "request": {
+      "bytes": 234,
+      "tokens": 85,
+      "sha256": "b2ad077a7b74a728fdf084742d6d871476be417fde7c8a9c2429f99d6a80bade"
+    },
+    "reply": {
+      "bytes": 7459,
+      "tokens": 4103,
+      "sha256": "a7b930ffbd73cd725720d433bbace915a334d9152ee1e5501b45c92732992f4b"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 66,
+      "sha256": "b129f1ad00f2ce7b5078456993462f1b3e96a3229ab6179df78d55bd0ab40d61"
+    },
+    "output": {
+      "bytes": 6908,
+      "tokens": 3667,
+      "sha256": "69e41aeed6c0bab97de5ad44e8bd99d8e6f8728f739809c28e639452a6c3aac0"
+    }
+  },
+  {
+    "number": 48,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00026459997752681375,
+    "request": {
+      "bytes": 234,
+      "tokens": 85,
+      "sha256": "0315cc2acb18e62a1bfc3fb8ab35c84273b8a12cd81221db7122d0b168e2ac61"
+    },
+    "reply": {
+      "bytes": 1711,
+      "tokens": 817,
+      "sha256": "66a33ff9b34ba4a30a4d48f976504f3e212080bb9f2d7defdfa2696d71cb6599"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 176,
+      "tokens": 66,
+      "sha256": "7970d312052fc96e9d42ea929c9914b4ff3381248ef10008d1cacabc87cd8889"
+    },
+    "output": {
+      "bytes": 1511,
+      "tokens": 732,
+      "sha256": "bc77de79352e7278d843f424fb7b7bf5770b6b207bf6c4897a21822f1899f68c"
+    }
+  },
+  {
+    "number": 49,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003132999991066754,
+    "request": {
+      "bytes": 236,
+      "tokens": 84,
+      "sha256": "a775bca5aafc78e87143a0e1f1d8383806a8718e51a9013d430585b2092c4ef5"
+    },
+    "reply": {
+      "bytes": 1140,
+      "tokens": 503,
+      "sha256": "adf5cdb3baeee4a1cfca9e34e4824bb74e1b2c2e384888b19fc09b12ca4bbc43"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 178,
+      "tokens": 65,
+      "sha256": "ec6905b3a57601431e8a81e00c20805e81ef1ce87da24dd836a923e535294ee6"
+    },
+    "output": {
+      "bytes": 975,
+      "tokens": 453,
+      "sha256": "3716b20e74ad3225fa7f3491fb4049b58972a8b97be194c29a4cc6959a154b59"
+    }
+  },
+  {
+    "number": 50,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00024889997439458966,
+    "request": {
+      "bytes": 238,
+      "tokens": 88,
+      "sha256": "850f3fbb5945361beb3a6cbb17924827ab8ffc045dea0cb46d824bd1289dc9e2"
+    },
+    "reply": {
+      "bytes": 2713,
+      "tokens": 1424,
+      "sha256": "f6a3649d69f4d242b420ad3cc716b7d21caf69572ac60640aadb67eea6fcfd80"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25698304,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 69,
+      "sha256": "12398509902cb677afbf826831b0dba0eeee52a4be18af31bdfdb313bfa5f13c"
+    },
+    "output": {
+      "bytes": 2453,
+      "tokens": 1279,
+      "sha256": "6a97d534dc177eca69086b09367ffa11edf593ce3310fddcc62398990f631fa1"
+    }
+  },
+  {
+    "number": 51,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00030970002990216017,
+    "request": {
+      "bytes": 235,
+      "tokens": 85,
+      "sha256": "2522bb27c5bd8a3e2bed254f8b900fb73d61afd37ba428fa5026a7d6e302bd24"
+    },
+    "reply": {
+      "bytes": 6633,
+      "tokens": 3630,
+      "sha256": "d0957a11be8a6f0286384b7b591e0883b328ae14e02c87a41a3279a2ba7017e7"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25702400,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 66,
+      "sha256": "741386ed1323ecee38e332b8ae28fcc9f524b8c7ba807996355ad842dcc2597f"
+    },
+    "output": {
+      "bytes": 6134,
+      "tokens": 3246,
+      "sha256": "8f69c92f219de823883e756afe0e01d69e2c4217b86f19e9003d073672e2314f"
+    }
+  },
+  {
+    "number": 52,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003005999606102705,
+    "request": {
+      "bytes": 235,
+      "tokens": 85,
+      "sha256": "351f8299f802bef1da6207cce83cc8c85be7efcb969a0f4803321f8421478f73"
+    },
+    "reply": {
+      "bytes": 950,
+      "tokens": 384,
+      "sha256": "3649858aa54d00e8639526d69eebe15d7af5d58aa492fd8c6e6d92532c09b11d"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25702400,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 66,
+      "sha256": "30c620aa0fe8822b430f93a0db7a452fc2f37fff99b006da1ad5c3818ded9980"
+    },
+    "output": {
+      "bytes": 798,
+      "tokens": 347,
+      "sha256": "b42601352f281ccdb271e0f789733b5b6dfc8e1fefbc7a486cb127690fbac0cc"
+    }
+  },
+  {
+    "number": 53,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0004387999651953578,
+    "request": {
+      "bytes": 238,
+      "tokens": 83,
+      "sha256": "a73c6e3fc13592d5957a1ae149eeeab4434fb959c7dd67ae4579cbfed86a5c44"
+    },
+    "reply": {
+      "bytes": 2086,
+      "tokens": 992,
+      "sha256": "2a09f6c8a77aaaf350d817f7cfb0e4e3e502aead9f635c7a1279927dcaf8c36d"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25673728,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 64,
+      "sha256": "b7cd2617a62d4a094bc53112c782e24aa921eb74e22c580deb12c38e0befd3fa"
+    },
+    "output": {
+      "bytes": 1835,
+      "tokens": 881,
+      "sha256": "559077893de69265176a2977db367dbaa0ab9f8c3eab959b8629a4b50ee29fb5"
+    }
+  },
+  {
+    "number": 54,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.00025589996948838234,
+    "request": {
+      "bytes": 238,
+      "tokens": 83,
+      "sha256": "3fb81634cbf4f5836633acae88a7a60ed449adc7b65b3ae29777f5df5be378fc"
+    },
+    "reply": {
+      "bytes": 2076,
+      "tokens": 998,
+      "sha256": "01c270f60d7b8769d3367995b90ada6912024a28a05fd26aa1f0cefa5235b104"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25673728,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 180,
+      "tokens": 64,
+      "sha256": "c5a67569c8445654d41c2bf7e7287b9be8bb7ced84ad86590ef51abb99659632"
+    },
+    "output": {
+      "bytes": 1879,
+      "tokens": 916,
+      "sha256": "402930e51d25482be151dd203d5921c625adeeb3ec4e14e04425834762127685"
+    }
+  },
+  {
+    "number": 55,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0007722000009380281,
+    "request": {
+      "bytes": 237,
+      "tokens": 82,
+      "sha256": "7cde6ecb1686ca39879594a9b4ca3f03dce0acaf38af349d41e7862dc48bf639"
+    },
+    "reply": {
+      "bytes": 51953,
+      "tokens": 20103,
+      "sha256": "1da77458d52e01ff546bcf7862da3d0a5ede8084123ef8d089341a0e5c3c3767"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 25694208,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 179,
+      "tokens": 63,
+      "sha256": "87a3d568ca0d759062d23af528b0171417e7651158bca828a7fcf8d73a6df1be"
+    },
+    "output": {
+      "bytes": 41302,
+      "tokens": 12511,
+      "sha256": "ad12fb8b99aac1e336623e073e35e363ac2f0e868bcfac52b4e8dbc26af72418"
+    }
+  },
+  {
+    "number": 56,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.003203400003258139,
+    "request": {
+      "bytes": 232,
+      "tokens": 81,
+      "sha256": "596281a00e17d3d3f7b08209824e75d02c2062359fc9d0fa2851fb58c912e3b6"
+    },
+    "reply": {
+      "bytes": 191441,
+      "tokens": 81290,
+      "sha256": "7ece4f9984caf86659a949b89eafda7360a2b0dd8c3651f5b947243c1596c73c"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 26509312,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 62,
+      "sha256": "51d80c28c187335e7843c41cebd6bc6ea523e884b452929eaeb168812aefe158"
+    },
+    "output": {
+      "bytes": 158062,
+      "tokens": 58471,
+      "sha256": "86e66f494b04c8e9018abb79fc8fc5423494bffd1b4e07c86c6f861bf4ba1e80"
+    }
+  },
+  {
+    "number": 57,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0005592000088654459,
+    "request": {
+      "bytes": 233,
+      "tokens": 83,
+      "sha256": "f99661c14d0a525e0077aaa23b3bdd6c848980684dff790aac58932e7f60075c"
+    },
+    "reply": {
+      "bytes": 87578,
+      "tokens": 31400,
+      "sha256": "f974dc0c17f6333b6a904b9d4b9ae033ed3c8d52883711a3ec7294b895f04f4a"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 26685440,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 64,
+      "sha256": "64955fcf0af08743d89dd9961774a1c09adb89fd3602185c4ae0769b7735e5db"
+    },
+    "output": {
+      "bytes": 87430,
+      "tokens": 31367,
+      "sha256": "618f2958e0ecdd635996118b28b644a65c32567e366a256ec2cbb0ca3c1f608f"
+    }
+  },
+  {
+    "number": 58,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0005333999870344996,
+    "request": {
+      "bytes": 233,
+      "tokens": 83,
+      "sha256": "c2deae74986459562b0a96bb895155edf6ea9a8c1d110ecc60ca707ff4c6f5da"
+    },
+    "reply": {
+      "bytes": 73600,
+      "tokens": 26482,
+      "sha256": "29f5e0e8b7576fbdb510ae916beb750fb2dfc114f2cf907ef4d4aa250c76a0b8"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 26820608,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 64,
+      "sha256": "92ab393025f40948a5f12687cd0f3fa9e5245409e45f9b3c720ec96f4a09feb6"
+    },
+    "output": {
+      "bytes": 73452,
+      "tokens": 26449,
+      "sha256": "f8776a895fccf73fbb1ff4e034415bab31eb3e888c71f9d960c04b03bbb89ed7"
+    }
+  },
+  {
+    "number": 59,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0003200999926775694,
+    "request": {
+      "bytes": 233,
+      "tokens": 83,
+      "sha256": "937a87c13111b2d240879e45df068824c16cbbce348bd0de5a3dcfc1241f0377"
+    },
+    "reply": {
+      "bytes": 72400,
+      "tokens": 25997,
+      "sha256": "361a11f68574dbbd36b3ba663d8ded53cdbb482d3116f306df9f6f32578a6c3b"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 26820608,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 64,
+      "sha256": "c0284e8fcf57b39c3e93b085540261e17061c1d081dfb76d79c8ad14e74889ba"
+    },
+    "output": {
+      "bytes": 72252,
+      "tokens": 25964,
+      "sha256": "6b1c21e21c2a40ab7b777ce28387c76ef98386c6dd92770baae6cf098dafa76a"
+    }
+  },
+  {
+    "number": 60,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0002245000214315951,
+    "request": {
+      "bytes": 233,
+      "tokens": 81,
+      "sha256": "12a3d929997c6e184e1803240576700d1738a0b69d38f4d71e8aa20a3ede0cce"
+    },
+    "reply": {
+      "bytes": 2693,
+      "tokens": 1114,
+      "sha256": "67e9aaf05a9a11fbdf4ef168af1972a5a944e5f1a3cca40d2e25a938488d666d"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 26820608,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 175,
+      "tokens": 62,
+      "sha256": "ee177b62f5df83d1611a451cb13d1b57eeae338b7a47b6a2184d5570a186823d"
+    },
+    "output": {
+      "bytes": 2098,
+      "tokens": 755,
+      "sha256": "d4a2b267eba8fae7df5e98e2d8a7b43ab9827fbb232bb0b61c22451618af2f85"
+    }
+  },
+  {
+    "number": 61,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0011884000268764794,
+    "request": {
+      "bytes": 232,
+      "tokens": 81,
+      "sha256": "65dcfcd51e89defabee74c00e8e0cdc665087dd6296bd37bd034ba5081ab01d9"
+    },
+    "reply": {
+      "bytes": 135517,
+      "tokens": 57837,
+      "sha256": "aee0a22eb803fa75e9bfc957d4eab297a768b5ee2087e3449076f3ff92a845d9"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 27054080,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 62,
+      "sha256": "c07d3ade08f8528f369fefa84f7a305430ef182cd159bd1bb3d79a44c38ca16f"
+    },
+    "output": {
+      "bytes": 111086,
+      "tokens": 41425,
+      "sha256": "b93112f31deccc440cd74fc2a7c7171a27efd3a85b35862f24ba49dc213545b1"
+    }
+  },
+  {
+    "number": 62,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.0012243999517522752,
+    "request": {
+      "bytes": 235,
+      "tokens": 82,
+      "sha256": "490f13b320c5c713240046e48a1ceae74f271360e8e1654b3d25c11ddde7ca84"
+    },
+    "reply": {
+      "bytes": 83683,
+      "tokens": 36998,
+      "sha256": "acf6717ee0255de89bb36207e248a69fb1656adcac176c34100dca9a2f1f1e64"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 27164672,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 177,
+      "tokens": 63,
+      "sha256": "e96e3ad6c88b1e24400e320835656e19dfd279f03a22ac6ecd32e8d11c73e7c3"
+    },
+    "output": {
+      "bytes": 61820,
+      "tokens": 21494,
+      "sha256": "4cde535bdc27fe1daf9756812c7a282cc68c49cc9ee009d34c61d3fbd151291d"
+    }
+  },
+  {
+    "number": 63,
+    "kind": "download",
+    "method": "tools/call",
+    "seconds": 0.006054600002244115,
+    "request": {
+      "bytes": 232,
+      "tokens": 81,
+      "sha256": "0538e1b866b1289ab2c567334798b66dcbf7d5aae860f6be9d1f9b9de5cd10c9"
+    },
+    "reply": {
+      "bytes": 413900,
+      "tokens": 176668,
+      "sha256": "060899424781fee3183a0e080457069a1ebf873204c7eba67b47069b9800648f"
+    },
+    "error": false,
+    "cpu_s": 0.015625,
+    "rss_after": 28512256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 174,
+      "tokens": 62,
+      "sha256": "42b044900251b7d12ee64dcd755b7675d2851f39162736c24a9a3061fddb9180"
+    },
+    "output": {
+      "bytes": 335777,
+      "tokens": 122814,
+      "sha256": "c7e7f11849be50524f547e554ec49f8d8e342ff559f9944ae9690e379e380a62"
+    }
+  },
+  {
+    "number": 64,
+    "kind": "audit",
+    "method": "tools/call",
+    "seconds": 0.0002364999963901937,
+    "request": {
+      "bytes": 294,
+      "tokens": 117,
+      "sha256": "e61f9a4318057d6bed5c4850a569d85315b40fcf530b0f5dc4693a1886d7854a"
+    },
+    "reply": {
+      "bytes": 1438,
+      "tokens": 546,
+      "sha256": "0e4408cbe86751ceedf77d8f2f61aa0c1e85c728941a8acb5c61469cd9028112"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 28512256,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 236,
+      "tokens": 98,
+      "sha256": "6571ac668984398a2d5961b69f4456a025e4efdd3f4522b6651dd8e5437eb17d"
+    },
+    "output": {
+      "bytes": 1245,
+      "tokens": 512,
+      "sha256": "4926211bcfdb929e54f20671dee7cb863321cb02605d8ad34c92267cd1d54b8e"
+    }
+  },
+  {
+    "number": 65,
+    "kind": "negative",
+    "method": "tools/call",
+    "seconds": 0.0004161999677307904,
+    "request": {
+      "bytes": 322,
+      "tokens": 130,
+      "sha256": "9cf9b13cbefbc871700af1a7bd53b1cd601dd185dbbdb104e9dd8baa718cf032"
+    },
+    "reply": {
+      "bytes": 284,
+      "tokens": 74,
+      "sha256": "db2328025c9807ffd1f1de5a43b824c82e7a6f68be72004b9cbe930ff73860c1"
+    },
+    "error": true,
+    "cpu_s": 0.0,
+    "rss_after": 28532736,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 264,
+      "tokens": 110,
+      "sha256": "06b8542c04e8b7cce517db73740a2df683a44637f5b6d830206fd8a0cc9e8567"
+    },
+    "output": {
+      "bytes": 172,
+      "tokens": 44,
+      "sha256": "452472ff2680d5246caede4ba35d2035c9b4a77f8da742a5fd222f8a4eef7675"
+    }
+  },
+  {
+    "number": 66,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.0004287000047042966,
+    "request": {
+      "bytes": 342,
+      "tokens": 135,
+      "sha256": "438ca53d248f6bd8bad3a7483e5d6320a90c82c476d9b942a6f3b6fb8a29c463"
+    },
+    "reply": {
+      "bytes": 1387,
+      "tokens": 457,
+      "sha256": "2d6e42e4d0ff64a4a866706937979d8cdae8eadfcdf359ddd6e741a418033d43"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 28532736,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 284,
+      "tokens": 115,
+      "sha256": "1916e6b738d3e265d75938bc9c9e5dee7c967004ad2c633960463c686ac3aa2e"
+    },
+    "output": {
+      "bytes": 1146,
+      "tokens": 410,
+      "sha256": "a1d46f1a701b2d0007dd55f560be0ceceada36d3206a6905d0cbcf74ae853395"
+    }
+  },
+  {
+    "number": 67,
+    "kind": "model",
+    "method": "tools/call",
+    "seconds": 0.22163129999535158,
+    "request": {
+      "bytes": 337,
+      "tokens": 115,
+      "sha256": "2dfdd983054ba20f18d5dc1361798eee0db6a1b5cbca341d3f969ecaefdb7b00"
+    },
+    "reply": {
+      "bytes": 1746,
+      "tokens": 516,
+      "sha256": "c1da300cb7378d1590da5516cbdf3bc442abb3036e57e9e3ed22af7cea79a144"
+    },
+    "error": false,
+    "cpu_s": 0.203125,
+    "rss_after": 24498176,
+    "peak_rss_session": 219107328,
+    "tool": "inspect",
+    "input": {
+      "bytes": 279,
+      "tokens": 96,
+      "sha256": "7bd97a856869b56ad5d3773dd9c270c1307388ec765ff0439886ecf5c8f4d364"
+    },
+    "output": {
+      "bytes": 1511,
+      "tokens": 478,
+      "sha256": "f04841ca905cbc8259c9ea1e045a19bde9e79a57951f8eb1fd280a67f0a5e874"
+    }
+  }
+]

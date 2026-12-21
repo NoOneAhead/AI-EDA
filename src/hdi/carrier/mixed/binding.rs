@@ -51,7 +51,8 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
             && (structured || (q["digital"]["op"] == "mcu_brief" && q["analog"]["channels"] == 2))
             && q["analog"]["op"] == "analog_capture"
             && q["analog"]["stage"] == "netlist"
-            && q["analog"]["adc_choice"] == "auto"
+            && (q["analog"]["adc_choice"] == "auto"
+                || structured && d["adc"].is_string() && q["analog"]["adc_choice"] == d["adc"])
             && (q["analog"]["layers"] == 4 || (structured && q["layers"] == 2))
             && q["digital"]["board"]["layers"] == q["analog"]["layers"]
             && q["analog"]["size_um"] == q["size_um"]

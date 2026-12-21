@@ -204,12 +204,9 @@ def crosscheck(brief, d):
     ]:
         term = f"{chip}.{numbers[roles[k]['pin']]}"
         assert roles[k]["terminal"] == term and roles[k]["net"] == pad[term] == net
-    registry = read("library/analog/converters.json")["alternatives"]
-    books = {item["mpn"]: item["book"] for item in registry}
-    selected = books.get(bom["AU1"], "analog")
-    assert selected.isidentifier()
-    adc = read(Path("library") / selected / "parts.json")["interfaces"]["adc"]
-    assert bom["AU1"] == adc["mpn"] and adc["pin_map"] == d["pin_map"]
+    from module_readback import converter
+
+    adc = converter(brief, d, pad)
     for i, cs in enumerate(ports, 1):
         bank, j = divmod(i - 1, 2)
         x = banks[bank]

@@ -314,7 +314,27 @@ fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
     port["oscillator_screen"] = json!(
         "PCLK2 assumed equal to HCLK. Rank by lower data-sheet test current, then higher clock. No host phase or startup guarantee."
     );
-    ret.ok_or("E_CLOCK no feasible converter and divider".into())
+    ret.ok_or_else(|| {
+        // Keep the rejection reasons when every admissible divider failed.
+        let rejected = port["search"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|row| {
+                row["selection"]["candidates"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+            })
+            .filter_map(|c| c["error"].as_str())
+            .collect::<Set<_>>();
+        let mut msg = "E_CLOCK no feasible converter and divider".to_string();
+        for error in rejected.iter().take(3) {
+            msg.push_str(" / ");
+            msg.extend(error.chars().take(140));
+        }
+        msg
+    })
 }
 fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit, Value)> {
     let t = &old["design"]["trace"];
@@ -425,7 +445,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
 }
 
 mod binding;
-mod spi;
+pub(in crate::hdi) mod spi;
 pub(in crate::hdi) use binding::verify;
 pub(in crate::hdi) mod power;
 fn screen(d: &mut Value, c: &Circuit, old: &Value) -> Res<()> {

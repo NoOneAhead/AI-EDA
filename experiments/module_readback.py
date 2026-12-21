@@ -13,6 +13,125 @@ import readback_034 as rb
 import module_tree
 
 
+def converter(brief, live, pad):
+    """Reconstruct the requested part, package and sampled bit window from source books."""
+    sensors = [r for r in brief["instances"] if r.get("module") == "sar_pair"]
+    (requested,) = {r.get("params", {}).get("adc_choice", "auto") for r in sensors}
+    assert live["source"]["analog"]["adc_choice"] == requested
+    chosen = live["adc"]
+    if requested != "auto":
+        assert requested == chosen
+    assert live["adc_mpn"] == chosen
+    candidates = live["selection"]["candidates"]
+    assert requested == "auto" or len(candidates) == 1
+    matching = [r for r in candidates if r["mpn"] == chosen]
+    assert len(matching) == 1
+    winner = matching[0]
+    assert winner["ok"] is True and winner["status"] == "netlist"
+    registry = rb.reference("library/analog/converters.json")["alternatives"]
+    books = {item["mpn"]: item["book"] for item in registry}
+    book = books.get(chosen, "analog")
+    assert book.isidentifier()
+    data = rb.reference(Path("library") / book / "parts.json")
+    adc = data["interfaces"]["adc"]
+    assert adc["mpn"] == chosen and adc["pin_map"] == live["pin_map"]
+    assert adc["bits"] == live["analog"]["bits"] >= live["source"]["analog"]["min_bits"]
+    assert adc["iq_test_ma"] == winner["stress_ma_per_adc"] == live["analog"]["adc_ma"]
+    record = data["parts"][chosen]
+    board = {row["id"]: row for row in live["board"]["parts"]}
+    bom = live["schematic"]["bom"]
+    for index in range(1, 2 * len(sensors) + 1):
+        ref, cap = f"AU{index}", f"ACD{index}"
+        device = board[ref]
+        assert device["mpn"] == bom[ref] == chosen
+        assert board[cap]["mpn"] == bom[cap] == adc["bypass_mpn"]
+        assert pad[cap + ".1"] == "VREF" and pad[cap + ".2"] == "GND"
+        assert any(pair[:2] == [cap + ".1", f"{ref}.{adc['pin_map']['vdd']}"] for pair in live["bypass"])
+        package = device["package"]
+        assert package["kind"] == record["package"]
+        assert len(package["sites"]) == len(record["pads_um"]) == len(package["lands"])
+        inactive = {f"{ref}.{k}" for k in adc["pin_map"]["mandatory_nc"]}
+        assert inactive == {x for x in live["schematic"]["nc"] if x.startswith(ref + ".")}
+        assert inactive.isdisjoint(pad)
+        assert set(device["bind"]) == {str(v) for k, v in adc["pin_map"].items() if k != "mandatory_nc"}
+        for idx, (site, dims) in enumerate(zip(package["sites"], record["pads_um"], strict=True)):
+            pin = str(idx + 1)
+            assert site[0] == pin and site[1] == record["functions"][idx]
+            assert site[3] == dims[:2] and package["lands"][pin]["size"] == dims[2:]
+            if f"{ref}.{pin}" not in inactive:
+                assert pad[f"{ref}.{pin}"] == device["bind"][pin]
+    converter_timing(data, live)
+    return adc
+
+
+def converter_timing(data, live):
+    """Check the two edge conventions independently before any PCB delay."""
+    interfaces = rb.reference("library/mixed_spi/parts.json")["interfaces"]
+    adc = data["interfaces"]["adc"]
+    part = data["parts"][adc["mpn"]]
+    ctrl = interfaces["controller"]
+    (profile,) = [r for r in [interfaces["receiver"], *interfaces.get("additional_receivers", [])]
+                  if r["mpn"] == adc["mpn"]]
+    assert profile["source_sha256"] == part["source_sha256"]
+    assert profile["source"] == part["source"]
+    link = live["port"]
+    serial = live["analog"]["spi"]
+    value = live["spi_screen"]
+    hse = live["electrical"]["hse"]["frequency_fraction"]
+    hz = live["electrical"]["i2c"]["hclk_hz" if link["unit"] == "SPI1" else "pclk1_hz"] / link["divider"]
+    assert link["divider"] in ctrl["spi_dividers"] and hz == link["hz"] == serial["sclk_hz"]
+    lo, hi = hz * (1 - hse), hz * (1 + hse)
+    assert all(isclose(a, b) for a, b in zip((lo, hi), value["sclk_hz"], strict=True))
+    assert adc["min_sclk_hz"] <= lo < hi <= min(ctrl["spi_hz_max"], adc["max_sclk_hz"])
+    assert adc["frame_clocks"] == serial["bits_per_frame"] == 16
+    assert serial["clock_idle"] == profile["clock_idle"] == "high" and profile["cpol"] == 1
+    t = 1e9 / hi
+    if "conversion_min_ns" in adc:
+        assert profile["cpha"] == 1 and serial["capture_edge"] == "rising"
+        assert serial["valid_rising_edges"] == profile["valid_rising_edges"] == [4, 15]
+        assert serial["ignore_rising_edges"] == profile["ignored_rising_edges"] == [1, 2, 3, 16]
+        setup = t * 0.4 - adc["access_max_ns"] - ctrl["setup_ns"]
+        hold = t * 0.4 + min(adc[k] for k in ("hold_min_ns", "hold_eoc_min_ns")) - ctrl["hold_ns"]
+    else:
+        # AD7476A Rev G Table 4 and Figure 24, 3.0..3.6 V domain.
+        assert profile["cpha"] == 0 and serial["capture_edge"] == "falling"
+        assert profile["valid_falling_edges"] == [5, 16] and profile["ignored_falling_edges"] == [1, 2, 3, 4]
+        assert value["receiver"] == profile and profile["first_fall_fraction"] == 0.5
+        assert 3 <= min(live["analog"]["reference_v"]) <= max(live["analog"]["reference_v"]) <= 3.6
+        assert (adc["hold_min_ns"], adc["access_max_ns"], adc["enable_max_ns"]) == (9.5, 40, 22)
+        setup = min(t / 2 - 10, t / 2 - 22 - ctrl["setup_ns"], t - 40 - ctrl["setup_ns"])
+        hold = 9.5 - ctrl["hold_ns"]
+    assert isclose(value["min_setup_before_pcb_ns"], setup) and setup >= 0
+    assert isclose(value["min_hold_before_pcb_ns"], hold) and hold >= 0
+    assert value["status"] == "conditional" and value["verified"] is False
+    test_ns = adc.get("edge_ns_test", profile.get("edge_ns_test"))
+    assert value["receiver_test_edge_ns"] == test_ns and value["host_edge_ns_at_test_load"] == ctrl["edge_ns_max"]
+    assert value["edge_covered_by_test"] == (ctrl["edge_ns_max"] <= test_ns)
+    digital = live["source"]["digital"]
+    rail_min, rail_max = [digital["rail_v"] * (1 + sign * digital["output_tolerance"]) for sign in (-1, 1)]
+    vref_min, vref_max = live["analog"]["reference_v"]
+    bounds = part["limits"]
+    floor, ceiling = ctrl["vi_ttl_fraction"]
+    high = ctrl["ft_ceiling_v"] if ctrl["banks"][link["unit"]]["ft"] else (
+        rail_min + ctrl["standard_ceiling_above_vdd_v"]
+    )
+    limit = bounds.get("v_digital_max_v", profile.get("logic_screen_ceiling_v"))
+    margins = dict(
+        out_high=rail_min - ctrl["vo_drop_v"] - bounds["vih_min_v_at_3v"],
+        out_low=bounds["vil_max_v_at_3v"] - ctrl["vo_drop_v"],
+        adc_ceiling=limit - max(rail_max, vref_max),
+        in_high=vref_min - bounds["voh_below_vdd_at_200ua"] - ceiling * rail_max,
+        in_low=floor * rail_min - bounds["vol_max_v_at_200ua"],
+        host_ceiling=high - vref_max,
+    )
+    assert margins.keys() == value["logic_margin_v"].keys() and min(margins.values()) >= 0
+    assert all(isclose(value["logic_margin_v"][key], v, abs_tol=1e-12) for key, v in margins.items())
+    settings = live["source"]["analog"]
+    gap = (1e9 / (settings["channels"] * settings["rate_hz"] * (1 + hse)) -
+           adc["frame_clocks"] * 1e9 / lo - adc["release_max_ns"] - adc["quiet_min_ns"])
+    assert gap >= 0 and isclose(value["inter_frame_spare_ns"], gap)
+
+
 def device(name):
     assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}", name)
     for group in (

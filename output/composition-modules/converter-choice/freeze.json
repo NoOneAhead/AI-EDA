@@ -1,0 +1,32 @@
+{
+  "programs": {
+    "pre": {
+      "executable": "4d2398218f0bde3cda6e8592c49bb6ba4b0d56ccbad3d617f9da1d09365daa40",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "atlas_py": "87845ea445d3e49f395dfd0442a18b6d1afa83e1e9f6bd4e70188190cd1eaf45",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef"
+    },
+    "fixed": {
+      "executable": "b3c1a0575c64a1baa8d83a5ddb0c009bc2e091115f129ed5ae8630769a0eaf9c",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "atlas_py": "87845ea445d3e49f395dfd0442a18b6d1afa83e1e9f6bd4e70188190cd1eaf45",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef"
+    }
+  },
+  "sessions": {
+    "K2": "Atlas",
+    "E4": "pre",
+    "E5": "pre",
+    "E6": "pre",
+    "E7": "fixed",
+    "E8": "fixed",
+    "E9": "fixed",
+    "R2": "fixed"
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  }
+}

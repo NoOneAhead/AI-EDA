@@ -1,0 +1,381 @@
+[
+  {
+    "id": 3,
+    "kind": "negative",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 4,
+            "size_mm": [
+              84,
+              54
+            ],
+            "copper_um": [
+              35,
+              35,
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Control",
+                "module": "spi_host",
+                "requires": "1.1.0",
+                "params": {
+                  "flash_kib": 64,
+                  "sram_kib": 16,
+                  "uart": 1,
+                  "clock_hz": 8000000,
+                  "core_ma": 12,
+                  "external_ma": 35,
+                  "supply_v": 5,
+                  "rail_v": 3.3
+                },
+                "bind": {
+                  "VIN": "VIN",
+                  "GND": "GND",
+                  "SCLK": "ADC_CLK",
+                  "SDATA": "ADC_READ",
+                  "CS": [
+                    "SEL_A",
+                    "SEL_B"
+                  ],
+                  "VCC": "VCC",
+                  "CAN_TX": "BUS_TX",
+                  "CAN_RX": "BUS_RX"
+                }
+              },
+              {
+                "id": "Sensing",
+                "module": "sar_pair",
+                "requires": "1.1.0",
+                "bind": {
+                  "VIN": "VIN",
+                  "GND": "GND",
+                  "SCLK": "ADC_CLK",
+                  "SDATA": "ADC_READ",
+                  "CS": [
+                    "SEL_A",
+                    "SEL_B"
+                  ],
+                  "IN1": "SLOW_A",
+                  "IN2": "SLOW_B"
+                },
+                "params": {
+                  "input_min_v": 0.25,
+                  "input_max_v": 2.75,
+                  "logic_v": 3.3,
+                  "supply_v": 5,
+                  "min_bits": 14,
+                  "source_ohm": 100,
+                  "pass_hz": 80,
+                  "stop_hz": 12000,
+                  "rate_hz": 24000,
+                  "max_loss_db": 1,
+                  "min_stop_db": 30,
+                  "max_dc_fraction": 0.01,
+                  "adc_choice": "AD7476ABRMZ"
+                }
+              },
+              {
+                "id": "Field",
+                "module": "can_phy",
+                "requires": "1.0.0",
+                "params": {
+                  "rate_bps": 250000
+                },
+                "bind": {
+                  "VCC": "VCC",
+                  "GND": "GND",
+                  "TXD": "BUS_TX",
+                  "RXD": "BUS_RX",
+                  "H": "FIELD_H",
+                  "L": "FIELD_L"
+                }
+              },
+              {
+                "id": "FieldJack",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "FIELD_H",
+                  "Q": "FIELD_L",
+                  "GND": "GND"
+                }
+              }
+            ]
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.057982099999208,
+    "error": false,
+    "request": {
+      "bytes": 1801,
+      "tokens": 631,
+      "sha256": "86289595e2d84424adfc208d59afb113647765e48fec23131adbe9b49e5da3cd"
+    },
+    "reply": {
+      "bytes": 588,
+      "tokens": 140,
+      "sha256": "dedbfbf208c465962143d9958e522b274e80e5176149864876e54cb490b7663a"
+    },
+    "input": {
+      "bytes": 1744,
+      "tokens": 612,
+      "sha256": "57036096fdb3de9c367f7d444f304775d131aeea471cf2098c1d1e200d6823e4"
+    },
+    "output": {
+      "bytes": 444,
+      "tokens": 109,
+      "sha256": "0ed4414be0561695cc44a287fa2f231b88f9e8bd4e770e677b688130638f0c8b"
+    },
+    "cpu_s": 0.0625,
+    "rss_after": 12886016,
+    "peak_rss_session": 14708736,
+    "result": {
+      "artifacts": [],
+      "diagnostic_unavailable": "E_HDI_INPUT invalid type: null, expected struct Deck",
+      "elapsed_us": 57510,
+      "engine": "mixed_capture",
+      "failure": "E_CLOCK no feasible converter and divider",
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "retry_patch": {
+          "detail": true
+        }
+      },
+      "ok": false,
+      "previous": 2,
+      "production": false,
+      "qualified": false,
+      "reason": "no_candidate",
+      "rev": 0,
+      "risk": "design_blocked",
+      "status": "blocked",
+      "us": 57642,
+      "written": false
+    }
+  },
+  {
+    "id": 4,
+    "kind": "negative",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 4,
+            "size_mm": [
+              84,
+              54
+            ],
+            "copper_um": [
+              35,
+              35,
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Control",
+                "module": "spi_host",
+                "requires": "1.1.0",
+                "params": {
+                  "flash_kib": 64,
+                  "sram_kib": 16,
+                  "uart": 1,
+                  "clock_hz": 8000000,
+                  "core_ma": 12,
+                  "external_ma": 35,
+                  "supply_v": 5,
+                  "rail_v": 3.3
+                },
+                "bind": {
+                  "VIN": "VIN",
+                  "GND": "GND",
+                  "SCLK": "ADC_CLK",
+                  "SDATA": "ADC_READ",
+                  "CS": [
+                    "SEL_A",
+                    "SEL_B"
+                  ],
+                  "VCC": "VCC",
+                  "CAN_TX": "BUS_TX",
+                  "CAN_RX": "BUS_RX"
+                }
+              },
+              {
+                "id": "Sensing",
+                "module": "sar_pair",
+                "requires": "1.1.0",
+                "bind": {
+                  "VIN": "VIN",
+                  "GND": "GND",
+                  "SCLK": "ADC_CLK",
+                  "SDATA": "ADC_READ",
+                  "CS": [
+                    "SEL_A",
+                    "SEL_B"
+                  ],
+                  "IN1": "SLOW_A",
+                  "IN2": "SLOW_B"
+                },
+                "params": {
+                  "input_min_v": 0.25,
+                  "input_max_v": 2.75,
+                  "logic_v": 3.3,
+                  "supply_v": 5,
+                  "min_bits": 12,
+                  "source_ohm": 100,
+                  "pass_hz": 80,
+                  "stop_hz": 12000,
+                  "rate_hz": 24000,
+                  "max_loss_db": 1,
+                  "min_stop_db": 30,
+                  "max_dc_fraction": 0.01,
+                  "adc_choice": "AD7476A"
+                }
+              },
+              {
+                "id": "Field",
+                "module": "can_phy",
+                "requires": "1.0.0",
+                "params": {
+                  "rate_bps": 250000
+                },
+                "bind": {
+                  "VCC": "VCC",
+                  "GND": "GND",
+                  "TXD": "BUS_TX",
+                  "RXD": "BUS_RX",
+                  "H": "FIELD_H",
+                  "L": "FIELD_L"
+                }
+              },
+              {
+                "id": "FieldJack",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "FIELD_H",
+                  "Q": "FIELD_L",
+                  "GND": "GND"
+                }
+              }
+            ]
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.0013481999631039798,
+    "error": true,
+    "request": {
+      "bytes": 1797,
+      "tokens": 629,
+      "sha256": "61ea516d54a8efba9e6a0d3f7fdf00a9f554b5ef5d55679ab81aa792e63258e7"
+    },
+    "reply": {
+      "bytes": 599,
+      "tokens": 150,
+      "sha256": "c34a01bd9ab87be237db9284a109fdd0e8ad616a82664f359f80928737aec086"
+    },
+    "input": {
+      "bytes": 1740,
+      "tokens": 610,
+      "sha256": "1f6122f7fad6782591f8b5903609a3bf456526b906934a9fb1b355b9ec09ba54"
+    },
+    "output": {
+      "bytes": 454,
+      "tokens": 113,
+      "sha256": "b1998c15de2fd50f981664854dbd9572890d9feb759eace4066be44e77d717f8"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 12886016,
+    "peak_rss_session": 14708736,
+    "result": {
+      "code": "E_MODULE_PARAM",
+      "error": "E_MODULE_PARAM Sensing.adc_choice unknown module option",
+      "hint": "Use set with the instance id, parameter name and one declared value. Preview the change before committing.",
+      "location": "Sensing.adc_choice",
+      "parameter": {
+        "expected": {
+          "choices": [
+            "auto",
+            "AD7476ABRMZ",
+            "ADS7866IDBVR"
+          ],
+          "default": "auto"
+        },
+        "field": "adc_choice",
+        "id": "Sensing",
+        "module": "sar_pair",
+        "reason": "unknown module option"
+      },
+      "rev": 0,
+      "status": "error",
+      "us": 970
+    }
+  }
+]

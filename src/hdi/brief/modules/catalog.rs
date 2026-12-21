@@ -8,18 +8,67 @@ struct Request {
     op: String,
     #[serde(default)]
     modules: Map<String, String>,
+    #[serde(default)]
+    process: Vec<Value>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Stack {
+    layers: usize,
+    size_mm: [f64; 2],
+    copper_um: Option<CopperSchedule>,
+    laminate_entry: Option<u64>,
+}
+
+// Look up the exact same unplaced mixed-project constraints as the compiler.
+// Only counts eligible solver grids. There is no thermal or routing result here.
+fn preflight(row: &Value) -> V {
+    let r: Stack = parse(row)?;
+    let [w, h] = r.size_mm;
+    let size = [
+        units::exact(w * 1e3, "board width um")?,
+        units::exact(h * 1e3, "board height um")?,
+    ];
+    check_size(size, r.layers)?;
+    let mut spec = json!({"layers":r.layers,"size_um":size});
+    if row.get("copper_um").is_some() || row.get("laminate_entry").is_some() {
+        let copper = r.copper_um.ok_or("E_MODULE_BOARD expected copper_um")?;
+        require(copper.0.len() == r.layers, "copper count must match layers")?;
+        spec["copper_um"] = json!(copper);
+        if row.get("laminate_entry").is_some() {
+            spec["laminate_entry"] = json!(
+                r.laminate_entry
+                    .ok_or("E_MODULE_BOARD expected laminate_entry")?
+            );
+        }
+    }
+    let m = material(&spec)?;
+    let rules = process_rules(&spec, &m)?;
+    let grids = carrier::thermal_repair::mixed::pitches(
+        Pt(size[0] as i32, size[1] as i32),
+        r.layers,
+        carrier::SCREEN_PITCH_UM,
+    );
+    Ok(
+        json!({"available":true,"size_um":size,"copper_um":rules["copper"],
+        "laminate_entry":m["laminate"]["entry"], "line_gap_um":[rules["line"],rules["gap"]],
+        "min_finished_um":rules["min_finished_um"],"through_um":m["drill_design"]["through_um"],
+        "additional_grids_um":grids,"grid_pair_possible":grids.len()>=2}),
+    )
 }
 
 pub(in crate::hdi) fn query(q: &Value) -> V {
     let r: Request = parse(q)?;
     require(
-        r.op == "module_catalog" && r.modules.len() <= 8,
-        "select up to eight module versions",
+        r.op == "module_catalog" && r.modules.len() <= 8 && r.process.len() <= 8,
+        "select up to eight modules and eight process entries",
     )?;
-    if r.modules.is_empty() {
+    if r.modules.is_empty() && r.process.is_empty() {
         return Ok(json!({
             "versions":hierarchy::versions()?,
             "read":"module_catalog with modules:{id:version,...} (exact or ^x.y.z, up to 8)",
+            "process":"optional list of {layers,size_mm,copper_um?,laminate_entry?}, up to 8. Unplaced mixed capture profiles and thermal grid eligibility only.",
             "create":{"op":"hardware_project","brief":{"op":"hardware_brief","stage":"review",
                 "layers":"2 or 4","size_mm":"[width,height], 12..200 each","copper_um":"optional array per layer",
                 "instances":"2..128 rows, <=16 modules. {id,module,requires,bind,params?,mux?} or {id,mpn,bind,roles?,bypass?,mux?}"},
@@ -38,6 +87,9 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
             if let Some(x) = def.get(key) {
                 row[key] = x.clone();
             }
+        }
+        if let Some(rule) = def["params"].get("adc_choice") {
+            row["options"]["adc_choice"] = analog::options(&rule["choices"])?;
         }
         for (key, field) in [("parts", "mpn"), ("instances", "module")] {
             let values = def[key]
@@ -58,14 +110,61 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
         }
         items[id] = row;
     }
-    Ok(
-        json!({"modules":items,"bind":"port -> net name, vector -> list of distinct net names. Parameters use declared defaults if omitted."}),
-    )
+    let mut out = json!({});
+    if !r.modules.is_empty() {
+        out["modules"] = items;
+        out["bind"] = json!(
+            "port -> net name, vector -> list of distinct net names. Parameters use declared defaults if omitted."
+        );
+    }
+    if !r.process.is_empty() {
+        out["process"] = json!(
+            r.process
+                .iter()
+                .map(|item| preflight(item)
+                    .unwrap_or_else(|error| json!({"available":false,"error":error})))
+                .collect::<Vec<_>>()
+        );
+        out["scope"] = json!(
+            "mixed_capture only, in request order. Stock and grid eligibility before layout. Routing, temperature and vendor acceptance UNKNOWN."
+        );
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn process_before_layout_and_choice_evidence() {
+        let q = json!({"op":"module_catalog","modules":{"sar_pair":"1.1.0"},"process":[
+            {"size_mm":[86,56],"layers":4},
+            {"size_mm":[84,54],"layers":4,"copper_um":[35,35,35,35]},
+            {"size_mm":[88,52],"layers":2,"copper_um":[70,70]},
+            {"size_mm":[84,54],"layers":2,"copper_um":[35,70]},
+            {"size_mm":[84,54],"layers":2,"copper_um":[35,35,35,35]},
+            {"size_mm":[84,54],"layers":4,"laminate_entry":35},
+            {"size_mm":[84,54],"layers":4,"copper_um":[35,35,35,35],"laminate_entry":9999},
+            {"size_mm":[11,55],"layers":2}
+        ]});
+        let v = query(&q).unwrap();
+        let rows = &v["process"];
+        assert_eq!(rows[0]["grid_pair_possible"], false);
+        assert_eq!(rows[1]["additional_grids_um"], json!([300, 400]));
+        assert_eq!(rows[2]["line_gap_um"], json!([180, 180]));
+        for i in 3..8 {
+            assert_eq!(rows[i]["available"], false);
+            assert!(rows[i]["error"].is_string());
+        }
+        let choices = &v["modules"]["sar_pair"]["options"]["adc_choice"];
+        for opt in choices.as_object().unwrap().values() {
+            assert!(opt["source"].is_string() && opt["pin_map"].is_object());
+            assert!(opt["spi"]["valid_edges"].is_array());
+        }
+        assert_eq!(choices["AD7476ABRMZ"]["pads"], 8);
+        assert_eq!(choices["ADS7866IDBVR"]["spi"]["cpha"], 1);
+    }
+
     #[test]
     fn discover_versions_and_resolve_ports_without_a_deck() {
         let mut session = Session::default();

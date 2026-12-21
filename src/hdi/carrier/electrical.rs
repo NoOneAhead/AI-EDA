@@ -218,7 +218,7 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
         if tight{"100 ppm/K pulls and indicator, idle IQ upper sensitivity"}else{"original declared corner"}),
         "loads":loads,"ambient_c":x["ambient_c"],"h_w_m2k":x["h_w_m2k"],"watts":watts,
         "max_rise_c":r["max_rise_c"],"max_drop_fraction":r["max_drop_fraction"],
-        "heat_model":"slices","pitch_um":500,"plane_refinement":4}),
+        "heat_model":"slices","pitch_um":SCREEN_PITCH_UM,"plane_refinement":4}),
     )
 }
 

@@ -6,7 +6,7 @@ use assembly::{
 };
 use revision::automatic_revisions;
 mod converters;
-pub(super) use converters::check_knowledge;
+pub(super) use converters::{check_knowledge, options};
 mod electrical;
 pub(super) mod physical;
 mod precision;

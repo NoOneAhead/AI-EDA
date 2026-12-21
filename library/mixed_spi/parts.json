@@ -106,6 +106,7 @@
     "receiver": {
       "mpn": "ADS7866IDBVR",
       "book": "thermal_parts",
+      "schema": "ThermalParts/1",
       "source": "https://www.ti.com/lit/ds/symlink/ads7866.pdf",
       "source_sha256": "e08fd243b67ff6fc95b17e4e141e186c18b47c23ebdfdbf79a707960a5a6b89f",
       "locator": "ADS7866 rows only pp.3-4. Figure 1 p.9, pin table p.10, Table 1 p.18 and shifting order p.20.",
@@ -139,6 +140,45 @@
         "No substitute timing for a different ADC or serial mode. Keep inactive SDO leakage and capacitance in the shared load budget."
       ]
     },
+    "additional_receivers": [
+      {
+        "mpn": "AD7476ABRMZ",
+        "book": "analog",
+        "schema": "AnalogParts/1",
+        "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7476A_7477A_7478A.pdf",
+        "source_sha256": "f7084789e08c0a5a8dd439319087211e679a6240e518fe57225c1a44edb498c9",
+        "locator": "AD7476A Rev G Tables 1 and 4, Figure 24 and Serial Interface pp.21-22, AD7476A B grade.",
+        "clock_idle": "high",
+        "cpol": 1,
+        "cpha": 0,
+        "valid_falling_edges": [
+          5,
+          16
+        ],
+        "ignored_falling_edges": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "valid_word_bit_range": [
+          11,
+          0
+        ],
+        "first_fall_fraction": 0.5,
+        "duty_fraction": [
+          0.4,
+          0.6
+        ],
+        "edge_ns_test": 5,
+        "logic_screen_ceiling_v": 3.6,
+        "conditions": [
+          "CS low starts conversion. Use a half-period lead before falling edge 1 and sample the current bit on falling edges. D11..D0 occupy falling edges 5..16. Discard the four leading zeros.",
+          "Use the 3 V VIL limit and 9.5 ns t7 and t8 hold floor through 3.6 V. The 3.6 V ceiling is a conservative screening assumption for this domain. Absolute maximum ratings do not establish operating levels.",
+          "The hold test uses 50 pF. Access time uses the Figure 2 load. Edge and load coverage, DC corners away from test points, clock phase, startup, back-power and bus contention remain unverified."
+        ]
+      }
+    ],
     "sources": {
       "DS5319": {
         "title": "STM32F103x8 STM32F103xB",

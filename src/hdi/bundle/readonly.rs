@@ -1,6 +1,8 @@
 //! One package and one blocked diagnostic per MCP session. Read-only, in memory.
 use super::*;
 
+pub(super) mod selected;
+
 const MAX_FILES: usize = 512;
 const MAX_BYTES: usize = 4_000_000;
 const MAX_CHUNK: usize = 32_768;
@@ -84,8 +86,25 @@ impl Slot {
                 .ok_or("E_PACKAGE no stored diagnostic")?
                 .read(q);
         }
-        let r: Read = parse(q)?;
         let p = self.package.as_ref().ok_or("E_PACKAGE no stored project")?;
+        if q.get("select").is_some() {
+            require(
+                q["revision"] == p.revision && q["receipt_sha256"] == p.digest,
+                "stale project or receipt",
+            )?;
+            let document = |name| -> V {
+                let (_, text) = p.files.get(name).ok_or("E_PACKAGE unknown file")?;
+                serde_json::from_str(text).map_err(|e| format!("E_PACKAGE {e}"))
+            };
+            return selected::read(
+                q,
+                "project_read",
+                &p.digest,
+                &document(INDEX)?,
+                &document("design.json")?,
+            );
+        }
+        let r: Read = parse(q)?;
         require(
             r.op == "project_read" && r.revision == p.revision && r.receipt_sha256 == p.digest,
             "stale project or receipt",

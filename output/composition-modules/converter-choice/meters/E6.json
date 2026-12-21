@@ -1,0 +1,124 @@
+[
+  {
+    "number": 0,
+    "kind": "setup",
+    "method": "initialize",
+    "seconds": 0.006060599989723414,
+    "request": {
+      "bytes": 160,
+      "tokens": 47,
+      "sha256": "4160bb0c85d6d2ab74e67570cb72ebb614ccb814619897344b197c92f3072668"
+    },
+    "reply": {
+      "bytes": 144,
+      "tokens": 50,
+      "sha256": "623018c130e50125b06345ebcdb6d8ea2ad64202ab1c54fc5d454cf84e6f1a7b"
+    },
+    "error": false,
+    "cpu_s": 0.015625,
+    "rss_after": 12230656,
+    "peak_rss_session": 12230656
+  },
+  {
+    "number": 1,
+    "kind": "setup",
+    "method": "notifications/initialized",
+    "seconds": 1.4699995517730713e-05,
+    "request": {
+      "bytes": 67,
+      "tokens": 18,
+      "sha256": "450e643eb7e4b12bdbc1751b4260b4d00fff686b36f67d6bbea0b22c897bed56"
+    },
+    "reply": {
+      "bytes": 0,
+      "tokens": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 12230656,
+    "peak_rss_session": 12230656
+  },
+  {
+    "number": 2,
+    "kind": "setup",
+    "method": "tools/list",
+    "seconds": 0.0004091999726369977,
+    "request": {
+      "bytes": 59,
+      "tokens": 21,
+      "sha256": "28b5f9a3689c070645f9fef19142be09f35b0446ec9fd757d124b0dc5b4b6ee7"
+    },
+    "reply": {
+      "bytes": 6647,
+      "tokens": 1587,
+      "sha256": "d9ff0a2fdb666006707446bf52f5a0034522089f8e6ff60ec947d87426832cec"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 12275712,
+    "peak_rss_session": 12349440
+  },
+  {
+    "number": 3,
+    "kind": "negative",
+    "method": "tools/call",
+    "seconds": 0.057982099999208,
+    "request": {
+      "bytes": 1801,
+      "tokens": 631,
+      "sha256": "86289595e2d84424adfc208d59afb113647765e48fec23131adbe9b49e5da3cd"
+    },
+    "reply": {
+      "bytes": 588,
+      "tokens": 140,
+      "sha256": "dedbfbf208c465962143d9958e522b274e80e5176149864876e54cb490b7663a"
+    },
+    "error": false,
+    "cpu_s": 0.0625,
+    "rss_after": 12886016,
+    "peak_rss_session": 14708736,
+    "tool": "inspect",
+    "input": {
+      "bytes": 1744,
+      "tokens": 612,
+      "sha256": "57036096fdb3de9c367f7d444f304775d131aeea471cf2098c1d1e200d6823e4"
+    },
+    "output": {
+      "bytes": 444,
+      "tokens": 109,
+      "sha256": "0ed4414be0561695cc44a287fa2f231b88f9e8bd4e770e677b688130638f0c8b"
+    }
+  },
+  {
+    "number": 4,
+    "kind": "negative",
+    "method": "tools/call",
+    "seconds": 0.0013481999631039798,
+    "request": {
+      "bytes": 1797,
+      "tokens": 629,
+      "sha256": "61ea516d54a8efba9e6a0d3f7fdf00a9f554b5ef5d55679ab81aa792e63258e7"
+    },
+    "reply": {
+      "bytes": 599,
+      "tokens": 150,
+      "sha256": "c34a01bd9ab87be237db9284a109fdd0e8ad616a82664f359f80928737aec086"
+    },
+    "error": true,
+    "cpu_s": 0.0,
+    "rss_after": 12886016,
+    "peak_rss_session": 14708736,
+    "tool": "inspect",
+    "input": {
+      "bytes": 1740,
+      "tokens": 610,
+      "sha256": "1f6122f7fad6782591f8b5903609a3bf456526b906934a9fb1b355b9ec09ba54"
+    },
+    "output": {
+      "bytes": 454,
+      "tokens": 113,
+      "sha256": "b1998c15de2fd50f981664854dbd9572890d9feb759eace4066be44e77d717f8"
+    }
+  }
+]

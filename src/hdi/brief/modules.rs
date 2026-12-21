@@ -193,17 +193,22 @@ fn parameters(v: &Value) -> V {
     Ok(params)
 }
 
+fn check_size(size: [u64; 2], layers: usize) -> Res<()> {
+    if !matches!(layers, 2 | 4) || !size.iter().all(|x| (12000..=200000).contains(x)) {
+        return Err(format!(
+            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2 or 4 layers and 12000..200000 um per side"
+        ));
+    }
+    Ok(())
+}
+
 pub(super) fn compile(
     instances: &Value,
     size: [u64; 2],
     layers: usize,
     policy: &Value,
 ) -> Res<(Value, Value, Value)> {
-    if !matches!(layers, 2 | 4) || !size.iter().all(|x| (12000..=200000).contains(x)) {
-        return Err(format!(
-            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2 or 4 layers and 12000..200000 um per side"
-        ));
-    }
+    check_size(size, layers)?;
     let ir = resolve(instances)?;
     let scope = &ir["hierarchy"]["instances"];
     if scope
@@ -368,7 +373,9 @@ pub(super) fn compile(
     analog["size_um"] = json!(size);
     analog["ambient_c"] = policy["ambient_c"].clone();
     analog["detail"] = json!(true);
-    analog["adc_choice"] = json!("auto");
+    if analog.get("adc_choice").is_none() {
+        analog["adc_choice"] = json!("auto");
+    }
     analog["stage"] = json!("netlist");
     let loads = transfer::shunt::loads(&ir, &digital)?;
     let mut graph =
@@ -458,6 +465,19 @@ fn select_material(spec: &Value) -> V {
     Ok(m)
 }
 
+fn process_rules(spec: &Value, material: &Value) -> V {
+    let [line, gap] = if spec["layers"] == 2 {
+        board::two_layer::line_gap(material, [150, 150])?
+    } else if let Some(pair) = material.get("line_gap_um") {
+        parse::<[i32; 2]>(pair)?
+    } else {
+        [150, 150]
+    };
+    Ok(
+        json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":250,"copper":material["laminate"]["copper_um"]}),
+    )
+}
+
 pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
     if spec["op"] == "module_assembly" {
         carrier::project::check_conditions(common, spec)?;
@@ -483,14 +503,7 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         spec["digital"][field] = common[limit].clone();
     }
     let material = material(spec)?;
-    let [line, gap] = if spec["layers"] == 2 {
-        board::two_layer::line_gap(&material, [150, 150])?
-    } else if let Some(pair) = material.get("line_gap_um") {
-        parse::<[i32; 2]>(pair)?
-    } else {
-        [150, 150]
-    };
-    let rules = json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":250,"copper":material["laminate"]["copper_um"]});
+    let rules = process_rules(spec, &material)?;
     if spec.get("layers").is_none() {
         spec["layers"] = json!(4);
     }
@@ -565,6 +578,28 @@ mod tests {
         part["bind"]["1"] = json!("VIN");
         let error = super::super::run(&q["brief"], None).unwrap_err();
         assert!(error.contains("explicit carrier peripheral mux"), "{error}");
+    }
+
+    #[test]
+    fn explicit_converter_survives_rebuild_and_rejects_unsupported_assignments() {
+        let mut q = input();
+        let b = &mut q["brief"];
+        let run = |v: &Value| super::super::run(v, None);
+        let auto = run(b).unwrap()["spec"].clone();
+        assert_eq!(auto["analog"]["adc_choice"], "auto");
+        b["instances"][1]["params"]["adc_choice"] = json!("AD7476ABRMZ");
+        assert!(run(b).is_err());
+        b["instances"][1]["requires"] = json!("1.1.0");
+        for mpn in ["ADS7866IDBVR", "AD7476ABRMZ"] {
+            b["instances"][1]["params"]["adc_choice"] = json!(mpn);
+            let spec = run(b).unwrap()["spec"].clone();
+            assert_eq!(spec["analog"]["adc_choice"], mpn);
+            assert_eq!(rebuild(&spec).unwrap()["analog"], spec["analog"]);
+        }
+        for invalid in [json!("other"), json!(false), Value::Null] {
+            b["instances"][1]["params"]["adc_choice"] = invalid;
+            assert!(run(b).is_err());
+        }
     }
 
     #[test]
