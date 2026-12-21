@@ -1,0 +1,575 @@
+{
+  "primal_hashes": [
+    "259fd44c574fac074bf256d4fea25f80ed72f03471a794ca5eff1552e948758e",
+    "5e99c7a5b5704975b49e4eb1bba9003d0fca87d3a4cc714e21d8ac2cc494521a"
+  ],
+  "results": [
+    {
+      "declared_negative": false,
+      "index": 0,
+      "key": "63b18b0d95ec02e56e91ffde0a677965a3c9d16c746e2253a2476a74111cc5eb",
+      "max_delta_declared_uv": 0.08283917657749384,
+      "meshes": {
+        "400": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.025756813585227523,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.0020975675918350678,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.21062570424697,
+              68.21062570428664
+            ],
+            "U2.48": [
+              57.88078322162369,
+              57.88078322166272
+            ]
+          },
+          "fixed_pressure_min_uv": 24.215718546614852,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.8324781756183803e-18,
+                "iterations": 64,
+                "residual_a": 5.24948040076616e-14
+              },
+              "VCC": {
+                "energy_w": 9.058097154290845e-14,
+                "iterations": 60,
+                "residual_a": 1.7640728287859897e-11
+              },
+              "VEXT": {
+                "energy_w": 2.5560066216345767e-17,
+                "iterations": 8,
+                "residual_a": 1.4210854715202004e-14
+              },
+              "VIN": {
+                "energy_w": 2.2768245622195593e-17,
+                "iterations": 16,
+                "residual_a": 9.06219543850284e-15
+              }
+            },
+            "max_delta_v": 1.0673258609393554e-12
+          },
+          "maximum_reverse_in_ma": 32.58327824504013,
+          "primal_kcl_a": 1.9219882629872842e-11,
+          "primal_power_w": 1.0752412415299117e-13,
+          "reduction_kcl_a": 1.6848633599408913e-10,
+          "refinement": 4
+        },
+        "500": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.02575667244486457,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.002097577441670501,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.29346488077577,
+              68.29346488086414
+            ],
+            "U2.48": [
+              57.95440988641998,
+              57.95440988650726
+            ]
+          },
+          "fixed_pressure_min_uv": 24.255087448982728,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.6291902682773483e-18,
+                "iterations": 64,
+                "residual_a": 5.0604147430068246e-14
+              },
+              "VCC": {
+                "energy_w": 6.933223526545129e-14,
+                "iterations": 60,
+                "residual_a": 1.3531607258310263e-11
+              },
+              "VEXT": {
+                "energy_w": 2.5560066216345767e-17,
+                "iterations": 8,
+                "residual_a": 1.4210854715202004e-14
+              },
+              "VIN": {
+                "energy_w": 2.2768245622195593e-17,
+                "iterations": 16,
+                "residual_a": 9.06219543850284e-15
+              }
+            },
+            "max_delta_v": 7.733975135662541e-13
+          },
+          "maximum_reverse_in_ma": 32.58327824504013,
+          "primal_kcl_a": 1.474333806081307e-11,
+          "primal_power_w": 8.230655740293358e-14,
+          "reduction_kcl_a": 1.0156719909559797e-10,
+          "refinement": 4
+        }
+      },
+      "ordered_all_splits": true,
+      "paths": {
+        "bypass": 16,
+        "ep_links": [
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          },
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          }
+        ],
+        "ep_unproven": [],
+        "maximum_bypass_um": 3209
+      },
+      "pressure_only": true,
+      "route": "b077369e0911f91d12a3268cba0d3d0e5d98c5c945022e9fe4c3d12be8d9b28c",
+      "scope": "DC copper diagnostic only; load, ratings, model validation unresolved"
+    },
+    {
+      "declared_negative": false,
+      "index": 1,
+      "key": "6fee7d55edea19bf5b83a4fc4419f8698138ac66c0db698a7714319328b1864f",
+      "max_delta_declared_uv": 0.08283533696365453,
+      "meshes": {
+        "400": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.025538042757260904,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.0021266288227848613,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.21066381619404,
+              68.21066381619416
+            ],
+            "U2.48": [
+              57.88074917863781,
+              57.88074917863792
+            ]
+          },
+          "fixed_pressure_min_uv": 24.215713305021392,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.100641709190665e-18,
+                "iterations": 64,
+                "residual_a": 5.236268421516303e-14
+              },
+              "VCC": {
+                "energy_w": 9.35804168530896e-14,
+                "iterations": 60,
+                "residual_a": 1.775191105224394e-11
+              },
+              "VEXT": {
+                "energy_w": 2.5560066216345767e-17,
+                "iterations": 8,
+                "residual_a": 1.4210854715202004e-14
+              },
+              "VIN": {
+                "energy_w": 2.2768245622195593e-17,
+                "iterations": 16,
+                "residual_a": 9.06219543850284e-15
+              }
+            },
+            "max_delta_v": 1.0943186054589507e-12
+          },
+          "maximum_reverse_in_ma": 32.58327824504013,
+          "primal_kcl_a": 1.934094551181431e-11,
+          "primal_power_w": 1.1108475250765082e-13,
+          "reduction_kcl_a": 1.6792078838534508e-10,
+          "refinement": 4
+        },
+        "500": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.02553795137606807,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.0021266313261064473,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.29349915315758,
+              68.29349915315781
+            ],
+            "U2.48": [
+              57.95437934704036,
+              57.95437934704058
+            ]
+          },
+          "fixed_pressure_min_uv": 24.255072923936233,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 3.604972223514302e-18,
+                "iterations": 64,
+                "residual_a": 6.742540231788894e-14
+              },
+              "VCC": {
+                "energy_w": 7.500001054233651e-14,
+                "iterations": 60,
+                "residual_a": 1.4223316968653421e-11
+              },
+              "VEXT": {
+                "energy_w": 2.5560066216345767e-17,
+                "iterations": 8,
+                "residual_a": 1.4210854715202004e-14
+              },
+              "VIN": {
+                "energy_w": 2.2768245622195593e-17,
+                "iterations": 16,
+                "residual_a": 9.06219543850284e-15
+              }
+            },
+            "max_delta_v": 8.301074874684199e-13
+          },
+          "maximum_reverse_in_ma": 32.58327824504013,
+          "primal_kcl_a": 1.5496992578079016e-11,
+          "primal_power_w": 8.903435714385788e-14,
+          "reduction_kcl_a": 1.0189682431160918e-10,
+          "refinement": 4
+        }
+      },
+      "ordered_all_splits": true,
+      "paths": {
+        "bypass": 16,
+        "ep_links": [
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          },
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          }
+        ],
+        "ep_unproven": [],
+        "maximum_bypass_um": 3209
+      },
+      "pressure_only": true,
+      "route": "28a3e4d933db8269c8b7c8dbd52bdfeb8103adbbf92f78f486c4d87e1cdc697a",
+      "scope": "DC copper diagnostic only; load, ratings, model validation unresolved"
+    },
+    {
+      "declared_negative": false,
+      "index": 2,
+      "key": "58b462f707da5d6cb1352ebe8b81d54591e7ef9303c34383b77916920a3cf6f4",
+      "max_delta_declared_uv": 0.07400706098231069,
+      "meshes": {
+        "400": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.025753622194277792,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.002113047857293956,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.31387996812177,
+              68.31387996822153
+            ],
+            "U2.48": [
+              57.87342362461429,
+              57.87342362471035
+            ]
+          },
+          "fixed_pressure_min_uv": 24.21319471037897,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.846030702774449e-18,
+                "iterations": 64,
+                "residual_a": 5.3200000101719584e-14
+              },
+              "VCC": {
+                "energy_w": 8.861813192984069e-14,
+                "iterations": 60,
+                "residual_a": 1.730445734621222e-11
+              },
+              "VEXT": {
+                "energy_w": 2.225324959026498e-17,
+                "iterations": 8,
+                "residual_a": 8.229528170033973e-15
+              },
+              "VIN": {
+                "energy_w": 1.599198204416119e-17,
+                "iterations": 16,
+                "residual_a": 7.105427357601002e-15
+              }
+            },
+            "max_delta_v": 1.0452660397929255e-12
+          },
+          "maximum_reverse_in_ma": 32.58327824504351,
+          "primal_kcl_a": 1.8853531583151728e-11,
+          "primal_power_w": 1.0519547472692681e-13,
+          "reduction_kcl_a": 1.680581229734912e-10,
+          "refinement": 4
+        },
+        "500": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.025753659623099168,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.0021130377438376806,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.38788702910408,
+              68.38788702920155
+            ],
+            "U2.48": [
+              57.942970173264925,
+              57.942970173364124
+            ]
+          },
+          "fixed_pressure_min_uv": 24.24730869734444,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.7511630126819675e-18,
+                "iterations": 64,
+                "residual_a": 5.088003295072246e-14
+              },
+              "VCC": {
+                "energy_w": 7.482111718387641e-14,
+                "iterations": 60,
+                "residual_a": 1.4569026540733887e-11
+              },
+              "VEXT": {
+                "energy_w": 2.225324959026498e-17,
+                "iterations": 8,
+                "residual_a": 8.229528170033973e-15
+              },
+              "VIN": {
+                "energy_w": 1.599198204416119e-17,
+                "iterations": 16,
+                "residual_a": 7.105427357601002e-15
+              }
+            },
+            "max_delta_v": 8.231898642558841e-13
+          },
+          "maximum_reverse_in_ma": 32.58327824504351,
+          "primal_kcl_a": 1.6018632600922622e-11,
+          "primal_power_w": 8.941393632444505e-14,
+          "reduction_kcl_a": 9.863465599835308e-11,
+          "refinement": 4
+        }
+      },
+      "ordered_all_splits": true,
+      "paths": {
+        "bypass": 16,
+        "ep_links": [
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          },
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          }
+        ],
+        "ep_unproven": [],
+        "maximum_bypass_um": 3209
+      },
+      "pressure_only": true,
+      "route": "c17437ce22f89674cba69c5816b95371f7db1cfece1b8b2cd4b4c026b7bec5b0",
+      "scope": "DC copper diagnostic only; load, ratings, model validation unresolved"
+    },
+    {
+      "declared_negative": false,
+      "index": 3,
+      "key": "d65b46dbcb2b163a256be5e50e68272ad933e1b16073c2f197c3dc82118bc905",
+      "max_delta_declared_uv": 0.07400227704137308,
+      "meshes": {
+        "400": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.025536877547108983,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.002141941580590623,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.3139217604584,
+              68.31392176046577
+            ],
+            "U2.48": [
+              57.8733901182971,
+              57.873390118305345
+            ]
+          },
+          "fixed_pressure_min_uv": 24.21318560848905,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 2.6969529040576923e-18,
+                "iterations": 64,
+                "residual_a": 6.073376310943655e-14
+              },
+              "VCC": {
+                "energy_w": 9.011541513004317e-14,
+                "iterations": 60,
+                "residual_a": 1.7096442317399152e-11
+              },
+              "VEXT": {
+                "energy_w": 2.225324959026498e-17,
+                "iterations": 8,
+                "residual_a": 8.229528170033973e-15
+              },
+              "VIN": {
+                "energy_w": 1.599198204416119e-17,
+                "iterations": 16,
+                "residual_a": 7.105427357601002e-15
+              }
+            },
+            "max_delta_v": 1.0586885982135676e-12
+          },
+          "maximum_reverse_in_ma": 32.58327824504351,
+          "primal_kcl_a": 1.8626891695738834e-11,
+          "primal_power_w": 1.0697269892806505e-13,
+          "reduction_kcl_a": 1.6562018423371683e-10,
+          "refinement": 4
+        },
+        "500": {
+          "conditional_min_output_margin_at_zero_aux_v": 0.02553691751372078,
+          "contact_cut": {
+            "U1.3": true,
+            "U1.4": true
+          },
+          "copper_loss_zero_aux_w": 0.0021419280618411147,
+          "cut": true,
+          "declared_uv": {
+            "U2.24": [
+              68.38792403749977,
+              68.38792403749989
+            ],
+            "U2.48": [
+              57.942939798469254,
+              57.94293979846936
+            ]
+          },
+          "fixed_pressure_min_uv": 24.247292036292784,
+          "independent_boundaries": {
+            "boundaries": 512,
+            "conductors": {
+              "GND": {
+                "energy_w": 4.065758146820642e-18,
+                "iterations": 64,
+                "residual_a": 7.505109001718774e-14
+              },
+              "VCC": {
+                "energy_w": 7.910826941431859e-14,
+                "iterations": 60,
+                "residual_a": 1.5003796816071002e-11
+              },
+              "VEXT": {
+                "energy_w": 2.225324959026498e-17,
+                "iterations": 8,
+                "residual_a": 8.229528170033973e-15
+              },
+              "VIN": {
+                "energy_w": 1.599198204416119e-17,
+                "iterations": 16,
+                "residual_a": 7.105427357601002e-15
+              }
+            },
+            "max_delta_v": 8.637654868161142e-13
+          },
+          "maximum_reverse_in_ma": 32.58327824504351,
+          "primal_kcl_a": 1.634721524812477e-11,
+          "primal_power_w": 9.391023115395969e-14,
+          "reduction_kcl_a": 9.940115397455429e-11,
+          "refinement": 4
+        }
+      },
+      "ordered_all_splits": true,
+      "paths": {
+        "bypass": 16,
+        "ep_links": [
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U1.8",
+              "U1.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          },
+          {
+            "center_um": 1554.2281042369552,
+            "limit_um": 1680,
+            "pins": [
+              "U3.8",
+              "U3.9"
+            ],
+            "radius_um": 1680,
+            "upper_um": 1680
+          }
+        ],
+        "ep_unproven": [],
+        "maximum_bypass_um": 3209
+      },
+      "pressure_only": true,
+      "route": "8209d8498ec3f739b6ae6693adc7192e4ee5c91153ff62f4ea7a685c5464098f",
+      "scope": "DC copper diagnostic only; load, ratings, model validation unresolved"
+    }
+  ],
+  "source": "bc86dd5fe6f52e3e028499ebb99ab6ad6ec84e680dab6d36f95ddc9c5bc7d4d3",
+  "stage": "repair",
+  "trials": "04340152be9fd14ead00e0f68dacbdce11ff3d1684198588150693f31109840d"
+}
