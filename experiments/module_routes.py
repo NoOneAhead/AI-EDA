@@ -92,7 +92,18 @@ def negotiate(row, board, nets):
     )
     accepted = False
     failed = 0
-    for trial in trials:
+    for i, trial in enumerate(trials):
+        if trial.get("retry_after_displacement"):
+            assert i > 0 and i == len(trials) - 1
+            prior = trials[i - 1]
+            assert not prior.get("retry_after_displacement")
+            assert len(prior["open"]) == 1 and prior["open"][0] not in trial["start"]
+            assert set(trial["protected"]) - set(prior["protected"]) == set(prior["open"])
+            assert set(prior["protected"]) <= set(trial["protected"])
+            assert trial["mutable_rails"] and prior["mutable_rails"]
+            assert trial["limit"] <= board["budget"]
+            for key in ("conflict_price", "step_um"):
+                assert trial[key] == prior[key]
         assert not accepted
         assert trial["start"] == trials[0]["start"]
         assert 1 <= len(trial["start"]) <= 6

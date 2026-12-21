@@ -1,0 +1,1083 @@
+{
+  "freeze": {
+    "executable": "ff1aabf8b2f3945b880cb5053451019242117810162a0f611878ce3a1c595c68",
+    "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+    "library_files": 353,
+    "inputs": {
+      "selection.json": "4955789124d612de2d94e56a210786e1adb9ba5ae641107c612f0ad5de1a63df",
+      "platform.json": "c42955aa383145d55ab00e7c963235f7c75c02b561171b089b79a3913f22259d"
+    },
+    "experiment": {
+      "atlas_link.py": "3a7ad5b3ecdb3b633172565029b70e46e9e1f0c5e0fb1883e1c6c162ae1e2f27",
+      "atlas_review.py": "be183e9c87f78383adf250be0816d7ce5a2a5d0bf4fa47de301c400c9dc647db",
+      "composition.py": "f455f399c81be98095ece147487d7a630cec64cdb07828c155a818dee8bd8f49",
+      "module_readback.py": "20dca0d0385e20ee17f63800d15885a5d00bd04502ab11febad7eda2587b0204",
+      "module_trials.py": "e162b37f8a4cb9c97992ff0a406cb028da5005cd845cef52482c76562c73f82c"
+    }
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "atlas": {
+    "startup_s": 22.19665169995278,
+    "evidence": {
+      "calls": 4,
+      "input_bytes": 520,
+      "output_bytes": 21666,
+      "input_tokens": 185,
+      "output_tokens": 7806,
+      "sdk_result_bytes": 58013,
+      "seconds": 0.9887879999005236
+    },
+    "selection": {
+      "calls": 2,
+      "input_bytes": 402,
+      "output_bytes": 1902,
+      "input_tokens": 133,
+      "output_tokens": 749,
+      "sdk_result_bytes": 5673,
+      "seconds": 0.4456505000125617
+    },
+    "control": {
+      "calls": 1,
+      "input_bytes": 114,
+      "output_bytes": 6430,
+      "input_tokens": 41,
+      "output_tokens": 2463,
+      "sdk_result_bytes": 18052,
+      "seconds": 1.4727638000040315
+    }
+  },
+  "scope": [
+    "控制器只采用实板的串口和方向控制。采用非隔离接口，不能继承隔离能力。",
+    "用本地 0805 料号实现标称值。没有继承源板封装、装配选项或额定值。",
+    "两层板为外部 3.3 V。四层采集板使用本地供电和采集链，附加接口按 70 mA 假设核算。主干终端在板外，偏置仅为声明选项，带载上限、EMC 与实物待测。",
+    "按源板已观察线宽和层数筛选。具体线宽、间隔、成品孔、载流与层叠由目标板工艺独立核对。"
+  ],
+  "elapsed_s": 207.187487600022,
+  "same_freeze": true,
+  "all_readbacks_pass": true,
+  "rejections_equal_to_report": true,
+  "originals": {
+    "node": {
+      "revision": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      },
+      "cost": {
+        "input_bytes": 1706,
+        "peak_rss_sampled": 15405056,
+        "cpu_s_sampled": 0.640625,
+        "seconds": 0.6693391000153497,
+        "output_bytes": 1038,
+        "equivalent_cores_sampled": 0.9571008177847503,
+        "input_tokens": 612,
+        "output_tokens": 340
+      },
+      "cold": {
+        "entries": 21,
+        "different": [],
+        "same_receipt": true
+      }
+    },
+    "service": {
+      "revision": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      },
+      "cost": {
+        "input_bytes": 1892,
+        "peak_rss_sampled": 16011264,
+        "cpu_s_sampled": 0.890625,
+        "seconds": 0.9358505000127479,
+        "output_bytes": 1041,
+        "equivalent_cores_sampled": 0.951674439440774,
+        "input_tokens": 674,
+        "output_tokens": 354
+      },
+      "cold": {
+        "entries": 21,
+        "different": [],
+        "same_receipt": true
+      }
+    },
+    "biased": {
+      "revision": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      },
+      "cost": {
+        "input_bytes": 2021,
+        "peak_rss_sampled": 16592896,
+        "cpu_s_sampled": 0.515625,
+        "seconds": 0.5353161999955773,
+        "output_bytes": 1040,
+        "equivalent_cores_sampled": 0.9632157592171878,
+        "input_tokens": 732,
+        "output_tokens": 340
+      },
+      "cold": {
+        "entries": 21,
+        "different": [],
+        "same_receipt": true
+      }
+    },
+    "capture": {
+      "revision": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      },
+      "cost": {
+        "input_bytes": 1441,
+        "peak_rss_sampled": 219299840,
+        "cpu_s_sampled": 33.328125,
+        "seconds": 13.169178699958138,
+        "output_bytes": 1387,
+        "equivalent_cores_sampled": 2.5307671616686274,
+        "input_tokens": 507,
+        "output_tokens": 454
+      },
+      "cold": {
+        "entries": 24,
+        "different": [],
+        "same_receipt": true
+      }
+    },
+    "gateway": {
+      "revision": "69b901a21fd17660d822e09087393c8f64f1fb3b2bfba843d394c71a24a40916",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      },
+      "cost": {
+        "input_bytes": 1742,
+        "peak_rss_sampled": 229273600,
+        "cpu_s_sampled": 44.421875,
+        "seconds": 19.468738200026564,
+        "output_bytes": 1511,
+        "equivalent_cores_sampled": 2.281702827558665,
+        "input_tokens": 625,
+        "output_tokens": 488
+      },
+      "cold": {
+        "entries": 25,
+        "different": [],
+        "same_receipt": true
+      }
+    }
+  },
+  "control_edits": {
+    "add": {
+      "revision": "241cb3d61b03e2c16abeceaedb695a88c179a47069b02f494218bceae5f948ae",
+      "restored": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      }
+    },
+    "shift": {
+      "revision": "c6a18d48367693e5ee8752dfe529c09d2e319221de0f2b3f3e0ccbabf61c8bc0",
+      "restored": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      }
+    },
+    "gateway": {
+      "revision": "c67d619f6b593818fa7b85e42f7154fe873559af614b96832f53d22b9f8ae977",
+      "restored": "1c09c83e51d7ba466228522d530c93be9cd7795715a03e99947a3003d39dd893",
+      "checks": {
+        "M09": "PASS",
+        "M10": "PASS",
+        "M11": "PASS",
+        "l2": "PASS",
+        "geometry": "PASS",
+        "cam": "PASS"
+      }
+    }
+  },
+  "boards": {
+    "foil_node": {
+      "design": {
+        "revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+        "board": "7f1b074aefff968dd3b264563d1cb902c710113de1d42cbe966aed746128ec9f",
+        "artifacts": 21,
+        "cam_files": 12,
+        "cost": {
+          "input_bytes": 1726,
+          "peak_rss_sampled": 16003072,
+          "cpu_s_sampled": 0.671875,
+          "seconds": 0.6867528000148013,
+          "output_bytes": 1099,
+          "equivalent_cores_sampled": 0.9783360184123302,
+          "input_tokens": 620,
+          "output_tokens": 366
+        },
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "independent_s": 0.6056793000316247,
+        "power_cases": 0,
+        "pullups": {},
+        "evidence_scope": "Development module readback. Functional, rail load and thermal limits not established.",
+        "source_check_s": 0.0020889000152237713,
+        "unverified": [
+          "application_function",
+          "source_and_load",
+          "power_and_temperature",
+          "component_ratings"
+        ],
+        "cold": {
+          "detail": {
+            "input_bytes": 1740,
+            "peak_rss_sampled": 14999552,
+            "cpu_s_sampled": 0.640625,
+            "seconds": 0.6779348999843933,
+            "output_bytes": 39298,
+            "equivalent_cores_sampled": 0.9449653646902495,
+            "input_tokens": 624,
+            "output_tokens": 15657
+          },
+          "cold": {
+            "entries": 21,
+            "different": [],
+            "same_receipt": true
+          }
+        },
+        "sources": {
+          "host": {
+            "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+            "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+            "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+          },
+          "line": {
+            "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+            "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+            "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+          }
+        },
+        "verified_terminals": 17,
+        "board_terminals": 100,
+        "parts": 20,
+        "nets": 12,
+        "layers": 2,
+        "copper_um": [
+          70,
+          70
+        ],
+        "line_um": 180,
+        "gap_um": 180,
+        "min_finished_um": 250,
+        "size_um": [
+          69000,
+          48000
+        ],
+        "strokes": 238,
+        "vias": 17,
+        "pages": 2
+      },
+      "edit": {
+        "revision": "b60f3463893cfb287cfd2734e220e363331f2cc93a5e1eb7436e8dd003468270",
+        "restored": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+        "mcp": {
+          "calls": 6,
+          "ms": 1390.7980999792926,
+          "query_bytes": 3201,
+          "reply_bytes": 8031,
+          "query_tokens": 1164,
+          "reply_tokens": 2830
+        },
+        "cold": {
+          "input_bytes": 1954,
+          "peak_rss_sampled": 19099648,
+          "cpu_s_sampled": 1.3125,
+          "seconds": 1.3509414999862202,
+          "output_bytes": 884,
+          "equivalent_cores_sampled": 0.9715446597897746,
+          "input_tokens": 717,
+          "output_tokens": 347
+        },
+        "independent_s": 0.6533694999525324,
+        "files": 21,
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "impact": {
+          "artifacts": {
+            "changed": [
+              "assembly.json",
+              "cam/L1.gbr",
+              "cam/L2.gbr",
+              "cam/Mask1.gbr",
+              "cam/Mask2.gbr",
+              "cam/PTH_L1-L2.drl",
+              "cam/manifest.json",
+              "cam/process.json",
+              "design.json",
+              "page-001.svg",
+              "page-002.svg",
+              "request.json",
+              "review.json",
+              "schematic.json",
+              "source.json"
+            ]
+          },
+          "board": {
+            "copper_um": {
+              "after": [
+                70,
+                70
+              ],
+              "before": null
+            }
+          },
+          "bom": [],
+          "from": "c9dd8d5077b82eef138b652288f9403ee75d6942dd9ac2712e743525faa34b3d",
+          "nets": [],
+          "recompiled": true,
+          "risks": {
+            "evidence_gaps": [
+              "application_function",
+              "source_and_load",
+              "power_and_temperature",
+              "component_ratings"
+            ],
+            "holds": []
+          },
+          "routes_unchanged": false,
+          "screen": {
+            "after": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            },
+            "before": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            }
+          }
+        },
+        "physical_revision": "89bdab13f8ea66966b9711a5d33f3782c8a96fa02d23b16674932477c614cc2d",
+        "difference": {
+          "bom": [],
+          "nets": [],
+          "moved": [],
+          "routed": [
+            "A",
+            "B",
+            "B0",
+            "B1",
+            "DIR",
+            "GND",
+            "NRST",
+            "RX",
+            "SWCLK",
+            "SWDIO",
+            "TX",
+            "VCC"
+          ]
+        }
+      },
+      "negotiated": [
+        [
+          {
+            "accepted": true,
+            "conflict_price": 32,
+            "counts": {
+              "NRST": 5210
+            },
+            "expanded": 5210,
+            "limit": 60000,
+            "mutable_rails": false,
+            "open": [],
+            "protected": [],
+            "start": [
+              "NRST"
+            ],
+            "step_um": 200,
+            "steps": [
+              {
+                "after": 1,
+                "displaced": [],
+                "net": "NRST",
+                "start": 2,
+                "step_um": 200,
+                "used": 5210
+              }
+            ]
+          }
+        ]
+      ],
+      "expanded": 221009
+    },
+    "foil_service": {
+      "design": {
+        "revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+        "board": "b11b66ad3f37d2a543c785e71d6ee9f81eb73312ad31d3fbb5532d752d5786c7",
+        "artifacts": 21,
+        "cam_files": 12,
+        "cost": {
+          "input_bytes": 1912,
+          "peak_rss_sampled": 17154048,
+          "cpu_s_sampled": 1.125,
+          "seconds": 1.1841560000320897,
+          "output_bytes": 1103,
+          "equivalent_cores_sampled": 0.9500437442106558,
+          "input_tokens": 682,
+          "output_tokens": 365
+        },
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "independent_s": 0.7137111999909393,
+        "power_cases": 0,
+        "pullups": {},
+        "evidence_scope": "Development module readback. Functional, rail load and thermal limits not established.",
+        "source_check_s": 0.0020307000377215445,
+        "unverified": [
+          "application_function",
+          "source_and_load",
+          "power_and_temperature",
+          "component_ratings"
+        ],
+        "cold": {
+          "detail": {
+            "input_bytes": 1926,
+            "peak_rss_sampled": 17129472,
+            "cpu_s_sampled": 1.15625,
+            "seconds": 1.1816429000464268,
+            "output_bytes": 41908,
+            "equivalent_cores_sampled": 0.9785105127399918,
+            "input_tokens": 686,
+            "output_tokens": 16638
+          },
+          "cold": {
+            "entries": 21,
+            "different": [],
+            "same_receipt": true
+          }
+        },
+        "sources": {
+          "host": {
+            "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+            "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+            "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+          },
+          "line": {
+            "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+            "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+            "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+          },
+          "access": {
+            "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+            "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+            "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+          }
+        },
+        "verified_terminals": 22,
+        "board_terminals": 104,
+        "parts": 21,
+        "nets": 14,
+        "layers": 2,
+        "copper_um": [
+          70,
+          70
+        ],
+        "line_um": 180,
+        "gap_um": 180,
+        "min_finished_um": 250,
+        "size_um": [
+          69000,
+          48000
+        ],
+        "strokes": 265,
+        "vias": 28,
+        "pages": 2
+      },
+      "edit": {
+        "revision": "ea1c60640c5433dc0c64701bc6eb90196940f3f1f4e591e3c767a51d245822b3",
+        "restored": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+        "mcp": {
+          "calls": 6,
+          "ms": 2131.3137999386527,
+          "query_bytes": 3387,
+          "reply_bytes": 8034,
+          "query_tokens": 1267,
+          "reply_tokens": 2929
+        },
+        "cold": {
+          "input_bytes": 2140,
+          "peak_rss_sampled": 20742144,
+          "cpu_s_sampled": 2.078125,
+          "seconds": 2.1080772999557666,
+          "output_bytes": 884,
+          "equivalent_cores_sampled": 0.9857916500707089,
+          "input_tokens": 790,
+          "output_tokens": 354
+        },
+        "independent_s": 0.8629904999979772,
+        "files": 21,
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "impact": {
+          "artifacts": {
+            "changed": [
+              "assembly.json",
+              "cam/L1.gbr",
+              "cam/L2.gbr",
+              "cam/Mask1.gbr",
+              "cam/Mask2.gbr",
+              "cam/PTH_L1-L2.drl",
+              "cam/manifest.json",
+              "cam/process.json",
+              "design.json",
+              "page-001.svg",
+              "page-002.svg",
+              "request.json",
+              "review.json",
+              "schematic.json",
+              "source.json"
+            ]
+          },
+          "board": {
+            "copper_um": {
+              "after": [
+                70,
+                70
+              ],
+              "before": null
+            }
+          },
+          "bom": [],
+          "from": "653de853bede8a4e99e1fac443b9e6ec4c6488326c6f4e37a2fc7aaf3ab1d5c6",
+          "nets": [],
+          "recompiled": true,
+          "risks": {
+            "evidence_gaps": [
+              "application_function",
+              "source_and_load",
+              "power_and_temperature",
+              "component_ratings"
+            ],
+            "holds": []
+          },
+          "routes_unchanged": false,
+          "screen": {
+            "after": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            },
+            "before": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            }
+          }
+        },
+        "physical_revision": "d697b8a8b629933f9bc6d663904aeb7e88159ecf615cb894dddb189f576dd97f",
+        "difference": {
+          "bom": [],
+          "nets": [],
+          "moved": [],
+          "routed": [
+            "A",
+            "B",
+            "B0",
+            "B1",
+            "DIR",
+            "GND",
+            "LOG_RX",
+            "LOG_TX",
+            "NRST",
+            "RX",
+            "SWCLK",
+            "SWDIO",
+            "TX",
+            "VCC"
+          ]
+        }
+      },
+      "negotiated": [
+        [
+          {
+            "accepted": false,
+            "conflict_price": 32,
+            "counts": {
+              "GND": 20787,
+              "NRST": 7505
+            },
+            "expanded": 28292,
+            "limit": 60000,
+            "mutable_rails": false,
+            "open": [
+              "GND",
+              "NRST"
+            ],
+            "protected": [],
+            "start": [
+              "GND"
+            ],
+            "step_um": 200,
+            "steps": [
+              {
+                "after": 3,
+                "displaced": [
+                  "NRST"
+                ],
+                "net": "GND",
+                "start": 6,
+                "step_um": 200,
+                "used": 13268
+              },
+              {
+                "after": 3,
+                "failed": "E_HDI copper branch blocked",
+                "net": "GND",
+                "start": 3,
+                "step_um": 150,
+                "used": 7519
+              },
+              {
+                "after": 2,
+                "failed": "E_HDI copper branch blocked",
+                "net": "NRST",
+                "start": 2,
+                "step_um": 200,
+                "used": 7505
+              }
+            ]
+          },
+          {
+            "accepted": false,
+            "conflict_price": 16,
+            "counts": {
+              "GND": 23694,
+              "NRST": 1023
+            },
+            "expanded": 24717,
+            "limit": 60000,
+            "mutable_rails": false,
+            "open": [
+              "GND"
+            ],
+            "protected": [],
+            "start": [
+              "GND"
+            ],
+            "step_um": 360,
+            "steps": [
+              {
+                "after": 3,
+                "displaced": [
+                  "NRST"
+                ],
+                "net": "GND",
+                "start": 6,
+                "step_um": 360,
+                "used": 8674
+              },
+              {
+                "after": 3,
+                "failed": "E_HDI copper branch blocked",
+                "net": "GND",
+                "start": 3,
+                "step_um": 270,
+                "used": 7510
+              },
+              {
+                "after": 1,
+                "displaced": [],
+                "net": "NRST",
+                "start": 2,
+                "step_um": 360,
+                "used": 1023
+              },
+              {
+                "after": 3,
+                "failed": "E_HDI copper branch blocked",
+                "net": "GND",
+                "start": 3,
+                "step_um": 270,
+                "used": 7510
+              }
+            ]
+          },
+          {
+            "accepted": false,
+            "conflict_price": 120,
+            "counts": {
+              "GND": 1958,
+              "NRST": 22545,
+              "VCC": 4513
+            },
+            "expanded": 29016,
+            "limit": 60000,
+            "mutable_rails": true,
+            "open": [
+              "NRST"
+            ],
+            "protected": [],
+            "start": [
+              "GND"
+            ],
+            "step_um": 100,
+            "steps": [
+              {
+                "after": 1,
+                "displaced": [
+                  "NRST",
+                  "VCC"
+                ],
+                "net": "GND",
+                "start": 6,
+                "step_um": 100,
+                "used": 1958
+              },
+              {
+                "after": 2,
+                "failed": "E_HDI copper branch blocked",
+                "net": "NRST",
+                "start": 2,
+                "step_um": 100,
+                "used": 15000
+              },
+              {
+                "after": 1,
+                "displaced": [],
+                "net": "VCC",
+                "start": 3,
+                "step_um": 100,
+                "used": 4513
+              },
+              {
+                "after": 2,
+                "failed": "E_HDI copper branch blocked",
+                "net": "NRST",
+                "start": 2,
+                "step_um": 75,
+                "used": 7545
+              }
+            ]
+          },
+          {
+            "accepted": true,
+            "conflict_price": 120,
+            "counts": {
+              "GND": 2201,
+              "VCC": 5794
+            },
+            "expanded": 7995,
+            "limit": 30000,
+            "mutable_rails": true,
+            "open": [],
+            "protected": [
+              "NRST"
+            ],
+            "retry_after_displacement": true,
+            "start": [
+              "GND"
+            ],
+            "step_um": 100,
+            "steps": [
+              {
+                "after": 1,
+                "displaced": [
+                  "VCC"
+                ],
+                "net": "GND",
+                "start": 6,
+                "step_um": 100,
+                "used": 2201
+              },
+              {
+                "after": 1,
+                "displaced": [],
+                "net": "VCC",
+                "start": 4,
+                "step_um": 100,
+                "used": 5794
+              }
+            ]
+          }
+        ]
+      ],
+      "expanded": 286998
+    },
+    "foil_biased": {
+      "design": {
+        "revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+        "board": "a339e2e6c4b702d1cdcb5c80ea3e304fb160b23ed4f121048374f5e7a05409fc",
+        "artifacts": 21,
+        "cam_files": 12,
+        "cost": {
+          "input_bytes": 2041,
+          "peak_rss_sampled": 16183296,
+          "cpu_s_sampled": 0.53125,
+          "seconds": 0.5454892999841832,
+          "output_bytes": 1101,
+          "equivalent_cores_sampled": 0.9738962799369373,
+          "input_tokens": 740,
+          "output_tokens": 372
+        },
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "independent_s": 0.8763600999955088,
+        "power_cases": 0,
+        "pullups": {},
+        "evidence_scope": "Development module readback. Functional, rail load and thermal limits not established.",
+        "source_check_s": 0.002042899955995381,
+        "unverified": [
+          "application_function",
+          "source_and_load",
+          "power_and_temperature",
+          "component_ratings"
+        ],
+        "cold": {
+          "detail": {
+            "input_bytes": 2055,
+            "peak_rss_sampled": 17301504,
+            "cpu_s_sampled": 0.53125,
+            "seconds": 0.5624843999976292,
+            "output_bytes": 43207,
+            "equivalent_cores_sampled": 0.9444706377674459,
+            "input_tokens": 744,
+            "output_tokens": 17244
+          },
+          "cold": {
+            "entries": 21,
+            "different": [],
+            "same_receipt": true
+          }
+        },
+        "sources": {
+          "host": {
+            "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+            "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+            "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+          },
+          "line": {
+            "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+            "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+            "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+          },
+          "access": {
+            "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+            "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+            "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+          }
+        },
+        "verified_terminals": 26,
+        "board_terminals": 108,
+        "parts": 23,
+        "nets": 14,
+        "layers": 2,
+        "copper_um": [
+          70,
+          70
+        ],
+        "line_um": 180,
+        "gap_um": 180,
+        "min_finished_um": 250,
+        "size_um": [
+          69000,
+          48000
+        ],
+        "strokes": 287,
+        "vias": 33,
+        "pages": 2
+      },
+      "edit": {
+        "revision": "60b4b3fbeab7f31907748364512d747476a3c24103619eeeca73ca84885916ab",
+        "restored": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+        "mcp": {
+          "calls": 6,
+          "ms": 1177.2131999023259,
+          "query_bytes": 3516,
+          "reply_bytes": 8029,
+          "query_tokens": 1263,
+          "reply_tokens": 2767
+        },
+        "cold": {
+          "input_bytes": 2269,
+          "peak_rss_sampled": 20230144,
+          "cpu_s_sampled": 1.03125,
+          "seconds": 1.0835444999975152,
+          "output_bytes": 884,
+          "equivalent_cores_sampled": 0.9517375613113858,
+          "input_tokens": 831,
+          "output_tokens": 340
+        },
+        "independent_s": 0.8534150999621488,
+        "files": 21,
+        "checks": {
+          "M09": "PASS",
+          "M10": "PASS",
+          "M11": "PASS",
+          "l2": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS"
+        },
+        "impact": {
+          "artifacts": {
+            "changed": [
+              "assembly.json",
+              "cam/L1.gbr",
+              "cam/L2.gbr",
+              "cam/Mask1.gbr",
+              "cam/Mask2.gbr",
+              "cam/PTH_L1-L2.drl",
+              "cam/manifest.json",
+              "cam/process.json",
+              "design.json",
+              "page-001.svg",
+              "page-002.svg",
+              "request.json",
+              "review.json",
+              "schematic.json",
+              "source.json"
+            ]
+          },
+          "board": {
+            "copper_um": {
+              "after": [
+                70,
+                70
+              ],
+              "before": null
+            }
+          },
+          "bom": [],
+          "from": "0ba60ff09cabcf079565bda78f516f68834a88686dcc5d2200bc98be2890037f",
+          "nets": [],
+          "recompiled": true,
+          "risks": {
+            "evidence_gaps": [
+              "application_function",
+              "source_and_load",
+              "power_and_temperature",
+              "component_ratings"
+            ],
+            "holds": []
+          },
+          "routes_unchanged": false,
+          "screen": {
+            "after": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            },
+            "before": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            }
+          }
+        },
+        "physical_revision": "d6ae55cddc48af02dcb2c9f7e4ca6e2aa8030538c5b7ab99d0f0ac9e82ef9770",
+        "difference": {
+          "bom": [],
+          "nets": [],
+          "moved": [],
+          "routed": [
+            "A",
+            "B",
+            "B0",
+            "B1",
+            "DIR",
+            "GND",
+            "LOG_RX",
+            "LOG_TX",
+            "NRST",
+            "RX",
+            "SWCLK",
+            "SWDIO",
+            "TX",
+            "VCC"
+          ]
+        }
+      },
+      "negotiated": [],
+      "expanded": 96029
+    }
+  }
+}

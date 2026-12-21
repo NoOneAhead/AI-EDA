@@ -355,28 +355,37 @@ pub(in crate::hdi) fn modules(
     let mut protected = Set::new();
     // Short early attempts may continue only when they found exactly
     // one new blocking net to preserve. Later, tree growth and boards
-    // with reference planes can use the full three policies.
+    // with reference planes can use the full three policies. If the
+    // finest pass displaced one new net, repeat it once with that
+    // route protected. Charge the retry to the same board budget.
     let initial = *left;
-    for policy in [
-        balanced,
-        quick,
-        Policy {
-            step: b.d.grid,
-            price: 120,
-            rails: true,
-        },
-    ] {
+    let fine = Policy {
+        step: b.d.grid,
+        price: 120,
+        rails: true,
+    };
+    let mut retry = false;
+    for (index, policy) in [balanced, quick, fine, fine].into_iter().enumerate() {
+        let repeat = index == 3;
+        if repeat && !retry {
+            break;
+        }
         let spent = initial - *left;
         if *left == 0 || (!deep && (spent >= 50000 || protected.len() < history.len())) {
             break;
         }
         let mut trial = source.clone();
         let mut work = Work::default();
-        let limit = (*left).min(if deep {
+        let limit = (*left).min(if repeat {
+            b.d.budget.min(*left / 2).min(60000)
+        } else if deep {
             60000
         } else {
             25000.min(50000 - spent)
         });
+        if limit == 0 {
+            break;
+        }
         let mode = Scope::Modules(limit, &protected);
         let result = attempt(b, &mut trial, links, &keys, policy, &mut work, mode);
         *left = left
@@ -384,6 +393,9 @@ pub(in crate::hdi) fn modules(
             .ok_or("E_MODULE contour budget")?;
         let mut note = json!({"protected":protected,"start":keys,"step_um":policy.step,"conflict_price":policy.price,
             "mutable_rails":policy.rails,"limit":limit,"expanded":work.expanded,"counts":work.counts,"steps":work.steps,"accepted":false});
+        if repeat {
+            note["retry_after_displacement"] = json!(true);
+        }
         match result {
             Ok(open) if open.is_empty() => {
                 check_bypass(b, &trial, links)?;
@@ -399,7 +411,7 @@ pub(in crate::hdi) fn modules(
             }
             Ok(open) => {
                 if open.len() == 1 && !keys.contains(&open[0]) {
-                    protected.insert(open[0].clone());
+                    retry = protected.insert(open[0].clone()) && policy.rails && deep;
                 } else if !deep {
                     protected.clear();
                 }

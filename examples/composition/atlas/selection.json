@@ -357,6 +357,42 @@
           }
         }
       ]
+    },
+    "foil_node": {
+      "from": "node",
+      "changes": [
+        {
+          "op": "constrain",
+          "copper_um": [
+            70,
+            70
+          ]
+        }
+      ]
+    },
+    "foil_service": {
+      "from": "service",
+      "changes": [
+        {
+          "op": "constrain",
+          "copper_um": [
+            70,
+            70
+          ]
+        }
+      ]
+    },
+    "foil_biased": {
+      "from": "biased",
+      "changes": [
+        {
+          "op": "constrain",
+          "copper_um": [
+            70,
+            70
+          ]
+        }
+      ]
     }
   },
   "control_changes": {

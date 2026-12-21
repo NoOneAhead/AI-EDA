@@ -1565,6 +1565,38 @@ mod tests {
     }
 
     #[test]
+    fn last_displaced_signal_can_be_reserved_within_the_original_board_budget() {
+        let raw = std::fs::read("output/atlas-link/requests/service.json").unwrap();
+        let mut project: Value = serde_json::from_slice(&raw).unwrap();
+        project["brief"]["copper_um"] = json!([70, 70]);
+        project["brief"]["stage"] = json!("compile");
+        let compiled =
+            crate::hdi::brief::project(&project["brief"], &project["common"], None, None).unwrap();
+        let s = &compiled["spec"];
+        let (a, links) = assemble(s).unwrap();
+        let lib = library().unwrap();
+        let (answer, history) = search(plan(s, &a, &links).unwrap(), &a, &links, &lib).unwrap();
+        let used: usize = history
+            .iter()
+            .filter_map(|row| row["expanded"].as_u64())
+            .sum::<u64>() as usize;
+        assert!(used <= ROUTE_LIMIT && answer["expanded"] == used);
+        assert_eq!(answer["ok"], true);
+        let row = history.last().unwrap();
+        let trials = row["negotiated"].as_array().unwrap();
+        let retry = trials.last().unwrap();
+        assert_eq!(retry["retry_after_displacement"], true);
+        assert_eq!(retry["accepted"], true);
+        let prior = trials[trials.len() - 2]["open"].as_array().unwrap();
+        assert_eq!(prior.len(), 1);
+        assert!(retry["protected"].as_array().unwrap().contains(&prior[0]));
+        let b = Board::compile(parse(&answer["board"]).unwrap(), &lib).unwrap();
+        let runs: Vec<Run> = parse(&answer["routes"]).unwrap();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        carrier::fanout::check_bypass(&b, &runs, &json!(links)).unwrap();
+    }
+
+    #[test]
     fn recover_congested_multidrop_within_the_original_search_budget() {
         let raw = std::fs::read("output/composition-modules/bands/pins/PA1_60/input.json").unwrap();
         let q: Value = serde_json::from_slice(&raw).unwrap();

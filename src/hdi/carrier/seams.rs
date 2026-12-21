@@ -238,11 +238,20 @@ fn set_end(edge: &mut Edge, p: Pt, v: Pt) {
 // Multi-branch escape. Move only a plain full-span barrel. Each original
 // neighbour remains fixed. Reconnect every branch, using a small diagonal
 // at the new centre. Keep added bends inside the original via land.
-fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: &mut Vec<Run>) {
+fn junction(
+    b: &Board,
+    r: &Run,
+    i: usize,
+    incident: &[(usize, Pt, usize)],
+    private: bool,
+    out: &mut Vec<Run>,
+) {
     let via = &r.vias[i];
-    if !(3..=6).contains(&incident.len())
+    let local = private && b.n() == 2 && b.d.rules.power.is_none();
+    if !(2..=6).contains(&incident.len())
+        || (!local && (incident.len() == 2 || b.d.rules.power.is_none()))
+        || (local && !(1..=2).all(|l| incident.iter().any(|e| e.2 == l)))
         || !r.width_um.is_empty()
-        || b.d.rules.power.is_none()
         || b.d.rules.width_um.contains_key(&r.net)
         || b.d.rules.clearance.contains_key(&r.net)
         || !b.d.pairs.is_empty()
@@ -262,8 +271,9 @@ fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: 
     }
     let remove: Vec<_> = incident.iter().map(|e| e.0).collect();
     let radius = (via.land - b.width(&r.net)) / 2;
+    let mut moves = vec![];
     for step in [10, 25, 50] {
-        'dir: for (dx, dy) in [
+        for (dx, dy) in [
             (1, 0),
             (-1, 0),
             (0, 1),
@@ -273,36 +283,57 @@ fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: 
             (1, -1),
             (-1, -1),
         ] {
-            let pos = via.at.plus(Pt(dx * step, dy * step));
-            let mut added = vec![];
-            for &(_, end, l) in incident {
-                let d = end.minus(pos);
-                let old = end.minus(via.at);
-                if i64::from(old.0) * i64::from(d.0) + i64::from(old.1) * i64::from(d.1) <= 0 {
-                    continue 'dir;
-                }
-                let Some(path) = eco::local::paths(pos, end, l).into_iter().find(|path| {
-                    path.len() == 1
-                        || path
-                            .iter()
-                            .all(|&(x, _, _)| radius > 0 && x.d2(via.at) < i64::from(radius).pow(2))
-                }) else {
-                    continue 'dir;
-                };
-                added.extend(path);
-            }
-            for (j, e) in added.iter().enumerate() {
-                if added[..j]
-                    .iter()
-                    .any(|k| k.2 == e.2 && !simple_tree(&[*e, *k]))
-                {
-                    continue 'dir;
-                }
-            }
-            let mut alt = replace(r, &remove, &added);
-            alt.vias[i].at = pos;
-            out.push(alt);
+            moves.push(Pt(dx * step, dy * step));
         }
+    }
+    if local {
+        // Back away from a pad while sliding across the direction of
+        // escape. Equal X and Y offsets can run into the next barrel.
+        for step in via_offsets(b, r, i, true) {
+            for x in [step, -step] {
+                for y in [b.d.grid, -b.d.grid] {
+                    for offset in [Pt(x, y), Pt(y, x)] {
+                        if !moves.contains(&offset) {
+                            moves.push(offset);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    'dir: for offset in moves {
+        let pos = via.at.plus(offset);
+        if local && (radius <= 0 || pos.d2(via.at) >= i64::from(radius).pow(2)) {
+            continue;
+        }
+        let mut added = vec![];
+        for &(_, end, l) in incident {
+            let d = end.minus(pos);
+            let old = end.minus(via.at);
+            if i64::from(old.0) * i64::from(d.0) + i64::from(old.1) * i64::from(d.1) <= 0 {
+                continue 'dir;
+            }
+            let Some(path) = eco::local::paths(pos, end, l).into_iter().find(|path| {
+                path.len() == 1
+                    || path
+                        .iter()
+                        .all(|&(x, _, _)| radius > 0 && x.d2(via.at) < i64::from(radius).pow(2))
+            }) else {
+                continue 'dir;
+            };
+            added.extend(path);
+        }
+        for (j, e) in added.iter().enumerate() {
+            if added[..j]
+                .iter()
+                .any(|k| k.2 == e.2 && !simple_tree(&[*e, *k]))
+            {
+                continue 'dir;
+            }
+        }
+        let mut alt = replace(r, &remove, &added);
+        alt.vias[i].at = pos;
+        out.push(alt);
     }
 }
 
@@ -462,9 +493,6 @@ fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
             if private && let [arm] = incident[..] {
                 plane_escape(b, r, i, arm, &mut out);
             }
-            if incident.len() > 2 {
-                junction(b, r, i, &incident, &mut out);
-            }
             if let [(i1, p, l), (i2, q, m)] = incident[..] {
                 if l == m
                     || r.probe.is_some_and(|(at, _)| at == origin)
@@ -532,6 +560,7 @@ fn candidates(b: &Board, r: &Run, kind: Kind, private: bool) -> Vec<Run> {
                     }
                 }
             }
+            junction(b, r, i, &incident, private, &mut out);
         }
     }
     out
@@ -1009,6 +1038,65 @@ pub(super) fn count(b: &Board, runs: &[Run]) -> Res<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plain_trial_barrel_keeps_two_faces_and_all_arms() {
+        let (coupon, _, _) = bypass::tests::coupon();
+        let mut d = coupon.d;
+        d.copper = vec![70, 70];
+        d.dielectric = vec![1460];
+        d.through_um = Some([390, 350, 740]);
+        d.min_finished_um = Some(250);
+        d.rules.mask_dam_um = Some(100);
+        d.rules.through_opening_um = Some(650);
+        d.rules.width_um.clear();
+        d.rules.power = None;
+        d.line = 180;
+        d.gap = 180;
+        let b = Board::compile(d, &library().unwrap()).unwrap();
+        let center = Pt(11000, 9000);
+        let peers = [
+            (0, center.plus(Pt(2500, 0)), 1),
+            (1, center.plus(Pt(0, 2000)), 2),
+            (2, center.plus(Pt(-1000, -1000)), 1),
+        ];
+        for n in 2..=3 {
+            let arms = &peers[..n];
+            let mut trial = Run {
+                net: "return".into(),
+                lines: arms.iter().map(|&(_, p, l)| (center, p, l)).collect(),
+                vias: vec![b.via(center, None)],
+                ..Run::default()
+            };
+            let choices = |r: &Run, private| {
+                let mut out = vec![];
+                junction(&b, r, 0, arms, private, &mut out);
+                out
+            };
+            assert!(choices(&trial, false).is_empty());
+            let out = choices(&trial, true);
+            assert!(!out.is_empty());
+            for r in &out {
+                let v = r.vias[0].at;
+                assert_ne!(v, center);
+                assert_eq!(r.vias.len(), 1);
+                assert_eq!(r.lines.iter().filter(|e| e.0 == v).count(), n);
+                for &(_, end, l) in arms {
+                    assert_eq!(r.lines.iter().filter(|e| e.1 == end && e.2 == l).count(), 1);
+                }
+                for &(p, q, _) in &r.lines {
+                    let a = p.minus(q);
+                    assert!(a.0 == 0 || a.1 == 0 || a.0.abs() == a.1.abs());
+                    assert_ne!(p, q);
+                }
+            }
+            trial.vias[0].filled = true;
+            assert!(choices(&trial, true).is_empty());
+            trial.vias[0].filled = false;
+            trial.probe = Some((center, 1));
+            assert!(choices(&trial, true).is_empty());
+        }
+    }
 
     #[test]
     fn two_branches_can_share_a_barrel_only_from_a_common_root() {
