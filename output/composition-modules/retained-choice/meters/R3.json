@@ -1,0 +1,93 @@
+[
+  {
+    "number": 0,
+    "kind": "setup",
+    "method": "initialize",
+    "seconds": 0.003424399998039007,
+    "request": {
+      "bytes": 160,
+      "tokens": 47,
+      "sha256": "4160bb0c85d6d2ab74e67570cb72ebb614ccb814619897344b197c92f3072668"
+    },
+    "reply": {
+      "bytes": 144,
+      "tokens": 50,
+      "sha256": "623018c130e50125b06345ebcdb6d8ea2ad64202ab1c54fc5d454cf84e6f1a7b"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 13094912,
+    "peak_rss_session": 13094912
+  },
+  {
+    "number": 1,
+    "kind": "setup",
+    "method": "notifications/initialized",
+    "seconds": 9.000010322779417e-06,
+    "request": {
+      "bytes": 67,
+      "tokens": 18,
+      "sha256": "450e643eb7e4b12bdbc1751b4260b4d00fff686b36f67d6bbea0b22c897bed56"
+    },
+    "reply": {
+      "bytes": 0,
+      "tokens": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 13094912,
+    "peak_rss_session": 13094912
+  },
+  {
+    "number": 2,
+    "kind": "setup",
+    "method": "tools/list",
+    "seconds": 0.00025269994512200356,
+    "request": {
+      "bytes": 59,
+      "tokens": 21,
+      "sha256": "28b5f9a3689c070645f9fef19142be09f35b0446ec9fd757d124b0dc5b4b6ee7"
+    },
+    "reply": {
+      "bytes": 6862,
+      "tokens": 1636,
+      "sha256": "32b1792c8e9ef6ee6dcd2f891289252434926155daba560d9b04d58580b7bce8"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 13139968,
+    "peak_rss_session": 13213696
+  },
+  {
+    "number": 3,
+    "kind": "cold",
+    "method": "tools/call",
+    "seconds": 74.60118529997999,
+    "request": {
+      "bytes": 2152,
+      "tokens": 773,
+      "sha256": "e27512d77cc56fe91aff65d651910be693a9956b34e6213aac0c3cdcd07e0267"
+    },
+    "reply": {
+      "bytes": 1448,
+      "tokens": 508,
+      "sha256": "43a56b233f17bbc41dc81b747f420342c0741df370f1bc58427879eaaa0d80a9"
+    },
+    "error": false,
+    "cpu_s": 126.6875,
+    "rss_after": 18247680,
+    "peak_rss_session": 224436224,
+    "tool": "inspect",
+    "input": {
+      "bytes": 2095,
+      "tokens": 754,
+      "sha256": "b93f3ad28e147bfd65b3e535c6ca8ef2fee2d02bfa9afdf43cd1ccc54dda8c68"
+    },
+    "output": {
+      "bytes": 1256,
+      "tokens": 473,
+      "sha256": "b6ed42184bf3c7267b22fb8d3804fcc9676b33a69909ed4cfd0f26a59d200102"
+    }
+  }
+]

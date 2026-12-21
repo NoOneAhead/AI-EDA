@@ -255,7 +255,7 @@ fn retaining_an_instance_can_remap_signals_but_not_move_a_land() {
     changed[0]["package"]["sites"][0][2] = json!("input");
     // This guard checks geometry. The ordinary assembly and ERC passes must
     // independently approve the new pin role and the electrical binding.
-    assert_eq!(check_retained(&before, &changed).unwrap(), 2);
+    assert_eq!(check_retained(&before, &changed, &Set::new()).unwrap(), 2);
     for (field, value) in [
         ("/0/mpn", json!("placeholder")),
         ("/0/at/1", json!(13001)),
@@ -268,11 +268,14 @@ fn retaining_an_instance_can_remap_signals_but_not_move_a_land() {
     ] {
         let mut bad = changed.clone();
         *bad.pointer_mut(field).unwrap() = value;
-        assert!(check_retained(&before, &bad).is_err(), "{field}");
+        assert!(
+            check_retained(&before, &bad, &Set::new()).is_err(),
+            "{field}"
+        );
     }
     let mut renamed = sample();
     for part in renamed["board"]["parts"].as_array_mut().unwrap() {
         part["id"] = json!(format!("changed_{}", part["id"].as_str().unwrap()));
     }
-    assert!(retain_poses(&before, &mut renamed).is_err());
+    assert!(retain_poses(&before, &mut renamed, &Set::new()).is_err());
 }

@@ -498,7 +498,7 @@ pub(in crate::hdi) fn layout(
     bypass: &[(String, String, i32, i32)],
     lib: &Value,
     deadline: Option<Instant>,
-    retained: Option<&Value>,
+    retained: Option<arrange::Retention<'_>>,
 ) -> V {
     let recover = deadline.is_some();
     let d = source(plan)?;
@@ -506,7 +506,7 @@ pub(in crate::hdi) fn layout(
     let mut pinned;
     let plan = if let Some(parent) = retained {
         pinned = plan.clone();
-        arrange::retain_poses(&parent["board"]["parts"], &mut pinned)?;
+        parent.place(&mut pinned)?;
         &pinned
     } else {
         plan

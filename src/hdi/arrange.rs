@@ -17,21 +17,44 @@ fn land_pattern(part: &Part) -> Value {
     json!(pkg)
 }
 
+/// The model can release specific reference designators in a verified parent.
+/// Only the parent supplies positions. An edit may not silently unlock a part.
+#[derive(Clone, Copy)]
+pub(in crate::hdi) struct Retention<'a> {
+    pub parent: &'a Value,
+    pub released: &'a Set<String>,
+}
+
+impl Retention<'_> {
+    pub(in crate::hdi) fn place(&self, plan: &mut Value) -> Res<()> {
+        retain_poses(&self.parent["board"]["parts"], plan, self.released)
+    }
+}
+
 /// Select unchanged physical identities even when their pad bindings change.
 /// Parent coordinates never enter the public declaration or its library objects.
-pub(in crate::hdi) fn retain_poses(parent: &Value, plan: &mut Value) -> Res<()> {
+pub(in crate::hdi) fn retain_poses(
+    parent: &Value,
+    plan: &mut Value,
+    released: &Set<String>,
+) -> Res<()> {
     let old: Vec<Part> = parse(parent)?;
     let by_id: Map<_, _> = old.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut fixed = Set::new();
+    let mut free = Set::new();
     let rows = plan["board"]["parts"]
         .as_array_mut()
         .ok_or("E_MODULE placements")?;
     for part in rows {
         if let Some(original) = by_id.get(part["id"].as_str().ok_or("E_MODULE part ID")?) {
+            if released.contains(&original.id) {
+                free.insert(&original.id);
+                continue;
+            }
             require(
                 original.mpn == part["mpn"],
                 &format!(
-                    "keep_placement changed device {}. Remove keep_placement to allow a new layout",
+                    "keep_placement changed device {}. List changed refs in release_placement or remove keep_placement",
                     original.id
                 ),
             )?;
@@ -40,6 +63,10 @@ pub(in crate::hdi) fn retain_poses(parent: &Value, plan: &mut Value) -> Res<()> 
             part["rot"] = json!(original.rot);
         }
     }
+    require(
+        free.len() == released.len(),
+        "release_placement must name surviving parent parts",
+    )?;
     require(!fixed.is_empty(), "keep_placement has no surviving parts")?;
     plan["placement"]["fixed"] = json!(fixed);
     Ok(())
@@ -47,13 +74,22 @@ pub(in crate::hdi) fn retain_poses(parent: &Value, plan: &mut Value) -> Res<()> 
 
 /// Recheck actual installed components after routing, fixture recovery and on
 /// preview commit. Temporary fixed flags must never constrain a subsequent edit.
-pub(in crate::hdi) fn check_retained(parent: &Value, child: &Value) -> Res<usize> {
+pub(in crate::hdi) fn check_retained(
+    parent: &Value,
+    child: &Value,
+    released: &Set<String>,
+) -> Res<usize> {
     let old: Vec<Part> = parse(parent)?;
     let new: Vec<Part> = parse(child)?;
     let by_id: Map<_, _> = old.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut n = 0;
+    let mut free = Set::new();
     for p in new {
         if let Some(prior) = by_id.get(p.id.as_str()) {
+            if released.contains(&prior.id) {
+                free.insert(&prior.id);
+                continue;
+            }
             require(
                 prior.mpn == p.mpn
                     && prior.at == p.at
@@ -68,6 +104,10 @@ pub(in crate::hdi) fn check_retained(parent: &Value, child: &Value) -> Res<usize
             n += 1;
         }
     }
+    require(
+        free.len() == released.len(),
+        "release_placement did not match the final parts",
+    )?;
     require(n > 0, "keep_placement has no surviving parts")?;
     Ok(n)
 }

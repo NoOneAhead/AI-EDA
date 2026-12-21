@@ -17,7 +17,7 @@ pub(in crate::hdi) struct Previous<'a> {
 enum Parent<'a> {
     Reuse(&'a Layout),
     // Only an in-process verified parent may supply poses and candidate runs.
-    Retain(&'a Value),
+    Retain(arrange::Retention<'a>),
 }
 
 fn assembly_key(spec: &Value) -> Option<Value> {
@@ -89,14 +89,14 @@ impl<'a> Previous<'a> {
         }
     }
 
-    pub(in crate::hdi) fn retain(design: &'a Value) -> Self {
+    pub(in crate::hdi) fn retain(design: arrange::Retention<'a>) -> Self {
         Self {
             source: Parent::Retain(design),
             hit: false,
         }
     }
 
-    pub(in crate::hdi) fn retained(&self) -> Option<&'a Value> {
+    pub(in crate::hdi) fn retained(&self) -> Option<arrange::Retention<'a>> {
         match self.source {
             Parent::Retain(design) => Some(design),
             Parent::Reuse(_) => None,

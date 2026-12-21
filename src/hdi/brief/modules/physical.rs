@@ -999,7 +999,8 @@ fn resume(
 
 /// A new pad can invalidate an unchanged terminal group, so these are
 /// only hints. The router replays each one against the new board.
-fn untouched(parent: &Value, spec: &Value, a: &Assembly) -> Res<Vec<Run>> {
+fn untouched(keep: arrange::Retention<'_>, spec: &Value, a: &Assembly) -> Res<Vec<Run>> {
+    let parent = keep.parent;
     if spec["layers"] != 2
         || parent["source"]["material"] != spec["material"]
         || parent["board"]["size"] != spec["size_um"]
@@ -1012,9 +1013,14 @@ fn untouched(parent: &Value, spec: &Value, a: &Assembly) -> Res<Vec<Run>> {
         .into_iter()
         .filter(|r| {
             r.probe.is_none()
-                && a.nets
-                    .get(&r.net)
-                    .is_some_and(|ends| nets[&r.net] == json!(ends))
+                && a.nets.get(&r.net).is_some_and(|ends| {
+                    nets[&r.net] == json!(ends)
+                        && ends.iter().all(|terminal| {
+                            terminal
+                                .rsplit_once('.')
+                                .is_some_and(|(id, _)| !keep.released.contains(id))
+                        })
+                })
         })
         .collect())
 }
@@ -1030,7 +1036,7 @@ pub(in crate::hdi) fn run(spec: &Value, previous: Option<&mut carrier::mixed::Pr
     }
     edge::capacity(&carrier::compose::source(&q)?, &lib)?;
     let result = if let Some(parent) = retained {
-        arrange::retain_poses(&parent["board"]["parts"], &mut q)?;
+        parent.place(&mut q)?;
         let signals = untouched(parent, spec, &a)?;
         resume(q, &a, &links, &lib, None, &signals)?
     } else {

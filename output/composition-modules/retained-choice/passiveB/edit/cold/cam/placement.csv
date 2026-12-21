@@ -1,0 +1,5 @@
+ref,x_um,y_um,face,ccw_after_mirror
+C1,8725,12270,T,90
+Harness_J,4500,12000,T,90
+R1,8950,9695,T,0
+R2,10725,12245,T,90

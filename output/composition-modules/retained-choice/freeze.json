@@ -1,0 +1,31 @@
+{
+  "programs": {
+    "reference": {
+      "atlas_base": "04723c2edacca4c82538277211d6fcd8c3744181",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "atlas_base_py": "87845ea445d3e49f395dfd0442a18b6d1afa83e1e9f6bd4e70188190cd1eaf45",
+      "basis": "Atlas server launched before the connection query changes. Source digest from the preceding freeze of the same base."
+    },
+    "fixed": {
+      "executable": "79940531ec3942be06ada7654d080e6c17177ca6059c40bf9be1a524135d18ab",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef"
+    }
+  },
+  "sessions": {
+    "K3": "reference",
+    "E10": "fixed",
+    "E11": "fixed",
+    "E12": "fixed",
+    "E13": "fixed",
+    "E14": "fixed",
+    "E15": "fixed",
+    "R3": "fixed",
+    "R4": "fixed"
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  }
+}

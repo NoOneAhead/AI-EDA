@@ -69,7 +69,13 @@ fn impact(full: &Value) -> Value {
         }
         out["port"] = delta;
     }
-    for field in ["bom", "nets", "rerouted", "same_terminals_rerouted"] {
+    for field in [
+        "bom",
+        "nets",
+        "released_parts",
+        "rerouted",
+        "same_terminals_rerouted",
+    ] {
         if let Some(list) = full[field].as_array() {
             out[field] = json!(list.len());
         }
@@ -135,6 +141,7 @@ impl Branch {
                 "surface_estimate",
                 "port",
                 "thermal_sensitivity",
+                "spi_risk",
                 "expanded",
                 "rail_cases",
                 "phases_us",

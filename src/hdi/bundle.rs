@@ -59,6 +59,19 @@ fn port_summary(d: &Value, answer: &mut Value) {
     if p["unit"].is_string() {
         answer["port"] = json!({"unit":p["unit"],"config":p["config"],"hz":p["hz"]});
     }
+    let spi = &d["spi_screen"];
+    if let Some((name, value)) = spi["logic_margin_v"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(name, v)| v.as_f64().map(|x| (name, x)))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        && (value <= 0.0 || spi["edge_covered_by_test"] == false)
+    {
+        answer["spi_risk"] = json!({"least_margin":name,"volts":value,
+            "positive":value>0.0,"edge_covered_by_test":spi["edge_covered_by_test"],
+            "hold_before_pcb_ns":spi["min_hold_before_pcb_ns"],"verified":false});
+    }
 }
 
 fn cooling_summary(d: &Value, answer: &mut Value) {

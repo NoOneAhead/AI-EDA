@@ -68,6 +68,7 @@ pub(in crate::hdi::bundle) fn read(
             "size_um":d["board"]["size"],"copper_um":d["board"]["copper"],
             "cam_files":entries.keys().filter(|k| k.starts_with("cam/")).count()}
     });
+    port_summary(d, &mut out);
     for k in ["holds", "engineering_hold"] {
         if let Some(v) = index.get(k)
             && v.as_array().is_none_or(|a| !a.is_empty())

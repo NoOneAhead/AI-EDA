@@ -9,6 +9,8 @@ struct Patch {
     changes: Vec<Change>,
     #[serde(default)]
     keep_placement: bool,
+    #[serde(default)]
+    release_placement: Vec<String>,
 }
 
 // A null field cannot silently clear a physical constraint or fixture.
@@ -292,6 +294,17 @@ impl Branch {
                     .is_none_or(|v| v.iter().all(|x| x.get("shifts").is_none())),
             "1..16 changes, undo physical moves before rebuilding",
         )?;
+        let released: Set<_> = step.release_placement.iter().cloned().collect();
+        require(
+            raw.get("release_placement").is_none()
+                || (step.keep_placement
+                    && (1..=32).contains(&released.len())
+                    && released.len() == step.release_placement.len()
+                    && released
+                        .iter()
+                        .all(|id| parent.design["schematic"]["bom"].get(id).is_some())),
+            "release_placement needs keep_placement, 1..32 unique parent refs",
+        )?;
         parent.verify_modules()?;
         let mut q = parent.index["execution"].clone();
         let mut touched = Bindings::default();
@@ -314,7 +327,10 @@ impl Branch {
             (saved.full, Some(saved.receipt), saved.layout_reused)
         } else {
             let mut previous = if step.keep_placement {
-                Some(carrier::mixed::Previous::retain(&parent.design))
+                Some(carrier::mixed::Previous::retain(arrange::Retention {
+                    parent: &parent.design,
+                    released: &released,
+                }))
             } else {
                 parent
                     .layout
@@ -352,6 +368,7 @@ impl Branch {
             Some(arrange::check_retained(
                 &a["board"]["parts"],
                 &b["board"]["parts"],
+                &released,
             )?)
         } else {
             None
@@ -368,6 +385,9 @@ impl Branch {
         if let Some(impact) = &mut next.impact {
             if let Some(count) = retained {
                 impact["retained_parts"] = json!(count);
+                if !released.is_empty() {
+                    impact["released_parts"] = json!(released);
+                }
                 if a["source"]["material"] != b["source"]["material"] {
                     impact["signal_reuse"] = json!("disabled_material_changed");
                 } else if a["board"]["size"] != b["board"]["size"] {
@@ -458,6 +478,55 @@ impl Branch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exception_is_explicit_verified_and_bound_to_the_preview() {
+        let q: Value =
+            serde_json::from_str(include_str!("../../../../examples/composition/ladder.json"))
+                .unwrap();
+        let mut branch = Branch::begin(&q).unwrap();
+        let initial = branch.current.index.clone();
+        let old = branch.current.design["board"]["parts"].clone();
+        let mut req = json!({"from":initial["revision"],"keep_placement":true,"release_placement":["R1"],
+            "changes":[{"op":"set","id":"R1","param":"mpn","value":"CRCW08051K00FKEA"}]});
+        for list in [
+            json!([]),
+            json!(["R1", "R1"]),
+            json!(["R1", "absent"]),
+            json!(["C1"]),
+            json!(["R1", "C1", "R2", "R3", "io_J"]),
+        ] {
+            let mut bad = req.clone();
+            bad["release_placement"] = list;
+            let result = branch.advance(&bad, true, None, false).unwrap();
+            assert_ne!(result["ok"], true, "{result}");
+            assert_eq!(branch.current.index, initial);
+        }
+        req["keep_placement"] = json!(false);
+        assert_ne!(branch.advance(&req, true, None, false).unwrap()["ok"], true);
+        req["keep_placement"] = json!(true);
+        let candidate = branch.advance(&req, true, None, false).unwrap();
+        assert_eq!(candidate["status"], "candidate", "{candidate}");
+        assert_eq!(candidate["impact"]["released_parts"], json!(["R1"]));
+        assert_eq!(
+            candidate["impact"]["retained_parts"],
+            old.as_array().unwrap().len() - 1
+        );
+        assert_eq!(branch.current.index, initial);
+        let updated = branch
+            .advance(&req, false, candidate["revision"].as_str(), false)
+            .unwrap();
+        assert_eq!(updated["committed"], true);
+        assert_eq!(updated["preview_reused"], true);
+        assert_eq!(
+            branch.current.index["moves"][0]["release_placement"],
+            json!(["R1"])
+        );
+        assert_eq!(
+            branch.current.design["schematic"]["bom"]["R1"],
+            "CRCW08051K00FKEA"
+        );
+    }
 
     #[test]
     fn keep_placement_uses_verified_parent_poses_and_never_seeds_a_free_edit() {

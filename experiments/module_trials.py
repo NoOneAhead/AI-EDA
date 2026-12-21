@@ -76,7 +76,7 @@ def patched(original, changes):
     return q
 
 
-def retained_parts(old, current, direct, impact):
+def retained_parts(old, current, direct, impact, released=()):
     """Re-read parent poses and compare the edited design to a free-placement solve."""
     assert current["schematic"] == direct["schematic"]
     assert current["source"] == direct["source"]
@@ -90,7 +90,10 @@ def retained_parts(old, current, direct, impact):
     a, b, ref = map(parts, (old, current, direct))
     shared = a.keys() & b.keys()
     assert shared and b.keys() == ref.keys()
-    assert len(shared) == impact["retained_parts"]
+    free = set(released)
+    assert len(free) == len(released) <= 32 and free < shared
+    assert impact.get("released_parts", []) == sorted(free)
+    assert len(shared - free) == impact["retained_parts"]
     mode = None
     if old["source"]["material"] != current["source"]["material"]:
         mode = "disabled_material_changed"
@@ -119,7 +122,7 @@ def retained_parts(old, current, direct, impact):
             ]
         return package
 
-    for key in shared:
+    for key in shared - free:
         for field in ("mpn", "at", "rot", "bottom"):
             assert a[key][field] == b[key][field], (key, field)
         assert footprint(a[key]) == footprint(b[key]), key
@@ -173,8 +176,11 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         direct, direct_src, index, _ = fab.geo.package(root / "package")
         assert index["execution"] == head["execution"]
         change = log["preview"]["impact"]
+        if "release_placement" in step:
+            released = step["release_placement"]
+            assert step.get("keep_placement") is True and isinstance(released, list) and released
         if step.get("keep_placement") is True:
-            retained_parts(old, d, direct, change)
+            retained_parts(old, d, direct, change, step.get("release_placement", ()))
         else:
             assert direct == d and physical == index["revision"]
             assert index["entries"] == head["entries"]
