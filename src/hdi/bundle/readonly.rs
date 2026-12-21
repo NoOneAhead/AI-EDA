@@ -19,6 +19,85 @@ struct Package {
     digest: String,
     held: bool,
     files: Map<String, (String, Box<str>)>,
+    spans: Vec<Span>,
+}
+
+// The board and routes often occur byte-for-byte in both the solver
+// record and the final design. Keep a single immutable copy of these
+// spans. Do not re-serialize numbers, follow supplied paths, or discard
+// any evidence. This index is created locally and never deserialized.
+struct Span {
+    offset: usize,
+    start: usize,
+    len: usize,
+}
+
+fn share(files: &mut Files) -> Vec<Span> {
+    use serde_json::value::RawValue;
+    #[derive(Deserialize)]
+    struct Art<'a> {
+        #[serde(borrow)]
+        board: &'a RawValue,
+        #[serde(borrow)]
+        routes: &'a RawValue,
+    }
+    let (Some(record), Some(design)) = (files.get("source.json"), files.get("design.json")) else {
+        return vec![];
+    };
+    if record.len() > MAX_BYTES || design.len() > MAX_BYTES {
+        return vec![];
+    }
+    let Ok(art) = serde_json::from_str::<Art<'_>>(design) else {
+        return vec![];
+    };
+    let mut spans = vec![];
+    for raw in [art.board, art.routes] {
+        let text = raw.get();
+        if text.len() >= 4096
+            && let Some(start) = record.find(text)
+        {
+            spans.push(Span {
+                offset: text.as_ptr() as usize - design.as_ptr() as usize,
+                start,
+                len: text.len(),
+            });
+        }
+    }
+    if !spans.is_empty() {
+        spans.sort_by_key(|s| s.offset);
+        let mut rest = String::new();
+        let mut pos = 0;
+        for item in &spans {
+            rest.push_str(&design[pos..item.offset]);
+            pos = item.offset + item.len;
+        }
+        rest.push_str(&design[pos..]);
+        files.insert("design.json".into(), rest);
+    }
+    spans
+}
+
+impl Package {
+    fn file(&self, name: &str) -> Res<(&str, std::borrow::Cow<'_, str>)> {
+        use std::borrow::Cow;
+        let (sha, text) = self.files.get(name).ok_or("E_PACKAGE unknown file")?;
+        if name != "design.json" || self.spans.is_empty() {
+            return Ok((sha, Cow::Borrowed(text)));
+        }
+        let record = &self.files["source.json"].1;
+        let mut rest = text.as_ref();
+        let mut all =
+            String::with_capacity(text.len() + self.spans.iter().map(|s| s.len).sum::<usize>());
+        for span in &self.spans {
+            let (head, tail) = rest.split_at(span.offset - all.len());
+            all.push_str(head);
+            all.push_str(&record[span.start..span.start + span.len]);
+            rest = tail;
+        }
+        all.push_str(rest);
+        require(hash(&all) == *sha, "E_PACKAGE shared bytes")?;
+        Ok((sha, Cow::Owned(all)))
+    }
 }
 
 #[derive(Deserialize)]
@@ -41,7 +120,7 @@ impl Slot {
         receipt: &Value,
         index: String,
         digest: String,
-        files: Files,
+        mut files: Files,
         artwork: Files,
     ) -> V {
         let count = files.len() + artwork.len() + 1;
@@ -49,7 +128,14 @@ impl Slot {
             .values()
             .chain(artwork.values())
             .fold(index.len(), |n, s| n.saturating_add(s.len()));
-        if count > MAX_FILES || bytes > MAX_BYTES {
+        let spans = if count <= MAX_FILES && bytes > MAX_BYTES && bytes <= MAX_BYTES * 2 {
+            share(&mut files)
+        } else {
+            vec![]
+        };
+        let stored = bytes - spans.iter().map(|s| s.len).sum::<usize>()
+            + std::mem::size_of_val(spans.as_slice());
+        if count > MAX_FILES || stored > MAX_BYTES {
             return Ok(
                 json!({"stored":false,"reason":"session_limit","bytes":bytes,
                 "files":count,"max_bytes":MAX_BYTES,"max_files":MAX_FILES,"rerun":{"artifacts":"--out"}}),
@@ -74,6 +160,7 @@ impl Slot {
             digest,
             held: receipt.get("engineering_hold").is_some(),
             files: contents,
+            spans,
         });
         Ok(evidence)
     }
@@ -93,8 +180,8 @@ impl Slot {
                 "stale project or receipt",
             )?;
             let document = |name| -> V {
-                let (_, text) = p.files.get(name).ok_or("E_PACKAGE unknown file")?;
-                serde_json::from_str(text).map_err(|e| format!("E_PACKAGE {e}"))
+                let (_, text) = p.file(name)?;
+                serde_json::from_str(&text).map_err(|e| format!("E_PACKAGE {e}"))
             };
             return selected::read(
                 q,
@@ -109,7 +196,7 @@ impl Slot {
             r.op == "project_read" && r.revision == p.revision && r.receipt_sha256 == p.digest,
             "stale project or receipt",
         )?;
-        let (sha, text) = p.files.get(&r.file).ok_or("E_PACKAGE unknown file")?;
+        let (sha, text) = p.file(&r.file)?;
         let limit = r.limit.unwrap_or(4096);
         // Byte offsets and full-file SHA refer to the exact pre-JSON UTF-8.
         require(
@@ -171,6 +258,56 @@ mod tests {
         let all = first["content"].as_str().unwrap().to_owned() + last["content"].as_str().unwrap();
         assert_eq!(all, text);
         assert_eq!(last["sha256"], hash(text));
+    }
+
+    #[test]
+    fn share_exact_art_only_when_both_files_fit_the_same_snapshot() {
+        let a = "甲".repeat(290000);
+        let b = "β".repeat(600000);
+        let design =
+            format!(r#"{{"routes":["{b}"],"name":"线束","board": {{ "f":"{a}", "n":1.50 }} }}"#);
+        let source = format!(r#"{{"payload":{design},"status":false}}"#);
+        assert!(design.len() + source.len() > MAX_BYTES);
+        let mut slot = Slot::default();
+        let receipt = json!({"revision":"test","entries":{"source.json":hash(&source),"design.json":hash(&design)}});
+        let raw = receipt.to_string();
+        let entries = Files::from([
+            ("source.json".into(), source.clone()),
+            ("design.json".into(), design.clone()),
+        ]);
+        let opened = slot
+            .store(&receipt, raw.clone(), hash(&raw), entries, Files::new())
+            .unwrap();
+        assert_eq!(opened["stored"], true);
+        let p = slot.package.as_ref().unwrap();
+        assert_eq!(p.spans.len(), 2);
+        assert!(p.files["design.json"].1.len() < 128);
+        assert_eq!(p.file("design.json").unwrap().1, design);
+        assert_eq!(p.file("source.json").unwrap().1, source);
+        let mut q = opened["read"].clone();
+        q["file"] = json!("design.json");
+        let edge = design.find("线束").unwrap();
+        q["offset"] = json!(edge - 2);
+        q["limit"] = json!(9);
+        assert_eq!(
+            slot.read(&q).unwrap()["content"],
+            &design[edge - 2..edge + 7]
+        );
+        let mut different = Files::from([
+            (
+                "source.json".into(),
+                source.replace("甲", "乙").replace("β", "γ"),
+            ),
+            ("design.json".into(), design.clone()),
+        ]);
+        assert!(share(&mut different).is_empty());
+        assert_eq!(different["design.json"], design);
+        assert_eq!(
+            slot.store(&receipt, raw.clone(), hash(&raw), different, Files::new())
+                .unwrap()["stored"],
+            false
+        );
+        assert!(slot.read(&q).is_ok());
     }
 
     #[test]

@@ -223,7 +223,12 @@ def integrity(base, new):
     for p, q in zip(allowed["coupled"], old["coupled"]):
         check(p["pitch"] >= q["pitch"], "pitch reduction")
         p["pitch"] = q["pitch"]
-    allowed["rules"].pop("pair_width_um", None)
+    selected = allowed["rules"].pop("pair_width_um", {})
+    if "pair_width_um" in old["rules"]:
+        preset = old["rules"]["pair_width_um"]
+        check(all(selected.get(k)==w for k,w in preset.items()), "preset width changed")
+        allowed["rules"]["pair_width_um"] = preset
+    check(set(selected) <= {p["nets"][0] for p in old["coupled"]}, "unexpected pair width")
     check(old == allowed, "process constraint changed")
     names = widths(now)
     check(len(base["routes"]) == len(new["routes"]), "lost route")
@@ -232,7 +237,7 @@ def integrity(base, new):
             a["net"] == z["net"] and a["vias"] == z["vias"],
             "moved vias or permuted route",
         )
-        if a["net"] not in names or names[a["net"]] == old["line"]:
+        if a["net"] not in names or names[a["net"]] == widths(old).get(a["net"],old["line"]):
             check(a == z, "unrelated copper changed")
 
 

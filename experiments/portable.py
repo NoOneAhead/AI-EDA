@@ -59,7 +59,9 @@ def smoke_peers(folder, run, project, generation):
         assert sha((base/"compact/package/receipt.json").read_bytes())==archived["receipt_sha256"]
         # The CLI command is bound to each --out location. Validate both
         # paths before comparing a kit replay with a relocated archive.
-        if index["engine"] == "ddr_controller" or "BOM-accessories.csv" in index["entries"]:
+        if (index["engine"] == "ddr_controller"
+                or "BOM-accessories.csv" in index["entries"]
+                or "fabrication" in archived):
             trace = read(base / "compact/mcp.json")
             assert archived["next"] == recorded_action(base / "compact/package", trace)
             archived = dict(archived, next=fabrication_action(Path(dest.name)))

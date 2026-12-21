@@ -35,6 +35,7 @@ fn format_si(v: f64, unit: &str) -> String {
 pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
     let mut seen = Set::new();
     let mut values = Symbols::new();
+    let adjusted = assembly::fine::adjusted_passives(b)?;
     for name in list {
         let schema = match name.as_str() {
             "analog" => "AnalogParts/1",
@@ -43,6 +44,7 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
             "bga" => "BgaParts/1",
             "can485" => "Can485Parts/1",
             "ether" | "ether/imports" => "EtherParts/1",
+            "ether/isolated" => "EthernetFrontEnd/1",
             "usb_parts" => "UsbParts/1",
             "thermal_parts" => "ThermalParts/1",
             "ddr" => "DdrParts/1",
@@ -54,6 +56,8 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
         require(seen.insert(name), "repeated component book")?;
         let book = if schema == "BuckParts/1" {
             crate::hdi::buck::standard::symbols(b, name)?
+        } else if name == "ether/isolated" {
+            Book::section("ether", "isolated", schema)?.0
         } else if name == "ether/imports" {
             // Import only the declared MPNs. A whole donor book can contain
             // another land revision of an unrelated power component.
@@ -71,6 +75,7 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
             let Some(package) = &part.package else {
                 continue;
             };
+            let reduction: i32 = adjusted.get(&part.mpn).map(parse).transpose()?.unwrap_or(0);
             for (kind, unit) in [("r_ohm", "ohm"), ("c_f", "F"), ("l_h", "H")] {
                 let Some(v) = data.parameters.get(kind).and_then(Value::as_f64) else {
                     continue;
@@ -85,10 +90,9 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
                                 site.0 == tag
                                     && site.1 == data.functions[idx]
                                     && site.3 == Pt(x, y)
-                                    && package
-                                        .lands
-                                        .get(&site.4)
-                                        .is_some_and(|a| a.size == Pt(w, h))
+                                    && package.lands.get(&site.4).is_some_and(|a| {
+                                        a.size.plus(Pt(reduction, reduction)) == Pt(w, h)
+                                    })
                             })
                         }),
                     "passive evidence differs from package",

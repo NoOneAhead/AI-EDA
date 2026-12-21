@@ -55,6 +55,24 @@ def inspect(r):
             if contact:
                 span += max(contact) - min(contact)
         lengths[k] = span
+    if "ground_pour_pitch_um" in board.get("rules", {}):
+        # Independently require the original graph, including the return
+        # barrels, before letting the overlapping ground strokes join it.
+        # No signal centre, timed length or pin membership can be repaired
+        # by a pour. Only geometrically witnessed copper contacts are edges.
+        from copy import deepcopy
+        from inner_pour import undo
+        from peer_origin_061 import need
+
+        contacts = []
+        prior = deepcopy(r["routes"])
+        undo(board, r["diagnostic"], prior, joins=contacts)
+        bare = board | dict(rules={k:v for k,v in board["rules"].items() if k != "ground_pour_pitch_um"})
+        baseline = inspect(r | dict(board=bare, routes=prior))
+        need(not baseline["disconnected"] and not baseline["remaining"], "pour bypassed missing centres")
+        for net, a, b in contacts:
+            need(net == board["ground"] and a in nodes[net] and b in nodes[net], "pour contact endpoint")
+            connect(net, a, b)
     missing = set()
     for k, v in nodes.items():
         if k not in active or len({find((k, x)) for x in v}) != 1:

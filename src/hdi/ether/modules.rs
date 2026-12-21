@@ -106,13 +106,16 @@ pub(super) fn ethernet(s: &mut System) -> Res<()> {
             "GND",
         ],
     )?;
-    s.add(
-        "JETH",
-        text(&s.i["jack"], "mpn")?,
-        &[
-            "TX_P", "TX_N", "RX_P", "E33", "E33", "RX_N", "", "SHIELD", "SHIELD", "SHIELD",
-        ],
-    )?;
+    let discrete = s.i["isolated"].is_object();
+    if !discrete {
+        s.add(
+            "JETH",
+            text(&s.i["jack"], "mpn")?,
+            &[
+                "TX_P", "TX_N", "RX_P", "E33", "E33", "RX_N", "", "SHIELD", "SHIELD", "SHIELD",
+            ],
+        )?;
+    }
     s.smd("FE", "fb", "V33", "E33")?;
     s.feed(2)?;
     for (id, k, n, anchor) in [
@@ -123,8 +126,18 @@ pub(super) fn ethernet(s: &mut System) -> Res<()> {
         ("CE5", "c470p", "CORE12", "UPHY.6"),
         ("CEF1", "c10u", "V33", "FE.1"),
         ("CEF2", "c10u", "E33", "FE.2"),
-        ("CCT1", "c22n", "E33", "JETH.4"),
-        ("CCT2", "c22n", "E33", "JETH.5"),
+        (
+            "CCT1",
+            "c22n",
+            "E33",
+            if discrete { "TETH.7" } else { "JETH.4" },
+        ),
+        (
+            "CCT2",
+            "c22n",
+            "E33",
+            if discrete { "TETH.2" } else { "JETH.5" },
+        ),
         ("RBIAS", "r12k1", "RBIAS", "UPHY.24"),
         ("RPR", "r10k", "PHY_RST", "UPHY.15"),
     ] {

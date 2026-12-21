@@ -7,6 +7,20 @@ import readback_034 as rb
 from transceivers_033 import verify_parts
 
 
+def chassis_contacts(q, ground, ref, net):
+    """Both posts are bonded to the isolated return of two independent AC branches."""
+    from ether_line import CAP
+
+    nodes = set(q["nets"].get(net, []))
+    posts = {ref+".1", ref+".2"}
+    caps = {r for r, part in q["bom"].items() if part == CAP and r+".2" in nodes}
+    others = {n for n, pins in q["nets"].items() if any(r+".1" in pins for r in caps)}
+    rb.check(net and net != ground and len(caps) == len(others) == 2
+             and not {ground, net} & others and nodes == posts | {r+".2" for r in caps},
+             "E_CHASSIS_BOND", ref)
+    return dict(return_net=net, ac_coupling=sorted(caps), posts=sorted(posts))
+
+
 def terminations(d, p, library):
     """Trace each shunt through the signed bus pin map and its own series resistor."""
     book = rb.reference(library / "can485/parts.json")
@@ -40,6 +54,9 @@ def terminations(d, p, library):
         if mpn != jack:
             continue
         mid, low = net(ref,1), net(ref,2)
+        if mid == low and mid != b["ground"]:
+            chassis_contacts(q, b["ground"], ref, mid)
+            continue
         if b["ground"] in (mid,low):
             continue
         sites = p["headers"][ref]

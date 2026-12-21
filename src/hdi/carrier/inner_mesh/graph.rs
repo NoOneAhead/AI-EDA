@@ -140,6 +140,34 @@ fn merge(lines: &[Edge], roots: &Set<Pt>) -> Option<Vec<Edge>> {
     Some(out)
 }
 
+// Merge only after checking all incidences, clearance and distances on the
+// fully split graph. T and cross junctions still exist in the copper. Adjacent
+// equal-width collinear capsules have exactly the same union as one capsule.
+pub(super) fn strokes(lines: &[Edge]) -> Vec<Edge> {
+    let mut sorted = lines.to_vec();
+    let axis = |(a, z): Edge| {
+        if a.0 == z.0 {
+            (true, a.0)
+        } else {
+            (false, a.1)
+        }
+    };
+    sorted.sort_unstable_by_key(|&e| (axis(e), e));
+    let mut out: Vec<Edge> = Vec::new();
+    for e in sorted {
+        if let Some(last) = out.last_mut()
+            && last.1 == e.0
+            && axis(*last) == axis(e)
+        {
+            last.1 = e.1;
+        } else {
+            out.push(e);
+        }
+    }
+    out.sort_unstable();
+    out
+}
+
 pub(super) fn bound(mut lines: Vec<Edge>, mut roots: Set<Pt>) -> Option<Plan> {
     for _ in 0..16 {
         prune(&mut lines, &mut roots);

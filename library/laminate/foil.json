@@ -1,0 +1,388 @@
+{
+  "schema": "ThroughLaminateCandidates/1",
+  "qualified": false,
+  "source": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+  "scope": "One-ounce through boards. Retained copper band screened on every internal layer including planes. Prepreg labels use post-press dimensions. x2 stores half-micrometres exactly. Route geometry rounds each half-up to the nearest micrometre. Drill options and stress are design requirements, not published guarantees. Ground return width, NSMD expansion, covered through artwork, and the perimeter transition policy are project choices. Vias are not solder lands. No claim of intact or hermetic mask over the holes. The drawing requests advanced PTH tooling, X-ray registration and green LDI. Mask alignment and PTH diameter are published typical figures adopted as receiving limits. Requires manufacturer review, inspection and material approval before release.",
+  "supplier": {
+    "vendor": "APTPCB",
+    "finished_line_gap_um": [
+      125,
+      125
+    ],
+    "finished_line_gap_mil": [
+      5,
+      5
+    ],
+    "ring_mil": 5,
+    "ring_wording": "diametral difference of finished pad and opening",
+    "cam_etch_compensation_mil_per_side": 2,
+    "finished_hole_range_um": [
+      150,
+      6500
+    ],
+    "maximum_aspect": 10,
+    "pth_position_tolerance_um": 50,
+    "finished_board_tolerance_percent": 10,
+    "cnc_outline_tolerance_um": 100,
+    "enig_ni_um": [
+      3,
+      6
+    ],
+    "enig_au_um": [
+      0.05,
+      0.15
+    ],
+    "finished_via_diameter_tolerance_um": null,
+    "ordinary_hole_wall_limits_um": null,
+    "residual_inner_scope": null,
+    "individual_pressed_dielectric_tolerance_um": null,
+    "laminate_grade": null,
+    "via_tenting_coverage": null,
+    "minimum_hole_wall_um": 20,
+    "advanced_pth_axis_um": 30,
+    "xray_registration_mil_exclusive": 1,
+    "mechanical_xy_target_um": 25,
+    "typical_pth_tolerance_um": 76,
+    "typical_mask_axis_um": {
+      "green_ldi": 15,
+      "standard": 35
+    }
+  },
+  "screen": {
+    "scope": "Engineering conditions to preserve both rounded unit conventions, radial tool ring and the program's additional stresses. Not supplier guarantees.",
+    "line_gap_um": [
+      128,
+      128
+    ],
+    "nominal_radial_tool_ring_um": 178,
+    "through_options_um": [
+      [
+        320,
+        280,
+        680
+      ],
+      [
+        320,
+        280,
+        682
+      ],
+      [
+        340,
+        300,
+        700
+      ]
+    ],
+    "trace_to_edge_um": 400,
+    "mask_expansion_min_um": 50,
+    "relative_pair_difference_max_pct": 15,
+    "xy_each_um": 50,
+    "tool_plus_um": 75,
+    "finished_plus_minus_um": 76,
+    "radial_loss_um": 15,
+    "retained_tool_ring_um": 50,
+    "mask_dam_min_um": 100,
+    "signal_return_width_um": 1600,
+    "plane_web_um": 128,
+    "ball_mask_um_per_side": 50,
+    "mask_revision": "NSMD-50um",
+    "via_field": "perimeter",
+    "through_cover": "both_faces_no_fill_requirement",
+    "max_shared_balls": 1,
+    "mask_foreign_um": 75,
+    "inspection": {
+      "wall_min_um": 20,
+      "hole_to_datum_axis_um": 30,
+      "layer_to_datum_axis_nm": 25400,
+      "tool_plus_um": 75,
+      "finished_plus_minus_um": 76,
+      "land_loss_um": 15,
+      "ring_min_um": 50,
+      "mask_to_copper_axis_um": 15,
+      "dam_min_um": 100,
+      "xray_alignment": true,
+      "tight_panel_tooling": true,
+      "green_ldi": true
+    }
+  },
+  "sources": {
+    "stack": {
+      "url": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+      "locator": "8 copper layers, Regular 01, 13 and 16. Copper after lamination, prepreg after pressing, bare core, board thickness footers and residual bands.",
+      "sha256": "257638489d8fa2a316c58b23eb1f5189d58c395729614b575d285f607c483703",
+      "reviewed": "2026-12-21"
+    },
+    "cover": {
+      "url": "https://aptpcb.com/en/blog/via-tenting-pcb",
+      "locator": "No unqualified hole closure, fill or planarity claim.",
+      "sha256": "e962f196b936bbd3a10dc084619a3a6067bca8a3cf713a78474c9094c85eec88",
+      "reviewed": "2026-12-21"
+    },
+    "capabilities": {
+      "url": "https://aptpcb.com/en/capabilities/rigid-pcb",
+      "locator": "1 oz trace/space and annular definition. PTH positional tolerance relative to datum only. ENIG, outline, drill and finished thickness ranges.",
+      "sha256": "590f7b572ce1309a6f3cfd58ced2fa403302452803185ef51ddc1d09926f5c9d",
+      "reviewed": "2026-12-21"
+    },
+    "drilling": {
+      "url": "https://aptpcb.com/en/pcb/pcb-drilling",
+      "locator": "Mechanical drilling and accepted production inputs. No press-fit tolerances used for vias.",
+      "sha256": "94fc3c96ccca5e1914053f93d21197e0b5347be73a42b968da65ff94dcc357fa",
+      "reviewed": "2026-12-21"
+    },
+    "barrel": {
+      "url": "https://aptpcb.com/en/pcb",
+      "locator": "Manufacturing FAQ, technical tolerances. Minimum through-wall copper. No maximum or finished diameter tolerance inferred.",
+      "sha256": "9f5aef81d677bf18bd34e6b2c156bdb593fed41d1237a9dd97a51ff1431e0d51",
+      "reviewed": "2026-12-21"
+    },
+    "lamination": {
+      "url": "https://aptpcb.com/en/pcb/multilayer-pcb-lamination-services",
+      "locator": "X-ray alignment, sub-mil registration. Layer registration is budgeted separately from the PTH datum error.",
+      "sha256": "57431c56217ef3b3d6f9a030adc45eafb10c97d90764afd3639e514573678882",
+      "reviewed": "2026-12-21"
+    },
+    "mask": {
+      "url": "https://aptpcb.com/en/blog/soldermask-exposure-tutorial",
+      "locator": "Exposure metrics table. Typical LDI and standard alignment figures and inspection, used as design inputs only.",
+      "sha256": "9badcbb6337672b1a66a92059081691d6e188d075721ded61dc543553d07e25a",
+      "reviewed": "2026-12-21"
+    },
+    "inspection": {
+      "url": "https://aptpcb.com/en/blog/dimensional-inspection-guide",
+      "locator": "Dimension table. Typical plated-hole size tolerance used for drawing and inspection.",
+      "sha256": "3c18846a56afc888a33b4eb7605b8bffbe1d70c29b61bf386c1a9ad9fa042ec5",
+      "reviewed": "2026-12-21"
+    },
+    "ring": {
+      "url": "https://aptpcb.com/en/blog/annular-ring-rules-and-drill-tolerance-for-pcb",
+      "locator": "Minimum land, maximum drill and combined radial offset. Include each offset once per tolerance path.",
+      "sha256": "46112d4555eca890b02e715da3afb4fb378f8c3c3fc28b64017d950168ee00b4",
+      "reviewed": "2026-12-21"
+    },
+    "land": {
+      "url": "https://aptpcb.com/en/blog/bga-smd-vs-nsmd-pads",
+      "locator": "NSMD pad opening, local web and registration versus adjacent artwork.",
+      "sha256": "fac4e7fd84eccda8cf65b489d59b6e47ea331a40be17a4cfe34bd040ba55670f",
+      "reviewed": "2026-12-21"
+    }
+  },
+  "plies": {
+    "2116": {
+      "resin_pct": 58,
+      "dk": 4.45,
+      "initial_um": 130
+    },
+    "1080": {
+      "resin_pct": 68,
+      "dk": 4.21,
+      "initial_um": 81
+    },
+    "3313": {
+      "resin_pct": 58,
+      "dk": 4.45,
+      "initial_um": 103
+    },
+    "7628": {
+      "resin_pct": 46,
+      "dk": 4.74,
+      "initial_um": 196
+    }
+  },
+  "choices": [
+    {
+      "vendor": "APTPCB",
+      "entry": 1,
+      "layers": 8,
+      "nominal_board_um": 1600,
+      "laminated_board_um": 1520,
+      "finished_board_um": 1620,
+      "finished_tolerance_um": 162,
+      "source_outer_base_um": 17.5,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_x2_um": [
+        239,
+        460,
+        350,
+        460,
+        350,
+        460,
+        239
+      ],
+      "dielectric_um": [
+        120,
+        230,
+        175,
+        230,
+        175,
+        230,
+        120
+      ],
+      "er": [
+        4.45,
+        4.6,
+        4.74,
+        4.6,
+        4.74,
+        4.6,
+        4.45
+      ],
+      "pp": [
+        [
+          "2116"
+        ],
+        [
+          "7628"
+        ],
+        [
+          "7628"
+        ],
+        [
+          "2116"
+        ]
+      ],
+      "residual_inner_target_pct": 70,
+      "residual_inner_pct_min_exclusive": 60,
+      "residual_inner_pct_max_inclusive": null,
+      "qualified": false
+    },
+    {
+      "vendor": "APTPCB",
+      "entry": 13,
+      "layers": 8,
+      "nominal_board_um": 1200,
+      "laminated_board_um": 1090,
+      "finished_board_um": 1190,
+      "finished_tolerance_um": 119,
+      "source_outer_base_um": 17.5,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_x2_um": [
+        239,
+        260,
+        218,
+        260,
+        218,
+        260,
+        239
+      ],
+      "dielectric_um": [
+        120,
+        130,
+        109,
+        130,
+        109,
+        130,
+        120
+      ],
+      "er": [
+        4.45,
+        4.6,
+        4.45,
+        4.6,
+        4.45,
+        4.6,
+        4.45
+      ],
+      "pp": [
+        [
+          "2116"
+        ],
+        [
+          "2116"
+        ],
+        [
+          "2116"
+        ],
+        [
+          "2116"
+        ]
+      ],
+      "residual_inner_target_pct": 70,
+      "residual_inner_pct_min_exclusive": 60,
+      "residual_inner_pct_max_inclusive": null,
+      "qualified": false
+    },
+    {
+      "vendor": "APTPCB",
+      "entry": 16,
+      "layers": 8,
+      "nominal_board_um": 1000,
+      "laminated_board_um": 900,
+      "finished_board_um": 1000,
+      "finished_tolerance_um": 100,
+      "source_outer_base_um": 17.5,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_x2_um": [
+        141,
+        260,
+        120,
+        260,
+        120,
+        260,
+        141
+      ],
+      "dielectric_um": [
+        71,
+        130,
+        60,
+        130,
+        60,
+        130,
+        71
+      ],
+      "er": [
+        4.21,
+        4.6,
+        4.21,
+        4.6,
+        4.21,
+        4.6,
+        4.21
+      ],
+      "pp": [
+        [
+          "1080"
+        ],
+        [
+          "1080"
+        ],
+        [
+          "1080"
+        ],
+        [
+          "1080"
+        ]
+      ],
+      "residual_inner_target_pct": 70,
+      "residual_inner_pct_min_exclusive": 60,
+      "residual_inner_pct_max_inclusive": null,
+      "qualified": false
+    }
+  ]
+}

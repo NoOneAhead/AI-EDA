@@ -29,7 +29,15 @@ struct Stats {
     truncated: bool,
 }
 
-fn bends(a: Pt, z: Pt, step: i32, limit: i32, guard: i32, mut visit: impl FnMut(&[Pt])) {
+fn bends(
+    a: Pt,
+    z: Pt,
+    step: i32,
+    limit: i32,
+    guard: i32,
+    interior: bool,
+    mut visit: impl FnMut(&[Pt]),
+) {
     if a.0 == z.0 || a.1 == z.1 {
         visit(&[a, z]);
     } else {
@@ -41,6 +49,16 @@ fn bends(a: Pt, z: Pt, step: i32, limit: i32, guard: i32, mut visit: impl FnMut(
         let (p, q) = (turn(a), turn(z));
         if (p.1 - q.1).abs() < guard {
             continue;
+        }
+        // A dense via forest often blocks both perimeter detours. Try
+        // monotone doglegs inside the endpoint rectangle on the same grid,
+        // under the same generation and candidate caps.
+        if interior {
+            let lo = p.0.min(q.0);
+            let hi = p.0.max(q.0);
+            for x in (lo + step..hi).step_by(step as usize) {
+                visit(&[a, turn(Pt(x, p.1)), turn(Pt(x, q.1)), z]);
+            }
         }
         for shift in (step..=limit).step_by(step as usize) {
             for x in [p.0.min(q.0) - shift, p.0.max(q.0) + shift] {
@@ -85,6 +103,14 @@ impl Search<'_> {
     }
     fn legal(&self, points: &[Pt], join: bool) -> bool {
         let last = points[points.len() - 1];
+        let isolated = !join && self.w.b.d.rules.ground_fill_width_um.is_some();
+        let halo = if isolated {
+            (self.margin + inner_mesh::DRILL_ALLOWANCE)
+                .max(self.w.b.proc.hole_gap)
+                .max((self.w.max_antipad_excess + 1) / 2)
+        } else {
+            self.margin
+        };
         points.windows(2).all(|e| {
             let s = Shape::stroke(e[0], e[1], self.width);
             s.inside(self.w.b.d.size, self.inset)
@@ -94,7 +120,7 @@ impl Search<'_> {
                         !self.w.b.d.coupled.iter().any(|c| c.nets.contains(&m.k))
                             || !s.too_close(m.s, self.pair_keepout)
                     }))
-                && self.w.near(s, self.layer, self.margin).all(|(_, m)| {
+                && self.w.near(s, self.layer, halo).all(|(_, m)| {
                     if join && m.k == self.ground.net {
                         return true;
                     }
@@ -102,6 +128,13 @@ impl Search<'_> {
                         let (net, hole) = &self.w.holes[i];
                         if net == &self.ground.net && (hole.at == points[0] || hole.at == last) {
                             return true;
+                        }
+                        if isolated {
+                            let radius =
+                                inner_mesh::hole_reserve(hole, self.margin, self.w.b.proc.hole_gap);
+                            if s.too_close(Shape::circle(hole.at, 2 * radius), 0) {
+                                return false;
+                            }
                         }
                     }
                     !s.too_close(m.s, self.margin)
@@ -141,6 +174,7 @@ impl Search<'_> {
                     step,
                     max_path / 2,
                     self.width + self.margin,
+                    self.w.b.d.rules.ground_pour_pitch_um.is_some(),
                     |points| {
                         if stats.generated >= limit || pool.len() >= MAX_POOL {
                             stats.truncated = true;
@@ -648,7 +682,7 @@ mod tests {
     fn two_and_three_leg_bridges_have_no_zero_segments() {
         for end in [Pt(2000, 0), Pt(3000, 2000)] {
             let mut n = 0;
-            bends(Pt(0, 0), end, 200, 1000, 300, |pts| {
+            bends(Pt(0, 0), end, 200, 1000, 300, false, |pts| {
                 assert!(
                     pts.windows(2)
                         .all(|p| p[0] != p[1] && (p[0].0 == p[1].0 || p[0].1 == p[1].1))

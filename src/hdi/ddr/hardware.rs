@@ -414,8 +414,36 @@ mod tests {
             .find(|part| part["id"] == "X1")
             .unwrap();
         assert_ne!(clock["mpn"], legacy["conditions"]["oscillator"]["mpn"]);
-        clock["mpn"] = legacy["conditions"]["oscillator"]["mpn"].clone();
-        assert_eq!(legacy["request"]["board"], baseline);
+        let revised_clock = clock["mpn"].clone();
+        // Apply only the stock and signed land changes to the legacy
+        // declaration. The old API must still return its original stack.
+        let mut stock_board = legacy["request"]["board"].clone();
+        let original_clock = stock_board["parts"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|part| part["id"] == "X1")
+            .unwrap();
+        assert_eq!(
+            original_clock["mpn"],
+            legacy["conditions"]["oscillator"]["mpn"]
+        );
+        original_clock["mpn"] = revised_clock;
+        let mut seed =
+            json!({"copper":stock_board["copper"],"dielectric":stock_board["dielectric"]});
+        assert_eq!(
+            stock_board["copper"],
+            json!([18, 18, 18, 18, 18, 18, 18, 18])
+        );
+        assert_eq!(stock_board["through_um"], json!([254, 214, 460]));
+        assert!(legacy.get("fine_stock").is_none());
+        let material = crate::hdi::assembly::fine::install(&mut stock_board, true)
+            .unwrap()
+            .unwrap();
+        assert_eq!(material, trial["fine_stock"]);
+        crate::hdi::assembly::fine::finalize(&mut stock_board, &material, &mut seed).unwrap();
+        assert_eq!(seed, req["bus_seed_stack"]);
+        assert_eq!(stock_board, baseline);
         assert!(legacy.get("layer_assignment").is_none());
         let mut protected: Deck = parse(&baseline).unwrap();
         protected.coupled[0].reference = control;

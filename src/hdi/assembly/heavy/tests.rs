@@ -92,3 +92,36 @@ fn four_layer_copper_is_selected_before_routing() {
         assert!(four(&bad).is_err());
     }
 }
+
+#[test]
+fn through_inspection_combines_registration_before_ranking() {
+    let (mut book, digest) = read_book("foil", "ThroughLaminateCandidates/1").unwrap();
+    let mut d = deck(&book);
+    d["min_finished_um"] = json!(200);
+    let chosen = select(&d, &book, &digest).unwrap();
+    let window: crate::hdi::rules::ThroughInspection =
+        parse(&book["screen"]["inspection"]).unwrap();
+    let via: [i32; 3] = parse(&chosen["drill_design"]["through_um"]).unwrap();
+    assert!(window.fits(via, 200));
+    assert!(!window.fits([via[0], via[1], via[2] - 2], 200));
+    assert!(!window.fits([via[0] - 2, via[1], via[2]], 200));
+    assert!(!window.fits(via, via[1] - 75));
+    let drawing = window.drawing();
+    assert!(drawing["factory_acceptance"].is_null());
+    assert_eq!(drawing["production_release"], false);
+    assert_eq!(drawing["diameter_reduction"], false);
+    assert_eq!(drawing["limits"], book["screen"]["inspection"]);
+    for (field, bad) in [
+        ("wall_min_um", json!(21)),
+        ("layer_to_datum_axis_nm", json!(26_000)),
+        ("tight_panel_tooling", json!(false)),
+        ("green_ldi", json!(false)),
+        ("xray_alignment", json!(false)),
+        ("tool_plus_um", json!(i32::MAX)),
+    ] {
+        let old = book["screen"]["inspection"][field].take();
+        book["screen"]["inspection"][field] = bad;
+        assert!(select(&d, &book, "test").is_err(), "{field}");
+        book["screen"]["inspection"][field] = old;
+    }
+}

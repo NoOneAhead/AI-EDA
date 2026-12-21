@@ -12,7 +12,94 @@ fn diagonal_fit(pitch: i64, pad: i64, via: i64, clearance: i64) -> bool {
 
 mod untented;
 
+// The through lot supplies both the finished copper class and the
+// pressure-screened tool. Do not inherit an open-mask schedule from a
+// previous vendor. Width and diagonal fit use actual package dimensions.
+fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) -> V {
+    let pitch: i32 = parse(&chosen["pitch_um"])?;
+    let [min_line, min_gap]: [i32; 2] = parse(&stock["line_gap_um"])?;
+    let [_, _, land]: [i32; 3] = parse(&stock["drill_design"]["through_um"])?;
+    let step: i32 = parse(&rules["ball_mask_um_per_side"])?;
+    let dam: i32 = parse(&rules["mask_dam_min_um"])?;
+    let web: i32 = parse(&rules["plane_web_um"])?;
+    let width: i32 = parse(&rules["signal_return_width_um"])?;
+    let foreign: i32 = parse(&rules["mask_foreign_um"])?;
+    let line = min_line.max(parse(&board["line"])?);
+    let before: i32 = parse(&board["gap"])?;
+    require(
+        (50..=250).contains(&step)
+            && (1..=500).contains(&dam)
+            && (min_line..=500).contains(&web)
+            && (line..=1600).contains(&width)
+            && (0..=500).contains(&foreign)
+            && (1..=5000).contains(&pitch)
+            && (1..=1000).contains(&line)
+            && rules["via_field"] == "perimeter"
+            && rules["through_cover"] == "both_faces_no_fill_requirement"
+            && rules["max_shared_balls"] == 1
+            && !text(&rules, "mask_revision")?.is_empty(),
+        "E_BOOK foil rules",
+    )?;
+    let mut corridor = None;
+    for part in board["parts"]
+        .as_array_mut()
+        .ok_or("E_PROJECT parts")?
+        .iter_mut()
+        .filter(|p| p["mpn"] == chosen["mpn"])
+    {
+        let pkg = &mut part["package"];
+        let [x, y]: [i32; 2] = parse(&pkg["lands"]["ball"]["size"])?;
+        require(
+            pkg["kind"] == "BGA"
+                && x == y
+                && (1..pitch).contains(&x)
+                && pitch - x - 2 * step >= dam
+                && pkg["lands"]["ball"]["paste"] == json!([x, y])
+                && pkg["source"].get("mask_revision").is_none()
+                && pkg["source"].get("footprint_revision").is_none(),
+            "E_PROJECT perimeter mask or land conflict",
+        )?;
+        pkg["lands"]["ball"]["mask"] = json!([x + 2 * step, x + 2 * step]);
+        pkg["source"]["mask_revision"] = rules["mask_revision"].clone();
+        pkg["source"]["mask_card_sha256"] = stock["stock_provenance"]["sha256"].clone();
+        corridor = Some((pitch - x - line) / 2);
+    }
+    let gap = corridor.ok_or("E_PROJECT missing ball array")?;
+    require(
+        gap >= min_gap.max(before).max(step + foreign)
+            && gap <= 1000
+            && board["rules"].get("through_opening_um").is_none()
+            && board["rules"].get("pth_file_diameter").is_none(),
+        "E_PROJECT insufficient foil escape",
+    )?;
+    let reserve = carrier::project::drill::pair_reserve(&stock["drill_design"])?;
+    board["line"] = json!(line);
+    board["rules"]["ground_fill_width_um"] = json!(width);
+    board["rules"]["through_inspection"] = json!(parse::<crate::hdi::rules::ThroughInspection>(
+        &rules["inspection"]
+    )?);
+    board["rules"]["drill_reserve_um"] = json!(reserve);
+    board["rules"]["mask_dam_um"] = json!(dam);
+    board["rules"]["plane_web_um"] = json!(web);
+    board["rules"]["pth_file_diameter"] = json!("finished");
+    stock["drill_design"]["via_field"] = rules["via_field"].clone();
+    stock["drill_design"]["through_cover"] = rules["through_cover"].clone();
+    stock["drill_design"]["pth_file_diameter"] = json!("finished");
+    stock["drill_design"]["inside_grid_fit"] = json!(diagonal_fit(
+        i64::from(pitch),
+        i64::from(pitch - 2 * gap - line),
+        i64::from(land),
+        i64::from(gap)
+    ));
+    stock["escape_window"] = json!({"line_um":line,"minimum_gap_um":before,
+        "adopted_gap_um":gap,"single_trace_max_gap_um":gap,"profile":"cnc_single"});
+    Ok(stock)
+}
+
 pub(super) fn select(board: &mut Value, chosen: &Value, lib: &Value, base: &str) -> V {
+    if let Some((choice, rules)) = assembly::heavy::foil(board)? {
+        return perimeter(board, chosen, choice, rules);
+    }
     if let Some(open) = untented::prepare(board, chosen, lib, base)? {
         return Ok(open);
     }

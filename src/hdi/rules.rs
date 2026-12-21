@@ -11,11 +11,15 @@ pub enum PthDiameter {
     Finished,
     /// Component PTH sizes are compensated by the fabricator, vias are not.
     FinishedLeads,
+    /// All diameters are plated bores. On component thermal vias this
+    /// dimension is inspected before the mandatory fill and copper cap.
+    PlatedBeforeFill,
 }
 
 impl PthDiameter {
     pub fn finished(self, component: bool) -> bool {
-        self == Self::Finished || self == Self::FinishedLeads && component
+        matches!(self, Self::Finished | Self::PlatedBeforeFill)
+            || self == Self::FinishedLeads && component
     }
 
     pub fn tool(&self) -> bool {
@@ -23,9 +27,154 @@ impl PthDiameter {
     }
 }
 
+/// Receiving limits for a plated mechanical via. These are drawing
+/// requirements, never a representation of supplier approval or lot data.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThroughInspection {
+    wall_min_um: i32,
+    hole_to_datum_axis_um: i32,
+    layer_to_datum_axis_nm: i32,
+    tool_plus_um: i32,
+    finished_plus_minus_um: i32,
+    land_loss_um: i32,
+    ring_min_um: i32,
+    mask_to_copper_axis_um: i32,
+    dam_min_um: i32,
+    xray_alignment: bool,
+    tight_panel_tooling: bool,
+    green_ldi: bool,
+}
+
+impl ThroughInspection {
+    pub(super) fn fits(&self, [tool, bore, land]: [i32; 3], minimum: i32) -> bool {
+        if !self.tight_panel_tooling
+            || !self.xray_alignment
+            || !self.green_ldi
+            || !(1..=500_000).contains(&self.layer_to_datum_axis_nm)
+            || !(0..=500).contains(&self.land_loss_um)
+            || ![
+                self.wall_min_um,
+                self.hole_to_datum_axis_um,
+                self.tool_plus_um,
+                self.finished_plus_minus_um,
+                self.ring_min_um,
+                self.mask_to_copper_axis_um,
+                self.dam_min_um,
+            ]
+            .into_iter()
+            .all(|v| (1..=500).contains(&v))
+            || !(1..=5000).contains(&land)
+            || !(1..land).contains(&tool)
+            || !(1..tool).contains(&bore)
+            || !(1..=bore).contains(&minimum)
+            || tool - bore < 2 * self.wall_min_um
+            || bore - self.finished_plus_minus_um < minimum
+        {
+            return false;
+        }
+        // Bound the tool cut and the plated bore separately. Sum two
+        // independent axis errors before taking a radial distance. Keep
+        // sub-micrometre registration and the final comparison exact.
+        let axis_nm = i64::from(self.hole_to_datum_axis_um * 1000 + self.layer_to_datum_axis_nm);
+        let max_cut = (tool + self.tool_plus_um).max(bore + self.finished_plus_minus_um);
+        let spare_nm =
+            i64::from(land - max_cut - 2 * (self.land_loss_um + self.ring_min_um)) * 1000;
+        spare_nm >= 0 && spare_nm * spare_nm >= 8 * axis_nm * axis_nm
+    }
+
+    pub(super) fn drawing(&self) -> Value {
+        json!({"limits":self, "scope":"routed_covered_through", "finish":"ENIG",
+            "diameter":"finished", "diameter_reduction":false,
+            "inspection":["xray_layer_targets","tool_log","finished_bore","microsection",
+                          "copper_annulus_each_layer","mask_aoi_both_faces"],
+            "factory_acceptance":null,"production_release":false})
+    }
+}
+
+/// Limits on the *combined* edge displacement on the manufactured
+/// article. Independent of nominal machine accuracy. All terms include
+/// registration, growth or loss and measurement uncertainty. No term is
+/// a claim about actual production, yield or supplier approval.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArtworkInspection {
+    pub wall_min_um: i32,
+    pub finished_plus_minus_um: i32,
+    datum_axis_um: i32,
+    min_ring_um: i32,
+    max_ring_loss_um: i32,
+    mask_edge_budget_nm: i32,
+    min_hole_copper_nm: i32,
+    min_hole_gap_nm: i32,
+    min_trace_gap_nm: [i32; 2],
+    min_web_um: i32,
+}
+
+impl ArtworkInspection {
+    pub(super) fn fits(&self, [tool, bore, land]: [i32; 3], min: i32) -> bool {
+        let q = *self;
+        (1..=5000).contains(&land) && (1..land).contains(&tool) && (1..tool).contains(&bore)
+            && (1..=bore).contains(&min)
+            && (25..=500).contains(&q.wall_min_um) && (1..=500).contains(&q.finished_plus_minus_um)
+            && (1..=500).contains(&q.datum_axis_um) && (50..=500).contains(&q.min_ring_um)
+            && (1..=500).contains(&q.max_ring_loss_um) && (1..=500).contains(&q.min_web_um)
+            && (1..=500000).contains(&q.mask_edge_budget_nm)
+            && (1..=2_000_000).contains(&q.min_hole_copper_nm)
+            && (1..=2_000_000).contains(&q.min_hole_gap_nm)
+            && q.min_trace_gap_nm.iter().all(|n|(1..=2_000_000).contains(n))
+            && tool-bore >= 2*q.wall_min_um
+            && bore-q.finished_plus_minus_um >= min
+            // Include the largest finished opening plus BOTH wall minima.
+            // The joint limit still applies at that endpoint. A via can
+            // satisfy all scalar hole tolerances yet fail at a layer.
+            && q.finished_plus_minus_um + 2*q.wall_min_um <= tool-bore + 2*q.max_ring_loss_um
+            && land-tool>=2*(q.min_ring_um+q.max_ring_loss_um)
+    }
+    pub(super) fn mask(&self, land: Pt, aperture: Pt) -> bool {
+        let d = aperture.minus(land);
+        i64::from(d.0.min(d.1)) * 500 >= i64::from(self.mask_edge_budget_nm)
+    }
+
+    pub(super) fn drawing(&self) -> Value {
+        json!({"limits":self,"scope":"customer_acceptance_drawing","finish":"ENIG","color":"green",
+            "diameter":"plated_before_tent_or_fill","reduce_finished_vias":false,
+            "procurement":{"performance_reference":"IPC-6012F","class_requested":3,
+               "criteria":["3.4.2","3.6.2.9","3.7.1"],"compliance_claimed":false,
+               "performance_conformance_required":true,"standard_service_substitution":false,
+               "mask_class":"IPC-SM-840 H","agreement_required_below_pitch_um":650,
+               "fine_pitch_encroachment_um":0,"acceptance_on_actual_edges":true,
+               "require_signed_drawing_before_build":true,"require_as_built_report":true,
+               "allow_local_annular_loss":false,"allow_mask_encroachment":false,
+               "allow_exposed_foreign_copper":false,"allow_missing_web":false,
+               "inspect_mask_to_copper_both_faces":true,"check_before_fill":true,
+               "reject_if_uncertainty_crosses_limit":true},
+            "ring":"Worst tool and plated edge to actual pad edge at every layer. Include hole growth, eccentricity, registration, etch and metrology in one radial loss.",
+            "mask":"Inspect actual openings against exposed pads, test contacts and foreign copper on both faces. No encroachment, extra exposure or removed webs. Count registration, edge variation and metrology together.",
+            "inspect":["tool_and_datum_log","layer_overlay_each_hole","bore_and_wall_before_fill",
+                "cross_section","copper_aoi","mask_aoi_both_faces","electrical_test"],
+            "hold":["supplier_review","fine_pitch_agreement","combined_registration","incoming_inspection"],
+            "standard_tolerances_sufficient":false,"acceptance_required":true,
+            "supplier_approval":null,"lot_measurement":null,"production_release":false})
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArtworkSource {
+    pub sha256: String,
+    pub entry: u16,
+}
+
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artwork_source: Option<ArtworkSource>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artwork_inspection: Option<ArtworkInspection>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub through_inspection: Option<ThroughInspection>,
     #[serde(skip_serializing_if = "PthDiameter::tool")]
     pub pth_file_diameter: PthDiameter,
     /// Copper to routed board edge in micrometres, for all layers.
@@ -61,6 +210,22 @@ pub struct Rules {
     pub plane_fanout: Set<String>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
+    /// Fixed return width on inner signal layers. Back bridges also use
+    /// this width unless a pour pitch sets a lower limit on the back.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "npth_rule"
+    )]
+    pub ground_fill_width_um: Option<i32>,
+    /// Pitch for overlapping inner ground strokes. Every diagonal overlap
+    /// must retain one trace width and non-neighbours must clear the gap.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "npth_rule"
+    )]
+    pub ground_pour_pitch_um: Option<i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub pair_width_um: Map<String, i32>,
@@ -111,6 +276,9 @@ impl Rules {
     }
     pub fn empty(&self) -> bool {
         self.pth_file_diameter.tool()
+            && self.through_inspection.is_none()
+            && self.artwork_inspection.is_none()
+            && self.artwork_source.is_none()
             && self.edge_um.is_none()
             && self.npth_clearance_um.is_none()
             && self.probe_opening_um.is_none()
@@ -119,6 +287,8 @@ impl Rules {
             && self.mask_dam_um.is_none()
             && self.plane_web_um.is_none()
             && self.plane_fanout.is_empty()
+            && self.ground_fill_width_um.is_none()
+            && self.ground_pour_pitch_um.is_none()
             && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()
@@ -194,6 +364,58 @@ impl Board {
         let d = &self.d;
         let c = &d.rules;
         require(
+            c.artwork_inspection.is_some() == c.artwork_source.is_some(),
+            "unpaired drawing and source",
+        )?;
+        if let Some(art) = c.artwork_inspection {
+            let minimum = d.min_finished_um.unwrap_or(0);
+            require(
+                self.proc.buildup == 0
+                    && c.through_inspection.is_none()
+                    && c.through_opening_um.is_none()
+                    && d.through_um.is_some_and(|v| art.fits(v, minimum))
+                    && art.min_ring_um >= self.proc.ring
+                    && art.min_web_um >= self.proc.mask_bridge
+                    && [d.line, d.gap].into_iter().zip(art.min_trace_gap_nm).all(
+                        |(value, limit)| {
+                            (i64::from(value) - 2 * i64::from(self.proc.etch)) * 1000
+                                >= i64::from(limit)
+                        },
+                    )
+                    && art.min_hole_gap_nm >= 1000 * self.proc.hole_gap
+                    && art.mask_edge_budget_nm >= 1000 * self.proc.registration
+                    && art.mask(Pt(500, 500), Pt(c.probe_opening(), c.probe_opening()))
+                    && self.pins.iter().all(|p| {
+                        p.land.as_ref().is_some_and(|a| {
+                            !a.smd && a.pth_um.is_none() && art.mask(a.size, a.mask)
+                        })
+                    })
+                    && if self.fixed_barrels().is_empty() {
+                        c.pth_file_diameter == PthDiameter::Finished
+                    } else {
+                        c.pth_file_diameter == PthDiameter::PlatedBeforeFill
+                            && self.fixed_barrels().iter().all(|(_, v)| {
+                                v.vip
+                                    && v.filled
+                                    && v.capped
+                                    && art.fits([v.tool, v.finished, v.land], minimum)
+                            })
+                    },
+                "artwork or barrel outside inspection limits",
+            )?;
+        }
+        if let Some(inspect) = c.through_inspection {
+            require(
+                c.pth_file_diameter == PthDiameter::Finished
+                    && c.through_opening_um.is_none()
+                    && c.mask_dam_um.is_some_and(|v| v >= inspect.dam_min_um)
+                    && d.through_um
+                        .is_some_and(|via| inspect.fits(via, d.min_finished_um.unwrap_or(0)))
+                    && self.fixed_barrels().is_empty(),
+                "through drawing outside inspection limits",
+            )?;
+        }
+        require(
             c.pth_file_diameter.tool() || self.proc.buildup == 0 && d.through_um.is_some(),
             "finished hole file requires explicit mechanical stack",
         )?;
@@ -214,6 +436,31 @@ impl Board {
                         && self.nets.contains_key(net)
                 }),
             "plane web or fanout supply",
+        )?;
+        require(
+            c.ground_pour_pitch_um.is_none_or(|p| {
+                (100..=1600).contains(&p)
+                    && c.ground_fill_width_um.is_some_and(|w| {
+                        (d.line..=1600).contains(&w)
+                            && w % 2 == 0
+                            && 2 * p >= w + d.gap
+                            && i64::from(w - d.line).pow(2) >= 2 * i64::from(p).pow(2)
+                    })
+            }),
+            "invalid ground pour pitch",
+        )?;
+        require(
+            c.ground_fill_width_um.is_none_or(|w| {
+                between(w)
+                    && (d.line..=1600).contains(&w)
+                    && c.power.is_none()
+                    && self.nets.contains_key(&d.ground)
+                    && self.plane(&d.ground).is_some()
+                    && (2..self.n()).any(|l| !d.planes.contains_key(&l))
+                    && !d.coupled.iter().any(|pair| pair.nets.contains(&d.ground))
+                    && !d.locked.contains(&d.ground)
+            }),
+            "invalid ground fill width",
         )?;
         require(
             c.power.is_none() == c.width_um.is_empty()

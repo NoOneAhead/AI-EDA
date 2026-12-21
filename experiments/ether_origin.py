@@ -32,7 +32,7 @@ def resolved(d, root):
     return d | {"board": board | {"parts": fixed}}
 
 
-def envelope(spec):
+def envelope(spec, discrete=False):
     def bounds(v):
         z = spec[v]
         return [z - z * spec["tolerance"], z + z * spec["tolerance"]]
@@ -44,7 +44,7 @@ def envelope(spec):
         max_skew_ps=50,
         min_ohm=min(e[0], u[0]),
         max_ohm=max(e[1], u[1]),
-        pair_ohm=dict(DP=u, TX_P=e, RX_P=e),
+        pair_ohm=dict(DP=u, TX_P=e, RX_P=e, **(dict(MT_P=e,MR_P=e) if discrete else {})),
         corners=[
             dict(er=x, dielectric_scale=y, etch_um=z, mesh_um=3.25)
             for x, y, z in ((4.1, 1.0, 0), (4.25, 0.96, -1), (3.95, 1.04, 1))
@@ -412,7 +412,7 @@ def stages(src, d, idx, review, root):
     )
     link = src["link"]
     need(
-        {k: v for k, v in link.items() if k != "basis"} == envelope(idx["base_spec"])
+        {k: v for k, v in link.items() if k != "basis"} == envelope(idx["base_spec"], "line_interface" in src["review"])
         and link == trial["link"] == chosen["link"] == d["link"]
         and link == opt["source_audit"]["link"]["conditions"]
         and opt["source_audit"]["link"]["board_key"] == raw["key"]
@@ -424,7 +424,11 @@ def stages(src, d, idx, review, root):
     )
     attempts = src["trials"]
     allowance = 120000
-    order = (("reserve", None), ("channel", None), ("channel", 10000))
+    if "fine_stock" in src:
+        clocks = {k for k,v in src["schematic"]["mux"]["assigned"].items() if v["function"] == "ETH_REF_CLK"}
+        need(len(clocks)==1 and all(b["rules"]["priority"][k]==2 for k in clocks),
+             "missing clock routing priority")
+    order = (("reserve", None), ("channel", None), ("channel", 12500 if "fine_stock" in src else 10000))
     for j, (row, (mode, n)) in enumerate(zip(attempts, order)):
         budget = allowance // (len(order) - j)
         loss = row.get("discarded")
@@ -518,7 +522,12 @@ def stages(src, d, idx, review, root):
             and row["routes_sha256"] == stamp(raw["routes"]),
             "stack revision",
         )
-    need(complete or len(start["stacks"]) == 5, "truncated stack search")
+    if "fine_stock" in src:
+        need(len(start["stacks"]) == 1 and b["dielectric"] == trial["board"]["dielectric"]
+             == chosen["board"]["dielectric"] == d["board"]["dielectric"]
+             == src["fine_stock"]["laminate"]["dielectric_um"], "manufacturing stack changed")
+    else:
+        need(complete or len(start["stacks"]) == 5, "truncated stack search")
     best = min(start["stacks"], key=lambda r: (not r["ok"], r["max_violation_fraction"]))
     need(
         start["selected"] == best | dict(connected=raw["connected"], expanded=raw["expanded"])
@@ -758,7 +767,7 @@ def origin(root, idx, src, d, review, query, mutate):
         and idx["policy_digest"] == sha(policy)
         and idx["execution"]
         == dict(op="hardware_project", brief=query["brief"], common=query["common"], books=[])
-        and idx["books"] == ["ether/imports", "ether/buck"]
+        and idx["books"] == ["ether/imports", "ether/buck"] + (["ether/isolated"] if "line_interface" in src["review"] else [])
         and idx["base_spec"] == spec
         and idx["design_spec"] == spec | dict(link_optimize=True, max_rise_k=rise)
         and spec["size_mm"] == query["brief"]["size_mm"]

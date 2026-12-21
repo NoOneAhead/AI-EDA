@@ -348,6 +348,19 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
                 }
             }
             require(!escape.is_empty(), "E_PROJECT missing array clearance")?;
+            // When the pre-press stock imposes wider tracks, quantize one
+            // routing corridor to the placement grid. Preserve the trial cap.
+            let stride = if board["rules"]["ground_fill_width_um"].is_number() {
+                let grid: i64 = parse(&board["grid"])?;
+                let line: i64 = parse(&board["line"])?;
+                require(grid > 0, "E_PROJECT placement grid")?;
+                Some((line + gap + grid - 1) / grid * grid)
+            } else {
+                None
+            };
+            if let Some(step) = stride {
+                input["placement"]["step"] = json!(step);
+            }
             input["placement"]["escape_um"] = json!(escape);
         }
         for key in [
@@ -427,7 +440,19 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
                     .filter_map(|(a, b)| if *a != *b { Some(a.take()) } else { None })
                     .collect::<Vec<_>>()
             );
-            result["routes"] = routed;
+            if actual.d.rules.ground_fill_width_um.is_some() {
+                result["balance"] =
+                    carrier::copper_bridge::sparse::on_carrier(&actual, &mut paths)?;
+                let report = carrier::inner_mesh::extend_ground(&actual, &mut paths)?;
+                require(
+                    report["status"] == "geometry_only",
+                    &format!("incomplete inner ground {}", report["reason"]),
+                )?;
+                result["inner_mesh"] = report;
+                result["routes"] = json!(paths);
+            } else {
+                result["routes"] = routed;
+            }
         }
         let access = if r.portfolio.is_some() {
             result["dft"].take()

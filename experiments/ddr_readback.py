@@ -335,6 +335,8 @@ def circuit_facts(root, src):
     parts.oracle_check(book, oracles)
     parts.bind_oscillator(book, src["schematic"]["bom"])
     parts.parts_check(book)
+    from fine_stock import periphery
+    records = periphery(records, root, src)
     circuit = parts.net_check(src, book, records, oracles)
     placement = parts.geometry_check(src, book, records, oracles)
     clock = parts.speed_check(book)
@@ -389,14 +391,19 @@ def origin(root, receipt, src, d, review, reply, *, mutate):
 
     extra = {}
     faults = {}
+    before_taps = []
     if "surface_repair" in src["request"] or "surface_repair" in sol["diagnostic"]:
         check(src["request"].get("surface_repair") is True
               and isinstance(sol["diagnostic"].get("surface_repair"), dict),
               "E_MEMORY_SURFACE")
-        extra["surface"] = surface_review.audit(sol["board"], sol, board_limit=limit)
+        extra["surface"] = surface_review.audit(sol["board"], sol, board_limit=limit, before_taps=before_taps)
         if mutate:
             faults = surface_review.controls(
                 sol["board"], sol, board_limit=limit)
+    if "fine_stock" in src:
+        from fanout_transfer import audit as transfer_check
+        extra["transfer"], refused = transfer_check(src, root, before_taps, mutate)
+        faults.update({"fanout."+k: v for k,v in refused.items()})
     paths = lengths(sol, screen["copper"])
     check(not paths["failed"] and not paths["strict_open"] and not paths["skipped"]
           and screen["attempts"] == 1 and screen["strict_length_rules"] is True, "E_MEMORY_PATH")

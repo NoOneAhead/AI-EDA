@@ -1,6 +1,7 @@
 //! Generate a package, schematic terminals and a PCB binding from the same
 //! ordinal pin assignment. Missing pins are errors, not implicit NCs.
 use super::*;
+pub(super) mod fine;
 pub(super) mod heavy;
 pub(super) mod lands;
 pub(super) mod power;

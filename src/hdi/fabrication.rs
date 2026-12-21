@@ -46,7 +46,8 @@ pub(super) fn valid_power_cases(rows: &[Value]) -> bool {
 // The linked mask revision is a process-specific engineering candidate.
 // A generic through opening, a BGA or a plane alone carries no such hold.
 fn pending_window(board: &Value) -> bool {
-    board["rules"]["through_opening_um"].is_number()
+    (board["rules"]["through_opening_um"].is_number()
+        || board["rules"]["ground_fill_width_um"].is_number())
         && board["parts"].as_array().is_some_and(|parts| {
             parts.iter().any(|part| {
                 let pkg = &part["package"];
@@ -640,6 +641,8 @@ mod tests {
             wrapper[key] = d.clone();
             assert!(upstream_blocked(&wrapper));
         }
+        d["board"]["rules"] = json!({"ground_fill_width_um":1200});
+        assert!(upstream_blocked(&d));
         d["board"]["rules"] = json!({});
         assert!(!upstream_blocked(&d));
     }

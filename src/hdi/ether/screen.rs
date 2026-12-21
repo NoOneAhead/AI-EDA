@@ -37,8 +37,75 @@ pub(super) fn bounds(v: &Value) -> Res<([f64; 2], Value)> {
     Ok((violation, json!(rows)))
 }
 
+fn pair_limits(q: &Request, board: &Value) -> V {
+    let mut link = envelope(q);
+    for pair in board["coupled"]
+        .as_array()
+        .ok_or("E_LINK missing pair rules")?
+    {
+        if let Some(line @ ("MT_P" | "MR_P")) = pair["nets"][0].as_str() {
+            require(pair["transitions"] == 0, "E_LINK cable via")?;
+            link["pair_ohm"][line] = link["pair_ohm"]["TX_P"].clone();
+        }
+    }
+    Ok(link)
+}
+
+/// Screen the narrow isolated launch and the closely coupled trunk before
+/// committing space. Leave an infeasible pitch for the full inverse solver.
+pub(super) fn size_pairs(q: &Request, board: &mut Value) -> V {
+    let link = pair_limits(q, board)?;
+    let mut cache = crate::physics::Cache::default();
+    let height: f64 = parse(&board["dielectric"][0])?;
+    let base: i32 = parse(&board["line"])?;
+    let gap: i32 = parse(&board["gap"])?;
+    let mut log = vec![];
+    let specs: Vec<pair::Pair> = parse(&board["coupled"])?;
+    for pair in specs {
+        let k = &pair.nets[0];
+        let [low, high]: [f64; 2] = parse(&link["pair_ohm"][k])?;
+        let guard = (high - low) * 0.05;
+        let mut trials = vec![];
+        let mut chosen = base;
+        let last = (base + base / 2).min(pair.pitch - gap);
+        for width in (base..=last).step_by(2) {
+            let mut z = [0.; 2];
+            for (i, ci) in [1, 2].into_iter().enumerate() {
+                let corner = &link["corners"][ci];
+                let w = width - 2 * parse::<i32>(&corner["etch_um"])?;
+                let mut req = json!({"op":"impedance","er":corner["er"],"level":3,
+                    "mesh_um":corner["mesh_um"],"copper_um":board["copper"][0],
+                    "height_um":height*parse::<f64>(&corner["dielectric_scale"])?,"width_um":w});
+                if i == 0 {
+                    req["gap_um"] = json!(pair.pitch - w);
+                }
+                let answer = cache.request(None, &req)?;
+                z[i] = if i == 0 {
+                    parse(&answer["metrics"]["diff_ohm"])?
+                } else {
+                    2. * parse::<f64>(&answer["metrics"]["z_ohm"])?
+                };
+            }
+            trials.push(json!({"width_um":width,"ohm":z}));
+            if z[0] < low + guard {
+                break;
+            }
+            if z[1] <= high - guard {
+                chosen = width;
+                break;
+            }
+        }
+        if chosen != base {
+            board["rules"]["pair_width_um"][k] = json!(chosen);
+        }
+        log.push(json!({"net":k,"guard_ohm":guard,"trials":trials,"selected_um":chosen}));
+    }
+    Ok(json!(log))
+}
+
 fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
-    let link = envelope(q);
+    let link = pair_limits(q, &request["board"])?;
+    let stock = request["board"]["rules"]["ground_pour_pitch_um"].is_number();
     let mut best = None;
     let mut history = vec![];
     let base = parse::<[i32; 7]>(&request["board"]["dielectric"])?;
@@ -70,7 +137,7 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
         if best.as_ref().is_none_or(|(old, _, _, _)| score < *old) {
             best = Some((score, row, board, check));
         }
-        if ok || error == 0. {
+        if stock || ok || error == 0. {
             break;
         }
         if under > over {
@@ -91,11 +158,12 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
     d["routed"] = json!(true);
     d["link_ok"] = check["ok"].clone();
     if q.link_optimize {
-        d["optimization"] = query(
-            &json!({"op":"link_optimize","board":request["board"],"routes":v["routes"],
-                "link":link,"detail":q.detail}),
-            None,
-        )?;
+        let mut opt = json!({"op":"link_optimize","board":request["board"],"routes":v["routes"],
+                "link":link,"detail":q.detail});
+        if stock {
+            opt["options"] = json!({"stack":false});
+        }
+        d["optimization"] = query(&opt, None)?;
     }
     if q.detail {
         d["route_request"] = request;
@@ -190,11 +258,14 @@ pub(super) fn search(input: &Value, q: &Request, project: bool) -> V {
     let mut d = run_mode(&request, project)?;
     let mut history = vec![];
     if d["placed"] == true {
-        let strategies = [
-            ("reserve", None),
-            ("channel", None),
-            ("channel", Some(10000)),
-        ];
+        // The wide-span pass groups nearby fanout lengths before sorting.
+        // Retain the original pass count and per-net and DFT budgets.
+        let bin = if d.get("fine_stock").is_some() {
+            12500
+        } else {
+            10000
+        };
+        let strategies = [("reserve", None), ("channel", None), ("channel", Some(bin))];
         let mut remaining = dft::DEFAULT_BUDGET;
         for (index, (mode, bin)) in strategies.into_iter().enumerate() {
             let mut r = json!({"op":"solve","solver":"mixed","board":d["placement"]["board"],"bus_prune":true,"bus_access":mode,"detail":true});

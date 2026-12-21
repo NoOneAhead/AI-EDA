@@ -21,7 +21,9 @@ fn signed_package_and_removable_termination_are_project_bound() {
     let mut q = request();
     q["detail"] = json!(true);
     let old = run(&q).unwrap();
-    let d = run_mode(&q, true).unwrap();
+    // The integrated MagJack remains reproducible with its original
+    // book, including the signed package and termination revision.
+    let d = assemble(parse(&q).unwrap(), true, load().unwrap()).unwrap();
     for k in ["bom", "nets", "nc", "mux"] {
         assert_eq!(old["schematic"][k], d["schematic"][k]);
     }
@@ -43,6 +45,48 @@ fn signed_package_and_removable_termination_are_project_bound() {
         .find(|p| p["id"] == "UC")
         .unwrap();
     assert_eq!(p["package"]["source"]["footprint_revision"], *rev);
+}
+
+#[test]
+fn discrete_line_preserves_can_and_bonds_only_the_ac_returns() {
+    let mut q = request();
+    q["detail"] = json!(true);
+    let old = run(&q).unwrap();
+    let v = run_mode(&q, true).unwrap();
+    let s = &v["schematic"];
+    let iface = &v["review"]["line_interface"];
+    assert_eq!(s["mux"], old["schematic"]["mux"]);
+    for net in ["CANH", "CANL", "TERM", "DM", "DP"] {
+        assert_eq!(s["nets"][net], old["schematic"]["nets"][net]);
+    }
+    assert_eq!(s["accessory_count"], 1);
+    assert_eq!(s["bom"]["TETH"], iface["transformer"]);
+    assert_eq!(s["bom"]["JETH"], iface["connector"]);
+    assert_ne!(s["bom"]["JETH"], old["schematic"]["bom"]["JETH"]);
+    assert!(s["nets"].get("SHIELD").is_none());
+    let contacts: Set<String> = parse(&s["nets"]["CHASSIS"]).unwrap();
+    assert_eq!(
+        contacts,
+        ["JCH.1", "JCH.2", "CCB1.2", "CCB2.2"]
+            .map(String::from)
+            .into()
+    );
+    let board = &v["request"]["board"];
+    assert_eq!(
+        board["rules"]["priority"],
+        json!({"REF50":2,"TXD0":1,"TXD1":1,"TXEN":1})
+    );
+    let pairs = board["coupled"].as_array().unwrap();
+    assert_eq!(pairs.len(), 5);
+    for pair in &pairs[3..] {
+        assert_eq!(pair["transitions"], 0);
+    }
+    assert!(
+        v["request"]["placement"]["npth"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[test]

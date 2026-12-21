@@ -5,13 +5,21 @@ use super::*;
 use std::cmp::Reverse;
 
 mod graph;
+mod pour;
 mod scan;
 
 type Edge = (Pt, Pt);
 const OFFSETS: usize = 5;
 const STRIDE: i32 = 4;
+const EDGE_STRIDE: i32 = 12;
 const SEGMENTS: usize = 8192;
-const DRILL_ALLOWANCE: i32 = 109;
+// ceil(hypot(50,50) + 75/2), shared by inner sweeps and isolated surface bridges.
+pub(super) const DRILL_ALLOWANCE: i32 = 109;
+pub(super) fn hole_reserve(v: &Via, gap: i32, drill_gap: i32) -> i32 {
+    (v.anti / 2)
+        .max(v.land / 2 + gap)
+        .max(v.tool / 2 + drill_gap.max(gap + DRILL_ALLOWANCE))
+}
 const REACH: i64 = 50_000; // exploration ceiling on centre distance, not a supplier rule
 
 struct Plan {
@@ -83,16 +91,18 @@ fn separated(b: &Board, runs: &[Run], p: &Plan, w: i32) -> bool {
 
 fn append(b: &Board, runs: &mut [Run], idx: usize) -> V {
     let ground = &b.d.ground;
-    let w = b.width(ground);
+    let fixed = b.d.rules.ground_fill_width_um;
+    let w = fixed.unwrap_or_else(|| b.width(ground));
     require(
-        b.d.rules.power.is_some()
-            && b.d.rules.width_um.contains_key(ground)
+        (fixed.is_some()
+            || (b.d.rules.power.is_some()
+                && b.d.rules.width_um.contains_key(ground)
+                && b.d.pairs.is_empty()
+                && b.d.coupled.is_empty()
+                && b.holes.is_empty()))
             && !b.d.locked.contains(ground)
-            && b.d.pairs.is_empty()
-            && b.d.coupled.is_empty()
             && b.d.rules.clearance.is_empty()
             && b.proc.buildup == 0
-            && b.holes.is_empty()
             && b.d.probes.is_empty()
             && runs.iter().all(|r| r.probe.is_none())
             && b.d.planes.values().any(|k| k == ground)
@@ -101,26 +111,41 @@ fn append(b: &Board, runs: &mut [Run], idx: usize) -> V {
                 v.drill == Drill::Through
                     && v.first == 1
                     && v.last == b.n()
-                    && !v.vip
-                    && !v.capped
-                    && !v.filled
+                    && ((!v.vip && !v.capped && !v.filled)
+                        || (b.d.rules.ground_pour_pitch_um.is_some()
+                            && v.vip
+                            && v.capped
+                            && v.filled))
                     && v.nfp.is_empty()
                     && v.backdrill.is_none()
             }),
         "inner mesh scope",
     )?;
+    if let Some(pitch) = b.d.rules.ground_pour_pitch_um {
+        return pour::append(b, runs, idx, w, pitch);
+    }
     let mut rows = vec![];
     let mut total = 0;
     for l in 2..b.n() {
         if b.d.planes.contains_key(&l) {
             continue;
         }
-        let field = scan::Field::new(b, runs, l)?;
+        let field = if fixed.is_some() {
+            scan::Field::for_width(b, runs, l, w)?
+        } else {
+            scan::Field::new(b, runs, l)?
+        };
         let origins = field.origins();
         let mut best: Option<(Pt, Plan)> = None;
         let mut feasible = 0;
         for &a in &origins {
-            let Some(plan) = field.plan(a) else { continue };
+            let Some(plan) = (if fixed.is_some() {
+                field.plan_with_stride(a, EDGE_STRIDE)
+            } else {
+                field.plan(a)
+            }) else {
+                continue;
+            };
             feasible += 1;
             if best
                 .as_ref()
@@ -138,19 +163,64 @@ fn append(b: &Board, runs: &mut [Run], idx: usize) -> V {
         )?;
         let r = &mut runs[idx];
         let start = r.lines.len();
-        r.lines.extend(p.lines.iter().map(|&(a, z)| (a, z, l)));
-        rows.push(
-            json!({"layer":l,"origin_um":origin,"step_um":field.pitch,"start":start,
-            "count":p.lines.len(),"length_um":p.length(),"anchors_um":p.roots,
+        let strokes = fixed.map(|_| graph::strokes(&p.lines));
+        let lines = strokes.as_ref().unwrap_or(&p.lines);
+        require(
+            lines.iter().copied().map(graph::length).sum::<i64>() == p.length(),
+            "inner mesh stroke length",
+        )?;
+        r.lines.extend(lines.iter().map(|&(a, z)| (a, z, l)));
+        if fixed.is_some() {
+            r.width_um.extend((start..r.lines.len()).map(|i| (i, w)));
+        }
+        let mut row = json!({"layer":l,"origin_um":origin,"step_um":field.pitch,"start":start,
+            "count":lines.len(),"length_um":p.length(),"anchors_um":p.roots,
             "max_distance_x2_um":p.longest,"offsets":origins.len(),"feasible":feasible,
-            "append_sha256":hash(&json!(&r.lines[start..]).to_string())}),
-        );
+            "append_sha256":hash(&json!(&r.lines[start..]).to_string())});
+        if fixed.is_some() {
+            row["joint_count"] = json!(p.lines.len());
+            row["joint_sha256"] = json!(hash(&json!(&p.lines).to_string()));
+        }
+        rows.push(row);
     }
     require(!rows.is_empty(), "no eligible signal layer")?;
     Ok(Value::Array(rows))
 }
 
 pub(in crate::hdi) fn add(b: &Board, runs: &mut [Run], rules: &Value) -> V {
+    install(b, runs, |paths| {
+        fanout::check_bypass(b, paths, rules).map(|_| ())
+    })
+}
+
+/// Fixed routed carriers use a plane at the end of a bypass branch. Preserve
+/// every original stroke, barrel, probe and layer, including the full return
+/// route to the first plane. The post-CAM audit measures decoupling paths.
+pub(in crate::hdi) fn extend_ground(b: &Board, runs: &mut [Run]) -> V {
+    require(
+        b.d.rules.ground_fill_width_um.is_some(),
+        "missing inner ground rule",
+    )?;
+    let original = runs.to_vec();
+    install(b, runs, |paths| {
+        require(
+            paths.iter().zip(&original).all(|(a, z)| {
+                if z.net != b.d.ground {
+                    return a == z;
+                }
+                let i = z.lines.len();
+                a.lines.starts_with(&z.lines)
+                    && a.vias == z.vias
+                    && a.probe == z.probe
+                    && a.width_um.len() == z.width_um.len() + a.lines.len() - i
+                    && z.width_um.iter().all(|(j, w)| a.width_um.get(j) == Some(w))
+            }),
+            "inner ground modified routed geometry",
+        )
+    })
+}
+
+fn install(b: &Board, runs: &mut [Run], extra: impl Fn(&[Run]) -> Res<()>) -> V {
     let net = &b.d.ground;
     let idx = runs
         .iter()
@@ -164,7 +234,7 @@ pub(in crate::hdi) fn add(b: &Board, runs: &mut [Run], rules: &Value) -> V {
                 "inner mesh trunk audit",
             )?;
         }
-        fanout::check_bypass(b, paths, rules).map(|_| ())
+        extra(paths)
     };
     guard(runs)?;
     let before = hash(&json!(runs).to_string());
@@ -174,15 +244,25 @@ pub(in crate::hdi) fn add(b: &Board, runs: &mut [Run], rules: &Value) -> V {
         Ok(rows) => ("geometry_only", rows, None),
         Err(reason) => {
             runs[idx].lines.truncate(start);
+            runs[idx].width_um.retain(|&i, _| i < start);
             ("baseline_retained", json!([]), Some(reason))
         }
     };
+    if let Some(pitch) = b.d.rules.ground_pour_pitch_um {
+        return Ok(
+            json!({"status":status,"net":net,"layers":layers,"reason":reason,
+            "before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
+            "settings":{"width_um":b.d.rules.ground_fill_width_um,"pitch_um":pitch,
+            "minimum_barrels":2,"segments_per_layer":SEGMENTS,"extra_drill_clearance_um":DRILL_ALLOWANCE},
+            "qualified":false,"not_evaluated":["supplier residual copper","PDN","thermal","SI/EMC"]}),
+        );
+    }
     Ok(
         json!({"status":status,"net":net,"layers":layers,"reason":reason,
        "before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
-       "settings":{"stride":STRIDE,"max_distance_um":REACH,"offset_limit":OFFSETS,
+       "settings":{"stride":if b.d.rules.ground_fill_width_um.is_some() { EDGE_STRIDE } else { STRIDE },"max_distance_um":REACH,"offset_limit":OFFSETS,
            "segments_per_layer":SEGMENTS,"extra_drill_clearance_um":DRILL_ALLOWANCE,
-           "width_um":b.width(net),"distance":"undirected centreline to nearest grounded through via"},
+           "width_um":b.d.rules.ground_fill_width_um.unwrap_or_else(||b.width(net)),"distance":"undirected centreline to nearest grounded through via"},
        "qualified":false,"not_evaluated":["supplier residual copper","PDN","thermal","SI/EMC"]}),
     )
 }

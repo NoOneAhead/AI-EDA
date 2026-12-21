@@ -858,7 +858,7 @@ def recorded_action(package, trace):
     return fabrication_action(original)
 
 
-def project_messages(raw, job, summary, idx, package, engine):
+def project_messages(raw, job, summary, idx, package, engine, *, audit_all=False):
     """Replay the actual inspect stream; file details do not count as a normal call."""
     from peer_origin_061 import semantic_signature
     from wire_guard_060 import parse, same, integer
@@ -908,6 +908,32 @@ def project_messages(raw, job, summary, idx, package, engine):
              and same(opened["signal_check"], idx["signal_check"])
              and same(opened["blockers"], idx["holds"]), "memory project actions")
         summary = dict(summary, next=reader)
+
+    process = "cam/process.json"
+    if process in idx["entries"]:
+        deck = read(package / process)
+        checks = {"artwork_inspection", "through_inspection"}.intersection(deck)
+        if checks:
+            from peer_origin_061 import reply_register
+            limit = ("standard_tolerances_insufficient" if "artwork_inspection" in checks
+                     else "special_tooling_required")
+            required = (["IPC-6012F Class 3","fine_pitch_agreement","joint_inspection"]
+                        if "artwork_inspection" in checks
+                        else ["xray_alignment","tight_panel_tooling","green_ldi"])
+            need(len(checks) == 1 and reply_register(summary, idx, job)
+                 and summary.get("next") == (reader if idx["engine"] == "ddr_controller" else recorded_action(package, raw))
+                 and same(opened.get("next"), reader)
+                 and opened.get("independent_review") == "UNKNOWN"
+                 and same(opened.get("fabrication"), dict(drawing=process, registration=limit,
+                                                           requires=required, joint_capability="UNKNOWN",
+                                                           supplier_approval=None, lot_inspected=None))
+                 and {"design.json","schematic.json","cam/BOM.csv","cam/placement.csv",
+                      "cam/manifest.json"} <= set(opened["artifacts"]) <= set(idx["entries"]),
+                 "manufacturing drawing actions")
+            if idx["engine"] != "ddr_controller":
+                summary = dict(summary, next=reader)
+        else:
+            need("fabrication" not in opened, "unbound manufacturing drawing")
 
     def stable(o):
         return {
@@ -967,15 +993,29 @@ def project_messages(raw, job, summary, idx, package, engine):
         if bom == "cam/BOM.csv" or bom in index["entries"]:
             need(contents(bom, index["entries"][bom]) == (package / bom).read_bytes(),
                  "MCP evidence drift")
+    if "fabrication" in opened:
+        need(contents(process, index["entries"][process]) == (package / process).read_bytes(),
+             "MCP process drawing drift")
+    if audit_all:
+        # A full independent transfer audit is deliberately separate from
+        # the default brief and its evidence cost. Compare every chunk with
+        # the CLI output, including shared spans and both ends of the file.
+        remaining = set(index["entries"]) - {"cam/BOM.csv", "BOM-accessories.csv"}
+        if "fabrication" in opened:
+            remaining.remove(process)
+        for name in sorted(remaining):
+            need(contents(name, index["entries"][name]) == (package / name).read_bytes(),
+                 f"MCP full-package drift {name}")
     need(next(it, None) is None, "MCP evidence drift")
     return raw["rows"]
 
 
-def capture_project(exe, folder, q):
+def capture_project(exe, folder, q, *, audit_all=False):
     from transport_060 import Recorder, branch
     import subprocess
     import psutil
 
+    index = read(folder / "package/receipt.json")
     proc = psutil.Process()
     saved = proc.cpu_affinity()
     proc.cpu_affinity(sorted(saved)[: q["common"]["budget"]["logical_cpus"]])
@@ -992,6 +1032,10 @@ def capture_project(exe, folder, q):
                 names = ["receipt.json", "cam/BOM.csv"]
                 if "BOM-accessories.csv" in opened.get("artifacts", []):
                     names.append("BOM-accessories.csv")
+                if "fabrication" in opened:
+                    names.append("cam/process.json")
+                if audit_all:
+                    names.extend(sorted(set(index["entries"]).difference(names)))
                 for name in names:
                     offset = 0
                     for _ in range(128):
@@ -1007,10 +1051,11 @@ def capture_project(exe, folder, q):
     finally:
         proc.cpu_affinity(saved)
     data = dict(rows=client.rows, frames=recorder.frames, engine=sha(exe))
-    index = read(folder / "package/receipt.json")
-    if index["engine"] == "ddr_controller" or "BOM-accessories.csv" in index["entries"]:
-        data["cli_output"] = str(folder / "package")
-    save(folder / "mcp.json", data)
+    if index["engine"] == "ddr_controller" or "BOM-accessories.csv" in index["entries"] or "fabrication" in opened:
+        data["cli_output"] = (read(folder / "mcp.json")["cli_output"] if audit_all
+                              else str(folder / "package"))
+    if not audit_all:
+        save(folder / "mcp.json", data)
     project_messages(
         data,
         q,
@@ -1018,7 +1063,18 @@ def capture_project(exe, folder, q):
         index,
         folder / "package",
         data["engine"],
+        audit_all=audit_all,
     )
+    if audit_all:
+        need(opened["receipt_sha256"] == sha(folder / "package/receipt.json"),
+             "MCP full receipt drift")
+        rows = client.rows[2:]
+        return dict(revision=index["revision"], engine=data["engine"], files=len(names),
+                    receipt=opened["receipt_sha256"], verified_bytes=sum(
+                        (folder / "package" / name).stat().st_size for name in names
+                    ), open=client.rows[0], denied=client.rows[1], reads=len(rows),
+                    transfer={k: sum(r[k] for r in rows) if all(k in r for r in rows) else None
+                              for k in ("ms", "query_bytes", "reply_bytes", "query_tokens", "reply_tokens")})
 
 
 def generate_peer(p, n, exe, *, generation=None):

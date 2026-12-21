@@ -36,11 +36,16 @@ impl Field {
         Ok(())
     }
     pub fn new(b: &Board, runs: &[Run], layer: usize) -> Res<Self> {
+        Self::for_width(b, runs, layer, b.width(&b.d.ground))
+    }
+    pub fn for_width(b: &Board, runs: &[Run], layer: usize, w: i32) -> Res<Self> {
         let net = &b.d.ground;
-        let w = b.width(net);
         let gap = b.d.gap;
         let extra = 2 * b.proc.etch;
-        let pitch = w + gap + extra + 2;
+        let pitch =
+            b.d.rules
+                .ground_pour_pitch_um
+                .unwrap_or(w + gap + extra + 2);
         let mut f = Self {
             inset: b.d.rules.copper_edge() + w / 2,
             size: b.d.size,
@@ -49,6 +54,14 @@ impl Field {
             seeds: vec![],
         };
         let margin = w / 2 + gap + extra;
+        for &(p, dia) in &b.holes {
+            f.put(
+                p,
+                p,
+                (dia + w + 1) / 2 + b.d.rules.npth_clearance() + extra + DRILL_ALLOWANCE,
+                None,
+            )?;
+        }
         for (_, rect) in &b.routing_keepout {
             f.put(rect.lo, rect.hi, margin, None)?;
         }
@@ -59,12 +72,7 @@ impl Field {
             }
         }
         for (k, v) in b.barrels(runs) {
-            // Drill stress allowance = ceil(hypot(50,50) + 75/2).
-            let radius = w / 2
-                + extra
-                + (v.anti / 2)
-                    .max(v.land / 2 + gap)
-                    .max(v.tool / 2 + b.proc.hole_gap.max(gap + DRILL_ALLOWANCE));
+            let radius = w / 2 + extra + hole_reserve(v, gap, b.proc.hole_gap);
             f.put(v.at, v.at, radius, Some(v.at))?;
             if k == net.as_str() && !b.fixed_barrels().iter().any(|(_, p)| p.at == v.at) {
                 f.seeds.push((v.at, radius));
@@ -139,6 +147,20 @@ impl Field {
         order.into_iter().take(OFFSETS).map(|(_, p)| p).collect()
     }
 
+    fn base(&self, seed: Pt) -> Pt {
+        let align = |v: i32| self.inset + (v - self.inset).rem_euclid(self.pitch);
+        Pt(align(seed.0), align(seed.1))
+    }
+
+    // Sibling module keeps the same inflated foreign obstacles. Only
+    // routed ground barrels can become anchors of a continuous pour.
+    pub(super) fn pour_rows(mut self) -> Option<Vec<Vec<Span>>> {
+        let roots: Set<_> = self.seeds.iter().map(|v| v.0).collect();
+        self.blocks
+            .retain(|r| !r.owner.is_some_and(|a| roots.contains(&a)));
+        self.rows(Pt(self.inset, self.inset))
+    }
+
     fn rows(&self, base: Pt) -> Option<Vec<Vec<Span>>> {
         let s = self.pitch;
         let right = self.size.0 - self.inset;
@@ -177,9 +199,12 @@ impl Field {
     }
 
     pub fn plan(&self, seed: Pt) -> Option<Plan> {
+        self.plan_with_stride(seed, STRIDE)
+    }
+
+    pub fn plan_with_stride(&self, seed: Pt, stride: i32) -> Option<Plan> {
         let s = self.pitch;
-        let align = |v: i32| self.inset + (v - self.inset).rem_euclid(s);
-        let base = Pt(align(seed.0), align(seed.1));
+        let base = self.base(seed);
         let rows = self.rows(base)?;
         let mut entries = vec![];
         // Reach exactly one existing row from each usable ground barrel.
@@ -227,7 +252,7 @@ impl Field {
         if roots.len() < 2 {
             return None;
         }
-        let period = STRIDE * s;
+        let period = stride * s;
         for pair in rows.windows(2) {
             let (mut i, mut j) = (0, 0);
             while let (Some(&a), Some(&b)) = (pair[0].get(i), pair[1].get(j)) {
@@ -238,6 +263,11 @@ impl Field {
                     .step_by(period as usize)
                     .filter(allowed)
                     .collect();
+                if stride > STRIDE && start <= end {
+                    xs.extend([start, end].into_iter().filter(allowed));
+                    xs.sort_unstable();
+                    xs.dedup();
+                }
                 if xs.is_empty() {
                     xs.extend(
                         (start..=end)
@@ -274,8 +304,8 @@ impl Field {
 }
 
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
-struct Span {
-    x: i32,
-    stop: i32,
-    y: i32,
+pub(super) struct Span {
+    pub x: i32,
+    pub stop: i32,
+    pub y: i32,
 }

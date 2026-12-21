@@ -1,5 +1,5 @@
-//! Optional pre-probe surface cleanup. Replace 1..=3 adjacent strokes
-//! on a single face. A slide may also prune a fully retraced dead end.
+//! Optional pre-probe cleanup. Replace 1..=3 adjacent strokes
+//! on a single signal layer. A slide may also prune a fully retraced dead end.
 //! Hints are conservative search aids. CAM must check the resulting union.
 use super::*;
 
@@ -909,7 +909,15 @@ fn search(
         if protected(b, &runs[idx]) || trim.is_some_and(|s| s.contains(&net)) {
             continue;
         }
-        'faces: for l in [1, b.n()] {
+        // The same-net etch rules also apply to buried signal copper.
+        // Work on routes before the pour is attached, excluding negative
+        // planes. Preserve the face-only contract on legacy jobs.
+        let inner = (2..b.n()).filter(|l| {
+            mode == Scan::Bus
+                && b.d.rules.ground_pour_pitch_um.is_some()
+                && !b.d.planes.contains_key(l)
+        });
+        'faces: for l in [1, b.n()].into_iter().chain(inner) {
             let ports = anchors(b, &runs[idx], l);
             if !runs[idx].lines.iter().any(|e| e.2 == l) {
                 continue;
@@ -956,6 +964,16 @@ fn search(
                 if mode == Scan::Bus {
                     joint.extend(junction::tap(&runs[idx], l, &start.traces));
                 }
+                let taps = joint.len();
+                if mode == Scan::Bus && (2..b.n()).contains(&l) {
+                    joint.extend(junction::bypass(
+                        &runs[idx],
+                        l,
+                        &start.traces,
+                        b.width(&net),
+                        &ports,
+                    ));
+                }
                 let joints = joint.len();
                 for (id, plan) in joint
                     .into_iter()
@@ -978,7 +996,15 @@ fn search(
                     }
                     let alt = replace(&runs[idx], &plan.removed, &plan.added);
                     let after = topology(&alt.lines, l, &ports);
-                    if graph.0 != after.0 || !after.1.is_subset(&graph.1) {
+                    let cross = (taps..joints).contains(&id);
+                    let split;
+                    let original = if cross {
+                        split = topology(&junction::split(&runs[idx], &plan), l, &ports);
+                        &split
+                    } else {
+                        &graph
+                    };
+                    if original.0 != after.0 || !after.1.is_subset(&original.1) {
                         *rejected.entry("terminal_graph").or_default() += 1;
                         continue;
                     }
@@ -1014,7 +1040,7 @@ fn search(
                     }
                     let removed: Vec<_> = plan.removed.iter().map(|&i| prev.lines[i]).collect();
                     log.push(json!({"net":net,"layer":l,"before":start.count()+triangles.len(),"after":next.count()+remaining.len(),
-                        "kind":(if id<cuts {"loop"} else if id<joints {"tap"} else if plan.foot {"foot"} else {"elbow"}),"remove":plan.removed,"removed":removed,
+                        "kind":(if id<cuts {"loop"} else if id<taps {"tap"} else if cross {"cross"} else if plan.foot {"foot"} else {"elbow"}),"remove":plan.removed,"removed":removed,
                         "added":plan.added,"delta_um":plan.delta,"before_sha256":digest(&prev),"after_sha256":digest(&runs[idx])}));
                     w = World::new(b)?;
                     for r in runs.iter() {

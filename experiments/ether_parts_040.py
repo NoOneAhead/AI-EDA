@@ -294,7 +294,7 @@ def adc_roles(signals, oracle):
     return expected
 
 
-def initial_mux(fixed, signals, pool, xy):
+def initial_mux(fixed, signals, pool, xy, outer=False):
     """Independent enumeration of the digital AF matching and original cost only."""
     from itertools import combinations, product
 
@@ -326,20 +326,23 @@ def initial_mux(fixed, signals, pool, xy):
     def d2(p, q):
         return sum((a - b) ** 2 for a, b in zip(xy[p], xy[q]))
 
+    limits = [(min(col),max(col)) for col in zip(*xy.values())]
+    depth = {pin:min(min(x-a,b-x) for (a,b),x in zip(limits,pos,strict=True)) for pin,pos in xy.items()}
     def candidates():
         for pins in product(*(options[k] for k in order)):
             if len(set(pins)) == len(pins):
                 pick = dict(zip(order, pins))
                 cost = sum(d2(pick[a], pick[b]) for g in groups for a, b in combinations(g, 2))
-                yield cost, pins
+                layer_cost = sum(depth[pick[n]] for n in groups[0]) if outer else 0
+                yield layer_cost, cost, pins
 
-    cost, pins = min(candidates())
+    bus_depth, cost, pins = min(candidates())
     mapping = {
         k: dict(ball=p, pad=signals[p]["name"], af=domains[k][1], function=domains[k][0])
         for k, p in zip(order, pins)
     }
     mapping["VBUS_S"].update(operating_mode="GPIO_input_no_pull", otg_hardware_vbus_enabled=False)
-    return mapping, cost, nodes
+    return mapping, cost, nodes, bus_depth
 
 
 def ring_masks(xy, board, bit):
@@ -383,9 +386,12 @@ def ring_masks(xy, board, bit):
     return rows
 
 
-def check_cut(mux, card, oracle, fixed, rails, boards):
+def check_cut(mux, card, oracle, fixed, rails, boards, *, outer=False):
     """Recompute the entire trace from the original inputs, without trusting the reported moves."""
-    check(set(mux) == {"assigned", "search_nodes", "spatial_cost_um2", "cut"}, "cut fields")
+    fields={"assigned", "search_nodes", "spatial_cost_um2", "cut"}
+    if outer:
+        fields.add("bus_depth_um")
+    check(set(mux) == fields, "cut fields")
     signals = card["balls"]
     adc = adc_roles(signals, oracle)
     xy = {p: tuple(row[:2]) for p, row in oracle.items()}
@@ -403,7 +409,9 @@ def check_cut(mux, card, oracle, fixed, rails, boards):
         and c["name"].split("/")[0].split("-")[0]
         not in {"PB3", "PB4", "PA15", "PC13", "PC14", "PC15"}
     }
-    current, cost, nodes = initial_mux(fixed, signals, pool, xy)
+    current, cost, nodes, depth = initial_mux(fixed, signals, pool, xy, outer)
+    if outer:
+        check(identical(mux["bus_depth_um"],depth), "digital escape depth")
     check(
         identical(cost, mux["spatial_cost_um2"]) and identical(nodes, mux["search_nodes"]),
         "digital search",
@@ -687,10 +695,16 @@ def layout_audit(board, inventory, bom, wires, oracle, hdi):
                     == [[x, y] for x in (-600, 600) for y in (-600, 600)],
                     "layout VIP",
                 )
+    import ether_line
+    if ether_line.selected(bom):
+        ether_line.board(board,by_ref)
     if "at" not in by_ref["UPHY"]:
         return {"placed": False}
-    mounts = sorted([[*xy, diam] for ref, xy, diam in board["mounts"] if ref == "JETH"])
-    check(mounts == sorted(inventory[MAG]["npth_um"]), "post mounting hole")
+    if not ether_line.selected(bom):
+        mounts = sorted([[*xy, diam] for ref, xy, diam in board["mounts"] if ref == "JETH"])
+        check(mounts == sorted(inventory[MAG]["npth_um"]), "post mounting hole")
+    else:
+        mounts = []
 
     def xy(ref, pin):
         inst = by_ref[ref]
@@ -725,10 +739,12 @@ def circuit(result, book, inventory, oracle, hdi):
             check(pin not in wires, "duplicate " + pin)
             wires[pin] = net
     check(set(wires) == expected, "pin census")
+    import ether_line
+    discrete=ether_line.selected(bom)
     for ref, mpn in {
         "U1": MCU,
         "UPHY": PHY,
-        "JETH": MAG,
+        "JETH": ether_line.JACK if discrete else MAG,
         "UC": "TCAN332DR",
         "DC": TVS,
         "DU": "TPD2E2U06DCKR",
@@ -799,10 +815,13 @@ def circuit(result, book, inventory, oracle, hdi):
         "UPHY",
         "E33 - - - REF50_PHY CORE12 RXD1 RXD0 V33 - CRS_DV MDIO MDC PHY_INT PHY_RST TXEN TXD0 TXD1 E33 TX_N TX_P RX_N RX_P RBIAS GND",
     )
-    order("JETH", "TX_P TX_N RX_P E33 E33 RX_N - SHIELD SHIELD SHIELD")
-    check(
-        set(s["nets"]["SHIELD"]) == {"JETH.8", "JETH.9", "JETH.10"}, "chassis isolation"
-    )
+    if discrete:
+        ether_line.circuit(s,order)
+    else:
+        order("JETH", "TX_P TX_N RX_P E33 E33 RX_N - SHIELD SHIELD SHIELD")
+        check(
+            set(s["nets"]["SHIELD"]) == {"JETH.8", "JETH.9", "JETH.10"}, "chassis isolation"
+        )
     check(set(s["nets"]["CORE12"]) == {"UPHY.6", "CE4.1", "CE5.1"}, "core output load")
     check(set(s["nets"]["DSI12"]) == {"U1.K12", "U1.G13"}, "unused DSI")
     order("FE", "V33 E33")
@@ -908,7 +927,7 @@ def circuit(result, book, inventory, oracle, hdi):
     ]
     extra = {}
     if extended:
-        extra["cut"] = check_cut(s["mux"], book["interfaces"]["mcu"], oracle, digital_groups(), fixed, boards)
+        extra["cut"] = check_cut(s["mux"], book["interfaces"]["mcu"], oracle, digital_groups(), fixed, boards, outer=discrete)
     return {
         **extra,
         "pins": len(wires),
@@ -1019,9 +1038,13 @@ def book_tests(book, oracle):
 
 
 def net_tests(result, run):
+    import ether_line
+    discrete = ether_line.selected(result["schematic"]["bom"])
+    chassis = "CHASSIS" if discrete else "SHIELD"
+    p,n = ("MT_P","MT_N") if discrete else ("TX_P","TX_N")
     rejected = []
     for code, mutation in (
-        ("duplicate", lambda s: s["nets"]["SHIELD"].append("U1.F2")),
+        ("duplicate", lambda s: s["nets"][chassis].append("U1.F2")),
         ("mux AF", lambda s: s["mux"]["assigned"]["MDC"].update(af=10)),
         (
             "VBUS mode",
@@ -1034,8 +1057,8 @@ def net_tests(result, run):
         ("clock XH", lambda s: s["bom"].update(XH=s["bom"]["XR"])),
         (
             "endpoint JETH.1",
-            lambda s: s["nets"]["TX_N"].append(
-                s["nets"]["TX_P"].pop(s["nets"]["TX_P"].index("JETH.1"))
+            lambda s: s["nets"][n].append(
+                s["nets"][p].pop(s["nets"][p].index("JETH.1"))
             ),
         ),
         (

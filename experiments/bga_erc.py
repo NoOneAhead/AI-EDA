@@ -302,7 +302,7 @@ def spi(src):
             for r in routes for v in r["vias"]),
     )
     raw = src["spi_geometry"]
-    if board["rules"].get("through_opening_um"):
+    if {"through_opening_um", "ground_fill_width_um"} & board["rules"].keys():
         require(len(raw["reports"]) == len(cuts)
                 and {r["net"]: r["projection_interruptions"] for r in raw["reports"]} == cuts,
                 "SPI cut projection or antipad position")

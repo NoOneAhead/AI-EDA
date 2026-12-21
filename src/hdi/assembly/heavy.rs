@@ -3,7 +3,7 @@
 //! plating quality or remaining copper, which require separate checks.
 use super::*;
 
-fn read_book(stem: &str, schema: &str) -> Res<(Value, String)> {
+pub(super) fn read_book(stem: &str, schema: &str) -> Res<(Value, String)> {
     let dir = crate::catalog::root()?.join("laminate");
     let data =
         std::fs::read_to_string(dir.join(format!("{stem}.json"))).map_err(|e| e.to_string())?;
@@ -66,6 +66,10 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
             && (1..=3000).contains(&min),
         "invalid stack limits",
     )?;
+    let inspection = edges
+        .get("inspection")
+        .map(parse::<crate::hdi::rules::ThroughInspection>)
+        .transpose()?;
     let mut choices = vec![];
     for spec in book["choices"].as_array().ok_or("stack entries")? {
         if spec["copper_um"] != board["copper"] || spec["vendor"] != book["supplier"]["vendor"] {
@@ -75,8 +79,22 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
         let thick: i32 = parse(&spec["laminated_board_um"])?;
         let base = number(spec, "source_outer_base_um")?;
         let inner = layers[1..layers.len() - 1].iter().sum::<i32>();
-        let pressed =
-            2.0 * base + f64::from(inner) + ins.iter().copied().map(f64::from).sum::<f64>();
+        let dielectric = if let Some(raw) = spec.get("dielectric_x2_um") {
+            let values: Vec<i32> = parse(raw)?;
+            require(
+                values.len() == ins.len()
+                    && values.iter().eq(values.iter().rev())
+                    && values
+                        .iter()
+                        .zip(&ins)
+                        .all(|(&a, &b)| (2..=8000).contains(&a) && (a + 1) / 2 == b),
+                "stack dielectric rounding",
+            )?;
+            values.into_iter().map(f64::from).sum::<f64>() / 2.
+        } else {
+            ins.iter().copied().map(f64::from).sum::<f64>()
+        };
+        let pressed = 2.0 * base + f64::from(inner) + dielectric;
         // Printed thickness is rounded to 0.01 mm before outer plating.
         require(
             base > 0.
@@ -106,7 +124,10 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
                 0 < bore && bore < tool && tool < land && land <= 5000,
                 "drill candidate range",
             )?;
-            if bore < min + bore_tol || land - tool < 2 * ring {
+            if bore < min + bore_tol
+                || land - tool < 2 * ring
+                || inspection.is_some_and(|window| !window.fits([tool, bore, land], min))
+            {
                 continue;
             }
             let drill = carrier::project::drill::plan(&json!({"through_um":through}), loss)?;
@@ -120,7 +141,15 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
             if drill["through_um"] != *through {
                 continue;
             }
-            choices.push(((bore - min - bore_tol, land - tool), spec, drill));
+            // Perimeter transitions compete for tangential space. After
+            // the same drill stress guard, prefer the smaller footprint.
+            let free = bore - min - bore_tol;
+            let rank = if edges["via_field"] == "perimeter" {
+                (-land, free)
+            } else {
+                (free, land - tool)
+            };
+            choices.push((rank, spec, drill));
         }
     }
     let count = choices.len();
@@ -133,6 +162,28 @@ fn select(board: &Value, book: &Value, digest: &str) -> V {
         "edge_um":edge,"compatible":count,"qualified":false,
         "stock_provenance":{"source":book["source"],"scope":book["scope"],"sha256":digest}}),
     )
+}
+
+/// Select the full-plane stock before placement. No hole, cover or mask
+/// capability is inferred from the laminate or the nominal drill pressure.
+pub(in crate::hdi) fn foil(board: &Value) -> Res<Option<(Value, Value)>> {
+    let dir = crate::catalog::root()?.join("laminate");
+    if !dir.join("foil.json").exists() && !dir.join("foil.sha256").exists() {
+        return Ok(None);
+    }
+    let (book, digest) = read_book("foil", "ThroughLaminateCandidates/1")?;
+    let mut schedule = board.clone();
+    let copper: Vec<i32> = parse(&board["copper"])?;
+    if !book["choices"]
+        .as_array()
+        .is_some_and(|choices| choices.iter().any(|row| row["layers"] == copper.len()))
+        || copper.iter().any(|&v| v > 35)
+    {
+        return Ok(None);
+    }
+    schedule["copper"] = json!(vec![35; copper.len()]);
+    let choice = select(&schedule, &book, &digest)?;
+    Ok(Some((choice, book["screen"].clone())))
 }
 
 pub(in crate::hdi) fn apply(board: &mut Value) -> V {

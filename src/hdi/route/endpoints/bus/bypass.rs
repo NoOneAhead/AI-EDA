@@ -73,12 +73,7 @@ fn trim(run: &Run, stem: &Run, leaf: &Run) -> Option<Run> {
     Some(next)
 }
 
-pub(super) fn tighten(
-    b: &Board,
-    m: &mut Meter,
-    fans: &Map<usize, Run>,
-    runs: &mut [Run],
-) -> Vec<Value> {
+fn branches(b: &Board, fans: &Map<usize, Run>) -> Vec<(i64, usize, usize)> {
     let mut candidates = vec![];
     for (host, peer, limit) in &b.d.rules.near {
         let mut pads = b
@@ -109,9 +104,6 @@ pub(super) fn tighten(
             || !fans.contains_key(&j)
             || b.d.pairs.iter().any(|(a, z, _)| a == k || z == k)
             || b.d.coupled.iter().any(|p| p.nets.contains(k))
-            || !runs
-                .iter()
-                .any(|r| &r.net == k && r.probe.is_none() && r.width_um.is_empty())
         {
             continue;
         }
@@ -134,12 +126,86 @@ pub(super) fn tighten(
         candidates.push((src.at.d2(end.at), i, j));
     }
     candidates.sort_unstable();
+    candidates
+}
+
+// Give low-inductance shunts first access to the mounting face. The
+// original source tap remains a real through via. One branch may share
+// that tap only through a split upstream of the barrel, with all other
+// fanouts and captured pairs already present as obstacles.
+pub(super) fn reserve(
+    b: &Board,
+    m: &mut Meter,
+    fans: &mut Map<usize, Run>,
+    fixed_runs: &[Run],
+) -> Res<Vec<Value>> {
+    let mut proof = vec![];
+    let mut taken = Set::new();
+    for (_, i, j) in branches(b, fans) {
+        let (source, end) = (&b.pins[i], &b.pins[j]);
+        let k = &source.net;
+        if b.nets[k].len() < 3
+            || fixed_runs.iter().any(|r| &r.net == k)
+            || taken.contains(k)
+            || m.shared.contains_key(&i)
+            || m.shared.contains_key(&j)
+            || m.left(k) == 0
+            || !simple(&fans[&i], source)
+            || !simple(&fans[&j], end)
+        {
+            continue;
+        }
+        let h = &fans[&i].vias[0];
+        let (p, tip, q, l) = (source.at, h.at, end.at, source.l);
+        let gap = b.spacing(k);
+        let radius = (h.land + b.d.line + 1) / 2 + gap;
+        let Some((join, elbow)) = fork(p, tip, q, radius) else {
+            continue;
+        };
+        m.spend(k, 1);
+        let mut branch = Run {
+            net: k.clone(),
+            ..Default::default()
+        };
+        append(&mut branch, q, elbow, l);
+        append(&mut branch, elbow, join, l);
+        let w = build(b, fixed_runs, fans)?;
+        if branch.lines.iter().any(|&(a, z, side)| {
+            let span = Shape::stroke(a, z, b.d.line);
+            !w.clear(k, span, side)
+                || w.holes.iter().any(|(name, via)| {
+                    name == k
+                        && via.at != fans[&j].vias[0].at
+                        && Shape::circle(via.at, via.land).clearance(span) < f64::from(gap)
+                })
+        }) {
+            continue;
+        }
+        fans.get_mut(&i).unwrap().lines = vec![(p, join, l), (join, tip, l)];
+        fans.insert(j, branch);
+        m.shared.insert(j, tip);
+        taken.insert(k.clone());
+        proof.push(json!({"net":k,"start":source.id,"end":end.id,"tap":tip,"join":join,"corner":elbow,"layer":l}));
+    }
+    Ok(proof)
+}
+
+pub(super) fn tighten(
+    b: &Board,
+    m: &mut Meter,
+    fans: &Map<usize, Run>,
+    runs: &mut [Run],
+) -> Vec<Value> {
+    let candidates = branches(b, fans);
     let mut proof = vec![];
     let mut taken = Set::new();
     for (_, i, j) in candidates {
         let (src, end) = (&b.pins[i], &b.pins[j]);
         let k = &src.net;
         if m.left(k) == 0
+            || !runs
+                .iter()
+                .any(|r| &r.net == k && r.probe.is_none() && r.width_um.is_empty())
             || taken.contains(k)
             || m.shared.contains_key(&i)
             || m.shared.contains_key(&j)

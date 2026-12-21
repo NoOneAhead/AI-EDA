@@ -74,3 +74,13 @@ fn one_anchor_or_an_existing_return_prevents_a_new_field() {
     assert!(scan::Field::new(&b, &runs, 3).is_err());
     assert!(scan::Field::new(&b, &runs, 2).is_ok());
 }
+
+#[test]
+fn strokes_preserve_gaps_crossings_and_t_junctions() {
+    let (a, b, c, d, e, f) = (Pt(0, 0), Pt(1, 0), Pt(2, 0), Pt(3, 0), Pt(4, 0), Pt(5, 0));
+    let (g, h, j) = (Pt(1, -2), Pt(1, 2), Pt(2, 2));
+    let edges = vec![(b, c), (a, b), (g, b), (b, h), (c, j), (c, d), (e, f)];
+    let expected = vec![(a, d), (g, h), (c, j), (e, f)];
+    assert_eq!(graph::strokes(&edges), expected);
+    assert_eq!(graph::strokes(&expected), expected);
+}

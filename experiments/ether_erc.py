@@ -8,6 +8,7 @@ from math import dist, isclose
 from pathlib import Path
 
 import ether_parts_040 as parts
+import ether_line
 from common_024 import read, sha
 from ether_origin import origin, resolved, stamp
 from delivery_042 import absolute
@@ -32,6 +33,7 @@ def catalog(root, src):
     book = parts.read(lib / "ether/parts.json", True)
     parts.audit_book(book, oracle)
     items = parts.load_records(lib, book)
+    ether_line.catalog(lib,src,items)
     power = src["review"]["power"]
     buck = parts.read(lib / "buck/parts.json", True)
     need(power["source_digest"] == sha(lib / "buck/parts.json"), "power manifest")
@@ -71,7 +73,8 @@ def catalog(root, src):
             "buck feedback or inductance",
         )
     items[parts.MCU] = book["interfaces"]["mcu"]
-    return book, items, oracle, parts.read(lib / "hdi/parts23.json", True)
+    from fine_stock import periphery
+    return book, periphery(items,root,src), oracle, parts.read(lib / "hdi/parts23.json", True)
 
 
 def oriented(pkg, p):
@@ -146,6 +149,8 @@ def drawings(d, mapping, items, root):
             continue
         embedded = "format" in card and isinstance(card.get("geometry"), str)
         group = "ether/buck" if embedded else "ether/imports"
+        if mpn in ether_line.DEVICES:
+            group = "ether/isolated"
         if embedded:
             name = f"power/devices/{mpn}.json"
             need(

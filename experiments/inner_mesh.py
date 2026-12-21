@@ -8,6 +8,20 @@ from peer_origin_061 import digest, need
 import readback_034 as rb
 
 
+def _junctions(lines, m):
+    """Node the emitted centre lines independently, including T and X crossings."""
+    need(type(m["joint_count"]) is int and len(lines) <= m["joint_count"] <= 8192
+         and all(a < z and ((a[0] == z[0]) != (a[1] == z[1])) for a,z in lines),
+         "mesh emitted strokes")
+    axes = sh.multilinestrings(lines)
+    parts = sh.get_parts(sh.node(axes))
+    need(len(parts) == m["joint_count"] and sh.length(axes) == m["length_um"]
+         and all(len(s.coords) == 2 for s in parts), "mesh junction count or overlap")
+    edges = sorted(tuple(sorted(tuple(map(int, xy)) for xy in s.coords)) for s in parts)
+    need(digest(edges) == m["joint_sha256"], "mesh junction graph")
+    return edges
+
+
 def _reach(lines, anchors):
     """All edges must be on a simple path between two distinct drill centres."""
     adj = defaultdict(set)
@@ -80,29 +94,40 @@ def undo_inner_mesh(s, rows, root=Path(".")):
     """After DFT, undo the mesh before reversing the optional back-side bridges."""
     b, log = s["board"], s["inner_mesh"]
     cfg, layers, net = log["settings"], log["layers"], b["ground"]
+    fixed = b["rules"].get("ground_fill_width_um")
+    if fixed is not None:
+        need(type(fixed) is int and b["line"] <= fixed <= 1600 and not fixed % 2
+             and "balance" in s and not any(x in s for x in ("joints", "power_face"))
+             and not b["rules"].get("power") and not b["rules"].get("width_um")
+             and log["status"] == "geometry_only", "inner ground scope")
+        prior = s["balance"]
+    else:
+        prior = s.get("balance", s["power_face"])
     need(net == log["net"] and log["qualified"] is False
          and log["not_evaluated"] == ["supplier residual copper","PDN","thermal","SI/EMC"]
          and cfg["distance"] == "undirected centreline to nearest grounded through via"
          and log["after_sha256"] == digest(list(rows.values()))
          and ("joints" not in s or "balance" in s)
-         and log["before_sha256"] == s.get("balance",s["power_face"])["after_sha256"], "mesh revision")
+         and log["before_sha256"] == prior["after_sha256"], "mesh revision")
     if log["status"] == "baseline_retained":
         need(not layers and log["reason"] and log["before_sha256"] == log["after_sha256"],
              "mesh rollback")
         return log["after_sha256"]
     n, r = len(b["copper"]), rows[net]
-    policy = rb.reference(Path(root) / "library/hdi/index.json")["entries"][b["process"]]
-    w = b["rules"]["width_um"][net]
+    directory = Path(root) / "library/hdi"
+    policy = (rb.reference(directory / "parts23.json")["ML23"] if b["process"] == "ML23"
+              else rb.reference(directory / "index.json")["entries"][b["process"]])
+    w = b["rules"]["width_um"][net] if fixed is None else fixed
     pitch = w + b["gap"] + 2 * policy["etch"] + 2
     expected = [l for l in range(2,n) if str(l) not in b["planes"]]
     need(log["status"] == "geometry_only" and log["reason"] is None and layers
          and [m["layer"] for m in layers] == expected and net in b["planes"].values()
-         and net not in b["locked"] and not (b["pairs"] or b.get("coupled") or b["npth"]
-             or b["rules"]["clearance"] or policy["buildup"]) and b["rules"]["power"]
-         and cfg["width_um"] == w and cfg["stride"] == 4 and cfg["max_distance_um"] == 50000
+         and net not in b["locked"] and not (b["rules"]["clearance"] or policy["buildup"]
+             or (fixed is None and (b["pairs"] or b.get("coupled") or b["npth"]))) and (fixed or b["rules"]["power"])
+         and cfg["width_um"] == w and cfg["stride"] == (12 if fixed is not None else 4) and cfg["max_distance_um"] == 50000
          and cfg["segments_per_layer"] == 8192 and cfg["offset_limit"] == 5
          and cfg["extra_drill_clearance_um"] == 109
-         and sum(m["count"] for m in layers) <= 16384, "mesh policy or scope")
+         and sum(m["count" if fixed is None else "joint_count"] for m in layers) <= 16384, "mesh policy or scope")
     barrels = {tuple(v["at"]): v for other in rows.values() for v in other["vias"]}
     need(len(barrels) == sum(len(x["vias"]) for x in rows.values())
          and all(v["first"] == 1 and v["last"] == n and v["drill"] == "through"
@@ -129,6 +154,11 @@ def undo_inner_mesh(s, rows, root=Path(".")):
              and 1 <= m["feasible"] <= m["offsets"] == min(len(eligible),cfg["offset_limit"]),
              "mesh budget")
         raw = r["lines"][i:]
+        if fixed is not None:
+            need(all(r["width_um"].pop(str(j), None) == fixed for j in range(i, len(r["lines"]))),
+                 "mesh local width")
+            if not r["width_um"]:
+                del r["width_um"]
         need(digest(raw) == m["append_sha256"] and all(k == l for a,z,k in raw)
              and all(int(j) < i for j in r.get("width_um",{})), "mesh slice")
         lines = [(tuple(a), tuple(z)) for a,z,_ in raw]
@@ -137,6 +167,8 @@ def undo_inner_mesh(s, rows, root=Path(".")):
         need(anchors == sorted(set(anchors)) and len(anchors) >= 2 and set(anchors) <= eligible
              and origin in eligible and pitch == m["step_um"] and lines == sorted(lines)
              and all(all(type(x) is int for x in a+z) for a,z in lines), "mesh anchor")
+        if fixed is not None:
+            lines = _junctions(lines, m)
         peak, length = _reach(lines, anchors)
         need(peak == m["max_distance_x2_um"] <= 2 * cfg["max_distance_um"]
              and length == m["length_um"], "mesh path length")

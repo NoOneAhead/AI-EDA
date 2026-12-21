@@ -4,6 +4,7 @@ use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod hardware;
 pub(super) use hardware::{geometry_spec, project};
+mod isolated;
 mod modules;
 mod mux;
 pub(super) mod phy;
@@ -258,8 +259,12 @@ impl System<'_> {
                 10000,
             ),
         ];
+        let discrete = self.i["isolated"].is_object();
         let mut overhang = json!({});
         for (id, side) in [("JETH", "top"), ("JUSB", "right")] {
+            if discrete && id == "JETH" {
+                continue;
+            }
             let pkg = &self
                 .a
                 .parts
@@ -276,7 +281,7 @@ impl System<'_> {
                     + parse::<i32>(&pkg["tolerance"])? as i64
             ]);
         }
-        let board = json!({"size":q.size_mm.map(|v|(1000.*v).round() as i32),"process":"ML","line":BASE_LINE,"gap":BASE_GAP,"grid":100,
+        let mut board = json!({"size":q.size_mm.map(|v|(1000.*v).round() as i32),"process":"ML","line":BASE_LINE,"gap":BASE_GAP,"grid":100,
             "copper":[18,18,18,18,18,18,18,18],"dielectric":[65,138,138,85,880,85,65],"planes":{"2":"GND","4":"V33","7":"GND"},"ground":"GND","through_um":[254,214,460],"min_finished_um":200,"budget":30000,"strategy":"center","overhang":overhang,"parts":parts,"pairs":[],"coupled":coupled,"rules":{"routing_keepout":self.keepout}});
         let mut placement = json!({"step":500,"beam":2,"budget":1600000,"corridor":8500,
             "npth":self.a.mounts,"edge":{"JETH":[["top",0,0]],"JUSB":[["right",0,90]]},"near":self.near});
@@ -284,6 +289,9 @@ impl System<'_> {
             for id in ["JPWR", "JADC", "JSWD", "JCAN"] {
                 placement["edge"][id] = json!([["bottom", 5000, 0], ["left", 5000, 90]])
             }
+        }
+        if discrete {
+            isolated::constrain(&mut board, &mut placement, &self.i["isolated"])?;
         }
         Ok(json!({"op":"arrange","board":board,"placement":placement,"groups":self.groups}))
     }
@@ -302,6 +310,13 @@ fn run_mode(input: &Value, project: bool) -> V {
         return screen::search(input, &q, project);
     }
     let mut book = load()?;
+    if project {
+        isolated::attach(&mut book, &q)?;
+    }
+    assemble(q, project, book)
+}
+
+fn assemble(q: Request, project: bool, mut book: Book) -> V {
     let p = power::load(&mut book, &q)?;
     let mut s = System {
         book: &book,
@@ -315,13 +330,21 @@ fn run_mode(input: &Value, project: bool) -> V {
     // Netlist-only calls have no placement search and keep the logical
     // assignment. Apply escape pressure only when solving a placement.
     let io = if project && q.stage == "place" {
-        mux::assign_with_rules(m, &q, Some((BASE_LINE, BASE_GAP)))?
+        mux::choose(
+            m,
+            &q,
+            Some((BASE_LINE, BASE_GAP)),
+            s.i["isolated"].is_object(),
+        )?
     } else {
         mux::assign(m, &q)?
     };
     mux::add(&mut s.a, m, &io)?;
     power::build(&mut s, &p)?;
     modules::build(&mut s, &q, &io)?;
+    if s.i["isolated"].is_object() {
+        isolated::install(&mut s)?;
+    }
     let placement_policy = q.placement_policy.as_deref().unwrap_or("initial");
     if placement_policy != "initial" {
         s.distribute(&io, placement_policy == "edge")?
@@ -333,7 +356,19 @@ fn run_mode(input: &Value, project: bool) -> V {
         Map::new()
     };
     let mut req = s.payload(&q, &io, &lib, &revisions)?;
+    let mut material = None;
     if project {
+        if let Some(stock) = assembly::fine::install(&mut req["board"], false)? {
+            // Route the MAC reference clock ahead of the parallel bus.
+            // The actual net is selected by the active pin multiplexer.
+            for (net, binding) in io.mux["assigned"].as_object().ok_or("pin assignment")? {
+                if binding["function"] == "ETH_REF_CLK" {
+                    req["board"]["rules"]["priority"][net] = json!(2);
+                }
+            }
+            let width = screen::size_pairs(&q, &mut req["board"])?;
+            material = Some((stock, width));
+        }
         let rules: rules::Rules = parse(&req["board"]["rules"])?;
         req["board"]["rules"]["plane_web_um"] = json!(BASE_GAP);
         // Treat drilled mounting holes as routed edges on this assembly.
@@ -345,6 +380,10 @@ fn run_mode(input: &Value, project: bool) -> V {
     }
     let report = review::run(&q, &s, &req, &lib, &p)?;
     let mut result = json!({"ok":true,"status":"netlist_only","parts":s.a.parts.len(),"nets":s.a.nets.len(),"nc":s.a.nc.len(),"mcu":m["mpn"],"ball_count":m["ball_count"],"revision":hash(&req.to_string()),"adc":report["adc"]["summary"],"qualified":false,"measured":false,"release":false,"placed":false,"routed":false,"limits":"Netlist and declared sensitivity only. No board loss, SI, EMC, fabrication, regulator stability, analog accuracy or interoperability sign-off."});
+    if let Some((stock, width)) = material {
+        result["fine_stock"] = stock;
+        result["initial_widths"] = width;
+    }
     result["placement_policy"] = json!(placement_policy);
     result["usb_port"] = json!(q.usb_port.as_deref().unwrap_or("micro_ab"));
     if q.stage == "place" {

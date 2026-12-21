@@ -9,7 +9,8 @@ from sparse_balance import undo_balance
 
 
 def controls(s, root=Path(".")):
-    rows = before_access(s)
+    fixed = "ground_fill_width_um" in s["board"]["rules"]
+    rows = before_access(s, bends=fixed)
     out = {}
 
     def reject(name, why, fn):
@@ -62,6 +63,10 @@ def controls(s, root=Path(".")):
             elif case == "endpoint":
                 q["bridges"][0]["points"][0][0] += 2
                 row["lines"][q["start"]][0][0] += 2
+            elif case == "junctions":
+                q["layers"][-1]["joint_sha256"] = "0"*64
+            elif case == "joint_count":
+                q["layers"][-1]["joint_count"] -= 1
             elif case == "peak":
                 q["layers"][-1]["max_distance_x2_um"] += 1
             elif case == "length":
@@ -83,13 +88,18 @@ def controls(s, root=Path(".")):
         attempt("claim", f"{label} revision")
         attempt("revision", f"{label} revision")
         if log["status"] != "baseline_retained":
-            attempt("rollback", f"{label} rollback")
+            attempt("rollback", "inner ground scope" if fixed and key == "inner_mesh" else f"{label} rollback")
             if key == "inner_mesh":
                 attempt("offsets", "mesh budget")
                 attempt("anchors", "mesh anchor" if len(log["layers"][-1]["anchors_um"]) == 2 else "mesh leaves")
                 attempt("peak", "mesh path length")
                 attempt("layer", "mesh slice")
-                attempt("width", "mesh slice")
+                attempt("width", "mesh local width" if fixed else "mesh slice")
+                if fixed:
+                    attempt("junctions", "mesh junction graph")
+                    count = log["layers"][-1]
+                    attempt("joint_count", "mesh junction count or overlap" if count["joint_count"] > count["count"]
+                            else "mesh emitted strokes")
                 attempt("stale", "unreported mesh edit")
             else:
                 if log["search"][0]["search"]["generated"] > log["search"][0]["search"]["clear"]:
@@ -102,7 +112,7 @@ def controls(s, root=Path(".")):
                 attempt("endpoint", "bridge endpoints")
                 attempt("length", "bridge length")
                 attempt("layer", "bridge copper mismatch")
-                attempt("width", "bridge suffix")
+                attempt("width", "bridge width binding" if fixed else "bridge suffix")
                 attempt("area", "bridge area delta")
                 attempt("stale", "undeclared bridge edit")
         undo(s,rows,root)
@@ -136,3 +146,83 @@ def controls(s, root=Path(".")):
     reject("crossing","incidental mesh contact",lambda: _clear([((0,2),(4,2)),((2,0),(2,4))],{},set(),2,1))
     need(_reach([(a,c)],[a,c]) == (4,4), "interior extremum")
     return out
+
+
+def review_archived_layers(peers):
+    """Reopen the withdrawn positive results and their historical controls."""
+    import json
+
+    from common_024 import enc, read, sha
+    from general_fab_061 import audit
+
+    folder = Path("output/development/public-l3/attempts/inner")
+    log = read(folder / "comparison.json")
+    need(log["counted_as_pass"] is False, "withdrawn receipts")
+    need(set(log["expanded"]) == {"11", "15"} and set(log["historical"]) == {"9", "11", "12", "15"},
+         "inner-layer regression cases")
+    for group in ("expanded", "historical"):
+        for case, row in log[group].items():
+            box = folder / case
+            if group == "expanded":
+                pkg = box / "initial" / "package"
+                original = box / "superseded-manufacturing.json"
+                need(sha(original) == log["ordinary"][case]["sha256"]
+                     and read(original)["identity"]["revision"] == row["revision"]
+                     and read(original)["checks"]["M09"]["status"] == "PASS"
+                     and row["M09"] == "UNKNOWN", "withdrawn scope")
+                report = box / "expanded.json"
+            else:
+                pkg = peers / case / "cold" / "initial" / "package"
+                report = folder / f"v073-{case}.json"
+            need(sha(report) == row["sha256"], "layer fixture digest")
+            rebuilt = json.loads(enc(audit(pkg, False)))
+            actual = rebuilt["checks"]["M09"]
+            snapshot = read(report)
+            need(rebuilt["identity"] == snapshot["identity"]
+                 and rebuilt["identity"]["revision"] == row["revision"], "archived layer revision")
+            need(actual == snapshot["checks"]["M09"], f"inner-layer regression {group} {case}")
+            copper = actual["geometry"]
+            counts = (len(copper["open_slits"]), len(copper["cavities"]))
+            need(counts == (row["slit_observations"], row["small_cavities"])
+                 and (actual["status"], actual["gaps"]) == (row["M09"], row["gaps"]),
+                 "layer observation count")
+            print(group, case, actual["status"], *counts, flush=True)
+
+
+def review_archived_contacts(folder):
+    """Keep the frozen contact study and replay a second, wider measurement."""
+    import json
+
+    from common_024 import enc, read, sha
+    from general_fab_061 import audit
+
+    record = Path("output/development/public-l3/attempts/inner/contact-additions.json")
+    evidence = read(record)["evidence"]
+    base = folder / "original/cold/initial/package"
+    for variant in ("original", "single", "triple"):
+        original = variant == "original"
+        root = folder / variant
+        pkg = base if original else root / "initial/package"
+        old = root / ("manufacturing.json" if original else "fab.json")
+        expected = read(old)
+        preserved = evidence[variant]
+        need(sha(old) == preserved["original"]
+             and expected["identity"]["revision"] == preserved["revision"], "contact identity")
+        # Equal counts need not imply identical floating-point areas.
+        # Bind each additional witness to its own frozen board.
+        extra = preserved["extra"]
+        layers = len(read(pkg / "design.json")["board"]["copper"])
+        geo = expected["checks"]["M09"]["geometry"]
+        for key in ("open_slits", "cavities"):
+            need(extra[key] and all(1 < x["layer"] < layers for x in extra[key])
+                 and all(x["layer"] in (1, layers) for x in geo[key]), "archive layer scope")
+            geo[key] = sorted(geo[key] + extra[key], key=lambda x: x["layer"])
+        fresh = audit(pkg, True, require_pressure=True, stitch_base=None if original else base)
+        need(json.loads(enc(fresh)) == expected, f"expanded contact replay {variant}")
+        print(variant, fresh["checks"]["M09"]["status"], len(geo["open_slits"]),
+              len(geo["cavities"]), flush=True)
+
+
+if __name__ == "__main__":
+    review_archived_layers(Path("output/v0.73.0/project73/peers"))
+    review_archived_contacts(Path("output/development/contacts"))

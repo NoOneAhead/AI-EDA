@@ -89,7 +89,7 @@ def decode_legend(d, p, raw, record, *, bottom=False):
         "E_LEGEND_COUNT",
     )
     ground = d["board"]["ground"]
-    jumpers = []
+    jumpers, bonds = [], {}
     for name, row in headers.items():
         if name in leads:
             check(set(row)==set(leads[name]["holes_um"]),"E_MIXED_PINS",name)
@@ -112,7 +112,12 @@ def decode_legend(d, p, raw, record, *, bottom=False):
                     for z in paths), "E_PHASE_OUTPUT", pin)
                 ends -= peers
             continue
-        if ground not in {k["net"] for k in row.values()}:
+        nets = {k["net"] for k in row.values()}
+        if ground not in nets and len(nets) == 1 and len(row) == 2:
+            from port_fit import chassis_contacts
+            bonds[name] = chassis_contacts(d["schematic"], ground, name, next(iter(nets)))
+            continue
+        if ground not in nets:
             check(
                 len(row) == 2 and d["schematic"].get("accessory_count", 0) > 0,
                 "E_REFERENCE",
@@ -120,7 +125,8 @@ def decode_legend(d, p, raw, record, *, bottom=False):
             )
             jumpers.append(name)
     check(len(jumpers) == (0 if bottom else d["schematic"].get("accessory_count",0)),"E_SHUNT_COUNT")
-    return dict(drawing=dimensions, headers=headers, accessory_headers=jumpers)
+    return dict(drawing=dimensions, headers=headers, accessory_headers=jumpers,
+                **({"chassis_contacts": bonds} if bonds else {}))
 
 
 def assembly(d, p, folder, root=".", *, source=None):
@@ -197,8 +203,9 @@ def assembly(d, p, folder, root=".", *, source=None):
         if fit["requires"]:
             unresolved.append("LOCATOR_CONTACT_FIT")
         conflicts.extend(f"{p['locators']['ref']}.{what}" for what in fit["failures"])
-    if p.get("mixed_leads"):
-        test["mixed_leads"]=p["mixed_leads"]
+    if p.get("mixed_leads") or test.get("chassis_contacts"):
+        if p.get("mixed_leads"):
+            test["mixed_leads"]=p["mixed_leads"]
         from port_fit import review as inspect_ports
 
         proof = inspect_ports(d, p, root, source=source)
@@ -247,7 +254,7 @@ def cam(d, files, src, root, geom=None, *, package=None, stitch_base=None):
     )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
     opening = rb.through_opening(b)
-    if opening or leads or b.get("mounts"):
+    if opening or leads or fixed or b.get("mounts"):
         fields.add("finish")
         if leads:
             drill["open_component_holes"] = len(leads)
@@ -301,6 +308,13 @@ def controls(
 
     def file_case(name, key, value, why, fn):
         check(files[key] != value, "E_NO_CHANGE", key)
+        if key=="process.json" and "artwork_inspection" in spec and why!="E_CAM_ARTWORK":
+            # Keep the new schedule digest consistent so deeper validators
+            # still have to catch altered drill dimensions and treatments.
+            forged=rb.read(value)
+            if forged["drill_table"]!=spec["drill_table"]:
+                forged["artwork_inspection"]["order"]["coverage"]["drill_table_sha256"]=geo.canonical(forged["drill_table"])
+                value=rb.encode(forged)
         altered = dict(files)
         altered[key] = value
         altered["manifest.json"] = rb.encode(rb.digests(altered))
@@ -341,6 +355,14 @@ def controls(
     # EP filled vias and open posts both have component_terminal. Select by
     # independently reconstructed pad locations, regardless of drill order.
     if g.get("fixed"):
+        if not g.get("leads"):
+            cfg = deepcopy(spec)
+            ordinary = next(row for row in cfg["drill_table"]
+                            if tuple(row["hole"]["at"]) not in g["fixed"])
+            ordinary["finish"] = "filled_capped"
+            file_case("invented_cap", "process.json", rb.encode(cfg), "E_VIA_FINISH", fabrication)
+            ordinary.update(component_terminal="absent.1", assembly="filled_capped")
+            file_case("invented_vip", "process.json", rb.encode(cfg), "E_SCOPE_MIXED_FINISH", fabrication)
         cfg = deepcopy(spec)
         vip = next(row for row in cfg["drill_table"] if tuple(row["hole"]["at"]) in g["fixed"])
         vip["finish"] = "plated_open"
@@ -369,6 +391,22 @@ def controls(
         file_case("missing_exit", key, files[key].replace(cmd, b"", 1), "E_MASK", mask)
 
     basis = d["board"].get("rules", {}).get("pth_file_diameter", "tool")
+    if basis == "plated_before_fill":
+        for k,v in (("file_basis","drill_tool"), ("fixed_vias",0), ("final_open_vip", True),
+                    ("supplier_approval",True), ("treatment","tented_both_sides")):
+            cfg=deepcopy(spec)
+            cfg["plated_bore_inspection"][k]=v
+            file_case("prefill_"+k,"process.json",rb.encode(cfg),"E_BORE_INSPECTION",fabrication)
+        cfg=deepcopy(spec)
+        cfg["pth_file_diameter"]="finished"
+        file_case("lost_prefill","process.json",rb.encode(cfg),"E_DRILL_BASIS",fabrication)
+        drill=f"PTH_L1-L{len(d['board']['copper'])}.drl"
+        for embedded,label in ((True,"thermal"),(False,"routing")):
+            pt=min(pt for pt in g["holes"] if (pt in g["fixed"])==embedded)
+            v=g["holes"][pt][0]
+            wrong=files[drill].replace(f"C{v['finished']/1000:.3f}".encode(),f"C{v['tool']/1000:.3f}".encode(),1)
+            file_case(label+"_tool",drill,wrong,"E_DRILL_BIND",fabrication)
+            file_case(label+"_tool_graph",drill,wrong,"E_DRILL_CAM",lambda item:geo.topology(d,item,root))
     if basis == "finished_leads":
         # Drive the reader through altered Excellon bytes with a fresh manifest.
         # Derive the lead set from pin coordinates, never from the drill table.
@@ -414,8 +452,10 @@ def controls(
     # Change the dimension not encoded in the file. This exercises the
     # plating equation after the independent file-diameter check.
     lead_first = tuple(spec["drill_table"][0]["hole"]["at"]) in g.get("leads", {})
-    other = "tool" if basis == "finished" or (basis == "finished_leads" and lead_first) else "finished"
+    other = "tool" if basis in ("finished", "plated_before_fill") or (basis == "finished_leads" and lead_first) else "finished"
     cfg["drill_table"][0]["hole"][other] += 2
+    if "artwork_inspection" in spec:
+        file_case("stale_drill_digest","process.json",rb.encode(cfg),"E_CAM_ARTWORK",fabrication)
     file_case(
         "unsupported_bore", "process.json", rb.encode(cfg), "E_PLATE", fabrication
     )
@@ -526,6 +566,101 @@ def controls(
             forged = dict(src, drill_design=dict(src["drill_design"], considered=[]))
             mutation("omitted_drill_trials", "E_DRILL_DESIGN",
                      lambda: window.declaration(d, forged, root), bad)
+    if src.get("fine_stock"):
+        from fine_stock import receiving_controls
+        receiving_controls(d,spec,window.declaration(d,src,root),dict(**metrics,**limits),
+                           window.public_common(folder,stitch_base=stitch_base),bad,mutation)
+        for field,wrong in (("line",100),("gap",100),("dielectric",[65]*7),("through_um",[280,250,450])):
+            changed=deepcopy(d)
+            changed["board"][field]=wrong
+            mutation("fine_"+field, "E_FINE_DECK", lambda:window.declaration(changed,src,root), bad)
+        for field,wrong in (("compatible",0),("qualified",True)):
+            changed=deepcopy(src)
+            changed["fine_stock"][field]=wrong
+            mutation("fine_"+field,"E_FINE_SELECTION",lambda:window.declaration(d,changed,root),bad)
+        changed=deepcopy(src)
+        changed["fine_stock"]["stock_provenance"]["sha256"]="0"*64
+        mutation("fine_forged_source","E_FINE_SOURCE",lambda:window.declaration(d,changed,root),bad)
+        for field,wrong in (("supplier_approval",True),("lot_measurement",{}),("production_release",0),
+                            ("standard_tolerances_sufficient",True),("acceptance_required",False),
+                            ("inspect",[]),("hold",[]),("reduce_finished_vias",True),("limits",{})):
+            cfg=deepcopy(spec)
+            cfg["artwork_inspection"][field]=wrong
+            file_case("drawing_"+field,"process.json",rb.encode(cfg),"E_CAM_ARTWORK",fabrication)
+        for field,wrong in (("class_requested",2),("compliance_claimed",True),
+                            ("allow_local_annular_loss",True),("allow_mask_encroachment",True),
+                            ("allow_exposed_foreign_copper",True),("allow_missing_web",True),
+                            ("reject_if_uncertainty_crosses_limit",False),("check_before_fill",False),
+                            ("performance_conformance_required",False),("standard_service_substitution",True),
+                            ("mask_class","IPC-SM-840 T"),("agreement_required_below_pitch_um",400),
+                            ("fine_pitch_encroachment_um",1),("acceptance_on_actual_edges",False),
+                            ("require_signed_drawing_before_build",False),("require_as_built_report",False)):
+            cfg=deepcopy(spec)
+            cfg["artwork_inspection"]["procurement"][field]=wrong
+            file_case("procurement_"+field,"process.json",rb.encode(cfg),"E_CAM_ARTWORK",fabrication)
+        for name,field,wrong in (("stock","sha256","f"*64), ("stock","entry",-1),
+                                 ("service","board_spec","IPC 6012 Class 2"),
+                                 ("service","source","wayqc"),("service","inspection",[]),
+                                 ("laminate","entry",0),("coverage","drill_table_sha256","0"*64),
+                                 ("coverage","before_cap",-1), ("coverage","before_tent",0),
+                                 ("coverage","annulus_layer_sites",len(spec["drill_table"])),
+                                 ("coverage","include_all_test_contacts",False),
+                                 ("coverage","mask_faces",[1]),("coverage","reject_missing_site",False)):
+            cfg=deepcopy(spec)
+            cfg["artwork_inspection"]["order"][name][field]=wrong
+            file_case(f"order_{name}_{field}","process.json",rb.encode(cfg),"E_CAM_ARTWORK",fabrication)
+        for name in ("sha256","entry"):
+            changed=deepcopy(d)
+            changed["board"]["rules"]["artwork_source"].pop(name)
+            mutation("order_missing_"+name,"E_ORDER_STOCK",lambda:window.declaration(changed,src,root),bad)
+        cfg=deepcopy(spec)
+        del cfg["artwork_inspection"]
+        file_case("missing_drawing","process.json",rb.encode(cfg),"E_CAM_ARTWORK",fabrication)
+        for field,wrong in (("wall_min_um",24),("max_ring_loss_um",31),("min_ring_um",49),
+                            ("min_trace_gap_nm",[100000,100000]),("min_hole_gap_nm",279399),
+                            ("min_hole_copper_nm",152399),
+                            ("datum_axis_um",51),("mask_edge_budget_nm",25401),("min_web_um",79)):
+            changed=deepcopy(d)
+            changed["board"]["rules"]["artwork_inspection"][field]=wrong
+            mutation("guard_"+field,"E_ARTWORK_LIMITS",lambda:window.declaration(changed,src,root),bad)
+    elif "ground_fill_width_um" in d["board"]["rules"]:
+        for field, wrong in (("factory_acceptance", True), ("production_release", True),
+                             ("diameter_reduction", True), ("inspection", []), ("limits", {})):
+            cfg = deepcopy(spec)
+            cfg["through_inspection"][field] = wrong
+            file_case("inspection_"+field, "process.json", rb.encode(cfg), "E_CAM_INSPECTION", fabrication)
+        cfg = deepcopy(spec)
+        del cfg["through_inspection"]
+        file_case("inspection_missing", "process.json", rb.encode(cfg), "E_CAM_INSPECTION", fabrication)
+        for field, wrong in (("wall_min_um", 19), ("mask_to_copper_axis_um", 12),
+                             ("layer_to_datum_axis_nm", 0), ("tight_panel_tooling", False)):
+            changed = deepcopy(d)
+            changed["board"]["rules"]["through_inspection"][field] = wrong
+            mutation("foil_" + field, "E_FOIL_RULES",
+                     lambda: window.declaration(changed, src, root), bad)
+        for label, field in (("line", "line"), ("escape", "gap")):
+            changed = deepcopy(d)
+            changed["board"][field] -= 2
+            mutation("foil_" + label, "E_ESCAPE",
+                     lambda: window.declaration(changed, src, root), bad)
+        for field, wrong in (("plane_web_um", 0), ("ground_fill_width_um", 2),
+                             ("through_opening_um", 800), ("pth_file_diameter", "tool"),
+                             ("drill_reserve_um", 0)):
+            changed = deepcopy(d)
+            changed["board"]["rules"][field] = wrong
+            mutation("foil_" + field, "E_FOIL_RULES",
+                     lambda: window.declaration(changed, src, root), bad)
+        changed = deepcopy(d)
+        pkg = next(t["package"] for t in changed["board"]["parts"] if t["package"]["kind"] == "BGA")
+        pkg["lands"]["ball"]["mask"][0] += 2
+        mutation("foil_ball_mask", "E_MASK_REVISION",
+                 lambda: window.declaration(changed, src, root), bad)
+    if "ground_fill_width_um" in d["board"]["rules"]:
+        changed = deepcopy(d)
+        r = next(row for row in changed["routes"] if row.get("width_um"))
+        r["width_um"][next(iter(r["width_um"]))] -= 2
+        mutation("ground_strip_width", "E_LOCAL_WIDTH",
+                 lambda: window.geometry_drc(changed, g, p, metrics, limits, spec), bad)
     if legend_verified:
         raw = (folder / "assembly.svg").read_bytes()
         idx = document(folder / "assembly.json")

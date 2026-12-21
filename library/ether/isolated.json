@@ -1,0 +1,524 @@
+{
+  "schema": "EthernetFrontEnd/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "GTVX-SMT-N-88-50TR": {
+      "maker": "Kycon",
+      "package": "Vertical 8P8C SMT",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "nc",
+        "nc"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "functions": [
+        "TX+",
+        "TX-",
+        "RX+",
+        "SPARE_A",
+        "SPARE_A",
+        "RX-",
+        "SPARE_B",
+        "SPARE_B",
+        "MT1",
+        "MT2"
+      ],
+      "pads_um": [
+        [
+          -4445,
+          9000,
+          600,
+          3400
+        ],
+        [
+          -3175,
+          9000,
+          600,
+          3400
+        ],
+        [
+          -1905,
+          9000,
+          600,
+          3400
+        ],
+        [
+          -635,
+          9000,
+          600,
+          3400
+        ],
+        [
+          635,
+          9000,
+          600,
+          3400
+        ],
+        [
+          1905,
+          9000,
+          600,
+          3400
+        ],
+        [
+          3175,
+          9000,
+          600,
+          3400
+        ],
+        [
+          4445,
+          9000,
+          600,
+          3400
+        ],
+        [
+          -3100,
+          -8800,
+          3100,
+          3000
+        ],
+        [
+          3100,
+          -8800,
+          3100,
+          3000
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        15750,
+        14750
+      ],
+      "height_um": 12950,
+      "body_basis": "15.5 + 0.25, 14.60 + 0.15 envelope, 12.85 + 0.10 high. Tab pair outside the housing.",
+      "height_basis": "15.5 + 0.25, 14.60 + 0.15 envelope, 12.85 + 0.10 high. Tab pair outside the housing.",
+      "mask_clearance_min_um": 50,
+      "source": "https://cloud.kycon.com/Pub_Eng_Draw/GTVX-SMT-N-88.pdf",
+      "source_sha256": "8e79442043313f227f7dd0c7295e90fbc58d67368b087cb89b3c31668692d5e8",
+      "locator": "B8, 08/07/18. Recommended PCB Layout (Top View), 50TR row, material, terminals and housing.",
+      "scope": "Rotate the recommended top view 180 deg about the housing centre in x-right y-up. With the latch slot below the contacts, mating-face 1 is on the left. Eight inline contact lands and two mounting tabs only. Tab numbers 9 and 10 are local mechanical identifiers. No shield or hole. 8P8C continuity under assembly, cable retention and high-speed category unverified.",
+      "parameters": {
+        "pitch_um": 1270,
+        "positions": 8,
+        "contacts": 8,
+        "entry": "vertical",
+        "latch": "-Y",
+        "shield": false,
+        "pegs": false,
+        "nominal_body_um": [
+          15500,
+          14600,
+          12850
+        ],
+        "gold_microinch": 50
+      },
+      "limits": {
+        "contact_a": 1.5,
+        "rated_v_dc": 125,
+        "operating_c": [
+          -40,
+          85
+        ],
+        "mechanical_cycles": 500
+      },
+      "orientation": {
+        "source": "https://www.belden.com/-/media/project/belden/catalog-assets/assets/2026/02/01/06/44/rst-4d-rj45f-806rj45-faceview.pdf?rev=4e1389e4aafb4ccd846814549668ce6d",
+        "source_sha256": "2c93fa2a8172ac53258383f263886802208254129fff38b2d823543b60c65ad1",
+        "locator": "Belden female 8P8C face view, latch up, terminal 1 at right. Apply to inline tails in the Kycon top view. Confirm incoming contact continuity."
+      },
+      "family": {
+        "source": "https://cloud.kycon.com/Catalog_PDF/GTVX88.pdf",
+        "source_sha256": "fd957fbec4ba32d12eab7be292107569d9becdfa1e4a5e215f6938f595d12ff1",
+        "locator": "GTVX-SMT, mounting option without peg, unshielded, 50 microinch finish and tape and reel."
+      }
+    },
+    "HX1198NL": {
+      "maker": "Pulse Electronics",
+      "package": "Dual 1:1 SMT LAN transformer",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "power_in",
+        "passive",
+        "nc",
+        "nc",
+        "passive",
+        "power_in",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "nc",
+        "nc",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "functions": [
+        "TD+",
+        "TCT",
+        "TD-",
+        "NC",
+        "NC",
+        "RD+",
+        "RCT",
+        "RD-",
+        "RX-",
+        "CMT_R",
+        "RX+",
+        "NC",
+        "NC",
+        "TX-",
+        "CMT_T",
+        "TX+"
+      ],
+      "pads_um": [
+        [
+          -4445,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          -3175,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          -1905,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          -635,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          635,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          1905,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          3175,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          4445,
+          -4255,
+          762,
+          1652
+        ],
+        [
+          4445,
+          4255,
+          762,
+          1652
+        ],
+        [
+          3175,
+          4255,
+          762,
+          1652
+        ],
+        [
+          1905,
+          4255,
+          762,
+          1652
+        ],
+        [
+          635,
+          4255,
+          762,
+          1652
+        ],
+        [
+          -635,
+          4255,
+          762,
+          1652
+        ],
+        [
+          -1905,
+          4255,
+          762,
+          1652
+        ],
+        [
+          -3175,
+          4255,
+          762,
+          1652
+        ],
+        [
+          -4445,
+          4255,
+          762,
+          1652
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        12828,
+        7240
+      ],
+      "height_um": 6096,
+      "body_basis": "Inch maxima with +.005 tolerance rounded up to 2 um. The .030 by .065 land uses 762 by 1652 um, row centres rounded outward by 0.5 um.",
+      "height_basis": "Inch maxima with +.005 tolerance rounded up to 2 um. The .030 by .065 land uses 762 by 1652 um, row centres rounded outward by 0.5 um.",
+      "mask_clearance_min_um": 50,
+      "source": "https://productfinder.pulseeng.com/products/datasheets/HX1198NL.pdf",
+      "source_sha256": "1bce90404d1dad458cd28fece88fb0d714934a3263bfe5e8c226dcf80a126e3e",
+      "locator": "HX1198NL-12 Rev A, pp. 2-3. TD and RD dots, CMT polarity, 16 pads and orientation.",
+      "scope": "Pin 1 lower left. Only nodes on the two documented transformer circuits are used. Choke on PHY side. Isolation rating refers only to the part. Neither board isolation nor channel performance is qualified.",
+      "parameters": {
+        "turns": [
+          1,
+          1
+        ],
+        "turns_tolerance_pct": 2,
+        "pitch_um": 1270,
+        "channels": 2,
+        "ocl_min_uh": 350
+      },
+      "limits": {
+        "operating_c": [
+          -40,
+          85
+        ],
+        "hipot_v_rms_60s": 1500
+      }
+    },
+    "TNPW040275R0BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 pp. 1, 3-4. 0402, 75R0, tolerance B, TCR E, packing ED.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 75,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf",
+      "source_sha256": "6f0508c568cb355aaf2accdd33fe3a780d3ea5ef207c4c9a71839a8acadc33a5",
+      "pad_source": {
+        "source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf",
+        "source_sha256": "9e2b145c937da3be1e926b8afc2856959754eeb4d1103241d838038f7308144e",
+        "locator": "28950 p. 1. 0402 reflow pad dimensions."
+      },
+      "mask_clearance_min_um": 50
+    },
+    "C1206C102KGRACTU": {
+      "maker": "KEMET",
+      "package": "1206",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "pads_um": [
+        [
+          -1500,
+          0,
+          1150,
+          1800
+        ],
+        [
+          1500,
+          0,
+          1150,
+          1800
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3400,
+        1800
+      ],
+      "height_um": 1350,
+      "body_basis": "Maximum L, W and T on the part sheet.",
+      "height_basis": "Maximum L, W and T on the part sheet.",
+      "mask_clearance_min_um": 50,
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C1206C102KGRACTU",
+      "source_sha256": "04a6942a716e17e9bf82e9fd7414102bf683c2a81f2acc0e97b520c2eb77bd89",
+      "locator": "C1206C102KGRACTU p.1. Dimensions, capacitance and DC rating.",
+      "scope": "1 nF digital isolation termination to chassis, not evaluated as a safety capacitor. Verify insulation system separately.",
+      "parameters": {
+        "c_f": 1e-9,
+        "tolerance_pct": 10,
+        "dielectric": "X7R"
+      },
+      "limits": {
+        "rated_v_dc": 2000,
+        "operating_c": [
+          -55,
+          125
+        ]
+      },
+      "pad_source": {
+        "source": "https://content.kemet.com/datasheets/KEM_C1010_X7R_HV_SMD.pdf",
+        "source_sha256": "cdf5fe20a6c7c93df4c7e8653a8e63d113b9d600b83eddaf8339b77e9f85db78",
+        "locator": "p.9, table 3, IPC-7351 level B, 1206. C=1.50, Y=1.15, X=1.80 mm."
+      }
+    }
+  },
+  "interfaces": {
+    "connector": "GTVX-SMT-N-88-50TR",
+    "transformer": "HX1198NL",
+    "termination": "TNPW040275R0BEED",
+    "capacitor": "C1206C102KGRACTU",
+    "topology": "isolated_10_100",
+    "jack_pins": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "phy_pins": [
+      21,
+      20,
+      23,
+      22
+    ],
+    "design": [
+      {
+        "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/LAN8742A%20QFN%20Rev%20A%20Schematic%20Checklist.pdf",
+        "source_sha256": "d6924779f44e2cd8cabcd8bb86f5720dfa1b9f02b9f9448823f807e3349eeaae",
+        "locator": "Rev A, pp. 2-5. Biasing, two 22 nF, 75 ohm and 1 nF 2 kV termination networks. Use non-PoE cable. No assertion of Auto-MDIX qualification."
+      },
+      {
+        "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/LAN8742_QFN_Rev_A_Placement_Checklist.pdf",
+        "source_sha256": "c8840fa115a36224f7522e79401cf283114ebbe15124b9ad4758880e59b2f1c1",
+        "locator": "Rev A, pp. 3-4. Placement guidance and high voltage separation review."
+      },
+      {
+        "source": "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/DS_LAN8742_00001989A.pdf",
+        "source_sha256": "6bba9e47b1297f53069e8a9336cf8a719f3ed0a2a1f6a00eba83fcb006e07554",
+        "locator": "DS00001989A §3.3, p.24. Straight and crossover wiring and HP Auto-MDIX operation. Autonegotiation and board qualification remain external."
+      }
+    ],
+    "mapping": "crossover",
+    "phy_transmit_to": [
+      3,
+      6
+    ],
+    "phy_receive_from": [
+      1,
+      2
+    ],
+    "nominal_impedance_ohm": 100,
+    "transformer_to_phy_um": [
+      25400,
+      76200
+    ],
+    "transformer_to_jack_um": [
+      12700,
+      19050
+    ]
+  }
+}

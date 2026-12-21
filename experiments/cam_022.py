@@ -369,7 +369,7 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
             endpoints.append((r["net"], layer, at))
             mark(layer, at, disc(500))
             opening=rules.get("probe_opening_um",560)
-            check(opening in (560,600),"probe mask opening")
+            check(opening in (560,580,600),"probe mask opening")
             mark("Mask" + str(layer), at, disc(opening))
         for v in r["vias"]:
             kind = {"through": "PTH", "laser": "LASER", "buried": "CORE"}[v["drill"]]

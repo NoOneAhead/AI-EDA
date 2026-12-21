@@ -880,6 +880,13 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         sol = source["solution"]
         def history(row):
             rows = before_access(row, bends=True)
+            if "ground_fill_width_um" in board["rules"] or "inner_mesh" in row or "balance" in row:
+                from inner_mesh import undo_inner_mesh
+
+                need("ground_fill_width_um" in board["rules"] and "inner_mesh" in row, "mesh binding")
+                from sparse_balance import undo_balance
+                undo_inner_mesh(row, rows, root)
+                undo_balance(row, rows, root)
             seams(dict(surface=row["seams"], before_surface=row["before_surface"]), rows,
                   board["rules"].get("width_um", {}), allow_reanchor=True)
         history(sol)
@@ -888,6 +895,9 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         # rejection ledger, leaving the design evidence identical on replay.
         origin_controls = list(extra["bga"].pop("controls"))
         if mutate:
+            if "ground_fill_width_um" in board["rules"]:
+                from test_inner_mesh import controls as return_controls
+                origin_controls.extend("return_" + name for name in return_controls(sol, root))
             tests = [("seam_source", ("seams", "before_sha256"), "0" * 64),
                      ("seam_target", ("seams", "after_sha256"), "0" * 64),
                      ("probe_budget", ("dft", "checks"), -1)]

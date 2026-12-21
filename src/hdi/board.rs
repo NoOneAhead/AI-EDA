@@ -473,7 +473,7 @@ impl Board {
         let n = d.copper.len();
         require(
             d.stack_allowed()
-                && matches!(d.rules.probe_opening(), 560 | 600)
+                && matches!(d.rules.probe_opening(), 560 | 580 | 600)
                 && d.rules
                     .drill_reserve_um
                     .is_none_or(|v| (1..=5000).contains(&v))
@@ -822,7 +822,7 @@ pub struct World<'a> {
     pub marks: Vec<Mark>,
     pub holes: Vec<(String, Via)>,
     pub probes: Vec<Pt>,
-    max_antipad_excess: i32,
+    pub(super) max_antipad_excess: i32,
     bins: std::collections::HashMap<(usize, i32, i32), Vec<usize>>,
 }
 fn cells(s: Shape, g: i32) -> impl Iterator<Item = (i32, i32)> {
@@ -1144,11 +1144,27 @@ impl<'a> World<'a> {
                 .unwrap_or(0) as i32;
         require(
             r.width_um.iter().all(|(i, &width)| {
-                *i < r.lines.len()
-                    && b.d.rules.power.is_some()
-                    && b.d.rules.width_um.contains_key(k)
-                    && between(width)
-                    && (b.d.line..=b.width(k).max(ceiling)).contains(&width)
+                let Some(&(_, _, l)) = r.lines.get(*i) else {
+                    return false;
+                };
+                let ground = k == &b.d.ground
+                    && (2..=b.n()).contains(&l)
+                    && !b.d.planes.contains_key(&l)
+                    && b.d.rules.ground_fill_width_um.is_some_and(|top| {
+                        top == width
+                            || l == b.n()
+                                && width % 2 == 0
+                                && width <= top
+                                && b.d
+                                    .rules
+                                    .ground_pour_pitch_um
+                                    .is_some_and(|p| width >= p.max(b.d.line))
+                    });
+                ground
+                    || (b.d.rules.power.is_some()
+                        && b.d.rules.width_um.contains_key(k)
+                        && between(width)
+                        && (b.d.line..=b.width(k).max(ceiling)).contains(&width))
             }),
             "invalid local width or trace index",
         )?;

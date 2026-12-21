@@ -178,11 +178,15 @@ def _perimeter_placement(source, device):
     req = source["request"]
     place = req["placement"]
     rules = board["rules"]
+    step = 400
+    if "ground_fill_width_um" in rules:
+        grid = board["grid"]
+        step = grid * math.ceil((board["line"] + board["gap"]) / grid)
     reserve = 2 * (board["through_um"][2] + 2*board["gap"] + rules["plane_web_um"]) + board["gap"]
     require(stamp(place.get("escape_um")) == stamp({device: reserve})
             and set(place) == {"escape_um", "step", "beam", "budget", "edge", "near"}
             and type(place["step"]) is type(place["beam"]) is type(place["budget"]) is int
-            and place["step"] == source["placement"]["step_um"] == 400
+            and place["step"] == source["placement"]["step_um"] == step
             and place["beam"] == 2 and place["budget"] == 2_000_000
             and 0 < source["placement"]["tried"] <= place["budget"]
             and not any("at" in p or "rot" in p for p in req["board"]["parts"]),
@@ -220,13 +224,20 @@ def _assembly(source, original, root):
     require(board["process"] == "ML23" and len(board["copper"]) == 8, "unsupported open via process")
     stock = win.declaration(dict(board=board), source, root)
     require(stock and stock["sha256"] == source["stock_provenance"]["sha256"], "unbound process card")
-    design = source["stock_provenance"]["design"]
+    if stock["stock"]["vendor"] == "APTPCB":
+        from heavy_stock import foil_design
+        design = foil_design(source, Path(root) / "library")
+    else:
+        design = source["stock_provenance"]["design"]
     mcu = deepcopy(original["interfaces"]["mcu"])
     pkg = mcu["package"]
     pkg["lands"]["ball"]["mask"] = [design["ball_mask_um"]] * 2
     pkg["source"].update(mask_revision=design["revision"], mask_card_sha256=stock["sha256"])
-    policy = {k: design[k] for k in ("pitch_um", "max_shared_balls", "terminal_supply",
-                                     "ball_mask_um", "via_opening_um")}
+    policy = {k: design[k] for k in ("pitch_um", "max_shared_balls", "ball_mask_um")}
+    if "through_cover" in design:
+        policy["through_cover"] = design["through_cover"]
+    else:
+        policy.update(terminal_supply=design["terminal_supply"], via_opening_um=design["via_opening_um"])
     policy.update(mask_revision=design["revision"], mask_card_sha256=stock["sha256"])
     if perimeter:
         require(design.get("via_field") == "perimeter"

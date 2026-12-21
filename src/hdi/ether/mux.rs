@@ -22,11 +22,14 @@ struct Choice {
     balls: Vec<String>,
 }
 
+type Ranked = ((i64, i64), Map<String, String>);
+
 fn pick(
     choices: &[Choice],
     active: &mut Map<String, String>,
     pos: &Map<String, Pt>,
-    best: &mut Option<(i64, Map<String, String>)>,
+    edge: &Map<String, i64>,
+    best: &mut Option<Ranked>,
     budget: &mut usize,
 ) -> Res<()> {
     *budget = budget.checked_sub(1).ok_or("E_MUX combination budget")?;
@@ -34,7 +37,7 @@ fn pick(
         for b in &head.balls {
             if !active.contains_key(b) {
                 active.insert(b.clone(), head.net.into());
-                pick(tail, active, pos, best, budget)?;
+                pick(tail, active, pos, edge, best, budget)?;
                 active.remove(b);
             }
         }
@@ -59,8 +62,27 @@ fn pick(
                 }
             }
         }
-        if best.as_ref().is_none_or(|(old, _)| cost < *old) {
-            *best = Some((cost, active.clone()))
+        let exits = active
+            .iter()
+            .filter(|(_, net)| {
+                matches!(
+                    net.as_str(),
+                    "REF50"
+                        | "MDIO"
+                        | "MDC"
+                        | "CRS_DV"
+                        | "RXD0"
+                        | "RXD1"
+                        | "TXEN"
+                        | "TXD0"
+                        | "TXD1"
+                )
+            })
+            .map(|(p, _)| edge.get(p).copied().unwrap_or(0))
+            .sum::<i64>();
+        let rank = (exits, cost);
+        if best.as_ref().is_none_or(|(old, _)| rank < *old) {
+            *best = Some((rank, active.clone()))
         }
     }
     Ok(())
@@ -73,6 +95,14 @@ pub(super) fn assign_with_rules(
     m: &Value,
     q: &Request,
     rules: Option<(i32, i32)>,
+) -> Res<Bindings> {
+    choose(m, q, rules, false)
+}
+pub(super) fn choose(
+    m: &Value,
+    q: &Request,
+    rules: Option<(i32, i32)>,
+    outer: bool,
 ) -> Res<Bindings> {
     let pkg: Package = parse(&m["package"])?;
     let ball = m["balls"].as_object().ok_or("E_MUX balls")?;
@@ -151,9 +181,25 @@ pub(super) fn assign_with_rules(
     choices.sort_by_key(|x| x.balls.len());
     let mut best = None;
     let mut budget = 8192;
-    pick(&choices, &mut fixed, &pos, &mut best, &mut budget)?;
-    let (cost, mut nets) = best.ok_or("E_MUX shared balls")?;
+    // When escaping a separate line interface, minimize the total depth
+    // of the RMII terminals before minimizing within-group distance.
+    let mut edge = Map::new();
+    if outer {
+        let depth = |v: i32, axis: fn(&Pt) -> i32| {
+            let lo = pos.values().map(axis).min().unwrap();
+            let hi = pos.values().map(axis).max().unwrap();
+            i64::from((v - lo).min(hi - v))
+        };
+        for (key, pt) in &pos {
+            edge.insert(key.clone(), depth(pt.0, |p| p.0).min(depth(pt.1, |p| p.1)));
+        }
+    }
+    pick(&choices, &mut fixed, &pos, &edge, &mut best, &mut budget)?;
+    let ((exits, cost), mut nets) = best.ok_or("E_MUX shared balls")?;
     let mut mux = json!({"spatial_cost_um2":cost,"search_nodes":8192-budget});
+    if outer {
+        mux["bus_depth_um"] = json!(exits);
+    }
     for ch in &choices {
         let b = ch
             .balls

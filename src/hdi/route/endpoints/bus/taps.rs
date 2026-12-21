@@ -121,7 +121,8 @@ pub(super) fn run(b: &Board, m: &mut Meter, runs: &mut [Run]) -> Vec<Value> {
 // Complete a short, explicitly requested local power connection on the
 // component face. Keep the routed supply tree intact. Proximity is not a
 // substitute for the independent path and layer-transition check.
-fn surface_power(b: &Board, m: &mut Meter, runs: &mut [Run], proof: &mut Vec<Value>) {
+fn supplies(b: &Board) -> Vec<(&Pin, &Pin)> {
+    let mut pairs = vec![];
     for (pin, peer, max) in &b.d.rules.near {
         let Some(src) = b
             .pins
@@ -131,19 +132,13 @@ fn surface_power(b: &Board, m: &mut Meter, runs: &mut [Run], proof: &mut Vec<Val
             continue;
         };
         let k = &src.net;
-        let Some(r) = runs.iter().position(|r| &r.net == k) else {
-            continue;
-        };
         if k.is_empty()
             || k == &b.d.ground
             || b.d.locked.contains(k)
             || b.plane(k).is_some()
             || b.width(k) != b.d.line
-            || runs[r].probe.is_some()
-            || !runs[r].width_um.is_empty()
             || b.d.pairs.iter().any(|(a, z, _)| a == k || z == k)
             || b.d.coupled.iter().any(|p| p.nets.contains(k))
-            || m.left(k) == 0
         {
             continue;
         }
@@ -168,6 +163,47 @@ fn surface_power(b: &Board, m: &mut Meter, runs: &mut [Run], proof: &mut Vec<Val
             || fixed(src)
             || fixed(supply)
             || fixed(ret)
+        {
+            continue;
+        }
+        pairs.push((src, supply));
+    }
+    pairs
+}
+
+// Reserve a corridor during the trunk search. The temporary obstacle
+// contributes no electrical connectivity. surface_power later commits a
+// real trace with a separate work debit, full replay and revision proof.
+pub(in crate::hdi::route::endpoints) fn protect(w: &mut World, m: &mut Meter) -> Res<()> {
+    for (src, end) in supplies(w.b) {
+        let k = &src.net;
+        if m.left(k) == 0 {
+            continue;
+        }
+        m.spend(k, 1);
+        let line = Run {
+            net: k.clone(),
+            lines: vec![(src.at, end.at, src.l)],
+            ..Run::default()
+        };
+        if w.clear(k, Shape::stroke(src.at, end.at, w.b.d.line), src.l) {
+            w.insert(&line)?;
+        }
+    }
+    Ok(())
+}
+
+fn surface_power(b: &Board, m: &mut Meter, runs: &mut [Run], proof: &mut Vec<Value>) {
+    for (src, supply) in supplies(b) {
+        let k = &src.net;
+        let pin = &src.id;
+        let (p, q, l) = (src.at, supply.at, src.l);
+        let Some(r) = runs.iter().position(|r| &r.net == k) else {
+            continue;
+        };
+        if m.left(k) == 0
+            || runs[r].probe.is_some()
+            || !runs[r].width_um.is_empty()
             || runs[r]
                 .lines
                 .iter()
@@ -198,7 +234,7 @@ fn overlaps_axis(u: Pt, v: Pt, p: Pt, q: Pt) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     #[test]
     fn local_supply_skips_positive_collinear_overlap_only() {
@@ -264,7 +300,7 @@ mod tests {
         assert!(r.vias.is_empty());
     }
 
-    fn supply_fixture() -> (Board, Vec<Run>) {
+    pub(in super::super) fn supply_fixture() -> (Board, Vec<Run>) {
         let package = |sites: Value| {
             json!({"source":{"scope":"synthetic"},
             "kind":"coupon","height":1000,"body":[1200,2800],"court":100,"tolerance":0,

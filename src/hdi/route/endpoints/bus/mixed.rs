@@ -33,6 +33,48 @@ impl Axis {
     fn at(self, x: i32, y: i32) -> Pt {
         self.shift(Pt(0, 0), x, y)
     }
+    /// Offset a matched trunk as a pair. The two corners advance the
+    /// inside rail by opposite amounts, preserving the centre distance
+    /// on both the longitudinal and transverse straight sections.
+    fn shifted_rail(
+        self,
+        pitch: i32,
+        span: (Pt, Pt),
+        sense: i32,
+        guard: i32,
+        compensation: i32,
+    ) -> Res<Vec<Pt>> {
+        let (a, z) = span;
+        let Pt(x, y) = self.view(z.minus(a));
+        let side = y.signum();
+        let mid = x / 2 - side * sense * pitch / 2;
+        let cut = guard;
+        require(
+            y.abs() > 2 * cut && mid.min(x - mid) > 4 * guard,
+            "short shifted pair",
+        )?;
+        let pt = |u, v| self.shift(a, u, v);
+        let mut path = vec![a];
+        if compensation > 0 {
+            let ctr = (mid - cut) / 2;
+            for (u, v) in [
+                (ctr - guard, 0),
+                (ctr - guard, sense * compensation),
+                (ctr + guard, sense * compensation),
+                (ctr + guard, 0),
+            ] {
+                path.push(pt(u, v));
+            }
+        }
+        path.extend([
+            pt(mid - cut, 0),
+            pt(mid, side * cut),
+            pt(mid, y - side * cut),
+            pt(mid + cut, y),
+            z,
+        ]);
+        Ok(path)
+    }
 }
 fn ticket(m: &mut Meter, k: &str) -> bool {
     if m.left(k) == 0 {
@@ -213,7 +255,57 @@ impl Search<'_> {
         })
     }
 
-    fn link(&self, ends: [&Port; 2], phase: i32, center: i32, m: &mut Meter) -> Res<Vec<Run>> {
+    fn shifted(&self, mid: [i32; 2], outside: [i32; 2], m: &mut Meter) -> Option<Vec<Run>> {
+        let pitch = self.pitch;
+        if mid[0].abs_diff(mid[1]) <= 2 * pitch as u32 || self.c.pitch % 2 != 0 {
+            return None;
+        }
+        let centers = |i: usize| {
+            let out = if outside[i] == 0 { 1 } else { outside[i] };
+            let mut lanes = vec![];
+            for sign in [0, 2, 1, 3, -1, -2, 4, -3, -4] {
+                lanes.push(mid[i] + out * sign * pitch / 2);
+            }
+            lanes
+        };
+        for phase in [1, -1] {
+            let mut ports = [vec![], vec![]];
+            for i in [0, 1] {
+                let [a, z] = self.ends[i].map(|p| self.axis.view(p).0);
+                let x = if i == 0 { a.max(z) } else { a.min(z) };
+                for center in centers(i) {
+                    for k in [2, 3, 4, 1, 5, 6] {
+                        let along = x + k * pitch / 2 * if i == 0 { 1 } else { -1 };
+                        if let Some(p) = self.connector(i, center, phase, along, m) {
+                            ports[i].push((center, p));
+                        }
+                    }
+                }
+                if ports[i].is_empty() {
+                    break;
+                }
+            }
+            for (a, x) in &ports[0] {
+                for (z, y) in &ports[1] {
+                    if self.c.nets.iter().any(|k| !ticket(m, k)) {
+                        return None;
+                    }
+                    if let Ok(all) = self.link([x, y], phase, [*a, *z], m) {
+                        return Some(all);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    fn link(
+        &self,
+        ends: [&Port; 2],
+        phase: i32,
+        centers: [i32; 2],
+        m: &mut Meter,
+    ) -> Res<Vec<Run>> {
         let b = self.b;
         let c = self.c;
         let guard = b.d.line + b.spacing(&c.nets[0]).max(b.spacing(&c.nets[1]));
@@ -243,8 +335,18 @@ impl Search<'_> {
         for (j, r) in rails.iter_mut().enumerate() {
             let (a, z) = span[j];
             require(self.axis.view(z.minus(a)).0 > 4 * guard, "short corridor")?;
-            if delta.abs() > i64::from(c.skew) && j == usize::from(delta > 0) {
-                let h = (((delta.abs() + 1) / 2) as i32).max(guard);
+            let h = if delta.abs() > i64::from(c.skew) && j == usize::from(delta > 0) {
+                (((delta.abs() + 1) / 2) as i32).max(guard)
+            } else {
+                0
+            };
+            if centers[0] != centers[1] {
+                let sense = if j == 0 { phase } else { -phase };
+                let path = self.axis.shifted_rail(c.pitch, (a, z), sense, guard, h)?;
+                for pair in path.windows(2) {
+                    append(r, pair[0], pair[1], b.n());
+                }
+            } else if h > 0 {
                 let mid = station(a, z);
                 let p = self.axis.shift(mid, -guard, 0);
                 let q = self.axis.shift(mid, guard, 0);
@@ -303,7 +405,7 @@ impl Search<'_> {
                     if !ticket(m, &b.d.ground) {
                         return Err("E_MIXED return budget".into());
                     }
-                    let v = b.via(self.axis.at(end.x + x, center + y), None);
+                    let v = b.via(self.axis.at(end.x + x, centers[end_id] + y), None);
                     if within(v.at) && w.drill(&b.d.ground, &v) {
                         w.insert(&Run {
                             net: b.d.ground.clone(),
@@ -470,7 +572,7 @@ pub(super) fn search(
                             break 'probes;
                         }
                         stage = 2;
-                        match search.link([a, z], phase, center, m) {
+                        match search.link([a, z], phase, [center; 2], m) {
                             Ok(r) => return Ok((Some(r), "paired".into())),
                             Err(e) => {
                                 *hits
@@ -484,6 +586,9 @@ pub(super) fn search(
                     break 'probes;
                 }
             }
+        }
+        if let Some(r) = search.shifted([a, z], outside, m) {
+            return Ok((Some(r), "paired".into()));
         }
         if stage < 2 {
             reason = format!("mixed launch stage {stage}");
@@ -545,4 +650,45 @@ pub(in crate::hdi::route::endpoints) fn short_tap(
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staggered_pair_keeps_gap_length_and_landings_under_rotation() {
+        for direction in [Pt(1, 0), Pt(-1, 0), Pt(0, 1), Pt(0, -1)] {
+            let frame = Axis::of(direction);
+            for shift in [-2500, 3600] {
+                let leg = |s, offset| {
+                    let start = frame.at(0, s * 150);
+                    let finish = frame.at(8000, s * 150 + shift);
+                    let path = frame
+                        .shifted_rail(300, (start, finish), s, 214, offset)
+                        .unwrap();
+                    assert_eq!((path[0], *path.last().unwrap()), (start, finish));
+                    let mut result = Run::default();
+                    for span in path.windows(2) {
+                        append(&mut result, span[0], span[1], 8);
+                    }
+                    result
+                };
+                let a = leg(1, 0);
+                let b = leg(-1, 0);
+                assert_eq!(a.length(), b.length());
+                assert_eq!(leg(-1, 400).length(), b.length() + 800);
+                for &(p, q, _) in &a.lines {
+                    for &(x, y, _) in &b.lines {
+                        assert!(
+                            Shape::stroke(p, q, 110).clearance(Shape::stroke(x, y, 110)) >= 104.
+                        );
+                    }
+                }
+            }
+            for end in [frame.at(8000, 428), frame.at(1900, 4500)] {
+                assert!(frame.shifted_rail(300, (Pt(0, 0), end), 1, 214, 0).is_err());
+            }
+        }
+    }
 }

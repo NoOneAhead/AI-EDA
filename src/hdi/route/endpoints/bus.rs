@@ -11,8 +11,9 @@ mod mesh;
 pub(super) mod mixed;
 mod recover;
 mod relaunch;
-mod taps;
+pub(super) mod taps;
 mod timing;
+mod transfer;
 mod tune;
 
 pub(super) fn fixed(p: &Pin) -> bool {
@@ -141,6 +142,36 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         !mesh || control.is_some(),
         "E_BUS mesh needs a reserved control layer",
     )?;
+
+    // A seed schedule guides the topology search only. The real deck,
+    // including its actual copper heights, is the sole output contract.
+    // Neither the search meter nor the physical board is reset on retune.
+    let target = b;
+    let seed = q
+        .get("bus_seed_stack")
+        .map(|raw| -> Res<Board> {
+            require(
+                control.is_some()
+                    && !mixed
+                    && raw
+                        .as_object()
+                        .is_some_and(|m| m.len() == 2 + usize::from(m.contains_key("fanout"))),
+                "seed stack needs a timed bus",
+            )?;
+            let mut deck = target.d.clone();
+            deck.dielectric = parse(&raw["dielectric"])?;
+            deck.copper = parse(&raw["copper"])?;
+            if let Some(fanout) = raw.get("fanout") {
+                transfer::guide(&mut deck, fanout)?;
+            }
+            require(
+                deck.copper.len() == target.n() && deck.dielectric.len() + 1 == target.n(),
+                "seed stack layer count",
+            )?;
+            Board::compile(deck, &library()?)
+        })
+        .transpose()?;
+    let b = seed.as_ref().unwrap_or(target);
     let domains = domains::Goals::declare(b, q, mesh && access_policy == "cluster_match")?;
     let improved = |after: &[String], before: &[String]| {
         if let Some(goals) = &domains {
@@ -157,6 +188,8 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         array_radius: Map::new(),
         held: Map::new(),
         shared: Map::new(),
+        perimeter_fans: false,
+        protect_supplies: surface_taps && mixed && !cluster && access_policy == "channel",
         layers,
         perimeter: perimeter::Counters::default(),
         allow_exterior: true,
@@ -208,6 +241,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         cluster::reserve(b, &mut m, &mut failed, &mut fixed, &reserved)?
     } else {
         reserve(b, &mut m, &mut failed, &fixed, &reserved)?
+    };
+    let shared_shunts = if surface_taps && mixed && !cluster && m.channel {
+        bypass::reserve(b, &mut m, &mut fans, &fixed)?
+    } else {
+        vec![]
     };
     let access = m.work - captured;
     // Return barrels are part of one ground net. Merge them into a real
@@ -529,6 +567,40 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         domains::augment::branches::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
         domains::augment::stitch::relay::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds);
     }
+    if let Some(seed) = &seed {
+        // Optimise lengths at the actual layer heights, holding the launch
+        // geometry unchanged. Take the final mask and via step only once,
+        // so local launch shifts cannot disturb or bias the tuning search.
+        // Identical drill sizes can still have different NSMD apertures.
+        let launch = if let Some(guide) = q["bus_seed_stack"].get("fanout") {
+            let mut deck = target.d.clone();
+            transfer::guide(&mut deck, guide)?;
+            Some(Board::compile(deck, &library()?)?)
+        } else {
+            None
+        };
+        let b = launch.as_ref().unwrap_or(target);
+        open = b.verify(&runs)?;
+        rounds.push(json!({"seed_stack": seed.key,"target": b.key, "before_retune":open, "expanded":m.work}));
+        if !open.is_empty() {
+            let mut proposal = runs.clone();
+            tune::adjust(b, &mut proposal, &Map::new(), &mut m, &mut rounds)?;
+            let left = b.verify(&proposal)?;
+            if improved(&left, &open) {
+                runs = proposal;
+                open = left;
+            }
+            timing::retune(b, &mut m, &mut runs, &mut open, &reserved, &mut rounds)?;
+        }
+        if launch.is_some() {
+            let detail = transfer::transfer(target, &mut runs, &mut m)?;
+            let final_open = target.verify(&runs)?;
+            require(open == final_open, "E_BUS transfer changed timing")?;
+            rounds.push(json!({"fanout_transfer":detail,"expanded":m.work,
+                "launch":b.key,"target":target.key,"unresolved":open}));
+        }
+    }
+    let b = target;
     let original = surface_taps.then(|| hash(&json!(runs).to_string()));
     let forks = if surface_taps && mixed && !cluster && open.is_empty() {
         bypass::tighten(b, &mut m, &fans, &mut runs)
@@ -554,6 +626,13 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
                 true
             },
         )?)
+    } else {
+        None
+    };
+    let inner = if b.d.rules.ground_pour_pitch_um.is_some() && open.is_empty() {
+        let balance = crate::hdi::carrier::copper_bridge::sparse::on_carrier(b, &mut runs)?;
+        let pour = crate::hdi::carrier::inner_mesh::extend_ground(b, &mut runs)?;
+        Some((balance, pour))
     } else {
         None
     };
@@ -617,8 +696,15 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         diagnostic: json!({"mixed_bin_um":bin_um,"method":if mixed{"mixed"}else{"bus"},"pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
         "rounds":rounds,"topology":topology,"length_pairs":constraints,"scope":"geometric routed lengths, no substrate delay or protocol proof"}),
     };
+    if let Some((balance, report)) = inner {
+        solution.diagnostic["balance"] = balance;
+        solution.diagnostic["inner_pour"] = report;
+    }
     if let Some(proof) = relief {
         solution.diagnostic["surface_repair"] = proof;
+    }
+    if !shared_shunts.is_empty() {
+        solution.diagnostic["shared_shunts"] = json!(shared_shunts);
     }
     if let Some(digest) = original {
         solution.diagnostic["surface_forks"] = json!(forks);
@@ -750,6 +836,8 @@ fn reconnect_scope(
         array_radius: Map::new(),
         held: Map::new(),
         shared: Map::new(),
+        perimeter_fans: false,
+        protect_supplies: false,
         cap: *budget,
         work: 0,
         per_net: b.d.budget.max(1),
@@ -855,6 +943,8 @@ fn meter(cap: usize, per_net: usize) -> Meter {
         array_radius: Map::new(),
         held: Map::new(),
         shared: Map::new(),
+        perimeter_fans: false,
+        protect_supplies: false,
         cap,
         work: 0,
         per_net,

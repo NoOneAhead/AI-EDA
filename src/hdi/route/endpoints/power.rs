@@ -146,6 +146,8 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         array_radius: Map::new(),
         held: Map::new(),
         shared: Map::new(),
+        perimeter_fans: false,
+        protect_supplies: false,
         channel: false,
         cap: limit.min(per_net * b.nets.len()),
         work: 0,

@@ -1,5 +1,5 @@
 //! Optional balancing on a power board before DFT and inner signal-layer fill.
-//! The net's own default width is the ceiling. No width policy is introduced.
+//! Use the pre-approved ground width from the trunk or fill policy.
 use super::*;
 
 // Limit the distance along a bridge to the nearer ground barrel to 22.5 mm.
@@ -21,6 +21,63 @@ fn leg_guard(path: &[Pt], w: i32, margin: i32, radius: i32) -> bool {
                 .too_close(Shape::stroke(path[2], path[3], w), margin))
 }
 
+// Grow a complete bridge uniformly. An endpoint between barrels can be
+// much narrower than one at the perimeter. Keep the same pool, caps,
+// path and clearance checks. Never narrow an already routed signal.
+fn grow(search: &Search<'_>, paths: &[Link], cap: i32, target: f64) -> Vec<i32> {
+    let mut widths = vec![search.width; paths.len()];
+    if cap == search.width {
+        return widths;
+    }
+    let mut free = target - paths.iter().map(|c| search.estimate(c)).sum::<f64>();
+    for (i, c) in paths.iter().enumerate() {
+        let old = search.estimate(c);
+        let r = c
+            .pair
+            .iter()
+            .map(|&j| search.ground.vias[j].land / 2)
+            .max()
+            .unwrap_or(0);
+        let mut diff = free.abs();
+        for j in 1..=8 {
+            let width = search.width + (((cap - search.width) * j / 8) & !1);
+            let wider = Search {
+                width,
+                pair_keepout: if search.pair_keepout > 0 {
+                    2 * width
+                } else {
+                    0
+                },
+                ..*search
+            };
+            let loss = (free + old - wider.estimate(c)).abs();
+            if loss < diff
+                && leg_guard(&c.points, width, search.margin, r)
+                && wider.legal(&c.points, false)
+                && paths.iter().enumerate().all(|(n, prior)| {
+                    n == i
+                        || separated(
+                            &c.points,
+                            &prior.points,
+                            (width + widths[n]) / 2,
+                            search.margin,
+                        )
+                })
+            {
+                widths[i] = width;
+                diff = loss;
+            }
+        }
+        free -= Search {
+            width: widths[i],
+            ..*search
+        }
+        .estimate(c)
+            - old;
+    }
+    widths
+}
+
 fn propose(
     b: &Board,
     original: &[Run],
@@ -29,14 +86,18 @@ fn propose(
     history: &mut Vec<Value>,
 ) -> Res<(Run, Value)> {
     let k = &b.d.ground;
-    let width = b.width(k);
+    let fixed = b.d.rules.ground_fill_width_um;
+    let cap = fixed.unwrap_or_else(|| b.width(k));
+    let width =
+        b.d.rules
+            .ground_pour_pitch_um
+            .map_or(cap, |p| ((p.max(b.d.line) + 1) & !1).min(cap));
     let layer = b.n();
     require(
-        b.d.rules.power.is_some()
-            && b.d.rules.width_um.contains_key(k)
+        (fixed.is_some() || (b.d.rules.power.is_some() && b.d.rules.width_um.contains_key(k)))
             && b.proc.buildup == 0
-            && b.d.pairs.is_empty()
-            && b.d.coupled.is_empty()
+            && (b.d.rules.ground_pour_pitch_um.is_some()
+                || (b.d.pairs.is_empty() && b.d.coupled.is_empty()))
             && !b.d.locked.contains(k)
             && b.d.rules.clearance.is_empty()
             && b.d.probes.is_empty()
@@ -48,9 +109,11 @@ fn propose(
                 v.first == 1
                     && v.last == layer
                     && v.drill == Drill::Through
-                    && !v.filled
-                    && !v.vip
-                    && !v.capped
+                    && ((!v.filled && !v.vip && !v.capped)
+                        || (b.d.rules.ground_pour_pitch_um.is_some()
+                            && v.filled
+                            && v.vip
+                            && v.capped))
                     && v.nfp.is_empty()
                     && v.backdrill.is_none()
             }),
@@ -65,7 +128,9 @@ fn propose(
     let board_area = f64::from(b.d.size.0) * f64::from(b.d.size.1);
     let target = (fill[0] - fill[1]) * board_area;
     let search = Search {
-        pair_keepout: 0, // This variant rejects all coupled decks above.
+        // Keep the routed pair and its local field clear even if the
+        // inverse solver subsequently widens it or increases the pitch.
+        pair_keepout: if b.d.coupled.is_empty() { 0 } else { 2 * width },
         w: &world,
         layer,
         ground: &original[idx],
@@ -90,18 +155,28 @@ fn propose(
         let paths = search.select(pool, target);
         let mut trial = original.to_vec();
         let mut details = vec![];
-        for link in paths {
-            details
-                .push(json!({"anchors":link.names,"length_um":link.length,"points":link.points}));
-            trial[idx]
-                .lines
+        let widths = grow(&search, &paths, cap, target);
+        for (link, w) in paths.into_iter().zip(widths) {
+            let mut item =
+                json!({"anchors":link.names,"length_um":link.length,"points":link.points});
+            let r = &mut trial[idx];
+            if fixed.is_some() {
+                if cap != width {
+                    item["width_um"] = json!(w);
+                }
+                let begin = r.lines.len();
+                r.width_um
+                    .extend((begin..begin + link.points.len() - 1).map(|i| (i, w)));
+            }
+            details.push(item);
+            r.lines
                 .extend(link.points.windows(2).map(|p| (p[0], p[1], layer)));
         }
         let mut note = json!({"step_um":step,"max_path_um":max_path,"search":stats,
                    "retained":kept,"bridges":details.len()});
         if details.is_empty() {
             note["reason"] = json!("no clear bridge");
-        } else if let Err(e) = check(b, &trial, domain) {
+        } else if let Err(e) = audit(b, &trial, domain) {
             note["reason"] = json!(e);
         } else {
             let after = area::fills(&route::replay(b, &trial)?, 5, 0)?;
@@ -127,7 +202,32 @@ fn propose(
 
 pub(in crate::hdi) fn add(b: &Board, runs: &mut [Run], rules: &Value) -> V {
     let domain = |paths: &[Run]| fanout::check_bypass(b, paths, rules).map(|_| ());
-    check(b, runs, &domain)?;
+    install(b, runs, domain)
+}
+
+// A signal carrier has no high-current trunk prescription. Its ground
+// bridges may only join existing barrels, never replace a routed return.
+pub(in crate::hdi) fn on_carrier(b: &Board, runs: &mut [Run]) -> V {
+    require(
+        b.d.rules.ground_fill_width_um.is_some() && runs.iter().all(|r| r.width_um.is_empty()),
+        "fixed return policy",
+    )?;
+    install(b, runs, |_| Ok(()))
+}
+
+fn audit(b: &Board, runs: &[Run], domain: &impl Fn(&[Run]) -> Res<()>) -> Res<()> {
+    if b.d.rules.ground_fill_width_um.is_none() {
+        return check(b, runs, domain);
+    }
+    require(
+        b.d.rules.power.is_none() && b.verify(runs)?.is_empty(),
+        "return bridge open net",
+    )?;
+    domain(runs)
+}
+
+fn install(b: &Board, runs: &mut [Run], domain: impl Fn(&[Run]) -> Res<()>) -> V {
+    audit(b, runs, &domain)?;
     let idx = runs
         .iter()
         .position(|r| r.net == b.d.ground)

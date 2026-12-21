@@ -84,6 +84,15 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     let d = &b.d;
     let mut groups: Map<String, Vec<(Pt, i32)>> = Map::new();
     let pth = d.rules.pth_file_diameter;
+    let before_fill = pth == rules::PthDiameter::PlatedBeforeFill;
+    require(
+        !before_fill
+            || (d.rules.through_opening_um.is_none()
+                && b.fixed_barrels()
+                    .iter()
+                    .any(|(_, v)| v.vip && v.filled && v.capped)),
+        "E_CAM no component via for pre-fill inspection",
+    )?;
     let file_diameter = |v: &Via, component: bool| -> Res<i32> {
         if pth.tool() {
             return Ok(v.tool);
@@ -92,10 +101,9 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             v.drill == Drill::Through
                 && v.first == 1
                 && v.last == b.n()
-                && !v.vip
-                && !v.filled
-                && !v.capped,
-            "E_CAM finished PTH requires ordinary barrels",
+                && ((!v.vip && !v.filled && !v.capped)
+                    || (before_fill && component && v.vip && v.filled && v.capped)),
+            "E_CAM unqualified finished hole treatment",
         )?;
         Ok(if pth.finished(component) {
             v.finished
@@ -262,6 +270,28 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         "drill_table":table,
         "fixture":runs.iter().filter(|r|r.probe.is_some()).map(|r|(&r.net,r.probe)).collect::<Map<_,_>>()
     });
+    if before_fill {
+        complete["plated_bore_inspection"] = json!({
+            "units":"um","file_basis":"after_plating_before_fill",
+            "fixed_vias":b.fixed_barrels().iter().filter(|(_,v)| v.vip).count(),
+            "treatment":"resin_fill_planarize_copper_cap",
+            "routing_vias":"tented_both_sides","final_open_vip":false,
+            "supplier_approval":null});
+    }
+    if let Some(window) = d.rules.artwork_inspection {
+        let order = assembly::fine::order(
+            b,
+            complete["drill_table"]
+                .as_array()
+                .ok_or("missing drill table")?,
+        )?;
+        let mut instruction = window.drawing();
+        instruction["order"] = order;
+        complete["artwork_inspection"] = instruction;
+    }
+    if let Some(window) = d.rules.through_inspection {
+        complete["through_inspection"] = window.drawing();
+    }
     if let Some(gap) = d.rules.npth_clearance_um {
         complete["npth_clearance_um"] = json!(gap);
     }

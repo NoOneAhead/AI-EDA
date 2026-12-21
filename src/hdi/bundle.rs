@@ -32,7 +32,7 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
     answer["next"] = if let Some(folder) = out
         && matches!(
             answer["engine"].as_str(),
-            Some("ddr_controller" | "usb_uart")
+            Some("ddr_controller" | "usb_uart" | "ether_controller" | "bga_controller")
         ) {
         json!([
             "python",
@@ -348,6 +348,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             Some("bga_controller") => json!(["bga"]),
             Some("ddr_controller") => json!(["ddr", "bga"]),
             Some("buck_layout") => json!(["buck"]),
+            Some("ether_controller") if full["design"]["review"]["line_interface"].is_object() => {
+                json!(["ether/imports", "ether/buck", "ether/isolated"])
+            }
             Some("ether_controller") => json!(["ether/imports", "ether/buck"]),
             Some("phase_bridge") => json!([
                 "phase",
@@ -909,7 +912,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         return Ok(blocked);
     }
-    let (receipt, files, artwork, _) = compose(&req, &full)?;
+    let (receipt, files, artwork, live) = compose(&req, &full)?;
     let index = receipt.to_string();
     let digest = hash(&index);
     let mut answer = json!({"ok":true,"status":"review_only","engine":full["engine"],"written":out.is_some(),
@@ -1040,6 +1043,22 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             "checks":probes["checks"],"budget":probes["budget"],
             "drill_pressure_margin_um":probes["drill_pressure_audit"]["worst"]["pressure_margin_um"]});
         delivery(&mut answer, stored, out);
+    }
+    if req.op == "hardware_project" {
+        let rules = &live["board"]["rules"];
+        if rules.get("artwork_inspection").is_some() || rules.get("through_inspection").is_some() {
+            let stored = out.is_some() || answer["evidence"]["stored"] == true;
+            delivery(&mut answer, stored, out);
+            answer["independent_review"] = json!("UNKNOWN");
+            answer["fabrication"] = json!({"drawing":"cam/process.json",
+                 "registration": if rules.get("artwork_inspection").is_some() {
+                    "standard_tolerances_insufficient"
+                 }else{"special_tooling_required"},
+                 "requires":if rules.get("artwork_inspection").is_some(){
+                    json!(["IPC-6012F Class 3","fine_pitch_agreement","joint_inspection"])
+                 }else{json!(["xray_alignment","tight_panel_tooling","green_ldi"])},
+                 "joint_capability":"UNKNOWN","supplier_approval":null,"lot_inspected":null});
+        }
     }
     if let Some(check) = receipt.get("signal_check") {
         answer["signal_check"] = check.clone();

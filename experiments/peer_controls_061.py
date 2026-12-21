@@ -139,6 +139,13 @@ def project_control(folder, job, engine):
     actions = ()
     if args[2].get("engine") == "ddr_controller":
         actions = ((0, "next", "memory project actions"),)
+    if "fabrication" in args[1]:
+        if not actions:
+            actions = ((0, "next", "manufacturing drawing actions"),)
+        actions += ((0, "supplier_approval", "manufacturing drawing actions"),
+                    (0, "registration", "manufacturing drawing actions"),
+                    (0, "joint_capability", "manufacturing drawing actions"),
+                    (0, "requires", "manufacturing drawing actions"))
     if "BOM-accessories.csv" in args[2]["entries"]:
         actions = ((0, "next", "cable project actions"), (0, "required_cable", "cable project actions"))
     for frame, change, expected in (
@@ -157,6 +164,8 @@ def project_control(folder, job, engine):
         file = parse(obj["text"])
         if change == "written":
             file[change] = True
+        elif change in {"supplier_approval", "registration", "joint_capability", "requires"}:
+            file["fabrication"][change] = True
         elif change == "next":
             file["next"]["receipt_sha256"] = "0" * 64
         elif change == "elapsed_us":
@@ -186,7 +195,9 @@ def reopen_plan(pkg, idx):
             result=(dict(ok=True, board=d["board"], result=d, schematic=s), True),
             status=(dict(d, ok=True, holds=[]), True),
         )
-        if idx.get("engine") == "bga_controller" and "through_opening_um" in d["board"]["rules"]:
+        if idx.get("engine") == "bga_controller" and (
+            {"through_opening_um", "ground_fill_width_um"} & d["board"]["rules"].keys()
+        ):
             # Retain the real board, mask revision and routed copper. Empty approval
             # flags and deletion of the load case cannot authorize that revision.
             stripped = dict(d, ok=True, status="review_only", holds=[])

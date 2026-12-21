@@ -374,7 +374,7 @@ pub(super) fn arrange(
     }
     board["parts"] = json!(parts);
     if !g.windows.is_empty() {
-        board["rules"] = json!({"routing_keepout":g.windows});
+        board["rules"]["routing_keepout"] = json!(g.windows);
     }
     let mut summary = json!({"chosen":pose,"options":choices.len(),"bottom":parts.iter().filter(|p|p.bottom).count()});
     if corridor {

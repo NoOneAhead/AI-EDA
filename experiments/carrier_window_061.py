@@ -210,9 +210,14 @@ def grid_records(library, source):
           and source["selected"]["balls"] == m["ball_count"], "E_BALL_CARD")
     records = dict(book["parts"])
     check(m["mpn"] not in records, "E_BALL_DUPLICATE")
-    if (source.get("laminate") or {}).get("vendor") in OPEN_BOOKS:
-        process, digest = open_via_book(library, source, m)
-        design = process["design"]
+    vendor = (source.get("laminate") or {}).get("vendor")
+    if vendor in OPEN_BOOKS or vendor == "APTPCB":
+        if vendor == "APTPCB":
+            from heavy_stock import foil_design, FOIL_SHA256
+            design, digest = foil_design(source, library), FOIL_SHA256
+        else:
+            process, digest = open_via_book(library, source, m)
+            design = process["design"]
         m = deepcopy(m)
         m["package"]["lands"]["ball"]["mask"] = [design["ball_mask_um"]]*2
         m["package"]["source"].update(mask_revision=design["revision"], mask_card_sha256=digest)
@@ -483,7 +488,8 @@ def records_for(required, root, source):
     if source.get("source", {}).get("op") == "module_assembly":
         return catalog_records(required, library, expanded=True)
     if source.get("mode") == "ddr_controller":
-        return memory_records(library, source)
+        from fine_stock import periphery
+        return periphery(memory_records(library, source), root, source)
     if source.get("mode") == "ether_controller":
         return controller_records(required, root, source)
     if source.get("selected", {}).get("balls") is not None:
@@ -774,7 +780,7 @@ def placed_controller(b, geometry, records, positions, *, flush=False):
             check(card["origin"] == "center" and not pkg.get("overhang_um")
                   and not any(pkg.get("body_offset") or []), "E_CARD_ORIGIN", ref)
     check(edges.keys() == b["overhang"].keys() and not b["npth"]
-          and sorted(mounts) == sorted(b["mounts"]) and drills == geometry.get("mounts", {}),
+          and sorted(mounts) == sorted(b.get("mounts", [])) and drills == geometry.get("mounts", {}),
           "E_MOUNT_TABLE")
     # Edge origins and unplated bores were checked above. rb.model handles centred packages.
     basic = {k: dict(c, origin="center", npth_um=[]) for k,c in records.items()}
@@ -985,6 +991,10 @@ def package_data(d, geometry, root=".", source=None):
             ext = {a - b for a, b in zip(land["mask"], land["size"], strict=True)}
             check(len(ext) == 1, "E_MASK_SHAPE", key)
             delta = ext.pop()
+            if "peripheral_opening_um" in card and int(pin) != card["ep"]["pin"]:
+                m = card["peripheral_opening_um"]
+            if (source or {}).get("fine_stock") and land["rect"]:
+                m = max(m, 40)
             check(delta in (2 * m, 100) and delta >= 2 * m, "E_MASK_EXPANSION", key)
             if controller:
                 check(delta == 2 * m, "E_MIXED_MASK", key)
@@ -1308,7 +1318,7 @@ def slit_witness(a, b, copper):
     return None
 
 
-def ball_geometry(p, geo):
+def ball_geometry(p, geo, *, device_spacing=False):
     """Use exact centreline/radius offsets for the circular pads and drilled holes."""
     pads = p["pads"]
     balls = {k: v for k, v in p["shaped"].items() if v[1] == "round"}
@@ -1333,6 +1343,8 @@ def ball_geometry(p, geo):
             continue
         gap = separation - solids[a][1] - solids[b][1]
         nearest["green_pad_spacing_um"] = min(nearest.get("green_pad_spacing_um", gap), gap)
+        if device_spacing and a.rsplit(".", 1)[0] == b.rsplit(".", 1)[0]:
+            nearest["device_spacing_um"] = min(nearest.get("device_spacing_um", gap), gap)
         if pads[a][-1] != pads[b][-1]:
             key = "smd_smd_different_net_um"
             nearest[key] = min(nearest.get(key, gap), gap)
@@ -1378,7 +1390,7 @@ def measure(d, p, geo, masks):
     cavities = []
     cavity_radius = 87.5 if b["copper"] == [70, 70] else 63.5
     dimensions = []
-    ball = (ball_geometry(p, geo)
+    ball = (ball_geometry(p, geo, device_spacing=bool(b["rules"].get("ground_pour_pitch_um")))
             if any(v[1] == "round" for v in p.get("shaped", {}).values()) else {})
     if ball and b["rules"].get("pth_file_diameter") == "finished":
         ball["barrel_outside_ball_centres_um"] = perimeter_margin(p, geo)
@@ -1398,7 +1410,7 @@ def measure(d, p, geo, masks):
                         ((v["anti"] - v["land"]) / 2, i, net, b["planes"][str(i)])
                     )
                     drill_clear.append((v["anti"] - v["tool"]) / 2)
-        elif i in (1, n):
+        else:
             board = geo["metal"][i]
             for island in sh.get_parts(board):
                 for ring in island.interiors:
@@ -1441,7 +1453,7 @@ def measure(d, p, geo, masks):
                         if mark[5] is None and mark[4] in holes:
                             v = holes[mark[4]][0]
                             drill_clear.append(clear + (v["land"] - v["tool"]) / 2)
-                elif i in (1, n) and 1e-6 < clear < b["gap"] - 1e-6:
+                elif str(i) not in b["planes"] and 1e-6 < clear < b["gap"] - 1e-6:
                     if k not in unions:
                         unions[k] = sh.union_all(
                             [rb.geometry(cmd) for cmd, net in items if net == k]
@@ -1514,6 +1526,10 @@ def measure(d, p, geo, masks):
         open_slits=slits,
         cavities=cavities,
         min_edge_um=min_edge,
+        **(dict(ball_expansions_um=sorted({p["pads"][k][4] for k,v in p["shaped"].items() if v[1]=="round"}),
+                other_expansions_um=sorted({v[4] for k,v in p["pads"].items() if k not in p["shaped"] or p["shaped"][k][1]!="round"}
+                        | {(c["opening_um"]-c["copper_um"])/2 for c in d["contacts"]}))
+           if b["rules"].get("ground_pour_pitch_um") else {}),
         mask_expansions_um=sorted(
             {x[4] for x in p["pads"].values()}
             | {(c["opening_um"] - c["copper_um"]) / 2 for c in d["contacts"]}
@@ -1951,9 +1967,15 @@ def eight_layer(d, source, root):
 
 def declaration(d, source, root):
     b = d["board"]
+    if "fine_stock" in source or "ground_pour_pitch_um" in b["rules"]:
+        from fine_stock import declaration as fine_declaration
+        return fine_declaration(d, source, root)
     if b["process"] == "ML23" and len(b["copper"]) == 8:
         flags = {"plane_fanout","plane_web_um","mask_dam_um","through_opening_um"}
         vendor = (source.get("laminate") or {}).get("vendor")
+        if vendor == "APTPCB" or "ground_fill_width_um" in b["rules"]:
+            from heavy_stock import foil_declaration
+            return foil_declaration(d, source, root)
         check(bool(flags.intersection(b["rules"])) == (vendor in OPEN_BOOKS)
               and (vendor == BASIC or "pth_file_diameter" not in b["rules"]), "E_OPEN_VIA_POLICY")
     if (len(b["copper"]) == 4 and b["process"] == "ML23" and max(b["copper"]) > 35
@@ -2225,11 +2247,23 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None, s
         risks.append("ENCLOSED_SAME_NET_CAVITY")
     if not profile:
         risks.append("NO_REFERENCED_BUILDUP")
-    elif (n == 6 and b["process"] == "ML") or (n == 4 and "screen" in profile):
+    elif "fine_screen" in profile:
+        from fine_stock import margins as fine_margins
+        fine_margins(d,profile,details,info,thermal,policy,ordinary,stressed,failed,risks,tol,package,public)
+    elif (n == 6 and b["process"] == "ML") or (n in (4, 8) and "screen" in profile):
         from heavy_stock import margins as heavy_margins
 
         heavy_margins(b, profile, details, info, thermal, policy, ordinary, stressed,
                       failed, risks, tol)
+        if n == 8:
+            if package is None or "through_inspection" not in b["rules"]:
+                risks.extend(["UNVERIFIED_PLATING_AND_POSITION", "UNVERIFIED_MASK_REGISTRATION"])
+            else:
+                from heavy_stock import receiving_window
+
+                # Includes an independent, re-read CAM instruction. A library
+                # default alone cannot establish the limits for this revision.
+                receiving_window(b, profile, details, policy, ordinary, failed, tol)
     elif n == 8 and profile["stock"]["vendor"] in OPEN_BOOKS:
         open_via_margins(b, profile, details, info, policy, ordinary, stressed, risks)
         if "minimum_bore_um" in ordinary:
@@ -2534,8 +2568,25 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     widths = rule.get("width_um", {})
     power = rule.get("power")
     ceiling = (power or {}).get("spread_max_um", 0)
+    ground_width = rule.get("ground_fill_width_um")
+    if ground_width is not None:
+        check(not power and not widths and type(ground_width) is int and b["line"] <= ground_width <= 1600
+              and ground_width % 2 == 0 and b["ground"] in b["planes"].values()
+              and b["ground"] not in b["locked"]
+              and not any(b["ground"] in p["nets"] for p in b.get("coupled", [])),
+              "E_GROUND_WIDTH")
     for r in d["routes"]:
-        for width in r.get("width_um", {}).values():
+        for j, width in r.get("width_um", {}).items():
+            if ground_width is not None:
+                check(j.isdecimal() and j == str(int(j)) and int(j) < len(r["lines"]), "E_LOCAL_WIDTH")
+                l = r["lines"][int(j)][2]
+                check(r["net"] == b["ground"] and 1 < l <= len(b["copper"])
+                      and str(l) not in b["planes"] and type(width) is int and width % 2 == 0
+                      and (width == ground_width or (l == len(b["copper"])
+                           and type(rule.get("ground_pour_pitch_um")) is int
+                           and max(rule["ground_pour_pitch_um"], b["line"]) <= width < ground_width)),
+                      "E_LOCAL_WIDTH", r["net"])
+                continue
             check(
                 power
                 and r["net"] in widths

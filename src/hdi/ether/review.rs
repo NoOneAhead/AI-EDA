@@ -58,7 +58,7 @@ pub(super) fn binding(
         }
     }
     require(
-        pth == 10 && vip == 9,
+        pth == (if s.i["isolated"].is_object() { 0 } else { 10 }) && vip == 9,
         "jack PTH or PHY thermal array omitted",
     )?;
     require(
@@ -97,7 +97,7 @@ pub(super) fn run(q: &Request, s: &System, req: &Value, lib: &Value, p: &Value) 
     let adc = analog(q, s)?;
     let clocks = timing(q, s)?;
     let vbus = presence(q, s)?;
-    Ok(json!({
+    let mut report = json!({
         "adc":adc,"power":{"branches":p["branches"],"source_digest":p["book_sha256"],"part_sha256":p["sha256"],
         "scope":"0.2 A and 1 A are planning allowances for V5 and V33. Passive feed terminals identify DC paths only. No transient qualification, sequencing, load, surge, reverse polarity, DC bias, thermal or current-density closure. Buck MLCC height uses a 3000 um planning envelope where the manufacturer value is missing."},
         "clocks":clocks,"vbus_present":vbus,
@@ -105,7 +105,17 @@ pub(super) fn run(q: &Request, s: &System, req: &Value, lib: &Value, p: &Value) 
         "link_constraints":{"eth_ohm":q.ether_ohm,"usb_ohm":q.usb_ohm,"fraction":q.tolerance,"pairs":req["board"]["coupled"],"status":"engineering length budgets only, impedance and continuity not assessed"},
         "evidence":["STM32F469xx DS11189 Rev 8 pp.28–29,89–93,134,150,155–162","ST AN4879 VBUS sensing detection, simple resistor divider","LAN8742A RMII REF_CLK IN and strap tables","component source references and signed local library snapshots"],
         "limits":"Assembly and schematic checks only. No measured data. ESD placement and discharge paths, magnetics isolation, PHY bias, clocks, analog response, package height and upstream power protection require review."
-    }))
+    });
+    if s.i["isolated"].is_object() {
+        report["line_interface"] = s.i["isolated"].clone();
+        report["ports"]["JETH"] = json!(
+            "Vertical 8P8C, pins 3/6 TX +/-, 1/2 RX +/-, crossover with HP Auto-MDIX, unshielded, no PoE. Board isolation unverified."
+        );
+        report["ports"]["JCH"] = json!(
+            "Both contacts to chassis, separate from signal return. Check bonding, surge and isolation."
+        );
+    }
+    Ok(report)
 }
 
 fn timing(q: &Request, s: &System) -> V {

@@ -324,6 +324,10 @@ fn assemble(q: &Value, corridor: bool) -> V {
         return Ok(ans);
     }
     let mut board = bus::board(&design, &r)?;
+    let mut seed = json!({"dielectric":board["dielectric"],"copper":board["copper"]});
+    if corridor && let Some(stock) = assembly::fine::install(&mut board, true)? {
+        ans["fine_stock"] = stock;
+    }
     // Keep the original component keepout even when a closer ground
     // return is requested. Bind the new limits before choosing route layers.
     let tightened = (!r.coupled.is_empty())
@@ -337,6 +341,9 @@ fn assemble(q: &Value, corridor: bool) -> V {
         &lib,
         &b.interfaces["mpu"]["limits"],
     )?;
+    if ans.get("fine_stock").is_some() {
+        assembly::fine::finalize(&mut board, &ans["fine_stock"], &mut seed)?;
+    }
     if let Some(pairs) = tightened {
         board["coupled"] = pairs;
     }
@@ -368,6 +375,9 @@ fn assemble(q: &Value, corridor: bool) -> V {
             json!({"op":"solve","solver":"bus","board":board,"detail":true,"board_limit":1500000});
         if let Some((control, change)) = layers {
             hardware::routing(&compiled, &mut ans["request"], control)?;
+            if ans["fine_stock"].is_object() {
+                ans["request"]["bus_seed_stack"] = seed;
+            }
             if let Some(plan) = change {
                 ans["layer_assignment"] = plan;
             }

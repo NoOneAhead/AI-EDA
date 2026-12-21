@@ -196,6 +196,63 @@ def through_openings(d, *, leads=None):
     return windows
 
 
+def artwork_check(spec, board, leads=False, fixed=False):
+    """Accept the exact procurement instruction, never impute measurements or supplier approval."""
+    rules = board.get("rules", {})
+    if "artwork_inspection" not in rules:
+        check("artwork_inspection" not in spec and "artwork_source" not in rules, "E_CAM_ARTWORK")
+        return
+    # Reconstruct the inspection schedule from the actual drill ledger.
+    # M09 will also require exact stock and service data from its own
+    # pinned reference. No directory is inferred from a caller's input.
+    source=rules.get("artwork_source")
+    art=spec.get("artwork_inspection")
+    check(isinstance(source,dict) and isinstance(art,dict) and isinstance(art.get("order"),dict),
+          "E_CAM_ARTWORK")
+    order=art["order"]
+    row=order.get("laminate")
+    check(isinstance(row,dict) and row.get("entry")==source.get("entry")
+          and row.get("qualified") is False
+          and row.get("copper_um")==board["copper"] and row.get("dielectric_um")==board["dielectric"]
+          and isinstance(spec.get("drill_table"),list), "E_CAM_ARTWORK")
+    from fine_stock import CLASS3_SERVICE
+    holes=spec["drill_table"]
+    vip=sum(x["hole"]["vip"] is True for x in holes)
+    layers=len(board["copper"])
+    # The table has only integer, boolean, string, array and null leaves.
+    digest=sha(json.dumps(holes,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())
+    coverage=dict(drill_table_sha256=digest, bore_count=len(holes), before_cap=vip,
+                  before_tent=len(holes)-vip,annulus_layer_sites=len(holes)*layers,mask_faces=[1,layers],
+                  reject_missing_site=True, include_all_test_contacts=True,
+                  common_mask_shift_um=spec["policy"]["registration"],copper_edge_um=spec["policy"]["etch"])
+    expected = dict(
+        order=dict(stock=source,laminate=row,service=CLASS3_SERVICE,coverage=coverage),
+        limits=rules["artwork_inspection"], scope="customer_acceptance_drawing",
+        finish="ENIG", color="green", diameter="plated_before_tent_or_fill",
+        reduce_finished_vias=False,
+        procurement=dict(performance_reference="IPC-6012F",class_requested=3,criteria=["3.4.2","3.6.2.9","3.7.1"],
+                         compliance_claimed=False,performance_conformance_required=True,standard_service_substitution=False,
+                         mask_class="IPC-SM-840 H",agreement_required_below_pitch_um=650,
+                         fine_pitch_encroachment_um=0,acceptance_on_actual_edges=True,
+                         require_signed_drawing_before_build=True,require_as_built_report=True,
+                         allow_local_annular_loss=False,allow_mask_encroachment=False,
+                         allow_exposed_foreign_copper=False,allow_missing_web=False,
+                         inspect_mask_to_copper_both_faces=True,check_before_fill=True,
+                         reject_if_uncertainty_crosses_limit=True),
+        ring="Worst tool and plated edge to actual pad edge at every layer. Include hole growth, eccentricity, registration, etch and metrology in one radial loss.",
+        mask="Inspect actual openings against exposed pads, test contacts and foreign copper on both faces. No encroachment, extra exposure or removed webs. Count registration, edge variation and metrology together.",
+        inspect=["tool_and_datum_log","layer_overlay_each_hole","bore_and_wall_before_fill",
+                 "cross_section","copper_aoi","mask_aoi_both_faces","electrical_test"],
+        hold=["supplier_review", "fine_pitch_agreement", "combined_registration", "incoming_inspection"],
+        standard_tolerances_sufficient=False, acceptance_required=True, supplier_approval=None,
+        lot_measurement=None, production_release=False,
+    )
+    check(not leads and not through_opening(board) and "through_inspection" not in rules
+          and rules.get("pth_file_diameter") == ("plated_before_fill" if fixed else "finished")
+          and json.dumps(spec.get("artwork_inspection"), sort_keys=True) == json.dumps(expected, sort_keys=True),
+          "E_CAM_ARTWORK")
+
+
 def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), process="ML23"):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
@@ -208,17 +265,40 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
         and spec["policy"]["evidence"]["qualified"] is False,
         "E_REVIEW",
     )
+    artwork_check(spec, board, leads, fixed)
+    if "through_inspection" in board.get("rules", {}):
+        expected = dict(limits=board["rules"]["through_inspection"], scope="routed_covered_through",
+                        finish="ENIG", diameter="finished", diameter_reduction=False,
+                        inspection=["xray_layer_targets", "tool_log", "finished_bore", "microsection",
+                                    "copper_annulus_each_layer", "mask_aoi_both_faces"],
+                        factory_acceptance=None, production_release=False)
+        check(not leads and not fixed and not through_opening(board)
+              and board["rules"].get("pth_file_diameter") == "finished"
+              and json.dumps(spec.get("through_inspection"), sort_keys=True)
+              == json.dumps(expected, sort_keys=True), "E_CAM_INSPECTION")
+    else:
+        check("through_inspection" not in spec, "E_CAM_INSPECTION")
     start = ("inner layers / lamination / mechanical / plating" if n > 2
              else "double-sided core / mechanical / plating / etch")
     if fixed:
-        check(n > 2 and leads, "E_SCOPE_MIXED_FINISH")
+        check(n > 2, "E_SCOPE_MIXED_FINISH")
+        if not leads:
+            # A filled thermal pad is still a component barrel on an SMT board.
+            # Exclude any unowned or disguised component openings.
+            owners = {at: pin for at,(pin,_) in fixed.items()}
+            attributed = [r for r in spec["drill_table"]
+                          if "component_terminal" in r or "assembly" in r]
+            check(len(attributed) == len(owners)
+                  and {tuple(r["hole"]["at"]): r.get("component_terminal") for r in attributed}
+                  == owners and all(r.get("assembly") == "filled_capped" for r in attributed),
+                  "E_SCOPE_MIXED_FINISH")
         start += " / fill and cap component VIP"
     # Separate mechanical NPTH require per-row finishes, even on SMT-only boards.
     npth_clearance(board, spec)
     opening = through_opening(board)
     dam = board.get("rules", {}).get("mask_dam_um", spec["policy"]["mask_bridge"])
     check(type(dam) is int and spec["policy"]["mask_bridge"] <= dam <= 5000, "E_MASK_RULE")
-    by_row = bool(leads or board.get("mounts") or opening)
+    by_row = bool(leads or fixed or board.get("mounts") or opening)
     mask = "mask per drill_table" if by_row else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
           and spec["mechanical"] == ("see mechanical_finish and drill_table"
@@ -486,17 +566,31 @@ def outline(files, b):
 
 
 def drill_basis(b, spec, fixed):
-    """Only ordinary, full-stack mechanical PTH can use finished sizes."""
+    """Recover bore semantics separately from plating, fill, mask and final openness."""
     p = spec["policy"]
     basis = b.get("rules", {}).get("pth_file_diameter", "tool")
     check((basis == "tool" and "pth_file_diameter" not in spec)
           or (basis in ("finished", "finished_leads") and spec.get("pth_file_diameter") == basis
-              and not p.get("buildup") and b.get("through_um") and not fixed),
-          "E_DRILL_BASIS")
+              and not p.get("buildup") and b.get("through_um") and not fixed)
+          or (basis == "plated_before_fill" and spec.get("pth_file_diameter") == basis
+              and fixed and not p.get("buildup") and b.get("through_um")
+              and not b["rules"].get("through_opening_um")), "E_DRILL_BASIS")
+    if basis == "plated_before_fill":
+        prescribed = dict(units="um", file_basis="after_plating_before_fill",
+                          fixed_vias=len(fixed), treatment="resin_fill_planarize_copper_cap",
+                          routing_vias="tented_both_sides", final_open_vip=False, supplier_approval=None)
+        check(json.dumps(spec.get("plated_bore_inspection"), sort_keys=True, allow_nan=False)
+              == json.dumps(prescribed, sort_keys=True), "E_BORE_INSPECTION")
+        check({tuple(x["hole"]["at"]) for x in spec["drill_table"] if x["hole"].get("vip")} == fixed.keys(),
+              "E_BORE_COORDINATES")
+    else:
+        check("plated_bore_inspection" not in spec, "E_BORE_INSPECTION")
     return basis
 
 
 def drill_value(hole, basis, lead):
+    if basis == "plated_before_fill":
+        return hole["finished"]
     if basis == "finished_leads":
         return hole["finished" if lead else "tool"]
     return hole[basis]
@@ -560,7 +654,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
             if opening:
                 check(type(entry.get("mask_opening_um")) is int
                       and entry["mask_opening_um"] == opening, "E_VIA_OPENING", at)
-            if opening or leads or b.get("mounts"):
+            if opening or leads or fixed or b.get("mounts"):
                 finish = "open_both_sides" if opening else "tented_both_sides"
                 check(entry.get("finish") == finish
                       and not {"component_terminal", "assembly"}.intersection(entry),

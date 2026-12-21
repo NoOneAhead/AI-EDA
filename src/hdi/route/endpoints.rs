@@ -20,6 +20,8 @@ struct Meter {
     array_radius: Map<String, i32>,
     held: Map<String, usize>,
     shared: Map<usize, Pt>,
+    perimeter_fans: bool,
+    protect_supplies: bool,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -276,7 +278,9 @@ fn reserve_seeded(
         && b.d.rules.pair_width_um.is_empty()
         && b.barrels(&[]).next().is_none();
     let sharing = cold && !b.d.rules.plane_fanout.is_empty();
-    let outside = if cold && b.d.rules.through_opening_um.is_some() {
+    // A covered via is still a physical annulus. Let the square-grid
+    // geometry, not the presence of a mask opening, decide if it fits.
+    let outside = if cold && b.pins.iter().any(|p| p.array) {
         lattice::reserve(b, m)?
     } else {
         None
@@ -335,6 +339,7 @@ fn reserve_seeded(
     }
     let mut outer = Set::new();
     if staggered {
+        m.perimeter_fans = true;
         ids.sort_by_key(|&i| {
             let p = &b.pins[i];
             (!p.array, b.plane(&p.net).is_some(), depth(b, p, p.at))
@@ -734,6 +739,32 @@ fn trunk_tap(b: &Board, m: &Meter, fans: &Map<usize, Run>, k: &str, i: usize) ->
     })
 }
 
+/// An escape must end at its own barrel. Even though a same-net contact
+/// is legal in the copper DRC, routing back along the escape or crossing
+/// it before that barrel gives the ball two possible first barrels.
+fn crosses_escape(escape: &Run, path: &Run) -> bool {
+    let Some(via) = escape.vias.last() else {
+        return false;
+    };
+    let exit = via.at;
+    let direction = |p: Pt| {
+        let d = p.minus(exit);
+        (d.0.signum(), d.1.signum())
+    };
+    path.lines.iter().any(|&(a, z, l)| {
+        escape.lines.iter().any(|&(p, q, m)| {
+            if l != m {
+                return false;
+            }
+            if [p, q].contains(&exit) && [a, z].contains(&exit) {
+                return direction(if p == exit { q } else { p })
+                    == direction(if a == exit { z } else { a });
+            }
+            Shape::stroke(p, q, 0).touches(Shape::stroke(a, z, 0))
+        })
+    })
+}
+
 type Obstacles = Map<String, Map<String, usize>>;
 fn trunks(
     b: &Board,
@@ -745,6 +776,9 @@ fn trunks(
     focus: bool,
 ) -> Res<(Vec<Run>, Obstacles)> {
     let mut w = build(b, &runs, fans)?;
+    if m.protect_supplies {
+        bus::taps::protect(&mut w, m)?;
+    }
     let mut obstacles = Obstacles::new();
     // Only terminals with complete, verified mechanical taps are routable.
     let mut order = b
@@ -962,6 +996,12 @@ fn trunks(
                     );
                     m.spend(k, quota - remaining);
                     if let Some(r) = result {
+                        if m.perimeter_fans
+                            && v.iter()
+                                .any(|i| b.pins[*i].array && crosses_escape(&fans[i], &r))
+                        {
+                            continue;
+                        }
                         if !b.d.coupled.is_empty() && !b.d.pairs.is_empty() && v.len() == 2 {
                             let mut trial = route.clone();
                             trial.lines.extend(&r.lines);
@@ -1073,6 +1113,8 @@ fn engine(
         array_radius: Map::new(),
         held: Map::new(),
         shared: Map::new(),
+        perimeter_fans: false,
+        protect_supplies: false,
         channel: false,
         mixed: false,
         bin_um: None,
@@ -1235,4 +1277,39 @@ fn engine(
         },
         diagnostic: json!({"method":"fixed","perimeter":m.perimeter,"access":access,"remaining":m.cap-m.work,"work":m.spent,"rounds":rounds,"denied":denied}),
     })
+}
+
+#[cfg(test)]
+mod escape_tests {
+    use super::*;
+
+    #[test]
+    fn first_barrel_cannot_be_bypassed_or_retraced() {
+        let p = Pt(1000, 2000);
+        let z = Pt(2000, 2000);
+        let escape = Run {
+            lines: vec![(p, z, 1)],
+            vias: parse(
+                &json!([{"at":z,"tool":240,"finished":200,"first":1,"last":6,
+                               "plate":20,"land":400,"anti":650,"drill":"through"}]),
+            )
+            .unwrap(),
+            ..Run::default()
+        };
+        let blocked = |a, b, layer| {
+            crosses_escape(
+                &escape,
+                &Run {
+                    lines: vec![(a, b, layer)],
+                    ..Run::default()
+                },
+            )
+        };
+        assert!(blocked(Pt(1500, 1700), Pt(1500, 2400), 1));
+        assert!(blocked(Pt(1500, 2000), z, 1));
+        assert!(blocked(z, p, 1));
+        assert!(!blocked(z, Pt(2400, 2000), 1));
+        assert!(!blocked(Pt(2000, 1300), z, 1));
+        assert!(!blocked(Pt(1500, 1700), Pt(1500, 2400), 6));
+    }
 }
