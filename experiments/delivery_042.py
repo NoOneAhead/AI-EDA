@@ -229,6 +229,14 @@ def footprint(raw):
             (side * half(span), side * half((2 * i + 1 - n // 2) * pitch), w, h, 0)
             for side in (-1, 1) for i in range(n // 2)
         ]
+    if kind == "sot" and args[0] == 3:
+        # The double-lead side straddles the origin. Pad 3 is centred
+        # on the opposite side. Pitch is the distance between 1 and 2.
+        require(len(args) == 5 and min(args) > 0, "GEOMETRY", raw, "UNSUPPORTED")
+        _, pitch, span, w, h = args
+        x, y = half(span), half(pitch)
+        require(span > w and pitch > h, "GEOMETRY", raw, "UNSUPPORTED")
+        return [(-x, y, w, h, 0), (-x, -y, w, h, 0), (x, 0, w, h, 0)]
     if kind == "sot" and args[0] == 5:
         _, pitch, span, w, h = args
         return [

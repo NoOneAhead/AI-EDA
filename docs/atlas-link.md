@@ -4,7 +4,9 @@
 
 ## 直接复验
 
-[5 份标准输入](../output/atlas-link/requests) 可分别送给同一开发程序。只生成新板和独立复核时不需要 Atlas。本次使用 Windows、锁定的 Rust 依赖、Python 3.13 和项目已有的独立审图环境。运行目录是仓库根目录。请使用空的输出目录。
+[联合复验](atlas-sensing.md) 在同一会话中验证后续的厚铜与检测板声明，并补齐标准输入。下文保留最初的五板数据。
+
+[标准输入](../output/atlas-link/requests) 可分别送给同一开发程序。只生成新板和独立复核时不需要 Atlas。本次使用 Windows、锁定的 Rust 依赖、Python 3.13 和项目已有的独立审图环境。运行目录是仓库根目录。请使用空的输出目录。
 
 ```powershell
 $env:CARGO_PROFILE_RELEASE_LTO='false'

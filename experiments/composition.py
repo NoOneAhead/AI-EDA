@@ -2013,7 +2013,8 @@ def main():
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
     parser.add_argument("--atlas", type=Path, help="local OpenHardwareAtlas checkout for the pinned MCP experiment")
-    parser.add_argument("--atlas-input", type=Path, help="folder containing platform.json and selection.json")
+    parser.add_argument("--atlas-input", type=Path, action="append",
+                        help="folder with platform.json and selection.json. Repeat to share one verified snapshot")
     parser.add_argument("--atlas-python", type=Path, help="interpreter with Atlas MCP dependencies")
     parser.add_argument("--two-layer", action="store_true", help="run the two-layer development matrix with --modules")
     parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and edits, or use --with-can for ADC and two interfaces")
@@ -2059,7 +2060,7 @@ def main():
 
         return atlas_review.experiment(
             sys.modules[__name__], args.exe.resolve(), args.out, args.atlas,
-            args.atlas_input or Path("examples/composition/atlas"),
+            args.atlas_input or [Path("examples/composition/atlas")],
             args.atlas_python.resolve() if args.atlas_python else None,
         )
     if args.atlas_input or args.atlas_python:

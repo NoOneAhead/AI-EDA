@@ -1,11 +1,14 @@
 """Independent source-to-output checks and reproducible Atlas composition experiments."""
 
 from copy import deepcopy
+from decimal import Decimal
+import module_readback
 import csv
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
-from common_024 import read, run, save, sha
+from common_024 import enc, read, run, save, sha
 import atlas_link as link
 import module_trials as trials
 import hardware_037
@@ -17,6 +20,22 @@ def read_table(path):
     by_ref = {row["ref"]: row for row in rows}
     assert len(by_ref) == len(rows)
     return by_ref
+
+
+def part_value(mpn, unit):
+    """Read the marked value from the sealed BOM part, independently of projection."""
+    part, _ = module_readback.device(mpn)
+    assert len(part["pins"]) == 2 and all(
+        pin["role"] == "passive" for pin in part["pins"]
+    )
+    text = part["parameters"]["value"]
+    assert text.endswith("F") == (unit == "farad")
+    assert part["package"].startswith("C" if unit == "farad" else "R")
+    text = text.removesuffix("F")
+    for prefix, power in (("k", 3), ("M", 6), ("u", -6), ("n", -9), ("p", -12)):
+        if text.endswith(prefix):
+            return Decimal(text[:-1]) * Decimal(10) ** power
+    return Decimal(text)
 
 
 def check_projection(spec, case, cards, folder, claims):
@@ -59,6 +78,8 @@ def check_projection(spec, case, cards, folder, claims):
     # connector mapping is not a claim that the original part survived.
     expected = []
     origins = {}
+    internal = set()
+    isolated = set()
     base = spec.get("derived", {}).get(case, {}).get("from", case)
     for key in spec["cases"][base]:
         choice = spec["choices"][key]
@@ -78,15 +99,74 @@ def check_projection(spec, case, cards, folder, claims):
             card["part"]["mpn"] == src["mpn"]
             and card["part"]["footprint"] == src["footprint"]
         )
-        assert all(row["witness"] == "same_group" for row in card["ports"].values())
         geom = card["geometry"]
+        nc = set(src.get("nc_pins", []))
+        assert set(src["pins"]) == card["ports"].keys() and nc <= card["ports"].keys()
+        for pad, row in card["ports"].items():
+            if pad in nc:
+                assert row["witness"] == "declared_nc" and row["net"] not in src["bind"]
+                g = geom["selected"][row["net"]]
+                assert (
+                    geom["state"] == "read"
+                    and g["tracks"]["count"] == g["via_drills"]["count"] == 0
+                )
+            else:
+                assert row["witness"] == "same_group" and row["net"] in src["bind"]
         files = {k: origin[k]["sha256"] for k in ("board", "schematic")}
         files["project"] = geom["project"]["sha256"]
         assert files == src["files_sha256"] and geom["project"]["state"] == "read"
         assert geom["board"]["tracks"]["min_um"] >= board["line"]
         origins[alias] = files
+        if "series" in choice:
+            (branch,) = [r for r in card["branches"] if r["ref"] == choice["branch"]]
+            assert branch["witness"] == "same_group" and not branch.get("holds")
+            assert branch["value"] == branch["schematic"]["value"] and choice["change"]
+            rows = choice["series"]
+            joints = choice["junctions"]
+            resistance = Decimal(0)
+            for i, row in enumerate(rows):
+                designator = row["id"]
+                actual = bom[designator]["part"]
+                assert actual == row["mpn"]
+                resistance += part_value(actual, "ohm")
+                left = src["bind"][branch["pads"]["1"]] if i == 0 else joints[i - 1]
+                right = (
+                    src["bind"][branch["pads"]["2"]]
+                    if i == len(rows) - 1
+                    else joints[i]
+                )
+                if i:
+                    assert set(graph["nets"][left]) == {
+                        rows[i - 1]["id"] + ".2",
+                        designator + ".1",
+                    }
+                    assert left not in internal
+                    internal.add(left)
+                expected.append(
+                    (alias, branch["ref"], designator, {"1": left, "2": right})
+                )
+            assert resistance == Decimal(branch["ohm"]) and len(joints) == len(rows) - 1
+            continue
         if "branch" in choice:
             refs = [(choice["branch"], choice["id"])]
+        elif "id" in choice:
+            target = choice["id"]
+            actual = bom[target]["part"]
+            if choice.get("equivalent"):
+                part = card["part"]
+                (unit,) = [x for x in ("ohm", "farad") if x in part]
+                assert part["value"] == part["schematic"]["value"] and choice["change"]
+                assert actual == spec["catalog"][unit][part[unit]]
+                assert part_value(actual, unit) == Decimal(part[unit])
+            else:
+                assert actual == src["mpn"]
+            pins = {
+                p: ("-" if p in nc else src["bind"][r["net"]])
+                for p, r in card["ports"].items()
+            }
+            assert set(pins) == {p for ref, p in sheet if ref == target}
+            expected.append((alias, src["ref"], target, pins))
+            continue
         else:
             dest = choice.get("extend") or choice["instance"]["id"]
             target = choice.get("target", dest + "_" + choice["part"])
@@ -96,7 +176,7 @@ def check_projection(spec, case, cards, folder, claims):
                     ref for ref, row in bom.items() if row["part"] == src["mpn"]
                 ]
             pins = {
-                pin: src["bind"][port["net"]]
+                pin: ("-" if pin in nc else src["bind"][port["net"]])
                 for pin, port in card["ports"].items()
                 if not names or src["bind"][port["net"]] in names
             }
@@ -119,6 +199,7 @@ def check_projection(spec, case, cards, folder, claims):
             assert branch["value"] == branch["schematic"]["value"]
             (unit,) = [k for k in ("ohm", "farad") if k in branch]
             assert bom[target]["part"] == spec["catalog"][unit][branch[unit]]
+            assert part_value(bom[target]["part"], unit) == Decimal(branch[unit])
             pins = {k: src["bind"][v] for k, v in branch["pads"].items()}
             # These are verified non-polar R/C parts. Only a local
             # equivalent may exchange the two terminal numbers.
@@ -138,6 +219,19 @@ def check_projection(spec, case, cards, folder, claims):
         for pad, name in pins.items():
             assert (target, pad) not in seen
             seen.add((target, pad))
+            if name == "-":
+                contact = sheet[target, pad]
+                assert (
+                    contact["kind"] == "NC"
+                    and contact["role"] == "nc"
+                    and contact["net"] == ""
+                )
+                assert (
+                    target + "." + pad not in flat
+                    and pad not in positions[target]["bind"]
+                )
+                isolated.add((target, pad))
+                continue
             assert (
                 positions[target]["bind"][pad]
                 == flat[target + "." + pad]
@@ -147,6 +241,9 @@ def check_projection(spec, case, cards, folder, claims):
     return dict(
         sources=origins,
         verified_terminals=len(seen),
+        source_pins=len(seen) - 2 * len(internal),
+        isolated_pins=sorted(".".join(pair) for pair in isolated),
+        series_junctions=sorted(internal),
         board_terminals=len(sheet),
         parts=len(bom),
         nets=len(graph["nets"]),
@@ -183,7 +280,7 @@ def difference(left, right):
     )
 
 
-def denials(exe, spec, cards, queries):
+def denials(exe, spec, cards, queries, *, wire=None):
     request = queries[spec["shift"]["from"]][0]
     rejected = {}
     ref = spec["reject"]["against"]
@@ -197,7 +294,16 @@ def denials(exe, spec, cards, queries):
         else:
             raise AssertionError(key)
 
-    reject("same_value_other_mpn", cards["negative"])
+    actual = spec["reject"].get("name", "same_value_other_mpn")
+    reject(actual, cards["negative"])
+    if reason := spec["reject"].get("reason"):
+        assert reason == rejected[actual]
+    if choice.get("nc_pins"):
+        corrupted = deepcopy(cards[ref])
+        p = choice["nc_pins"][0]
+        net = corrupted["ports"][p]["net"]
+        corrupted["geometry"]["selected"][net]["tracks"]["count"] = 1
+        reject("wired_nc", corrupted)
     for label, field in [("unresolved", "unresolved"), ("split", "different")]:
         corrupted = deepcopy(cards[ref])
         next(iter(corrupted["ports"].values()))["witness"] = field
@@ -227,8 +333,42 @@ def denials(exe, spec, cards, queries):
     corrupted["part"]["holds"] = ["dnp"]
     reject("not_fitted", corrupted)
 
+    for key, row in spec["choices"].items():
+        if "series" not in row:
+            continue
+        alias = row["source"]
+        branch, ends = link.branch_data(
+            spec["sources"][alias], cards[alias], row["branch"]
+        )
+        changed = deepcopy(branch)
+        changed["ohm"] = str(Decimal(changed["ohm"]) + 1)
+        try:
+            link.series_parts(row, changed, ends)
+        except link.Refused as err:
+            assert str(err) == "different series resistance"
+            rejected[key + "_nominal"] = str(err)
+        else:
+            raise AssertionError("series value")
+        name = next(n for n, keys in spec["cases"].items() if key in keys)
+        bad = deepcopy(queries[name][0])
+        bad["brief"]["instances"].append(
+            dict(id="extra", bind={"1": row["junctions"][0]})
+        )
+        try:
+            link.verify_junctions(spec, name, bad)
+        except link.Refused as err:
+            assert str(err) == "loaded series junction"
+            rejected[key + "_tap"] = str(err)
+        else:
+            raise AssertionError("series tap")
     # Exercise the solver independently of the projection filters.
-    for key in ("reused_pin", "unmet_line_rule", "bad_driver"):
+    keys = ["unmet_line_rule"]
+    instances = request["brief"]["instances"]
+    if any(row.get("mux") for row in instances):
+        keys.append("reused_pin")
+    if any(row.get("params", {}).get("driver") == choice["mpn"] for row in instances):
+        keys.append("bad_driver")
+    for key in keys:
         q = deepcopy(request)
         rows = q["brief"]["instances"]
         if key == "reused_pin":
@@ -241,7 +381,7 @@ def denials(exe, spec, cards, queries):
                 x for x in rows if x.get("params", {}).get("driver") == choice["mpn"]
             )
             item["params"]["driver"] = cards["negative"]["part"]["mpn"]
-        reply = run(q, strict=False, exe=exe)
+        reply = run(q, strict=False, exe=exe, wire=wire)
         assert not reply.get("ok") and not reply.get("written"), (
             key,
             reply.get("status"),
@@ -250,7 +390,7 @@ def denials(exe, spec, cards, queries):
         assert rejected[key], (key, reply)
     for key, ctl in spec.get("control_changes", {}).items():
         bad = trials.patched(queries[ctl["case"]][0], ctl["changes"])
-        reply = run(bad, strict=False, exe=exe)
+        reply = run(bad, strict=False, exe=exe, wire=wire)
         assert not reply.get("ok") and not reply.get("written"), key
         assert ctl["reason"] in reply["error"], reply
         rejected[key] = reply["error"]
@@ -269,6 +409,8 @@ def digest(exe, inputs, api):
                 "composition.py",
                 "module_readback.py",
                 "module_trials.py",
+                "delivery_042.py",
+                "module_routes.py",
             )
         },
     }
@@ -321,6 +463,7 @@ def sample(api, exe, spec, cards, name, pair, root, bpe):
         checks={k: v["status"] for k, v in audit["checks"].items()},
         independent_s=audit["seconds"],
         power_cases=audit["cases"],
+        transfer=audit.get("modules", {}).get("transfer"),
         pullups=audit.get("attachment", {}).get("pullups", {}),
         evidence_scope=audit["scope"],
         source_check_s=perf_counter() - start,
@@ -333,15 +476,6 @@ def sample(api, exe, spec, cards, name, pair, root, bpe):
 
 
 def edits(exe, spec, cards, queries, root, bpe, api):
-    plan = spec["edit"]
-    old, new = plan["from"], plan["to"]
-    before, after = queries[old][0], queries[new][0]
-    changes = [
-        dict(op="add", instance=row)
-        for row in after["brief"]["instances"]
-        if row not in before["brief"]["instances"]
-    ]
-
     def compare(old, new, changes):
         assert changes and trials.patched(queries[old][0], changes) == queries[new][0]
         row = trials.exchange(
@@ -358,7 +492,17 @@ def edits(exe, spec, cards, queries, root, bpe, api):
         check_projection(spec, new, cards, cold, queries[new][1])
         return row
 
-    edit = compare(old, new, changes)
+    out = {}
+    if "edit" in spec:
+        plan = spec["edit"]
+        old, new = plan["from"], plan["to"]
+        before, after = queries[old][0], queries[new][0]
+        changes = [
+            dict(op="add", instance=row)
+            for row in after["brief"]["instances"]
+            if row not in before["brief"]["instances"]
+        ]
+        out["add"] = compare(old, new, changes)
     shift = spec["shift"]
     base = shift["from"]
     before = root / base / "package"
@@ -379,30 +523,105 @@ def edits(exe, spec, cards, queries, root, bpe, api):
     }
     assert delta["routed"] and set(delta["routed"]) <= nets
     assert result["restored"] == read(before / "receipt.json")["revision"]
-    out = dict(add=edit, shift=result)
+    out["shift"] = result
     for case, delta in spec.get("derived", {}).items():
         out[case] = compare(delta["from"], case, delta["changes"])
     return out
 
 
+def script_fingerprint(folder):
+    files = {
+        p.relative_to(folder).as_posix(): sha(p) for p in sorted(folder.rglob("*.py"))
+    }
+    assert files
+    return dict(files=len(files), sha256=sha256(enc(files)).hexdigest())
+
+
 def experiment(api, exe, root, atlas, inputs, python=None):
     start = perf_counter()
-    spec = read(inputs / "selection.json")
-    platform = read(inputs / "platform.json")
-    assert root and not root.exists()
-    names = [*spec["cases"], *spec.get("derived", {})]
-    assert len(names) == len({name.lower() for name in names})
-    assert set(names).isdisjoint({"shift", "add", "atlas"})
-    assert all(k.isascii() and k.isidentifier() for k in (*names, *spec["sources"]))
-    lock = digest(exe, inputs, api)
-    save(root / "freeze.json", lock)
+    assert root and not root.exists() and inputs
+    group = len(inputs) > 1
+    stems = [p.name for p in inputs]
+    if group:
+        assert len(set(x.casefold() for x in stems)) == len(stems)
+        assert all(s.isascii() and s.isidentifier() for s in stems)
+
+    def snapshot():
+        return dict(
+            **api.fingerprint(exe),
+            experiments=script_fingerprint(Path(__file__).parent),
+            atlas=script_fingerprint(atlas / "atlas"),
+            declarations={
+                p.name: {
+                    key: sha(p / key) for key in ("selection.json", "platform.json")
+                }
+                for p in inputs
+            },
+        )
+
+    frozen = snapshot()
     bpe = hardware_037.tokenizer()
-    cards = link.collect(atlas, spec, root / "atlas", bpe, platform["common"], python)
+    jobs = []
+    for path in inputs:
+        spec = read(path / "selection.json")
+        platform = read(path / "platform.json")
+        names = [*spec["cases"], *spec.get("derived", {})]
+        lower = {name.casefold() for name in names}
+        assert len(names) == len(lower) and lower.isdisjoint({"shift", "add", "atlas"})
+        assert all(k.isascii() and k.isidentifier() for k in (*names, *spec["sources"]))
+        dest = root / path.name if group else root
+        lock = digest(exe, path, api)
+        save(dest / "freeze.json", lock)
+        jobs.append((dest, path, spec, platform, lock))
+    save(root / "session-freeze.json", frozen)
+    pages = link.collect(
+        atlas,
+        [(spec, dest / "atlas", base["common"]) for dest, _, spec, base, _ in jobs],
+        bpe,
+        python,
+    )
+    session = dict(freeze=frozen, sets={}, snapshot=jobs[0][2]["snapshot"])
+    for (dest, path, spec, platform, lock), cards in zip(jobs, pages, strict=True):
+        data = evaluate(
+            api,
+            exe,
+            dest,
+            spec,
+            platform,
+            cards,
+            bpe,
+            path,
+            lock,
+            start if not group else perf_counter(),
+        )
+        session["sets"][path.name] = dict(
+            report=sha(dest / "report.json"),
+            designs=len(data["designs"]),
+            changes=len(data["changes"]),
+            rejected=len(data["rejected"]),
+            diagnostics=data["control_cost"],
+            atlas=data["atlas"],
+            seconds=data["elapsed_s"],
+            all_readbacks_pass=data["all_readbacks_pass"],
+        )
+        print(enc_brief(dest, data))
+        assert data["all_readbacks_pass"]
+    assert frozen == snapshot()
+    session.update(
+        same_freeze=True,
+        elapsed_s=perf_counter() - start,
+        scope="One read-only Atlas session. In a batch, set times exclude source collection. No hardware measurement.",
+    )
+    save(root / "session.json", session)
+
+
+def evaluate(api, exe, root, spec, platform, cards, bpe, inputs, lock, start):
     queries = {k: link.project(platform, spec, cards, k) for k in spec["cases"]}
     for name, variant in spec.get("derived", {}).items():
         assert variant["from"] in spec["cases"]
         before, claims = queries[variant["from"]]
         queries[name] = (trials.patched(before, variant["changes"]), claims)
+        link.verify_junctions(spec, name, queries[name][0])
     data = dict(
         freeze=lock,
         snapshot=spec["snapshot"],
@@ -414,7 +633,17 @@ def experiment(api, exe, root, atlas, inputs, python=None):
         data["designs"][k] = sample(api, exe, spec, cards, k, q, root, bpe)
         save(root / "report.json", data)
     data["changes"] = edits(exe, spec, cards, queries, root, bpe, api)
-    data["rejected"] = denials(exe, spec, cards, queries)
+    wire = []
+    started = perf_counter()
+    data["rejected"] = denials(exe, spec, cards, queries, wire=wire)
+    costs = [
+        dict(group="solver", **api.cost(wire[i : i + 2], bpe))
+        for i in range(0, len(wire), 2)
+    ]
+    data["control_cost"] = dict(
+        seconds_with_local_checks=perf_counter() - started,
+        **summary(dict(startup_s=0, calls=costs))["solver"],
+    )
     assert lock == digest(exe, inputs, api)
     data["elapsed_s"] = perf_counter() - start
     data["same_freeze"] = True
@@ -426,8 +655,7 @@ def experiment(api, exe, root, atlas, inputs, python=None):
         for item in [*data["designs"].values(), *data["changes"].values()]
     )
     save(root / "report.json", data)
-    print(enc_brief(root, data))
-    assert data["all_readbacks_pass"]
+    return data
 
 
 def enc_brief(root, report):

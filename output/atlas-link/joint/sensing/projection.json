@@ -1,0 +1,181 @@
+{
+  "first_unsupported": {
+    "reader": "delivery_042.footprint",
+    "status": "UNSUPPORTED",
+    "error": "GEOMETRY",
+    "input": "sot(3,1.90mm,1.95mm,0.95mm,0.56mm)",
+    "revision": "e92c09d7e02588b2b0bc460f6a355bb42ac7960af4cbd9446bb07206a59f350d"
+  },
+  "source_screens": {
+    "supply": [
+      {
+        "id": "05f60710587e56684ccff360",
+        "ref": "U15",
+        "holds": [
+          "pin:4",
+          "source layer preference",
+          "nc_pins",
+          "footprint"
+        ]
+      },
+      {
+        "id": "69a98bd55d9200d11d0a2737",
+        "ref": "U7",
+        "holds": [
+          "nc_pins",
+          "footprint"
+        ]
+      },
+      {
+        "id": "26adde4c5caaab4f2af42d07",
+        "ref": "U3",
+        "holds": []
+      },
+      {
+        "id": "2b929c34841138796e87afcb",
+        "ref": "U2",
+        "holds": [
+          "source layer preference",
+          "footprint"
+        ]
+      },
+      {
+        "id": "dbbad4feeb6b33e948aaba7c",
+        "ref": "U3",
+        "holds": [
+          "source layer preference",
+          "footprint"
+        ]
+      }
+    ],
+    "clamp": [
+      {
+        "id": "ebadec3e3b3cae2191ac0f4a",
+        "ref": "D3",
+        "holds": []
+      }
+    ]
+  },
+  "monitor": [
+    {
+      "source": "supply",
+      "ref": "U3",
+      "target": "ldo_U2",
+      "mpn": "TLV75533PDBVR",
+      "pads": {
+        "1": "VIN",
+        "2": "GND",
+        "3": "VIN",
+        "4": "-",
+        "5": "V33"
+      }
+    },
+    {
+      "source": "series",
+      "ref": "R14",
+      "target": "R14",
+      "mpn": "ERA6AEB104V",
+      "pads": {
+        "1": "AIN",
+        "2": "SENSE"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "R15",
+      "target": "R15a",
+      "mpn": "ERA6AEB103V",
+      "pads": {
+        "1": "SENSE",
+        "2": "MID"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "R15",
+      "target": "R15b",
+      "mpn": "ERA6AEB103V",
+      "pads": {
+        "1": "MID",
+        "2": "GND"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "C5",
+      "target": "C5",
+      "mpn": "C2012X7R2A104K125AA",
+      "pads": {
+        "1": "SENSE",
+        "2": "GND"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "D3",
+      "target": "D3",
+      "mpn": "BAT54SLT1G",
+      "pads": {
+        "1": "GND",
+        "2": "V33",
+        "3": "SENSE"
+      }
+    }
+  ],
+  "linear": [
+    {
+      "source": "supply",
+      "ref": "U3",
+      "target": "ldo_U2",
+      "mpn": "TLV75533PDBVR",
+      "pads": {
+        "1": "VIN",
+        "2": "GND",
+        "3": "VIN",
+        "4": "-",
+        "5": "V33"
+      }
+    },
+    {
+      "source": "series",
+      "ref": "R14",
+      "target": "R14",
+      "mpn": "ERA6AEB104V",
+      "pads": {
+        "1": "AIN",
+        "2": "SENSE"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "R15",
+      "target": "R15a",
+      "mpn": "ERA6AEB103V",
+      "pads": {
+        "1": "SENSE",
+        "2": "MID"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "R15",
+      "target": "R15b",
+      "mpn": "ERA6AEB103V",
+      "pads": {
+        "1": "MID",
+        "2": "GND"
+      }
+    },
+    {
+      "source": "clamp",
+      "ref": "C5",
+      "target": "C5",
+      "mpn": "C2012X7R2A104K125AA",
+      "pads": {
+        "1": "SENSE",
+        "2": "GND"
+      }
+    }
+  ],
+  "scope": "The buffer changes J1 and adds local parts only. Source mappings for follower and buffered match monitor and linear respectively."
+}

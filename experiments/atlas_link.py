@@ -37,6 +37,22 @@ def one(values, why):
 def validate(choice, card):
     source, part = card["source"], card["part"]
     require(part.get("mpn") == choice["mpn"], "explicit MPN mismatch")
+    nc = set(choice.get("nc_pins", []))
+    require(
+        nc
+        == {p for p, row in card["ports"].items() if row["witness"] == "declared_nc"},
+        "explicit NC mismatch",
+    )
+    for pad in nc:
+        name = card["ports"][pad]["net"]
+        geometry = card.get("geometry", {})
+        net = geometry.get("selected", {}).get(name, {})
+        require(
+            name
+            and geometry.get("state") == "read"
+            and all(net.get(k, {}).get("count") == 0 for k in ("tracks", "via_drills")),
+            "source NC has routes or lacks geometry",
+        )
     require(part.get("footprint") == choice["footprint"], "footprint mismatch")
     require(
         part["ref"] == choice["ref"] and source["id"] == choice["id"], "wrong anchor"
@@ -64,17 +80,21 @@ def validate(choice, card):
             data = source[kind]
         require(data["sha256"] == seal, "source digest changed")
     require(set(card["ports"]) == set(choice["pins"]), "pin selection changed")
+    live = {k: p for k, p in card["ports"].items() if k not in nc}
     require(
-        all(p["witness"] == "same_group" and p["net"] for p in card["ports"].values()),
+        live and all(p["witness"] == "same_group" and p["net"] for p in live.values()),
         "unresolved or different pin partition",
     )
     mapping = choice["bind"]
     require(
-        {p["net"] for p in card["ports"].values()} == set(mapping)
+        {p["net"] for p in live.values()} == set(mapping)
+        and not set(mapping.values()) & {"", "-"}
         and len(set(mapping.values())) == len(mapping),
         "split or shorted net mapping",
     )
-    return {pad: mapping[p["net"]] for pad, p in card["ports"].items()}
+    return {
+        pad: "-" if pad in nc else mapping[p["net"]] for pad, p in card["ports"].items()
+    }
 
 
 def screen(choice, observed, common):
@@ -89,19 +109,18 @@ def screen(choice, observed, common):
     )
 
 
-async def fetch(root, spec, out, bpe, common, python=None):
+async def fetch(root, jobs, bpe, python):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
-    import composition
 
-    current = spec["snapshot"]
+    current = jobs[0][0]["snapshot"]
+    require(all(job[0]["snapshot"] == current for job in jobs), "mixed snapshots")
     params = StdioServerParameters(
         command=str(python or sys.executable),
         cwd=str(root.resolve()),
         args=["-B", "-X", "utf8", "-m", "atlas", "mcp", "--snapshot", current["file"]],
     )
-    records = []
-    cards = {}
+    pages = []
     started = perf_counter()
     async with (
         stdio_client(params) as (incoming, outgoing),
@@ -110,118 +129,136 @@ async def fetch(root, spec, out, bpe, common, python=None):
         await session.initialize()
         startup = perf_counter() - started
 
-        async def call(label, group, name, **args):
-            req = dict(name=name, arguments=args)
-            t = perf_counter()
-            r = await session.call_tool(name, args)
-            seconds = perf_counter() - t
-            if r.is_error:
-                raise Refused(str(r.content)[:350])
-            doc = r.structured_content
-            require(isinstance(doc, dict), "missing typed response")
-            stats = composition.cost([enc(v).decode() for v in (req, doc)], bpe)
-            stats.update(
-                seconds=seconds,
-                sdk_result_bytes=len(
-                    r.model_dump_json(by_alias=True, exclude_none=True).encode()
-                ),
-            )
-            records.append(dict(label=label, group=group, **stats))
-            save(out / (label + ".json"), dict(request=req, result=doc))
-            return doc
+        for spec, out, common in jobs:
+            pages.append(await page(session, spec, out, bpe, common, startup))
+            startup = 0.0
+    return pages
 
-        info = await call("catalog", "evidence", "catalog_summary")
-        require(info["index"] == current, "snapshot changed")
-        for alias, choice in spec["sources"].items():
-            if "follow" in choice:
-                parent = cards[choice["follow"]]
-                require(parent["source"]["id"] == choice["id"], "cross-project follow")
-                card = await call(
-                    alias,
-                    "evidence",
-                    "circuit_context",
-                    id=choice["id"],
-                    ref=choice["ref"],
-                    view="module",
-                    pins=choice["pins"],
-                    max_peers=12,
-                    review=True,
-                )
-                validate(choice, card)
-                first = spec["sources"][choice["follow"]]["bind"]
-                shared = first.keys() & choice["bind"].keys()
-                require(
-                    shared
-                    and all(first[k] == choice["bind"][k] for k in shared)
-                    and parent["source"]["sheet"] == card["source"]["sheet"],
-                    "endpoint differs from parent",
-                )
-                cards[alias] = card
-                continue
-            hits = await call(
-                alias + "_candidates",
-                "selection",
-                "find_components",
-                part=choice["mpn"],
-                field="mpn",
-                exact=True,
-                view="modules",
-                pins=choice["pins"],
-                offset=choice.get("offset", 0),
-                **spec["filters"],
-            )
-            decisions = []
-            for hit in hits["items"]:
-                holds = list(hit.get("holds", []))
-                try:
-                    screen(choice, hit, common)
-                except Refused as err:
-                    holds.append(str(err))
-                if hit.get("footprint") != choice["footprint"]:
-                    holds.append("footprint")
-                decisions.append(dict(id=hit["id"], ref=hit["ref"], holds=holds))
-            save(out / (alias + "_screen.json"), decisions)
-            match = one(
-                (
-                    hit
-                    for hit, row in zip(hits["items"], decisions, strict=True)
-                    if not row["holds"]
-                    and hit["id"] == choice["id"]
-                    and hit["ref"] == choice["ref"]
-                ),
-                "selection outside search page",
-            )
-            require(not match.get("holds"), "search position on hold")
+
+async def page(session, spec, out, bpe, common, startup):
+    import composition
+
+    records = []
+    cards = {}
+    current = spec["snapshot"]
+    labels = set()
+
+    async def call(label, group, name, **args):
+        require(label.casefold() not in labels, "duplicate trace label")
+        labels.add(label.casefold())
+        req = dict(name=name, arguments=args)
+        t = perf_counter()
+        r = await session.call_tool(name, args)
+        seconds = perf_counter() - t
+        if r.is_error:
+            raise Refused(str(r.content)[:350])
+        doc = r.structured_content
+        require(isinstance(doc, dict), "missing typed response")
+        stats = composition.cost([enc(v).decode() for v in (req, doc)], bpe)
+        stats.update(
+            seconds=seconds,
+            sdk_result_bytes=len(
+                r.model_dump_json(by_alias=True, exclude_none=True).encode()
+            ),
+        )
+        records.append(dict(label=label, group=group, **stats))
+        save(out / (label + ".json"), dict(request=req, result=doc))
+        return doc
+
+    info = await call("catalog", "evidence", "catalog_summary")
+    require(info["index"] == current, "snapshot changed")
+    for alias, choice in spec["sources"].items():
+        if "follow" in choice:
+            parent = cards[choice["follow"]]
+            require(parent["source"]["id"] == choice["id"], "cross-project follow")
             card = await call(
                 alias,
                 "evidence",
                 "circuit_context",
-                id=match["id"],
-                index=match["index"],
+                id=choice["id"],
+                ref=choice["ref"],
                 view="module",
                 pins=choice["pins"],
                 max_peers=12,
                 review=True,
             )
-            require(
-                match["pins"] == {k: v["net"] for k, v in card["ports"].items()}
-                and match.get("trace_mm") == card["observed"].get("trace_mm")
-                and match["layers"] == card["observed"].get("layers")
-                and match["footprint"] == card["part"]["footprint"],
-                "search and detail disagree",
-            )
             validate(choice, card)
+            first = spec["sources"][choice["follow"]]["bind"]
+            shared = first.keys() & choice["bind"].keys()
+            require(
+                shared
+                and all(first[k] == choice["bind"][k] for k in shared)
+                and parent["source"]["sheet"] == card["source"]["sheet"],
+                "endpoint differs from parent",
+            )
             cards[alias] = card
-        test = spec["reject"]
-        cards["negative"] = await call(
-            "negative",
-            "control",
+            continue
+        hits = await call(
+            alias + "_candidates",
+            "selection",
+            "find_components",
+            part=choice["mpn"],
+            field="mpn",
+            exact=True,
+            view="modules",
+            pins=choice["pins"],
+            offset=choice.get("offset", 0),
+            **spec["filters"],
+        )
+        decisions = []
+        for hit in hits["items"]:
+            holds = list(hit.get("holds", []))
+            try:
+                screen(choice, hit, common)
+            except Refused as err:
+                holds.append(str(err))
+            if set(hit.get("nc_pins", [])) != set(choice.get("nc_pins", [])):
+                holds.append("nc_pins")
+            if hit.get("footprint") != choice["footprint"]:
+                holds.append("footprint")
+            decisions.append(dict(id=hit["id"], ref=hit["ref"], holds=holds))
+        save(out / (alias + "_screen.json"), decisions)
+        match = one(
+            (
+                hit
+                for hit, row in zip(hits["items"], decisions, strict=True)
+                if not row["holds"]
+                and hit["id"] == choice["id"]
+                and hit["ref"] == choice["ref"]
+            ),
+            "selection outside search page",
+        )
+        require(not match.get("holds"), "search position on hold")
+        card = await call(
+            alias,
+            "evidence",
             "circuit_context",
-            id=test["id"],
-            ref=test["ref"],
+            id=match["id"],
+            index=match["index"],
             view="module",
+            pins=choice["pins"],
+            max_peers=12,
             review=True,
         )
+        require(
+            match["pins"] == {k: v["net"] for k, v in card["ports"].items()}
+            and match.get("trace_mm") == card["observed"].get("trace_mm")
+            and match["layers"] == card["observed"].get("layers")
+            and match["footprint"] == card["part"]["footprint"],
+            "search and detail disagree",
+        )
+        validate(choice, card)
+        cards[alias] = card
+    test = spec["reject"]
+    cards["negative"] = await call(
+        "negative",
+        "control",
+        "circuit_context",
+        id=test["id"],
+        ref=test["ref"],
+        view="module",
+        review=True,
+    )
     save(
         out / "cost.json",
         dict(
@@ -233,9 +270,9 @@ async def fetch(root, spec, out, bpe, common, python=None):
     return cards
 
 
-def collect(root, spec, out, bpe, common, python=None):
+def collect(root, jobs, bpe, python=None):
     require(__debug__, "run with assertions enabled")
-    return asyncio.run(fetch(root, spec, out, bpe, common, python))
+    return asyncio.run(fetch(root, jobs, bpe, python))
 
 
 def nominal(card, unit):
@@ -255,7 +292,21 @@ def nominal(card, unit):
     )
 
 
-def branch(spec, source, card, ref):
+def local_equivalent(spec, b):
+    require(
+        b.get("schematic", {}).get("value") == b["value"], "different schematic nominal"
+    )
+    unit = one((u for u in ("ohm", "farad") if u in b), "ambiguous nominal")
+    mpn = spec["catalog"].get(unit, {}).get(b[unit])
+    require(mpn, "no approved local equivalent")
+    record, _ = device(mpn)
+    require(
+        nominal(record, unit) == Decimal(b[unit]), "nominal differs from sealed part"
+    )
+    return mpn
+
+
+def branch_data(source, card, ref):
     b = one(
         (x for x in card["branches"] if x["ref"] == ref),
         "missing or ambiguous direct branch",
@@ -266,19 +317,64 @@ def branch(spec, source, card, ref):
         and set(b["pads"]) == {"1", "2"},
         "unsupported branch evidence",
     )
-    unit = one((u for u in ("ohm", "farad") if u in b), "ambiguous nominal")
-    mpn = spec["catalog"].get(unit, {}).get(b[unit])
-    require(mpn, "no approved local equivalent")
-    record, _ = device(mpn)
     require(
-        nominal(record, unit) == Decimal(b[unit]), "nominal differs from sealed part"
+        b.get("schematic", {}).get("value") == b["value"], "different branch nominal"
     )
     end = b["pads"]
     require(
         set(end.values()) <= source["bind"].keys() and len(set(end.values())) == 2,
         "branch leaves selected nets",
     )
-    return mpn, {k: source["bind"][v] for k, v in end.items()}
+    return b, {k: source["bind"][v] for k, v in end.items()}
+
+
+def branch(spec, source, card, ref):
+    b, ends = branch_data(source, card, ref)
+    return local_equivalent(spec, b), ends
+
+
+def series_parts(choice, b, ends):
+    rows = choice["series"]
+    junctions = choice["junctions"]
+    require(
+        choice.get("change")
+        and 2 <= len(rows) <= 8
+        and len(junctions) + 1 == len(rows)
+        and len(set(junctions)) == len(junctions)
+        and not set(junctions).intersection(ends.values()),
+        "invalid series substitution",
+    )
+    resistance = sum(nominal(device(row["mpn"])[0], "ohm") for row in rows)
+    require(
+        "ohm" in b and Decimal(b["ohm"]) == resistance and resistance > 0,
+        "different series resistance",
+    )
+    nets = [ends["1"], *junctions, ends["2"]]
+    return [
+        dict(id=row["id"], mpn=row["mpn"], bind={"1": nets[i], "2": nets[i + 1]})
+        for i, row in enumerate(rows)
+    ]
+
+
+def verify_junctions(spec, case, request):
+    """New series taps must remain private to exactly two local resistor ends."""
+    base = spec.get("derived", {}).get(case, {}).get("from", case)
+    items = request["brief"]["instances"]
+    for key in spec["cases"][base]:
+        rule = spec["choices"][key]
+        for i, net in enumerate(rule.get("junctions", [])):
+            endpoints = [
+                (row["id"], pin)
+                for row in items
+                for part in [row, *row.get("mux", [])]
+                for pin, signal in part["bind"].items()
+                if net in (signal if isinstance(signal, list) else [signal])
+            ]
+            left, right = rule["series"][i : i + 2]
+            require(
+                sorted(endpoints) == sorted([(left["id"], "2"), (right["id"], "1")]),
+                "loaded series junction",
+            )
 
 
 def mux_group(choice, mpn, pads):
@@ -350,12 +446,49 @@ def project(platform, spec, cards, case):
                 dict(source=alias, ref=ref, target=target, mpn=mpn, pads=binding)
             )
 
+        if "series" in choice:
+            ref = choice["branch"]
+            b, ends = branch_data(source, card, ref)
+            for row in series_parts(choice, b, ends):
+                claim(ref, row["id"], row["mpn"], row["bind"])
+                instances.append(row)
+            continue
         if "branch" in choice:
             ref = choice["branch"]
             mpn, binding = branch(spec, source, card, ref)
             item = dict(id=choice["id"], mpn=mpn, bind=binding)
             claim(ref, item["id"], mpn, binding)
             instances.append(item)
+            continue
+        if "id" in choice:
+            part = card["part"]
+            if "equivalent" in choice:
+                require(
+                    choice["equivalent"]
+                    and choice.get("change")
+                    and set(pads) == {"1", "2"}
+                    and len(set(pads.values())) == 2,
+                    "incomplete passive choice",
+                )
+                mpn = local_equivalent(spec, part)
+            else:
+                mpn = part["mpn"]
+            pins = device(mpn)[0]["pins"]
+            require(
+                {str(i["number"]) for i in pins} == pads.keys()
+                and all(
+                    (pads[str(i["number"])] == "-") == (i["role"] == "nc") for i in pins
+                ),
+                "incomplete device map",
+            )
+            claim(source["ref"], choice["id"], mpn, pads)
+            instances.append(
+                dict(
+                    id=choice["id"],
+                    mpn=mpn,
+                    bind={k: v for k, v in pads.items() if v != "-"},
+                )
+            )
             continue
         if "extend" in choice:
             item = one(
@@ -419,7 +552,10 @@ def project(platform, spec, cards, case):
             )
         ends = defaultdict(set)
         for number, net in pads.items():
-            ends[part["pins"][int(number) - 1]].add(net)
+            port = part["pins"][int(number) - 1]
+            require((port == "-") == (net == "-"), "local NC mismatch")
+            if port != "-":
+                ends[port].add(net)
         require(
             ends.keys() == mod["ports"].keys()
             and all(len(n) == 1 for n in ends.values()),
@@ -445,4 +581,5 @@ def project(platform, spec, cards, case):
     for item in instances:
         if additions := prefix.get(item["id"]):
             item["mux"] = additions + item.get("mux", [])
+    verify_junctions(spec, case, req)
     return req, projection

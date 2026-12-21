@@ -1,0 +1,348 @@
+{
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "filters": {
+    "min_compared": 60,
+    "min_coverage": 75,
+    "limit": 8
+  },
+  "sources": {
+    "supply": {
+      "id": "26adde4c5caaab4f2af42d07",
+      "revision": "f111ee719efa5462f153375f9c36fe331b275ad7",
+      "ref": "U3",
+      "mpn": "TLV75533PDBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5_HandSoldering",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "bind": {
+        "LDO_IN": "VIN",
+        "GND": "GND",
+        "3V3": "V33"
+      },
+      "files_sha256": {
+        "board": "87ee2215ac6a6294690af92ae097484d5c3128d2b1ce3673d1c7f8dd6149ec19",
+        "schematic": "d89b45dad4aff20b79a81a5aea6ef2b889eb6257939ab4e3f2bdb41fa77b1939",
+        "project": "c630fb268b75fd997bc59b25633711fffd8b0db923b658b8b36e75c79951b24c"
+      },
+      "observed_layers": [
+        2
+      ],
+      "nc_pins": [
+        "4"
+      ]
+    },
+    "clamp": {
+      "id": "ebadec3e3b3cae2191ac0f4a",
+      "revision": "2da1363be892e240268d4bb1f2b278261882e94b",
+      "ref": "D3",
+      "mpn": "BAT54SLT1G",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "bind": {
+        "/GND": "GND",
+        "/+3V3": "V33",
+        "/VTEST": "SENSE"
+      },
+      "files_sha256": {
+        "board": "538292c8175c328ac45663cb627ada40ebbfc282e7f5af4b1e8d753c63bd7fd6",
+        "schematic": "44ae77f35e39f5fce49958190d2d581b254e52555748f72a192d843fa99d249f",
+        "project": "2b0ce23a2f93ab9e35e596e56dbb1d44b50c9ecfb2712d8fb7a9fb8a0866b538"
+      },
+      "observed_layers": [
+        2
+      ]
+    },
+    "series": {
+      "id": "ebadec3e3b3cae2191ac0f4a",
+      "revision": "2da1363be892e240268d4bb1f2b278261882e94b",
+      "ref": "R14",
+      "mpn": "RT0805BRD07100KL",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "bind": {
+        "/VTEST_IN": "AIN",
+        "/VTEST": "SENSE"
+      },
+      "files_sha256": {
+        "board": "538292c8175c328ac45663cb627ada40ebbfc282e7f5af4b1e8d753c63bd7fd6",
+        "schematic": "44ae77f35e39f5fce49958190d2d581b254e52555748f72a192d843fa99d249f",
+        "project": "2b0ce23a2f93ab9e35e596e56dbb1d44b50c9ecfb2712d8fb7a9fb8a0866b538"
+      },
+      "observed_layers": [
+        2
+      ],
+      "follow": "clamp"
+    }
+  },
+  "catalog": {
+    "ohm": {
+      "100000": "ERA6AEB104V",
+      "10000": "ERA6AEB103V"
+    },
+    "farad": {
+      "0.0000001": "C2012X7R2A104K125AA"
+    }
+  },
+  "choices": {
+    "power": {
+      "source": "supply",
+      "part": "U2",
+      "instance": {
+        "module": "ldo",
+        "id": "ldo",
+        "requires": "=1.0.0"
+      }
+    },
+    "attenuate": {
+      "source": "series",
+      "id": "R14",
+      "equivalent": true,
+      "change": "使用本地 100 kΩ 薄膜电阻。"
+    },
+    "return": {
+      "source": "clamp",
+      "branch": "R15",
+      "series": [
+        {
+          "id": "R15a",
+          "mpn": "ERA6AEB103V"
+        },
+        {
+          "id": "R15b",
+          "mpn": "ERA6AEB103V"
+        }
+      ],
+      "junctions": [
+        "MID"
+      ],
+      "change": "20 kΩ 改用两只本地 10 kΩ 串联，中点不接其他负载。"
+    },
+    "capacitor": {
+      "source": "clamp",
+      "branch": "C5",
+      "id": "C5"
+    },
+    "limit": {
+      "source": "clamp",
+      "id": "D3"
+    }
+  },
+  "cases": {
+    "monitor": [
+      "power",
+      "attenuate",
+      "return",
+      "capacitor",
+      "limit"
+    ],
+    "linear": [
+      "power",
+      "attenuate",
+      "return",
+      "capacitor"
+    ]
+  },
+  "bases": {
+    "linear": {
+      "electrical": {
+        "input": "AIN",
+        "output": "SENSE",
+        "bias_v": 1.5,
+        "source_ohm": 50.0,
+        "load_ohm": 100000.0,
+        "dc_v": [
+          0.21,
+          0.218
+        ],
+        "ac": [
+          {
+            "hz": 10,
+            "gain_db": [
+              -17.5,
+              -16.5
+            ]
+          },
+          {
+            "hz": 100,
+            "gain_db": [
+              -21,
+              -18
+            ]
+          },
+          {
+            "hz": 1000,
+            "gain_db": [
+              -39,
+              -34
+            ]
+          }
+        ],
+        "tolerance": "interval",
+        "rail_load_ma": {
+          "V33": 5
+        }
+      }
+    }
+  },
+  "derived": {
+    "follower": {
+      "from": "monitor",
+      "changes": [
+        {
+          "op": "bind",
+          "id": "J1",
+          "port": "P2",
+          "net": "AOUT"
+        },
+        {
+          "op": "add",
+          "instance": {
+            "module": "buffer",
+            "id": "buffer",
+            "requires": "=1.0.1",
+            "bind": {
+              "GND": "GND",
+              "VCC": "V33",
+              "IN": "SENSE",
+              "OUT": "AOUT"
+            }
+          }
+        }
+      ]
+    },
+    "buffered": {
+      "from": "linear",
+      "changes": [
+        {
+          "op": "bind",
+          "id": "J1",
+          "port": "P2",
+          "net": "AOUT"
+        },
+        {
+          "op": "add",
+          "instance": {
+            "module": "buffer",
+            "id": "buffer",
+            "requires": "=1.0.1",
+            "bind": {
+              "GND": "GND",
+              "VCC": "V33",
+              "IN": "SENSE",
+              "OUT": "AOUT"
+            }
+          }
+        },
+        {
+          "op": "constrain",
+          "electrical": {
+            "input": "AIN",
+            "output": "AOUT",
+            "bias_v": 1.5,
+            "source_ohm": 50.0,
+            "load_ohm": 100000.0,
+            "dc_v": [
+              0.245,
+              0.255
+            ],
+            "ac": [
+              {
+                "hz": 10,
+                "gain_db": [
+                  -16,
+                  -15
+                ]
+              },
+              {
+                "hz": 100,
+                "gain_db": [
+                  -21,
+                  -18
+                ]
+              },
+              {
+                "hz": 1000,
+                "gain_db": [
+                  -39,
+                  -34
+                ]
+              }
+            ],
+            "tolerance": "interval",
+            "rail_load_ma": {
+              "V33": 5
+            }
+          }
+        }
+      ]
+    }
+  },
+  "shift": {
+    "from": "monitor",
+    "id": "R15a",
+    "grid_steps": [
+      1,
+      0
+    ],
+    "budget": 3000
+  },
+  "reject": {
+    "against": "supply",
+    "id": "69a98bd55d9200d11d0a2737",
+    "ref": "U7",
+    "name": "grounded_nc",
+    "reason": "explicit NC mismatch"
+  },
+  "control_changes": {
+    "diode_outside_linear_model": {
+      "case": "linear",
+      "changes": [
+        {
+          "op": "add",
+          "instance": {
+            "id": "D3",
+            "mpn": "BAT54SLT1G",
+            "bind": {
+              "1": "GND",
+              "2": "V33",
+              "3": "SENSE"
+            }
+          }
+        }
+      ],
+      "reason": "unsupported transfer model"
+    },
+    "wrong_resistance": {
+      "case": "linear",
+      "changes": [
+        {
+          "op": "set",
+          "id": "R15b",
+          "param": "mpn",
+          "value": "ERA6AEB104V"
+        }
+      ],
+      "reason": "E_MODULE_LIMIT"
+    }
+  },
+  "limits": [
+    "电压采样输入独立于稳压供电。应用条件为声明示例，不继承原板额定值、保护等级或负载。",
+    "带二极管的版本只核对布线与制造。未安装二极管的独立版本按线性网络和初始容差核算，不能代替钳位电路的精度。",
+    "自选本地输入输出电容、分压器等效件和缓冲器。稳压器 4 脚遵循本地悬空约束。传感器负载、反向漏电、瞬态及实物待测。"
+  ]
+}

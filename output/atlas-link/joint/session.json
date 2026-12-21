@@ -1,0 +1,126 @@
+{
+  "freeze": {
+    "executable": "ff1aabf8b2f3945b880cb5053451019242117810162a0f611878ce3a1c595c68",
+    "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+    "library_files": 353,
+    "experiments": {
+      "files": 839,
+      "sha256": "8126b82d2e142f8f9dd11b02f246c115f73583b6000a28c21947621049be0fb7"
+    },
+    "atlas": {
+      "files": 74,
+      "sha256": "49bfbc7bce67b11191e0842bfd34f2136ee91dba14ea8694e776efdbec3252c0"
+    },
+    "declarations": {
+      "sensing": {
+        "selection.json": "e1938159d666376b396b8f2cbe987c2a0a8d126935c6ef823aab4cbe63afb2bd",
+        "platform.json": "eaccef5dacd4f1c1cae0aa15a02354aa344c7e3581bce0b3fa18bd37b6b8492d"
+      },
+      "atlas": {
+        "selection.json": "4955789124d612de2d94e56a210786e1adb9ba5ae641107c612f0ad5de1a63df",
+        "platform.json": "c42955aa383145d55ab00e7c963235f7c75c02b561171b089b79a3913f22259d"
+      }
+    }
+  },
+  "sets": {
+    "sensing": {
+      "report": "4b7641ae1dc55b32caf0bf50defdf0d6d960122234fa8ae4b476576f14f9278c",
+      "designs": 4,
+      "changes": 3,
+      "rejected": 15,
+      "diagnostics": {
+        "seconds_with_local_checks": 0.10079629998654127,
+        "calls": 3,
+        "input_bytes": 4229,
+        "output_bytes": 732,
+        "input_tokens": 1600,
+        "output_tokens": 187
+      },
+      "atlas": {
+        "startup_s": 25.40157080005156,
+        "evidence": {
+          "calls": 4,
+          "input_bytes": 493,
+          "output_bytes": 21251,
+          "input_tokens": 177,
+          "output_tokens": 7739,
+          "sdk_result_bytes": 55980,
+          "seconds": 2.204148000048008
+        },
+        "selection": {
+          "calls": 2,
+          "input_bytes": 375,
+          "output_bytes": 2356,
+          "input_tokens": 123,
+          "output_tokens": 923,
+          "sdk_result_bytes": 7029,
+          "seconds": 0.6949731999775395
+        },
+        "control": {
+          "calls": 1,
+          "input_bytes": 113,
+          "output_bytes": 5502,
+          "input_tokens": 40,
+          "output_tokens": 2101,
+          "sdk_result_bytes": 15117,
+          "seconds": 0.09174319996964186
+        }
+      },
+      "seconds": 5.977338499971665,
+      "all_readbacks_pass": true
+    },
+    "atlas": {
+      "report": "db2102f769824736ca051c03ff8c768652fee3aca6fdfe5e53b3270fcfe1a6fb",
+      "designs": 8,
+      "changes": 6,
+      "rejected": 15,
+      "diagnostics": {
+        "seconds_with_local_checks": 0.38706749997800216,
+        "calls": 6,
+        "input_bytes": 9590,
+        "output_bytes": 1727,
+        "input_tokens": 3411,
+        "output_tokens": 411
+      },
+      "atlas": {
+        "startup_s": 0.0,
+        "evidence": {
+          "calls": 4,
+          "input_bytes": 520,
+          "output_bytes": 21666,
+          "input_tokens": 185,
+          "output_tokens": 7806,
+          "sdk_result_bytes": 58013,
+          "seconds": 0.30833219998748973
+        },
+        "selection": {
+          "calls": 2,
+          "input_bytes": 402,
+          "output_bytes": 1902,
+          "input_tokens": 133,
+          "output_tokens": 749,
+          "sdk_result_bytes": 5673,
+          "seconds": 0.6157807999989018
+        },
+        "control": {
+          "calls": 1,
+          "input_bytes": 114,
+          "output_bytes": 6430,
+          "input_tokens": 41,
+          "output_tokens": 2463,
+          "sdk_result_bytes": 18052,
+          "seconds": 1.652464599988889
+        }
+      },
+      "seconds": 206.24365179997403,
+      "all_readbacks_pass": true
+    }
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "same_freeze": true,
+  "elapsed_s": 244.4772493999917,
+  "scope": "One read-only Atlas session. In a batch, set times exclude source collection. No hardware measurement."
+}
