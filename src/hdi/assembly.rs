@@ -167,10 +167,14 @@ impl Book {
         Self::document(name, schema).map(|(book, _)| book)
     }
     pub fn document(name: &str, schema: &str) -> Res<(Self, String)> {
-        let dir = crate::catalog::root()?.join(name);
-        let s = fs::read_to_string(dir.join("parts.json")).map_err(|e| format!("E_BOOK {e}"))?;
+        Self::section(name, "parts", schema)
+    }
+    pub fn section(name: &str, stem: &str, schema: &str) -> Res<(Self, String)> {
+        let file = crate::catalog::root()?.join(name).join(stem);
+        let s =
+            fs::read_to_string(file.with_extension("json")).map_err(|e| format!("E_BOOK {e}"))?;
         require(
-            fs::read_to_string(dir.join("parts.sha256"))
+            fs::read_to_string(file.with_extension("sha256"))
                 .unwrap_or_default()
                 .trim()
                 == hash(&s),

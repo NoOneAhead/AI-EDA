@@ -197,3 +197,37 @@ fn precision_and_regulator_options_are_independent() {
     );
     assert_eq!(changed["qualified"], false);
 }
+
+#[test]
+fn project_clock_checks_both_endpoints_and_the_actual_oscillator() {
+    let mut q = case();
+    q["stage"] = json!("netlist");
+    q["power_tree"] = json!("buffered");
+    q["zq"] = json!("precision");
+    let prior = run(&q).unwrap();
+    let d = assemble(&q, true).unwrap();
+    assert_eq!(prior["selected"], d["selected"]);
+    assert_eq!(prior["schematic"]["nets"], d["schematic"]["nets"]);
+    assert_ne!(prior["schematic"]["bom"]["X1"], d["schematic"]["bom"]["X1"]);
+    assert_eq!(
+        d["schematic"]["bom"]["X1"],
+        d["conditions"]["oscillator"]["mpn"]
+    );
+    assert_eq!(d["selected"]["mtps"], 800);
+    assert_eq!(d["conditions"]["ddr"]["nominal_tck_ns"], 2.5);
+    let hz = &d["conditions"]["ddr"]["clock_sensitivity"];
+    assert!((number(hz, "max_hz").unwrap() - 399997999.8).abs() < 0.001);
+    assert!((number(hz, "min_hz").unwrap() - 399982000.2).abs() < 0.001);
+    assert!(failures(&d).is_empty());
+    let mut b = book().unwrap();
+    clock::select(&mut b).unwrap();
+    let mpn = b.interfaces["clock"]["mpn"].as_str().unwrap().to_owned();
+    b.parts.get_mut(&mpn).unwrap().parameters["frequency_hz"] = json!(23_999_279);
+    assert!(clock::Clock::selected(&b).is_err());
+    b.parts.get_mut(&mpn).unwrap().parameters["frequency_hz"] = json!(24_000_000);
+    assert!(!clock::Clock::selected(&b).unwrap().memory_ok);
+    let mut b = book().unwrap();
+    b.interfaces["clock"]["project_candidates"] = json!([b.interfaces["clock"]["mpn"]]);
+    clock::select(&mut b).unwrap();
+    assert!(clock::Clock::selected(&b).unwrap().fast > 400e6);
+}

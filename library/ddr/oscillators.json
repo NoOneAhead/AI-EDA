@@ -1,0 +1,111 @@
+{
+  "schema": "DdrReferenceOptions/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "SiT8008BI-21-18E-23.999400D": {
+      "maker": "SiTime",
+      "package": "QFN-4 3225",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "OE",
+        "GND",
+        "OUT",
+        "VDD"
+      ],
+      "roles": [
+        "input",
+        "ground_in",
+        "output",
+        "power_in"
+      ],
+      "pads_um": [
+        [
+          -1100,
+          -950,
+          1400,
+          1200
+        ],
+        [
+          1100,
+          -950,
+          1400,
+          1200
+        ],
+        [
+          1100,
+          950,
+          1400,
+          1200
+        ],
+        [
+          -1100,
+          950,
+          1400,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3200,
+        2500
+      ],
+      "height_um": 800,
+      "body_basis": "BSC, ±50um package tolerance",
+      "height_basis": "maximum thickness",
+      "source": "https://www.sitime.com/datasheet/SiT8008",
+      "source_sha256": "fcdbddbb6ff5c9c44edcd70ca2d8271387afa87538ba97f6e42122180c7a8bab",
+      "locator": "Rev 1.08 pp.1–2 Table 1/2 + Fig. 1, p.11 3225 POD-PQFN-004-X03225-002 rev A04, p.13 ordering. Top view Fig. 1 rotated CCW 90deg in x-right y-up.",
+      "scope": "Custom frequency derived from the 1 Hz grid on p.1 and the ordering guide p.13. Not a catalog stock or availability claim. Stability includes first-year aging at 25 C. Duty and edge at 15 pF. Jitter limits at 75 MHz do not establish jitter at this frequency.",
+      "parameters": {
+        "frequency_hz": 23999400,
+        "supply_v": 1.8,
+        "stability_ppm": 20,
+        "cl_pf": 15
+      },
+      "limits": {
+        "input_v": [
+          1.62,
+          1.98
+        ],
+        "operating_c": [
+          -40,
+          85
+        ],
+        "startup_max_ms": 5,
+        "rise_fall_20_80_max_ns": 2.5,
+        "duty_cycle": [
+          0.45,
+          0.55
+        ],
+        "voh_min_fraction": 0.9,
+        "vol_max_fraction": 0.1,
+        "iomax_test_ma": 2,
+        "bypass_min_nf": 100,
+        "jitter_pp_75mhz_ps": 30,
+        "jitter_pp_24mhz_ps": null,
+        "no_load_20mhz_max_ma": 4.1
+      }
+    }
+  },
+  "interfaces": {
+    "clock": {
+      "mpn": "SiT8008BI-21-18E-24.000000D",
+      "project_candidates": [
+        "SiT8008BI-21-18E-24.000000D",
+        "SiT8008BI-21-18E-23.999400D"
+      ],
+      "reference_hz": 24000000,
+      "reference_tolerance_ppm": 50,
+      "source": "https://www.ti.com/lit/ds/symlink/am3358.pdf#page=109",
+      "source_sha256": "ec145b6b19a7ff35118bb0ec06b5ae9c51aa97ccdf4da935f2176d9168af0205",
+      "locator": "SPRS717L p.109 Table 6-4. OSC0 LVCMOS, 24 MHz reference selection. Include initial, temperature and aging errors. Same nominal 400 MHz DDR PLL ratio for every source."
+    }
+  }
+}

@@ -324,6 +324,7 @@ def circuit_facts(root, src):
     root = Path(root)
     library = root / "library"
     book = parts.reference(library / "ddr/parts.json")
+    parts.order_options(book, parts.reference(library / "ddr/oscillators.json"))
     base = parts.reference(library / "bga/parts.json")
     records = dict(book["parts"])
     for name in book["interfaces"]["imports"]["bga"]:
@@ -332,6 +333,7 @@ def circuit_facts(root, src):
     oracles = {m: parts.reference(root / "knowledge/data22" / f"oracle-{m}.json", h)
                for m,h in parts.ORACLES.items()}
     parts.oracle_check(book, oracles)
+    parts.bind_oscillator(book, src["schematic"]["bom"])
     parts.parts_check(book)
     circuit = parts.net_check(src, book, records, oracles)
     placement = parts.geometry_check(src, book, records, oracles)
@@ -383,25 +385,42 @@ def origin(root, receipt, src, d, review, reply, *, mutate):
           and sum(work.values()) == sol["expanded"] == screen["copper"]["expanded"]
           and 0 <= sol["diagnostic"]["remaining"] == limit-sol["expanded"]
           and len(work) == sol["nets"] == screen["copper"]["nets"], "E_MEMORY_WORK")
+    import surface_review
+
+    extra = {}
+    faults = {}
+    if "surface_repair" in src["request"] or "surface_repair" in sol["diagnostic"]:
+        check(src["request"].get("surface_repair") is True
+              and isinstance(sol["diagnostic"].get("surface_repair"), dict),
+              "E_MEMORY_SURFACE")
+        extra["surface"] = surface_review.audit(sol["board"], sol, board_limit=limit)
+        if mutate:
+            faults = surface_review.controls(
+                sol["board"], sol, board_limit=limit)
     paths = lengths(sol, screen["copper"])
     check(not paths["failed"] and not paths["strict_open"] and not paths["skipped"]
           and screen["attempts"] == 1 and screen["strict_length_rules"] is True, "E_MEMORY_PATH")
     book, circuit, placement, clock, records, oracles = circuit_facts(root, src)
     window = clock["proportional_clock_assumption"]
     hz = clock["mtps"] * 5e5
+    check(reply["clock_hz"] == dict(fast=screen["clock"]["fast_hz"], max=screen["clock"]["max_hz"]),
+          "E_MEMORY_CLOCK", "summary")
     check(spec["mtps"] == clock["mtps"] and spec["minimum_mib"] <= clock["capacity_mib"]
           and spec["bus_bits"] == book["interfaces"]["ddr"]["bus_bits"]
-          and reply["clock_hz"] == dict(fast=screen["clock"]["fast_hz"], max=screen["clock"]["max_hz"])
-          and isclose(1e9 / window["shortest_ns"], screen["clock"]["fast_hz"])
+          and isclose(1e9 / window["shortest_ns"], screen["clock"]["fast_hz"], rel_tol=1e-12)
+          and isclose(1e9 / window["longest_ns"], screen["clock"]["slow_hz"], rel_tol=1e-12)
           and isclose(screen["clock"]["max_hz"], hz)
           and (window["covered"] is False) == ("MPU_FMAX_CORNER" in src["hard_failures"])
           and (not all(next(v for v in window["bins"] if v["cl"]==clock["cl"]
                            and v["cwl"]==clock["cwl"])["osc_corners_memory"]))
               == ("DDR_CL6_CWL5_CORNER" in src["hard_failures"]), "E_MEMORY_CLOCK")
     rejected = parts.negative_nets(src, book, records, oracles) if mutate else []
+    # Mutations run on the first cold instance only. Keep their results in
+    # origin.rejected, separate from the design evidence compared on both.
+    rejected.extend(f"surface.{name}: {failure}" for name, failure in faults.items())
     return dict(access=contacts, circuit=circuit, placement=placement, clock=clock,
                 rules=len(paths["passed"]), expanded=sol["expanded"], nets=sol["nets"],
-                bus_failed=audit["failed_signals"]), rejected
+                bus_failed=audit["failed_signals"], **extra), rejected
 
 
 def evidence(pkg, *, root=Path("."), memo=None):

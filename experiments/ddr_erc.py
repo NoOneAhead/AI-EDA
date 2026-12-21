@@ -79,6 +79,8 @@ def demand(mpn, cards):
     }
     if mpn in fixed:
         return fixed[mpn]
+    if cards[mpn].get("source_sha256") == parts.PDF[parts.OSC]:
+        return fixed[parts.OSC] + ["custom order confirmation and lifetime drift"]
     choices = {
         "c_f": ["voltage and ripple", "effective capacitance over bias, temperature and age"],
         "r_ohm": ["voltage and pulse power", "thermal derating"],
@@ -97,10 +99,17 @@ def timing(src, book, clock):
     grades = book["interfaces"]
     ratio = grades["mpu"]["limits"]["ddr_clock_hz"]
     lo, hi = grades["ddr"]["limits"]["tck_cl6_cwl5_ns"]
-    stop = ratio * (1 + w["ppm"] / 1e6)
+    osc = src["conditions"]["oscillator"]
+    spec = parts.oscillator(book)
+    stop = ratio * spec["frequency_hz"] / 24_000_000 * (1 + w["ppm"] / 1e6)
+    check(osc["mpn"] == grades["clock"]["mpn"] and osc["frequency_hz"] == spec["frequency_hz"]
+          and (osc["mpn"] == parts.OSC or (c["reference_hz"] == 24_000_000
+               and isclose(c["min_hz"], 1e9 / w["longest_ns"], rel_tol=1e-12))),
+          "E_TIMING_OSCILLATOR")
     check((cfg["cl"], cfg["cwl"]) == (clock["cl"], clock["cwl"])
           and cfg["nominal_tck_ns"] == clock["cycle_ns"]
-          and isclose(c["max_hz"], stop) and isclose(c["min_tck_ns"], w["shortest_ns"])
+          and isclose(c["max_hz"], stop, rel_tol=1e-12)
+          and isclose(c["min_tck_ns"], w["shortest_ns"], rel_tol=1e-12)
           and src["conditions"]["oscillator"]["stability_ppm"] == w["ppm"]
           and c["max_grade_exceeded"] is (stop > ratio)
           and c["cl6_window_met"] is (lo <= w["shortest_ns"] and w["longest_ns"] < hi),
@@ -134,8 +143,14 @@ def negatives(d, src, review, receipt, book, clock):
     mutation("duplicate", "E_BYPASS_TARGET", lambda: copper(dict(d, bypass=mixed),
                                                            dict(src, bypass=mixed)), bad)
     changed = deepcopy(src)
-    changed["conditions"]["ddr"]["clock_sensitivity"]["max_grade_exceeded"] = False
+    drift = changed["conditions"]["ddr"]["clock_sensitivity"]
+    drift["max_grade_exceeded"] = not drift["max_grade_exceeded"]
     mutation("nominal_only", "E_TIMING_CONDITION", lambda: timing(changed, book, clock), bad)
+    if book["interfaces"]["clock"]["mpn"] != parts.OSC:
+        wrong_clock = deepcopy(src)
+        wrong_clock["conditions"]["oscillator"]["frequency_hz"] += 1
+        mutation("unbound_frequency", "E_TIMING_OSCILLATOR",
+                 lambda: timing(wrong_clock, book, clock), bad)
     mutation("release", "E_MEMORY_SOURCE",
              lambda: binding(d, src, review, dict(receipt, engineering_hold=False)), bad)
     wrong = deepcopy(review)

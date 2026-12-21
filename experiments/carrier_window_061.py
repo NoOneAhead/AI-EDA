@@ -254,7 +254,9 @@ def ball_card(m):
 
 def memory_records(library, source):
     """Derive array lands from the two signed ball maps and declared imports."""
+    from ddr_parts_039 import order_options
     book = rb.reference(library / "ddr/parts.json")
+    order_options(book, rb.reference(library / "ddr/oscillators.json"))
     base = rb.reference(library / "bga/parts.json")
     check(book["schema"] == "DdrParts/1" and base["schema"] == "BgaParts/1",
           "E_BALL_BOOK")

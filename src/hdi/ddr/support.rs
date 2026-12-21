@@ -336,7 +336,8 @@ pub(super) fn conditions(b: &Book) -> V {
     let osc = b.get(text(&c["clock"], "mpn")?)?;
     let d = &c["mpu"]["limits"];
     let ppm = number(&osc.parameters, "stability_ppm")?;
-    let upper = number(d, "ddr_clock_hz")? * (1. + ppm * 1e-6);
+    let clk = clock::Clock::selected(b)?;
+    let upper = clk.fast;
     let shortest = 1e9 / upper;
     let get = |k: &str| b.get(text(&c["passives"], k)?);
     let div = get("r1k")?;
@@ -344,8 +345,7 @@ pub(super) fn conditions(b: &Book) -> V {
     let v = number(&c["pmic"]["rails_v"], "DCDC1")?;
     let r = number(&div.parameters, "r_ohm")?;
     let ref_budget = v * (0.01 - 0.5 * err);
-    Ok(
-        json!({"pmic":c["pmic"],"switch_outputs_after_filter":{"L1.2":"VDDR","L2.2":"MPU","L3.2":"CORE"},
+    let mut profile = json!({"pmic":c["pmic"],"switch_outputs_after_filter":{"L1.2":"VDDR","L2.2":"MPU","L3.2":"CORE"},
  "power_on":{"case":"SLVSB64I no battery case 2","event":"AC rising","rtc_por":"UP.46","por":"UP.26",
  "pmic_i2c":"I2C0","boot_proven":false},
  "oscillator":{"mpn":c["clock"]["mpn"],"frequency_hz":osc.parameters["frequency_hz"],"stability_ppm":ppm,
@@ -354,8 +354,19 @@ pub(super) fn conditions(b: &Book) -> V {
  "uart":"3.3 V logic, JCON.1=GND .2=TXD .3=RXD","reset":"JRESET active low input only","debug":"custom JTAG, JTAG.1 voltage sense, no external supply"},
  "ddr":{"topology":"one x16, address/control without VTT requires SI, data requires ODT","cl":6,"cwl":5,"nominal_tck_ns":1e9/number(d,"ddr_clock_hz")?,
  "clock_sensitivity":{"basis":"PLL follows source ppm at nominal ratio, no jitter","max_hz":upper,"min_tck_ns":shortest,
- "max_grade_exceeded":upper>number(d,"ddr_clock_hz")?,"cl6_window_met":shortest>=2.5},
+ "max_grade_exceeded":upper>number(d,"ddr_clock_hz")?,"cl6_window_met":clk.memory_ok},
  "ref_v":v/2.,"ref_thevenin_ohm":r/2.,"dc_margin_v_initial_tolerance_only":ref_budget,"load_budget_a_before_other_errors":ref_budget/(r*(1.+err)/2.)},
- "pending":["PLL and reset waveforms, JTAG bias, ROM fallback and electrical startup","PMIC NC options, SYS dropout, thermal loading, effective capacitance and soft start","ZQ tolerance over temperature, VREF noise/leakage and ODT","DDR timing, quality of return and DQS group spread, no SI approval","stencil process and impedance tolerances"]}),
-    )
+ "pending":["PLL and reset waveforms, JTAG bias, ROM fallback and electrical startup","PMIC NC options, SYS dropout, thermal loading, effective capacitance and soft start","ZQ tolerance over temperature, VREF noise/leakage and ODT","DDR timing, quality of return and DQS group spread, no SI approval","stencil process and impedance tolerances"]});
+    if number(&osc.parameters, "frequency_hz")? != clk.reference {
+        let h = &mut profile["ddr"]["clock_sensitivity"];
+        h["reference_hz"] = json!(clk.reference);
+        h["min_hz"] = json!(clk.slow);
+        h["basis"] = json!(
+            "Fixed nominal PLL ratio, programmed center and full oscillator tolerance, no jitter"
+        );
+        profile["pending"].as_array_mut().unwrap().push(json!(
+            "Custom oscillator order, availability and lifetime drift"
+        ));
+    }
+    Ok(profile)
 }

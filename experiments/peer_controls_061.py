@@ -7,7 +7,7 @@ from shutil import copytree, copy2
 from common_024 import read, save, sha
 from contract_051 import need, FAIL
 from peer_origin_061 import inspect, electrical_model
-from peer_061 import assess, score, needs_edit
+from peer_061 import ROUTED_ERC, assess, score, needs_edit
 from wire_guard_060 import same
 
 
@@ -39,7 +39,7 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         "request_bytes": "wire: cold byte count",
     }
     thermal = {"thermal", "transfer"}.intersection(files)
-    if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
+    if family in ROUTED_ERC:
         precision_edit = (
             family == "precision" and generation is not None and generation >= 72
             and "recheck" not in files
@@ -80,8 +80,12 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         plan["hold_cleared"] = "lost upstream hold"
         if generation is not None and generation >= 64:
             plan["stale_recheck_copper"] = "stale recheck copper"
-        if family == "ether_controller":
+        if family in ("ether_controller", "ddr_controller"):
             plan["stale_recheck_link"] = "stale recheck copper"
+        if family == "ddr_controller":
+            plan["stale_drill_pressure"] = "stale recheck copper"
+            plan["reply_clock"] = "E_MEMORY_CLOCK summary"
+        if family == "ether_controller":
             plan["reply_link"] = "stale controller link summary"
         if family == "usb_uart":
             plan["lost_usb_power"] = "lost USB rail replay"
@@ -186,7 +190,7 @@ def reopen_plan(pkg, idx):
             stripped = dict(d, ok=True, status="review_only", holds=[])
             stripped.pop("recommended_conditions")
             cases["stripped_mask_review"] = (stripped, True)
-        if idx.get("engine") in ("ether_controller", "usb_uart"):
+        if idx.get("engine") in ("ether_controller", "usb_uart", "ddr_controller"):
             # Nested reopen requests must supply the original differential
             # contract, fixture and explicitly declared access obligations.
             for wrapper in ("solution", "result"):
@@ -375,6 +379,12 @@ def controls(directory, *, scratch=None, generation=None):
                 lambda: inspect(pkg, req, mutate=False),
             )
             reply.write_bytes(raw)
+        if "reply_clock" in plan:
+            forged = read(reply)
+            forged["clock_hz"]["fast"] += 1
+            save(reply, forged)
+            reject("reply_clock", lambda: inspect(pkg, req, mutate=False))
+            reply.write_bytes(raw)
         if "reply_link" in plan:
             forged = read(reply)
             forged["signal_check"]["mesh"]["margin_after_delta_ohm"] = 1e6
@@ -398,6 +408,14 @@ def controls(directory, *, scratch=None, generation=None):
         devices = app["components"]
         # Locate a real guaranteed check, without relying on a reference name.
         for ref, row in devices.items():
+            if family == "ddr_controller":
+                import ddr_parts_039 as parts
+                if row["mpn"] != parts.MPU:
+                    continue
+                margins = erc["operating"]["M07"]["margins"]
+                need(margins["mpu_frequency_hz"] >= 0, "no qualifying controller corner")
+                margins["mpu_frequency_hz"] = -1
+                break
             if "checks" not in row:
                 if "rated_v" not in row["limits"]:
                     continue
@@ -413,7 +431,15 @@ def controls(directory, *, scratch=None, generation=None):
         else:
             raise ValueError("no applicable rated limit")
         changed("hidden_rating", "electrical", erc)
-        row.update(status=FAIL, violations=["injected"])
+        violation = "injected"
+        if family == "ddr_controller":
+            from peer_061 import operating_row
+            detail = erc["operating"]["M07"]
+            erc["operating"]["M07"] = operating_row(
+                detail["requires"], detail["pressure"], detail["margins"]
+            )
+            violation = "mpu_frequency_hz"
+        row.update(status=FAIL, violations=[violation])
         app["failed"].append(ref)
         if ref in app["missing"]:
             app["missing"].remove(ref)
@@ -458,6 +484,10 @@ def controls(directory, *, scratch=None, generation=None):
                 stale = read(work / "recheck.json")
                 stale["binding"]["routes_sha256"] = "0" * 64
                 changed("stale_recheck_copper", "recheck", stale)
+            if "stale_drill_pressure" in plan:
+                stale = read(work / "recheck.json")
+                stale["binding"]["pressure_sha256"] = "0" * 64
+                changed("stale_drill_pressure", "recheck", stale)
             if "stale_recheck_link" in plan:
                 stale = read(work / "recheck.json")
                 stale["binding"]["link_sha256"] = "0" * 64
@@ -470,7 +500,7 @@ def controls(directory, *, scratch=None, generation=None):
                     else:
                         stale.pop("power")
                     changed(case, "recheck", stale)
-        if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
+        if family in ROUTED_ERC:
             item = read(work / "electrical.json")
             if family == "usb_uart":
                 item["signal"]["evidence"]["routes_sha256"] = "0" * 64

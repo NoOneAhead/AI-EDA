@@ -65,6 +65,7 @@ pub(super) fn routing(b: &Board, req: &mut Value, control: usize) -> Res<()> {
     req["bus_recover"] = json!(true);
     req["bus_control_layer"] = json!(control);
     req["bus_mesh"] = json!(true);
+    req["surface_repair"] = json!(true);
     req["bus_domains"] =
         json!({"references":refs,"remap":true,"augment":true,"transfer":true,"retune":true});
     Ok(())
@@ -404,6 +405,16 @@ mod tests {
             }
         }
         assert_eq!(count, revised.len());
+        assert_eq!(req["surface_repair"], true);
+        assert!(legacy["request"].get("surface_repair").is_none());
+        let clock = baseline["parts"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|part| part["id"] == "X1")
+            .unwrap();
+        assert_ne!(clock["mpn"], legacy["conditions"]["oscillator"]["mpn"]);
+        clock["mpn"] = legacy["conditions"]["oscillator"]["mpn"].clone();
         assert_eq!(legacy["request"]["board"], baseline);
         assert!(legacy.get("layer_assignment").is_none());
         let mut protected: Deck = parse(&baseline).unwrap();
@@ -414,7 +425,11 @@ mod tests {
         assert_eq!(missing_return.control_layer().unwrap(), layers);
         assert!(spare.get("layer_assignment").is_none());
         assert_eq!(legacy["request"]["board_limit"], req["board_limit"]);
-        assert_eq!(legacy["hard_failures"], trial["hard_failures"]);
+        assert_eq!(
+            legacy["hard_failures"],
+            json!(["MPU_FMAX_CORNER", "DDR_CL6_CWL5_CORNER"])
+        );
+        assert_eq!(trial["hard_failures"], json!([]));
         assert!(legacy["request"].get("bus_mesh").is_none());
         assert!(legacy["layout"].get("launch").is_none());
     }

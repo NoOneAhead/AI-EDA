@@ -1067,6 +1067,44 @@ def replay(folder, public, *, generation):
     )
 
 
+def review_subset(folder, projects, engine, *, generation, write=False):
+    """Check a preselected development subset with the release audits. No release grade."""
+    import acceptance_stages as stages
+    from peer_controls_061 import verify_controls
+
+    need(__debug__ and projects and len(set(projects)) == len(projects)
+         and set(projects) <= set(registered(generation)), "unregistered public peer")
+    paths = {str(n): folder / str(n) for n in projects}
+    need({p.name for p in folder.iterdir() if p.is_dir()} == set(paths), "peer subset drift")
+    results = {}
+    for key, root in paths.items():
+        proof = assess(root, int(key), engine, generation=generation)
+        result = dict(contract=sha(root / "contract.json"))
+        if not proof.get("failure"):
+            verify_controls(root, read(root / "negative.json"), proof, read(root / "manufacturing.json"),
+                            read(root / "cold/initial/cost.json"), generation=generation)
+            result.update(
+                revision=proof["revision"], board=proof["board"], routes=proof["routes_sha256"],
+                levels=stages.levels(proof["records"], proof["connected"], proof["structural"]),
+                controls=sha(root / "negative.json"),
+            )
+        else:
+            result["failure"] = proof["failure"]
+        results[key] = result
+    report = dict(
+        scope="Targeted public recheck only. No change to official coverage.",
+        generation=generation, engine=engine, public=sha(PUBLIC), terms=sha(TERMS),
+        projects=results, cost=stages.project_costs(paths, read, generation=generation),
+        hardware=None, production=None, certification=None,
+    )
+    summary = folder / "summary.json"
+    if write:
+        need(not summary.exists(), "existing development subset")
+        save(summary, report)
+    need(report == read(summary), "unbound development subset")
+    return report
+
+
 def edit_study(folder, *, write=False):
     """Targeted development replay. Reuse public protocols without issuing a release grade."""
     import acceptance_stages as stages

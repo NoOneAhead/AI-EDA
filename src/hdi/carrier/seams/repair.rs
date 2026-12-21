@@ -3,6 +3,7 @@
 //! Hints are conservative search aids. CAM must check the resulting union.
 use super::*;
 
+mod junction;
 const CAP: usize = 1024;
 const FACE_CAP: usize = 384;
 
@@ -149,7 +150,9 @@ impl Survey {
     }
 
     fn inspect(v: &[Feature], gap: i32, strip_only: bool) -> Res<Self> {
-        require(v.len() <= FACE_CAP, "surface footprint limit")?;
+        if v.len() > FACE_CAP {
+            return Self::regions(v, gap, strip_only);
+        }
         let mut s = Self::default();
         let shapes: Vec<_> = v.iter().map(|f| f.0).collect();
         let strips = slot_guard::exposed_pairs(&shapes, gap)?;
@@ -199,6 +202,43 @@ impl Survey {
             }
         }
         Ok(s)
+    }
+
+    // A plane can have many small, disjoint surface escapes. Partition the
+    // *search* by proximity, keeping all possible slits and the full boundary
+    // of each cavity together. A large connected region still fails closed.
+    // The existing island, electrical and full-board checks are never split.
+    fn regions(v: &[Feature], gap: i32, strip_only: bool) -> Res<Self> {
+        require(v.len() <= 2 * FACE_CAP, "surface footprint limit")?;
+        let radius = gap.max(pocket::LIMIT as i32) + 1;
+        let mut rest: Set<_> = (0..v.len()).collect();
+        let mut merged = Self::default();
+        while let Some(first) = rest.pop_first() {
+            let mut region = vec![first];
+            let mut i = 0;
+            while i < region.len() {
+                let item = v[region[i]].0;
+                rest.retain(|&j| {
+                    if item.too_close(v[j].0, radius) {
+                        region.push(j);
+                        false
+                    } else {
+                        true
+                    }
+                });
+                require(region.len() <= FACE_CAP, "surface footprint limit")?;
+                i += 1;
+            }
+            if region.len() > 1 {
+                region.sort_unstable();
+                let items: Vec<_> = region.into_iter().map(|j| v[j]).collect();
+                let s = Self::inspect(&items, gap, strip_only)?;
+                merged.traces.extend(s.traces);
+                merged.slits.extend(s.slits);
+                merged.cells.extend(s.cells);
+            }
+        }
+        Ok(merged)
     }
 
     fn count(&self) -> usize {
@@ -706,14 +746,26 @@ fn slide_diagonal(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32) -> Set<Plan> {
             let mut added = added;
             let mut cut = removed.clone();
             added[0].0 = attach(p, a, &mut cut);
+            let first = added[0].0 != p && cut.len() == removed.len();
+            let last = cut.len();
             added[2].1 = attach(q, z, &mut cut);
+            let second = added[2].1 != q && cut.len() == last;
+            // An unchanged stem is an endpoint transfer, even if the
+            // diagonal itself only slid. Keep the one-stem replay contract.
+            let limit = i64::from(8 * gap).pow(2);
+            if first && second
+                || first && p.d2(added[0].0) > limit
+                || second && q.d2(added[2].1) > limit
+            {
+                continue;
+            }
             cut.sort_unstable();
             let prev: Vec<_> = cut.iter().map(|&i| r.lines[i]).collect();
             out.insert(Plan {
                 delta: length(&added) - length(&prev),
                 removed: cut,
                 added,
-                foot: false,
+                foot: first || second,
             });
             if out.len() == CAP {
                 return out;
@@ -748,12 +800,13 @@ fn digest(r: &Run) -> String {
 }
 
 pub(in crate::hdi) fn outer(b: &Board, runs: &mut [Run], charge: impl FnMut(&str) -> bool) -> V {
-    search(b, runs, charge, None, Scan::Standard)
+    search(b, runs, charge, None, Scan::Bus)
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Scan {
     Standard,
+    Bus,
     Assembly,
     MissedStrips,
 }
@@ -870,7 +923,12 @@ fn search(
                         break;
                     }
                 };
-                if start.count() == 0 {
+                let triangles = if mode == Scan::Bus {
+                    junction::loops(&v)
+                } else {
+                    Set::new()
+                };
+                if start.count() == 0 && triangles.is_empty() {
                     break;
                 }
                 if trim.is_some() || mode != Scan::Standard {
@@ -893,15 +951,27 @@ fn search(
                 } else {
                     Set::new()
                 };
-                for plan in plans.into_iter().chain(extra).chain(slides) {
+                let mut joint = junction::prune(&runs[idx], l, &triangles);
+                let cuts = joint.len();
+                if mode == Scan::Bus {
+                    joint.extend(junction::tap(&runs[idx], l, &start.traces));
+                }
+                let joints = joint.len();
+                for (id, plan) in joint
+                    .into_iter()
+                    .chain(plans)
+                    .chain(extra)
+                    .chain(slides)
+                    .enumerate()
+                {
                     if tried >= CAP || !charge(&net) {
-                        held.push(json!({"net":net,"layer":l,"reason":"budget","remaining":start.count()}));
+                        held.push(json!({"net":net,"layer":l,"reason":"budget","remaining":start.count()+triangles.len()}));
                         break 'faces;
                     }
                     tried += 1;
                     *by_net.entry(net.clone()).or_default() += 1;
                     if (trim.is_some() && !minor(&runs[idx], &plan))
-                        || !compatible(&runs[idx], &plan, &w)
+                        || (id >= cuts && !compatible(&runs[idx], &plan, &w))
                     {
                         *rejected.entry("geometry").or_default() += 1;
                         continue;
@@ -921,7 +991,18 @@ fn search(
                         *rejected.entry("unresolved").or_default() += 1;
                         continue;
                     };
-                    if !next.improves(&start) {
+                    let remaining = if mode == Scan::Bus {
+                        junction::loops(&changed)
+                    } else {
+                        Set::new()
+                    };
+                    let removed_loop = remaining.len() < triangles.len();
+                    if !remaining.is_subset(&triangles)
+                        || !(next.improves(&start)
+                            || (removed_loop
+                                && next.slits.is_subset(&start.slits)
+                                && next.cells.iter().all(|c| start.cells.contains(c))))
+                    {
                         *rejected.entry("surface").or_default() += 1;
                         continue;
                     }
@@ -932,8 +1013,8 @@ fn search(
                         continue;
                     }
                     let removed: Vec<_> = plan.removed.iter().map(|&i| prev.lines[i]).collect();
-                    log.push(json!({"net":net,"layer":l,"before":start.count(),"after":next.count(),
-                        "kind":(if plan.foot {"foot"} else {"elbow"}),"remove":plan.removed,"removed":removed,
+                    log.push(json!({"net":net,"layer":l,"before":start.count()+triangles.len(),"after":next.count()+remaining.len(),
+                        "kind":(if id<cuts {"loop"} else if id<joints {"tap"} else if plan.foot {"foot"} else {"elbow"}),"remove":plan.removed,"removed":removed,
                         "added":plan.added,"delta_um":plan.delta,"before_sha256":digest(&prev),"after_sha256":digest(&runs[idx])}));
                     w = World::new(b)?;
                     for r in runs.iter() {
@@ -943,7 +1024,7 @@ fn search(
                     break;
                 }
                 if !win {
-                    held.push(json!({"net":net,"layer":l,"remaining":start.count(),"reason":"no local improvement"}));
+                    held.push(json!({"net":net,"layer":l,"remaining":start.count()+triangles.len(),"reason":"no local improvement"}));
                     break;
                 }
             }

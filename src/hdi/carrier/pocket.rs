@@ -13,7 +13,7 @@ const MAX_EDITS: usize = 8;
 const STEP: i32 = 4;
 // A square cell of side STEP fits in a disc of radius 3 um.
 const GUARD: i32 = 3;
-const LIMIT: f64 = 127.;
+pub(super) const LIMIT: f64 = 127.;
 const ETCH: i32 = 15;
 
 #[derive(Default, Serialize)]

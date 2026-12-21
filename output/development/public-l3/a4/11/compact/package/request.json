@@ -1,0 +1,1 @@
+{"layers":8,"op":"hardware_brief","size_mm":[100,70],"stage":"review","text":"5 V ±5% 输入，具有外部存储控制器的 MPU 配 16 位总线、容量 ≥128 MiB 的 DDR3L，800 MT/s。CK 差分 100 Ω ±10%，单端 50 Ω ±10%，字节内 DQ 与 DQS 飞行时间差 ≤25 ps。提供调试端口、启动选择、全套时钟复位与供电。"}

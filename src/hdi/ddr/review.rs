@@ -56,7 +56,6 @@ fn load_caps(g: &Design, b: &Book) -> Res<Map<String, [f64; 3]>> {
 pub(super) fn screen(g: &Design, b: &Book, r: &Request) -> V {
     let api = &b.interfaces;
     let p = &api["pmic"];
-    let m = &api["mpu"]["limits"];
     let d = &api["ddr"]["limits"];
     let sums = load_caps(g, b)?;
     let mut gates = vec![];
@@ -101,17 +100,18 @@ pub(super) fn screen(g: &Design, b: &Book, r: &Request) -> V {
             issues.push(format!("COUT_{i}"));
         }
     }
-    let f = number(m, "ddr_clock_hz")?;
-    let osc = b.get(text(&api["clock"], "mpn")?)?;
-    let drift = number(&osc.parameters, "stability_ppm")? * 1e-6;
-    let fast = f * (1. + drift);
-    let slow = f * (1. - drift);
-    let [tmin, tmax] = parse::<[f64; 2]>(&d["tck_cl6_cwl5_ns"])?;
+    let clock::Clock {
+        target: f,
+        fast,
+        slow,
+        memory_ok,
+        ..
+    } = clock::Clock::selected(b)?;
     let period = [1e9 / fast, 1e9 / slow];
     if fast > f {
         issues.push("MPU_FMAX_CORNER".into());
     }
-    if period[0] < tmin || period[1] >= tmax {
+    if !memory_ok {
         issues.push("DDR_CL6_CWL5_CORNER".into());
     }
     let mut timing = vec![];

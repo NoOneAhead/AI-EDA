@@ -6,6 +6,7 @@ from copy import deepcopy
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 
@@ -147,10 +148,61 @@ def pmic_pads():
     )
 
 
+def order_options(book, extra):
+    """Merge the separately signed programmable family without shadowing shared parts."""
+    original = book["interfaces"]["clock"]["mpn"]
+    ref = extra["interfaces"]["clock"]
+    codes = ref["project_candidates"]
+    more = extra["parts"]
+    require(extra["schema"] == "DdrReferenceOptions/1" and extra["units"] == "um"
+            and extra["axes"] == book["axes"] and codes and codes[0] == original == ref["mpn"]
+            and len(codes) == len(more) + 1 and set(codes[1:]) == more.keys()
+            and more.keys().isdisjoint(book["parts"]), "clock_options")
+    book["parts"].update(more)
+    book["interfaces"]["clock"] = deepcopy(ref)
+    for code in codes:
+        book["interfaces"]["clock"]["mpn"] = code
+        oscillator(book)
+    book["interfaces"]["clock"]["mpn"] = original
+
+
+def bind_oscillator(book, bom):
+    # The installed order code determines the clock, even on a historical board.
+    ref = book["interfaces"]["clock"]
+    candidates = ref.get("project_candidates", [OSC])
+    selected = [mpn for mpn in bom.values() if mpn in candidates]
+    require(len(selected) == 1 and selected[0] in book["parts"], "clock_bom")
+    ref["mpn"] = selected[0]
+
+
+def oscillator(book):
+    ref = book["interfaces"]["clock"]
+    mpn = ref["mpn"]
+    order = re.fullmatch(r"SiT8008BI-21-18E-([1-9][0-9]{0,2})\.([0-9]{6})D", mpn)
+    require(order and mpn in ref.get("project_candidates", [OSC]), "clock_order")
+    hz = int("".join(order.groups()))
+    item = book["parts"][mpn]
+    x = item["parameters"]
+    require(item["source_sha256"] == PDF[OSC] and x["frequency_hz"] == hz
+            and x["stability_ppm"] == 20 and x["supply_v"] == 1.8
+            and item["functions"] == ["OE", "GND", "OUT", "VDD"]
+            and item["limits"]["jitter_pp_24mhz_ps"] is None, "clock")
+    # TI SPRS717L table 6-4. Compare integer endpoints to include cross terms.
+    if mpn != OSC:
+        require(ref["source_sha256"] == PDF[MPU] and ref["reference_hz"] == 24_000_000
+                and ref["reference_tolerance_ppm"] == 50
+                and all(item[k] == book["parts"][OSC][k] for k in (
+                    "pins", "functions", "roles", "pads_um", "body_um", "height_um", "limits"
+                )), "clock_source")
+    require(24_000_000 * 999_950 <= hz * 999_980
+            and hz * 1_000_020 <= 24_000_000 * 1_000_050, "clock_input")
+    return x
+
+
 def parts_check(book):
     data = book["parts"]
     api = book["interfaces"]
-    for key, mpn in [("pmic", PMIC), ("clock", OSC)]:
+    for key, mpn in [("pmic", PMIC)]:
         require(
             api[key]["mpn"] == mpn and data[mpn]["source_sha256"] == PDF[mpn],
             "source",
@@ -208,15 +260,7 @@ def parts_check(book):
         and aux["en_low_max_v"] == 0.3,
         "auxiliary",
     )
-    x = data[OSC]
-    require(
-        x["functions"] == ["OE", "GND", "OUT", "VDD"]
-        and x["parameters"]["supply_v"] == 1.8
-        and x["parameters"]["frequency_hz"] == 24_000_000
-        and x["parameters"]["stability_ppm"] == 20
-        and x["limits"]["jitter_pp_24mhz_ps"] is None,
-        "clock",
-    )
+    oscillator(book)
     r = api["passives"]
     precision = data[r["r240_precision"]]
     require(
@@ -291,9 +335,11 @@ def speed_check(book):
         and 13.75 <= 6 * t <= 20,
         "timing",
     )
-    ppm = book["parts"][OSC]["parameters"]["stability_ppm"]
-    tight = t / (1 + ppm / 1e6)
-    slow = t / (1 - ppm / 1e6)
+    source = oscillator(book)
+    ppm = source["stability_ppm"]
+    center = t * 24_000_000 / source["frequency_hz"]
+    tight = center / (1 + ppm / 1e6)
+    slow = center / (1 - ppm / 1e6)
     lo, hi = cpu["ddr_tck_ns"]
     require(
         [lo, hi] == [2.5, 3.3]
@@ -524,7 +570,7 @@ def net_check(j, book, records, oracles):
         require(len(refs) == 1, "multiplicity", m)
         return refs[0]
 
-    u, d, p, x = map(one, [MPU, MEM, PMIC, OSC])
+    u, d, p, x = map(one, [MPU, MEM, PMIC, book["interfaces"]["clock"]["mpn"]])
 
     def sig(r, pin):
         return nets[f"{r}.{pin}"]
@@ -1052,7 +1098,7 @@ def negative_nets(j, book, records, oracles):
         ("vref", MEM, "ZQ", "VREFCA"),
         ("regulator", PMIC, 23, 31),
         ("pmic_signal", PMIC, 26, 46),
-        ("oscillator", OSC, 3, 1),
+        ("oscillator", book["interfaces"]["clock"]["mpn"], 3, 1),
         ("boot_mode", MPU, "LCD_DATA1", "LCD_DATA2"),
     ]:
         clone = swapped(j, ball(mpn, x), ball(mpn, y))

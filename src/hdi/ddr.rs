@@ -3,6 +3,7 @@
 use super::*;
 use assembly::{Assembly, Assignment, Book, number, port, text, verify_ports};
 mod bus;
+mod clock;
 pub(super) mod explore;
 mod hardware;
 pub(super) use hardware::project;
@@ -82,6 +83,7 @@ impl Request {
 }
 fn book() -> Res<Book> {
     let mut b = Book::read("ddr", "DdrParts/1")?;
+    clock::orders(&mut b)?;
     let mut bga = Book::read("bga", "BgaParts/1")?;
     for k in parse::<Vec<String>>(&b.interfaces["imports"]["bga"])? {
         let part = bga
@@ -98,7 +100,7 @@ fn requirements(r: &Request, b: &Book) -> V {
     let d = &c["ddr"]["limits"];
     let m = &c["mpu"]["limits"];
     let p = &c["pmic"];
-    let x = b.get(text(&c["clock"], "mpn")?)?;
+    clock::Clock::selected(b)?;
     let v = [
         r.supply_v * (1. - r.input_tolerance),
         r.supply_v * (1. + r.input_tolerance),
@@ -169,10 +171,7 @@ fn requirements(r: &Request, b: &Book) -> V {
     require(
         r.supply_v == 5.
             && (0.0..=0.05).contains(&r.input_tolerance)
-            && d["nominal_v"] == p["rails_v"]["DCDC1"]
-            && number(&x.parameters, "frequency_hz")? == 24e6
-            && number(&x.parameters, "stability_ppm")? <= 50.
-            && number(&x.limits, "rise_fall_20_80_max_ns")? <= 5.,
+            && d["nominal_v"] == p["rails_v"]["DCDC1"],
         "power or clock selection",
     )?;
     require(
@@ -241,7 +240,10 @@ fn assemble(q: &Value, corridor: bool) -> V {
         q.get("coupled").is_none() || (r.stage == "place" && !r.coupled.is_empty()),
         "return limits need a placed board",
     )?;
-    let b = book()?;
+    let mut b = book()?;
+    if corridor && r.complete() {
+        clock::select(&mut b)?;
+    }
     let selected = requirements(&r, &b)?;
     let lib = library()?;
     let mut design = Design::default();
