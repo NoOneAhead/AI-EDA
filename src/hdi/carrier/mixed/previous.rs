@@ -10,8 +10,14 @@ pub(in crate::hdi) struct Layout {
 }
 
 pub(in crate::hdi) struct Previous<'a> {
-    pub layout: &'a Layout,
+    source: Parent<'a>,
     pub hit: bool,
+}
+
+enum Parent<'a> {
+    Reuse(&'a Layout),
+    // Only an in-process verified parent may supply poses and candidate runs.
+    Retain(&'a Value),
 }
 
 fn assembly_key(spec: &Value) -> Option<Value> {
@@ -75,7 +81,28 @@ impl Layout {
     }
 }
 
-impl Previous<'_> {
+impl<'a> Previous<'a> {
+    pub(in crate::hdi) fn reuse(layout: &'a Layout) -> Self {
+        Self {
+            source: Parent::Reuse(layout),
+            hit: false,
+        }
+    }
+
+    pub(in crate::hdi) fn retain(design: &'a Value) -> Self {
+        Self {
+            source: Parent::Retain(design),
+            hit: false,
+        }
+    }
+
+    pub(in crate::hdi) fn retained(&self) -> Option<&'a Value> {
+        match self.source {
+            Parent::Retain(design) => Some(design),
+            Parent::Reuse(_) => None,
+        }
+    }
+
     // Reuse only the pre-probe board, before any fixture repair. The
     // complete expanded IR, stock, constraints and library must agree.
     pub(in crate::hdi) fn module(
@@ -84,7 +111,9 @@ impl Previous<'_> {
         lib: &Value,
         edges: &Value,
     ) -> Option<Value> {
-        let cached = self.layout;
+        let Parent::Reuse(cached) = self.source else {
+            return None;
+        };
         if !cached.links.is_null()
             || &cached.solution["board"]["rules"]["edge"] != edges
             || cached.request != assembly_key(spec)?
@@ -101,7 +130,9 @@ impl Previous<'_> {
         bypass: &[(String, String, i32, i32)],
         lib: &Value,
     ) -> Option<Value> {
-        let cached = self.layout;
+        let Parent::Reuse(cached) = self.source else {
+            return None;
+        };
         if cached.request != *plan || cached.library != hash(&lib.to_string()) {
             return None;
         }
@@ -145,10 +176,7 @@ mod tests {
         let edges = d["board"]["rules"]["edge"].clone();
         let mut spec = d["source"].clone();
         let layout = Layout::extract(&mut d, &key).unwrap();
-        let mut prior = Previous {
-            layout: &layout,
-            hit: false,
-        };
+        let mut prior = Previous::reuse(&layout);
         spec["access"]["face"] = json!("top");
         assert!(prior.module(&spec, &Value::Null, &edges).is_none());
         assert!(prior.module(&spec, &lib, &json!({})).is_none());
@@ -192,10 +220,7 @@ mod tests {
         assert!(Layout::extract(&mut child, &digest).is_none());
         let expected = d["solution"].clone();
         let layout = Layout::extract(&mut d, &digest).unwrap();
-        let mut prior = Previous {
-            layout: &layout,
-            hit: false,
-        };
+        let mut prior = Previous::reuse(&layout);
         let mut plan = child["request"].clone();
         let mut links: Vec<(String, String, i32, i32)> = parse(&child["bypass"]).unwrap();
         links.truncate(links.len() - expected["analog_limits"].as_array().unwrap().len());

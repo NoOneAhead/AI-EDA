@@ -2,7 +2,7 @@
 
 ## 运行一次
 
-使用[上一轮 Windows 构建环境](atlas-link.md)中的 `$exe`。已有器件库和两份[标准请求](../output/atlas-link/twopole/requests)即可生成两张板，无需数据库。输出目录须为空。原理图可通过 `hardware_project` 声明、`review_step` 和 `review_replay` 修改，导出的 SVG 用于查看。
+使用[上一轮 Windows 构建环境](atlas-link.md)中的 `$exe`。已有器件库和两份[标准请求](../output/atlas-link/twopole/requests)即可生成两张板，无需数据库。输出目录须为空。原理图可通过 `hardware_project` 声明、`review_move` 和 `review_replay` 修改，导出的 SVG 用于查看。
 
 ```powershell
 & $exe hdi output/atlas-link/twopole/requests/twopole.json --out build/twopole-new

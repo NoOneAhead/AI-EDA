@@ -7,6 +7,8 @@ use super::*;
 struct Patch {
     from: String,
     changes: Vec<Change>,
+    #[serde(default)]
+    keep_placement: bool,
 }
 
 // A null field cannot silently clear a physical constraint or fixture.
@@ -214,6 +216,20 @@ fn apply(brief: &mut Value, change: Change, touched: &mut Bindings) -> Res<()> {
     Ok(())
 }
 
+fn routed_nets(design: &Value) -> Res<Map<String, &Value>> {
+    let rows = design["routes"]
+        .as_array()
+        .ok_or("E_MODULE missing routes")?;
+    let mut nets = Map::new();
+    for row in rows {
+        require(
+            nets.insert(parse(&row["net"])?, row).is_none(),
+            "duplicate net in routing report",
+        )?;
+    }
+    Ok(nets)
+}
+
 fn changed_keys(a: &Value, b: &Value) -> Vec<String> {
     let keys: Set<_> = [a, b]
         .into_iter()
@@ -297,11 +313,15 @@ impl Branch {
             )?;
             (saved.full, Some(saved.receipt), saved.layout_reused)
         } else {
-            let mut previous = parent
-                .layout
-                .as_ref()
-                .filter(|_| preview || guarded)
-                .map(|layout| carrier::mixed::Previous { layout, hit: false });
+            let mut previous = if step.keep_placement {
+                Some(carrier::mixed::Previous::retain(&parent.design))
+            } else {
+                parent
+                    .layout
+                    .as_ref()
+                    .filter(|_| preview || guarded)
+                    .map(carrier::mixed::Previous::reuse)
+            };
             let full = prepare_project(&req, None, previous.as_mut())?;
             let hit =
                 previous.is_some_and(|p| p.hit) && full["design"].get("access_recovery").is_none();
@@ -322,6 +342,20 @@ impl Branch {
             "Module declaration recompiled with the project budget. Replay ordered changes from the original request. Independent review required."
         );
         let (a, b) = (&parent.design, &next.design);
+        let retained = if step.keep_placement {
+            require(
+                next.index["engine"] == parent.index["engine"],
+                "keep_placement cannot switch engines",
+            )?;
+            // A parent-constrained layout is not a canonical cold layout for a later edit.
+            next.layout = None;
+            Some(arrange::check_retained(
+                &a["board"]["parts"],
+                &b["board"]["parts"],
+            )?)
+        } else {
+            None
+        };
         let before = &a["schematic"];
         let after = &b["schematic"];
         next.impact = Some(json!({"from":step.from,"recompiled":true,
@@ -332,6 +366,28 @@ impl Branch {
             "screen":{"before":parent.screen,"after":next.screen},
             "risks":{"holds":next.index["holds"],"evidence_gaps":next.index["evidence_gaps"]}}));
         if let Some(impact) = &mut next.impact {
+            if let Some(count) = retained {
+                impact["retained_parts"] = json!(count);
+                if a["source"]["material"] != b["source"]["material"] {
+                    impact["signal_reuse"] = json!("disabled_material_changed");
+                } else if a["board"]["size"] != b["board"]["size"] {
+                    impact["signal_reuse"] = json!("disabled_outline_changed");
+                } else if a["board"]["copper"].as_array().is_none_or(|v| v.len() != 2) {
+                    impact["signal_reuse"] = json!("placement_only");
+                }
+                let (old, new) = (routed_nets(a)?, routed_nets(b)?);
+                let net_names: Set<_> = old.keys().chain(new.keys()).collect();
+                let changed: Vec<_> = net_names
+                    .into_iter()
+                    .filter(|n| old.get(*n) != new.get(*n))
+                    .collect();
+                let unrelated: Vec<_> = changed
+                    .iter()
+                    .filter(|n| before["nets"][n.as_str()] == after["nets"][n.as_str()])
+                    .collect();
+                impact["rerouted"] = json!(changed);
+                impact["same_terminals_rerouted"] = json!(unrelated);
+            }
             if let Some(delta) = port_changes(&a["port"], &b["port"]) {
                 impact["port"] = delta;
             }
@@ -402,6 +458,62 @@ impl Branch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keep_placement_uses_verified_parent_poses_and_never_seeds_a_free_edit() {
+        let q: Value =
+            serde_json::from_str(include_str!("../../../../examples/composition/ladder.json"))
+                .unwrap();
+        let mut b = Branch::begin(&q).unwrap();
+        let initial = b.current.index.clone();
+        let old = b.current.design["board"]["parts"].clone();
+        let mut request = json!({"from":initial["revision"],"keep_placement":true,"changes":[
+            {"op":"set","id":"R1","param":"mpn","value":"CRCW08051K00FKEA"}]});
+        let bad = b.advance(&request, true, None, false).unwrap();
+        assert_eq!(bad["status"], "rejected", "{bad}");
+        assert!(
+            bad["rejection"]
+                .as_str()
+                .unwrap()
+                .contains("keep_placement"),
+            "{bad}"
+        );
+        assert_eq!(b.current.index, initial);
+        request["changes"] = json!([{"op":"add","instance":{"id":"C2",
+            "mpn":"C0805C103F5GACTU","bind":{"1":"OUT","2":"GND"}}}]);
+        let probe = b.advance(&request, true, None, false).unwrap();
+        assert_eq!(probe["status"], "candidate", "{probe}");
+        assert_eq!(
+            probe["impact"]["retained_parts"],
+            old.as_array().unwrap().len()
+        );
+        assert_eq!(b.current.index, initial);
+        let applied = b
+            .advance(&request, false, probe["revision"].as_str(), false)
+            .unwrap();
+        assert_eq!(applied["committed"], true, "{applied}");
+        assert_eq!(applied["preview_reused"], true);
+        assert!(b.current.layout.is_none());
+        let board = &b.current.design["board"];
+        assert_eq!(board["rules"]["fixed"], json!([]));
+        assert_eq!(
+            board["parts"].as_array().unwrap().len(),
+            old.as_array().unwrap().len() + 1
+        );
+        for part in old.as_array().unwrap() {
+            assert!(board["parts"].as_array().unwrap().contains(part));
+        }
+        let mut fresh = Branch::begin(&q).unwrap();
+        fresh.advance(&request, false, None, false).unwrap();
+        assert_eq!(fresh.current.index, b.current.index);
+        // Retaining the pose is a property of one step, not of the next request.
+        let drop =
+            json!({"from":b.current.index["revision"],"changes":[{"op":"remove","id":"C2"}]});
+        let free = b.advance(&drop, true, None, false).unwrap();
+        assert_eq!(free["status"], "candidate", "{free}");
+        assert!(free.get("layout_reused").is_none());
+        assert_eq!(free["board"], initial["board"]);
+    }
 
     #[test]
     fn edits_show_controller_reassignment_and_deleted_roles() {

@@ -680,7 +680,7 @@ fn blocked_row(
 // A placed candidate can trap the return around nearby supply traces. Search
 // within one shared placement and routing budget. Keep the best partial board.
 fn search(plan: Value, a: &Assembly, links: &[Link], lib: &Value) -> Res<(Value, Vec<Value>)> {
-    resume(plan, a, links, lib, None)
+    resume(plan, a, links, lib, None, &[])
 }
 
 fn resume(
@@ -689,6 +689,7 @@ fn resume(
     links: &[Link],
     lib: &Value,
     prior: Option<&Value>,
+    signals: &[Run],
 ) -> Res<(Value, Vec<Value>)> {
     let mut positions: usize = parse(&plan["placement"]["budget"])?;
     let original_positions = positions;
@@ -713,6 +714,7 @@ fn resume(
             .ok_or("E_MODULE_ACCESS route charges")?;
         passes = vec![(step, beam / 2)];
     }
+    let keep = plan["placement"].get("fixed").is_some();
     for (grid, width) in passes {
         if remaining == 0 || positions == 0 {
             break;
@@ -723,14 +725,14 @@ fn resume(
         let mut meter = arrange::SearchBudget::default();
         meter.guide = guide.clone();
         meter.perimeter = blocked.is_some() && width < beam;
-        if meter.perimeter && best.is_none() && log.len() == 2 && prior.is_none() {
+        if !keep && meter.perimeter && best.is_none() && log.len() == 2 && prior.is_none() {
             meter.fitted = edge::profiles(&carrier::compose::source(&plan)?, lib, beam)?;
         }
         let attempt = arrange::measured(&plan, &mut meter, blocked.is_some());
         positions = positions
             .checked_sub(meter.tried)
             .ok_or("E_MODULE placement budget")?;
-        let placed = match attempt {
+        let mut placed = match attempt {
             Ok(v) => v,
             Err(e) if meter.blocked.is_some() => {
                 log.push(blocked_row(
@@ -750,9 +752,13 @@ fn resume(
             }
             Err(e) => return Err(e),
         };
+        if keep {
+            // The module plan was checked to have no permanent fixed parts.
+            placed["board"]["rules"]["fixed"] = json!([]);
+        }
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
-        if links.is_empty() || (links.len() == 1 && log.is_empty()) {
+        if signals.is_empty() && (links.is_empty() || (links.len() == 1 && log.is_empty())) {
             let initial = route::execute(
                 &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
                 b,
@@ -794,6 +800,7 @@ fn resume(
                 break;
             }
             let reused = prefix.is_some();
+            let seed = !reused && !signals.is_empty();
             let mut v = carrier::fanout::budgeted(
                 &b,
                 links,
@@ -806,6 +813,7 @@ fn resume(
                     first: &first,
                     grow: growth > 0,
                     prefix: Some(&mut prefix),
+                    signals: if seed { signals } else { &[] },
                 },
             )?;
             let initial: usize = parse(&v["expanded"])?;
@@ -850,11 +858,17 @@ fn resume(
             }
             let open = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
             let runs: Vec<Run> = parse(&v["routes"])?;
-            let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
+            // A passive-only assembly can enter fanout solely to preserve signals.
+            // check_bypass requires a nonempty set of mandatory supply links.
+            let bypass =
+                links.is_empty() || carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
             let pass = v["ok"] == true && bypass;
             let rank = 2 * open + usize::from(!bypass) + usize::from(!pass);
             let mut row = json!({"key":b.key,"narrow_first":narrow,"step_um":grid,"beam":width,
                 "positions_remaining":positions,"expanded":v["expanded"],"open":v["open"],"first":first,"bypass":bypass});
+            if seed {
+                row["prior_signals_tried"] = json!(signals.len());
+            }
             if reused {
                 let counted: Map<String, usize> = parse(&v["counts"])?;
                 row["reused_expanded"] = json!(
@@ -900,7 +914,10 @@ fn resume(
             }
             log.push(row);
             if blocked_link.is_none() && open > 0 && remaining > 0 {
-                if first.is_empty() {
+                if seed {
+                    // Retry without reservations, with exactly the unspent budget.
+                    todo.push_front((narrow, Set::new(), 0));
+                } else if first.is_empty() {
                     todo.push_front((narrow, parse(&v["open"])?, 0));
                 } else if narrow && b.n() == 2 && growth < 3 {
                     let size = first.len();
@@ -939,16 +956,45 @@ fn resume(
     Ok((answer, log))
 }
 
+/// A new pad can invalidate an unchanged terminal group, so these are
+/// only hints. The router replays each one against the new board.
+fn untouched(parent: &Value, spec: &Value, a: &Assembly) -> Res<Vec<Run>> {
+    if spec["layers"] != 2
+        || parent["source"]["material"] != spec["material"]
+        || parent["board"]["size"] != spec["size_um"]
+    {
+        return Ok(Vec::new());
+    }
+    let nets = &parent["schematic"]["nets"];
+    let routes: Vec<Run> = parse(&parent["routes"])?;
+    Ok(routes
+        .into_iter()
+        .filter(|r| {
+            r.probe.is_none()
+                && a.nets
+                    .get(&r.net)
+                    .is_some_and(|ends| nets[&r.net] == json!(ends))
+        })
+        .collect())
+}
+
 pub(in crate::hdi) fn run(spec: &Value, previous: Option<&mut carrier::mixed::Previous<'_>>) -> V {
     let (a, links) = assemble(spec)?;
     let lib = library()?;
-    let q = plan(spec, &a, &links)?;
+    let mut q = plan(spec, &a, &links)?;
+    let retained = previous.as_ref().and_then(|p| p.retained());
     if let Some(mut d) = previous.and_then(|p| p.module(spec, &lib, &q["placement"]["edge"])) {
         access::bind(&mut d, spec)?;
         return Ok(d);
     }
     edge::capacity(&carrier::compose::source(&q)?, &lib)?;
-    let result = search(q, &a, &links, &lib)?;
+    let result = if let Some(parent) = retained {
+        arrange::retain_poses(&parent["board"]["parts"], &mut q)?;
+        let signals = untouched(parent, spec, &a)?;
+        resume(q, &a, &links, &lib, None, &signals)?
+    } else {
+        search(q, &a, &links, &lib)?
+    };
     complete(spec, &a, &links, lib, result)
 }
 
@@ -957,7 +1003,7 @@ pub(super) fn reposition(spec: &Value, d: &Value, escape: &Map<String, i32>) -> 
     let lib = library()?;
     let mut q = plan(spec, &a, &links)?;
     q["placement"]["escape_um"] = json!(escape);
-    let result = resume(q, &a, &links, &lib, Some(d))?;
+    let result = resume(q, &a, &links, &lib, Some(d), &[])?;
     complete(spec, &a, &links, lib, result)
 }
 
@@ -1261,6 +1307,7 @@ mod tests {
                     first: &Set::new(),
                     grow: false,
                     prefix: Some(slot),
+                    signals: &[],
                 },
             )
         }
@@ -1321,6 +1368,7 @@ mod tests {
                 first: &Set::new(),
                 grow: false,
                 prefix: Some(&mut prefix),
+                signals: &[],
             },
         )
         .unwrap();

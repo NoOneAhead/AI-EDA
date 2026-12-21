@@ -1,5 +1,6 @@
 """Independent source-to-output checks and reproducible Atlas composition experiments."""
 
+from collections import Counter
 from copy import deepcopy
 from decimal import Decimal
 import module_readback
@@ -580,20 +581,106 @@ def sample(api, exe, spec, cards, name, pair, root, bpe):
     return stats
 
 
-def edits(exe, spec, cards, queries, root, bpe, api):
-    def compare(old, new, changes):
-        assert changes and trials.patched(queries[old][0], changes) == queries[new][0]
-        row = trials.exchange(
-            exe, root / old, root / new, dict(changes=changes), bpe, api
+def retention_evidence(old, new, free, impact):
+    """Count directed route segments at effective widths, then corrupt individual claims."""
+
+    def lines(d):
+        board = d["board"]
+        rules = board["rules"]
+        pairs = rules.get("pair_width_um", {})
+        widths = dict(rules.get("width_um", {}))
+        for pair in board.get("coupled", []):
+            keys = pair["nets"]
+            if keys[0] in pairs:
+                widths.update(dict.fromkeys(keys, pairs[keys[0]]))
+        counts = Counter()
+        for route in d["routes"]:
+            net = route["net"]
+            base = widths.get(net, board["line"])
+            for i, (a, b, layer) in enumerate(route["lines"]):
+                width = route.get("width_um", {}).get(str(i), base)
+                counts[(net, layer, tuple(a), tuple(b), width)] += 1
+        return counts
+
+    parent, edited, rebuilt = map(lines, (old, new, free))
+    shared = {p["id"] for p in old["board"]["parts"]}
+    trials.retained_parts(old, new, free, impact)
+    denied = []
+    for fault in (
+        "pose",
+        "pin_role",
+        "land",
+        "rules",
+        "count",
+        "routes",
+        "terminals",
+        "mode",
+    ):
+        changed = deepcopy(new)
+        claim = deepcopy(impact)
+        part = next(
+            p for p in changed["board"]["parts"] if p["id"] in shared and p["package"]
         )
+        if fault == "pose":
+            part["at"][0] += 1
+        elif fault == "pin_role":
+            part["package"]["sites"][0][2] += "?"
+        elif fault == "land":
+            part["package"]["sites"][0][3][0] += 1
+        elif fault == "rules":
+            changed["board"]["gap"] += 1
+        elif fault == "count":
+            claim["retained_parts"] += 1
+        elif fault == "routes":
+            claim["rerouted"].append("extra")
+        elif fault == "terminals":
+            claim["same_terminals_rerouted"].append("extra")
+        else:
+            claim["signal_reuse"] = "unchecked"
+        try:
+            trials.retained_parts(old, changed, free, claim)
+        except AssertionError:
+            denied.append(fault)
+        else:
+            raise AssertionError(f"accepted inconsistent retained {fault}")
+    return dict(
+        before=parent.total(),
+        after=edited.total(),
+        free=rebuilt.total(),
+        matched=sum((parent & edited).values()),
+        matched_free=sum((parent & rebuilt).values()),
+        denied=denied,
+    )
+
+
+def edits(exe, spec, cards, queries, root, bpe, api):
+    def compare(old, new, changes, plan):
+        assert changes and trials.patched(queries[old][0], changes) == queries[new][0]
+        step = dict(changes=changes)
+        if "keep_placement" in plan:
+            assert isinstance(plan["keep_placement"], bool)
+            step["keep_placement"] = plan["keep_placement"]
+        row = trials.exchange(exe, root / old, root / new, step, bpe, api)
         cold = root / new / "edit/cold"
         row["physical_revision"] = read(cold / "receipt.json")["physical_revision"]
         row["difference"] = difference(root / old / "package", cold)
         assert row["restored"] == read(root / old / "package/receipt.json")["revision"]
-        assert (
-            row["physical_revision"]
-            == read(root / new / "package/receipt.json")["revision"]
-        )
+        if step.get("keep_placement"):
+            assert row["impact"]["retained_parts"] and not row["difference"]["moved"]
+            row["free_layout"] = difference(
+                root / old / "package", root / new / "package"
+            )
+            row["retention"] = retention_evidence(
+                read(root / old / "package/design.json"),
+                read(cold / "design.json"),
+                read(root / new / "package/design.json"),
+                row["impact"],
+            )
+        else:
+            assert (
+                row["physical_revision"]
+                == read(root / new / "package/receipt.json")["revision"]
+            )
         check_projection(spec, new, cards, cold, queries[new][1])
         return row
 
@@ -607,7 +694,7 @@ def edits(exe, spec, cards, queries, root, bpe, api):
             for row in after["brief"]["instances"]
             if row not in before["brief"]["instances"]
         ]
-        out["add"] = compare(old, new, changes)
+        out["add"] = compare(old, new, changes, plan)
     shift = spec["shift"]
     base = shift["from"]
     before = root / base / "package"
@@ -630,7 +717,7 @@ def edits(exe, spec, cards, queries, root, bpe, api):
     assert result["restored"] == read(before / "receipt.json")["revision"]
     out["shift"] = result
     for case, delta in spec.get("derived", {}).items():
-        out[case] = compare(delta["from"], case, delta["changes"])
+        out[case] = compare(delta["from"], case, delta["changes"], delta)
     return out
 
 

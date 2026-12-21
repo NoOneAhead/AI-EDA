@@ -5,6 +5,73 @@ mod search;
 #[cfg(test)]
 mod tests;
 
+// A mux can enable a previously unused pad. Check its new electrical role
+// against the new schematic, and preserve every physical field and pin name.
+fn land_pattern(part: &Part) -> Value {
+    let mut pkg = part.package.clone();
+    if let Some(data) = &mut pkg {
+        for site in &mut data.sites {
+            site.2.clear();
+        }
+    }
+    json!(pkg)
+}
+
+/// Select unchanged physical identities even when their pad bindings change.
+/// Parent coordinates never enter the public declaration or its library objects.
+pub(in crate::hdi) fn retain_poses(parent: &Value, plan: &mut Value) -> Res<()> {
+    let old: Vec<Part> = parse(parent)?;
+    let by_id: Map<_, _> = old.iter().map(|p| (p.id.as_str(), p)).collect();
+    let mut fixed = Set::new();
+    let rows = plan["board"]["parts"]
+        .as_array_mut()
+        .ok_or("E_MODULE placements")?;
+    for part in rows {
+        if let Some(original) = by_id.get(part["id"].as_str().ok_or("E_MODULE part ID")?) {
+            require(
+                original.mpn == part["mpn"],
+                &format!(
+                    "keep_placement changed device {}. Remove keep_placement to allow a new layout",
+                    original.id
+                ),
+            )?;
+            fixed.insert(&original.id);
+            part["at"] = json!(original.at);
+            part["rot"] = json!(original.rot);
+        }
+    }
+    require(!fixed.is_empty(), "keep_placement has no surviving parts")?;
+    plan["placement"]["fixed"] = json!(fixed);
+    Ok(())
+}
+
+/// Recheck actual installed components after routing, fixture recovery and on
+/// preview commit. Temporary fixed flags must never constrain a subsequent edit.
+pub(in crate::hdi) fn check_retained(parent: &Value, child: &Value) -> Res<usize> {
+    let old: Vec<Part> = parse(parent)?;
+    let new: Vec<Part> = parse(child)?;
+    let by_id: Map<_, _> = old.iter().map(|p| (p.id.as_str(), p)).collect();
+    let mut n = 0;
+    for p in new {
+        if let Some(prior) = by_id.get(p.id.as_str()) {
+            require(
+                prior.mpn == p.mpn
+                    && prior.at == p.at
+                    && prior.rot == p.rot
+                    && prior.bottom == p.bottom
+                    && land_pattern(prior) == land_pattern(&p),
+                &format!(
+                    "keep_placement could not retain {}. Remove keep_placement to allow a new layout",
+                    p.id
+                ),
+            )?;
+            n += 1;
+        }
+    }
+    require(n > 0, "keep_placement has no surviving parts")?;
+    Ok(n)
+}
+
 fn project(p: &Part, offset: Pt) -> Pt {
     let Pt(x, y) = offset;
     p.at.plus(Pt(if p.bottom { -x } else { x }, y).rotate(p.rot))

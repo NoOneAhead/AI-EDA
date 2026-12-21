@@ -407,6 +407,7 @@ pub(super) fn route_with(
             first: &Set::new(),
             grow: false,
             prefix: None,
+            signals: &[],
         },
     )
 }
@@ -425,6 +426,7 @@ pub(in crate::hdi) struct Trial<'a, 'b> {
     pub first: &'a Set<String>,
     pub grow: bool,
     pub prefix: Option<&'a mut Option<Prefix<'b>>>,
+    pub signals: &'a [Run],
 }
 pub(in crate::hdi) fn budgeted<'b>(
     b: &'b Board,
@@ -438,6 +440,7 @@ pub(in crate::hdi) fn budgeted<'b>(
         first,
         grow,
         prefix,
+        signals,
     }: Trial<'_, 'b>,
 ) -> V {
     let find = |name: &str| {
@@ -536,8 +539,38 @@ pub(in crate::hdi) fn budgeted<'b>(
         )?;
         router.bond(p, q)?;
     }
+    // Reserve eligible parent signals after solving the new mandatory links.
+    // The immutable prefix above remains independent of these tentative runs.
+    let mut preserved = Set::new();
+    for run in signals {
+        let name = &run.net;
+        if b.n() != 2
+            || run.probe.is_some()
+            || b.d.probes.contains(name)
+            || !b.nets.contains_key(name)
+            || b.plane(name).is_some()
+            || b.d.rules.width_um.contains_key(name)
+            || !run.width_um.is_empty()
+            || matches!(name.as_str(), "OSCIN" | "OSCOUT")
+            || !router.copper[name].lines.is_empty()
+            || !router.copper[name].vias.is_empty()
+        {
+            continue;
+        }
+        // Insertion can fail halfway, e.g. at a newly placed pad.
+        let mut world = router.w.clone();
+        if world.insert(run).is_ok() {
+            router.w = world;
+            router.copper.insert(name.clone(), run.clone());
+            preserved.insert(name);
+        }
+    }
     let mut clocks = vec![];
-    let mut order: Vec<_> = b.nets.keys().filter(|n| b.plane(n).is_none()).collect();
+    let mut order: Vec<_> = b
+        .nets
+        .keys()
+        .filter(|n| b.plane(n).is_none() && !preserved.contains(n))
+        .collect();
     order.sort_by_key(|&n| {
         (
             !first.contains(n),

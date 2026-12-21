@@ -376,7 +376,9 @@ impl Job<'_> {
         }
         b.d.rules.rotation.insert(xtal.clone(), vec![rot]);
         narrow(&mut b.d, &xtal, center.minus(margin), center.plus(margin))?;
-        let mut fixed = Set::new();
+        // Carry parent poses across the second placement pass. Remove these
+        // transient anchors with the other placement-only rules after solving.
+        let mut fixed = b.d.rules.fixed.clone();
         fixed.insert(id.clone());
         for (a, z, r, _) in &self.links {
             if *r <= tight {
@@ -496,9 +498,19 @@ pub(in crate::hdi) fn layout(
     bypass: &[(String, String, i32, i32)],
     lib: &Value,
     deadline: Option<Instant>,
+    retained: Option<&Value>,
 ) -> V {
     let recover = deadline.is_some();
     let d = source(plan)?;
+    // source() verifies the canonical, unplaced declaration first.
+    let mut pinned;
+    let plan = if let Some(parent) = retained {
+        pinned = plan.clone();
+        arrange::retain_poses(&parent["board"]["parts"], &mut pinned)?;
+        &pinned
+    } else {
+        plan
+    };
     let (chip, _) = pair(&d)?;
     let zone = side(&d, &chip.id)?;
     let analog = limits(&d, zone, bypass);

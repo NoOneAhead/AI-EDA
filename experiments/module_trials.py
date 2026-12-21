@@ -76,6 +76,68 @@ def patched(original, changes):
     return q
 
 
+def retained_parts(old, current, direct, impact):
+    """Re-read parent poses and compare the edited design to a free-placement solve."""
+    assert current["schematic"] == direct["schematic"]
+    assert current["source"] == direct["source"]
+
+    def parts(d):
+        rows = d["board"]["parts"]
+        result = {p["id"]: p for p in rows}
+        assert len(result) == len(rows)
+        return result
+
+    a, b, ref = map(parts, (old, current, direct))
+    shared = a.keys() & b.keys()
+    assert shared and b.keys() == ref.keys()
+    assert len(shared) == impact["retained_parts"]
+    mode = None
+    if old["source"]["material"] != current["source"]["material"]:
+        mode = "disabled_material_changed"
+    elif old["board"]["size"] != current["board"]["size"]:
+        mode = "disabled_outline_changed"
+    elif len(old["board"]["copper"]) != 2:
+        mode = "placement_only"
+    assert impact.get("signal_reuse") == mode
+    old_nets, new_nets = [d["schematic"]["nets"] for d in (old, current)]
+    prior, routes = [{r["net"]: r for r in d["routes"]} for d in (old, current)]
+    assert len(prior) == len(old["routes"]) and len(routes) == len(current["routes"])
+    changed = sorted(
+        n for n in prior.keys() | routes.keys() if prior.get(n) != routes.get(n)
+    )
+    assert changed == impact["rerouted"]
+    assert [n for n in changed if old_nets.get(n) == new_nets.get(n)] == impact[
+        "same_terminals_rerouted"
+    ]
+
+    def footprint(part):
+        package = deepcopy(part["package"])
+        if package:
+            package["sites"] = [
+                [label, function, xy, land]
+                for label, function, _, xy, land in package["sites"]
+            ]
+        return package
+
+    for key in shared:
+        for field in ("mpn", "at", "rot", "bottom"):
+            assert a[key][field] == b[key][field], (key, field)
+        assert footprint(a[key]) == footprint(b[key]), key
+    for key, placed in b.items():
+        template = dict(ref[key], at=placed["at"], rot=placed["rot"])
+        assert template == placed, key
+    assert current["board"]["rules"]["fixed"] == direct["board"]["rules"]["fixed"]
+    # Probe locations can change. All remaining board constraints still apply.
+    assert (
+        dict(
+            direct["board"],
+            parts=current["board"]["parts"],
+            probes=current["board"]["probes"],
+        )
+        == current["board"]
+    )
+
+
 def audit_edit(root, session='edit', *, log=None, parent_root=None):
     """Verify the branch hash, original and updated declarations, artwork and undo."""
     if log is None:
@@ -109,12 +171,13 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
     if "changes" in step:
         assert patched(before["execution"], step["changes"]) == head["execution"]
         direct, direct_src, index, _ = fab.geo.package(root / "package")
-        assert direct == d and physical == index["revision"]
-        assert (
-            index["entries"] == head["entries"]
-            and index["execution"] == head["execution"]
-        )
+        assert index["execution"] == head["execution"]
         change = log["preview"]["impact"]
+        if step.get("keep_placement") is True:
+            retained_parts(old, d, direct, change)
+        else:
+            assert direct == d and physical == index["revision"]
+            assert index["entries"] == head["entries"]
         fields = [v["execution"]["brief"] for v in (before, head)]
         assert change.get("board", {}) == {
             k: dict(before=fields[0].get(k), after=fields[1].get(k))
@@ -191,9 +254,14 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         import composition
         import mixed_050
 
-        assert "changes" in step and src == direct_src
-        # Only a declaration rebuild with identical direct package bytes
-        # can use the original pre-fixture deck. Moves keep the fixed fixture.
+        assert "changes" in step
+        if step.get("keep_placement") is True:
+            # The unplaced request and its logical binding must match a free solve.
+            for key in ("request","source","schematic","port","bypass","pin_map"):
+                assert src[key] == direct_src[key], key
+        else:
+            assert src == direct_src
+        # Cold replay binds the parent's actual poses through the step and receipt.
         identity["physical_revision"] = physical
         evidence = composition.inspect(cold, src, brief)
         cases = mixed_050.check(src, review, len(evidence["ports"]))

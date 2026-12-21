@@ -54,7 +54,7 @@ python -B experiments/composition.py --audit-edit output/composition-modules/swa
 
 ## 修改与开销
 
-现有 `review_move` 接受互斥的 `step.changes` 或 `step.shifts`。前者支持 set、bind、add、remove，使用原工程预算从声明重新生成。后者执行限定范围的局部布线。预览携带差异、风险和带修订校验的下一步。已经做过物理移动时须先撤销移动，避免重新生成覆盖人工修改。每次可撤销最近一次提交，任意历史通过原始请求和有序步骤冷放。
+现有 `review_move` 接受互斥的 `step.changes` 或 `step.shifts`。前者支持 set、bind、add、remove，使用原工程预算从声明重新生成。后者执行限定范围的局部布线。预览携带差异、风险和带修订校验的下一步。已经做过物理移动时须先撤销移动，避免重新生成覆盖人工修改。每次可撤销最近一次提交，任意历史通过原始请求和有序步骤冷放。对存续器件要求保留原位置时，可以在 `changes` 同级加 `keep_placement: true`。参见[保留位置时的修改、冷算和失败](atlas-retention.md)。
 
 |修改与会话|变化|MCP 输入 / 输出字节|输入 / 输出 Token|累计毫秒|冷放毫秒|
 |---|---|---:|---:|---:|---:|

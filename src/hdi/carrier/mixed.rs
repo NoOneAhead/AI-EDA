@@ -481,6 +481,7 @@ pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) ->
     let lib = library()?;
     let mut variants = vec![];
     let mut selected = None;
+    let retained = previous.as_ref().and_then(|p| p.retained());
     for option in old["options"].as_array().ok_or("E_MUX SPI options")? {
         if deadline.is_some_and(|t| Instant::now() >= t) {
             break;
@@ -501,7 +502,7 @@ pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) ->
             .and_then(|p| p.candidate(&d["request"], &c.bypass, &lib));
         let result = match same {
             Some(v) => Ok(v),
-            None => compose::layout(&d["request"], &c.bypass, &lib, deadline),
+            None => compose::layout(&d["request"], &c.bypass, &lib, deadline, retained),
         };
         let solution = match result {
             Ok(v) => v,

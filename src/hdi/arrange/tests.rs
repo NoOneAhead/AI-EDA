@@ -246,3 +246,33 @@ fn tight_seats_are_legal_only_with_the_fitted_body() {
             .contains("exhausted geometric candidates")
     );
 }
+
+#[test]
+fn retaining_an_instance_can_remap_signals_but_not_move_a_land() {
+    let before = arrange(&sample()).unwrap()["board"]["parts"].clone();
+    let mut changed = before.clone();
+    changed[0]["bind"]["1"] = json!("NEW_SIGNAL");
+    changed[0]["package"]["sites"][0][2] = json!("input");
+    // This guard checks geometry. The ordinary assembly and ERC passes must
+    // independently approve the new pin role and the electrical binding.
+    assert_eq!(check_retained(&before, &changed).unwrap(), 2);
+    for (field, value) in [
+        ("/0/mpn", json!("placeholder")),
+        ("/0/at/1", json!(13001)),
+        ("/0/rot", json!(270)),
+        ("/0/bottom", json!(true)),
+        ("/0/package/sites/0/0", json!("9")),
+        ("/0/package/sites/0/3/0", json!(1000)),
+        ("/0/package/lands/p/size/1", json!(1100)),
+        ("/0/package/body/0", json!(2400)),
+    ] {
+        let mut bad = changed.clone();
+        *bad.pointer_mut(field).unwrap() = value;
+        assert!(check_retained(&before, &bad).is_err(), "{field}");
+    }
+    let mut renamed = sample();
+    for part in renamed["board"]["parts"].as_array_mut().unwrap() {
+        part["id"] = json!(format!("changed_{}", part["id"].as_str().unwrap()));
+    }
+    assert!(retain_poses(&before, &mut renamed).is_err());
+}

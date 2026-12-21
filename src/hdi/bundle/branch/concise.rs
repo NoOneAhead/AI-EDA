@@ -56,7 +56,11 @@ fn transfer(t: &Value) -> Value {
 
 fn impact(full: &Value) -> Value {
     let mut out = json!({});
-    copy(full, &mut out, &["routes_unchanged"]);
+    copy(
+        full,
+        &mut out,
+        &["routes_unchanged", "retained_parts", "signal_reuse"],
+    );
     if let Some(port) = full.get("port") {
         let mut delta = json!({});
         copy(port, &mut delta, &["unit", "config", "hz"]);
@@ -65,7 +69,7 @@ fn impact(full: &Value) -> Value {
         }
         out["port"] = delta;
     }
-    for field in ["bom", "nets"] {
+    for field in ["bom", "nets", "rerouted", "same_terminals_rerouted"] {
         if let Some(list) = full[field].as_array() {
             out[field] = json!(list.len());
         }
