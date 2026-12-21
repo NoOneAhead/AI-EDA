@@ -132,7 +132,7 @@ def converter_timing(data, live):
     assert gap >= 0 and isclose(value["inter_frame_spare_ns"], gap)
 
 
-def device(name):
+def device(name, placed=None):
     assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}", name)
     for group in (
         "",
@@ -145,8 +145,11 @@ def device(name):
         if path.is_file():
             card = rb.reference(path)
             assert card["mpn"] == name
+            if placed is not None:
+                assert "component" not in placed["package"]["source"]
             return card, sha(path)
-    raise AssertionError(name)
+    from module_orders import projection
+    return projection(name, "devices", placed)
 
 
 def mux_pins(item, part, ir):
@@ -257,9 +260,9 @@ def declarations(brief, live, *, attached=False):
         mpn = leaf["mpn"]
         if mpn.startswith("$"):
             mpn = params[mpn[1:]]
-        part, digest = device(mpn)
-        cards[ref], bom[ref] = part, mpn
         placed = actual[ref]
+        part, digest = device(mpn, placed)
+        cards[ref], bom[ref] = part, mpn
         assert placed["mpn"] == mpn and not placed["bottom"]
         geometry = placed["package"]["sites"]
         row = ir["bom"][ref]

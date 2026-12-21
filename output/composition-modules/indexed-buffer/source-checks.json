@@ -1,0 +1,486 @@
+{
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "checked": [
+    {
+      "id": "17042df974187236e7d64982",
+      "ref": "U803",
+      "pins": 8,
+      "branches": 3,
+      "boundary": [
+        {
+          "ref": "R818",
+          "from_pins": [
+            "3"
+          ],
+          "external_net": "O2_21_IN",
+          "pads": {
+            "1": "O2_21_IN",
+            "2": "/ADC/O2_1_HZ"
+          },
+          "value": "10k",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R819",
+          "from_pins": [
+            "3"
+          ],
+          "external_net": "/ADC/O2_BIASNODE",
+          "pads": {
+            "1": "/ADC/O2_1_HZ",
+            "2": "/ADC/O2_BIASNODE"
+          },
+          "value": "22M",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R820",
+          "from_pins": [
+            "1",
+            "2"
+          ],
+          "external_net": "/ADC/O2_21_A",
+          "pads": {
+            "1": "/ADC/O2_1_BUF",
+            "2": "/ADC/O2_21_A"
+          },
+          "value": "1k",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R821",
+          "from_pins": [
+            "3"
+          ],
+          "external_net": "/ADC/O2_21_A",
+          "pads": {
+            "1": "/ADC/O2_1_HZ",
+            "2": "/ADC/O2_21_A"
+          },
+          "value": "0",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R822",
+          "from_pins": [
+            "5"
+          ],
+          "external_net": "O2_11_IN",
+          "pads": {
+            "1": "O2_11_IN",
+            "2": "/ADC/O2_2_HZ"
+          },
+          "value": "10k",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R823",
+          "from_pins": [
+            "5"
+          ],
+          "external_net": "/ADC/O2_BIASNODE",
+          "pads": {
+            "1": "/ADC/O2_2_HZ",
+            "2": "/ADC/O2_BIASNODE"
+          },
+          "value": "22M",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R824",
+          "from_pins": [
+            "6",
+            "7"
+          ],
+          "external_net": "/ADC/O2_11_A",
+          "pads": {
+            "1": "/ADC/O2_2_BUF",
+            "2": "/ADC/O2_11_A"
+          },
+          "value": "1k",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R825",
+          "from_pins": [
+            "5"
+          ],
+          "external_net": "/ADC/O2_11_A",
+          "pads": {
+            "1": "/ADC/O2_2_HZ",
+            "2": "/ADC/O2_11_A"
+          },
+          "value": "0",
+          "witness": "same_group"
+        }
+      ],
+      "raw_pads": 1585,
+      "raw_symbols": 12,
+      "hierarchy": {
+        "status": "expanded",
+        "digest": "f580ec80afa78d9ed1132619028c7830960aaed31c555d068d1e5b6c75aba145",
+        "files": 13,
+        "instances": 13,
+        "ports": 0
+      },
+      "selected_sheets": {
+        "bc5be179107e2e74692dc1ba": "docs/Schematics/KiCad/TritonECU-Main/ADC.kicad_sch"
+      },
+      "tracks": 8335,
+      "via_drills": 1580,
+      "project": "listed",
+      "rules": null,
+      "board": "77cd53617df6b2b61b6fa38bf9acceb599639600998092464e039f49a91f2476",
+      "sheet": "6e66c561673af1039c069ec6b91496fb494375f770afef3ffbb538593ef2bd73",
+      "anchor": {
+        "sheet_file": "bc5be179107e2e74692dc1ba",
+        "path": "/eec527cb-b372-4ed4-ac2b-16ccf6980056/7c4f14a9-e7f2-4a1d-9861-e288eec9c4a2",
+        "uuid": "cf886ff5-8eb0-549c-a8ae-57328a7fcef1"
+      },
+      "partial": true,
+      "available": 17,
+      "direct": [
+        {
+          "ref": "C815",
+          "value": "100n",
+          "pads": {
+            "1": "+5V_SW",
+            "2": "GND"
+          },
+          "witness": "same_group"
+        },
+        {
+          "ref": "C816",
+          "value": "1n",
+          "pads": {
+            "1": "/ADC/O2_1_HZ",
+            "2": "GND"
+          },
+          "witness": "same_group"
+        },
+        {
+          "ref": "C818",
+          "value": "1n",
+          "pads": {
+            "1": "/ADC/O2_2_HZ",
+            "2": "GND"
+          },
+          "witness": "same_group"
+        }
+      ]
+    },
+    {
+      "id": "418032a729d4e229e9f308f0",
+      "ref": "U6",
+      "pins": 14,
+      "branches": 9,
+      "boundary": [
+        {
+          "ref": "R26",
+          "from_pins": [
+            "5"
+          ],
+          "external_net": "/ANALOG/AA2FB",
+          "pads": {
+            "1": "/ANALOG/AA2FB",
+            "2": "/ANALOG/AA2+"
+          },
+          "value": "10K 1%",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R36",
+          "from_pins": [
+            "12"
+          ],
+          "external_net": "/ANALOG/AA4FB",
+          "pads": {
+            "1": "/ANALOG/AA4FB",
+            "2": "/ANALOG/AA4+"
+          },
+          "value": "10K 1%",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R27",
+          "from_pins": [
+            "3"
+          ],
+          "external_net": "/ANALOG/AA1FB",
+          "pads": {
+            "1": "/ANALOG/AA1FB",
+            "2": "/ANALOG/AA1+"
+          },
+          "value": "10K 1%",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R35",
+          "from_pins": [
+            "10"
+          ],
+          "external_net": "/ANALOG/AA3FB",
+          "pads": {
+            "1": "/ANALOG/AA3FB",
+            "2": "/ANALOG/AA3+"
+          },
+          "value": "10K 1%",
+          "witness": "same_group"
+        },
+        {
+          "ref": "C22",
+          "from_pins": [
+            "6",
+            "7"
+          ],
+          "external_net": "/ANALOG/AA2FB",
+          "pads": {
+            "1": "/ANALOG/AA2FB",
+            "2": "AIN1"
+          },
+          "value": "100nF 50V",
+          "witness": "same_group"
+        },
+        {
+          "ref": "C34",
+          "from_pins": [
+            "13",
+            "14"
+          ],
+          "external_net": "/ANALOG/AA4FB",
+          "pads": {
+            "1": "/ANALOG/AA4FB",
+            "2": "AIN3"
+          },
+          "value": "100nF 50V",
+          "witness": "same_group"
+        },
+        {
+          "ref": "C33",
+          "from_pins": [
+            "8",
+            "9"
+          ],
+          "external_net": "/ANALOG/AA3FB",
+          "pads": {
+            "1": "/ANALOG/AA3FB",
+            "2": "AIN2"
+          },
+          "value": "100nF 50V",
+          "witness": "same_group"
+        },
+        {
+          "ref": "C23",
+          "from_pins": [
+            "1",
+            "2"
+          ],
+          "external_net": "/ANALOG/AA1FB",
+          "pads": {
+            "1": "/ANALOG/AA1FB",
+            "2": "AIN0"
+          },
+          "value": "100nF 50V",
+          "witness": "same_group"
+        }
+      ],
+      "raw_pads": 523,
+      "raw_symbols": 17,
+      "hierarchy": {
+        "status": "expanded",
+        "digest": "fb835c6e14e664e58074530d31347683c71da7065c949559ac3e59be51fa4bde",
+        "files": 7,
+        "instances": 7,
+        "ports": 0
+      },
+      "selected_sheets": {
+        "ce78904fda20cd861d2ac261": "HARDWARE/KICAD/ANALOG.kicad_sch",
+        "c48351f0dc5e753e0d4e018b": "HARDWARE/KICAD/POWER.kicad_sch"
+      },
+      "tracks": 989,
+      "via_drills": 577,
+      "project": "listed",
+      "rules": null,
+      "board": "e5bf4136015dbb34344758ce3eae4a00939c303eedaacecdd59566637a04b569",
+      "sheet": "f55c6dfa8e2fc0a0d4323c5793c1cf59f4c815987a90bf9ad1069955d5939257",
+      "anchor_status": "UNKNOWN",
+      "anchor_holds": [
+        "sheet_position",
+        "missing_sheet_path"
+      ],
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "uuid": "419a416e-a910-4e4f-b1d1-45f9896321a7",
+          "unit": "1",
+          "value": "LM324"
+        },
+        {
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "uuid": "7f1bda0f-038d-45c8-923c-725e681d9fbc",
+          "unit": "5",
+          "value": "LM324"
+        },
+        {
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "uuid": "b504201a-6ba0-49d3-814d-1477be90f2f6",
+          "unit": "3",
+          "value": "LM324"
+        },
+        {
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "uuid": "dbb2871e-cb58-493a-b741-7f7ad2dff9f3",
+          "unit": "2",
+          "value": "LM324"
+        },
+        {
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "uuid": "f8dcbbaa-dccb-44fa-9344-9cae01245cc7",
+          "unit": "4",
+          "value": "LM324"
+        }
+      ],
+      "candidates_omitted": 0
+    },
+    {
+      "id": "f49eed67f3f248602b6d7c00",
+      "ref": "U2",
+      "pins": 1,
+      "branches": 0,
+      "boundary": [
+        {
+          "ref": "R8",
+          "from_pins": [
+            "7"
+          ],
+          "external_net": "Net-(J3-Pad2)",
+          "pads": {
+            "1": "Net-(C8-Pad1)",
+            "2": "Net-(J3-Pad2)"
+          },
+          "value": "3K3",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R16",
+          "from_pins": [
+            "7"
+          ],
+          "external_net": "GND",
+          "pads": {
+            "1": "Net-(C8-Pad1)",
+            "2": "GND"
+          },
+          "value": "2K2",
+          "witness": "same_group"
+        },
+        {
+          "ref": "C8",
+          "from_pins": [
+            "7"
+          ],
+          "external_net": "GND",
+          "pads": {
+            "1": "Net-(C8-Pad1)",
+            "2": "GND"
+          },
+          "value": "100nF",
+          "witness": "same_group"
+        }
+      ],
+      "raw_pads": 225,
+      "raw_symbols": 4,
+      "legacy_sheet": "EESchema Schematic File Version 5",
+      "part_value": "ADS1115",
+      "sheet_value": "ADS1115",
+      "anchor_holds": [],
+      "warnings": [
+        "repeated_designators"
+      ],
+      "sheet_warnings": [
+        "aliased_labels",
+        "sheet_local_only"
+      ],
+      "child_sheets_not_read": 0,
+      "scope": "Symbols local to the referenced file. Same-group checks cover joint indexed terminals only.",
+      "coverage_pct": 100,
+      "tracks": 376,
+      "via_drills": 28,
+      "project": "unlisted",
+      "rules": null,
+      "board": "792e8f0a70da7b4b23b8ad2a9fa8e7ad0546ef4c258c933174fd04c0b6d39813",
+      "sheet": "1d413eda0edf21ce0d733c07b0d3732547469a0e61ce2f7e9c94245af08ea56f"
+    },
+    {
+      "id": "34a8d0c1a6ea3f316d2fb7c1",
+      "ref": "U2",
+      "pins": 2,
+      "branches": 0,
+      "boundary": [
+        {
+          "ref": "R7",
+          "from_pins": [
+            "6"
+          ],
+          "external_net": "/CIN6P",
+          "pads": {
+            "1": "/CIN6P",
+            "2": "/IN6P"
+          },
+          "value": "4.99k",
+          "witness": "same_group"
+        },
+        {
+          "ref": "R6",
+          "from_pins": [
+            "5"
+          ],
+          "external_net": "/CIN6N",
+          "pads": {
+            "1": "/CIN6N",
+            "2": "/IN6N"
+          },
+          "value": "4.99K",
+          "witness": "same_group"
+        }
+      ],
+      "raw_pads": 577,
+      "raw_symbols": 3,
+      "legacy_sheet": "EESchema Schematic File Version 4",
+      "part_value": "ADS1299-8CHANNEL",
+      "sheet_value": "ADS1299-8",
+      "anchor_holds": [
+        "different_value"
+      ],
+      "warnings": [
+        "repeated_designators"
+      ],
+      "sheet_warnings": [
+        "aliased_labels",
+        "buses_not_expanded",
+        "child_sheets_not_flattened",
+        "missing_or_unannotated_ref",
+        "sheet_local_only",
+        "unresolved_library_pins"
+      ],
+      "child_sheets_not_read": 6,
+      "scope": "Symbols local to the referenced file. Same-group checks cover joint indexed terminals only.",
+      "coverage_pct": 87,
+      "tracks": 997,
+      "via_drills": 0,
+      "project": "unlisted",
+      "rules": null,
+      "board": "71efb47641a37a8bfecfdf24b82161443ad71e6419c2f47558509011ecb12094",
+      "sheet": "fdd24be0f36ce3c2c88057a16bb52d7363721b61a9c47c17d23237cae3aeac00"
+    }
+  ]
+}

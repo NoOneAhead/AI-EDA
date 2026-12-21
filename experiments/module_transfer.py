@@ -23,7 +23,8 @@ def _device(name):
             m = rb.reference(model)
             assert m["mpn"] == name and m["format"] == 1 and m["sources"]
             return m, sha(model)
-    raise AssertionError(name)
+    from module_orders import projection
+    return projection(name, "electrical")
 
 
 def _standard(book, digest, name, card, model, model_digest):

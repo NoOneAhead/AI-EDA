@@ -92,6 +92,7 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
                     | "curve"
                     | "pareto"
                     | "detail"
+                    | "brief"
                     | "limit"
                     | "revision"
             ) {
@@ -99,6 +100,11 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
             }
         }
     }
+    let brief = match q.get("brief") {
+        None | Some(Value::Bool(false)) => false,
+        Some(Value::Bool(true)) if q["detail"] != true && original.is_none() => true,
+        _ => return Err("E_FIELD brief requires a component search without detail".into()),
+    };
     let mut sql = "SELECT mpn FROM part WHERE 1".to_string();
     let mut args = vec![];
     let limit = q
@@ -258,7 +264,19 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
         {
             return Err("E_DIGEST inconsistent capability index".into());
         }
-        let mut item = json!({"mpn":id,"maker":p["maker"],"package":p["package"],"summary":p["summary"],"revision":p["revision"]});
+        let mut item =
+            json!({"mpn":id,"maker":p["maker"],"package":p["package"],"summary":p["summary"]});
+        if brief {
+            for scope in ["electrical", "footprint", "layout", "manufacturing"] {
+                item["capabilities"][scope] = json!(
+                    p["capabilities"][scope]["status"]
+                        .as_str()
+                        .unwrap_or("unknown")
+                );
+            }
+        } else {
+            item["revision"] = p["revision"].clone();
+        }
         if let Some(f) = q.get("curve") {
             let key = text(f, "name")?;
             let z = p["curves"].as_array().into_iter().flatten().find(|v| {
@@ -318,6 +336,6 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
         front.push((score, item))
     }
     Ok(
-        json!({"results":front.iter().take(limit).map(|x|&x.1).collect::<Vec<_>>(),"scanned":ids.len().min(budget),"truncated":ids.len()>budget||front.len()>limit,"rejected":rejected.iter().take(limit).collect::<Vec<_>>(),"rejections":rejected.len(),"scope":"indexed matches; Pareto over scanned matches only"}),
+        json!({"results":front.iter().take(limit).map(|x|&x.1).collect::<Vec<_>>(),"scanned":ids.len().min(budget),"truncated":ids.len()>budget||front.len()>limit,"rejected":rejected.iter().take(limit).collect::<Vec<_>>(),"rejections":rejected.len(),"scope":if brief {"Scanned matches only. Check truncated. Use inspect with mpn for revision and evidence. Component status does not qualify a board."} else {"indexed matches; Pareto over scanned matches only"}}),
     )
 }

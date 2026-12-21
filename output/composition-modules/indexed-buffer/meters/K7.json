@@ -1,0 +1,155 @@
+[
+  {
+    "number": 0,
+    "kind": "setup",
+    "method": "initialize",
+    "seconds": 0.8678828999982215,
+    "request": {
+      "bytes": 160,
+      "tokens": 47,
+      "sha256": "4160bb0c85d6d2ab74e67570cb72ebb614ccb814619897344b197c92f3072668"
+    },
+    "reply": {
+      "bytes": 600,
+      "tokens": 161,
+      "sha256": "831e562f830170995fe554ccd3e7167d039908c5d6f5230b6b75ae669ac5372b"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368
+  },
+  {
+    "number": 1,
+    "kind": "setup",
+    "method": "notifications/initialized",
+    "seconds": 9.500014130026102e-06,
+    "request": {
+      "bytes": 67,
+      "tokens": 18,
+      "sha256": "450e643eb7e4b12bdbc1751b4260b4d00fff686b36f67d6bbea0b22c897bed56"
+    },
+    "reply": {
+      "bytes": 0,
+      "tokens": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368
+  },
+  {
+    "number": 2,
+    "kind": "setup",
+    "method": "tools/list",
+    "seconds": 0.0022012999979779124,
+    "request": {
+      "bytes": 59,
+      "tokens": 21,
+      "sha256": "28b5f9a3689c070645f9fef19142be09f35b0446ec9fd757d124b0dc5b4b6ee7"
+    },
+    "reply": {
+      "bytes": 24215,
+      "tokens": 6275,
+      "sha256": "f031fcadedf9a1d7fe7123ed60a8718f2206c2e9a02f6d3a833c36f979e8187f"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368
+  },
+  {
+    "number": 3,
+    "kind": "diagnostic",
+    "method": "tools/call",
+    "seconds": 0.0030808000010438263,
+    "request": {
+      "bytes": 115,
+      "tokens": 32,
+      "sha256": "158d57926e674c39a173d64ee652e0e5fa9419229fd5e7c1e6c9958ca0275b58"
+    },
+    "reply": {
+      "bytes": 405,
+      "tokens": 159,
+      "sha256": "3d38f0b965522a5bb2f0a640801324a31660c7fd3a7b0ba18f1db72451f61a55"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "tool": "catalog_summary",
+    "input": {
+      "bytes": 58,
+      "tokens": 12,
+      "sha256": "4efaa19a072a2bbb9e1a3d51c912761ed07c611c1b8cef6f9c9d82ba87704aa2"
+    },
+    "output": {
+      "bytes": 129,
+      "tokens": 54,
+      "sha256": "f2fc2c3eab43df10d6ba24549c522527c3f0a4e0d0f899ac0aab5369e633e298"
+    }
+  },
+  {
+    "number": 4,
+    "kind": "diagnostic",
+    "method": "tools/call",
+    "seconds": 0.22290640004212037,
+    "request": {
+      "bytes": 269,
+      "tokens": 82,
+      "sha256": "7c9b599178d559dc65737889e94f3bfcd79125a385b03400ef82a5d54d71cc94"
+    },
+    "reply": {
+      "bytes": 13588,
+      "tokens": 4129,
+      "sha256": "025a3fd0bee68fe9d3de6c8bca6f53b00dbb0fbe887aa9248dd66e89050b49ba"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "tool": "find_connections",
+    "input": {
+      "bytes": 212,
+      "tokens": 62,
+      "sha256": "d0da2eed632b7fb4b939ea04176da83c1b6444b98d1e9cd4c666234256e31425"
+    },
+    "output": {
+      "bytes": 4746,
+      "tokens": 1492,
+      "sha256": "253280cfc9b897b6c5731945c37e521dd2800306aa6e1aac6131106e0f80fd8e"
+    }
+  },
+  {
+    "number": 5,
+    "kind": "diagnostic",
+    "method": "tools/call",
+    "seconds": 0.4591726000071503,
+    "request": {
+      "bytes": 221,
+      "tokens": 65,
+      "sha256": "c867ecbd7884943a652a8c6b36bd64884e2ddb6582f5e7350c1a95ec0442fa93"
+    },
+    "reply": {
+      "bytes": 12877,
+      "tokens": 3936,
+      "sha256": "69b4468868c000ef6bc8660f428b58070069f393cdc03a6a8d4f0adca3f1f540"
+    },
+    "error": false,
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "tool": "find_connections",
+    "input": {
+      "bytes": 164,
+      "tokens": 45,
+      "sha256": "51f9eb5ba41e5c46de2ca7fcb24d51f04c964f693a509517342960e88907dd86"
+    },
+    "output": {
+      "bytes": 4576,
+      "tokens": 1447,
+      "sha256": "6ede619f3a027eeb2c10296ce4a8a371e19c4a1e622458c3ac57e026653f7e30"
+    }
+  }
+]

@@ -1,0 +1,254 @@
+"""Check indexed order codes against the source table, projections and installed pads."""
+
+import argparse
+from collections import Counter
+from copy import deepcopy
+from contextlib import closing, contextmanager
+from decimal import Decimal
+from hashlib import sha256
+import json
+import math
+from pathlib import Path
+import re
+import sqlite3
+
+from common_024 import sha
+
+INDEX = Path("library/components/index.sqlite")
+SERIES = Path("knowledge/data21/series.json")
+
+
+@contextmanager
+def sources(root=Path(".")):
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    index = root / INDEX
+    digest = sha(index)
+    assert digest == index.with_suffix(".sha256").read_text().strip()
+    reference = json.loads((root / SERIES).read_bytes())
+    with closing(
+        sqlite3.connect(index.resolve().as_uri() + "?mode=ro", uri=True)
+    ) as db:
+        db.execute("PRAGMA query_only=on")
+        db.execute("BEGIN")
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 21
+        yield db, reference, digest
+
+
+def decode(body, checksum):
+    assert sha256(body.encode()).hexdigest() == checksum
+    return json.loads(body)
+
+
+def record(context, name, placed=None):
+    db, table, digest = context
+    match = re.fullmatch(r"CRCW(\d{4})(\d+[RKM]\d*)FKEA", name)
+    assert match and name in table["orders"], name
+    size, code = match.groups()
+    unit = next(x for x in "RKM" if x in code)
+    significand = Decimal(code.replace(unit, "."))
+    factor = 1000 ** "RKM".index(unit)
+    ohms = significand * factor
+    stored = float(significand) * factor
+    assert abs(stored - float(ohms)) <= math.ulp(float(ohms))
+    drawing = table["sizes"][size]
+    length, width, height = (bounds[-1] for bounds in drawing["dimensions"])
+    gap, x, y, span = drawing["land_um"]
+    assert span == gap + 2 * x
+    row = db.execute(
+        "SELECT body,sha FROM part WHERE mpn=? AND dataset='order_match'", (name,)
+    ).fetchone()
+    assert row, name
+    p = decode(*row)
+    rev = p.pop("revision")
+    raw = json.dumps(
+        p, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False
+    )
+    assert sha256(raw.encode()).hexdigest() == rev
+    assert p["mpn"] == name and p["maker"] == table["maker"]
+    assert p["supply"]["sku"] == table["orders"][name] and p["supply"]["stock"] is None
+    assert p["sources"] == [
+        *table["sources"][:2],
+        dict(table["sources"][2], sku=table["orders"][name]),
+    ]
+    assert p["dimensions"] == drawing["dimensions"] and p["package"] == "R" + size
+    assert p["contract"]["verified"] and not p["conflicts"]
+    capabilities = {k: v["status"] for k, v in p["capabilities"].items()}
+    assert capabilities["footprint"] == capabilities["electrical"] == "qualified"
+    assert all(
+        capabilities[k] in ("conditional", "qualified")
+        for k in ("assembly", "layout", "synthesis")
+    )
+    parts = {}
+    for kind, body, checksum in db.execute(
+        "SELECT kind,body,sha FROM projection WHERE mpn=?", (name,)
+    ):
+        assert p["digests"][kind] == checksum
+        obj = decode(body, checksum)
+        assert obj["mpn"] == name and obj["format"] == 1
+        assert obj["sources"][0] == table["sources"][0]["url"]
+        params = obj["parameters"]
+        assert params["r_ohm"] == stored and params["tolerance"] == 0.01
+        assert (
+            params["rated_v"] == drawing["volts"]
+            and params["rated_w"] == drawing["p70"]
+        )
+        parts[kind] = obj, checksum
+    device, source = parts["devices"]
+    model, _ = parts["electrical"]
+    assert (
+        device["package"] == p["package"] and device["manufacturer"] == table["maker"]
+    )
+    assert device["pins"] == [
+        dict(name=k, number=i, role="passive") for i, k in enumerate("AB", 1)
+    ]
+    pattern = re.fullmatch(r"chip\(([^()]+)\)", device["geometry"])
+    assert pattern and [
+        Decimal(v.removesuffix("mm")) * 1000 for v in pattern[1].split(",")
+    ] == [gap + x, x, y, length, width]
+    assert model["branches"] == [{"p": "1", "n": "2", "type": "R", "value": stored}]
+    if placed is not None:
+        pkg = placed["package"]
+        assert placed["mpn"] == name
+        assert pkg["source"]["ref"] == f"catalog:{name} SHA256 {source}"
+        proof = pkg["source"]["component"]
+        assert proof["device_sha256"] == source and proof["index_sha256"] == digest
+        assert proof["revision"] == rev and proof["drawing"] == table["sources"][0]
+        for feature in ("layout", "manufacturing"):
+            assert proof[feature] == capabilities[feature]
+        assert (
+            pkg["kind"] == p["package"]
+            and pkg["body"] == [length, width]
+            and pkg["height"] == height
+        )
+        assert len(pkg["lands"]) == len(pkg["sites"]) == 2
+        for i, direction in enumerate((-1, 1)):
+            pad = str(i + 1)
+            assert pkg["sites"][i] == [
+                pad,
+                "AB"[i],
+                "passive",
+                [direction * (gap + x) // 2, 0],
+                pad,
+            ]
+            land = pkg["lands"][pad]
+            assert land["size"] == land["paste"] == [x, y]
+            assert (
+                land["rect"]
+                and land["mask"] == [x + 100, y + 100]
+                and not land.get("pth_um")
+            )
+    return parts
+
+
+def projection(name, kind, placed=None):
+    with sources() as context:
+        return record(context, name, placed)[kind]
+
+
+def envelope(library, name):
+    """The manufacturing gate supplies an explicit library, possibly outside the cwd."""
+    assert library.name == "library"
+    with sources(library.parent) as context:
+        device, digest = record(context, name)["devices"]
+        drawing = context[1]["sizes"][device["package"][1:]]
+        return digest, device, [axis[2] for axis in drawing["dimensions"]]
+
+
+def installed(paths):
+    """Verify every indexed placement in the supplied packages, including negative controls."""
+    summary = {}
+    changes = {
+        "catalog ref": ("source", "ref"),
+        "source page": ("source", "component", "drawing", "page"),
+        "stale revision": ("source", "component", "revision"),
+        "index mismatch": ("source", "component", "index_sha256"),
+        "device mismatch": ("source", "component", "device_sha256"),
+        "layout status": ("source", "component", "layout"),
+        "fabrication status": ("source", "component", "manufacturing"),
+        "body length": ("body", 0),
+        "height": ("height",),
+        "pin polarity": ("sites", 0, 1),
+        "pin position": ("sites", 0, 3, 0),
+        "copper": ("lands", "1", "size", 0),
+        "mask": ("lands", "2", "mask", 1),
+        "paste": ("lands", "1", "paste", 1),
+    }
+    with sources() as context:
+        for path in paths:
+            placements = json.loads((path / "design.json").read_bytes())["board"][
+                "parts"
+            ]
+            for placed in placements:
+                name = placed["mpn"]
+                pkg = placed["package"]
+                if "component" not in pkg["source"]:
+                    # Some legacy assembly cards share a part number with a
+                    # projection. Resolve the actual library precedence.
+                    assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}", name)
+                    assert any(
+                        (Path("library") / folder / (name + ".json")).is_file()
+                        for folder in (
+                            "",
+                            "power/devices",
+                            "system/devices",
+                            "options/devices",
+                            "knowledge/devices",
+                        )
+                    ), name
+                    continue
+                record(context, name, placed)
+                for label, fields in changes.items():
+                    trial = deepcopy(placed)
+                    value = trial["package"]
+                    for key in fields[:-1]:
+                        value = value[key]
+                    last = fields[-1]
+                    value[last] = (
+                        value[last] + 1 if isinstance(value[last], int) else None
+                    )
+                    try:
+                        record(context, name, trial)
+                    except AssertionError:
+                        continue
+                    raise AssertionError((name, label))
+                summary[str(path) + "/" + placed["id"]] = name
+    assert summary
+    return dict(placed=summary, rejected_per_placement=list(changes))
+
+
+def audit():
+    counts = Counter()
+    rounding = {}
+    with sources() as context:
+        for (name,) in context[0].execute(
+            "SELECT mpn FROM part WHERE dataset='order_match' ORDER BY mpn"
+        ):
+            device, _ = record(context, name)["devices"]
+            counts[device["package"]] += 1
+            value = device["parameters"]["r_ohm"]
+            code = name[8:-4]
+            symbol = next(k for k in "RKM" if k in code)
+            exact = Decimal(code.replace(symbol, ".")) * 1000 ** "RKM".index(symbol)
+            if Decimal(str(value)) != exact:
+                rounding[name] = [str(exact), value]
+    assert counts
+    return dict(
+        index_sha256=context[2],
+        series_sha256=sha(SERIES),
+        packages=dict(counts),
+        checked=sum(counts.values()),
+        rounded=rounding,
+    )
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("packages", nargs="*", type=Path)
+    args = parser.parse_args()
+    result = audit()
+    if args.packages:
+        result["installed"] = installed(args.packages)
+    print(json.dumps(result, sort_keys=True))

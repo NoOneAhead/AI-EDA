@@ -1,0 +1,803 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "module_catalog",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "module_catalog",
+          "guide": true
+        }
+      }
+    },
+    "seconds": 0.00039160001324489713,
+    "error": false,
+    "request": {
+      "bytes": 148,
+      "tokens": 43,
+      "sha256": "aba89350b60ac2bf46d037ad65def3c6a4efdd95ecfcffc6f0b2468f1942f72d"
+    },
+    "reply": {
+      "bytes": 2060,
+      "tokens": 492,
+      "sha256": "2935ec3371259f923bec57496d64b8f3e0f166bd8251d22ef7f74304d5f7ec2e"
+    },
+    "input": {
+      "bytes": 91,
+      "tokens": 24,
+      "sha256": "edcf304bf7249631d74d8ba8d85d03d9bd61384ddb9da3ceaea46071c09fe661"
+    },
+    "output": {
+      "bytes": 1816,
+      "tokens": 443,
+      "sha256": "29fbf45f4c7543ebd4a84b4a1b38f0a9f5dece87ce4060e8c09343c8e6d96611"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 5197824,
+    "peak_rss_session": 5197824,
+    "result": {
+      "guide": {
+        "component": {
+          "inspect": {
+            "query": {
+              "brief": true,
+              "category": "resistor or capacitor",
+              "limit": "1..100",
+              "op": "search",
+              "package": "optional exact package",
+              "where": [
+                {
+                  "eq": "number or use min/max",
+                  "key": "r_ohm or nominal",
+                  "unit": "Ohm or F"
+                }
+              ]
+            },
+            "topic": "component"
+          },
+          "instance": "{id,mpn,bind:{pad_number:net}} for a discrete device. Check both pin and package data.",
+          "scope": "Use r_ohm with Ohm for resistors, nominal with F for capacitors. Check truncated. For revision and evidence use op=inspect, mpn, detail=true. Search does not guarantee a usable model."
+        },
+        "edit": {
+          "changes": [
+            "set id,param,value (mpn for a discrete part)",
+            "bind id,port,net",
+            "mux id,unit,group",
+            "add instance",
+            "remove id",
+            "constrain electrical,access,layers,copper_um,laminate_entry,size_mm (changed fields only)"
+          ],
+          "commit": "review_move with same step and expected=candidate revision. Inspect candidate.failure on rejection. review_undo with revision or review_replay with package,moves,expected.",
+          "open": "review_open with package=hardware_project request",
+          "preview": {
+            "op": "review_move",
+            "preview": true,
+            "step": {
+              "changes": "1..16 operations",
+              "from": "revision",
+              "keep_placement": "optional bool",
+              "release_placement": "optional 1..32 surviving refs only with keep_placement=true"
+            }
+          }
+        },
+        "electrical": {
+          "rail_load_ma": "optional {regulated_net:nonnegative_number} for exposed regulator outputs",
+          "scope": "Optional hardware_project.brief.electrical for module_assembly. Declare source and loads on distinct exposed nets. Verify actual source, load and board parasitics separately.",
+          "signal": {
+            "bias_v": "number",
+            "input": "net",
+            "outputs": {
+              "net": {
+                "ac": "optional [{hz,gain_db:[min,max]}] increasing positive Hz, <=16 distinct frequencies",
+                "dc_v": "[min,max]",
+                "load_ohm": ">0"
+              }
+            },
+            "source_ohm": ">0",
+            "tolerance": "nominal | corners | interval"
+          }
+        }
+      },
+      "rev": 0,
+      "status": "ok",
+      "us": 132
+    }
+  },
+  {
+    "id": 4,
+    "kind": "model",
+    "op": "search",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "search",
+          "category": "resistor",
+          "package": "R0805",
+          "where": [
+            {
+              "key": "r_ohm",
+              "unit": "Ohm",
+              "min": 3000,
+              "max": 4900
+            }
+          ],
+          "limit": 5,
+          "brief": true
+        }
+      }
+    },
+    "seconds": 0.0018686000257730484,
+    "error": false,
+    "request": {
+      "bytes": 257,
+      "tokens": 82,
+      "sha256": "4f7a5dbd2f204d7b772811f6af272baa93f81e98dc2fc182ae526b2708f9555e"
+    },
+    "reply": {
+      "bytes": 1924,
+      "tokens": 543,
+      "sha256": "97769c7a6cf931ea1dedc46bb75f783f5ea0f41a819dbea76b3813752b17bc7d"
+    },
+    "input": {
+      "bytes": 200,
+      "tokens": 63,
+      "sha256": "2c7c9e09b0eef82b1f7620215ece622e63f403021a367946ae10550abc529870"
+    },
+    "output": {
+      "bytes": 1592,
+      "tokens": 494,
+      "sha256": "369b534c18c1fe35ba1aef91c7869e53ab1e2acf5157284aab81f3103825a81c"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6512640,
+    "peak_rss_session": 6664192,
+    "result": {
+      "rejected": [],
+      "rejections": 0,
+      "results": [
+        {
+          "capabilities": {
+            "electrical": "qualified",
+            "footprint": "qualified",
+            "layout": "conditional",
+            "manufacturing": "conditional"
+          },
+          "maker": "Vishay",
+          "mpn": "CRCW08053K16FKEA",
+          "package": "R0805",
+          "summary": {
+            "r_ohm": 3160.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.16k"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "qualified",
+            "footprint": "qualified",
+            "layout": "conditional",
+            "manufacturing": "conditional"
+          },
+          "maker": "Vishay",
+          "mpn": "CRCW08053K24FKEA",
+          "package": "R0805",
+          "summary": {
+            "r_ohm": 3240.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.24k"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "conditional",
+            "footprint": "conditional",
+            "layout": "blocked",
+            "manufacturing": "blocked"
+          },
+          "maker": "Vishay",
+          "mpn": "CRCW08053K30FKEA",
+          "package": "R0805",
+          "summary": {
+            "r_ohm": 3300.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.3k"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "qualified",
+            "footprint": "qualified",
+            "layout": "conditional",
+            "manufacturing": "conditional"
+          },
+          "maker": "Vishay",
+          "mpn": "CRCW08053K32FKEA",
+          "package": "R0805",
+          "summary": {
+            "r_ohm": 3320.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.32k"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "qualified",
+            "footprint": "qualified",
+            "layout": "conditional",
+            "manufacturing": "conditional"
+          },
+          "maker": "Vishay",
+          "mpn": "CRCW08053K40FKEA",
+          "package": "R0805",
+          "summary": {
+            "r_ohm": 3400.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.4k"
+          }
+        }
+      ],
+      "rev": 0,
+      "scanned": 5,
+      "scope": "Scanned matches only. Check truncated. Use inspect with mpn for revision and evidence. Component status does not qualify a board.",
+      "status": "ok",
+      "truncated": true,
+      "us": 1657
+    }
+  },
+  {
+    "id": 5,
+    "kind": "model",
+    "op": "search",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "search",
+          "category": "capacitor",
+          "package": "C0805",
+          "where": [
+            {
+              "key": "nominal",
+              "unit": "F",
+              "eq": 1e-07
+            }
+          ],
+          "limit": 4,
+          "brief": true
+        }
+      }
+    },
+    "seconds": 0.0009568000095896423,
+    "error": false,
+    "request": {
+      "bytes": 247,
+      "tokens": 76,
+      "sha256": "4236ca7710031e5245fa758e623e41cfac4f4b8008b73c5e2c5cb7ace0861c9a"
+    },
+    "reply": {
+      "bytes": 1076,
+      "tokens": 281,
+      "sha256": "920a9e897ad03f720ba4761f80e29060a85ac884c681c932ad668dc1a86bbe83"
+    },
+    "input": {
+      "bytes": 190,
+      "tokens": 57,
+      "sha256": "9621dfcc0c9f80ac736c5e9cfa601fc5cfbc7b78b1ed648468d5646c17471a7b"
+    },
+    "output": {
+      "bytes": 856,
+      "tokens": 238,
+      "sha256": "660c0459fb10fd80844cfec641abc00b1282376228276dacd975003f1f19a019"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6557696,
+    "peak_rss_session": 6754304,
+    "result": {
+      "rejected": [],
+      "rejections": 0,
+      "results": [
+        {
+          "capabilities": {
+            "electrical": "conditional",
+            "footprint": "conditional",
+            "layout": "blocked",
+            "manufacturing": "blocked"
+          },
+          "maker": "KEMET",
+          "mpn": "C0805C104J5RACTU",
+          "package": "C0805",
+          "summary": {
+            "value": "100nF"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "conditional",
+            "footprint": "conditional",
+            "layout": "blocked",
+            "manufacturing": "blocked"
+          },
+          "maker": "KEMET",
+          "mpn": "C0805C104K5RACTU",
+          "package": "C0805",
+          "summary": {
+            "value": "100nF"
+          }
+        },
+        {
+          "capabilities": {
+            "electrical": "conditional",
+            "footprint": "conditional",
+            "layout": "blocked",
+            "manufacturing": "blocked"
+          },
+          "maker": "TDK",
+          "mpn": "C2012X7R2A104K125AA",
+          "package": "C0805",
+          "summary": {
+            "value": "100nF"
+          }
+        }
+      ],
+      "rev": 0,
+      "scanned": 3,
+      "scope": "Scanned matches only. Check truncated. Use inspect with mpn for revision and evidence. Component status does not qualify a board.",
+      "status": "ok",
+      "truncated": false,
+      "us": 789
+    }
+  },
+  {
+    "id": 6,
+    "kind": "model",
+    "op": "review_open",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_open",
+          "package": {
+            "op": "hardware_project",
+            "brief": {
+              "op": "hardware_brief",
+              "stage": "review",
+              "layers": 2,
+              "size_mm": [
+                36,
+                24
+              ],
+              "copper_um": [
+                35,
+                35
+              ],
+              "instances": [
+                {
+                  "id": "Harness",
+                  "module": "header",
+                  "requires": "1.0.0",
+                  "bind": {
+                    "P": "INPUT",
+                    "Q": "SENSE",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "R1",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "SENSE"
+                  }
+                },
+                {
+                  "id": "R2",
+                  "mpn": "CRCW08054K70FKEA",
+                  "bind": {
+                    "1": "SENSE",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C1",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "SENSE",
+                    "2": "GND"
+                  }
+                }
+              ],
+              "electrical": {
+                "input": "INPUT",
+                "output": "SENSE",
+                "source_ohm": 50,
+                "bias_v": 5,
+                "load_ohm": 1000000,
+                "tolerance": "interval",
+                "dc_v": [
+                  1.16,
+                  1.68
+                ],
+                "ac": [
+                  {
+                    "hz": 50,
+                    "gain_db": [
+                      -13,
+                      -9.4
+                    ]
+                  },
+                  {
+                    "hz": 5000,
+                    "gain_db": [
+                      -34,
+                      -27
+                    ]
+                  }
+                ]
+              }
+            },
+            "common": {
+              "ambient_c": [
+                0,
+                45
+              ],
+              "outline": "rect",
+              "solder_mask": "both",
+              "finish": "ENIG",
+              "max_temperature_rise_c": 30,
+              "minimum_trace_gap_mm": [
+                0.15,
+                0.15
+              ],
+              "min_finished_via_mm": 0.25,
+              "dc_path_drop_fraction_max": 0.03,
+              "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+              "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+              "budget": {
+                "time_s": 1800,
+                "rss_mib": 8192,
+                "logical_cpus": 8,
+                "manual_edits": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.0356237999512814,
+    "error": false,
+    "request": {
+      "bytes": 1329,
+      "tokens": 466,
+      "sha256": "0343b5248381ae3870e378587b9eaeec1219eefb691571efdaadfced4e01b5a0"
+    },
+    "reply": {
+      "bytes": 1180,
+      "tokens": 393,
+      "sha256": "cb5c0a71695dd65913ed6c744cf09b0fd86104c0ea6590d76ed0e298f4467d4a"
+    },
+    "input": {
+      "bytes": 1272,
+      "tokens": 446,
+      "sha256": "32c13b806d12f84e2854658217d5da86fcd8a32a36bee02706662f364201b86c"
+    },
+    "output": {
+      "bytes": 984,
+      "tokens": 354,
+      "sha256": "ae44b429a59ec546c808b710f370fa1c9a78b0418e8ac5ca6c1666c0651c5fad"
+    },
+    "cpu_s": 0.03125,
+    "rss_after": 12795904,
+    "peak_rss_session": 12795904,
+    "result": {
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 35321,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "d12b417139c1c112b472e8b5d5360bf0a8c7a97653e392def4809e77fae08dfd",
+        "revision": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "658300adecb0de89235f982d67f85a60e54eb892492f150133ae1f8431a03b39",
+      "rev": 0,
+      "revision": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e",
+      "risk": "application_unverified",
+      "status": "opened",
+      "transfer": {
+        "ac_points": 2,
+        "corners": {
+          "dc_v": [
+            1.5666426184387292,
+            1.6097819780400708
+          ],
+          "vertices": 8
+        },
+        "dc_p70": {
+          "count": 2,
+          "dc_w": 0.00115252849356596,
+          "limit_w": 0.125,
+          "limiting": "R1",
+          "mode": "standard"
+        },
+        "dc_v": 1.5881345400002096,
+        "output": "SENSE",
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 35328
+    }
+  },
+  {
+    "id": 7,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "d12b417139c1c112b472e8b5d5360bf0a8c7a97653e392def4809e77fae08dfd",
+          "revision": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e"
+        }
+      }
+    },
+    "seconds": 0.00016960001084953547,
+    "error": false,
+    "request": {
+      "bytes": 293,
+      "tokens": 122,
+      "sha256": "8929e60d4b1219221559bf58607480c99d76e9905c4f6f85c9f71c59a2242edc"
+    },
+    "reply": {
+      "bytes": 1924,
+      "tokens": 728,
+      "sha256": "dc7c5366657501f5434b3c8402b5775f7e6ee4dce4dcf83211870d9c4af7490b"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 103,
+      "sha256": "df0ed22c58ac7b4b77cf5cbbba72d4f67d182353936fb469cee6e68c757a18b3"
+    },
+    "output": {
+      "bytes": 1702,
+      "tokens": 687,
+      "sha256": "c27846a3bb4323da0b7a042fef1234f80307b902fa779752574f12aa1e1c0178"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 12808192,
+    "peak_rss_session": 12808192,
+    "result": {
+      "elapsed_us": 42,
+      "head": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e",
+      "ok": true,
+      "report": {
+        "board": "b034257cb4e39fbc8339b3fb37569f161ad174d8cbb6d9aca9fb7aecf0375708",
+        "depth": 0,
+        "design_sha256": "bab164ee042188cd2c7667dbe423d10e92920a98a6e39bef25b65693812faadd",
+        "engine": "module_assembly",
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "22c3655f940bc52e0e2cc4652697b476b7cd78aa86adffc0bf7e8dcc2b91a036",
+        "measured": false,
+        "ok": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "658300adecb0de89235f982d67f85a60e54eb892492f150133ae1f8431a03b39",
+        "revision": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e",
+        "schematic_sha256": "2bb03bda450512395bbbbeda2db3f9c67497d807b9eae8582777cd4aa4efa7e4",
+        "scope": "Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required.",
+        "source_key": "6bdbbb4a98dce51bc40b6d2a920a20d5e39036eed3642d1f50f2ffa85cf369d2",
+        "status": "opened",
+        "transfer": {
+          "ac": [
+            {
+              "gain_db": -10.0051128900388,
+              "hz": 50.0,
+              "phase_deg": -5.726724182325782
+            },
+            {
+              "gain_db": -30.029288909890823,
+              "hz": 5000.0,
+              "phase_deg": -84.30549307113186
+            }
+          ],
+          "corners": {
+            "dc_interval": true,
+            "dc_v": [
+              1.5666426184387292,
+              1.6097819780400708
+            ],
+            "gain_db": [
+              [
+                -10.132143826550148,
+                -9.879542977663151
+              ],
+              [
+                -30.935979636734317,
+                -29.03692621942885
+              ]
+            ],
+            "interval_gain_db": [
+              [
+                -10.13214383655015,
+                -9.879542967663152
+              ],
+              [
+                -30.935979646734317,
+                -29.03692620942885
+              ]
+            ],
+            "vertices": 8
+          },
+          "dc_p70": {
+            "count": 2,
+            "dc_w": 0.00115252849356596,
+            "limit_w": 0.125,
+            "limiting": "R1",
+            "mode": "standard"
+          },
+          "dc_v": 1.5881345400002096,
+          "output": "SENSE",
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "d12b417139c1c112b472e8b5d5360bf0a8c7a97653e392def4809e77fae08dfd",
+      "rev": 0,
+      "status": "details",
+      "us": 47
+    }
+  },
+  {
+    "id": 8,
+    "kind": "model",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_move",
+          "preview": true,
+          "step": {
+            "from": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e",
+            "changes": [
+              {
+                "op": "set",
+                "id": "R2",
+                "param": "mpn",
+                "value": "CRCW08053K30FKEA"
+              }
+            ],
+            "keep_placement": true,
+            "release_placement": [
+              "R2"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.034636299998965114,
+    "error": false,
+    "request": {
+      "bytes": 355,
+      "tokens": 128,
+      "sha256": "a931f680b9c6935783e91dbcc5dade456c6d371713bcebb2cc424702fe7c5701"
+    },
+    "reply": {
+      "bytes": 1619,
+      "tokens": 550,
+      "sha256": "68dd4079c6e66b42a261cfecc4a3877210c5dd8ee564a4903b832d5b51f64cbf"
+    },
+    "input": {
+      "bytes": 298,
+      "tokens": 108,
+      "sha256": "28116cac2417123216367fca6eb5b575dc65a891371d424b5a07e03db89ca1e9"
+    },
+    "output": {
+      "bytes": 1381,
+      "tokens": 508,
+      "sha256": "04f9285202871762f904cc65cf0cb2fb4f5ff78b08008aa0abbf4de8f6720a9d"
+    },
+    "cpu_s": 0.03125,
+    "rss_after": 14397440,
+    "peak_rss_session": 14610432,
+    "result": {
+      "committed": false,
+      "delivery": "review_only",
+      "depth": 1,
+      "elapsed_us": 34417,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e",
+      "impact": {
+        "artifacts": {
+          "changed": 15
+        },
+        "bom": 1,
+        "nets": 0,
+        "released_parts": 1,
+        "rerouted": 2,
+        "retained_parts": 3,
+        "routes_unchanged": false,
+        "same_terminals_rerouted": 2
+      },
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "more": {
+        "op": "review_read",
+        "report_sha256": "dd44c3d50bf5772afbd4b8ddb4e246f5e192c504c6fab2eae4f4edb380013993",
+        "revision": "d89dd8aff838606a9892084b4550b0b88865d748141446c0393b0d3790ed2d0e"
+      },
+      "next": {
+        "expected": "d813cd2ee1178fe67af8f77c94dfc0b7a3b3ebfd8e9d140efc9f708c11665214",
+        "op": "review_move",
+        "step": "preview"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "38025704364794a68b515fec97d41cec3c9571c94265839605685da3517aeab4",
+      "recompiled": true,
+      "rev": 0,
+      "revision": "d813cd2ee1178fe67af8f77c94dfc0b7a3b3ebfd8e9d140efc9f708c11665214",
+      "risk": "application_unverified",
+      "status": "candidate",
+      "transfer": {
+        "ac_points": 2,
+        "corners": {
+          "dc_v": [
+            1.2144836893595183,
+            1.2514866003051843
+          ],
+          "vertices": 8
+        },
+        "dc_p70": {
+          "count": 2,
+          "dc_w": 0.0014050247301151365,
+          "limit_w": 0.125,
+          "limiting": "R1",
+          "mode": "standard"
+        },
+        "dc_v": 1.2328922194413656,
+        "output": "SENSE",
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 34423
+    }
+  }
+]

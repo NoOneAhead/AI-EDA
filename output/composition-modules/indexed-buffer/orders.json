@@ -1,0 +1,62 @@
+{
+  "index_sha256": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6",
+  "series_sha256": "75e4a75ccb366efe1a0666fd95ebac26f8d2e287b290ff384c4231b6687b96a2",
+  "packages": {
+    "R0603": 392,
+    "R0805": 305,
+    "R1206": 238,
+    "R1210": 28
+  },
+  "checked": 963,
+  "rounded": {
+    "CRCW06034K02FKEA": [
+      "4020.00",
+      4019.9999999999995
+    ],
+    "CRCW08054K02FKEA": [
+      "4020.00",
+      4019.9999999999995
+    ],
+    "CRCW080564K9FKEA": [
+      "64900.0",
+      64900.00000000001
+    ],
+    "CRCW08058K06FKEA": [
+      "8060.00",
+      8060.000000000001
+    ],
+    "CRCW12064K02FKEA": [
+      "4020.00",
+      4019.9999999999995
+    ],
+    "CRCW12068K06FKEA": [
+      "8060.00",
+      8060.000000000001
+    ]
+  },
+  "installed": {
+    "placed": {
+      "driveB/package/R5": "CRCW08053K40FKEA",
+      "driveB/edit/cold/R5": "CRCW08053K40FKEA",
+      "p0603/package/R2": "CRCW06033K30FKEA",
+      "p1206/package/R2": "CRCW12063K30FKEA",
+      "p1210/package/R2": "CRCW12103K30FKEA"
+    },
+    "rejected_per_placement": [
+      "catalog ref",
+      "source page",
+      "stale revision",
+      "index mismatch",
+      "device mismatch",
+      "layout status",
+      "fabrication status",
+      "body length",
+      "height",
+      "pin polarity",
+      "pin position",
+      "copper",
+      "mask",
+      "paste"
+    ]
+  }
+}

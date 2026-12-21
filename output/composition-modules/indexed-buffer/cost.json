@@ -1,0 +1,198 @@
+{
+  "encoding": "o200k_base",
+  "basis": "One compact JSON tools/call params and structured tool result. Separate full JSON-RPC request/reply, including newline. Engine round trips exclude tokenization, agent reasoning, compilation and offline readback. Calls in different sessions can overlap. No billing data. On Windows the recorder can see only the Python launcher for Atlas. CPU and RSS for Atlas are unavailable.",
+  "totals": {
+    "setup": {
+      "calls": 42,
+      "seconds": 6.345851,
+      "request": {
+        "bytes": 4004,
+        "tokens": 1204
+      },
+      "reply": {
+        "bytes": 152619,
+        "tokens": 38081
+      }
+    },
+    "search": {
+      "calls": 17,
+      "seconds": 147.15183,
+      "request": {
+        "bytes": 3737,
+        "tokens": 1219
+      },
+      "reply": {
+        "bytes": 162409,
+        "tokens": 54567
+      },
+      "input": {
+        "bytes": 2765,
+        "tokens": 879
+      },
+      "output": {
+        "bytes": 57448,
+        "tokens": 19747
+      }
+    },
+    "diagnostic": {
+      "calls": 5,
+      "seconds": 0.693686,
+      "request": {
+        "bytes": 1097,
+        "tokens": 326
+      },
+      "reply": {
+        "bytes": 53337,
+        "tokens": 16289
+      },
+      "input": {
+        "bytes": 810,
+        "tokens": 226
+      },
+      "output": {
+        "bytes": 18773,
+        "tokens": 5932
+      }
+    },
+    "model": {
+      "calls": 52,
+      "seconds": 2.282902,
+      "request": {
+        "bytes": 33991,
+        "tokens": 12470
+      },
+      "reply": {
+        "bytes": 111683,
+        "tokens": 36295
+      },
+      "input": {
+        "bytes": 31009,
+        "tokens": 11464
+      },
+      "output": {
+        "bytes": 95292,
+        "tokens": 33292
+      }
+    },
+    "download": {
+      "calls": 264,
+      "seconds": 0.070531,
+      "request": {
+        "bytes": 79762,
+        "tokens": 30959
+      },
+      "reply": {
+        "bytes": 2492998,
+        "tokens": 1018362
+      },
+      "input": {
+        "bytes": 64470,
+        "tokens": 25943
+      },
+      "output": {
+        "bytes": 2122374,
+        "tokens": 779547
+      }
+    },
+    "audit": {
+      "calls": 10,
+      "seconds": 0.00219,
+      "request": {
+        "bytes": 2935,
+        "tokens": 1225
+      },
+      "reply": {
+        "bytes": 29368,
+        "tokens": 10978
+      },
+      "input": {
+        "bytes": 2360,
+        "tokens": 1035
+      },
+      "output": {
+        "bytes": 26321,
+        "tokens": 10423
+      }
+    },
+    "negative": {
+      "calls": 4,
+      "seconds": 0.114724,
+      "request": {
+        "bytes": 1392,
+        "tokens": 517
+      },
+      "reply": {
+        "bytes": 4953,
+        "tokens": 1624
+      },
+      "input": {
+        "bytes": 1163,
+        "tokens": 439
+      },
+      "output": {
+        "bytes": 4153,
+        "tokens": 1472
+      }
+    },
+    "cold": {
+      "calls": 2,
+      "seconds": 0.445532,
+      "request": {
+        "bytes": 4155,
+        "tokens": 1589
+      },
+      "reply": {
+        "bytes": 4053,
+        "tokens": 1514
+      },
+      "input": {
+        "bytes": 4041,
+        "tokens": 1551
+      },
+      "output": {
+        "bytes": 3605,
+        "tokens": 1423
+      }
+    },
+    "daily_with_search_and_diagnostics": {
+      "calls": 74,
+      "seconds": 150.128419,
+      "request": {
+        "bytes": 38825,
+        "tokens": 14015
+      },
+      "reply": {
+        "bytes": 327429,
+        "tokens": 107151
+      },
+      "input": {
+        "bytes": 34584,
+        "tokens": 12569
+      },
+      "output": {
+        "bytes": 171513,
+        "tokens": 58971
+      }
+    },
+    "tool_calls": {
+      "calls": 354,
+      "seconds": 150.761396,
+      "request": {
+        "bytes": 127069,
+        "tokens": 48305
+      },
+      "reply": {
+        "bytes": 2858801,
+        "tokens": 1139629
+      },
+      "input": {
+        "bytes": 106618,
+        "tokens": 41537
+      },
+      "output": {
+        "bytes": 2327966,
+        "tokens": 851836
+      }
+    }
+  }
+}

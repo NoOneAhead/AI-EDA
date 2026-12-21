@@ -1,4 +1,6 @@
 //! Offline immutable Component IR. No document decoder or executable model in the runtime.
+mod envelopes;
+pub(crate) use envelopes::Envelopes;
 mod quantity;
 mod search;
 use crate::{catalog, fab::hash, model::Res};
@@ -104,9 +106,8 @@ pub(crate) fn contract(mpn: &str, digest: &str) -> V {
     }
     Ok(p["contract"].clone())
 }
-fn audit(c: &Connection) -> V {
+fn sealed_digest(file: &std::path::Path) -> Res<String> {
     use sha2::{Digest, Sha256};
-    let file = path()?;
     let mut d = Sha256::new();
     std::io::copy(&mut fs::File::open(&file).map_err(db_err)?, &mut d).map_err(db_err)?;
     let h = format!("{:x}", d.finalize());
@@ -116,6 +117,11 @@ fn audit(c: &Connection) -> V {
     {
         return Err("E_DIGEST index".into());
     }
+    Ok(h)
+}
+fn audit(c: &Connection) -> V {
+    let file = path()?;
+    let h = sealed_digest(&file)?;
     let check: String = c
         .query_row("PRAGMA integrity_check", [], |r| r.get(0))
         .map_err(db_err)?;
@@ -295,6 +301,34 @@ pub(crate) fn query(q: &Value) -> Option<V> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn brief_and_full_selection_agree() {
+        let mut query = json!({"op":"search","category":"resistor","package":"R0805",
+            "limit":2,"where":[{"key":"r_ohm","unit":"Ohm","min":2000,"max":5000}]});
+        let full = run("search", &query).unwrap();
+        query["brief"] = json!(true);
+        let short = run("search", &query).unwrap();
+        assert_eq!(short["truncated"], true);
+        assert_eq!(short["scanned"], full["scanned"]);
+        for i in 0..2 {
+            let item = &short["results"][i];
+            let detailed = &full["results"][i];
+            for key in ["mpn", "maker", "package", "summary"] {
+                assert_eq!(item[key], detailed[key])
+            }
+            assert!(item.get("revision").is_none());
+            let card = run("inspect", &json!({"mpn":item["mpn"]})).unwrap();
+            assert_eq!(card["revision"], detailed["revision"]);
+            for key in ["electrical", "footprint", "layout", "manufacturing"] {
+                assert_eq!(item["capabilities"][key], card["capabilities"][key]);
+            }
+        }
+        query["detail"] = json!(true);
+        assert!(run("search", &query).is_err());
+        query["brief"] = json!(null);
+        assert!(run("search", &query).is_err());
+    }
+
     #[test]
     fn units_and_scope() {
         for (x, u, n) in [

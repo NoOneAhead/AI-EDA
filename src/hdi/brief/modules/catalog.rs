@@ -10,6 +10,10 @@ struct Request {
     modules: Map<String, String>,
     #[serde(default)]
     process: Vec<Value>,
+    #[serde(default)]
+    guide: bool,
+    #[serde(default)]
+    parts: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -64,9 +68,17 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
         r.op == "module_catalog" && r.modules.len() <= 8 && r.process.len() <= 8,
         "select up to eight modules and eight process entries",
     )?;
-    if r.modules.is_empty() && r.process.is_empty() {
+    require(
+        r.parts.len() <= 8
+            && r.parts.iter().all(|n| !n.is_empty() && n.len() <= 64)
+            && r.parts.iter().collect::<Set<_>>().len() == r.parts.len(),
+        "select up to eight distinct part numbers",
+    )?;
+    if r.modules.is_empty() && r.process.is_empty() && !r.guide && r.parts.is_empty() {
         return Ok(json!({
             "versions":hierarchy::versions()?,
+            "parts":"parts:[mpn,...] returns up to 8 physical candidates, pins and bypass requirements",
+            "guide":"guide=true for component search, electrical targets and review edits",
             "read":"module_catalog with modules:{id:version,...} (exact or ^x.y.z, up to 8)",
             "process":"optional list of {layers,size_mm,copper_um?,laminate_entry?}, up to 8. Unplaced mixed capture profiles and thermal grid eligibility only.",
             "create":{"op":"hardware_project","brief":{"op":"hardware_brief","stage":"review",
@@ -111,6 +123,38 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
         items[id] = row;
     }
     let mut out = json!({});
+    if !r.parts.is_empty() {
+        out["parts"] = physical::part_catalog(&r.parts)?;
+        out["part_scope"] = json!(
+            "Standalone module_assembly package screening only. Pins [pad,name,role]. On each bypass capacitor set bypass to <instance>.<power pad>. Missing pins, models, connectivity, board DRC and production unverified."
+        );
+    }
+    if r.guide {
+        out["guide"] = json!({
+            "component":{
+                "inspect":{"topic":"component","query":{"op":"search","brief":true,
+                    "category":"resistor or capacitor","package":"optional exact package",
+                    "where":[{"key":"r_ohm or nominal","unit":"Ohm or F","eq":"number or use min/max"}],
+                    "limit":"1..100"}},
+                "scope":"Use r_ohm with Ohm for resistors, nominal with F for capacitors. Check truncated. For revision and evidence use op=inspect, mpn, detail=true. Search does not guarantee a usable model.",
+                "instance":"{id,mpn,bind:{pad_number:net}} for a discrete device. Check both pin and package data."
+            },
+            "electrical":{
+                "scope":"Optional hardware_project.brief.electrical for module_assembly. Declare source and loads on distinct exposed nets. Verify actual source, load and board parasitics separately.",
+                "signal":{"input":"net","bias_v":"number","source_ohm":">0","tolerance":"nominal | corners | interval",
+                    "outputs":{"net":{"load_ohm":">0","dc_v":"[min,max]",
+                      "ac":"optional [{hz,gain_db:[min,max]}] increasing positive Hz, <=16 distinct frequencies"}}},
+                "rail_load_ma":"optional {regulated_net:nonnegative_number} for exposed regulator outputs"
+            },
+            "edit":{
+                "open":"review_open with package=hardware_project request",
+                "preview":{"op":"review_move","preview":true,"step":{"from":"revision","changes":"1..16 operations","keep_placement":"optional bool",
+                    "release_placement":"optional 1..32 surviving refs only with keep_placement=true"}},
+                "changes":["set id,param,value (mpn for a discrete part)","bind id,port,net","mux id,unit,group","add instance","remove id","constrain electrical,access,layers,copper_um,laminate_entry,size_mm (changed fields only)"],
+                "commit":"review_move with same step and expected=candidate revision. Inspect candidate.failure on rejection. review_undo with revision or review_replay with package,moves,expected."
+            }
+        });
+    }
     if !r.modules.is_empty() {
         out["modules"] = items;
         out["bind"] = json!(
@@ -135,6 +179,36 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn preflight_uses_the_assembly_sources_and_marks_missing_parts() {
+        let q =
+            json!({"op":"module_catalog","parts":["CRCW08053K40FKEA","TLV9002IDR","MissingRef"]});
+        let r = query(&q).unwrap();
+        assert_eq!(r["parts"][0]["indexed"]["layout"], "conditional", "{r}");
+        assert_eq!(r["parts"][0]["height_um"], 600);
+        assert_eq!(r["parts"][1]["bypass"][0]["pin"], "VDD");
+        assert_eq!(r["parts"][1]["pins"][7][0], 8);
+        assert_eq!(r["parts"][2]["available"], false);
+        assert!(query(&json!({"op":"module_catalog","parts":["A","A"]})).is_err());
+    }
+
+    #[test]
+    fn guide_is_optional_and_can_be_combined_with_selected_ports() {
+        let index = query(&json!({"op":"module_catalog"})).unwrap();
+        assert!(index["guide"].is_string());
+        let base = json!({"op":"module_catalog","modules":{"header":"1.0.0"}});
+        let mut brief = base.clone();
+        brief["guide"] = json!(true);
+        let mut with = query(&brief).unwrap();
+        let help = with.as_object_mut().unwrap().remove("guide").unwrap();
+        assert_eq!(help["component"]["inspect"]["topic"], "component");
+        assert_eq!(help["edit"]["preview"]["op"], "review_move");
+        assert!(help["electrical"]["signal"]["outputs"].is_object());
+        assert_eq!(query(&base).unwrap(), with);
+        brief["guide"] = json!("false");
+        assert!(query(&brief).is_err());
+    }
+
     #[test]
     fn process_before_layout_and_choice_evidence() {
         let q = json!({"op":"module_catalog","modules":{"sar_pair":"1.1.0"},"process":[

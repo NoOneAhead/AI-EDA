@@ -326,9 +326,27 @@ impl Branch {
             )?;
             (saved.full, Some(saved.receipt), saved.layout_reused)
         } else {
+            let original: Option<Value> =
+                if !released.is_empty() && parent.index["engine"] == "module_assembly" {
+                    let source = parent
+                        .files
+                        .get("source.json")
+                        .ok_or("E_PACKAGE missing module source")?;
+                    require(
+                        parent.index["entries"]["source.json"] == hash(source),
+                        "parent module source digest",
+                    )?;
+                    Some(
+                        serde_json::from_str(source)
+                            .map_err(|_| "E_PACKAGE malformed module source")?,
+                    )
+                } else {
+                    None
+                };
             let mut previous = if step.keep_placement {
                 Some(carrier::mixed::Previous::retain(arrange::Retention {
                     parent: &parent.design,
+                    before_probes: original.as_ref(),
                     released: &released,
                 }))
             } else {
@@ -480,6 +498,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn package_provenance_and_mask_are_rebuilt_before_reusing_copper() {
+        let mut q: Value =
+            serde_json::from_str(include_str!("../../../../examples/composition/ladder.json"))
+                .unwrap();
+        let rows = q["brief"]["instances"].as_array_mut().unwrap();
+        rows.iter_mut().find(|x| x["id"] == "R1").unwrap()["mpn"] = json!("CRCW08054K70FKEA");
+        let mut b = Branch::begin(&q).unwrap();
+        let copper = b.current.design["routes"].clone();
+        fn part(d: &Value) -> &Value {
+            d["board"]["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["id"] == "R1")
+                .unwrap()
+        }
+        let old = part(&b.current.design).clone();
+        for next in ["CRCW08053K30FKEA", "CRCW08053K40FKEA"] {
+            let req = json!({"from":b.current.index["revision"],"keep_placement":true,"release_placement":["R1"],
+                "changes":[{"op":"set","id":"R1","param":"mpn","value":next}]});
+            let committed = b.advance(&req, false, None, false).unwrap();
+            assert_eq!(committed["status"], "updated", "{committed}");
+            let fresh = part(&b.current.design);
+            assert_eq!(b.current.design["routes"], copper);
+            assert_eq!(fresh["at"], old["at"]);
+            assert_eq!(fresh["mpn"], next);
+            assert_ne!(
+                fresh["package"]["lands"]["1"]["mask"],
+                old["package"]["lands"]["1"]["mask"]
+            );
+            let source: Value = serde_json::from_str(&b.current.files["source.json"]).unwrap();
+            assert_eq!(source["cleanup"]["copper_rechecked"], true);
+        }
+        let proof = &part(&b.current.design)["package"]["source"]["component"];
+        assert!(proof["index_sha256"].is_string());
+        assert_eq!(proof["layout"], "conditional");
+    }
+
+    #[test]
     fn exception_is_explicit_verified_and_bound_to_the_preview() {
         let q: Value =
             serde_json::from_str(include_str!("../../../../examples/composition/ladder.json"))
@@ -508,6 +565,13 @@ mod tests {
         let candidate = branch.advance(&req, true, None, false).unwrap();
         assert_eq!(candidate["status"], "candidate", "{candidate}");
         assert_eq!(candidate["impact"]["released_parts"], json!(["R1"]));
+        assert_eq!(
+            candidate["impact"]["rerouted"],
+            json!([]),
+            "{}",
+            candidate["impact"]
+        );
+        assert!(candidate["impact"]["nets"].as_array().unwrap().is_empty());
         assert_eq!(
             candidate["impact"]["retained_parts"],
             old.as_array().unwrap().len() - 1

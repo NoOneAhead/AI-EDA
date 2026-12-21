@@ -1,0 +1,359 @@
+{
+  "package": "driveB/package",
+  "error": "carrier_window_061.module_device looked only in the legacy knowledge index after checking library files. The order was absent there.",
+  "first": {
+    "revision": "1040677da66846f313ace97406147771a6fd7449d6a046e0de7b2a24347e557d",
+    "board": "86c138d81c0a888cc6d005ef1c9947217817991b7a4f5b0b2f19d7c1b4dc17dc",
+    "modules": {
+      "bom": {
+        "Stimulus": "TSW-102-07-G-D",
+        "U1": "TLV9002IDR",
+        "C3": "C2012X7R2A104K125AA",
+        "R1": "CRCW080510K0FKEA",
+        "R2": "CRCW08054K70FKEA",
+        "C1": "C2012X7R2A104K125AA",
+        "R3": "CRCW08051K00FKEA",
+        "R4": "CRCW080510K0FKEA",
+        "R5": "CRCW08053K40FKEA",
+        "C2": "C2012X7R2A104K125AA",
+        "R6": "CRCW08051K00FKEA",
+        "Power_J1": "TSW-102-07-G-D",
+        "Outputs_J": "TSW-102-07-G-D"
+      },
+      "nets": 9,
+      "pins": 38,
+      "nc": [
+        "Power_J1.3"
+      ],
+      "supplies_mv": {
+        "VCC": 3300
+      },
+      "bypass_upper_um": {
+        "C3.1": 2000
+      },
+      "probes": [
+        "GND",
+        "VCC"
+      ],
+      "transfer": {
+        "status": "conditional",
+        "eir_sha256": "e58f809847b55c9780a6baac2bb13e3a3cd373a3ee722d91428dcef5a5840a17",
+        "rating_conflicts": [],
+        "nominal_dc_w": {
+          "R1": {
+            "dc_w": 0.0011405962562466218,
+            "limit_w": 0.125,
+            "margin_w": 0.12385940374375337
+          },
+          "R2": {
+            "dc_w": 0.0005360802404359122,
+            "limit_w": 0.125,
+            "margin_w": 0.12446391975956408
+          },
+          "R3": {
+            "dc_w": 2.469882108873708e-07,
+            "limit_w": 0.125,
+            "margin_w": 0.12499975301178912
+          },
+          "R4": {
+            "dc_w": 0.0013726411506590137,
+            "limit_w": 0.125,
+            "margin_w": 0.123627358849341
+          },
+          "R6": {
+            "dc_w": 1.5554763603318547e-07,
+            "limit_w": 0.125,
+            "margin_w": 0.12499984445236396
+          }
+        },
+        "outputs": {
+          "SCALE_A": {
+            "dc_v": 1.5715858579389443,
+            "ac": [
+              {
+                "hz": 50,
+                "gain_db": -10.096442608704088,
+                "phase_deg": -5.7506237766386645
+              },
+              {
+                "hz": 5000,
+                "gain_db": -30.158468863384922,
+                "phase_deg": -84.33239662551453
+              }
+            ],
+            "corners": {
+              "vertices": 512,
+              "dc_v": [
+                1.5500878718995934,
+                1.593242065749796
+              ],
+              "gain_db": [
+                [
+                  -10.224829694838855,
+                  -9.969532718523395
+                ],
+                [
+                  -31.066528715241173,
+                  -29.164720693767748
+                ]
+              ],
+              "axes": [
+                {
+                  "id": "C1",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "C2",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "C3",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "R1",
+                  "unit": "Ohm",
+                  "nominal": 10000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R2",
+                  "unit": "Ohm",
+                  "nominal": 4700.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R3",
+                  "unit": "Ohm",
+                  "nominal": 1000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R4",
+                  "unit": "Ohm",
+                  "nominal": 10000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R5",
+                  "unit": "Ohm",
+                  "nominal": 3400.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R6",
+                  "unit": "Ohm",
+                  "nominal": 1000.0,
+                  "tolerance": 0.01
+                }
+              ],
+              "independent_solves": 1536,
+              "interval": {
+                "gain_db": [
+                  [
+                    -10.22508337670329,
+                    -9.969267858206457
+                  ],
+                  [
+                    -31.06727689233434,
+                    -29.163979816305506
+                  ]
+                ],
+                "peak_w": {
+                  "R1": 0.0011521233489915302,
+                  "R2": 0.0005453932106691687,
+                  "R3": 2.562789315796432e-07,
+                  "R4": 0.001386495162191089,
+                  "R5": 0.00047605717623257443,
+                  "R6": 1.6182415680499033e-07
+                },
+                "power_replays": 6
+              }
+            }
+          },
+          "SCALE_B": {
+            "dc_v": 1.2471873797997528,
+            "ac": [
+              {
+                "hz": 50,
+                "gain_db": -12.088480837507408,
+                "phase_deg": -4.572287999682346
+              },
+              {
+                "hz": 5000,
+                "gain_db": -30.183453090887507,
+                "phase_deg": -82.86734092560646
+              }
+            ],
+            "corners": {
+              "vertices": 512,
+              "dc_v": [
+                1.2285226387864199,
+                1.2660387206969306
+              ],
+              "gain_db": [
+                [
+                  -12.224914227822941,
+                  -11.953142326722359
+                ],
+                [
+                  -31.087522758405758,
+                  -29.195043669825658
+                ]
+              ],
+              "axes": [
+                {
+                  "id": "C1",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "C2",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "C3",
+                  "unit": "F",
+                  "nominal": 1.0000000000000001e-07,
+                  "tolerance": 0.1
+                },
+                {
+                  "id": "R1",
+                  "unit": "Ohm",
+                  "nominal": 10000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R2",
+                  "unit": "Ohm",
+                  "nominal": 4700.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R3",
+                  "unit": "Ohm",
+                  "nominal": 1000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R4",
+                  "unit": "Ohm",
+                  "nominal": 10000.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R5",
+                  "unit": "Ohm",
+                  "nominal": 3400.0,
+                  "tolerance": 0.01
+                },
+                {
+                  "id": "R6",
+                  "unit": "Ohm",
+                  "nominal": 1000.0,
+                  "tolerance": 0.01
+                }
+              ],
+              "independent_solves": 1536,
+              "interval": {
+                "gain_db": [
+                  [
+                    -12.225308701048483,
+                    -11.95273019452423
+                  ],
+                  [
+                    -31.087988329194086,
+                    -29.194583979374826
+                  ]
+                ],
+                "peak_w": {
+                  "R1": 0.0011521233489915302,
+                  "R2": 0.0005453932106691687,
+                  "R3": 2.562789315796432e-07,
+                  "R4": 0.001386495162191089,
+                  "R5": 0.00047605717623257443,
+                  "R6": 1.6182415680499033e-07
+                },
+                "power_replays": 6
+              }
+            }
+          }
+        }
+      }
+    },
+    "drawing": {
+      "pages": 1,
+      "pins": 38,
+      "parts": 13
+    },
+    "artwork": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 40,
+      "nets": 9,
+      "islands": 32,
+      "holes": 22,
+      "files": 11,
+      "measured": false,
+      "qualified": false
+    },
+    "checks": {
+      "M09": {
+        "status": "FAIL",
+        "failures": [
+          "'CRCW08053K40FKEA'"
+        ],
+        "gaps": []
+      },
+      "M10": {
+        "status": "UNKNOWN",
+        "failures": [],
+        "gaps": [
+          "CAM_NOT_VALIDATED"
+        ]
+      },
+      "M11": {
+        "status": "UNKNOWN",
+        "failures": [],
+        "gaps": [
+          "CAM_NOT_VALIDATED"
+        ]
+      },
+      "l2": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "geometry": {
+        "status": "FAIL",
+        "failures": [
+          "'CRCW08053K40FKEA'"
+        ],
+        "gaps": []
+      },
+      "cam": {
+        "status": "FAIL",
+        "failures": [
+          "'CRCW08053K40FKEA'"
+        ],
+        "gaps": []
+      }
+    },
+    "cases": 0,
+    "rejected": null,
+    "seconds": 0.6027366000344045,
+    "scope": "Development module readback. Functional, rail load and thermal limits not established.",
+    "qualified": false,
+    "measured": false
+  },
+  "after": "driveB/independent.json"
+}

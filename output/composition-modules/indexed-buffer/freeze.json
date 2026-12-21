@@ -1,0 +1,58 @@
+{
+  "programs": {
+    "early": {
+      "after_base": "04723c2edacca4c82538277211d6fcd8c3744181",
+      "before_commit": "e884bcaf83ef0a878e9104cc27ee850d4e6dd82d",
+      "reconstructed_py": "a8173c454fe1e4c32a9b163ea213eceb3cb5545677e56146b1b2c68521325967",
+      "basis": "Earlier diagnostics only. Server started from the working tree before commit. Digest reconstructed by undoing movement of the warnings assignment. No launch digest recorded. Selected paths rechecked against frozen K6.",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef"
+    },
+    "reference": {
+      "atlas_base": "e884bcaf83ef0a878e9104cc27ee850d4e6dd82d",
+      "atlas_base_py": "abf8b436c83c0616b355ed09de71e68da041d167f652f2bc5bcb2b0163e53f87",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "basis": "Current Atlas source and measured client, before confirming the selected paths."
+    },
+    "pre": {
+      "executable": "79940531ec3942be06ada7654d080e6c17177ca6059c40bf9be1a524135d18ab",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "component_index": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6"
+    },
+    "strict": {
+      "executable": "a9185931eaf77c58546f2507b7fc585fbef07439230b807628e45c230b9a7c34",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "component_index": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6"
+    },
+    "fixed": {
+      "executable": "8529a77211262947405dc4c963c1d165329e13291aa6811c18c358d8ab2d3764",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "component_index": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6"
+    }
+  },
+  "sessions": {
+    "K5": "early",
+    "K6": "reference",
+    "E16": "pre",
+    "E17": "strict",
+    "E18": "fixed",
+    "E19": "fixed",
+    "E20": "fixed",
+    "R5": "fixed",
+    "E21": "fixed",
+    "E22": "fixed",
+    "E23": "fixed",
+    "R6": "fixed",
+    "K7": "reference",
+    "E24": "fixed"
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  }
+}

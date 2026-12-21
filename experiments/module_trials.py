@@ -141,6 +141,54 @@ def retained_parts(old, current, direct, impact, released=()):
     )
 
 
+def rechecked_copper(parent, cold, step, src):
+    """Independently compare the pre-probe copper, apertures and final artwork."""
+    prior = read(parent / "source.json")
+    assert len(src["board"]["copper"]) == 2 and step.get("keep_placement") is True
+    assert src["source"]["material"] == prior["source"]["material"]
+    assert src["routes"] == prior["routes"] and src["expanded"] == 0
+    assert src.get("bypass") == prior.get("bypass")
+    expected = deepcopy(prior["board"])
+    changed, masks = [], []
+    for old, new in zip(expected["parts"], src["board"]["parts"], strict=True):
+        if old["mpn"] == new["mpn"]:
+            continue
+        ref = old["id"]
+        changed.append(ref)
+        packages = [module_readback.device(p["mpn"], p)[0]["package"] for p in (old, new)]
+        assert packages[0] == packages[1]
+        old["mpn"] = new["mpn"]
+        a, b = old["package"], new["package"]
+        for key in ("source", "kind"):
+            a[key] = b[key]
+        for name, pad in a["lands"].items():
+            mask = b["lands"][name]["mask"]
+            if mask != pad["mask"]:
+                masks.append(dict(ref=ref, pad=name, before=pad["mask"], after=mask))
+                pad["mask"] = mask
+    assert changed and sorted(changed) == sorted(step["release_placement"])
+    assert expected == src["board"]
+    before, after = [read(folder / "design.json") for folder in (parent, cold)]
+    files = {}
+    for folder in (parent, cold):
+        files[folder] = {
+            f.name: sha(f)
+            for f in (folder / "cam").iterdir()
+            if f.suffix in (".gbr", ".drl") or f.name == "placement.csv"
+        }
+    artwork = files[parent]
+    assert artwork.keys() == files[cold].keys()
+    different = sorted(k for k in artwork if artwork[k] != files[cold][k])
+    # An access edit can still alter probes after the pre-probe comparison.
+    final = before["routes"] == after["routes"]
+    if final:
+        assert not set(different) - ({"Mask1.gbr", "Mask2.gbr"} if masks else set())
+    return dict(
+        parts=changed, masks=masks, final_routes_equal=final,
+        changed=different, equal=sorted(artwork.keys() - set(different)),
+    )
+
+
 def audit_edit(root, session='edit', *, log=None, parent_root=None):
     """Verify the branch hash, original and updated declarations, artwork and undo."""
     if log is None:
@@ -278,6 +326,8 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             fabrication=fab.inspect(d, files, src, identity, cold, True, ".", True),
         )
     modules = module_readback.inspect(brief, d, head)
+    if src.get("cleanup", {}).get("copper_rechecked"):
+        modules["copper_rechecked"] = rechecked_copper(parent, cold, step, src)
     if "rail_screen" in brief.get("electrical", {}):
         from module_screen import verify_review
 

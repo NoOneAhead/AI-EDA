@@ -62,8 +62,12 @@ fn record(idx: &Value, id: &str) -> Res<Value> {
 }
 
 /// Mechanical bounds from the same sealed, layout-qualified device projection.
-pub(crate) fn body_um(id: &str, digest: &str) -> Res<[i32; 3]> {
-    let c = record(&index()?, id)?;
+pub(crate) fn body_um(id: &str, digest: &str) -> Res<Option<[i32; 3]>> {
+    let idx = index()?;
+    if idx["parts"].get(id).is_none() {
+        return Ok(None);
+    }
+    let c = record(&idx, id)?;
     if !has(&c, "layout") || c["status"] != "qualified" || c["projections"]["devices"] != digest {
         return Err(format!("E_CAPABILITY {id} unbound mechanical data"));
     }
@@ -87,7 +91,7 @@ pub(crate) fn body_um(id: &str, digest: &str) -> Res<[i32; 3]> {
         }
         *out = (high * 1e6).ceil() as i32;
     }
-    Ok(size)
+    Ok(Some(size))
 }
 
 fn has(c: &Value, cap: &str) -> bool {

@@ -84,7 +84,10 @@ pub(in crate::hdi::bundle) fn read(
         let placed = parts
             .iter()
             .find(|p| p["id"] == id)
-            .ok_or("E_PACKAGE unknown component")?;
+            .ok_or_else(||{
+                let close=parts.iter().filter_map(|p|p["id"].as_str()).filter(|name|name.starts_with(&id)).take(5).collect::<Vec<_>>();
+                format!("E_PACKAGE unknown component {id}. Prefix matches {close:?}. Read cam/BOM.csv for resolved references")
+            })?;
         let mpn = sketch["bom"]
             .get(&id)
             .ok_or("E_PACKAGE missing BOM entry")?;
@@ -101,10 +104,14 @@ pub(in crate::hdi::bundle) fn read(
             .flatten()
             .filter_map(|x| x.as_str()?.strip_prefix(&prefix))
             .collect::<Vec<_>>();
-        out["parts"][id] = json!({"mpn":mpn,"package":placed["package"]["kind"],"at_um":placed["at"],"rot":placed["rot"],
+        out["parts"][&id] = json!({"mpn":mpn,"package":placed["package"]["kind"],"at_um":placed["at"],"rot":placed["rot"],
             "bottom":placed["bottom"],"bind":bind,
             "nc":&nc[..nc.len().min(16)],"omitted":pads.len()-bind.len(),
             "nc_omitted":nc.len().saturating_sub(16)});
+        if let Some(card) = placed["package"]["source"].get("component") {
+            out["parts"][id]["indexed"] = json!({"revision":card["revision"],"layout":card["layout"],
+              "manufacturing":card["manufacturing"]});
+        }
     }
     for name in s.nets {
         let terms = sketch["nets"][&name]
@@ -146,6 +153,9 @@ mod tests {
         assert_eq!(result["nets"]["N"]["segments"], 1);
         assert_eq!(result["parts"]["J"]["at_um"], json!([250, 500]));
         assert_eq!(result["files"]["cam/BOM.csv"], "bom");
+        let mut named = d.clone();
+        named["board"]["parts"][0]["id"] = json!("J1");
+        assert!(check(&q, &named).unwrap_err().contains("J1"));
         for (key, x) in [
             ("file", json!("design.json")),
             ("receipt_sha256", json!("foreign")),

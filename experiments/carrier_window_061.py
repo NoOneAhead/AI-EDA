@@ -371,7 +371,14 @@ def module_device(library, name, interface):
                       "E_ENVELOPE_TOLERANCE")
     else:
         data = library / "knowledge"
-        entry = rb.reference(data / "index.json")["parts"][name]
+        entries = rb.reference(data / "index.json")["parts"]
+        if name not in entries:
+            from module_orders import envelope
+            try:
+                return envelope(library, name)
+            except AssertionError as error:
+                raise ValueError(f"E_COMPONENT_ORDER {name}") from error
+        entry = entries[name]
         raw = (data / "records" / (name + ".json")).read_bytes()
         check(entry["sha256"] == rb.sha(raw), "E_KNOWLEDGE_HASH")
         record = rb.read(raw)
@@ -387,7 +394,7 @@ def module_device(library, name, interface):
                   and record["evidence"][field["evidence"]]["doc"], "E_KNOWLEDGE_SIZE")
             dims.append(ceil(Decimal(str(field["value"][1])) * 10**6))
     check(len(dims) == 3 and all(type(x) is int and x > 0 for x in dims), "E_COMPONENT_ENVELOPE")
-    return path, part, dims
+    return rb.sha(path.read_bytes()), part, dims
 
 
 def catalog_records(required, library, *, expanded=False, carrier=False):
@@ -444,16 +451,17 @@ def catalog_records(required, library, *, expanded=False, carrier=False):
     names = required - cards.keys() if expanded else required & interface["envelope_um"].keys()
     for name in names:
         if expanded:
-            path, part, dims = module_device(library, name, interface)
+            digest, part, dims = module_device(library, name, interface)
         else:
             path = library / (name + ".json")
             part, dims = rb.reference(path), interface["envelope_um"][name]
+            digest = rb.sha(path.read_bytes())
         pads = footprint(part["geometry"])
         pins = part["pins"]
         check(part["mpn"] == name and [p["number"] for p in pins] == list(range(1,len(pads)+1)),
               "E_CARRIER_DEVICE", name)
         x, y, z = dims
-        card = dict(source=f"catalog:{name} SHA256 {rb.sha(path.read_bytes())}",
+        card = dict(source=f"catalog:{name} SHA256 {digest}",
                     pins=[str(p["number"]) for p in pins], functions=[p["name"] for p in pins],
                     roles=[p["role"] for p in pins], package=part["package"], origin="center",
                     pads_um=[list(row[:4]) for row in pads], mask_clearance_um=50,

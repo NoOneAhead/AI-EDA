@@ -1,0 +1,4035 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "CRCW08054K70FKEA"
+        }
+      }
+    },
+    "seconds": 0.00136749999364838,
+    "error": false,
+    "request": {
+      "bytes": 159,
+      "tokens": 49,
+      "sha256": "536e649367280c2afdb1c87e5536faa5508e821d9a7f95070f3e9b1eb4d6eb27"
+    },
+    "reply": {
+      "bytes": 914,
+      "tokens": 278,
+      "sha256": "8df9483f170f228a131dd75d34487458a5d2660e0e80c21c7ca41c440eb6f288"
+    },
+    "input": {
+      "bytes": 102,
+      "tokens": 30,
+      "sha256": "955ffe8ed88f7ac656965f5db49808c37e37e7ea09ff2c58906e783b24ab6488"
+    },
+    "output": {
+      "bytes": 714,
+      "tokens": 245,
+      "sha256": "00bf5b3ee1238d11c9cf2a26c8cdf95dc6447e083a3222be5ba19302584d281e"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6316032,
+    "peak_rss_session": 6393856,
+    "result": {
+      "capabilities": {
+        "assembly": "unknown",
+        "compare": "qualified",
+        "electrical": "conditional",
+        "footprint": "conditional",
+        "layout": "blocked",
+        "manufacturing": "blocked",
+        "measured": "unknown",
+        "power": "unknown",
+        "search": "qualified",
+        "select": "conditional",
+        "symbol": "qualified",
+        "synthesis": "blocked",
+        "thermal": "unknown"
+      },
+      "category": "resistor",
+      "curves": [],
+      "family": "D/CRCW e3",
+      "lifecycle": "unknown",
+      "maker": "Vishay",
+      "mpn": "CRCW08054K70FKEA",
+      "package": "R0805",
+      "rev": 0,
+      "revision": "73e3d9e513f08c584e3e2f8501f661cf8346483cfb80a37b4865bf277f3ac1b1",
+      "status": "ok",
+      "summary": {
+        "r_ohm": 4700.0,
+        "rated_v": 150,
+        "rated_w": 0.125,
+        "tolerance": 0.01,
+        "value": "4.7k"
+      },
+      "uid": "962b8581e1cda22b500db83f058741de47f4702bff2b9f73fd83a5c6dccbdda6",
+      "us": 1190
+    }
+  },
+  {
+    "id": 4,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "C2012X7R2A104K125AA"
+        }
+      }
+    },
+    "seconds": 0.0008313999860547483,
+    "error": false,
+    "request": {
+      "bytes": 162,
+      "tokens": 53,
+      "sha256": "fe0f07a57201d5f181077085223d54e96084f2a44108d40d2b6fb4310e53de15"
+    },
+    "reply": {
+      "bytes": 841,
+      "tokens": 247,
+      "sha256": "ccbf080d22a3b2b0506bd1b2bdc54869ce31d3ff5382103aaf03c01ea5eaaa53"
+    },
+    "input": {
+      "bytes": 105,
+      "tokens": 34,
+      "sha256": "4f7d27bfe35dd93cdc56158916baee5ecc48264f79ed3826afb6c3cc96772776"
+    },
+    "output": {
+      "bytes": 649,
+      "tokens": 214,
+      "sha256": "154ddab98513cc9124012504fd0bc23369b7e1420d34d4a96585f085643ed920"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6291456,
+    "peak_rss_session": 6451200,
+    "result": {
+      "capabilities": {
+        "assembly": "unknown",
+        "compare": "qualified",
+        "electrical": "conditional",
+        "footprint": "conditional",
+        "layout": "blocked",
+        "manufacturing": "blocked",
+        "measured": "unknown",
+        "power": "unknown",
+        "search": "qualified",
+        "select": "conditional",
+        "symbol": "qualified",
+        "synthesis": "blocked",
+        "thermal": "unknown"
+      },
+      "category": "capacitor",
+      "curves": [],
+      "family": "C2012",
+      "lifecycle": "unknown",
+      "maker": "TDK",
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "rev": 0,
+      "revision": "4b45485af7bc7b1b6411e18a85c3234b83b4673bfa017fc36bee21ab54be85ca",
+      "status": "ok",
+      "summary": {
+        "value": "100nF"
+      },
+      "uid": "8fa1ad38a6c1ca3ada078b832e7f84a2e4a2750b15f3327f4716b6884f629ad9",
+      "us": 691
+    }
+  },
+  {
+    "id": 5,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "CRCW08054K70FKEA",
+          "detail": true
+        }
+      }
+    },
+    "seconds": 0.001572999986819923,
+    "error": false,
+    "request": {
+      "bytes": 173,
+      "tokens": 53,
+      "sha256": "2b0e6c885dabc2a639f74406e3c2edd76e1945da2ae08def7c94127f19a3c248"
+    },
+    "reply": {
+      "bytes": 8606,
+      "tokens": 2525,
+      "sha256": "08195d99fab03ced1c6c998154c28dea9dc1450b85e00205b21f304a85bd6713"
+    },
+    "input": {
+      "bytes": 116,
+      "tokens": 34,
+      "sha256": "0cea8a2aa2a56feb99e8ca35de24476282fa31daf6a5d50b345034d79913fcd1"
+    },
+    "output": {
+      "bytes": 7550,
+      "tokens": 2339,
+      "sha256": "999a871a92280b1b01a847da718b7c1c40871e4e31da431663b7f6cebf96589c"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6352896,
+    "peak_rss_session": 6463488,
+    "result": {
+      "aliases": null,
+      "archive": {
+        "devices": "CRCW08054K70FKEA.json",
+        "electrical": "electrical/CRCW08054K70FKEA.json"
+      },
+      "attributes": [
+        {
+          "condition": "unspecified",
+          "guaranteed": false,
+          "key": "r_ohm",
+          "kind": "nominal",
+          "source": 0,
+          "unit": "Ohm",
+          "value": 4700.0
+        },
+        {
+          "condition": "unspecified",
+          "guaranteed": false,
+          "key": "tolerance",
+          "kind": "nominal",
+          "source": 0,
+          "unit": "ratio",
+          "value": 0.01
+        },
+        {
+          "condition": "P70 standard, specified substrate",
+          "guaranteed": false,
+          "key": "rated_w",
+          "kind": "rating",
+          "source": 0,
+          "unit": "W",
+          "value": 0.125
+        },
+        {
+          "condition": "operating voltage, subject to power limit",
+          "guaranteed": false,
+          "key": "rated_v",
+          "kind": "rating",
+          "source": 0,
+          "unit": "V",
+          "value": 150
+        },
+        {
+          "condition": "body only",
+          "guaranteed": false,
+          "key": "height",
+          "kind": "maximum",
+          "source": 0,
+          "unit": "m",
+          "value": 0.0006
+        }
+      ],
+      "capabilities": {
+        "assembly": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "mount and tool clearance"
+          ],
+          "scope": "maximum body only",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "compare": {
+          "invalidated": [],
+          "met": [
+            "dimensioned facts"
+          ],
+          "missing": [],
+          "scope": "dimensioned facts",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "electrical": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "listed model scope only"
+          ],
+          "missing": [
+            "independent electrical check"
+          ],
+          "scope": "listed model scope only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "footprint": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "dimensions and film validation"
+          ],
+          "missing": [
+            "independent land check"
+          ],
+          "scope": "dimensions and film validation",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "layout": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "checked pin to pad projection"
+          ],
+          "scope": "candidate only",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "manufacturing": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "process, DFM, DFA, DFT, assembly audit"
+          ],
+          "scope": "CAM candidate only",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "measured": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "calibrated measurement"
+          ],
+          "scope": "no bench data",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "power": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "bias, loss corners, derating"
+          ],
+          "scope": "steady submodel",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "search": {
+          "invalidated": [],
+          "met": [
+            "identity + provenance"
+          ],
+          "missing": [],
+          "scope": "identity + provenance",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "select": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "preliminary only"
+          ],
+          "missing": [
+            "operating conditions and lifecycle"
+          ],
+          "scope": "preliminary only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "symbol": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "numbered terminals"
+          ],
+          "missing": [],
+          "scope": "numbered terminals",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "synthesis": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "validated topology contract",
+            "independent validation missing"
+          ],
+          "scope": "supported topology and operating domain",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "thermal": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "package path on target board"
+          ],
+          "scope": "no junction transfer",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        }
+      },
+      "category": "resistor",
+      "conditions": {
+        "rated_v": "operating voltage, subject to power limit",
+        "rated_w": "P70 standard, specified substrate"
+      },
+      "conflicts": [
+        {
+          "archived": "chip(1.95mm,0.95mm,1.45mm,2.20mm,1.40mm)",
+          "decision": "retain archived land and ratings; distinct standard P70",
+          "reflow": "chip(1.95mm,0.95mm,1.45mm,2.2mm,1.4mm)"
+        }
+      ],
+      "constraints": null,
+      "contract": null,
+      "curves": [],
+      "dataset": "legacy",
+      "digests": {
+        "devices": "8137ede15ed12029a5b4dcffaae5566f8a875afd72690fa484679449ba80c7a1",
+        "electrical": "24dd387fee4d4749263f0f102d8be52e34d2cd8034fc9fc2073425376826570d"
+      },
+      "dimensions": [
+        [
+          1900,
+          2000,
+          2200
+        ],
+        [
+          1100,
+          1250,
+          1400
+        ],
+        [
+          400,
+          500,
+          600
+        ]
+      ],
+      "family": "D/CRCW e3",
+      "format": 21,
+      "geometry": "chip(1.95mm,0.95mm,1.45mm,2.20mm,1.40mm)",
+      "lifecycle": "unknown",
+      "maker": "Vishay",
+      "manufacturer": "Vishay",
+      "model_revision": "1.0.0",
+      "models": {
+        "legacy_electrical": {
+          "level": 2,
+          "parameters": {
+            "nominal": "4.7k",
+            "rated_v": 150,
+            "rated_w": 0.25,
+            "tolerance": 0.01
+          },
+          "revision": "1.0.0",
+          "scope": "Nominal R. P70, no high-temperature derating curve.",
+          "validation": "datasheet review, no bench correlation"
+        },
+        "linear": {
+          "R": 4700.0,
+          "scope": "nominal lumped SI; no unlisted losses"
+        },
+        "loss": {
+          "condition": "P70 standard, specified substrate",
+          "equation": "I_rms^2 R",
+          "limit_w": 0.125
+        }
+      },
+      "mpn": "CRCW08054K70FKEA",
+      "package": "R0805",
+      "parameters": {
+        "r_ohm": 4700.0,
+        "rated_v": 150,
+        "rated_w": 0.125,
+        "tolerance": 0.01,
+        "value": "4.7k"
+      },
+      "pin_signature": [
+        [
+          1,
+          "passive",
+          "A"
+        ],
+        [
+          2,
+          "passive",
+          "B"
+        ]
+      ],
+      "pins": [
+        {
+          "name": "A",
+          "number": 1,
+          "role": "passive"
+        },
+        {
+          "name": "B",
+          "number": 2,
+          "role": "passive"
+        }
+      ],
+      "rev": 0,
+      "review": null,
+      "revision": "73e3d9e513f08c584e3e2f8501f661cf8346483cfb80a37b4865bf277f3ac1b1",
+      "sources": [
+        {
+          "method": "manufacturer table",
+          "page": [
+            1,
+            2,
+            3,
+            11
+          ],
+          "sha256": "b3ecd2b6af579b5f7bc6ac532c70bf5d243bb9c35da176faff09650f03e754b5",
+          "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "version": "20035 14-Apr-2026"
+        },
+        {
+          "method": "manufacturer table",
+          "page": [
+            1
+          ],
+          "sha256": "774e8cbd06a54f2392274fb32509a4965b01caae553bbf156f7ce39cd73a3bc8",
+          "url": "https://www.vishay.com/docs/28372/e-series.pdf",
+          "version": "28372"
+        },
+        {
+          "method": "v010 archived database, jlc_components.mfr + lcsc, no availability claim",
+          "sha256": "e7d6d5496ffb42c61b842ebfd058d57ec3bd0bc6d4c7ff508420b96939e03370",
+          "sku": "C844941",
+          "url": "https://cdfer.github.io/jlcpcb-parts-database/jlcpcb-components.sqlite3"
+        },
+        {
+          "file": "devices",
+          "locator": "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3",
+          "method": "legacy",
+          "sha256": "8137ede15ed12029a5b4dcffaae5566f8a875afd72690fa484679449ba80c7a1"
+        },
+        {
+          "file": "electrical",
+          "locator": "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3",
+          "method": "legacy",
+          "sha256": "24dd387fee4d4749263f0f102d8be52e34d2cd8034fc9fc2073425376826570d"
+        },
+        {
+          "locator": "supply/market.json",
+          "method": "snapshot",
+          "sha256": "ea9413c55391280af5b399d7d730365a3d9a641aef74d4d5581365ae4925567f"
+        }
+      ],
+      "status": "ok",
+      "suffix": null,
+      "summary": {
+        "r_ohm": 4700.0,
+        "rated_v": 150,
+        "rated_w": 0.125,
+        "tolerance": 0.01,
+        "value": "4.7k"
+      },
+      "supply": {
+        "as_of": 1797168660,
+        "catalog": {
+          "attributes": {},
+          "category": "R0805",
+          "device": "8137ede15ed12029a5b4dcffaae5566f8a875afd72690fa484679449ba80c7a1",
+          "grade": {
+            "rated_v": "150",
+            "rated_w": "0.25",
+            "tolerance": "0.01"
+          },
+          "lifecycle": "unknown",
+          "manufacturer": "Vishay",
+          "package": "R0805",
+          "pins": 2,
+          "status": "unknown",
+          "value": "4.7k"
+        },
+        "offers": [
+          {
+            "attrition": {
+              "leastNumber": 20,
+              "leastPatchNumber": 20,
+              "lossNumber": 10,
+              "minPurchaseNum": 1
+            },
+            "availability": "available",
+            "breaks": [
+              [
+                1,
+                "0.0113"
+              ],
+              [
+                500,
+                "0.0095"
+              ],
+              [
+                1500,
+                "0.0084"
+              ],
+              [
+                5000,
+                "0.007"
+              ],
+              [
+                25000,
+                "0.0064"
+              ],
+              [
+                50000,
+                "0.0061"
+              ]
+            ],
+            "currency": "USD",
+            "date_basis": "mirror fetched_at",
+            "days": null,
+            "manufacturer": "Vishay",
+            "moq": 20,
+            "mpn": "CRCW08054K70FKEA",
+            "multiple": 1,
+            "package": "R0805",
+            "packing": "SMT",
+            "price_state": "estimated",
+            "quoted": 1792684492,
+            "raw_sha256": "f1bcc3b909a14f91d1771ff738310ed6ae9fb4542e1563163cff36448c2f1415",
+            "region": "CN",
+            "sku": "C844941",
+            "source": "https://cdfer.github.io/jlcpcb-parts-database/jlcpcb-components.sqlite3#C844941",
+            "source_manufacturer": "Vishay Intertech",
+            "source_package": "0805",
+            "stock": 32071,
+            "supplier": "JLCPCB",
+            "tax": "unknown",
+            "valid_until": null,
+            "verification": "public_extract"
+          }
+        ]
+      },
+      "uid": "962b8581e1cda22b500db83f058741de47f4702bff2b9f73fd83a5c6dccbdda6",
+      "us": 1196,
+      "variants": null
+    }
+  },
+  {
+    "id": 6,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "C2012X7R2A104K125AA",
+          "detail": true
+        }
+      }
+    },
+    "seconds": 0.0008084000437520444,
+    "error": false,
+    "request": {
+      "bytes": 176,
+      "tokens": 57,
+      "sha256": "d79dcf4668d1bb4592709dabca51345c99ada7ae9239d9e573d6a8829c005ab8"
+    },
+    "reply": {
+      "bytes": 9768,
+      "tokens": 2898,
+      "sha256": "a119a24cf8846926774b362a26c01d5eb7484c69a1a7f04e93199b663da34721"
+    },
+    "input": {
+      "bytes": 119,
+      "tokens": 38,
+      "sha256": "999fdaf19204a709daa7599e9e1a5309a7feeca18fc606a1e8522132be126ff0"
+    },
+    "output": {
+      "bytes": 8621,
+      "tokens": 2707,
+      "sha256": "8324e924ec04568471940c9d0c6684b5bf5689edf47b72f842ad1a04b031a2bf"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6336512,
+    "peak_rss_session": 6475776,
+    "result": {
+      "aliases": null,
+      "archive": {
+        "devices": "C2012X7R2A104K125AA.json",
+        "electrical": "electrical/C2012X7R2A104K125AA.json",
+        "record": "knowledge/records/C2012X7R2A104K125AA.json"
+      },
+      "attributes": [
+        {
+          "condition": "see product page",
+          "guaranteed": false,
+          "key": "nominal",
+          "kind": "nominal",
+          "source": "knowledge/records",
+          "unit": "F",
+          "value": 1e-07
+        },
+        {
+          "condition": "DC",
+          "guaranteed": false,
+          "key": "rated_v",
+          "kind": "maximum",
+          "source": "knowledge/records",
+          "unit": "V",
+          "value": 100.0
+        },
+        {
+          "condition": "body only",
+          "guaranteed": false,
+          "key": "height",
+          "kind": "maximum",
+          "source": 0,
+          "unit": "m",
+          "value": 0.00145
+        }
+      ],
+      "capabilities": {
+        "assembly": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "mount and tool clearance"
+          ],
+          "scope": "maximum body only",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "compare": {
+          "invalidated": [],
+          "met": [
+            "dimensioned facts"
+          ],
+          "missing": [],
+          "scope": "dimensioned facts",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "electrical": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "listed model scope only"
+          ],
+          "missing": [
+            "independent electrical check"
+          ],
+          "scope": "listed model scope only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "footprint": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "dimensions and film validation"
+          ],
+          "missing": [
+            "independent land check"
+          ],
+          "scope": "dimensions and film validation",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "layout": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "checked pin to pad projection"
+          ],
+          "scope": "candidate only",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "manufacturing": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "process, DFM, DFA, DFT, assembly audit"
+          ],
+          "scope": "CAM candidate only",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "measured": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "calibrated measurement"
+          ],
+          "scope": "no bench data",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "power": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "bias, loss corners, derating"
+          ],
+          "scope": "steady submodel",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "search": {
+          "invalidated": [],
+          "met": [
+            "identity + provenance"
+          ],
+          "missing": [],
+          "scope": "identity + provenance",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "select": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "preliminary only"
+          ],
+          "missing": [
+            "operating conditions and lifecycle"
+          ],
+          "scope": "preliminary only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "symbol": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [
+            "numbered terminals"
+          ],
+          "missing": [],
+          "scope": "numbered terminals",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "synthesis": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "validated topology contract",
+            "independent validation missing"
+          ],
+          "scope": "supported topology and operating domain",
+          "source": "sources",
+          "status": "blocked",
+          "version": "21.1"
+        },
+        "thermal": {
+          "invalidated": [
+            "independent validation missing"
+          ],
+          "met": [],
+          "missing": [
+            "package path on target board"
+          ],
+          "scope": "no junction transfer",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        }
+      },
+      "category": "capacitor",
+      "conditions": null,
+      "conflicts": [],
+      "constraints": null,
+      "contract": null,
+      "curves": [],
+      "dataset": "legacy",
+      "digests": {
+        "devices": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "electrical": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7"
+      },
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ]
+      ],
+      "family": "C2012",
+      "format": 21,
+      "geometry": "chip(2mm,0.9mm,1.2mm,2.2mm,1.46mm)",
+      "lifecycle": "unknown",
+      "maker": "TDK",
+      "manufacturer": "TDK",
+      "model_revision": "1.0.0",
+      "models": {
+        "legacy_electrical": {
+          "level": 2,
+          "parameters": {
+            "missing": [
+              "esr",
+              "esl",
+              "bias_factor",
+              "leakage"
+            ],
+            "nominal": "100nF",
+            "rated_v": 100,
+            "tolerance": 0.1
+          },
+          "revision": "1.0.0",
+          "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+          "validation": "datasheet review, no bench correlation"
+        }
+      },
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "parameters": {
+        "value": "100nF"
+      },
+      "pin_signature": [
+        [
+          1,
+          "passive",
+          "A"
+        ],
+        [
+          2,
+          "passive",
+          "B"
+        ]
+      ],
+      "pins": [
+        {
+          "name": "A",
+          "number": 1,
+          "role": "passive"
+        },
+        {
+          "name": "B",
+          "number": 2,
+          "role": "passive"
+        }
+      ],
+      "rev": 0,
+      "review": null,
+      "revision": "4b45485af7bc7b1b6411e18a85c3234b83b4673bfa017fc36bee21ab54be85ca",
+      "sources": [
+        {
+          "file": "devices",
+          "locator": "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+          "method": "legacy",
+          "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166"
+        },
+        {
+          "file": "devices",
+          "locator": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile",
+          "method": "legacy",
+          "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166"
+        },
+        {
+          "file": "electrical",
+          "locator": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+          "method": "legacy",
+          "sha256": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7"
+        },
+        {
+          "file": "electrical",
+          "locator": "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+          "method": "legacy",
+          "sha256": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7"
+        },
+        {
+          "file": "electrical",
+          "locator": "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile",
+          "method": "legacy",
+          "sha256": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7"
+        },
+        {
+          "bytes": 78,
+          "digest_of": "normalized facts CSV",
+          "id": "TDK",
+          "lines": [
+            2,
+            2
+          ],
+          "manufacturer": "TDK",
+          "method": "text",
+          "page": 1,
+          "section": null,
+          "sha256": "5c45e67234f32f782abd6dcbcebd3ea537428322e381561de02968029ac16e74",
+          "table": "Electrical characteristics",
+          "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+          "version": "web facts, revision unknown"
+        },
+        {
+          "locator": "supply/market.json",
+          "method": "snapshot",
+          "sha256": "ea9413c55391280af5b399d7d730365a3d9a641aef74d4d5581365ae4925567f"
+        },
+        {
+          "locator": "mechanical/packages.a3lib",
+          "method": "archive",
+          "model": {
+            "dimensions": [
+              [
+                1800,
+                2000,
+                2200
+              ],
+              [
+                1050,
+                1250,
+                1450
+              ],
+              [
+                1050,
+                1250,
+                1450
+              ]
+            ],
+            "family": "chip",
+            "package": "C0805",
+            "page": null,
+            "revision": "web dimensions, no revision displayed",
+            "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA"
+          },
+          "sha256": "38269fc16cf492d824c3698503920df9bdd4dcc6ba93aefc6140297189b56354"
+        }
+      ],
+      "status": "ok",
+      "suffix": null,
+      "summary": {
+        "value": "100nF"
+      },
+      "supply": {
+        "as_of": 1797168660,
+        "catalog": {
+          "attributes": {
+            "nominal": "1e-07",
+            "rated_v": "100.0",
+            "tolerance": "0.1"
+          },
+          "category": "capacitor",
+          "device": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "grade": {
+            "rated_v": "100",
+            "tolerance": "0.1"
+          },
+          "lifecycle": "unknown",
+          "manufacturer": "TDK",
+          "package": "C0805",
+          "pins": 2,
+          "status": "unknown",
+          "value": "100nF"
+        },
+        "offers": [
+          {
+            "availability": "available",
+            "breaks": [
+              [
+                1,
+                "0.17000"
+              ],
+              [
+                10,
+                "0.09600"
+              ],
+              [
+                50,
+                "0.06780"
+              ],
+              [
+                100,
+                "0.05910"
+              ],
+              [
+                500,
+                "0.04446"
+              ]
+            ],
+            "crawl_age": "last month",
+            "currency": "USD",
+            "date_basis": "observation of cached product page, vendor quote time unknown",
+            "days": null,
+            "manufacturer": "TDK",
+            "moq": 1,
+            "mpn": "C2012X7R2A104K125AA",
+            "multiple": 1,
+            "package": "C0805",
+            "packing": "cut_tape",
+            "pool": "C2012X7R2A104K125AA",
+            "price_state": "estimated",
+            "quoted": 1797168660,
+            "raw_sha256": "8f06c9890660dbc0d6b2cb776a68316e422b1a972850a7f6cc2bfb1c15923bfd",
+            "region": "US",
+            "sku": "445-1418-1-ND",
+            "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R2A104K125AA/569084",
+            "source_manufacturer": "TDK",
+            "source_mpn": "C2012X7R2A104K125AA",
+            "source_package": "C0805",
+            "stock": 383512,
+            "supplier": "DigiKey",
+            "tax": "unknown",
+            "valid_until": null,
+            "verification": "public_extract"
+          },
+          {
+            "availability": "available",
+            "breaks": [
+              [
+                2000,
+                "0.03363"
+              ],
+              [
+                6000,
+                "0.02941"
+              ]
+            ],
+            "crawl_age": "last month",
+            "currency": "USD",
+            "date_basis": "observation of cached product page, vendor quote time unknown",
+            "days": null,
+            "manufacturer": "TDK",
+            "moq": 2000,
+            "mpn": "C2012X7R2A104K125AA",
+            "multiple": 2000,
+            "package": "C0805",
+            "packing": "reel",
+            "pool": "C2012X7R2A104K125AA",
+            "price_state": "estimated",
+            "quoted": 1797168660,
+            "raw_sha256": "9c3f0b2af50c6bd2eae6b63cd6542836a38d02235aff9a46d81a25c8d1ecd0d8",
+            "region": "US",
+            "sku": "445-1418-2-ND",
+            "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R2A104K125AA/569084",
+            "source_manufacturer": "TDK",
+            "source_mpn": "C2012X7R2A104K125AA",
+            "source_package": "C0805",
+            "stock": 383512,
+            "supplier": "DigiKey",
+            "tax": "unknown",
+            "valid_until": null,
+            "verification": "public_extract"
+          }
+        ]
+      },
+      "uid": "8fa1ad38a6c1ca3ada078b832e7f84a2e4a2750b15f3327f4716b6884f629ad9",
+      "us": 571,
+      "variants": null
+    }
+  },
+  {
+    "id": 7,
+    "kind": "model",
+    "op": "search",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "search",
+          "category": "resistor",
+          "package": "R0805",
+          "where": [
+            {
+              "key": "r_ohm",
+              "unit": "Ohm",
+              "min": 3000,
+              "max": 4900
+            }
+          ],
+          "limit": 5
+        }
+      }
+    },
+    "seconds": 0.02240480005275458,
+    "error": false,
+    "request": {
+      "bytes": 244,
+      "tokens": 78,
+      "sha256": "8740f6e96b9f5489b36aabb030849a25e2bd8fcdb4636642b76f7b31cdf5d0f3"
+    },
+    "reply": {
+      "bytes": 1574,
+      "tokens": 606,
+      "sha256": "a4ae42522d928f9850e474f66098cf52c0af5157a5243830f32d1fc617b58a38"
+    },
+    "input": {
+      "bytes": 187,
+      "tokens": 59,
+      "sha256": "d3122aa3e3a4f474b8a737edbc6c23f2fa0905d05d1d5c725982648eed07bc27"
+    },
+    "output": {
+      "bytes": 1312,
+      "tokens": 564,
+      "sha256": "21af2494bdd8c0135a42b1cfcf2a0e8534d72cfb2dd8ed0f7a4717a440f5e487"
+    },
+    "cpu_s": 0.015625,
+    "rss_after": 6492160,
+    "peak_rss_session": 6651904,
+    "result": {
+      "rejected": [],
+      "rejections": 0,
+      "results": [
+        {
+          "maker": "Vishay",
+          "mpn": "CRCW08053K16FKEA",
+          "package": "R0805",
+          "revision": "e884e9137f29ba13713be29fbcda766b54e0e65c653b065de46945d2c82caff9",
+          "summary": {
+            "r_ohm": 3160.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.16k"
+          }
+        },
+        {
+          "maker": "Vishay",
+          "mpn": "CRCW08053K24FKEA",
+          "package": "R0805",
+          "revision": "1cb3b85644a1efb2eeb18b32a7cce7745567ba090e107368ea658b1a4e4f62ae",
+          "summary": {
+            "r_ohm": 3240.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.24k"
+          }
+        },
+        {
+          "maker": "Vishay",
+          "mpn": "CRCW08053K30FKEA",
+          "package": "R0805",
+          "revision": "f46c3b86dc9ff2257f8a19daa948d13fe0c449ca7c84a20ed015c7eb64eddd6f",
+          "summary": {
+            "r_ohm": 3300.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.3k"
+          }
+        },
+        {
+          "maker": "Vishay",
+          "mpn": "CRCW08053K32FKEA",
+          "package": "R0805",
+          "revision": "c49d654e6e4972538de1eacc2e81e55a2d07aeebee0ad66ec9517890a91ca8ef",
+          "summary": {
+            "r_ohm": 3320.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.32k"
+          }
+        },
+        {
+          "maker": "Vishay",
+          "mpn": "CRCW08053K40FKEA",
+          "package": "R0805",
+          "revision": "eec38c091dc747107aa9c7b531de0fcd20bd72defd7c91daff559611d297804d",
+          "summary": {
+            "r_ohm": 3400.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.4k"
+          }
+        }
+      ],
+      "rev": 0,
+      "scanned": 5,
+      "scope": "indexed matches; Pareto over scanned matches only",
+      "status": "ok",
+      "truncated": true,
+      "us": 22224
+    }
+  },
+  {
+    "id": 8,
+    "kind": "model",
+    "op": "search",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "search",
+          "category": "capacitor",
+          "package": "C0805",
+          "where": [
+            {
+              "key": "nominal",
+              "unit": "F",
+              "eq": 1e-07
+            }
+          ],
+          "limit": 4
+        }
+      }
+    },
+    "seconds": 0.02510699996491894,
+    "error": false,
+    "request": {
+      "bytes": 234,
+      "tokens": 72,
+      "sha256": "5e7a24949cbcb63920cf3ffb3308921925186efc2119feda01a6613573e37057"
+    },
+    "reply": {
+      "bytes": 845,
+      "tokens": 315,
+      "sha256": "9798778903425c9ef7f9380ccaa4aae16c5479d86e93b8824946b350651d0c0a"
+    },
+    "input": {
+      "bytes": 177,
+      "tokens": 53,
+      "sha256": "9ea26ad51650f1c0ee92c123869435601cc8941ce82c389dd51aca007d657a98"
+    },
+    "output": {
+      "bytes": 667,
+      "tokens": 277,
+      "sha256": "823fba77db581de5bf0edd2bc8ffc03e5387852a1ada9e7baef1431219861cf9"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6426624,
+    "peak_rss_session": 6692864,
+    "result": {
+      "rejected": [],
+      "rejections": 0,
+      "results": [
+        {
+          "maker": "KEMET",
+          "mpn": "C0805C104J5RACTU",
+          "package": "C0805",
+          "revision": "c4102263de30ee4d1d5100b2ea7b996bc9695d620d95348e9c7c9c4d02818b77",
+          "summary": {
+            "value": "100nF"
+          }
+        },
+        {
+          "maker": "KEMET",
+          "mpn": "C0805C104K5RACTU",
+          "package": "C0805",
+          "revision": "f4aa05905f7d829a1b8bf29cb3221290a273e675a0459483bbf2cdb21c022db1",
+          "summary": {
+            "value": "100nF"
+          }
+        },
+        {
+          "maker": "TDK",
+          "mpn": "C2012X7R2A104K125AA",
+          "package": "C0805",
+          "revision": "4b45485af7bc7b1b6411e18a85c3234b83b4673bfa017fc36bee21ab54be85ca",
+          "summary": {
+            "value": "100nF"
+          }
+        }
+      ],
+      "rev": 0,
+      "scanned": 3,
+      "scope": "indexed matches; Pareto over scanned matches only",
+      "status": "ok",
+      "truncated": false,
+      "us": 24967
+    }
+  },
+  {
+    "id": 9,
+    "kind": "model",
+    "op": "module_catalog",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "module_catalog",
+          "modules": {
+            "buffer": "1.0.1",
+            "inlet": "2.0.0",
+            "dualamp": "1.0.0",
+            "header": "1.0.0",
+            "rc_series": "1.0.0"
+          }
+        }
+      }
+    },
+    "seconds": 0.00135119998594746,
+    "error": false,
+    "request": {
+      "bytes": 235,
+      "tokens": 85,
+      "sha256": "f2517b0358bd5c1338315abc64cced1755ea55fe895df96959d88d3d2716c9b3"
+    },
+    "reply": {
+      "bytes": 2260,
+      "tokens": 602,
+      "sha256": "7bcdacb8b41fe3ae08e14c99014d8889f2f5dac3269868b49164e1a6bdfcfec8"
+    },
+    "input": {
+      "bytes": 178,
+      "tokens": 65,
+      "sha256": "89dcd64f5f9fef4024837f281c59df58a75016d6b648bc439a1fffe50b665d6e"
+    },
+    "output": {
+      "bytes": 1914,
+      "tokens": 530,
+      "sha256": "051f7f80066607d0868ce47e6ad226f0f70c5b92ebefd83bf363c3ababb6a7f2"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6868992,
+    "peak_rss_session": 6868992,
+    "result": {
+      "bind": "port -> net name, vector -> list of distinct net names. Parameters use declared defaults if omitted.",
+      "modules": {
+        "buffer": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "parts": [
+            "C2012X7R2A104K125AA",
+            "TLV9002IDR"
+          ],
+          "ports": {
+            "GND": "ground",
+            "IN": "analog",
+            "OUT": "analog",
+            "VCC": "rail"
+          },
+          "requires": "1.0.1",
+          "scope": "Two voltage followers share IN. Only channel one drives OUT. Input loading and stability require circuit review."
+        },
+        "dualamp": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "parts": [
+            "C2012X7R2A104K125AA",
+            "TLV9002IDR"
+          ],
+          "ports": {
+            "GND": "ground",
+            "MID": "analog",
+            "OUT": "analog",
+            "REF": "analog",
+            "SUM": "analog",
+            "VCC": "rail"
+          },
+          "requires": "1.0.0",
+          "scope": "topology and library pin mapping only"
+        },
+        "header": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "parts": [
+            "TSW-102-07-G-D"
+          ],
+          "ports": {
+            "GND": "ground",
+            "P": "io",
+            "Q": "io"
+          },
+          "requires": "1.0.0",
+          "scope": "topology and library pin mapping only"
+        },
+        "inlet": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "params": {
+            "supply": {
+              "choices": [
+                "source(3.3V)",
+                "source(5V)"
+              ],
+              "default": "source(5V)"
+            }
+          },
+          "parts": [
+            "TSW-102-07-G-D"
+          ],
+          "ports": {
+            "GND": "ground",
+            "VIN": "rail"
+          },
+          "requires": "2.0.0",
+          "scope": "Externally supplied nominal rail. Exact polarity and connection declarations only. No regulation or source tolerance model."
+        },
+        "rc_series": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "instances": [
+            "rc"
+          ],
+          "params": {
+            "resistor": {
+              "choices": [
+                "CRCW080510K0FKEA",
+                "ERA6AEB104V",
+                "CRCW08051K00FKEA"
+              ],
+              "default": "CRCW080510K0FKEA"
+            },
+            "stages": {
+              "choices": [
+                1,
+                2
+              ],
+              "default": 1
+            }
+          },
+          "ports": {
+            "GND": "ground",
+            "IN": "analog",
+            "OUT": "analog"
+          },
+          "requires": "1.0.0",
+          "scope": "One or two loaded RC sections. No isolation between stages. Use assembled network transfer checks."
+        }
+      },
+      "rev": 0,
+      "status": "ok",
+      "us": 1149
+    }
+  },
+  {
+    "id": 10,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "TLV9002IDR",
+          "field": "pins"
+        }
+      }
+    },
+    "seconds": 0.03933210001559928,
+    "error": false,
+    "request": {
+      "bytes": 169,
+      "tokens": 51,
+      "sha256": "4271f0ac0d65d7903e43bfe9fd67e83e4d9a922bed5413b8348959633f0ab93f"
+    },
+    "reply": {
+      "bytes": 572,
+      "tokens": 172,
+      "sha256": "2bcd79708b5cabbf552318453e4e475c8f2330533ac48039fd7e622b9bf62f86"
+    },
+    "input": {
+      "bytes": 111,
+      "tokens": 32,
+      "sha256": "f8b7eb0bfaf767cd1673b7c41ca674bc82bf370d66cb4f88b34e72084595871a"
+    },
+    "output": {
+      "bytes": 391,
+      "tokens": 126,
+      "sha256": "fcd4f9b6eeecf1557c60b7d90c03db2c37e74d7f05445d6bfef09bf58c0c5055"
+    },
+    "cpu_s": 0.015625,
+    "rss_after": 6873088,
+    "peak_rss_session": 7053312,
+    "result": {
+      "rev": 0,
+      "status": "ok",
+      "us": 39137,
+      "value": [
+        {
+          "name": "OUTA",
+          "number": 1,
+          "role": "output"
+        },
+        {
+          "name": "INA_N",
+          "number": 2,
+          "role": "input"
+        },
+        {
+          "name": "INA_P",
+          "number": 3,
+          "role": "input"
+        },
+        {
+          "name": "VSS",
+          "number": 4,
+          "role": "ground_in"
+        },
+        {
+          "name": "INB_P",
+          "number": 5,
+          "role": "input"
+        },
+        {
+          "name": "INB_N",
+          "number": 6,
+          "role": "input"
+        },
+        {
+          "name": "OUTB",
+          "number": 7,
+          "role": "output"
+        },
+        {
+          "name": "VDD",
+          "number": 8,
+          "role": "power_in"
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "TLV9002IDR",
+          "field": "constraints"
+        }
+      }
+    },
+    "seconds": 0.0008146000327542424,
+    "error": false,
+    "request": {
+      "bytes": 176,
+      "tokens": 51,
+      "sha256": "12ddab029225f30b7f67022df69bdabc5ce143b25b825161c8f0a968412a14fd"
+    },
+    "reply": {
+      "bytes": 146,
+      "tokens": 47,
+      "sha256": "7ad3a56f7689d4bd8560f82cee97d9e28c4dc9ba31391220fbe16bb4625971a6"
+    },
+    "input": {
+      "bytes": 118,
+      "tokens": 32,
+      "sha256": "0b6d8ef5bd457a286ebece97e826b529aa7764dc47625e2759cb9441ad5ac005"
+    },
+    "output": {
+      "bytes": 45,
+      "tokens": 17,
+      "sha256": "b4ff51cceb1da6e59ced4984c165c4dc9d074214de2ed75838aa07d000913c05"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6832128,
+    "peak_rss_session": 7053312,
+    "result": {
+      "rev": 0,
+      "status": "ok",
+      "us": 718,
+      "value": null
+    }
+  },
+  {
+    "id": 12,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "TLV9002IDR",
+          "field": "parameters"
+        }
+      }
+    },
+    "seconds": 0.0009532999829389155,
+    "error": false,
+    "request": {
+      "bytes": 175,
+      "tokens": 51,
+      "sha256": "411870767de204af53b8b2c9f4d26412236f7b5c7332e8e054e54d79b004a468"
+    },
+    "reply": {
+      "bytes": 131,
+      "tokens": 43,
+      "sha256": "3431fa2ffe249ef5036fd7c6308e3a5c6531ea889a1bf6ffaf11a7568a554a37"
+    },
+    "input": {
+      "bytes": 117,
+      "tokens": 32,
+      "sha256": "d261de76f6a93babf0c54b466a35be109762d4620089bfd746931fd18c21c722"
+    },
+    "output": {
+      "bytes": 32,
+      "tokens": 13,
+      "sha256": "d90072692b79e5d41be8f2ff9f2fa70c8f31b1c6754ff47e76cf0c194d78fe7c"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6828032,
+    "peak_rss_session": 7053312,
+    "result": {
+      "rev": 0,
+      "status": "ok",
+      "us": 802
+    }
+  },
+  {
+    "id": 13,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "TLV9002IDR",
+          "field": "models"
+        }
+      }
+    },
+    "seconds": 0.0007061000214889646,
+    "error": false,
+    "request": {
+      "bytes": 171,
+      "tokens": 51,
+      "sha256": "82d252569d3eca0bc2f20d5335153f323764608a85c88626930fb2c59874049a"
+    },
+    "reply": {
+      "bytes": 509,
+      "tokens": 159,
+      "sha256": "275de66e355a60aeb09546a99ab4ebba8a960f5bddcab1cb05083f80e02f1ef9"
+    },
+    "input": {
+      "bytes": 113,
+      "tokens": 32,
+      "sha256": "d148044d776368d817d64cc51bd90ff5982f7afbe80acf25571ee396ba6fe7b7"
+    },
+    "output": {
+      "bytes": 384,
+      "tokens": 123,
+      "sha256": "7d011f7d2cfdb52ac535abf750655e4aefad7403d2fccc8e5462a224f1b51cd5"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 6828032,
+    "peak_rss_session": 7053312,
+    "result": {
+      "legacy_electrical": {
+        "level": 2,
+        "parameters": {
+          "iq_per_ch_a": 6e-05,
+          "supply_v": [
+            1.8,
+            5.5
+          ],
+          "temperature_c": [
+            -40,
+            125
+          ]
+        },
+        "revision": "1.0.0",
+        "scope": "3.3 V screening. 100 dB assumed from 1.8 V, 10k load row. Rail bounds only. No output current transfer to supply, offset, noise, GBW, swing or slew model.",
+        "validation": "datasheet review, no bench correlation"
+      },
+      "rev": 0,
+      "status": "ok",
+      "us": 558
+    }
+  },
+  {
+    "id": 14,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              50,
+              34
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Power",
+                "module": "inlet",
+                "requires": "2.0.0",
+                "params": {
+                  "supply": "source(3.3V)"
+                },
+                "bind": {
+                  "VIN": "VCC",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "Stimulus",
+                "mpn": "TSW-102-07-G-D",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "GND",
+                  "3": "GND",
+                  "4": "GND"
+                }
+              },
+              {
+                "id": "Outputs",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "SCALE_A",
+                  "Q": "SCALE_B",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "U1",
+                "mpn": "TLV9002IDR",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "BUF_A",
+                  "3": "DIV_A",
+                  "4": "GND",
+                  "5": "DIV_B",
+                  "6": "BUF_B",
+                  "7": "BUF_B",
+                  "8": "VCC"
+                }
+              },
+              {
+                "id": "C3",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "VCC",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_A"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW08054K70FKEA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R3",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "SCALE_A"
+                }
+              },
+              {
+                "id": "R4",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_B"
+                }
+              },
+              {
+                "id": "R5",
+                "mpn": "CRCW08053K30FKEA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C2",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R6",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_B",
+                  "2": "SCALE_B"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "tolerance": "interval",
+              "outputs": {
+                "SCALE_A": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.52,
+                    1.66
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -10.7,
+                        -9.5
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                },
+                "SCALE_B": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.15,
+                    1.28
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -12.9,
+                        -11.6
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.03440100001171231,
+    "error": true,
+    "request": {
+      "bytes": 2198,
+      "tokens": 853,
+      "sha256": "14a1b4123513736944175fbf018d087ddb4e7442e973e5bd707b4afa47aded81"
+    },
+    "reply": {
+      "bytes": 338,
+      "tokens": 98,
+      "sha256": "9d1aa0779d7c77c3d6e9fd872286b3f9652dfe53a65e6a2ce7bab4a921f172ee"
+    },
+    "input": {
+      "bytes": 2140,
+      "tokens": 834,
+      "sha256": "9cdeeab0bdd4ca97dba7d2cbcf0201066e34f6d12eab798c1c0c57de7ea45743"
+    },
+    "output": {
+      "bytes": 224,
+      "tokens": 68,
+      "sha256": "273a15b8428bebef3074e60ff94c9d321b30740f41f07770d189a0845d040dc4"
+    },
+    "cpu_s": 0.03125,
+    "rss_after": 9355264,
+    "peak_rss_session": 10133504,
+    "result": {
+      "code": "E_MODULE_BYPASS",
+      "error": "E_MODULE_BYPASS terminal=U1.8 missing 100nF",
+      "hint": "Bind a matching capacitor from the supply to GND and set bypass to the power pin",
+      "location": "U1.8",
+      "rev": 0,
+      "status": "error",
+      "us": 34119
+    }
+  },
+  {
+    "id": 15,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              50,
+              34
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Power",
+                "module": "inlet",
+                "requires": "2.0.0",
+                "params": {
+                  "supply": "source(3.3V)"
+                },
+                "bind": {
+                  "VIN": "VCC",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "Stimulus",
+                "mpn": "TSW-102-07-G-D",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "GND",
+                  "3": "GND",
+                  "4": "GND"
+                }
+              },
+              {
+                "id": "Outputs",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "SCALE_A",
+                  "Q": "SCALE_B",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "U1",
+                "mpn": "TLV9002IDR",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "BUF_A",
+                  "3": "DIV_A",
+                  "4": "GND",
+                  "5": "DIV_B",
+                  "6": "BUF_B",
+                  "7": "BUF_B",
+                  "8": "VCC"
+                }
+              },
+              {
+                "id": "C3",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "VCC",
+                  "2": "GND"
+                },
+                "bypass": "U1.8"
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_A"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW08054K70FKEA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R3",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "SCALE_A"
+                }
+              },
+              {
+                "id": "R4",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_B"
+                }
+              },
+              {
+                "id": "R5",
+                "mpn": "CRCW08053K30FKEA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C2",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R6",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_B",
+                  "2": "SCALE_B"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "tolerance": "interval",
+              "outputs": {
+                "SCALE_A": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.52,
+                    1.66
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -10.7,
+                        -9.5
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                },
+                "SCALE_B": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.15,
+                    1.28
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -12.9,
+                        -11.6
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.19378969998797402,
+    "error": false,
+    "request": {
+      "bytes": 2214,
+      "tokens": 861,
+      "sha256": "eef335a3b1edb63696c72d014b12932d9d821d596849a596d58f88c4b9ddae38"
+    },
+    "reply": {
+      "bytes": 2927,
+      "tokens": 1043,
+      "sha256": "5a65f2d7568ae077f763fb9f544fd1db5fc19b391faa620972345cc03845fa9b"
+    },
+    "input": {
+      "bytes": 2156,
+      "tokens": 842,
+      "sha256": "d49924876d8d32fa645ed9ccd780293be4bd29ae2ae9d8cc26ebe7f87dc18d2c"
+    },
+    "output": {
+      "bytes": 2600,
+      "tokens": 982,
+      "sha256": "c331f173378aaef3f58ff51895949fc90d19aea738c94e2af7b5e5bfda586a05"
+    },
+    "cpu_s": 0.1875,
+    "rss_after": 13430784,
+    "peak_rss_session": 16150528,
+    "result": {
+      "artifacts": [
+        "design.json",
+        "schematic.json",
+        "assembly.svg",
+        "cam/BOM.csv",
+        "cam/placement.csv",
+        "cam/manifest.json"
+      ],
+      "board": "a51a9423574895b8d87eaf558cf7148248b879f215b32843d6b57f3e7bd98191",
+      "cam_files": 12,
+      "elapsed_us": 193010,
+      "engine": "module_assembly",
+      "evidence": {
+        "index": "receipt.json",
+        "read": {
+          "file": "receipt.json",
+          "op": "project_read",
+          "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+          "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+        },
+        "review": "review.json",
+        "stored": true
+      },
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": 9,
+      "next": {
+        "file": "receipt.json",
+        "op": "project_read",
+        "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+        "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+      },
+      "ok": true,
+      "pages": 1,
+      "previous": 0,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+      "rev": 0,
+      "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "risk": "application_unverified",
+      "sheet_held": false,
+      "source_key": "b9bfbf7c6d38f861cb5008e6dab9ab84f89ea1276e0a84abff5a62aa94585722",
+      "status": "review_only",
+      "stock": {
+        "copper_um": [
+          35,
+          35
+        ],
+        "supplier_verified": false
+      },
+      "surface_estimate": {
+        "held": 0,
+        "repairs": 3
+      },
+      "terminals": 38,
+      "transfer": {
+        "corners": {
+          "dc_interval": true,
+          "outputs": {
+            "SCALE_A": {
+              "dc_v": [
+                1.5500442580133056,
+                1.5931981231343513
+              ],
+              "gain_db": [
+                [
+                  -10.225068732059524,
+                  -9.969768612414406
+                ],
+                [
+                  -31.066525598452472,
+                  -29.164716222838432
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -10.225311731207498,
+                  -9.96951492080597
+                ],
+                [
+                  -31.06730843006154,
+                  -29.16394083863341
+                ]
+              ]
+            },
+            "SCALE_B": {
+              "dc_v": [
+                1.2011880159622872,
+                1.2381458546320068
+              ],
+              "gain_db": [
+                [
+                  -12.418910236062262,
+                  -12.14566486238699
+                ],
+                [
+                  -31.090108001625524,
+                  -29.19876846479368
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -12.419304710591526,
+                  -12.145252728956084
+                ],
+                [
+                  -31.09057357239316,
+                  -29.198308774376613
+                ]
+              ]
+            }
+          },
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.0013932823444651433,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac": [
+              {
+                "gain_db": -10.0966800841712,
+                "hz": 50.0,
+                "phase_deg": -5.75037484762312
+              },
+              {
+                "gain_db": -30.15846516252296,
+                "hz": 5000.0,
+                "phase_deg": -84.33239033787616
+              }
+            ],
+            "dc_v": 1.5715420802450066
+          },
+          "SCALE_B": {
+            "ac": [
+              {
+                "gain_db": -12.281755175413512,
+                "hz": 50.0,
+                "phase_deg": -4.471664088173125
+              },
+              {
+                "gain_db": -30.186526160196124,
+                "hz": 5000.0,
+                "phase_deg": -82.70736230075795
+              }
+            ],
+            "dc_v": 1.2195729693278714
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 193487,
+      "written": false
+    }
+  },
+  {
+    "id": 16,
+    "kind": "model",
+    "op": "project_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "project_read",
+          "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+          "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+          "select": {
+            "parts": [
+              "Power_J",
+              "Stimulus",
+              "Outputs_J",
+              "U1",
+              "C3",
+              "R2",
+              "R5"
+            ],
+            "nets": [
+              "VCC",
+              "INPUT",
+              "DIV_A",
+              "DIV_B",
+              "BUF_A",
+              "BUF_B",
+              "SCALE_A",
+              "SCALE_B"
+            ],
+            "files": [
+              "cam/BOM.csv",
+              "cam/placement.csv",
+              "design.json",
+              "schematic.json",
+              "cam/manifest.json"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.0010045000235550106,
+    "error": true,
+    "request": {
+      "bytes": 540,
+      "tokens": 200,
+      "sha256": "cdc7114cf1299f4c7e9bdd2856457bf4322c119135bb98c856ee79d78d853bc3"
+    },
+    "reply": {
+      "bytes": 285,
+      "tokens": 70,
+      "sha256": "e8986fb37c85bd640f43c90604cc29f21cb4fdb14a77fb472037c0e19a79403a"
+    },
+    "input": {
+      "bytes": 482,
+      "tokens": 180,
+      "sha256": "d68e0920bc5cddc6cc8ed5db955772a58d5df6be4c729b3ff9fe425a6447d5cb"
+    },
+    "output": {
+      "bytes": 173,
+      "tokens": 40,
+      "sha256": "0f2704443b0aa960aee6259a2fdd9c924d0ece158443dd3c2afd0b6988cdcfc0"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 13266944,
+    "peak_rss_session": 16150528,
+    "result": {
+      "code": "E_PACKAGE",
+      "error": "E_PACKAGE unknown component",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": null,
+      "rev": 0,
+      "status": "error",
+      "us": 873
+    }
+  },
+  {
+    "id": 42,
+    "kind": "model",
+    "op": "project_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "project_read",
+          "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+          "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+          "select": {
+            "parts": [
+              "Power_J1",
+              "Stimulus",
+              "Outputs_J",
+              "U1",
+              "C3",
+              "R2",
+              "R5"
+            ],
+            "nets": [
+              "VCC",
+              "INPUT",
+              "DIV_A",
+              "DIV_B",
+              "BUF_A",
+              "BUF_B",
+              "SCALE_A",
+              "SCALE_B"
+            ],
+            "files": [
+              "cam/BOM.csv",
+              "cam/placement.csv",
+              "design.json",
+              "schematic.json",
+              "cam/manifest.json"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.0015493999817408621,
+    "error": false,
+    "request": {
+      "bytes": 541,
+      "tokens": 201,
+      "sha256": "f434eec5b27bde88fe34d2e729635dba0db12ba6320ba4cf25f85d1ab3c39d66"
+    },
+    "reply": {
+      "bytes": 3660,
+      "tokens": 1385,
+      "sha256": "b9529f1122f88ce7b392beb58bc3ec6151fb33188fc5bbb4bfb529a46a82afb7"
+    },
+    "input": {
+      "bytes": 483,
+      "tokens": 181,
+      "sha256": "f97ebd4c149c496e2257c5e0e3e6da24a0ae72e629568f7f1f89c7db85c8ec52"
+    },
+    "output": {
+      "bytes": 3073,
+      "tokens": 1279,
+      "sha256": "7d9bbe102b294846a5d845137b6addd3a9f5718c9a953e3841c3bfa6ac46f2fe"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 13037568,
+    "peak_rss_session": 16150528,
+    "result": {
+      "board": "a51a9423574895b8d87eaf558cf7148248b879f215b32843d6b57f3e7bd98191",
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "files": {
+        "cam/BOM.csv": "3cc7f33c07c0aeca5b905e205cab366e0dfd1bec58bc62b60a91f0b184a2fa7d",
+        "cam/manifest.json": "aa0f7b9ec2aed68ac43292345dd20962e18644e32b9f9520db70cf72809388a7",
+        "cam/placement.csv": "9a3dd9c1689ddf1c2d9250d2c03b338a4492edc8f606972aeab901e7ceadb496",
+        "design.json": "ae5fc947793f718f32f92a3790a446216720693bd19e8df38ffa00a3c5d7f1e3",
+        "schematic.json": "599f07ec6f44664c894ccebc5f5e6464e682f44738717508753e2a680bfc4eaa"
+      },
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": {
+        "BUF_A": {
+          "omitted": 0,
+          "segments": 2,
+          "terminals": [
+            "R3.1",
+            "U1.1",
+            "U1.2"
+          ],
+          "vias": 0
+        },
+        "BUF_B": {
+          "omitted": 0,
+          "segments": 4,
+          "terminals": [
+            "R6.1",
+            "U1.6",
+            "U1.7"
+          ],
+          "vias": 0
+        },
+        "DIV_A": {
+          "omitted": 0,
+          "segments": 16,
+          "terminals": [
+            "C1.1",
+            "R1.2",
+            "R2.1",
+            "U1.3"
+          ],
+          "vias": 2
+        },
+        "DIV_B": {
+          "omitted": 0,
+          "segments": 18,
+          "terminals": [
+            "C2.1",
+            "R4.2",
+            "R5.1",
+            "U1.5"
+          ],
+          "vias": 0
+        },
+        "INPUT": {
+          "omitted": 0,
+          "segments": 5,
+          "terminals": [
+            "R1.1",
+            "R4.1",
+            "Stimulus.1"
+          ],
+          "vias": 0
+        },
+        "SCALE_A": {
+          "omitted": 0,
+          "segments": 4,
+          "terminals": [
+            "Outputs_J.1",
+            "R3.2"
+          ],
+          "vias": 0
+        },
+        "SCALE_B": {
+          "omitted": 0,
+          "segments": 3,
+          "terminals": [
+            "Outputs_J.2",
+            "R6.2"
+          ],
+          "vias": 0
+        },
+        "VCC": {
+          "omitted": 0,
+          "segments": 13,
+          "terminals": [
+            "C3.1",
+            "Power_J1.1",
+            "U1.8"
+          ],
+          "vias": 2
+        }
+      },
+      "ok": true,
+      "parts": {
+        "C3": {
+          "at_um": [
+            39550,
+            7820
+          ],
+          "bind": {
+            "1": "VCC",
+            "2": "GND"
+          },
+          "bottom": false,
+          "mpn": "C2012X7R2A104K125AA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "C0805",
+          "rot": 180
+        },
+        "Outputs_J": {
+          "at_um": [
+            5400,
+            6790
+          ],
+          "bind": {
+            "1": "SCALE_A",
+            "2": "SCALE_B",
+            "3": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 270
+        },
+        "Power_J1": {
+          "at_um": [
+            44600,
+            4550
+          ],
+          "bind": {
+            "1": "VCC",
+            "2": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [
+            "3"
+          ],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 270
+        },
+        "R2": {
+          "at_um": [
+            31075,
+            4495
+          ],
+          "bind": {
+            "1": "DIV_A",
+            "2": "GND"
+          },
+          "bottom": false,
+          "mpn": "CRCW08054K70FKEA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "0805",
+          "rot": 90
+        },
+        "R5": {
+          "at_um": [
+            32700,
+            7020
+          ],
+          "bind": {
+            "1": "DIV_B",
+            "2": "GND"
+          },
+          "bottom": false,
+          "mpn": "CRCW08053K30FKEA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "R0805",
+          "rot": 180
+        },
+        "Stimulus": {
+          "at_um": [
+            25000,
+            4250
+          ],
+          "bind": {
+            "1": "INPUT",
+            "2": "GND",
+            "3": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 180
+        },
+        "U1": {
+          "at_um": [
+            37850,
+            3915
+          ],
+          "bind": {
+            "1": "BUF_A",
+            "2": "BUF_A",
+            "3": "DIV_A",
+            "4": "GND",
+            "5": "DIV_B",
+            "6": "BUF_B",
+            "7": "BUF_B",
+            "8": "VCC"
+          },
+          "bottom": false,
+          "mpn": "TLV9002IDR",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "D0008A",
+          "rot": 0
+        }
+      },
+      "production": false,
+      "project_status": "review_only",
+      "qualified": false,
+      "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+      "rev": 0,
+      "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "status": "selection",
+      "summary": {
+        "cam_files": 12,
+        "copper_um": [
+          35,
+          35
+        ],
+        "nets": 9,
+        "open": 0,
+        "pages": 1,
+        "parts": 13,
+        "sheet_held": false,
+        "size_um": [
+          50000,
+          34000
+        ],
+        "terminals": 38
+      },
+      "us": 1349,
+      "written": false
+    }
+  },
+  {
+    "id": 43,
+    "kind": "model",
+    "op": "review_open",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_open",
+          "package": {
+            "op": "hardware_project",
+            "brief": {
+              "op": "hardware_brief",
+              "stage": "review",
+              "layers": 2,
+              "size_mm": [
+                50,
+                34
+              ],
+              "copper_um": [
+                35,
+                35
+              ],
+              "instances": [
+                {
+                  "id": "Power",
+                  "module": "inlet",
+                  "requires": "2.0.0",
+                  "params": {
+                    "supply": "source(3.3V)"
+                  },
+                  "bind": {
+                    "VIN": "VCC",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "Stimulus",
+                  "mpn": "TSW-102-07-G-D",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "GND",
+                    "3": "GND",
+                    "4": "GND"
+                  }
+                },
+                {
+                  "id": "Outputs",
+                  "module": "header",
+                  "requires": "1.0.0",
+                  "bind": {
+                    "P": "SCALE_A",
+                    "Q": "SCALE_B",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "U1",
+                  "mpn": "TLV9002IDR",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "BUF_A",
+                    "3": "DIV_A",
+                    "4": "GND",
+                    "5": "DIV_B",
+                    "6": "BUF_B",
+                    "7": "BUF_B",
+                    "8": "VCC"
+                  }
+                },
+                {
+                  "id": "C3",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "VCC",
+                    "2": "GND"
+                  },
+                  "bypass": "U1.8"
+                },
+                {
+                  "id": "R1",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_A"
+                  }
+                },
+                {
+                  "id": "R2",
+                  "mpn": "CRCW08054K70FKEA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C1",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R3",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "SCALE_A"
+                  }
+                },
+                {
+                  "id": "R4",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_B"
+                  }
+                },
+                {
+                  "id": "R5",
+                  "mpn": "CRCW08053K30FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C2",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R6",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_B",
+                    "2": "SCALE_B"
+                  }
+                }
+              ],
+              "electrical": {
+                "input": "INPUT",
+                "source_ohm": 50,
+                "bias_v": 5,
+                "tolerance": "interval",
+                "outputs": {
+                  "SCALE_A": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.52,
+                      1.66
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -10.7,
+                          -9.5
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  },
+                  "SCALE_B": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.15,
+                      1.28
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -12.9,
+                          -11.6
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "common": {
+              "ambient_c": [
+                0,
+                45
+              ],
+              "outline": "rect",
+              "solder_mask": "both",
+              "finish": "ENIG",
+              "max_temperature_rise_c": 30,
+              "minimum_trace_gap_mm": [
+                0.15,
+                0.15
+              ],
+              "min_finished_via_mm": 0.25,
+              "dc_path_drop_fraction_max": 0.03,
+              "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+              "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+              "budget": {
+                "time_s": 1800,
+                "rss_mib": 8192,
+                "logical_cpus": 8,
+                "manual_edits": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.2612540000118315,
+    "error": false,
+    "request": {
+      "bytes": 2245,
+      "tokens": 869,
+      "sha256": "8dde98f83f672e05c7a02d8d693c607b24ab00247a0643421ae688addf74c6f6"
+    },
+    "reply": {
+      "bytes": 1242,
+      "tokens": 414,
+      "sha256": "daf41742e4878ca49e19500cd2fe9a57d37f011f28625137f9ef0a2ac6fa1396"
+    },
+    "input": {
+      "bytes": 2187,
+      "tokens": 849,
+      "sha256": "d24f5e04f4df0e2c99a3517e896125f45feb9a8e53cb36386dbdce0666a4c3f9"
+    },
+    "output": {
+      "bytes": 1035,
+      "tokens": 375,
+      "sha256": "798ca98a43b17a64dbabf7662e099771f0b8d6c183d45dc2e28e12a7ac9af422"
+    },
+    "cpu_s": 0.25,
+    "rss_after": 15691776,
+    "peak_rss_session": 18378752,
+    "result": {
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 260920,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "c58fdc043a92d06f37f96d5022070d56beba2604a37274285eae4d87c6c3ed0d",
+        "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+      "rev": 0,
+      "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "risk": "application_unverified",
+      "status": "opened",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.0013932823444651433,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715420802450066
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2195729693278714
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 260927
+    }
+  },
+  {
+    "id": 44,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "c58fdc043a92d06f37f96d5022070d56beba2604a37274285eae4d87c6c3ed0d",
+          "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+        }
+      }
+    },
+    "seconds": 0.00024580000899732113,
+    "error": false,
+    "request": {
+      "bytes": 294,
+      "tokens": 124,
+      "sha256": "14569ae2d0c1f3cd70d89298d8f088e84b19931bc6ef72e1e389b1f976547421"
+    },
+    "reply": {
+      "bytes": 2477,
+      "tokens": 954,
+      "sha256": "d26bbe00c23c1783bff47bad927df1f4bcb58e6e394154193b0238bc581845bc"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 105,
+      "sha256": "d63370bfeccd3b6f6366e3318ea73d1f1f286920e834366cb2fd7b278897179a"
+    },
+    "output": {
+      "bytes": 2218,
+      "tokens": 904,
+      "sha256": "9814927e4f06ba80cbf2507514630c3efea6ef77c1dd910d7d37e63695ae22f7"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 15704064,
+    "peak_rss_session": 18378752,
+    "result": {
+      "elapsed_us": 51,
+      "head": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "ok": true,
+      "report": {
+        "board": "a51a9423574895b8d87eaf558cf7148248b879f215b32843d6b57f3e7bd98191",
+        "depth": 0,
+        "design_sha256": "ae5fc947793f718f32f92a3790a446216720693bd19e8df38ffa00a3c5d7f1e3",
+        "engine": "module_assembly",
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "aa0f7b9ec2aed68ac43292345dd20962e18644e32b9f9520db70cf72809388a7",
+        "measured": false,
+        "ok": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+        "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+        "schematic_sha256": "aa1d30afb9f6941513617578aea1a3b11d4d6efa22e99d3d506dee2b54a5a24d",
+        "scope": "Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required.",
+        "source_key": "b9bfbf7c6d38f861cb5008e6dab9ab84f89ea1276e0a84abff5a62aa94585722",
+        "status": "opened",
+        "transfer": {
+          "corners": {
+            "dc_interval": true,
+            "outputs": {
+              "SCALE_A": {
+                "dc_v": [
+                  1.5500442580133056,
+                  1.5931981231343513
+                ],
+                "gain_db": [
+                  [
+                    -10.225068732059524,
+                    -9.969768612414406
+                  ],
+                  [
+                    -31.066525598452472,
+                    -29.164716222838432
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -10.225311731207498,
+                    -9.96951492080597
+                  ],
+                  [
+                    -31.06730843006154,
+                    -29.16394083863341
+                  ]
+                ]
+              },
+              "SCALE_B": {
+                "dc_v": [
+                  1.2011880159622872,
+                  1.2381458546320068
+                ],
+                "gain_db": [
+                  [
+                    -12.418910236062262,
+                    -12.14566486238699
+                  ],
+                  [
+                    -31.090108001625524,
+                    -29.19876846479368
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -12.419304710591526,
+                    -12.145252728956084
+                  ],
+                  [
+                    -31.09057357239316,
+                    -29.198308774376613
+                  ]
+                ]
+              }
+            },
+            "vertices": 512
+          },
+          "dc_p70": {
+            "count": 6,
+            "dc_w": 0.0013932823444651433,
+            "limit_w": 0.125,
+            "limiting": "R4",
+            "mode": "standard"
+          },
+          "fixture_solves": {
+            "ac": 2,
+            "dc": 1
+          },
+          "outputs": {
+            "SCALE_A": {
+              "ac": [
+                {
+                  "gain_db": -10.0966800841712,
+                  "hz": 50.0,
+                  "phase_deg": -5.75037484762312
+                },
+                {
+                  "gain_db": -30.15846516252296,
+                  "hz": 5000.0,
+                  "phase_deg": -84.33239033787616
+                }
+              ],
+              "dc_v": 1.5715420802450066
+            },
+            "SCALE_B": {
+              "ac": [
+                {
+                  "gain_db": -12.281755175413512,
+                  "hz": 50.0,
+                  "phase_deg": -4.471664088173125
+                },
+                {
+                  "gain_db": -30.186526160196124,
+                  "hz": 5000.0,
+                  "phase_deg": -82.70736230075795
+                }
+              ],
+              "dc_v": 1.2195729693278714
+            }
+          },
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "c58fdc043a92d06f37f96d5022070d56beba2604a37274285eae4d87c6c3ed0d",
+      "rev": 0,
+      "status": "details",
+      "us": 58
+    }
+  },
+  {
+    "id": 45,
+    "kind": "negative",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_move",
+          "preview": true,
+          "step": {
+            "from": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+            "changes": [
+              {
+                "op": "set",
+                "id": "R5",
+                "param": "mpn",
+                "value": "CRCW08053K48FKEA"
+              }
+            ],
+            "keep_placement": true,
+            "release_placement": [
+              "R5"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.04375080001773313,
+    "error": false,
+    "request": {
+      "bytes": 356,
+      "tokens": 130,
+      "sha256": "2a80aee72ed715f592e2cd467b71f4c915c0121e2301dc23f6162602858b8b98"
+    },
+    "reply": {
+      "bytes": 1428,
+      "tokens": 481,
+      "sha256": "b2c06b7a9ae1bdad2351b0b70b193133aabbd8f4bcfc3700a6ab9b0a212510d0"
+    },
+    "input": {
+      "bytes": 298,
+      "tokens": 110,
+      "sha256": "eb4759e4dc024838a82ccd524ee84b9eb993059f431e7f25b29b578fac366401"
+    },
+    "output": {
+      "bytes": 1209,
+      "tokens": 442,
+      "sha256": "cf652b596b7addab6b4c91d504410c547de867132e1fc064caff59246d9b2d0d"
+    },
+    "cpu_s": 0.03125,
+    "rss_after": 15921152,
+    "peak_rss_session": 18378752,
+    "result": {
+      "blocked": null,
+      "committed": false,
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 43512,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "f54f3428215166cb6ddc661f57ae86ea91b47270be628340b515a15c7bf754a6",
+        "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+      },
+      "ok": false,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+      "rejection": "E_DEVICE CRCW08053K48FKEA E_MISSING component at R5",
+      "rev": 0,
+      "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "risk": "application_unverified",
+      "status": "rejected",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.0013932823444651433,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715420802450066
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2195729693278714
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 43518
+    }
+  },
+  {
+    "id": 46,
+    "kind": "model",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_move",
+          "preview": true,
+          "step": {
+            "from": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+            "changes": [
+              {
+                "op": "set",
+                "id": "R5",
+                "param": "mpn",
+                "value": "CRCW08053K40FKEA"
+              }
+            ],
+            "keep_placement": true,
+            "release_placement": [
+              "R5"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.07458050001878291,
+    "error": false,
+    "request": {
+      "bytes": 356,
+      "tokens": 130,
+      "sha256": "c799afc0754d998b49d14267a27acc2c759878d8c1c5f3bd9fa2abbc59a23e87"
+    },
+    "reply": {
+      "bytes": 1422,
+      "tokens": 475,
+      "sha256": "04dd6f7ee9d8f2fa022c2106363a1b276fcf16d94ecafd6801c9909f3275bdd5"
+    },
+    "input": {
+      "bytes": 298,
+      "tokens": 110,
+      "sha256": "5dd2847b3a32d60e9688cff8ac3ad799f855c2249e3d5e83072d5c1c45d1e8b0"
+    },
+    "output": {
+      "bytes": 1203,
+      "tokens": 436,
+      "sha256": "3ca474c3f3b69b1a4af61cea9152688d4b5a5a02bdb55028d4374a7293fb7758"
+    },
+    "cpu_s": 0.078125,
+    "rss_after": 15896576,
+    "peak_rss_session": 18378752,
+    "result": {
+      "blocked": null,
+      "committed": false,
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 74332,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "391268e1fcafc229746bfb3c4599ca682ec108615fb60ba1cf626cabcc9b775b",
+        "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2"
+      },
+      "ok": false,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "97f664bcbe1a231cca7c0384e5bdc5b90385463b3579774bc0bf191063b0fa58",
+      "rejection": "E_MISSING component envelope CRCW08053K40FKEA",
+      "rev": 0,
+      "revision": "df0684db6b21ce2284824f4525e0a7b77e07a565887f602b4b237b6825b574d2",
+      "risk": "application_unverified",
+      "status": "rejected",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.0013932823444651433,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715420802450066
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2195729693278714
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 74339
+    }
+  },
+  {
+    "id": 47,
+    "kind": "model",
+    "op": "inspect",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "component",
+        "query": {
+          "op": "inspect",
+          "mpn": "CRCW08053K40FKEA",
+          "detail": true
+        }
+      }
+    },
+    "seconds": 0.0013427999801933765,
+    "error": false,
+    "request": {
+      "bytes": 174,
+      "tokens": 53,
+      "sha256": "cda5db2b6b08c905a76cf8a8de19c5305449352f31ffa0a450928ef6f6311978"
+    },
+    "reply": {
+      "bytes": 6599,
+      "tokens": 1891,
+      "sha256": "e828b4453a3d047f3b84bfb799d4eb34497576d4b25bde7021cb5e6540c53c03"
+    },
+    "input": {
+      "bytes": 116,
+      "tokens": 34,
+      "sha256": "fe427f8eaaf7e63845acc5d2cd4a7dae15187371f567042486ff3f06363ff82a"
+    },
+    "output": {
+      "bytes": 5728,
+      "tokens": 1735,
+      "sha256": "ab186449a3e5970de6b6eb9d8d4d3c59e56eeda46a67b4680ab3d8512cde5d60"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 15978496,
+    "peak_rss_session": 18378752,
+    "result": {
+      "aliases": null,
+      "archive": {},
+      "attributes": [
+        {
+          "condition": "unspecified",
+          "guaranteed": false,
+          "key": "r_ohm",
+          "kind": "nominal",
+          "source": 0,
+          "unit": "Ohm",
+          "value": 3400.0
+        },
+        {
+          "condition": "unspecified",
+          "guaranteed": false,
+          "key": "tolerance",
+          "kind": "nominal",
+          "source": 0,
+          "unit": "ratio",
+          "value": 0.01
+        },
+        {
+          "condition": "P70 standard, specified substrate",
+          "guaranteed": false,
+          "key": "rated_w",
+          "kind": "rating",
+          "source": 0,
+          "unit": "W",
+          "value": 0.125
+        },
+        {
+          "condition": "operating voltage, subject to power limit",
+          "guaranteed": false,
+          "key": "rated_v",
+          "kind": "rating",
+          "source": 0,
+          "unit": "V",
+          "value": 150
+        },
+        {
+          "condition": "body only",
+          "guaranteed": false,
+          "key": "height",
+          "kind": "maximum",
+          "source": 0,
+          "unit": "m",
+          "value": 0.0006
+        }
+      ],
+      "capabilities": {
+        "assembly": {
+          "invalidated": [],
+          "met": [
+            "maximum body only"
+          ],
+          "missing": [
+            "mount and tool clearance"
+          ],
+          "scope": "maximum body only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "compare": {
+          "invalidated": [],
+          "met": [
+            "dimensioned facts"
+          ],
+          "missing": [],
+          "scope": "dimensioned facts",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "electrical": {
+          "invalidated": [],
+          "met": [
+            "listed model scope only"
+          ],
+          "missing": [],
+          "scope": "listed model scope only",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "footprint": {
+          "invalidated": [],
+          "met": [
+            "dimensions and film validation"
+          ],
+          "missing": [],
+          "scope": "dimensions and film validation",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "layout": {
+          "invalidated": [],
+          "met": [
+            "candidate only"
+          ],
+          "missing": [
+            "board DRC",
+            "assembly process"
+          ],
+          "scope": "candidate only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "manufacturing": {
+          "invalidated": [],
+          "met": [
+            "CAM candidate only"
+          ],
+          "missing": [
+            "process, DFM, DFA, DFT, assembly audit"
+          ],
+          "scope": "CAM candidate only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "measured": {
+          "invalidated": [],
+          "met": [],
+          "missing": [
+            "calibrated measurement"
+          ],
+          "scope": "no bench data",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        },
+        "power": {
+          "invalidated": [],
+          "met": [
+            "steady submodel"
+          ],
+          "missing": [
+            "bias, loss corners, derating"
+          ],
+          "scope": "steady submodel",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "search": {
+          "invalidated": [],
+          "met": [
+            "identity + provenance"
+          ],
+          "missing": [],
+          "scope": "identity + provenance",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "select": {
+          "invalidated": [],
+          "met": [
+            "preliminary only"
+          ],
+          "missing": [
+            "operating conditions and lifecycle"
+          ],
+          "scope": "preliminary only",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "symbol": {
+          "invalidated": [],
+          "met": [
+            "numbered terminals"
+          ],
+          "missing": [],
+          "scope": "numbered terminals",
+          "source": "sources",
+          "status": "qualified",
+          "version": "21.1"
+        },
+        "synthesis": {
+          "invalidated": [],
+          "met": [
+            "supported topology and operating domain"
+          ],
+          "missing": [
+            "board level checks"
+          ],
+          "scope": "supported topology and operating domain",
+          "source": "sources",
+          "status": "conditional",
+          "version": "21.1"
+        },
+        "thermal": {
+          "invalidated": [],
+          "met": [],
+          "missing": [
+            "package path on target board"
+          ],
+          "scope": "no junction transfer",
+          "source": "sources",
+          "status": "unknown",
+          "version": "21.1"
+        }
+      },
+      "category": "resistor",
+      "conditions": {
+        "rated_v": "operating voltage, subject to power limit",
+        "rated_w": "P70 standard, specified substrate"
+      },
+      "conflicts": [],
+      "constraints": null,
+      "contract": {
+        "kind": "resistor",
+        "scope": "bounded preliminary topology only",
+        "verified": true
+      },
+      "curves": [],
+      "dataset": "order_match",
+      "digests": {
+        "devices": "9990b6b68ae745fef38f399e1bf1e63ceaaefb12d04e28f7b083e77b16c021ed",
+        "electrical": "9863fd5d325d9d636ce450b00b48f7ac0b10a2388582621ab18bda8638640ea3"
+      },
+      "dimensions": [
+        [
+          1900,
+          2000,
+          2200
+        ],
+        [
+          1100,
+          1250,
+          1400
+        ],
+        [
+          400,
+          500,
+          600
+        ]
+      ],
+      "family": "D/CRCW e3",
+      "format": 21,
+      "geometry": "chip(1.95mm,0.95mm,1.45mm,2.2mm,1.4mm)",
+      "lifecycle": "unknown",
+      "maker": "Vishay",
+      "manufacturer": "Vishay",
+      "model_revision": "21.1",
+      "models": {
+        "legacy_electrical": {
+          "level": 2,
+          "parameters": {
+            "nominal": "3.4k",
+            "r_ohm": 3400.0,
+            "rated_v": 150,
+            "rated_w": 0.125,
+            "tolerance": 0.01,
+            "value": "3.4k"
+          },
+          "revision": "21.1",
+          "scope": "lumped only, without unlisted losses or bias",
+          "validation": "bounded nominal submodel"
+        },
+        "linear": {
+          "R": 3400.0,
+          "scope": "nominal lumped SI; no unlisted losses"
+        },
+        "loss": {
+          "condition": "P70 standard, specified substrate",
+          "equation": "I_rms^2 R",
+          "limit_w": 0.125
+        }
+      },
+      "mpn": "CRCW08053K40FKEA",
+      "package": "R0805",
+      "parameters": {
+        "r_ohm": 3400.0,
+        "rated_v": 150,
+        "rated_w": 0.125,
+        "tolerance": 0.01,
+        "value": "3.4k"
+      },
+      "pin_signature": [
+        [
+          1,
+          "passive",
+          "A"
+        ],
+        [
+          2,
+          "passive",
+          "B"
+        ]
+      ],
+      "pins": [
+        {
+          "name": "A",
+          "number": 1,
+          "role": "passive"
+        },
+        {
+          "name": "B",
+          "number": 2,
+          "role": "passive"
+        }
+      ],
+      "rev": 0,
+      "review": {
+        "input": "f4407cf7661d15f3f3e5a0b9ea3933754a12bc8fb21d86851ef386a8907cd585",
+        "proof": {
+          "contract": true,
+          "geometry": "Vishay 20035 p11 reflow",
+          "model": "0.5 V nominal DC vs decimal order code",
+          "pins": true,
+          "power": true
+        },
+        "reviewer": "independent drawing and equation checks 21.1"
+      },
+      "revision": "eec38c091dc747107aa9c7b531de0fcd20bd72defd7c91daff559611d297804d",
+      "sources": [
+        {
+          "method": "manufacturer table",
+          "page": [
+            1,
+            2,
+            3,
+            11
+          ],
+          "sha256": "b3ecd2b6af579b5f7bc6ac532c70bf5d243bb9c35da176faff09650f03e754b5",
+          "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "version": "20035 14-Apr-2026"
+        },
+        {
+          "method": "manufacturer table",
+          "page": [
+            1
+          ],
+          "sha256": "774e8cbd06a54f2392274fb32509a4965b01caae553bbf156f7ce39cd73a3bc8",
+          "url": "https://www.vishay.com/docs/28372/e-series.pdf",
+          "version": "28372"
+        },
+        {
+          "method": "v010 archived database, jlc_components.mfr + lcsc, no availability claim",
+          "sha256": "e7d6d5496ffb42c61b842ebfd058d57ec3bd0bc6d4c7ff508420b96939e03370",
+          "sku": "C2077336",
+          "url": "https://cdfer.github.io/jlcpcb-parts-database/jlcpcb-components.sqlite3"
+        }
+      ],
+      "status": "ok",
+      "suffix": "FKEA",
+      "summary": {
+        "r_ohm": 3400.0,
+        "rated_v": 150,
+        "rated_w": 0.125,
+        "tolerance": 0.01,
+        "value": "3.4k"
+      },
+      "supply": {
+        "reel": 5000,
+        "sku": "C2077336",
+        "stock": null
+      },
+      "uid": "9793fa627795637cd5d2696e5ab5ebf2cac7df6cf344b39e55d61216c217479b",
+      "us": 1053,
+      "variants": null
+    }
+  }
+]

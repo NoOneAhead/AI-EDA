@@ -67,7 +67,7 @@ pub(super) fn compile(
 }
 
 // Prefer the sealed board envelope, then qualified geometry from the same device projection.
-fn dimensions(device: &Value, models: &Value) -> Res<[i32; 3]> {
+fn dimensions(device: &Value, models: &Value) -> Res<Option<[i32; 3]>> {
     let mpn = text(device, "mpn")?;
     if let Some(m) = models.get(mpn) {
         require(
@@ -105,7 +105,8 @@ fn dimensions(device: &Value, models: &Value) -> Res<[i32; 3]> {
             m["dimensions"][0][2],
             m["dimensions"][1][2],
             m["dimensions"][2][2]
-        ]));
+        ]))
+        .map(Some);
     }
     crate::knowledge::body_um(mpn, text(device, "sha256")?)
         .map_err(|e| format!("{e} envelope {mpn}"))
@@ -166,6 +167,108 @@ fn energize(sources: &mut Map<String, u32>, mut pending: Vec<DerivedRail>) -> Re
     Ok(())
 }
 
+struct Cards {
+    book: assembly::Book,
+    analog: assembly::Book,
+    models: Value,
+    orders: crate::components::Envelopes,
+    evidence: Map<String, Value>,
+}
+
+impl Cards {
+    fn new() -> Res<Self> {
+        Ok(Self {
+            book: carrier::catalog_book()?,
+            analog: assembly::Book::read("analog", "AnalogParts/1")?,
+            models: crate::system::sealed("envelopes")?,
+            orders: Default::default(),
+            evidence: Map::new(),
+        })
+    }
+
+    fn resolve(
+        &mut self,
+        id: &str,
+        mpn: &str,
+        digest: Option<&Value>,
+    ) -> Res<std::sync::Arc<crate::catalog::Device>> {
+        let Self {
+            book,
+            analog,
+            models,
+            orders,
+            evidence,
+        } = self;
+        let device = crate::catalog::load(mpn, false)?;
+        let mut d = device.raw.clone();
+        d["sha256"] = json!(device.digest);
+        require(
+            digest.is_none_or(|h| d["sha256"] == *h),
+            "stale module device",
+        )?;
+        if let Some(card) = analog.parts.remove(mpn) {
+            if !card.matches_device(&d)? || book.parts.contains_key(mpn) {
+                return Err(format!(
+                    "E_MODULE {id} ambiguous or incompatible assembly card for {mpn}"
+                ));
+            }
+            book.parts.insert(mpn.into(), card);
+        }
+        if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
+            let size = match dimensions(&d, models)? {
+                Some(size) => size,
+                None => {
+                    let (bounds, record) = orders.dimensions(&d)?;
+                    evidence.insert(mpn.to_owned(), record);
+                    bounds
+                }
+            };
+            book.interfaces["envelope_um"][mpn] = json!(size);
+        }
+        carrier::catalog_part(book, &d)?;
+        let card = book.get(mpn)?;
+        card.screen(150, 100, 300)?;
+
+        Ok(device)
+    }
+
+    fn summary(&mut self, mpn: &str) -> V {
+        let device = self.resolve(mpn, mpn, None)?;
+        let d = &device.raw;
+        let card = self.book.get(mpn)?;
+        let pins = d["pins"].as_array().ok_or("E_MODULE pins")?;
+        let mut v = json!({"available":true,"mpn":mpn,"package":d["package"],
+            "land_pattern":card.package,"body_um":card.body_um,"height_um":card.height_um,
+            "pins":pins.iter().take(16).map(|p|json!([p["number"],p["name"],p["role"]])).collect::<Vec<_>>(),
+            "pins_omitted":pins.len().saturating_sub(16),"device_sha256":device.digest});
+        for k in ["bypass", "tie"] {
+            if let Some(rule) = d["constraints"].get(k) {
+                v[k] = rule.clone()
+            }
+        }
+        if let Some(p) = d["parameters"].get("value") {
+            v["value"] = p.clone();
+        }
+        if let Some(info) = self.evidence.get(mpn) {
+            v["indexed"] = json!({"revision":info["revision"],"layout":info["layout"],
+                "manufacturing":info["manufacturing"]});
+        }
+        Ok(v)
+    }
+}
+
+pub(super) fn part_catalog(parts: &[String]) -> V {
+    let mut cards = Cards::new()?;
+    Ok(json!(
+        parts
+            .iter()
+            .map(|name| cards
+                .summary(name)
+                .unwrap_or_else(|error| json!({"mpn":name,"available":false,"error":error})))
+            .collect::<Vec<_>>()
+    ))
+}
+
 pub(super) fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
     assemble_with_ports(spec, None)
 }
@@ -179,8 +282,7 @@ pub(in crate::hdi) fn assemble_with_ports(
     use crate::erc::Role;
     let mut a = Assembly::default();
     let ir = &spec["composition"]["ir"];
-    let mut book = carrier::catalog_book()?;
-    let mut analog = assembly::Book::read("analog", "AnalogParts/1")?;
+    let mut cards = Cards::new()?;
     if host.is_some() {
         // Shared order codes must use the same board book as the host. The
         // ordinal, body, pin functions and copper are still checked below.
@@ -208,13 +310,12 @@ pub(in crate::hdi) fn assemble_with_ports(
                     .remove(&id)
                     .ok_or("E_MODULE missing peripheral land")?;
                 require(
-                    analog.parts.insert(id, card).is_none(),
+                    cards.analog.parts.insert(id, card).is_none(),
                     "peripheral land shadow",
                 )?;
             }
         }
     }
-    let models = crate::system::sealed("envelopes")?;
     let mut roles = Map::new();
     for (key, role) in parse::<Vec<(String, String)>>(&ir["roles"])? {
         require(
@@ -251,24 +352,9 @@ pub(in crate::hdi) fn assemble_with_ports(
     let mut capacitors = Map::new();
     for (id, row) in ir["bom"].as_object().ok_or("E_MODULE component list")? {
         let mpn = text(row, "mpn")?;
-        let device = crate::catalog::load(mpn, false)?;
-        let mut d = device.raw.clone();
-        d["sha256"] = json!(device.digest);
-        require(d["sha256"] == row["sha256"], "stale module device")?;
-        if let Some(card) = analog.parts.remove(mpn) {
-            if !card.matches_device(&d)? || book.parts.contains_key(mpn) {
-                return Err(format!(
-                    "E_MODULE {id} ambiguous or incompatible assembly card for {mpn}"
-                ));
-            }
-            book.parts.insert(mpn.into(), card);
-        }
-        if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
-            book.interfaces["envelope_um"][mpn] = json!(dimensions(&d, &models)?);
-        }
-        carrier::catalog_part(&mut book, &d)?;
-        let card = book.get(mpn)?;
-        card.screen(150, 100, 300)?;
+        let device = cards.resolve(id, mpn, Some(&row["sha256"]))?;
+        let d = &device.raw;
+        let card = cards.book.get(mpn)?;
         let mut pins = Assignment::default();
         let mut nets = Set::new();
         let mut overrides = vec![];
@@ -419,7 +505,11 @@ pub(in crate::hdi) fn assemble_with_ports(
             power.remove(label);
         }
         require(power.is_empty(), "power pin without bypass contract")?;
-        a.add(&book, id, mpn, pins)?;
+        a.add(&cards.book, id, mpn, pins)?;
+        if let Some(record) = cards.evidence.get(mpn) {
+            a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["source"]["component"] =
+                record.clone();
+        }
         for (i, role) in overrides {
             a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["sites"][i][2] =
                 json!(role);
@@ -997,6 +1087,95 @@ fn resume(
     Ok((answer, log))
 }
 
+// Reuse a complete pre-probe route only if the new constraints and every
+// physical / electrical pin agree. Recompile the board and replay the
+// entire copper graph. Probe insertion still runs against the new revision.
+fn in_place(
+    keep: arrange::Retention<'_>,
+    spec: &Value,
+    a: &Assembly,
+    links: &[Link],
+    mut fresh: Deck,
+    lib: &Value,
+) -> Res<Option<Value>> {
+    let Some(old) = keep.before_probes else {
+        return Ok(None);
+    };
+    if spec["layers"] != 2
+        || spec["electrical"].get("rail_screen").is_some()
+        || old["source"]["material"] != spec["material"]
+        || old.get("access_recovery").is_some()
+        || old.get("contacts").is_some()
+        || old.get("bypass").cloned() != (!links.is_empty()).then(|| json!(links))
+        || old["board"]["parts"] != keep.parent["board"]["parts"]
+    {
+        return Ok(None);
+    }
+    let mut prior: Deck = parse(&old["board"])?;
+    if !prior.probes.is_empty() || fresh.parts.len() != prior.parts.len() {
+        return Ok(None);
+    }
+    for (next, was) in fresh.parts.iter_mut().zip(&mut prior.parts) {
+        if next.id != was.id {
+            return Ok(None);
+        }
+        next.at = was.at;
+        next.rot = was.rot;
+        if keep.released.contains(&was.id) {
+            // A release without a replacement is an intentional re-layout.
+            if was.mpn == next.mpn {
+                return Ok(None);
+            }
+            let (Some(before), Some(after)) = (&mut was.package, &next.package) else {
+                return Ok(None);
+            };
+            if crate::catalog::load(&was.mpn, false)?.package
+                != crate::catalog::load(&next.mpn, false)?.package
+            {
+                return Ok(None);
+            }
+            // A package label or solder mask expansion may differ between
+            // the assembly book and the device projection. Keep all new
+            // mask openings. World::new and insert recheck clearance below.
+            before.kind.clone_from(&after.kind);
+            for (pad, land) in &mut before.lands {
+                let Some(new) = after.lands.get(pad) else {
+                    return Ok(None);
+                };
+                land.mask = new.mask;
+            }
+            was.mpn.clone_from(&next.mpn);
+            before.source.clone_from(&after.source);
+        }
+    }
+    // Copper, paste, pin names, assignments, drill and all process rules
+    // must agree. Never replace the freshly computed deck with prior data.
+    if json!(fresh) != json!(prior) {
+        return Ok(None);
+    }
+    let Ok(b) = Board::compile(fresh, lib) else {
+        return Ok(None);
+    };
+    assembly::verify_ports(&b, a)?;
+    let paths: Vec<Run> = parse(&old["routes"])?;
+    if !b.verify(&paths).is_ok_and(|open| open.is_empty())
+        || (!links.is_empty() && carrier::fanout::check_bypass(&b, &paths, &json!(links)).is_err())
+    {
+        return Ok(None);
+    }
+    let built = json!({"key":b.key,"ok":true,"board":b.d,"routes":paths,
+                    "open":[],"connected":b.nets.len(),"expanded":0});
+    bind_solution(
+        spec,
+        a,
+        links,
+        built,
+        json!({"copper_rechecked":true}),
+        Vec::new(),
+    )
+    .map(Some)
+}
+
 /// A new pad can invalidate an unchanged terminal group, so these are
 /// only hints. The router replays each one against the new board.
 fn untouched(keep: arrange::Retention<'_>, spec: &Value, a: &Assembly) -> Res<Vec<Run>> {
@@ -1034,9 +1213,13 @@ pub(in crate::hdi) fn run(spec: &Value, previous: Option<&mut carrier::mixed::Pr
         access::bind(&mut d, spec)?;
         return Ok(d);
     }
-    edge::capacity(&carrier::compose::source(&q)?, &lib)?;
+    let deck = carrier::compose::source(&q)?;
+    edge::capacity(&deck, &lib)?;
     let result = if let Some(parent) = retained {
         parent.place(&mut q)?;
+        if let Some(done) = in_place(parent, spec, &a, &links, deck, &lib)? {
+            return Ok(done);
+        }
         let signals = untouched(parent, spec, &a)?;
         resume(q, &a, &links, &lib, None, &signals)?
     } else {
@@ -1137,6 +1320,17 @@ fn complete(
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
     }
+    bind_solution(spec, a, links, s, cleanup, history)
+}
+
+fn bind_solution(
+    spec: &Value,
+    a: &Assembly,
+    links: &[Link],
+    s: Value,
+    cleanup: Value,
+    history: Vec<Value>,
+) -> V {
     let mut d = json!({"schematic":logic(a),"ok":s["ok"],"key":s["key"],
         "status":if s["ok"]==true {"review_only"}else{"routing_failed"},
         "board":s["board"],"routes":s["routes"],"open":s["open"],"connected":s["connected"],

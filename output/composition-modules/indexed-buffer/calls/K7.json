@@ -1,0 +1,526 @@
+[
+  {
+    "id": 3,
+    "kind": "diagnostic",
+    "op": "catalog_summary",
+    "params": {
+      "name": "catalog_summary",
+      "arguments": {
+        "view": "identity"
+      }
+    },
+    "seconds": 0.0030808000010438263,
+    "error": false,
+    "request": {
+      "bytes": 115,
+      "tokens": 32,
+      "sha256": "158d57926e674c39a173d64ee652e0e5fa9419229fd5e7c1e6c9958ca0275b58"
+    },
+    "reply": {
+      "bytes": 405,
+      "tokens": 159,
+      "sha256": "3d38f0b965522a5bb2f0a640801324a31660c7fd3a7b0ba18f1db72451f61a55"
+    },
+    "input": {
+      "bytes": 58,
+      "tokens": 12,
+      "sha256": "4efaa19a072a2bbb9e1a3d51c912761ed07c611c1b8cef6f9c9d82ba87704aa2"
+    },
+    "output": {
+      "bytes": 129,
+      "tokens": 54,
+      "sha256": "f2fc2c3eab43df10d6ba24549c522527c3f0a4e0d0f899ac0aab5369e633e298"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "result": {
+      "index": {
+        "file": "atlas-1797819167875877500.sqlite",
+        "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "kind": "diagnostic",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "@运算放大器",
+        "peer": "@ADC",
+        "path": "either",
+        "witness": "same_group",
+        "group_by": "wiring",
+        "limit": 5,
+        "examples": 1,
+        "brief": true,
+        "min_coverage": 80,
+        "min_compared": 40
+      }
+    },
+    "seconds": 0.22290640004212037,
+    "error": false,
+    "request": {
+      "bytes": 269,
+      "tokens": 82,
+      "sha256": "7c9b599178d559dc65737889e94f3bfcd79125a385b03400ef82a5d54d71cc94"
+    },
+    "reply": {
+      "bytes": 13588,
+      "tokens": 4129,
+      "sha256": "025a3fd0bee68fe9d3de6c8bca6f53b00dbb0fbe887aa9248dd66e89050b49ba"
+    },
+    "input": {
+      "bytes": 212,
+      "tokens": 62,
+      "sha256": "d0da2eed632b7fb4b939ea04176da83c1b6444b98d1e9cd4c666234256e31425"
+    },
+    "output": {
+      "bytes": 4746,
+      "tokens": 1492,
+      "sha256": "253280cfc9b897b6c5731945c37e521dd2800306aa6e1aac6131106e0f80fd8e"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "total": 22,
+      "projects": 21,
+      "next_offset": 5,
+      "partial": false,
+      "witness_counts": {
+        "same_group": 107
+      },
+      "options": [
+        {
+          "id": "aafde3df5f5f108a05c62c86",
+          "slug": "IUNO-TDM/MotorShield",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 96,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "CH0",
+              "left": {
+                "component": 2,
+                "ref": "IC1",
+                "value": "OPA4340E",
+                "mpn": "OPA4340EA/250G4",
+                "match": "mpn",
+                "mount": "package",
+                "pad": "10"
+              },
+              "right": {
+                "component": 112,
+                "ref": "IC4",
+                "value": "MCP3008SL",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "check": {
+                "status": "same_group"
+              }
+            }
+          ]
+        },
+        {
+          "id": "17042df974187236e7d64982",
+          "slug": "alpauna/TritonECU",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 95,
+          "license_signal": "unknown",
+          "examples": [
+            {
+              "net": "/ADC/O2_2_BUF",
+              "left": {
+                "component": 49,
+                "ref": "U803",
+                "value": "OPA2376AQDRQ1",
+                "match": "value",
+                "mount": "package",
+                "pad": "6"
+              },
+              "right": {
+                "component": 350,
+                "ref": "U801",
+                "value": "ADS8588HIPM",
+                "match": "value",
+                "mount": "package",
+                "pad": "55"
+              },
+              "peer_net": "/ADC/O2_11_A",
+              "via": {
+                "component": 35,
+                "ref": "R824",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "1k",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "418032a729d4e229e9f308f0",
+          "slug": "MechatronixLab/STM32XP",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 99,
+          "license_signal": "registry_and_file",
+          "examples": [
+            {
+              "net": "AIN0",
+              "left": {
+                "component": 151,
+                "ref": "U6",
+                "value": "LM324",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "right": {
+                "component": 24,
+                "ref": "U7",
+                "value": "ADS1115IDGS",
+                "match": "value",
+                "mount": "package",
+                "pad": "4"
+              },
+              "check": {
+                "status": "same_group"
+              }
+            }
+          ]
+        },
+        {
+          "id": "2993d01453761aa22f7458c8",
+          "slug": "Fyfar/dc_load",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 90,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(U5D--)",
+              "left": {
+                "component": 20,
+                "ref": "U5",
+                "value": "LM324",
+                "match": "value",
+                "mount": "package",
+                "pad": "13"
+              },
+              "right": {
+                "component": 49,
+                "ref": "J7",
+                "value": "ADS1115 ADC",
+                "match": "value",
+                "mount": "connector",
+                "pad": "7"
+              },
+              "peer_net": "/LOAD_CURR",
+              "via": {
+                "component": 14,
+                "ref": "R12",
+                "in_pad": "2",
+                "out_pad": "1",
+                "value": "10k",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a6c0d62b9c3216ae6741b10f",
+          "slug": "MECSEM/electrical",
+          "pair": "different",
+          "coverage_pct": 90,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(R69-Pad1)",
+              "left": {
+                "component": 155,
+                "ref": "U22",
+                "value": "OPA863",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "right": {
+                "component": 175,
+                "ref": "U28",
+                "value": "ADS7046",
+                "match": "value",
+                "mount": "unknown",
+                "pad": "7"
+              },
+              "peer_net": "Net-(U28-AINP)",
+              "via": {
+                "component": 33,
+                "ref": "R69",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "49.9",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "kind": "diagnostic",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "@ADC",
+        "peer": "Conn",
+        "path": "series",
+        "witness": "same_group",
+        "group_by": "wiring",
+        "limit": 4,
+        "examples": 1,
+        "brief": true
+      }
+    },
+    "seconds": 0.4591726000071503,
+    "error": false,
+    "request": {
+      "bytes": 221,
+      "tokens": 65,
+      "sha256": "c867ecbd7884943a652a8c6b36bd64884e2ddb6582f5e7350c1a95ec0442fa93"
+    },
+    "reply": {
+      "bytes": 12877,
+      "tokens": 3936,
+      "sha256": "69b4468868c000ef6bc8660f428b58070069f393cdc03a6a8d4f0adca3f1f540"
+    },
+    "input": {
+      "bytes": 164,
+      "tokens": 45,
+      "sha256": "51f9eb5ba41e5c46de2ca7fcb24d51f04c964f693a509517342960e88907dd86"
+    },
+    "output": {
+      "bytes": 4576,
+      "tokens": 1447,
+      "sha256": "6ede619f3a027eeb2c10296ce4a8a371e19c4a1e622458c3ac57e026653f7e30"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "total": 16,
+      "projects": 16,
+      "next_offset": 4,
+      "partial": false,
+      "witness_counts": {
+        "same_group": 106
+      },
+      "ambiguous_boards": 2,
+      "options": [
+        {
+          "id": "34a8d0c1a6ea3f316d2fb7c1",
+          "slug": "unaldevelopment/8-Channel-Wireless-EEG",
+          "pair": "different",
+          "coverage_pct": 87,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "/IN6P",
+              "left": {
+                "component": 111,
+                "ref": "U2",
+                "value": "ADS1299-8CHANNEL",
+                "match": "value",
+                "mount": "package",
+                "pad": "6"
+              },
+              "right": {
+                "component": 221,
+                "ref": "J7",
+                "value": "Conn_01x10_Male",
+                "match": "value",
+                "mount": "connector",
+                "pad": "8"
+              },
+              "peer_net": "/CIN6P",
+              "via": {
+                "component": 117,
+                "ref": "R7",
+                "in_pad": "2",
+                "out_pad": "1",
+                "value": "4.99k",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a35bb4baa1b54327c6c0a10f",
+          "slug": "RauLLorenzon/DIY_EEG",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 96,
+          "license_signal": "hardware_file",
+          "examples": [
+            {
+              "net": "/DIN",
+              "left": {
+                "component": 47,
+                "ref": "U1",
+                "value": "ADS1299IPAG",
+                "match": "value",
+                "mount": "unknown",
+                "pad": "34"
+              },
+              "right": {
+                "component": 87,
+                "ref": "J1",
+                "value": "Conn_01x07_Socket",
+                "match": "value",
+                "mount": "connector",
+                "pad": "7"
+              },
+              "peer_net": "Net-(J1-Pin_7)",
+              "via": {
+                "component": 1,
+                "ref": "R14",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "50 Ω",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f49eed67f3f248602b6d7c00",
+          "slug": "radioelf/OpenPlc",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 100,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(C8-Pad1)",
+              "left": {
+                "component": 11,
+                "ref": "U2",
+                "value": "ADS1115",
+                "match": "value",
+                "mount": "package",
+                "pad": "7"
+              },
+              "right": {
+                "component": 47,
+                "ref": "J3",
+                "value": "Conn_0-10V",
+                "match": "value",
+                "mount": "connector",
+                "pad": "2"
+              },
+              "peer_net": "Net-(J3-Pad2)",
+              "via": {
+                "component": 36,
+                "ref": "R8",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "3K3",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "de29d728f981546caa91938d",
+          "slug": "loxodes/vna",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 52,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(R103-Pad1)",
+              "left": {
+                "component": 89,
+                "ref": "U101",
+                "value": "ADC3441",
+                "match": "value",
+                "mount": "package",
+                "pad": "24"
+              },
+              "right": {
+                "component": 87,
+                "ref": "X3",
+                "value": "Conn_02x20_Odd_Even",
+                "match": "value",
+                "mount": "connector",
+                "pad": "5"
+              },
+              "peer_net": "/ADC_RESET",
+              "via": {
+                "component": 59,
+                "ref": "R103",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "22",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

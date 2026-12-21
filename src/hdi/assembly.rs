@@ -21,7 +21,7 @@ pub(super) struct Record {
     pub pads_um: Vec<[i32; 4]>,
     pub npth_um: Vec<[i32; 3]>,
     pub body_um: [i32; 2],
-    height_um: i32,
+    pub height_um: i32,
     #[serde(alias = "mask_clearance_um")]
     mask_clearance_min_um: Option<i32>,
     mask_clearance_max_um: Option<i32>,

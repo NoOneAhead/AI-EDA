@@ -22,6 +22,7 @@ fn land_pattern(part: &Part) -> Value {
 #[derive(Clone, Copy)]
 pub(in crate::hdi) struct Retention<'a> {
     pub parent: &'a Value,
+    pub before_probes: Option<&'a Value>,
     pub released: &'a Set<String>,
 }
 
