@@ -50,6 +50,90 @@ fn filters(q: &Value, key: &str, n: usize) -> Res<Vec<Value>> {
             .ok_or_else(|| format!("E_LIMIT {key}")),
     }
 }
+// The original order import multiplied an already rounded mantissa by
+// 1000. Re-read the sealed decimal label, never widen an electrical limit.
+fn nominal_ohms(part: &Value, stored: f64) -> f64 {
+    if part["dataset"] != "order_match" || part["parameters"]["r_ohm"].as_f64() != Some(stored) {
+        return stored;
+    }
+    let Some(mantissa) = part["parameters"]["value"]
+        .as_str()
+        .and_then(|s| s.strip_suffix('k'))
+    else {
+        return stored;
+    };
+    let (Ok(n), Ok(exact)) = (
+        mantissa.parse::<f64>(),
+        format!("{mantissa}e3").parse::<f64>(),
+    ) else {
+        return stored;
+    };
+    if n * 1000. == stored && (exact == stored.next_down() || exact == stored.next_up()) {
+        exact
+    } else {
+        stored
+    }
+}
+
+fn parameter(p: &Value, attr: &Value) -> Option<f64> {
+    let v = attr["value"].as_f64()?;
+    Some(
+        if attr["kind"] == "nominal" && attr["key"] == "r_ohm" && attr["unit"] == "Ohm" {
+            nominal_ohms(p, v)
+        } else {
+            v
+        },
+    )
+}
+
+// Only the immediate neighbours of a boundary can cross it. Correct them
+// before ORDER BY/LIMIT, including strict inequalities and a one-row budget.
+fn bound(
+    c: &Connection,
+    f: &Value,
+    op: &str,
+    n: f64,
+    sql: &mut String,
+    args: &mut Vec<Sql>,
+) -> Res<()> {
+    let mut overrides = vec![];
+    if f["key"] == "r_ohm" && f["unit"] == "Ohm" && f.get("kind").is_none_or(|k| k == "nominal") {
+        let mut near = c
+            .prepare(
+                "SELECT a.mpn,a.value FROM attr a JOIN part p ON a.mpn=p.mpn
+           WHERE a.key='r_ohm' AND a.unit='Ohm' AND a.kind='nominal' AND p.dataset='order_match'
+             AND a.value BETWEEN ?1 AND ?2",
+            )
+            .map_err(db_err)?;
+        let rows = near
+            .query_map([n.next_down(), n.next_up()], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?))
+            })
+            .map_err(db_err)?;
+        for v in rows {
+            let (name, stored) = v.map_err(db_err)?;
+            let exact = nominal_ohms(&get(c, &name)?, stored);
+            if exact != stored {
+                overrides.push((name, stored, exact));
+            }
+        }
+    }
+    if overrides.is_empty() {
+        sql.push_str(" AND value");
+    } else {
+        sql.push_str(" AND (CASE");
+        for (name, stored, v) in overrides {
+            sql.push_str(" WHEN kind='nominal' AND mpn=? AND value=? THEN ?");
+            args.extend([Sql::Text(name), Sql::Real(stored), Sql::Real(v)]);
+        }
+        sql.push_str(" ELSE value END)");
+    }
+    sql.push_str(op);
+    sql.push('?');
+    args.push(Sql::Real(n));
+    Ok(())
+}
+
 fn rank(p: &Value, rule: &Value) -> Res<f64> {
     let key = text(rule, "key")?;
     let mut it = p["attributes"]
@@ -64,7 +148,7 @@ fn rank(p: &Value, rule: &Value) -> Res<f64> {
         });
     let v = it
         .next()
-        .and_then(|a| a["value"].as_f64())
+        .and_then(|a| parameter(p, a))
         .ok_or("unknown rank")?;
     if it.next().is_some() {
         return Err("ambiguous rank".into());
@@ -183,8 +267,7 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
             ("eq", "="),
         ] {
             if let Some(a) = f.get(k) {
-                sql.push_str(&format!(" AND value{op}?"));
-                args.push(Sql::Real(quantity::number(a, unit)?))
+                bound(c, f, op, quantity::number(a, unit)?, &mut sql, &mut args)?;
             }
         }
         for k in ["condition", "kind", "guaranteed"] {
@@ -235,7 +318,7 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
         for f in &conditions {
             let vals = p["attributes"].as_array().ok_or("E_SCHEMA attributes")?;
             if !vals.iter().any(|a| {
-                let Some(v) = a["value"].as_f64() else {
+                let Some(v) = parameter(&p, a) else {
                     return false;
                 };
                 let Some(unit) = a["unit"].as_str() else {
@@ -266,6 +349,12 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
         }
         let mut item =
             json!({"mpn":id,"maker":p["maker"],"package":p["package"],"summary":p["summary"]});
+        if let Some(v) = p["summary"]["r_ohm"].as_f64() {
+            let exact = nominal_ohms(&p, v);
+            if exact != v {
+                item["summary"]["r_ohm"] = json!(exact);
+            }
+        }
         if brief {
             for scope in ["electrical", "footprint", "layout", "manufacturing"] {
                 item["capabilities"][scope] = json!(
@@ -338,4 +427,55 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
     Ok(
         json!({"results":front.iter().take(limit).map(|x|&x.1).collect::<Vec<_>>(),"scanned":ids.len().min(budget),"truncated":ids.len()>budget||front.len()>limit,"rejected":rejected.iter().take(limit).collect::<Vec<_>>(),"rejections":rejected.len(),"scope":if brief {"Scanned matches only. Check truncated. Use inspect with mpn for revision and evidence. Component status does not qualify a board."} else {"indexed matches; Pareto over scanned matches only"}}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_nominal_lookup_and_strict_limits_agree_with_decimal_labels() {
+        let db = open().unwrap();
+        for (mpn, nominal, text) in [
+            ("CRCW06034K02FKEA", 4020., "4.02kΩ"),
+            ("CRCW08054K02FKEA", 4020., "4.02e0 kOhm"),
+            ("CRCW12064K02FKEA", 4020., "0.00402MOhm"),
+            ("CRCW08058K06FKEA", 8060., "8.06kOhm"),
+            ("CRCW12068K06FKEA", 8060., "8.06 kΩ"),
+            ("CRCW080564K9FKEA", 64900., "64.9 kOhm"),
+        ] {
+            let part = get(&db, mpn).unwrap();
+            let stored = part["parameters"]["r_ohm"].as_f64().unwrap();
+            let normalized = nominal_ohms(&part, stored);
+            assert_eq!(normalized, nominal, "{mpn}");
+            assert_eq!(quantity::number(&json!(text), "Ohm").unwrap(), nominal);
+            for (filter, matched) in [
+                (json!({"eq":text}), true),
+                (json!({"eq":nominal}), true),
+                (json!({"min":nominal,"max":nominal}), true),
+                (json!({"lt":nominal}), false),
+                (json!({"gt":nominal}), false),
+                (
+                    json!({"gt":normalized.next_down(),"lt":normalized.next_up()}),
+                    true,
+                ),
+                (json!({"eq":normalized.next_up()}), false),
+                (json!({"eq":normalized.next_down()}), false),
+            ] {
+                let mut f = filter;
+                f["key"] = json!("r_ohm");
+                f["unit"] = json!("Ohm");
+                let q = json!({"op":"search","mpn":mpn,"limit":1,"where":[f]});
+                let v = run(&db, &q, None).unwrap();
+                assert_eq!(v["scanned"], usize::from(matched), "{q}");
+                if matched {
+                    assert_eq!(v["results"][0]["summary"]["r_ohm"], nominal);
+                }
+            }
+        }
+        let q = json!({"op":"search","limit":1,"where":[{"key":"r_ohm","unit":"Ohm","eq":4020}]});
+        let v = run(&db, &q, None).unwrap();
+        assert_eq!(v["truncated"], true);
+        assert_eq!(v["results"][0]["mpn"], "CRCW06034K02FKEA");
+    }
 }

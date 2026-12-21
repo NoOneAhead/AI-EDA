@@ -1,0 +1,2287 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "review_open",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_open",
+          "package": {
+            "op": "hardware_project",
+            "brief": {
+              "op": "hardware_brief",
+              "stage": "review",
+              "layers": 2,
+              "size_mm": [
+                50,
+                34
+              ],
+              "copper_um": [
+                35,
+                35
+              ],
+              "instances": [
+                {
+                  "id": "Power",
+                  "module": "inlet",
+                  "requires": "2.0.0",
+                  "params": {
+                    "supply": "source(3.3V)"
+                  },
+                  "bind": {
+                    "VIN": "VCC",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "Stimulus",
+                  "mpn": "TSW-102-07-G-D",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "GND",
+                    "3": "GND",
+                    "4": "GND"
+                  }
+                },
+                {
+                  "id": "Outputs",
+                  "module": "header",
+                  "requires": "1.0.0",
+                  "bind": {
+                    "P": "SCALE_A",
+                    "Q": "SCALE_B",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "U1",
+                  "mpn": "TLV9002IDR",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "BUF_A",
+                    "3": "DIV_A",
+                    "4": "GND",
+                    "5": "DIV_B",
+                    "6": "BUF_B",
+                    "7": "BUF_B",
+                    "8": "VCC"
+                  }
+                },
+                {
+                  "id": "C3",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "VCC",
+                    "2": "GND"
+                  },
+                  "bypass": "U1.8"
+                },
+                {
+                  "id": "R1",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_A"
+                  }
+                },
+                {
+                  "id": "R2",
+                  "mpn": "CRCW08054K70FKEA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C1",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R3",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "SCALE_A"
+                  }
+                },
+                {
+                  "id": "R4",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_B"
+                  }
+                },
+                {
+                  "id": "R5",
+                  "mpn": "CRCW08053K40FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C2",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R6",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_B",
+                    "2": "SCALE_B"
+                  }
+                }
+              ],
+              "electrical": {
+                "input": "INPUT",
+                "source_ohm": 50,
+                "bias_v": 5,
+                "tolerance": "interval",
+                "outputs": {
+                  "SCALE_A": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.52,
+                      1.66
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -10.7,
+                          -9.5
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  },
+                  "SCALE_B": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.15,
+                      1.28
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -12.9,
+                          -11.6
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "common": {
+              "ambient_c": [
+                0,
+                45
+              ],
+              "outline": "rect",
+              "solder_mask": "both",
+              "finish": "ENIG",
+              "max_temperature_rise_c": 30,
+              "minimum_trace_gap_mm": [
+                0.15,
+                0.15
+              ],
+              "min_finished_via_mm": 0.25,
+              "dc_path_drop_fraction_max": 0.03,
+              "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+              "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+              "budget": {
+                "time_s": 1800,
+                "rss_mib": 8192,
+                "logical_cpus": 8,
+                "manual_edits": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.31579909997526556,
+    "error": false,
+    "request": {
+      "bytes": 2244,
+      "tokens": 869,
+      "sha256": "6f8f6afa77f5981978b441a7cff6ad6abe231dc95d8d565abcc3e83ba863cfc0"
+    },
+    "reply": {
+      "bytes": 1240,
+      "tokens": 411,
+      "sha256": "1761a3064a126ad57bedeef5e2960d4abd7b9c2dc54a8ed6582fd597d5982137"
+    },
+    "input": {
+      "bytes": 2187,
+      "tokens": 849,
+      "sha256": "ac63c6b663c894698fc429de0b48c3015095c3fd38173e22851f82bd906409c8"
+    },
+    "output": {
+      "bytes": 1034,
+      "tokens": 372,
+      "sha256": "839cdff1159a275eef5c8c61c210492dd41bb1b6145669fe2af92fca9913f193"
+    },
+    "cpu_s": 0.3125,
+    "rss_after": 15826944,
+    "peak_rss_session": 17940480,
+    "result": {
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 315480,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "6810a7e1ff214aa803328eff434078213006ee16eaff3b31ef3d4c619471e968",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+      "rev": 0,
+      "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "risk": "application_unverified",
+      "status": "opened",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.001372641150659014,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2471873797997535
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 315489
+    }
+  },
+  {
+    "id": 4,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "6810a7e1ff214aa803328eff434078213006ee16eaff3b31ef3d4c619471e968",
+          "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+        }
+      }
+    },
+    "seconds": 0.00022490002447739244,
+    "error": false,
+    "request": {
+      "bytes": 293,
+      "tokens": 117,
+      "sha256": "bdcbf8919460b08d624326ed23a52b393dd5b099ba61c0b99877129bd794e92b"
+    },
+    "reply": {
+      "bytes": 2483,
+      "tokens": 949,
+      "sha256": "8cbb0ac9ed800885ea206f866ea1bd9d5137fcb2dd38f65fb85ed4e04d4e34bf"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 98,
+      "sha256": "623f586aa88727f6817175670115696544001c1de2b6631916e3dc132e3d8c57"
+    },
+    "output": {
+      "bytes": 2225,
+      "tokens": 899,
+      "sha256": "e497c93eabb64a71c4a6a8d1391e71011ad3c9d5d715a1549f028310bf93ee67"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 15843328,
+    "peak_rss_session": 17940480,
+    "result": {
+      "elapsed_us": 57,
+      "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "ok": true,
+      "report": {
+        "board": "86c138d81c0a888cc6d005ef1c9947217817991b7a4f5b0b2f19d7c1b4dc17dc",
+        "depth": 0,
+        "design_sha256": "0365517f7365de31d4c4aa39c2d639025c8451df64a893557129e86fa7ca83cc",
+        "engine": "module_assembly",
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "6edc27658463e82237a53d520231b37b9be7753464a2926d0d576f1dcfa86162",
+        "measured": false,
+        "ok": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+        "schematic_sha256": "28eade442891470edb6bdca5642d9a159bc598a17a975427a24f7c24ab7636c8",
+        "scope": "Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required.",
+        "source_key": "a40c902d00ff49e97eea82aa336a32a726e8b3e94483dcef0ddb244c539a1513",
+        "status": "opened",
+        "transfer": {
+          "corners": {
+            "dc_interval": true,
+            "outputs": {
+              "SCALE_A": {
+                "dc_v": [
+                  1.5500878718995932,
+                  1.5932420657497959
+                ],
+                "gain_db": [
+                  [
+                    -10.224829694838855,
+                    -9.969532718523396
+                  ],
+                  [
+                    -31.066528715241173,
+                    -29.164720693767748
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -10.22508337670329,
+                    -9.969267858206463
+                  ],
+                  [
+                    -31.06727689233434,
+                    -29.163979816305506
+                  ]
+                ]
+              },
+              "SCALE_B": {
+                "dc_v": [
+                  1.2285226387864199,
+                  1.2660387206969304
+                ],
+                "gain_db": [
+                  [
+                    -12.224914227822941,
+                    -11.953142326722359
+                  ],
+                  [
+                    -31.087522758405758,
+                    -29.195043669825658
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -12.225308701048478,
+                    -11.952730194524236
+                  ],
+                  [
+                    -31.087988329194083,
+                    -29.19458397937483
+                  ]
+                ]
+              }
+            },
+            "vertices": 512
+          },
+          "dc_p70": {
+            "count": 6,
+            "dc_w": 0.001372641150659014,
+            "limit_w": 0.125,
+            "limiting": "R4",
+            "mode": "standard"
+          },
+          "fixture_solves": {
+            "ac": 2,
+            "dc": 1
+          },
+          "outputs": {
+            "SCALE_A": {
+              "ac": [
+                {
+                  "gain_db": -10.096442608704088,
+                  "hz": 50.0,
+                  "phase_deg": -5.7506237766386645
+                },
+                {
+                  "gain_db": -30.158468863384922,
+                  "hz": 5000.0,
+                  "phase_deg": -84.33239662551453
+                }
+              ],
+              "dc_v": 1.5715858579389446
+            },
+            "SCALE_B": {
+              "ac": [
+                {
+                  "gain_db": -12.088480837507404,
+                  "hz": 50.0,
+                  "phase_deg": -4.572287999682348
+                },
+                {
+                  "gain_db": -30.183453090887504,
+                  "hz": 5000.0,
+                  "phase_deg": -82.86734092560646
+                }
+              ],
+              "dc_v": 1.2471873797997535
+            }
+          },
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "6810a7e1ff214aa803328eff434078213006ee16eaff3b31ef3d4c619471e968",
+      "rev": 0,
+      "status": "details",
+      "us": 64
+    }
+  },
+  {
+    "id": 5,
+    "kind": "negative",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_move",
+          "step": {
+            "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+            "changes": [
+              {
+                "op": "bind",
+                "id": "U1",
+                "port": "5",
+                "net": "FILT_B"
+              },
+              {
+                "op": "bind",
+                "id": "C2",
+                "port": "1",
+                "net": "FILT_B"
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "R7",
+                  "mpn": "CRCW08054K02FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "FILT_B"
+                  }
+                }
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "C4",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "BUF_B"
+                  }
+                }
+              },
+              {
+                "op": "constrain",
+                "electrical": {
+                  "outputs": {
+                    "SCALE_A": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.52,
+                        1.66
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -10.7,
+                            -9.5
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -34,
+                            -27
+                          ]
+                        }
+                      ]
+                    },
+                    "SCALE_B": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.15,
+                        1.28
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -13.2,
+                            -11.6
+                          ]
+                        },
+                        {
+                          "hz": 200,
+                          "gain_db": [
+                            -18,
+                            -14
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -64,
+                            -55
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "keep_placement": true
+          },
+          "preview": true
+        }
+      }
+    },
+    "seconds": 0.08275130001129583,
+    "error": false,
+    "request": {
+      "bytes": 876,
+      "tokens": 351,
+      "sha256": "fdd936a4857210cc138d9d2f42491590723c036f0cdaa7f31265b891687d520f"
+    },
+    "reply": {
+      "bytes": 1746,
+      "tokens": 566,
+      "sha256": "0027cef86b239d71e0961cb7f8c535a9ac74275b545985a029532a3a030dba24"
+    },
+    "input": {
+      "bytes": 819,
+      "tokens": 332,
+      "sha256": "4f3e3bb783375ccb66a637d14c523ff10b5f2883a66d07eb8114907cdd24b836"
+    },
+    "output": {
+      "bytes": 1498,
+      "tokens": 526,
+      "sha256": "3c253bba9c9d3c82433201a6d52a433a00d9bfebe77c036057810f7561d59e5d"
+    },
+    "cpu_s": 0.078125,
+    "rss_after": 15880192,
+    "peak_rss_session": 17940480,
+    "result": {
+      "blocked": null,
+      "committed": false,
+      "delivery": "review_only",
+      "depth": 0,
+      "diagnostic": {
+        "code": "E_MODULE_LIMIT",
+        "hint": "Check source bias, loads and feedback against the reported limit before rerouting",
+        "location": "SCALE_B",
+        "status": "error",
+        "violation": {
+          "actual": -13.471315234128367,
+          "hz": 200.0,
+          "metric": "gain_db",
+          "range": [
+            -18.0,
+            -14.0
+          ]
+        }
+      },
+      "elapsed_us": 82421,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "998878df24fa281c16e1951a148796879bcd433716ec142c91d13059b65980a5",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+      },
+      "ok": false,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+      "rejection": "E_MODULE_LIMIT net=SCALE_B gain_db@200Hz=-13.471315234128367 outside [-18,-14]",
+      "rev": 0,
+      "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "risk": "application_unverified",
+      "status": "rejected",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.001372641150659014,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2471873797997535
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 82429
+    }
+  },
+  {
+    "id": 6,
+    "kind": "model",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_move",
+          "step": {
+            "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+            "changes": [
+              {
+                "op": "bind",
+                "id": "U1",
+                "port": "5",
+                "net": "FILT_B"
+              },
+              {
+                "op": "bind",
+                "id": "C2",
+                "port": "1",
+                "net": "FILT_B"
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "R7",
+                  "mpn": "CRCW08058K06FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "FILT_B"
+                  }
+                }
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "C4",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "BUF_B"
+                  }
+                }
+              },
+              {
+                "op": "constrain",
+                "electrical": {
+                  "outputs": {
+                    "SCALE_A": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.52,
+                        1.66
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -10.7,
+                            -9.5
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -34,
+                            -27
+                          ]
+                        }
+                      ]
+                    },
+                    "SCALE_B": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.15,
+                        1.28
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -13.2,
+                            -11.6
+                          ]
+                        },
+                        {
+                          "hz": 200,
+                          "gain_db": [
+                            -18,
+                            -14
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -64,
+                            -55
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "keep_placement": true
+          },
+          "preview": true
+        }
+      }
+    },
+    "seconds": 0.5848452000063844,
+    "error": false,
+    "request": {
+      "bytes": 876,
+      "tokens": 351,
+      "sha256": "54fa616d7e5581e4588bce268560e93e66b520b66b1d3efa4590daf142260011"
+    },
+    "reply": {
+      "bytes": 1687,
+      "tokens": 584,
+      "sha256": "e2efd114c96792e364af84fc9c886aeb302869f667ca38de1a8860fe66de6ccf"
+    },
+    "input": {
+      "bytes": 819,
+      "tokens": 332,
+      "sha256": "f691e1c51e33c7e9e33b2391c4bcd118627a229ca86f2acc75425a31c1d39a29"
+    },
+    "output": {
+      "bytes": 1437,
+      "tokens": 539,
+      "sha256": "463cbcd841d72f50841e7886276107819bb9b6f7b50a256011ca3689f9cd9036"
+    },
+    "cpu_s": 0.578125,
+    "rss_after": 18739200,
+    "peak_rss_session": 19464192,
+    "result": {
+      "committed": false,
+      "delivery": "review_only",
+      "depth": 1,
+      "elapsed_us": 584537,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "impact": {
+        "artifacts": {
+          "changed": 18
+        },
+        "bom": 2,
+        "electrical": [
+          "outputs"
+        ],
+        "nets": 3,
+        "rerouted": 6,
+        "retained_parts": 13,
+        "routes_unchanged": false,
+        "same_terminals_rerouted": 3
+      },
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "more": {
+        "op": "review_read",
+        "report_sha256": "7f98ab40fc4b451e09ad84bb3bb48a836e7f972b75312981cafd7d24d7ad4a9d",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+      },
+      "next": {
+        "expected": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+        "op": "review_move",
+        "step": "preview"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "e0e75cc47a96b88fe4313c90cbb0b5263371cf38e51c50ee13231d55d297db16",
+      "recompiled": true,
+      "rev": 0,
+      "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+      "risk": "application_unverified",
+      "status": "candidate",
+      "transfer": {
+        "corners": {
+          "vertices": 2048
+        },
+        "dc_p70": {
+          "count": 7,
+          "dc_w": 0.0013726411506590137,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 3,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac_points": 3,
+            "dc_v": 1.247187379799753
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 584543
+    }
+  },
+  {
+    "id": 7,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "7f98ab40fc4b451e09ad84bb3bb48a836e7f972b75312981cafd7d24d7ad4a9d",
+          "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+        }
+      }
+    },
+    "seconds": 0.00030750001315027475,
+    "error": false,
+    "request": {
+      "bytes": 293,
+      "tokens": 124,
+      "sha256": "3fdb172f8d40c0ebfa74b9df62afa2d65ed8c34706beea10107307e243c0a0d8"
+    },
+    "reply": {
+      "bytes": 8245,
+      "tokens": 3098,
+      "sha256": "18b977596fad81b8f881cd7f15c49372a7742da685299b4aa0b703e18bdf512a"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 105,
+      "sha256": "eae2c728337b62e8d74ad8d88076fafd9e9439e44c2eb4b80c78e14e2dfa98e7"
+    },
+    "output": {
+      "bytes": 7421,
+      "tokens": 2917,
+      "sha256": "31fe0efa4a81e84b812a556b76eb30e72d261cd6a12f5be36cb4624defc05978"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 18739200,
+    "peak_rss_session": 19464192,
+    "result": {
+      "elapsed_us": 73,
+      "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "ok": true,
+      "report": {
+        "board": "0a904fa9129343e0a56225026bf57d12c8754c47e51e79d9d7482865156eb46f",
+        "committed": false,
+        "depth": 1,
+        "design_sha256": "e55fceacee2568c1603f5fc0c7de4f1e33c58c37bff890be4f4a8d10cb198085",
+        "engine": "module_assembly",
+        "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+        "impact": {
+          "artifacts": {
+            "changed": [
+              "assembly.json",
+              "assembly.svg",
+              "cam/BOM.csv",
+              "cam/L1.gbr",
+              "cam/L2.gbr",
+              "cam/Mask1.gbr",
+              "cam/Mask2.gbr",
+              "cam/PTH_L1-L2.drl",
+              "cam/Paste1.gbr",
+              "cam/manifest.json",
+              "cam/placement.csv",
+              "cam/process.json",
+              "design.json",
+              "page-001.svg",
+              "request.json",
+              "review.json",
+              "schematic.json",
+              "source.json"
+            ]
+          },
+          "bom": [
+            "C4",
+            "R7"
+          ],
+          "electrical": {
+            "outputs": {
+              "after": {
+                "SCALE_A": {
+                  "ac": [
+                    {
+                      "gain_db": [
+                        -10.7,
+                        -9.5
+                      ],
+                      "hz": 50
+                    },
+                    {
+                      "gain_db": [
+                        -34,
+                        -27
+                      ],
+                      "hz": 5000
+                    }
+                  ],
+                  "dc_v": [
+                    1.52,
+                    1.66
+                  ],
+                  "load_ohm": 100000
+                },
+                "SCALE_B": {
+                  "ac": [
+                    {
+                      "gain_db": [
+                        -13.2,
+                        -11.6
+                      ],
+                      "hz": 50
+                    },
+                    {
+                      "gain_db": [
+                        -18,
+                        -14
+                      ],
+                      "hz": 200
+                    },
+                    {
+                      "gain_db": [
+                        -64,
+                        -55
+                      ],
+                      "hz": 5000
+                    }
+                  ],
+                  "dc_v": [
+                    1.15,
+                    1.28
+                  ],
+                  "load_ohm": 100000
+                }
+              },
+              "before": {
+                "SCALE_A": {
+                  "ac": [
+                    {
+                      "gain_db": [
+                        -10.7,
+                        -9.5
+                      ],
+                      "hz": 50
+                    },
+                    {
+                      "gain_db": [
+                        -34,
+                        -27
+                      ],
+                      "hz": 5000
+                    }
+                  ],
+                  "dc_v": [
+                    1.52,
+                    1.66
+                  ],
+                  "load_ohm": 100000
+                },
+                "SCALE_B": {
+                  "ac": [
+                    {
+                      "gain_db": [
+                        -12.9,
+                        -11.6
+                      ],
+                      "hz": 50
+                    },
+                    {
+                      "gain_db": [
+                        -34,
+                        -27
+                      ],
+                      "hz": 5000
+                    }
+                  ],
+                  "dc_v": [
+                    1.15,
+                    1.28
+                  ],
+                  "load_ohm": 100000
+                }
+              }
+            }
+          },
+          "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+          "nets": [
+            "BUF_B",
+            "DIV_B",
+            "FILT_B"
+          ],
+          "recompiled": true,
+          "rerouted": [
+            "BUF_B",
+            "DIV_B",
+            "FILT_B",
+            "GND",
+            "SCALE_B",
+            "VCC"
+          ],
+          "retained_parts": 13,
+          "risks": {
+            "evidence_gaps": [
+              "application_function",
+              "source_and_load",
+              "power_and_temperature",
+              "component_ratings"
+            ],
+            "holds": []
+          },
+          "routes_unchanged": false,
+          "same_terminals_rerouted": [
+            "GND",
+            "SCALE_B",
+            "VCC"
+          ],
+          "screen": {
+            "after": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            },
+            "before": {
+              "access": "geometry_pass",
+              "artifact": "ready",
+              "cases": null,
+              "max_rise_k": null,
+              "min_thermal_margin_k": null,
+              "power_ok": null
+            }
+          },
+          "transfer": {
+            "after": {
+              "corners": {
+                "dc_interval": true,
+                "outputs": {
+                  "SCALE_A": {
+                    "dc_v": [
+                      1.5500878718995932,
+                      1.5932420657497959
+                    ],
+                    "gain_db": [
+                      [
+                        -10.22487182184372,
+                        -9.969496339748382
+                      ],
+                      [
+                        -31.066538473325274,
+                        -29.164709538884928
+                      ]
+                    ],
+                    "interval_gain_db": [
+                      [
+                        -10.229952325423795,
+                        -9.96439145860821
+                      ],
+                      [
+                        -31.06787136766802,
+                        -29.163388219070917
+                      ]
+                    ]
+                  },
+                  "SCALE_B": {
+                    "dc_v": [
+                      1.2285226387864197,
+                      1.2660387206969304
+                    ],
+                    "gain_db": [
+                      [
+                        -12.590448687844209,
+                        -12.139445788654402
+                      ],
+                      [
+                        -16.401454951474395,
+                        -14.681495499984402
+                      ],
+                      [
+                        -60.07698686922522,
+                        -56.27082052137954
+                      ]
+                    ],
+                    "interval_gain_db": [
+                      [
+                        -12.59084316148626,
+                        -12.139033656776403
+                      ],
+                      [
+                        -16.407132563616116,
+                        -14.675811175695383
+                      ],
+                      [
+                        -60.07745244001354,
+                        -56.27036083092857
+                      ]
+                    ]
+                  }
+                },
+                "vertices": 2048
+              },
+              "dc_p70": {
+                "count": 7,
+                "dc_w": 0.0013726411506590137,
+                "limit_w": 0.125,
+                "limiting": "R4",
+                "mode": "standard"
+              },
+              "fixture_solves": {
+                "ac": 3,
+                "dc": 1
+              },
+              "outputs": {
+                "SCALE_A": {
+                  "ac": [
+                    {
+                      "gain_db": -10.09644261203238,
+                      "hz": 50.0,
+                      "phase_deg": -5.750623827521301
+                    },
+                    {
+                      "gain_db": -30.158468862875175,
+                      "hz": 5000.0,
+                      "phase_deg": -84.33239662451564
+                    }
+                  ],
+                  "dc_v": 1.5715858579389446
+                },
+                "SCALE_B": {
+                  "ac": [
+                    {
+                      "gain_db": -12.358374779935687,
+                      "hz": 50.0,
+                      "phase_deg": -18.78167029328228
+                    },
+                    {
+                      "gain_db": -15.550306892824873,
+                      "hz": 200.0,
+                      "phase_deg": -63.10293272368223
+                    },
+                    {
+                      "gain_db": -58.259920180826555,
+                      "hz": 5000.0,
+                      "phase_deg": -170.6057381081907
+                    }
+                  ],
+                  "dc_v": 1.247187379799753
+                }
+              },
+              "rating_conflicts": 0,
+              "status": "conditional"
+            },
+            "before": {
+              "corners": {
+                "dc_interval": true,
+                "outputs": {
+                  "SCALE_A": {
+                    "dc_v": [
+                      1.5500878718995932,
+                      1.5932420657497959
+                    ],
+                    "gain_db": [
+                      [
+                        -10.224829694838855,
+                        -9.969532718523396
+                      ],
+                      [
+                        -31.066528715241173,
+                        -29.164720693767748
+                      ]
+                    ],
+                    "interval_gain_db": [
+                      [
+                        -10.22508337670329,
+                        -9.969267858206463
+                      ],
+                      [
+                        -31.06727689233434,
+                        -29.163979816305506
+                      ]
+                    ]
+                  },
+                  "SCALE_B": {
+                    "dc_v": [
+                      1.2285226387864199,
+                      1.2660387206969304
+                    ],
+                    "gain_db": [
+                      [
+                        -12.224914227822941,
+                        -11.953142326722359
+                      ],
+                      [
+                        -31.087522758405758,
+                        -29.195043669825658
+                      ]
+                    ],
+                    "interval_gain_db": [
+                      [
+                        -12.225308701048478,
+                        -11.952730194524236
+                      ],
+                      [
+                        -31.087988329194083,
+                        -29.19458397937483
+                      ]
+                    ]
+                  }
+                },
+                "vertices": 512
+              },
+              "dc_p70": {
+                "count": 6,
+                "dc_w": 0.001372641150659014,
+                "limit_w": 0.125,
+                "limiting": "R4",
+                "mode": "standard"
+              },
+              "fixture_solves": {
+                "ac": 2,
+                "dc": 1
+              },
+              "outputs": {
+                "SCALE_A": {
+                  "ac": [
+                    {
+                      "gain_db": -10.096442608704088,
+                      "hz": 50.0,
+                      "phase_deg": -5.7506237766386645
+                    },
+                    {
+                      "gain_db": -30.158468863384922,
+                      "hz": 5000.0,
+                      "phase_deg": -84.33239662551453
+                    }
+                  ],
+                  "dc_v": 1.5715858579389446
+                },
+                "SCALE_B": {
+                  "ac": [
+                    {
+                      "gain_db": -12.088480837507404,
+                      "hz": 50.0,
+                      "phase_deg": -4.572287999682348
+                    },
+                    {
+                      "gain_db": -30.183453090887504,
+                      "hz": 5000.0,
+                      "phase_deg": -82.86734092560646
+                    }
+                  ],
+                  "dc_v": 1.2471873797997535
+                }
+              },
+              "rating_conflicts": 0,
+              "status": "conditional"
+            }
+          }
+        },
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "41326701fe3bb4bc664954aa9c676ce5886f1abdbd472d9ced65495db97c2da7",
+        "measured": false,
+        "next": {
+          "expected": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+          "op": "review_move",
+          "step": {
+            "changes": [
+              {
+                "id": "U1",
+                "net": "FILT_B",
+                "op": "bind",
+                "port": "5"
+              },
+              {
+                "id": "C2",
+                "net": "FILT_B",
+                "op": "bind",
+                "port": "1"
+              },
+              {
+                "instance": {
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "FILT_B"
+                  },
+                  "id": "R7",
+                  "mpn": "CRCW08058K06FKEA"
+                },
+                "op": "add"
+              },
+              {
+                "instance": {
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "BUF_B"
+                  },
+                  "id": "C4",
+                  "mpn": "C2012X7R2A104K125AA"
+                },
+                "op": "add"
+              },
+              {
+                "electrical": {
+                  "outputs": {
+                    "SCALE_A": {
+                      "ac": [
+                        {
+                          "gain_db": [
+                            -10.7,
+                            -9.5
+                          ],
+                          "hz": 50
+                        },
+                        {
+                          "gain_db": [
+                            -34,
+                            -27
+                          ],
+                          "hz": 5000
+                        }
+                      ],
+                      "dc_v": [
+                        1.52,
+                        1.66
+                      ],
+                      "load_ohm": 100000
+                    },
+                    "SCALE_B": {
+                      "ac": [
+                        {
+                          "gain_db": [
+                            -13.2,
+                            -11.6
+                          ],
+                          "hz": 50
+                        },
+                        {
+                          "gain_db": [
+                            -18,
+                            -14
+                          ],
+                          "hz": 200
+                        },
+                        {
+                          "gain_db": [
+                            -64,
+                            -55
+                          ],
+                          "hz": 5000
+                        }
+                      ],
+                      "dc_v": [
+                        1.15,
+                        1.28
+                      ],
+                      "load_ohm": 100000
+                    }
+                  }
+                },
+                "op": "constrain"
+              }
+            ],
+            "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+            "keep_placement": true
+          }
+        },
+        "ok": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "e0e75cc47a96b88fe4313c90cbb0b5263371cf38e51c50ee13231d55d297db16",
+        "recompiled": true,
+        "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+        "schematic_sha256": "f67bf5a050571bfe06366f9f3f7a9dab2c266ebc93dc9348839b8d761a6db73d",
+        "scope": "Module declaration recompiled with the project budget. Replay ordered changes from the original request. Independent review required.",
+        "source_key": "78bd1a8d85361b3fbc04c5897708bb73aed08c3a18820989460734591c61a3b1",
+        "status": "candidate",
+        "transfer": {
+          "corners": {
+            "dc_interval": true,
+            "outputs": {
+              "SCALE_A": {
+                "dc_v": [
+                  1.5500878718995932,
+                  1.5932420657497959
+                ],
+                "gain_db": [
+                  [
+                    -10.22487182184372,
+                    -9.969496339748382
+                  ],
+                  [
+                    -31.066538473325274,
+                    -29.164709538884928
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -10.229952325423795,
+                    -9.96439145860821
+                  ],
+                  [
+                    -31.06787136766802,
+                    -29.163388219070917
+                  ]
+                ]
+              },
+              "SCALE_B": {
+                "dc_v": [
+                  1.2285226387864197,
+                  1.2660387206969304
+                ],
+                "gain_db": [
+                  [
+                    -12.590448687844209,
+                    -12.139445788654402
+                  ],
+                  [
+                    -16.401454951474395,
+                    -14.681495499984402
+                  ],
+                  [
+                    -60.07698686922522,
+                    -56.27082052137954
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -12.59084316148626,
+                    -12.139033656776403
+                  ],
+                  [
+                    -16.407132563616116,
+                    -14.675811175695383
+                  ],
+                  [
+                    -60.07745244001354,
+                    -56.27036083092857
+                  ]
+                ]
+              }
+            },
+            "vertices": 2048
+          },
+          "dc_p70": {
+            "count": 7,
+            "dc_w": 0.0013726411506590137,
+            "limit_w": 0.125,
+            "limiting": "R4",
+            "mode": "standard"
+          },
+          "fixture_solves": {
+            "ac": 3,
+            "dc": 1
+          },
+          "outputs": {
+            "SCALE_A": {
+              "ac": [
+                {
+                  "gain_db": -10.09644261203238,
+                  "hz": 50.0,
+                  "phase_deg": -5.750623827521301
+                },
+                {
+                  "gain_db": -30.158468862875175,
+                  "hz": 5000.0,
+                  "phase_deg": -84.33239662451564
+                }
+              ],
+              "dc_v": 1.5715858579389446
+            },
+            "SCALE_B": {
+              "ac": [
+                {
+                  "gain_db": -12.358374779935687,
+                  "hz": 50.0,
+                  "phase_deg": -18.78167029328228
+                },
+                {
+                  "gain_db": -15.550306892824873,
+                  "hz": 200.0,
+                  "phase_deg": -63.10293272368223
+                },
+                {
+                  "gain_db": -58.259920180826555,
+                  "hz": 5000.0,
+                  "phase_deg": -170.6057381081907
+                }
+              ],
+              "dc_v": 1.247187379799753
+            }
+          },
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "7f98ab40fc4b451e09ad84bb3bb48a836e7f972b75312981cafd7d24d7ad4a9d",
+      "rev": 0,
+      "status": "details",
+      "us": 79
+    }
+  },
+  {
+    "id": 8,
+    "kind": "model",
+    "op": "review_move",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "expected": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+          "op": "review_move",
+          "step": {
+            "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+            "changes": [
+              {
+                "op": "bind",
+                "id": "U1",
+                "port": "5",
+                "net": "FILT_B"
+              },
+              {
+                "op": "bind",
+                "id": "C2",
+                "port": "1",
+                "net": "FILT_B"
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "R7",
+                  "mpn": "CRCW08058K06FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "FILT_B"
+                  }
+                }
+              },
+              {
+                "op": "add",
+                "instance": {
+                  "id": "C4",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "BUF_B"
+                  }
+                }
+              },
+              {
+                "op": "constrain",
+                "electrical": {
+                  "outputs": {
+                    "SCALE_A": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.52,
+                        1.66
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -10.7,
+                            -9.5
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -34,
+                            -27
+                          ]
+                        }
+                      ]
+                    },
+                    "SCALE_B": {
+                      "load_ohm": 100000,
+                      "dc_v": [
+                        1.15,
+                        1.28
+                      ],
+                      "ac": [
+                        {
+                          "hz": 50,
+                          "gain_db": [
+                            -13.2,
+                            -11.6
+                          ]
+                        },
+                        {
+                          "hz": 200,
+                          "gain_db": [
+                            -18,
+                            -14
+                          ]
+                        },
+                        {
+                          "hz": 5000,
+                          "gain_db": [
+                            -64,
+                            -55
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "keep_placement": true
+          }
+        }
+      }
+    },
+    "seconds": 0.33053739997558296,
+    "error": false,
+    "request": {
+      "bytes": 939,
+      "tokens": 393,
+      "sha256": "cb713270f6b19dbb5eca0799dc104e5fdbfe5e4377e6c0c0d4a07d56873837ce"
+    },
+    "reply": {
+      "bytes": 1499,
+      "tokens": 540,
+      "sha256": "99396549cbb65850695b88f24c095e998f684af5c317e0cd906306af420a16ff"
+    },
+    "input": {
+      "bytes": 882,
+      "tokens": 373,
+      "sha256": "32063ec3b0dfd4206b0b69b0f2535ac39da7900bbb4fbbda1f4a3d247a8087ad"
+    },
+    "output": {
+      "bytes": 1273,
+      "tokens": 500,
+      "sha256": "e6474864ed09800ed2dbf6aae9c9293755896f8a27dbe4abd7a0b0bfa9ba93ed"
+    },
+    "cpu_s": 0.328125,
+    "rss_after": 19025920,
+    "peak_rss_session": 19464192,
+    "result": {
+      "committed": true,
+      "delivery": "review_only",
+      "depth": 1,
+      "elapsed_us": 330256,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "head": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "more": {
+        "op": "review_read",
+        "report_sha256": "4100581b715f5d7c2e92c0b64cc3539a37ebee17df3bd6d7f495ba551ff6d206",
+        "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+      },
+      "next": {
+        "op": "review_undo",
+        "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+      },
+      "ok": true,
+      "preview_reused": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "e0e75cc47a96b88fe4313c90cbb0b5263371cf38e51c50ee13231d55d297db16",
+      "recompiled": true,
+      "rev": 0,
+      "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+      "risk": "application_unverified",
+      "status": "updated",
+      "transfer": {
+        "corners": {
+          "vertices": 2048
+        },
+        "dc_p70": {
+          "count": 7,
+          "dc_w": 0.0013726411506590137,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 3,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac_points": 3,
+            "dc_v": 1.247187379799753
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 330261
+    }
+  },
+  {
+    "id": 30,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "4100581b715f5d7c2e92c0b64cc3539a37ebee17df3bd6d7f495ba551ff6d206",
+          "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+        }
+      }
+    },
+    "seconds": 0.00030499999411404133,
+    "error": false,
+    "request": {
+      "bytes": 294,
+      "tokens": 128,
+      "sha256": "9b47f624694a90042c5f214859417bb5f00e05de38fd5590a2be7ba8347268d3"
+    },
+    "reply": {
+      "bytes": 2931,
+      "tokens": 1148,
+      "sha256": "bd1927cbff99af9183b33b6c70c909e7fcc80cb97f282ddaa63c77f3b549e4dc"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 109,
+      "sha256": "dbda7f1b4a474481868b32cfbbca44c7ccf0140973400c6f2570828273219b2e"
+    },
+    "output": {
+      "bytes": 2646,
+      "tokens": 1096,
+      "sha256": "c0e960b692e5469768ca6368c37ca0ce370c979b829f61dd16073461b352dbc3"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 19263488,
+    "peak_rss_session": 19464192,
+    "result": {
+      "elapsed_us": 44,
+      "head": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+      "ok": true,
+      "report": {
+        "board": "0a904fa9129343e0a56225026bf57d12c8754c47e51e79d9d7482865156eb46f",
+        "committed": true,
+        "depth": 1,
+        "design_sha256": "e55fceacee2568c1603f5fc0c7de4f1e33c58c37bff890be4f4a8d10cb198085",
+        "engine": "module_assembly",
+        "head": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "41326701fe3bb4bc664954aa9c676ce5886f1abdbd472d9ced65495db97c2da7",
+        "measured": false,
+        "next": {
+          "op": "review_undo",
+          "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+        },
+        "ok": true,
+        "preview_reused": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "e0e75cc47a96b88fe4313c90cbb0b5263371cf38e51c50ee13231d55d297db16",
+        "recompiled": true,
+        "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+        "schematic_sha256": "f67bf5a050571bfe06366f9f3f7a9dab2c266ebc93dc9348839b8d761a6db73d",
+        "scope": "Module declaration recompiled with the project budget. Replay ordered changes from the original request. Independent review required.",
+        "source_key": "78bd1a8d85361b3fbc04c5897708bb73aed08c3a18820989460734591c61a3b1",
+        "status": "updated",
+        "transfer": {
+          "corners": {
+            "dc_interval": true,
+            "outputs": {
+              "SCALE_A": {
+                "dc_v": [
+                  1.5500878718995932,
+                  1.5932420657497959
+                ],
+                "gain_db": [
+                  [
+                    -10.22487182184372,
+                    -9.969496339748382
+                  ],
+                  [
+                    -31.066538473325274,
+                    -29.164709538884928
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -10.229952325423795,
+                    -9.96439145860821
+                  ],
+                  [
+                    -31.06787136766802,
+                    -29.163388219070917
+                  ]
+                ]
+              },
+              "SCALE_B": {
+                "dc_v": [
+                  1.2285226387864197,
+                  1.2660387206969304
+                ],
+                "gain_db": [
+                  [
+                    -12.590448687844209,
+                    -12.139445788654402
+                  ],
+                  [
+                    -16.401454951474395,
+                    -14.681495499984402
+                  ],
+                  [
+                    -60.07698686922522,
+                    -56.27082052137954
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -12.59084316148626,
+                    -12.139033656776403
+                  ],
+                  [
+                    -16.407132563616116,
+                    -14.675811175695383
+                  ],
+                  [
+                    -60.07745244001354,
+                    -56.27036083092857
+                  ]
+                ]
+              }
+            },
+            "vertices": 2048
+          },
+          "dc_p70": {
+            "count": 7,
+            "dc_w": 0.0013726411506590137,
+            "limit_w": 0.125,
+            "limiting": "R4",
+            "mode": "standard"
+          },
+          "fixture_solves": {
+            "ac": 3,
+            "dc": 1
+          },
+          "outputs": {
+            "SCALE_A": {
+              "ac": [
+                {
+                  "gain_db": -10.09644261203238,
+                  "hz": 50.0,
+                  "phase_deg": -5.750623827521301
+                },
+                {
+                  "gain_db": -30.158468862875175,
+                  "hz": 5000.0,
+                  "phase_deg": -84.33239662451564
+                }
+              ],
+              "dc_v": 1.5715858579389446
+            },
+            "SCALE_B": {
+              "ac": [
+                {
+                  "gain_db": -12.358374779935687,
+                  "hz": 50.0,
+                  "phase_deg": -18.78167029328228
+                },
+                {
+                  "gain_db": -15.550306892824873,
+                  "hz": 200.0,
+                  "phase_deg": -63.10293272368223
+                },
+                {
+                  "gain_db": -58.259920180826555,
+                  "hz": 5000.0,
+                  "phase_deg": -170.6057381081907
+                }
+              ],
+              "dc_v": 1.247187379799753
+            }
+          },
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "4100581b715f5d7c2e92c0b64cc3539a37ebee17df3bd6d7f495ba551ff6d206",
+      "rev": 0,
+      "status": "details",
+      "us": 53
+    }
+  },
+  {
+    "id": 31,
+    "kind": "model",
+    "op": "review_undo",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_undo",
+          "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+        }
+      }
+    },
+    "seconds": 0.0014168999623507261,
+    "error": false,
+    "request": {
+      "bytes": 211,
+      "tokens": 85,
+      "sha256": "fa9c4b3f9f163cd1e6403c7443098479f1849d16b4fbc5b0c3f2065dd27b87e0"
+    },
+    "reply": {
+      "bytes": 1239,
+      "tokens": 416,
+      "sha256": "108d9af19ca636300e2dd994f753e166c14d3466d0ddf4c2fd54cf8a0348db63"
+    },
+    "input": {
+      "bytes": 153,
+      "tokens": 66,
+      "sha256": "5ca0f9b216fcecebd28b3df352f354a143400977f530e5328bdb4bcd24a39e55"
+    },
+    "output": {
+      "bytes": 1032,
+      "tokens": 377,
+      "sha256": "506719398bc1ed9c13d549c87cd7ae87e22b046fb09fab88f1f316890c9ba160"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 16859136,
+    "peak_rss_session": 19464192,
+    "result": {
+      "delivery": "review_only",
+      "depth": 0,
+      "elapsed_us": 1257,
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "next": {
+        "op": "review_read",
+        "report_sha256": "ec055e68de12ae264f00a7a8af3da144db9b3bbaa46c47654573a3f04948413a",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+      },
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+      "rev": 0,
+      "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "risk": "application_unverified",
+      "status": "restored",
+      "transfer": {
+        "corners": {
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.001372641150659014,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac_points": 2,
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac_points": 2,
+            "dc_v": 1.2471873797997535
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 1263
+    }
+  },
+  {
+    "id": 53,
+    "kind": "audit",
+    "op": "review_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_read",
+          "report_sha256": "ec055e68de12ae264f00a7a8af3da144db9b3bbaa46c47654573a3f04948413a",
+          "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+        }
+      }
+    },
+    "seconds": 0.00016200001118704677,
+    "error": false,
+    "request": {
+      "bytes": 294,
+      "tokens": 121,
+      "sha256": "3266222fe1f8265af8e410a4e2631b8a32b860e63d15c7501456044003249827"
+    },
+    "reply": {
+      "bytes": 2486,
+      "tokens": 954,
+      "sha256": "3bf139ce88ad5c9083fb6b466ce200fca16d5fc32de7cc8c75cc4b93679c5af1"
+    },
+    "input": {
+      "bytes": 236,
+      "tokens": 102,
+      "sha256": "992bf73f9eb8a9e623449f153b457f894c62311b07054307e14b6e0f9985f52b"
+    },
+    "output": {
+      "bytes": 2227,
+      "tokens": 904,
+      "sha256": "be43b33515763b462e4d936d6085ae0d6e82adef203100c76e2af6da710cb5cc"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 17293312,
+    "peak_rss_session": 19464192,
+    "result": {
+      "elapsed_us": 18,
+      "head": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "ok": true,
+      "report": {
+        "board": "86c138d81c0a888cc6d005ef1c9947217817991b7a4f5b0b2f19d7c1b4dc17dc",
+        "depth": 0,
+        "design_sha256": "0365517f7365de31d4c4aa39c2d639025c8451df64a893557129e86fa7ca83cc",
+        "engine": "module_assembly",
+        "independent_review": "UNKNOWN",
+        "manifest_sha256": "6edc27658463e82237a53d520231b37b9be7753464a2926d0d576f1dcfa86162",
+        "measured": false,
+        "ok": true,
+        "production": false,
+        "qualified": false,
+        "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+        "schematic_sha256": "28eade442891470edb6bdca5642d9a159bc598a17a975427a24f7c24ab7636c8",
+        "scope": "Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required.",
+        "source_key": "a40c902d00ff49e97eea82aa336a32a726e8b3e94483dcef0ddb244c539a1513",
+        "status": "restored",
+        "transfer": {
+          "corners": {
+            "dc_interval": true,
+            "outputs": {
+              "SCALE_A": {
+                "dc_v": [
+                  1.5500878718995932,
+                  1.5932420657497959
+                ],
+                "gain_db": [
+                  [
+                    -10.224829694838855,
+                    -9.969532718523396
+                  ],
+                  [
+                    -31.066528715241173,
+                    -29.164720693767748
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -10.22508337670329,
+                    -9.969267858206463
+                  ],
+                  [
+                    -31.06727689233434,
+                    -29.163979816305506
+                  ]
+                ]
+              },
+              "SCALE_B": {
+                "dc_v": [
+                  1.2285226387864199,
+                  1.2660387206969304
+                ],
+                "gain_db": [
+                  [
+                    -12.224914227822941,
+                    -11.953142326722359
+                  ],
+                  [
+                    -31.087522758405758,
+                    -29.195043669825658
+                  ]
+                ],
+                "interval_gain_db": [
+                  [
+                    -12.225308701048478,
+                    -11.952730194524236
+                  ],
+                  [
+                    -31.087988329194083,
+                    -29.19458397937483
+                  ]
+                ]
+              }
+            },
+            "vertices": 512
+          },
+          "dc_p70": {
+            "count": 6,
+            "dc_w": 0.001372641150659014,
+            "limit_w": 0.125,
+            "limiting": "R4",
+            "mode": "standard"
+          },
+          "fixture_solves": {
+            "ac": 2,
+            "dc": 1
+          },
+          "outputs": {
+            "SCALE_A": {
+              "ac": [
+                {
+                  "gain_db": -10.096442608704088,
+                  "hz": 50.0,
+                  "phase_deg": -5.7506237766386645
+                },
+                {
+                  "gain_db": -30.158468863384922,
+                  "hz": 5000.0,
+                  "phase_deg": -84.33239662551453
+                }
+              ],
+              "dc_v": 1.5715858579389446
+            },
+            "SCALE_B": {
+              "ac": [
+                {
+                  "gain_db": -12.088480837507404,
+                  "hz": 50.0,
+                  "phase_deg": -4.572287999682348
+                },
+                {
+                  "gain_db": -30.183453090887504,
+                  "hz": 5000.0,
+                  "phase_deg": -82.86734092560646
+                }
+              ],
+              "dc_v": 1.2471873797997535
+            }
+          },
+          "rating_conflicts": 0,
+          "status": "conditional"
+        }
+      },
+      "report_sha256": "ec055e68de12ae264f00a7a8af3da144db9b3bbaa46c47654573a3f04948413a",
+      "rev": 0,
+      "status": "details",
+      "us": 23
+    }
+  }
+]

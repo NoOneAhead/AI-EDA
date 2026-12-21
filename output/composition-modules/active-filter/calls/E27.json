@@ -1,0 +1,760 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              50,
+              34
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Power",
+                "module": "inlet",
+                "requires": "2.0.0",
+                "params": {
+                  "supply": "source(3.3V)"
+                },
+                "bind": {
+                  "VIN": "VCC",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "Stimulus",
+                "mpn": "TSW-102-07-G-D",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "GND",
+                  "3": "GND",
+                  "4": "GND"
+                }
+              },
+              {
+                "id": "Outputs",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "SCALE_A",
+                  "Q": "SCALE_B",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "U1",
+                "mpn": "TLV9002IDR",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "BUF_A",
+                  "3": "DIV_A",
+                  "4": "GND",
+                  "5": "DIV_B",
+                  "6": "BUF_B",
+                  "7": "BUF_B",
+                  "8": "VCC"
+                }
+              },
+              {
+                "id": "C3",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "VCC",
+                  "2": "GND"
+                },
+                "bypass": "U1.8"
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_A"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW08054K70FKEA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_A",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R3",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_A",
+                  "2": "SCALE_A"
+                }
+              },
+              {
+                "id": "R4",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "DIV_B"
+                }
+              },
+              {
+                "id": "R5",
+                "mpn": "CRCW08053K40FKEA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C2",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "DIV_B",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "R6",
+                "mpn": "CRCW08051K00FKEA",
+                "bind": {
+                  "1": "BUF_B",
+                  "2": "SCALE_B"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "tolerance": "interval",
+              "outputs": {
+                "SCALE_A": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.52,
+                    1.66
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -10.7,
+                        -9.5
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                },
+                "SCALE_B": {
+                  "load_ohm": 100000,
+                  "dc_v": [
+                    1.15,
+                    1.28
+                  ],
+                  "ac": [
+                    {
+                      "hz": 50,
+                      "gain_db": [
+                        -12.9,
+                        -11.6
+                      ]
+                    },
+                    {
+                      "hz": 5000,
+                      "gain_db": [
+                        -34,
+                        -27
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.32581870001740754,
+    "error": false,
+    "request": {
+      "bytes": 2213,
+      "tokens": 861,
+      "sha256": "eef86599a0a6a2f69749542bbd55b4f8850fc6d836e70b70d85bf5a42d41fbea"
+    },
+    "reply": {
+      "bytes": 2933,
+      "tokens": 1061,
+      "sha256": "0a34f1abc49e4b05866379aa6d0cf23a1a305d5bae051d3e6f2d2c673d7b0d59"
+    },
+    "input": {
+      "bytes": 2156,
+      "tokens": 842,
+      "sha256": "4a5dd731fffe762168fe13e80cd63452e7edb31010c74f9753d539a68be7f6b4"
+    },
+    "output": {
+      "bytes": 2607,
+      "tokens": 1000,
+      "sha256": "4995ee977091ebe9bd9ce9cf869f3ccc3bc899d454a2fe337d941b17fe41a316"
+    },
+    "cpu_s": 0.328125,
+    "rss_after": 12783616,
+    "peak_rss_session": 15929344,
+    "result": {
+      "artifacts": [
+        "design.json",
+        "schematic.json",
+        "assembly.svg",
+        "cam/BOM.csv",
+        "cam/placement.csv",
+        "cam/manifest.json"
+      ],
+      "board": "86c138d81c0a888cc6d005ef1c9947217817991b7a4f5b0b2f19d7c1b4dc17dc",
+      "cam_files": 12,
+      "elapsed_us": 324941,
+      "engine": "module_assembly",
+      "evidence": {
+        "index": "receipt.json",
+        "read": {
+          "file": "receipt.json",
+          "op": "project_read",
+          "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+          "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+        },
+        "review": "review.json",
+        "stored": true
+      },
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": 9,
+      "next": {
+        "file": "receipt.json",
+        "op": "project_read",
+        "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+        "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96"
+      },
+      "ok": true,
+      "pages": 1,
+      "previous": 0,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+      "rev": 0,
+      "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "risk": "application_unverified",
+      "sheet_held": false,
+      "source_key": "a40c902d00ff49e97eea82aa336a32a726e8b3e94483dcef0ddb244c539a1513",
+      "status": "review_only",
+      "stock": {
+        "copper_um": [
+          35,
+          35
+        ],
+        "supplier_verified": false
+      },
+      "surface_estimate": {
+        "held": 0,
+        "repairs": 3
+      },
+      "terminals": 38,
+      "transfer": {
+        "corners": {
+          "dc_interval": true,
+          "outputs": {
+            "SCALE_A": {
+              "dc_v": [
+                1.5500878718995932,
+                1.5932420657497959
+              ],
+              "gain_db": [
+                [
+                  -10.224829694838855,
+                  -9.969532718523396
+                ],
+                [
+                  -31.066528715241173,
+                  -29.164720693767748
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -10.22508337670329,
+                  -9.969267858206463
+                ],
+                [
+                  -31.06727689233434,
+                  -29.163979816305506
+                ]
+              ]
+            },
+            "SCALE_B": {
+              "dc_v": [
+                1.2285226387864199,
+                1.2660387206969304
+              ],
+              "gain_db": [
+                [
+                  -12.224914227822941,
+                  -11.953142326722359
+                ],
+                [
+                  -31.087522758405758,
+                  -29.195043669825658
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -12.225308701048478,
+                  -11.952730194524236
+                ],
+                [
+                  -31.087988329194083,
+                  -29.19458397937483
+                ]
+              ]
+            }
+          },
+          "vertices": 512
+        },
+        "dc_p70": {
+          "count": 6,
+          "dc_w": 0.001372641150659014,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 2,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac": [
+              {
+                "gain_db": -10.096442608704088,
+                "hz": 50.0,
+                "phase_deg": -5.7506237766386645
+              },
+              {
+                "gain_db": -30.158468863384922,
+                "hz": 5000.0,
+                "phase_deg": -84.33239662551453
+              }
+            ],
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac": [
+              {
+                "gain_db": -12.088480837507404,
+                "hz": 50.0,
+                "phase_deg": -4.572287999682348
+              },
+              {
+                "gain_db": -30.183453090887504,
+                "hz": 5000.0,
+                "phase_deg": -82.86734092560646
+              }
+            ],
+            "dc_v": 1.2471873797997535
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 325381,
+      "written": false
+    }
+  },
+  {
+    "id": 4,
+    "kind": "model",
+    "op": "project_read",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "project_read",
+          "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+          "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+          "select": {
+            "parts": [
+              "Power_J1",
+              "Stimulus",
+              "Outputs_J",
+              "U1",
+              "C3",
+              "R2",
+              "R5"
+            ],
+            "nets": [
+              "VCC",
+              "INPUT",
+              "DIV_A",
+              "DIV_B",
+              "BUF_A",
+              "BUF_B",
+              "SCALE_A",
+              "SCALE_B"
+            ],
+            "files": [
+              "cam/BOM.csv",
+              "cam/placement.csv",
+              "design.json",
+              "schematic.json",
+              "cam/manifest.json"
+            ]
+          }
+        }
+      }
+    },
+    "seconds": 0.001669999968726188,
+    "error": false,
+    "request": {
+      "bytes": 540,
+      "tokens": 206,
+      "sha256": "5b48564c4d96a0f6632ba11a101daa7e08b5ff7a1bb8e84d2a4b942c8284eff1"
+    },
+    "reply": {
+      "bytes": 3816,
+      "tokens": 1441,
+      "sha256": "11bdabd87fa960cf8aff184b43c2d873d332d5003cf8240f66ad83c1548755a8"
+    },
+    "input": {
+      "bytes": 483,
+      "tokens": 186,
+      "sha256": "ceb07c85122f3bb1a07a4abff857b75f6d2e45c993c45faf6cfebdd00da18abb"
+    },
+    "output": {
+      "bytes": 3216,
+      "tokens": 1334,
+      "sha256": "8bd1c2d310ee6039f777bc4062c9520eaffd8d139f7d72d2f54687329281ffeb"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 12783616,
+    "peak_rss_session": 15929344,
+    "result": {
+      "board": "86c138d81c0a888cc6d005ef1c9947217817991b7a4f5b0b2f19d7c1b4dc17dc",
+      "engine": "module_assembly",
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "files": {
+        "cam/BOM.csv": "ec82346650f5d067421665c33e9b42f24043221fc728c5f30e7a8ba862b2c2d3",
+        "cam/manifest.json": "6edc27658463e82237a53d520231b37b9be7753464a2926d0d576f1dcfa86162",
+        "cam/placement.csv": "9a3dd9c1689ddf1c2d9250d2c03b338a4492edc8f606972aeab901e7ceadb496",
+        "design.json": "0365517f7365de31d4c4aa39c2d639025c8451df64a893557129e86fa7ca83cc",
+        "schematic.json": "0838f35ef159160b81a4da24e2d634cc07321bb10eb819b58fe73bc2ff5d324b"
+      },
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": {
+        "BUF_A": {
+          "omitted": 0,
+          "segments": 2,
+          "terminals": [
+            "R3.1",
+            "U1.1",
+            "U1.2"
+          ],
+          "vias": 0
+        },
+        "BUF_B": {
+          "omitted": 0,
+          "segments": 4,
+          "terminals": [
+            "R6.1",
+            "U1.6",
+            "U1.7"
+          ],
+          "vias": 0
+        },
+        "DIV_A": {
+          "omitted": 0,
+          "segments": 16,
+          "terminals": [
+            "C1.1",
+            "R1.2",
+            "R2.1",
+            "U1.3"
+          ],
+          "vias": 2
+        },
+        "DIV_B": {
+          "omitted": 0,
+          "segments": 18,
+          "terminals": [
+            "C2.1",
+            "R4.2",
+            "R5.1",
+            "U1.5"
+          ],
+          "vias": 0
+        },
+        "INPUT": {
+          "omitted": 0,
+          "segments": 5,
+          "terminals": [
+            "R1.1",
+            "R4.1",
+            "Stimulus.1"
+          ],
+          "vias": 0
+        },
+        "SCALE_A": {
+          "omitted": 0,
+          "segments": 4,
+          "terminals": [
+            "Outputs_J.1",
+            "R3.2"
+          ],
+          "vias": 0
+        },
+        "SCALE_B": {
+          "omitted": 0,
+          "segments": 3,
+          "terminals": [
+            "Outputs_J.2",
+            "R6.2"
+          ],
+          "vias": 0
+        },
+        "VCC": {
+          "omitted": 0,
+          "segments": 13,
+          "terminals": [
+            "C3.1",
+            "Power_J1.1",
+            "U1.8"
+          ],
+          "vias": 2
+        }
+      },
+      "ok": true,
+      "parts": {
+        "C3": {
+          "at_um": [
+            39550,
+            7820
+          ],
+          "bind": {
+            "1": "VCC",
+            "2": "GND"
+          },
+          "bottom": false,
+          "mpn": "C2012X7R2A104K125AA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "C0805",
+          "rot": 180
+        },
+        "Outputs_J": {
+          "at_um": [
+            5400,
+            6790
+          ],
+          "bind": {
+            "1": "SCALE_A",
+            "2": "SCALE_B",
+            "3": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 270
+        },
+        "Power_J1": {
+          "at_um": [
+            44600,
+            4550
+          ],
+          "bind": {
+            "1": "VCC",
+            "2": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [
+            "3"
+          ],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 270
+        },
+        "R2": {
+          "at_um": [
+            31075,
+            4495
+          ],
+          "bind": {
+            "1": "DIV_A",
+            "2": "GND"
+          },
+          "bottom": false,
+          "mpn": "CRCW08054K70FKEA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "0805",
+          "rot": 90
+        },
+        "R5": {
+          "at_um": [
+            32700,
+            7020
+          ],
+          "bind": {
+            "1": "DIV_B",
+            "2": "GND"
+          },
+          "bottom": false,
+          "indexed": {
+            "layout": "conditional",
+            "manufacturing": "conditional",
+            "revision": "eec38c091dc747107aa9c7b531de0fcd20bd72defd7c91daff559611d297804d"
+          },
+          "mpn": "CRCW08053K40FKEA",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "R0805",
+          "rot": 180
+        },
+        "Stimulus": {
+          "at_um": [
+            25000,
+            4250
+          ],
+          "bind": {
+            "1": "INPUT",
+            "2": "GND",
+            "3": "GND",
+            "4": "GND"
+          },
+          "bottom": false,
+          "mpn": "TSW-102-07-G-D",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "TSW2x2",
+          "rot": 180
+        },
+        "U1": {
+          "at_um": [
+            37850,
+            3915
+          ],
+          "bind": {
+            "1": "BUF_A",
+            "2": "BUF_A",
+            "3": "DIV_A",
+            "4": "GND",
+            "5": "DIV_B",
+            "6": "BUF_B",
+            "7": "BUF_B",
+            "8": "VCC"
+          },
+          "bottom": false,
+          "mpn": "TLV9002IDR",
+          "nc": [],
+          "nc_omitted": 0,
+          "omitted": 0,
+          "package": "D0008A",
+          "rot": 0
+        }
+      },
+      "production": false,
+      "project_status": "review_only",
+      "qualified": false,
+      "receipt_sha256": "422bf698c81e2f59fe6f043a3ef1d64f51db4360bd9c50812e2a4b89be5b255b",
+      "rev": 0,
+      "revision": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+      "status": "selection",
+      "summary": {
+        "cam_files": 12,
+        "copper_um": [
+          35,
+          35
+        ],
+        "nets": 9,
+        "open": 0,
+        "pages": 1,
+        "parts": 13,
+        "sheet_held": false,
+        "size_um": [
+          50000,
+          34000
+        ],
+        "terminals": 38
+      },
+      "us": 1413,
+      "written": false
+    }
+  }
+]

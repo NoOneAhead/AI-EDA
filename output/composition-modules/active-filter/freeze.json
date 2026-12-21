@@ -1,0 +1,48 @@
+{
+  "programs": {
+    "early": {
+      "atlas_base": "e884bcaf83ef0a878e9104cc27ee850d4e6dd82d",
+      "atlas_py": "3020628733151b0ebc0303ccc628c8afa2f56de31d1b0e8bb84a45e1929b398c",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "basis": "Digest of the working tree used for the observed pin partition, before the commit."
+    },
+    "reference": {
+      "atlas_base": "e884bcaf83ef0a878e9104cc27ee850d4e6dd82d",
+      "atlas_py": "ae8d8f0ae7b93bddcad3a836903dd9abb483ff18b7952eebe922716474d7d9f1",
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "basis": "Final Python sources as loaded including the single-sheet and hierarchy checks."
+    },
+    "pre": {
+      "executable": "7a7707a15fa24f8ad4d605d6abf87a85a2c399ab9684ece4a192cd0eee528aba",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "component_index": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6"
+    },
+    "fixed": {
+      "executable": "d45d26c1efa5495bcf4d34bb96e6c127f28f26b3126f83306308155ccf612ad7",
+      "library_json": "ca567acfc4eb14f27deec341d498c780a5474ff38925e9605f0ce2f1804a82b0",
+      "library_files": 354,
+      "recorder": "6321a9dc295429206a96468a192ec05124ef3890f18b764a06a37056adce5eef",
+      "component_index": "8a556e6a448eb2413ff28724e00347953d034de6432888a41f1e2c4e725f05c6"
+    }
+  },
+  "sessions": {
+    "K8": "early",
+    "K9": "reference",
+    "E25": "pre",
+    "E26": "pre",
+    "E27": "pre",
+    "E28": "pre",
+    "R7": "pre",
+    "E29": "pre",
+    "E30": "fixed",
+    "E31": "fixed",
+    "E32": "fixed",
+    "R8": "fixed"
+  },
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  }
+}

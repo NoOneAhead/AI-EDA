@@ -21,6 +21,7 @@ pub struct Device {
     pub bypass: Vec<Decoupling>,
     pub raw: Value,
     pub digest: String,
+    pub indexed: bool,
 }
 pub(crate) fn root() -> Res<PathBuf> {
     if let Some(p) = env::var_os("AIEDA_LIBRARY") {
@@ -236,6 +237,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         bypass,
         raw,
         digest: hash,
+        indexed: projected,
     }))
 }
 pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {

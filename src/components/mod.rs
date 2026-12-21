@@ -109,7 +109,7 @@ pub(crate) fn contract(mpn: &str, digest: &str) -> V {
 fn sealed_digest(file: &std::path::Path) -> Res<String> {
     use sha2::{Digest, Sha256};
     let mut d = Sha256::new();
-    std::io::copy(&mut fs::File::open(&file).map_err(db_err)?, &mut d).map_err(db_err)?;
+    std::io::copy(&mut fs::File::open(file).map_err(db_err)?, &mut d).map_err(db_err)?;
     let h = format!("{:x}", d.finalize());
     if h != fs::read_to_string(file.with_extension("sha256"))
         .map_err(db_err)?

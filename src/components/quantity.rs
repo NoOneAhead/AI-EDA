@@ -27,6 +27,26 @@ fn split(s: &str) -> Res<(f64, &str)> {
 }
 fn convert(s: &str) -> Res<(f64, String)> {
     let (v, unit) = split(s)?;
+    if matches!(unit, "kOhm" | "MOhm") {
+        // Scale the original decimal literal before rounding to binary64.
+        let digits = s
+            .trim()
+            .strip_suffix(unit)
+            .ok_or("E_UNIT number")?
+            .trim_end();
+        let (mantissa, exp) = digits.split_once(['e', 'E']).unwrap_or((digits, "0"));
+        let exp = exp
+            .parse::<i32>()
+            .ok()
+            .and_then(|e| e.checked_add(if unit == "kOhm" { 3 } else { 6 }))
+            .ok_or("E_UNIT number")?;
+        let exact = format!("{mantissa}e{exp}")
+            .parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite())
+            .ok_or("E_UNIT number")?;
+        return Ok((exact, "Ohm".into()));
+    }
     let (factor, name) = match unit {
         "°C" | "degC" | "Celsius" => return Ok((v + 273.15, "K".into())),
         "%" => (1e-2, "ratio"),

@@ -1,0 +1,498 @@
+[
+  {
+    "id": 3,
+    "kind": "cold",
+    "op": "review_replay",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "review_replay",
+          "package": {
+            "op": "hardware_project",
+            "brief": {
+              "op": "hardware_brief",
+              "stage": "review",
+              "layers": 2,
+              "size_mm": [
+                50,
+                34
+              ],
+              "copper_um": [
+                35,
+                35
+              ],
+              "instances": [
+                {
+                  "id": "Power",
+                  "module": "inlet",
+                  "requires": "2.0.0",
+                  "params": {
+                    "supply": "source(3.3V)"
+                  },
+                  "bind": {
+                    "VIN": "VCC",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "Stimulus",
+                  "mpn": "TSW-102-07-G-D",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "GND",
+                    "3": "GND",
+                    "4": "GND"
+                  }
+                },
+                {
+                  "id": "Outputs",
+                  "module": "header",
+                  "requires": "1.0.0",
+                  "bind": {
+                    "P": "SCALE_A",
+                    "Q": "SCALE_B",
+                    "GND": "GND"
+                  }
+                },
+                {
+                  "id": "U1",
+                  "mpn": "TLV9002IDR",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "BUF_A",
+                    "3": "DIV_A",
+                    "4": "GND",
+                    "5": "DIV_B",
+                    "6": "BUF_B",
+                    "7": "BUF_B",
+                    "8": "VCC"
+                  }
+                },
+                {
+                  "id": "C3",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "VCC",
+                    "2": "GND"
+                  },
+                  "bypass": "U1.8"
+                },
+                {
+                  "id": "R1",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_A"
+                  }
+                },
+                {
+                  "id": "R2",
+                  "mpn": "CRCW08054K70FKEA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C1",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_A",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R3",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_A",
+                    "2": "SCALE_A"
+                  }
+                },
+                {
+                  "id": "R4",
+                  "mpn": "CRCW080510K0FKEA",
+                  "bind": {
+                    "1": "INPUT",
+                    "2": "DIV_B"
+                  }
+                },
+                {
+                  "id": "R5",
+                  "mpn": "CRCW08053K40FKEA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "C2",
+                  "mpn": "C2012X7R2A104K125AA",
+                  "bind": {
+                    "1": "DIV_B",
+                    "2": "GND"
+                  }
+                },
+                {
+                  "id": "R6",
+                  "mpn": "CRCW08051K00FKEA",
+                  "bind": {
+                    "1": "BUF_B",
+                    "2": "SCALE_B"
+                  }
+                }
+              ],
+              "electrical": {
+                "input": "INPUT",
+                "source_ohm": 50,
+                "bias_v": 5,
+                "tolerance": "interval",
+                "outputs": {
+                  "SCALE_A": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.52,
+                      1.66
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -10.7,
+                          -9.5
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  },
+                  "SCALE_B": {
+                    "load_ohm": 100000,
+                    "dc_v": [
+                      1.15,
+                      1.28
+                    ],
+                    "ac": [
+                      {
+                        "hz": 50,
+                        "gain_db": [
+                          -12.9,
+                          -11.6
+                        ]
+                      },
+                      {
+                        "hz": 5000,
+                        "gain_db": [
+                          -34,
+                          -27
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "common": {
+              "ambient_c": [
+                0,
+                45
+              ],
+              "outline": "rect",
+              "solder_mask": "both",
+              "finish": "ENIG",
+              "max_temperature_rise_c": 30,
+              "minimum_trace_gap_mm": [
+                0.15,
+                0.15
+              ],
+              "min_finished_via_mm": 0.25,
+              "dc_path_drop_fraction_max": 0.03,
+              "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+              "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+              "budget": {
+                "time_s": 1800,
+                "rss_mib": 8192,
+                "logical_cpus": 8,
+                "manual_edits": 0
+              }
+            }
+          },
+          "moves": [
+            {
+              "from": "363f55a7f8cd29b03ab40e96db91e3415bff53b3f73b8308d04e52339879ca96",
+              "changes": [
+                {
+                  "op": "bind",
+                  "id": "U1",
+                  "port": "5",
+                  "net": "FILT_B"
+                },
+                {
+                  "op": "bind",
+                  "id": "C2",
+                  "port": "1",
+                  "net": "FILT_B"
+                },
+                {
+                  "op": "add",
+                  "instance": {
+                    "id": "R7",
+                    "mpn": "CRCW08058K06FKEA",
+                    "bind": {
+                      "1": "DIV_B",
+                      "2": "FILT_B"
+                    }
+                  }
+                },
+                {
+                  "op": "add",
+                  "instance": {
+                    "id": "C4",
+                    "mpn": "C2012X7R2A104K125AA",
+                    "bind": {
+                      "1": "DIV_B",
+                      "2": "BUF_B"
+                    }
+                  }
+                },
+                {
+                  "op": "constrain",
+                  "electrical": {
+                    "outputs": {
+                      "SCALE_A": {
+                        "load_ohm": 100000,
+                        "dc_v": [
+                          1.52,
+                          1.66
+                        ],
+                        "ac": [
+                          {
+                            "hz": 50,
+                            "gain_db": [
+                              -10.7,
+                              -9.5
+                            ]
+                          },
+                          {
+                            "hz": 5000,
+                            "gain_db": [
+                              -34,
+                              -27
+                            ]
+                          }
+                        ]
+                      },
+                      "SCALE_B": {
+                        "load_ohm": 100000,
+                        "dc_v": [
+                          1.15,
+                          1.28
+                        ],
+                        "ac": [
+                          {
+                            "hz": 50,
+                            "gain_db": [
+                              -13.2,
+                              -11.6
+                            ]
+                          },
+                          {
+                            "hz": 200,
+                            "gain_db": [
+                              -18,
+                              -14
+                            ]
+                          },
+                          {
+                            "hz": 5000,
+                            "gain_db": [
+                              -64,
+                              -55
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "keep_placement": true
+            }
+          ],
+          "expected": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0"
+        }
+      }
+    },
+    "seconds": 0.899501700012479,
+    "error": false,
+    "request": {
+      "bytes": 3056,
+      "tokens": 1224,
+      "sha256": "9b7b706499cb79db152c0b145154a5def5460a5935a17853a17b3ba3a1405896"
+    },
+    "reply": {
+      "bytes": 2465,
+      "tokens": 934,
+      "sha256": "5eab2bb966349f2d1a33d70b2c41f8667b1c58615d1679f9c17eb5437061d675"
+    },
+    "input": {
+      "bytes": 2999,
+      "tokens": 1205,
+      "sha256": "d128ae48cdc4f335126954cd482312b2ddb77a41932496d0e3ae5fdc262e3e9b"
+    },
+    "output": {
+      "bytes": 2217,
+      "tokens": 883,
+      "sha256": "f5ed4ad477ab5ef57f494d5f16984397146daef25e6d3ba3831ed771e36fedd0"
+    },
+    "cpu_s": 0.890625,
+    "rss_after": 13762560,
+    "peak_rss_session": 18882560,
+    "result": {
+      "board": "0a904fa9129343e0a56225026bf57d12c8754c47e51e79d9d7482865156eb46f",
+      "depth": 1,
+      "design_sha256": "e55fceacee2568c1603f5fc0c7de4f1e33c58c37bff890be4f4a8d10cb198085",
+      "engine": "module_assembly",
+      "independent_review": "UNKNOWN",
+      "manifest_sha256": "41326701fe3bb4bc664954aa9c676ce5886f1abdbd472d9ced65495db97c2da7",
+      "measured": false,
+      "ok": true,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "e0e75cc47a96b88fe4313c90cbb0b5263371cf38e51c50ee13231d55d297db16",
+      "rev": 0,
+      "revision": "1f1e59e29279e1bec6a6dfc15e2c5e0ded1e2ca09a4afe56af90608eb816d1c0",
+      "schematic_sha256": "f67bf5a050571bfe06366f9f3f7a9dab2c266ebc93dc9348839b8d761a6db73d",
+      "scope": "Module declaration recompiled with the project budget. Replay ordered changes from the original request. Independent review required.",
+      "source_key": "78bd1a8d85361b3fbc04c5897708bb73aed08c3a18820989460734591c61a3b1",
+      "status": "replayed",
+      "transfer": {
+        "corners": {
+          "dc_interval": true,
+          "outputs": {
+            "SCALE_A": {
+              "dc_v": [
+                1.5500878718995932,
+                1.5932420657497959
+              ],
+              "gain_db": [
+                [
+                  -10.22487182184372,
+                  -9.969496339748382
+                ],
+                [
+                  -31.066538473325274,
+                  -29.164709538884928
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -10.229952325423795,
+                  -9.96439145860821
+                ],
+                [
+                  -31.06787136766802,
+                  -29.163388219070917
+                ]
+              ]
+            },
+            "SCALE_B": {
+              "dc_v": [
+                1.2285226387864197,
+                1.2660387206969304
+              ],
+              "gain_db": [
+                [
+                  -12.590448687844209,
+                  -12.139445788654402
+                ],
+                [
+                  -16.401454951474395,
+                  -14.681495499984402
+                ],
+                [
+                  -60.07698686922522,
+                  -56.27082052137954
+                ]
+              ],
+              "interval_gain_db": [
+                [
+                  -12.59084316148626,
+                  -12.139033656776403
+                ],
+                [
+                  -16.407132563616116,
+                  -14.675811175695383
+                ],
+                [
+                  -60.07745244001354,
+                  -56.27036083092857
+                ]
+              ]
+            }
+          },
+          "vertices": 2048
+        },
+        "dc_p70": {
+          "count": 7,
+          "dc_w": 0.0013726411506590137,
+          "limit_w": 0.125,
+          "limiting": "R4",
+          "mode": "standard"
+        },
+        "fixture_solves": {
+          "ac": 3,
+          "dc": 1
+        },
+        "outputs": {
+          "SCALE_A": {
+            "ac": [
+              {
+                "gain_db": -10.09644261203238,
+                "hz": 50.0,
+                "phase_deg": -5.750623827521301
+              },
+              {
+                "gain_db": -30.158468862875175,
+                "hz": 5000.0,
+                "phase_deg": -84.33239662451564
+              }
+            ],
+            "dc_v": 1.5715858579389446
+          },
+          "SCALE_B": {
+            "ac": [
+              {
+                "gain_db": -12.358374779935687,
+                "hz": 50.0,
+                "phase_deg": -18.78167029328228
+              },
+              {
+                "gain_db": -15.550306892824873,
+                "hz": 200.0,
+                "phase_deg": -63.10293272368223
+              },
+              {
+                "gain_db": -58.259920180826555,
+                "hz": 5000.0,
+                "phase_deg": -170.6057381081907
+              }
+            ],
+            "dc_v": 1.247187379799753
+          }
+        },
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 898988,
+      "written": false
+    }
+  }
+]

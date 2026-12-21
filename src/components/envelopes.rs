@@ -6,13 +6,33 @@ use super::*;
 pub(crate) struct Envelopes(Option<(Connection, String)>);
 
 impl Envelopes {
-    pub(crate) fn dimensions(&mut self, device: &Value) -> Res<([i32; 3], Value)> {
+    fn index(&mut self) -> Res<&(Connection, String)> {
         if self.0.is_none() {
             let c = open()?;
             let digest = sealed_digest(&path()?)?;
             self.0 = Some((c, digest));
         }
-        let (c, digest) = self.0.as_ref().unwrap();
+        Ok(self.0.as_ref().unwrap())
+    }
+
+    pub(crate) fn standard_power(
+        &mut self,
+        device: &catalog::Device,
+        model: &Value,
+        part: &Value,
+    ) -> V {
+        let (c, digest) = self.index()?;
+        let card = get(c, &device.mpn)?;
+        let mut raw = device.raw.clone();
+        raw["sha256"] = json!(device.digest);
+        dimensions(&card, &raw)?;
+        let mut proof = power(&card, model, part)?;
+        proof["index_sha256"] = json!(digest);
+        Ok(proof)
+    }
+
+    pub(crate) fn dimensions(&mut self, device: &Value) -> Res<([i32; 3], Value)> {
+        let (c, digest) = self.index()?;
         let id = text(device, "mpn")?;
         let record = get(c, id)?;
         let (size, mut source) = dimensions(&record, device)?;
@@ -86,6 +106,51 @@ fn dimensions(card: &Value, device: &Value) -> Res<([i32; 3], Value)> {
     ))
 }
 
+// Only accept explicit P70 ratings. A nominal power figure or a generic
+// manufacturer limit without an operating condition is not interchangeable.
+fn power(card: &Value, model: &Value, part: &Value) -> V {
+    let invalid = || format!("E_QUALIFICATION component P70 {}", card["mpn"]);
+    let attrs = card["attributes"].as_array().ok_or_else(invalid)?;
+    let document = &card["sources"][0];
+    if card["category"] != "resistor"
+        || card["review"]["proof"]["power"] != true
+        || card["capabilities"]["electrical"]["status"] != "qualified"
+        || card["mpn"] != model["mpn"]
+        || card["digests"]["electrical"] != model["sha256"]
+        || text(model, "sha256")?.len() != 64
+        || document["url"] != model["sources"][0]
+        || part["type"] != "R"
+        || model["parameters"]["nominal"] != card["parameters"]["value"]
+    {
+        return Err(invalid());
+    }
+    for (key, unit, condition) in [
+        ("rated_w", "W", "P70 standard, specified substrate"),
+        ("rated_v", "V", "operating voltage, subject to power limit"),
+    ] {
+        let mut matches = attrs.iter().filter(|a| a["key"] == key);
+        let a = matches.next().ok_or_else(invalid)?;
+        if matches.next().is_some()
+            || a["source"] != 0
+            || a["kind"] != "rating"
+            || a["unit"] != unit
+            || a["condition"] != condition
+            || card["conditions"][key] != condition
+            || !a["value"].as_f64().is_some_and(|v| v > 0.)
+            || a["value"] != model["parameters"][key]
+            || a["value"] != card["parameters"][key]
+            || a["value"] != part[key]
+        {
+            return Err(invalid());
+        }
+    }
+    Ok(
+        json!({"profile":"component_rating","mode":"standard","standard_w":part["rated_w"],
+        "revision":card["revision"],"pdf_sha256":document["sha256"],
+        "condition":card["conditions"]["rated_w"]}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,7 +176,40 @@ mod tests {
             let (size, evidence) = dimensions(&p, &d).unwrap();
             assert_eq!(size[2], p["dimensions"][2][2].as_i64().unwrap() as i32);
             assert_eq!(evidence["revision"], p["revision"]);
+            let mut m = decoded(
+                c.query_row(
+                    "SELECT body,sha FROM projection WHERE mpn=? AND kind='electrical'",
+                    [&mpn],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+            m["sha256"] = p["digests"]["electrical"].clone();
+            let params = &m["parameters"];
+            let part = json!({"type":"R","rated_v":params["rated_v"],"rated_w":params["rated_w"]});
+            assert_eq!(
+                power(&p, &m, &part).unwrap()["standard_w"],
+                params["rated_w"]
+            );
             if n == 0 {
+                for (ptr, value) in [
+                    ("/review/proof/power", json!(false)),
+                    ("/attributes/2/condition", json!("unspecified")),
+                    ("/attributes/2/kind", json!("nominal")),
+                    ("/attributes/2/source", json!(1)),
+                    ("/capabilities/electrical/status", json!("blocked")),
+                    ("/digests/electrical", json!("stale")),
+                    ("/conditions/rated_w", Value::Null),
+                    ("/parameters/rated_v", json!(0)),
+                ] {
+                    let mut bad = p.clone();
+                    *bad.pointer_mut(ptr).unwrap() = value;
+                    assert!(power(&bad, &m, &part).is_err(), "{ptr}");
+                }
+                let mut boosted = part.clone();
+                boosted["rated_w"] = json!(5.);
+                assert!(power(&p, &m, &boosted).is_err());
                 for (ptr, value) in [
                     ("/digests/devices", json!("stale")),
                     ("/package", json!("other")),

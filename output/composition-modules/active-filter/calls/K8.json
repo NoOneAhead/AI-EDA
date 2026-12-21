@@ -1,0 +1,2056 @@
+[
+  {
+    "id": 3,
+    "kind": "search",
+    "op": "catalog_summary",
+    "params": {
+      "name": "catalog_summary",
+      "arguments": {
+        "view": "identity"
+      }
+    },
+    "seconds": 0.0031207000138238072,
+    "error": false,
+    "request": {
+      "bytes": 115,
+      "tokens": 32,
+      "sha256": "158d57926e674c39a173d64ee652e0e5fa9419229fd5e7c1e6c9958ca0275b58"
+    },
+    "reply": {
+      "bytes": 405,
+      "tokens": 159,
+      "sha256": "3d38f0b965522a5bb2f0a640801324a31660c7fd3a7b0ba18f1db72451f61a55"
+    },
+    "input": {
+      "bytes": 58,
+      "tokens": 12,
+      "sha256": "4efaa19a072a2bbb9e1a3d51c912761ed07c611c1b8cef6f9c9d82ba87704aa2"
+    },
+    "output": {
+      "bytes": 129,
+      "tokens": 54,
+      "sha256": "f2fc2c3eab43df10d6ba24549c522527c3f0a4e0d0f899ac0aab5369e633e298"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "result": {
+      "index": {
+        "file": "atlas-1797819167875877500.sqlite",
+        "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "kind": "search",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "@运算放大器",
+        "peer": "@ADC",
+        "path": "either",
+        "witness": "same_group",
+        "group_by": "wiring",
+        "limit": 5,
+        "examples": 1,
+        "brief": true,
+        "min_coverage": 80,
+        "min_compared": 40
+      }
+    },
+    "seconds": 0.18401600001379848,
+    "error": false,
+    "request": {
+      "bytes": 269,
+      "tokens": 82,
+      "sha256": "7c9b599178d559dc65737889e94f3bfcd79125a385b03400ef82a5d54d71cc94"
+    },
+    "reply": {
+      "bytes": 13588,
+      "tokens": 4129,
+      "sha256": "025a3fd0bee68fe9d3de6c8bca6f53b00dbb0fbe887aa9248dd66e89050b49ba"
+    },
+    "input": {
+      "bytes": 212,
+      "tokens": 62,
+      "sha256": "d0da2eed632b7fb4b939ea04176da83c1b6444b98d1e9cd4c666234256e31425"
+    },
+    "output": {
+      "bytes": 4746,
+      "tokens": 1492,
+      "sha256": "253280cfc9b897b6c5731945c37e521dd2800306aa6e1aac6131106e0f80fd8e"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "total": 22,
+      "projects": 21,
+      "next_offset": 5,
+      "partial": false,
+      "witness_counts": {
+        "same_group": 107
+      },
+      "options": [
+        {
+          "id": "aafde3df5f5f108a05c62c86",
+          "slug": "IUNO-TDM/MotorShield",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 96,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "CH0",
+              "left": {
+                "component": 2,
+                "ref": "IC1",
+                "value": "OPA4340E",
+                "mpn": "OPA4340EA/250G4",
+                "match": "mpn",
+                "mount": "package",
+                "pad": "10"
+              },
+              "right": {
+                "component": 112,
+                "ref": "IC4",
+                "value": "MCP3008SL",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "check": {
+                "status": "same_group"
+              }
+            }
+          ]
+        },
+        {
+          "id": "17042df974187236e7d64982",
+          "slug": "alpauna/TritonECU",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 95,
+          "license_signal": "unknown",
+          "examples": [
+            {
+              "net": "/ADC/O2_2_BUF",
+              "left": {
+                "component": 49,
+                "ref": "U803",
+                "value": "OPA2376AQDRQ1",
+                "match": "value",
+                "mount": "package",
+                "pad": "6"
+              },
+              "right": {
+                "component": 350,
+                "ref": "U801",
+                "value": "ADS8588HIPM",
+                "match": "value",
+                "mount": "package",
+                "pad": "55"
+              },
+              "peer_net": "/ADC/O2_11_A",
+              "via": {
+                "component": 35,
+                "ref": "R824",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "1k",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "418032a729d4e229e9f308f0",
+          "slug": "MechatronixLab/STM32XP",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 99,
+          "license_signal": "registry_and_file",
+          "examples": [
+            {
+              "net": "AIN0",
+              "left": {
+                "component": 151,
+                "ref": "U6",
+                "value": "LM324",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "right": {
+                "component": 24,
+                "ref": "U7",
+                "value": "ADS1115IDGS",
+                "match": "value",
+                "mount": "package",
+                "pad": "4"
+              },
+              "check": {
+                "status": "same_group"
+              }
+            }
+          ]
+        },
+        {
+          "id": "2993d01453761aa22f7458c8",
+          "slug": "Fyfar/dc_load",
+          "pair": "consistent_on_overlap",
+          "coverage_pct": 90,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(U5D--)",
+              "left": {
+                "component": 20,
+                "ref": "U5",
+                "value": "LM324",
+                "match": "value",
+                "mount": "package",
+                "pad": "13"
+              },
+              "right": {
+                "component": 49,
+                "ref": "J7",
+                "value": "ADS1115 ADC",
+                "match": "value",
+                "mount": "connector",
+                "pad": "7"
+              },
+              "peer_net": "/LOAD_CURR",
+              "via": {
+                "component": 14,
+                "ref": "R12",
+                "in_pad": "2",
+                "out_pad": "1",
+                "value": "10k",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a6c0d62b9c3216ae6741b10f",
+          "slug": "MECSEM/electrical",
+          "pair": "different",
+          "coverage_pct": 90,
+          "license_signal": "general",
+          "examples": [
+            {
+              "net": "Net-(R69-Pad1)",
+              "left": {
+                "component": 155,
+                "ref": "U22",
+                "value": "OPA863",
+                "match": "value",
+                "mount": "package",
+                "pad": "1"
+              },
+              "right": {
+                "component": 175,
+                "ref": "U28",
+                "value": "ADS7046",
+                "match": "value",
+                "mount": "unknown",
+                "pad": "7"
+              },
+              "peer_net": "Net-(U28-AINP)",
+              "via": {
+                "component": 33,
+                "ref": "R69",
+                "in_pad": "1",
+                "out_pad": "2",
+                "value": "49.9",
+                "kind_hint": "resistor"
+              },
+              "check": {
+                "status": "same_group",
+                "legs": [
+                  "same_group",
+                  "same_group"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "418032a729d4e229e9f308f0",
+        "index": 151,
+        "view": "module",
+        "review": true,
+        "boundary": true,
+        "brief": true,
+        "max_peers": 6
+      }
+    },
+    "seconds": 0.7189462999813259,
+    "error": false,
+    "request": {
+      "bytes": 214,
+      "tokens": 72,
+      "sha256": "86315ce8e75d3e988e3e4d4ee2aaa9f207a7ac15b95bde69b824e6d85ffefe78"
+    },
+    "reply": {
+      "bytes": 16224,
+      "tokens": 5778,
+      "sha256": "7e373b647ffba399d0d772f8c26ba401c7d08e0e968adedab8002589ff1ed729"
+    },
+    "input": {
+      "bytes": 157,
+      "tokens": 52,
+      "sha256": "5d8772168c7faf2d88faba2b72d42bc07117b326da345707ac87e3f5b6be4b37"
+    },
+    "output": {
+      "bytes": 5547,
+      "tokens": 2049,
+      "sha256": "17c4dd8cf17891852719fbc02a18b423ad51e936922af01dd67e235c5cff1158"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4956160,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "source": {
+        "id": "418032a729d4e229e9f308f0",
+        "sheet": "70f68f7aa09763675b923584",
+        "repo": "MechatronixLab/STM32XP",
+        "revision": "8af16a3f57dc74b5af0e23895c80067b744cda2d",
+        "coverage_pct": 99,
+        "license_signal": "registry_and_file"
+      },
+      "part": {
+        "ref": "U6",
+        "value": "LM324",
+        "footprint": "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
+        "index": 151,
+        "bom": "none",
+        "holds": [
+          "sheet_position",
+          "missing_sheet_path"
+        ],
+        "unit_evidence": {
+          "scope": "pin_partition_only",
+          "units": [
+            [
+              1,
+              [
+                "1",
+                "2",
+                "3"
+              ]
+            ],
+            [
+              2,
+              [
+                "5",
+                "6",
+                "7"
+              ]
+            ],
+            [
+              3,
+              [
+                "8",
+                "9",
+                "10"
+              ]
+            ],
+            [
+              4,
+              [
+                "12",
+                "13",
+                "14"
+              ]
+            ],
+            [
+              5,
+              [
+                "4",
+                "11"
+              ]
+            ]
+          ]
+        }
+      },
+      "ports": {
+        "1": {
+          "net": "AIN0",
+          "witness": "same_group"
+        },
+        "2": {
+          "net": "AIN0",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "3": {
+          "net": "/ANALOG/AA1+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "4": {
+          "net": "+5VA",
+          "witness": "same_group",
+          "pin": "V+"
+        },
+        "5": {
+          "net": "/ANALOG/AA2+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "6": {
+          "net": "AIN1",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "7": {
+          "net": "AIN1",
+          "witness": "same_group"
+        },
+        "8": {
+          "net": "AIN2",
+          "witness": "same_group"
+        },
+        "9": {
+          "net": "AIN2",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "10": {
+          "net": "/ANALOG/AA3+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "11": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "V-"
+        },
+        "12": {
+          "net": "/ANALOG/AA4+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "13": {
+          "net": "AIN3",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "14": {
+          "net": "AIN3",
+          "witness": "same_group"
+        }
+      },
+      "partial": true,
+      "branch_count": 9,
+      "warnings": [
+        "repeated_designators"
+      ],
+      "sheet_warnings": [
+        "repeated_designators"
+      ],
+      "observed": {
+        "layers": 4,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6,
+          "outer_min_um": 35,
+          "inner_min_um": 35,
+          "stack_um": 1600.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.4
+        ]
+      },
+      "boundary": {
+        "items": [
+          {
+            "ref": "R26",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 86,
+            "bom": "none",
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA2FB",
+              "2": "/ANALOG/AA2+"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA2FB",
+            "from_pins": [
+              "5"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R36",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 108,
+            "bom": "none",
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA4FB",
+              "2": "/ANALOG/AA4+"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA4FB",
+            "from_pins": [
+              "12"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R27",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 147,
+            "bom": "none",
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA1FB",
+              "2": "/ANALOG/AA1+"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA1FB",
+            "from_pins": [
+              "3"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R35",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 154,
+            "bom": "none",
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA3FB",
+              "2": "/ANALOG/AA3+"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA3FB",
+            "from_pins": [
+              "10"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "C22",
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "index": 17,
+            "bom": "none",
+            "centers_mm": 5.848,
+            "pads": {
+              "1": "/ANALOG/AA2FB",
+              "2": "AIN1"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA2FB",
+            "from_pins": [
+              "6",
+              "7"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "C34",
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "index": 89,
+            "bom": "none",
+            "centers_mm": 5.848,
+            "pads": {
+              "1": "/ANALOG/AA4FB",
+              "2": "AIN3"
+            },
+            "witness": "same_group",
+            "external_net": "/ANALOG/AA4FB",
+            "from_pins": [
+              "13",
+              "14"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          }
+        ],
+        "total": 8,
+        "partial": true
+      },
+      "branches": [
+        {
+          "ref": "C28",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 139,
+          "bom": "none",
+          "centers_mm": 3.556,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        },
+        {
+          "ref": "C27",
+          "value": "10uF 25V",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 100,
+          "bom": "none",
+          "centers_mm": 3.81,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        },
+        {
+          "ref": "C29",
+          "value": "10uF 25V",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 31,
+          "bom": "none",
+          "centers_mm": 5.715,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        },
+        {
+          "ref": "C21",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 63,
+          "bom": "none",
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA1+"
+          },
+          "witness": "same_group",
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        },
+        {
+          "ref": "C20",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 76,
+          "bom": "none",
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA2+"
+          },
+          "witness": "same_group",
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        },
+        {
+          "ref": "C38",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 107,
+          "bom": "none",
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA3+"
+          },
+          "witness": "same_group",
+          "schematic": {
+            "excluded": 0,
+            "dnp": 0
+          }
+        }
+      ],
+      "geometry": {
+        "state": "read",
+        "unbound": 0
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "materials": {
+        "151": {
+          "state": "none"
+        },
+        "139": {
+          "state": "none"
+        },
+        "100": {
+          "state": "none"
+        },
+        "31": {
+          "state": "none"
+        },
+        "63": {
+          "state": "none"
+        },
+        "76": {
+          "state": "none"
+        },
+        "107": {
+          "state": "none"
+        },
+        "86": {
+          "state": "none"
+        },
+        "108": {
+          "state": "none"
+        },
+        "147": {
+          "state": "none"
+        },
+        "154": {
+          "state": "none"
+        },
+        "17": {
+          "state": "none"
+        },
+        "89": {
+          "state": "none"
+        }
+      }
+    }
+  },
+  {
+    "id": 6,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "418032a729d4e229e9f308f0",
+        "index": 151,
+        "view": "module",
+        "review": true,
+        "boundary": true,
+        "brief": false,
+        "max_peers": 6
+      }
+    },
+    "seconds": 0.819473100011237,
+    "error": false,
+    "request": {
+      "bytes": 215,
+      "tokens": 72,
+      "sha256": "f67d5519c97a198a7e082b456ceccc9e6a6d635f086c345ffcbacb2b5bb89a25"
+    },
+    "reply": {
+      "bytes": 35471,
+      "tokens": 13700,
+      "sha256": "29312a6f1ada9a43bf4938bdca9f9e0e11c511c58b11d00c33e4c50915768281"
+    },
+    "input": {
+      "bytes": 158,
+      "tokens": 52,
+      "sha256": "856e733ab7d1f435e99755dc0e20fbe1a2e4ce3da0d5e14ab8ecd9fa090eda39"
+    },
+    "output": {
+      "bytes": 12898,
+      "tokens": 5358,
+      "sha256": "26b7b14c5c12dd808621efffffbd186137df4c48f6fab95c850372b016721c5a"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4943872,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "source": {
+        "repo": "MechatronixLab/STM32XP",
+        "revision": "8af16a3f57dc74b5af0e23895c80067b744cda2d",
+        "id": "418032a729d4e229e9f308f0",
+        "sheet": "70f68f7aa09763675b923584",
+        "coverage_pct": 99,
+        "license_signal": "registry_and_file",
+        "board": {
+          "id": "418032a729d4e229e9f308f0",
+          "revision": "8af16a3f57dc74b5af0e23895c80067b744cda2d",
+          "path": "HARDWARE/KICAD/STM32XP.kicad_pcb",
+          "url": "https://github.com/MechatronixLab/STM32XP/blob/8af16a3f57dc74b5af0e23895c80067b744cda2d/HARDWARE/KICAD/STM32XP.kicad_pcb",
+          "sha256": "e5bf4136015dbb34344758ce3eae4a00939c303eedaacecdd59566637a04b569",
+          "git_blob": "9094f454fa6f5ae9402a13f68143290273f6c015",
+          "fetched": "2026-12-20T16:35:40+00:00",
+          "checked": 1,
+          "repo": "MechatronixLab/STM32XP"
+        },
+        "schematic": {
+          "id": "70f68f7aa09763675b923584",
+          "revision": "8af16a3f57dc74b5af0e23895c80067b744cda2d",
+          "path": "HARDWARE/KICAD/STM32XP.kicad_sch",
+          "url": "https://github.com/MechatronixLab/STM32XP/blob/8af16a3f57dc74b5af0e23895c80067b744cda2d/HARDWARE/KICAD/STM32XP.kicad_sch",
+          "sha256": "f55c6dfa8e2fc0a0d4323c5793c1cf59f4c815987a90bf9ad1069955d5939257",
+          "git_blob": "6cd5ffd53c868685dcde6c00297125b37a3e345a",
+          "fetched": "2026-12-20T16:50:27+00:00",
+          "checked": 1,
+          "repo": "MechatronixLab/STM32XP",
+          "hierarchy": {
+            "status": "expanded",
+            "digest": "fb835c6e14e664e58074530d31347683c71da7065c949559ac3e59be51fa4bde",
+            "files": 7,
+            "instances": 7,
+            "ports": 0
+          }
+        },
+        "sheets": {
+          "ce78904fda20cd861d2ac261": {
+            "id": "ce78904fda20cd861d2ac261",
+            "revision": "8af16a3f57dc74b5af0e23895c80067b744cda2d",
+            "path": "HARDWARE/KICAD/ANALOG.kicad_sch",
+            "url": "https://github.com/MechatronixLab/STM32XP/blob/8af16a3f57dc74b5af0e23895c80067b744cda2d/HARDWARE/KICAD/ANALOG.kicad_sch",
+            "sha256": "87e289f1734174dcfb6a5536cade9f9289bb4766f01890221fd8a998adf3f673",
+            "git_blob": "3c91ddce362248d9b847c97cc5a549d320a5c2f9",
+            "fetched": "2026-12-20T17:03:26+00:00",
+            "checked": 1,
+            "repo": "MechatronixLab/STM32XP"
+          }
+        }
+      },
+      "part": {
+        "ref": "U6",
+        "value": "LM324",
+        "footprint": "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
+        "index": 151,
+        "bom": "none",
+        "holds": [
+          "sheet_position",
+          "missing_sheet_path"
+        ],
+        "unit_evidence": {
+          "scope": "pin_partition_only",
+          "sheet_file": "ce78904fda20cd861d2ac261",
+          "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+          "symbol": "Amplifier_Operational:LM324",
+          "units": [
+            {
+              "unit": 1,
+              "uuid": "419a416e-a910-4e4f-b1d1-45f9896321a7",
+              "pads": [
+                "1",
+                "2",
+                "3"
+              ]
+            },
+            {
+              "unit": 2,
+              "uuid": "dbb2871e-cb58-493a-b741-7f7ad2dff9f3",
+              "pads": [
+                "5",
+                "6",
+                "7"
+              ]
+            },
+            {
+              "unit": 3,
+              "uuid": "b504201a-6ba0-49d3-814d-1477be90f2f6",
+              "pads": [
+                "8",
+                "9",
+                "10"
+              ]
+            },
+            {
+              "unit": 4,
+              "uuid": "f8dcbbaa-dccb-44fa-9344-9cae01245cc7",
+              "pads": [
+                "12",
+                "13",
+                "14"
+              ]
+            },
+            {
+              "unit": 5,
+              "uuid": "7f1bda0f-038d-45c8-923c-725e681d9fbc",
+              "pads": [
+                "4",
+                "11"
+              ]
+            }
+          ]
+        }
+      },
+      "ports": {
+        "1": {
+          "net": "AIN0",
+          "witness": "same_group"
+        },
+        "2": {
+          "net": "AIN0",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "3": {
+          "net": "/ANALOG/AA1+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "4": {
+          "net": "+5VA",
+          "witness": "same_group",
+          "pin": "V+"
+        },
+        "5": {
+          "net": "/ANALOG/AA2+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "6": {
+          "net": "AIN1",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "7": {
+          "net": "AIN1",
+          "witness": "same_group"
+        },
+        "8": {
+          "net": "AIN2",
+          "witness": "same_group"
+        },
+        "9": {
+          "net": "AIN2",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "10": {
+          "net": "/ANALOG/AA3+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "11": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "V-"
+        },
+        "12": {
+          "net": "/ANALOG/AA4+",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "13": {
+          "net": "AIN3",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "14": {
+          "net": "AIN3",
+          "witness": "same_group"
+        }
+      },
+      "partial": true,
+      "branch_count": 9,
+      "warnings": [
+        "repeated_designators"
+      ],
+      "sheet_warnings": [
+        "repeated_designators"
+      ],
+      "observed": {
+        "layers": 4,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6,
+          "outer_min_um": 35,
+          "inner_min_um": 35,
+          "stack_um": 1600.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.4
+        ]
+      },
+      "boundary": {
+        "items": [
+          {
+            "ref": "R26",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 86,
+            "bom": "none",
+            "schematic": {
+              "value": "10K 1%",
+              "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "050986d2-8e68-4498-a86f-2f40f5d58e98"
+              }
+            },
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA2FB",
+              "2": "/ANALOG/AA2+"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA2FB",
+            "from_pins": [
+              "5"
+            ]
+          },
+          {
+            "ref": "R36",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 108,
+            "bom": "none",
+            "schematic": {
+              "value": "10K 1%",
+              "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "d34d7ba1-c620-42ae-9235-fc6b6ef1a083"
+              }
+            },
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA4FB",
+              "2": "/ANALOG/AA4+"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA4FB",
+            "from_pins": [
+              "12"
+            ]
+          },
+          {
+            "ref": "R27",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 147,
+            "bom": "none",
+            "schematic": {
+              "value": "10K 1%",
+              "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "bd3dd4c8-b215-4935-805d-9452efaacd8d"
+              }
+            },
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA1FB",
+              "2": "/ANALOG/AA1+"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA1FB",
+            "from_pins": [
+              "3"
+            ]
+          },
+          {
+            "ref": "R35",
+            "value": "10K 1%",
+            "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+            "index": 154,
+            "bom": "none",
+            "schematic": {
+              "value": "10K 1%",
+              "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "56032d7e-881e-46d0-b5ba-73c02227311d"
+              }
+            },
+            "centers_mm": 7.157,
+            "pads": {
+              "1": "/ANALOG/AA3FB",
+              "2": "/ANALOG/AA3+"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA3FB",
+            "from_pins": [
+              "10"
+            ]
+          },
+          {
+            "ref": "C22",
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "index": 17,
+            "bom": "none",
+            "schematic": {
+              "value": "100nF 50V",
+              "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "fa943f83-300d-41a2-86a0-c29825f6fab1"
+              }
+            },
+            "centers_mm": 5.848,
+            "pads": {
+              "1": "/ANALOG/AA2FB",
+              "2": "AIN1"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA2FB",
+            "from_pins": [
+              "6",
+              "7"
+            ]
+          },
+          {
+            "ref": "C34",
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "index": 89,
+            "bom": "none",
+            "schematic": {
+              "value": "100nF 50V",
+              "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+              "excluded": 0,
+              "dnp": 0,
+              "locator": {
+                "sheet_file": "ce78904fda20cd861d2ac261",
+                "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+                "uuid": "15be92db-fc4a-4aa8-bfd4-5122fafb335c"
+              }
+            },
+            "centers_mm": 5.848,
+            "pads": {
+              "1": "/ANALOG/AA4FB",
+              "2": "AIN3"
+            },
+            "witness": "same_group",
+            "states": [
+              "same_group"
+            ],
+            "external_net": "/ANALOG/AA4FB",
+            "from_pins": [
+              "13",
+              "14"
+            ]
+          }
+        ],
+        "total": 8,
+        "partial": true
+      },
+      "branches": [
+        {
+          "ref": "C28",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 139,
+          "bom": "none",
+          "schematic": {
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "4be82bb8-3aa1-431f-8555-975e9b18eca4"
+            }
+          },
+          "centers_mm": 3.556,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "states": [
+            "same_group"
+          ]
+        },
+        {
+          "ref": "C27",
+          "value": "10uF 25V",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 100,
+          "bom": "none",
+          "schematic": {
+            "value": "10uF 25V",
+            "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "864ab4f4-847f-4073-9374-71da7a26bcf5"
+            }
+          },
+          "centers_mm": 3.81,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "states": [
+            "same_group"
+          ]
+        },
+        {
+          "ref": "C29",
+          "value": "10uF 25V",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 31,
+          "bom": "none",
+          "schematic": {
+            "value": "10uF 25V",
+            "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "b5aecf13-a151-453e-b840-227d5b8717fe"
+            }
+          },
+          "centers_mm": 5.715,
+          "pads": {
+            "1": "GND",
+            "2": "+5VA"
+          },
+          "witness": "same_group",
+          "rail_names_only": true,
+          "states": [
+            "same_group"
+          ]
+        },
+        {
+          "ref": "C21",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 63,
+          "bom": "none",
+          "schematic": {
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "b7c2b421-410d-440c-92cd-f5e909c1bd33"
+            }
+          },
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA1+"
+          },
+          "witness": "same_group",
+          "states": [
+            "same_group"
+          ]
+        },
+        {
+          "ref": "C20",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 76,
+          "bom": "none",
+          "schematic": {
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "d29ba25a-f954-4d69-9a25-e450a657e24c"
+            }
+          },
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA2+"
+          },
+          "witness": "same_group",
+          "states": [
+            "same_group"
+          ]
+        },
+        {
+          "ref": "C38",
+          "value": "100nF 50V",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+          "index": 107,
+          "bom": "none",
+          "schematic": {
+            "value": "100nF 50V",
+            "footprint": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+            "excluded": 0,
+            "dnp": 0,
+            "locator": {
+              "sheet_file": "ce78904fda20cd861d2ac261",
+              "path": "/1f1b32b0-2877-4942-afdb-ad5dc4634e8b/f17fb096-3b39-4a0e-96ae-7df73a2ffb98",
+              "uuid": "22189146-8e30-4036-806a-5ac3b1c6af70"
+            }
+          },
+          "centers_mm": 6.143,
+          "pads": {
+            "1": "GND",
+            "2": "/ANALOG/AA3+"
+          },
+          "witness": "same_group",
+          "states": [
+            "same_group"
+          ]
+        }
+      ],
+      "geometry": {
+        "state": "read",
+        "board": {
+          "tracks": {
+            "count": 989,
+            "min_um": 200,
+            "max_um": 400
+          },
+          "via_drills": {
+            "count": 577,
+            "min_um": 300,
+            "max_um": 300
+          }
+        },
+        "unbound": 0,
+        "selected": {
+          "+5VA": {
+            "tracks": {
+              "count": 50,
+              "min_um": 200,
+              "max_um": 400
+            },
+            "via_drills": {
+              "count": 12,
+              "min_um": 300,
+              "max_um": 300
+            }
+          },
+          "/ANALOG/AA1+": {
+            "tracks": {
+              "count": 4,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA1FB": {
+            "tracks": {
+              "count": 3,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA2+": {
+            "tracks": {
+              "count": 6,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA2FB": {
+            "tracks": {
+              "count": 3,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA3+": {
+            "tracks": {
+              "count": 6,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA3FB": {
+            "tracks": {
+              "count": 3,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA4+": {
+            "tracks": {
+              "count": 4,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "/ANALOG/AA4FB": {
+            "tracks": {
+              "count": 3,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 0
+            }
+          },
+          "AIN0": {
+            "tracks": {
+              "count": 12,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 2,
+              "min_um": 300,
+              "max_um": 300
+            }
+          },
+          "AIN1": {
+            "tracks": {
+              "count": 13,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 2,
+              "min_um": 300,
+              "max_um": 300
+            }
+          },
+          "AIN2": {
+            "tracks": {
+              "count": 15,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 2,
+              "min_um": 300,
+              "max_um": 300
+            }
+          },
+          "AIN3": {
+            "tracks": {
+              "count": 12,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 2,
+              "min_um": 300,
+              "max_um": 300
+            }
+          },
+          "GND": {
+            "tracks": {
+              "count": 8,
+              "min_um": 200,
+              "max_um": 200
+            },
+            "via_drills": {
+              "count": 447,
+              "min_um": 300,
+              "max_um": 300
+            }
+          }
+        },
+        "project": {
+          "state": "listed",
+          "id": "6c8bf4ba723499a0dfba5a92",
+          "git_blob": "9f8e317a88fdf555f6d57f3224bfa7795674a707",
+          "url": "https://github.com/MechatronixLab/STM32XP/blob/8af16a3f57dc74b5af0e23895c80067b744cda2d/HARDWARE/KICAD/STM32XP.kicad_pro"
+        }
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "materials": {
+        "151": {
+          "state": "none"
+        },
+        "139": {
+          "state": "none"
+        },
+        "100": {
+          "state": "none"
+        },
+        "31": {
+          "state": "none"
+        },
+        "63": {
+          "state": "none"
+        },
+        "76": {
+          "state": "none"
+        },
+        "107": {
+          "state": "none"
+        },
+        "86": {
+          "state": "none"
+        },
+        "108": {
+          "state": "none"
+        },
+        "147": {
+          "state": "none"
+        },
+        "154": {
+          "state": "none"
+        },
+        "17": {
+          "state": "none"
+        },
+        "89": {
+          "state": "none"
+        }
+      }
+    }
+  },
+  {
+    "id": 7,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "aafde3df5f5f108a05c62c86",
+        "index": 2,
+        "view": "module",
+        "review": true,
+        "boundary": true,
+        "brief": true,
+        "max_peers": 4,
+        "direct_refs": []
+      }
+    },
+    "seconds": 0.905027800006792,
+    "error": false,
+    "request": {
+      "bytes": 229,
+      "tokens": 78,
+      "sha256": "70e6a313e24fa6588b87827fc09d859353fe339bbf9c0966a9d0c13d6b488972"
+    },
+    "reply": {
+      "bytes": 5086,
+      "tokens": 1692,
+      "sha256": "09a945580741004a813a05b5c94ac877aa2df0cc22b0190ae2c2c02a7805ac0f"
+    },
+    "input": {
+      "bytes": 172,
+      "tokens": 58,
+      "sha256": "c55c13aeb2501d57ea2aea990f0fee620bee7bbb7b344b8578f3c08368ab2896"
+    },
+    "output": {
+      "bytes": 1882,
+      "tokens": 585,
+      "sha256": "0e9be17f42b43f8914acd0f52319a91159733851b83a31f9a256e3bd2f89fc3a"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4943872,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "source": {
+        "id": "aafde3df5f5f108a05c62c86",
+        "sheet": "7f5fb2a9d09b9861567e8592",
+        "repo": "IUNO-TDM/MotorShield",
+        "revision": "a706c2dab534cc85d0d5044dc800259b42b0e843",
+        "coverage_pct": 96,
+        "license_signal": "general"
+      },
+      "part": {
+        "ref": "IC1",
+        "value": "OPA4340E",
+        "mpn": "OPA4340EA/250G4",
+        "footprint": "burr-brown:SSOP16BU",
+        "index": 2,
+        "bom": "none",
+        "holds": [
+          "different_value"
+        ],
+        "schematic": {
+          "value": "OPA4340",
+          "footprint": "SSOP16BU",
+          "excluded": 0,
+          "dnp": 0
+        }
+      },
+      "ports": {
+        "1": {
+          "net": "CH2",
+          "witness": "same_group"
+        },
+        "2": {
+          "net": "N$6",
+          "witness": "same_group"
+        },
+        "3": {
+          "net": "V2",
+          "witness": "same_group"
+        },
+        "4": {
+          "net": "+3V3",
+          "witness": "same_group"
+        },
+        "5": {
+          "net": "V3",
+          "witness": "same_group"
+        },
+        "6": {
+          "net": "N$15",
+          "witness": "same_group"
+        },
+        "7": {
+          "net": "CH3",
+          "witness": "same_group"
+        },
+        "8": {
+          "net": null,
+          "witness": "unresolved"
+        },
+        "9": {
+          "net": null,
+          "witness": "unresolved"
+        },
+        "10": {
+          "net": "CH0",
+          "witness": "same_group"
+        },
+        "11": {
+          "net": "N$22",
+          "witness": "same_group"
+        },
+        "12": {
+          "net": "V0",
+          "witness": "same_group"
+        },
+        "13": {
+          "net": "GND",
+          "witness": "same_group"
+        },
+        "14": {
+          "net": "V1",
+          "witness": "same_group"
+        },
+        "15": {
+          "net": "N$27",
+          "witness": "same_group"
+        },
+        "16": {
+          "net": "CH1",
+          "witness": "same_group"
+        }
+      },
+      "partial": true,
+      "branch_count": 13,
+      "warnings": [
+        "auto_pad_diameter_not_shown",
+        "outline_unknown",
+        "routing_arcs_displayed_as_chords"
+      ],
+      "sheet_warnings": [
+        "unbound_symbol_pin"
+      ],
+      "observed": {
+        "layers": 2,
+        "stackup": {
+          "state": "declared",
+          "basis": "EAGLE mtCopper",
+          "outer_min_um": 35
+        },
+        "trace_mm": [
+          0.254,
+          2.54
+        ]
+      },
+      "boundary": {
+        "items": [],
+        "total": 0,
+        "partial": false
+      },
+      "branches": [],
+      "direct_refs": [],
+      "geometry": {
+        "state": "unsupported"
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Direct R/C filtered by reference. branch_count includes omitted branches. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "materials": {
+        "2": {
+          "state": "none"
+        }
+      }
+    }
+  },
+  {
+    "id": 8,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "2993d01453761aa22f7458c8",
+        "index": 20,
+        "view": "module",
+        "review": true,
+        "boundary": true,
+        "brief": true,
+        "max_peers": 4,
+        "direct_refs": []
+      }
+    },
+    "seconds": 0.8726674999925308,
+    "error": false,
+    "request": {
+      "bytes": 230,
+      "tokens": 75,
+      "sha256": "13de59b7c5bdca335515ea8d7e7800f01d4ca41dc698238082c9e2b21fdf611b"
+    },
+    "reply": {
+      "bytes": 9128,
+      "tokens": 3214,
+      "sha256": "906028ecf94b5b78b807e7c2446a71756932a8f20cb270eaede56135c5d8abd0"
+    },
+    "input": {
+      "bytes": 173,
+      "tokens": 55,
+      "sha256": "45ef212ee64ed7f57cfb31aa772746a382f97487401bf341bd1d1df8d8175bcb"
+    },
+    "output": {
+      "bytes": 3242,
+      "tokens": 1142,
+      "sha256": "e1085c7c4a2b2382967c4a50426bc0812ce7b5a6ebe65aff7d36acce57e01c20"
+    },
+    "cpu_s": 0.0,
+    "rss_after": 4943872,
+    "peak_rss_session": 5050368,
+    "witness": {
+      "source": {
+        "id": "2993d01453761aa22f7458c8",
+        "sheet": "a40d9eb1ad6eb77e8ff12df3",
+        "repo": "Fyfar/dc_load",
+        "revision": "24d642c4ed9f136cc9c6410216185a35c40cea5f",
+        "coverage_pct": 90,
+        "license_signal": "general"
+      },
+      "part": {
+        "ref": "U5",
+        "value": "LM324",
+        "footprint": "Package_DIP:DIP-14_W7.62mm",
+        "index": 20,
+        "bom": "none",
+        "holds": [
+          "sheet_position"
+        ]
+      },
+      "ports": {
+        "1": {
+          "net": "Net-(U5A--)",
+          "witness": "same_group"
+        },
+        "2": {
+          "net": "Net-(U5A--)",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "3": {
+          "net": "Net-(J6-Pin_1)",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "4": {
+          "net": "+12V",
+          "witness": "same_group",
+          "pin": "V+"
+        },
+        "5": {
+          "net": "Net-(U5B-+)",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "6": {
+          "net": "Net-(U5B--)",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "7": {
+          "net": "Net-(C11-Pad2)",
+          "witness": "same_group"
+        },
+        "8": {
+          "net": "Net-(U5C--)",
+          "witness": "same_group"
+        },
+        "9": {
+          "net": "Net-(U5C--)",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "10": {
+          "net": "Net-(D4-K)",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "11": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "V-"
+        },
+        "12": {
+          "net": "Net-(U5D-+)",
+          "witness": "same_group",
+          "pin": "+"
+        },
+        "13": {
+          "net": "Net-(U5D--)",
+          "witness": "same_group",
+          "pin": "-"
+        },
+        "14": {
+          "net": "Net-(U5D--)",
+          "witness": "same_group"
+        }
+      },
+      "partial": true,
+      "branch_count": 5,
+      "warnings": [],
+      "sheet_warnings": [
+        "repeated_designators",
+        "sheet_local_only"
+      ],
+      "observed": {
+        "layers": 2,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6,
+          "outer_min_um": 35,
+          "stack_um": 1600.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.35,
+          2.0
+        ]
+      },
+      "boundary": {
+        "items": [
+          {
+            "ref": "R8",
+            "value": "1k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "index": 35,
+            "bom": "none",
+            "ohm": "1000",
+            "centers_mm": 6.562,
+            "pads": {
+              "1": "Net-(U5B-+)",
+              "2": "Net-(R8-Pad2)"
+            },
+            "witness": "same_group",
+            "external_net": "Net-(R8-Pad2)",
+            "from_pins": [
+              "5"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R12",
+            "value": "10k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "index": 14,
+            "bom": "none",
+            "ohm": "10000",
+            "centers_mm": 22.083,
+            "pads": {
+              "1": "/LOAD_CURR",
+              "2": "Net-(U5D--)"
+            },
+            "witness": "same_group",
+            "external_net": "/LOAD_CURR",
+            "from_pins": [
+              "13",
+              "14"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R10",
+            "value": "10k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "index": 32,
+            "bom": "none",
+            "ohm": "10000",
+            "centers_mm": 22.784,
+            "pads": {
+              "1": "Net-(J7-Pin_8)",
+              "2": "Net-(U5C--)"
+            },
+            "witness": "same_group",
+            "external_net": "Net-(J7-Pin_8)",
+            "from_pins": [
+              "8",
+              "9"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          },
+          {
+            "ref": "R11",
+            "value": "1k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "index": 9,
+            "bom": "none",
+            "ohm": "1000",
+            "centers_mm": 25.259,
+            "pads": {
+              "1": "Net-(U5B--)",
+              "2": "Net-(C11-Pad1)"
+            },
+            "witness": "same_group",
+            "external_net": "Net-(C11-Pad1)",
+            "from_pins": [
+              "6"
+            ],
+            "schematic": {
+              "excluded": 0,
+              "dnp": 0
+            }
+          }
+        ],
+        "total": 11,
+        "partial": true
+      },
+      "branches": [],
+      "direct_refs": [],
+      "geometry": {
+        "state": "read",
+        "unbound": 0
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Direct R/C filtered by reference. branch_count includes omitted branches. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "materials": {
+        "20": {
+          "state": "none"
+        },
+        "35": {
+          "state": "none"
+        },
+        "14": {
+          "state": "none"
+        },
+        "32": {
+          "state": "none"
+        },
+        "9": {
+          "state": "none"
+        }
+      }
+    }
+  }
+]

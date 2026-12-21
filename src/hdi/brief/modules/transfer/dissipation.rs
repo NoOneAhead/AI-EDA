@@ -5,6 +5,7 @@ use super::*;
 pub(super) struct Book {
     raw: Value,
     digest: String,
+    orders: crate::components::Envelopes,
 }
 
 impl Book {
@@ -17,11 +18,15 @@ impl Book {
                 && raw["profiles"].is_object(),
             "passive rating schema",
         )?;
-        Ok(Self { raw, digest })
+        Ok(Self {
+            raw,
+            digest,
+            orders: Default::default(),
+        })
     }
 
     pub(super) fn bind(
-        &self,
+        &mut self,
         card: &crate::catalog::Device,
         model: &Value,
         descriptor: &mut Value,
@@ -29,6 +34,9 @@ impl Book {
     ) -> Res<()> {
         let mpn = &card.mpn;
         let Some(entry) = self.raw["parts"].get(mpn) else {
+            if part["type"] == "R" && card.indexed {
+                descriptor["p70"] = self.orders.standard_power(card, model, part)?;
+            }
             return Ok(());
         };
         let key = text(entry, "profile")?;

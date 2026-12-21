@@ -122,7 +122,7 @@ fn circuit(
             }
         }
     }
-    let modes = dissipation::Book::read()?;
+    let mut modes = dissipation::Book::read()?;
     let analog = assembly::Book::read("analog", "AnalogParts/1")?;
     for (id, row) in ir["bom"].as_object().ok_or("E_MODULE_MODEL BOM")? {
         let mpn = text(row, "mpn")?;

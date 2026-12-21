@@ -79,6 +79,15 @@ def record(context, name, placed=None):
         capabilities[k] in ("conditional", "qualified")
         for k in ("assembly", "layout", "synthesis")
     )
+    assert p["review"]["proof"]["power"] is True
+    for key, unit, value, condition in [
+        ("rated_w", "W", drawing["p70"], "P70 standard, specified substrate"),
+        ("rated_v", "V", drawing["volts"], "operating voltage, subject to power limit"),
+    ]:
+        (attr,) = [a for a in p["attributes"] if a["key"] == key]
+        assert attr["condition"] == p["conditions"][key] == condition
+        assert attr["kind"] == "rating" and attr["unit"] == unit and attr["source"] == 0
+        assert attr["value"] == p["parameters"][key] == value
     parts = {}
     for kind, body, checksum in db.execute(
         "SELECT kind,body,sha FROM projection WHERE mpn=?", (name,)
@@ -107,6 +116,11 @@ def record(context, name, placed=None):
         Decimal(v.removesuffix("mm")) * 1000 for v in pattern[1].split(",")
     ] == [gap + x, x, y, length, width]
     assert model["branches"] == [{"p": "1", "n": "2", "type": "R", "value": stored}]
+    parts["standard"] = dict(
+        profile="component_rating", mode="standard", standard_w=drawing["p70"],
+        index_sha256=digest, revision=rev, pdf_sha256=table["sources"][0]["sha256"],
+        condition="P70 standard, specified substrate",
+    )
     if placed is not None:
         pkg = placed["package"]
         assert placed["mpn"] == name
@@ -144,6 +158,23 @@ def record(context, name, placed=None):
 def projection(name, kind, placed=None):
     with sources() as context:
         return record(context, name, placed)[kind]
+
+
+def standard(name, card, model, checksum):
+    if card.get("package", "")[:1] != "R":
+        return None
+    with sources() as context:
+        if name not in context[1]["orders"]:
+            return None
+        row = context[0].execute(
+            "SELECT dataset FROM part WHERE mpn=?", (name,)
+        ).fetchone()
+        if not row or row[0] != "order_match":
+            return None
+        verified = record(context, name)
+        assert (model, checksum) == verified["electrical"]
+        assert card == verified["devices"][0]
+        return verified["standard"]
 
 
 def envelope(library, name):
@@ -217,6 +248,77 @@ def installed(paths):
     return dict(placed=summary, rejected_per_placement=list(changes))
 
 
+def _require_rating(tr, placed, verified):
+    """Check completeness and provenance even if every P70 field was removed."""
+    name, ref = placed["mpn"], placed["id"]
+    expected = verified["standard"]
+    device = tr["devices"][name]
+    assert device["device"] == verified["devices"][1]
+    assert device["model"] == verified["electrical"][1]
+    assert device.get("p70") == expected, name
+    rated = expected["standard_w"]
+    nominal = tr["dissipation"]["nominal"]
+    assert tr["dc_p70"]["count"] == len(nominal)
+    row = nominal[ref]
+    assert row["limit_w"] == rated and 0 <= row["dc_w"] <= rated
+    assert math.isclose(row["dc_w"] + row["margin_w"], rated, abs_tol=1e-12)
+    interval = tr.get("corners", {}).get("interval")
+    if interval is not None:
+        peak = interval["power"][ref]
+        assert peak["limit_w"] == rated
+        assert 0 <= peak["peak_w"] <= rated
+        assert peak["peak_w"] + 1e-12 >= row["dc_w"]
+
+
+def required_ratings(paths):
+    """Use in addition to the independent nodal / tolerance and artwork replays."""
+    result = {}
+    with sources() as context:
+        for path in paths:
+            live = json.loads((path / "design.json").read_bytes())
+            tr = live["source"]["transfer"]
+            for placed in live["board"]["parts"]:
+                if "component" not in placed["package"]["source"]:
+                    continue
+                name, ref = placed["mpn"], placed["id"]
+                verified = record(context, name, placed)
+                _require_rating(tr, placed, verified)
+                rejected = []
+                for label, keys in [
+                    ("omitted", ("devices", name, "p70")),
+                    ("wrong mode", ("devices", name, "p70", "mode")),
+                    ("wrong source", ("devices", name, "p70", "pdf_sha256")),
+                    ("wrong nominal limit", ("dissipation", "nominal", ref, "limit_w")),
+                    ("missing nominal", ("dissipation", "nominal", ref)),
+                    ("wrong count", ("dc_p70", "count")),
+                    ("wrong peak limit", ("corners", "interval", "power", ref, "limit_w")),
+                ]:
+                    if keys[0] == "corners" and "interval" not in tr.get("corners", {}):
+                        continue
+                    trial = deepcopy(tr)
+                    node = trial
+                    for key in keys[:-1]:
+                        node = node[key]
+                    if label in ("omitted", "missing nominal"):
+                        del node[keys[-1]]
+                    else:
+                        node[keys[-1]] = None
+                    try:
+                        _require_rating(trial, placed, verified)
+                    except (AssertionError, KeyError):
+                        rejected.append(label)
+                    else:
+                        raise AssertionError((name, label))
+                result[str(path) + "/" + ref] = dict(
+                    mpn=name,
+                    standard_w=verified["standard"]["standard_w"],
+                    nominal_w=tr["dissipation"]["nominal"][ref]["dc_w"],
+                    rejected=rejected,
+                )
+    assert result
+    return result
+
+
 def audit():
     counts = Counter()
     rounding = {}
@@ -247,8 +349,16 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", nargs="*", type=Path)
+    parser.add_argument(
+        "--require-ratings", action="store_true",
+        help="require source-backed P70 for every indexed order code in transfer reports",
+    )
     args = parser.parse_args()
+    if args.require_ratings and not args.packages:
+        parser.error("--require-ratings needs packages")
     result = audit()
     if args.packages:
         result["installed"] = installed(args.packages)
+        if args.require_ratings:
+            result["ratings"] = required_ratings(args.packages)
     print(json.dumps(result, sort_keys=True))

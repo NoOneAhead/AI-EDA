@@ -31,7 +31,8 @@ def _standard(book, digest, name, card, model, model_digest):
     # Derive limits independently of the package's operating-mode claim.
     assert book["schema"] == "PassiveRatings/1"
     if name not in book["parts"]:
-        return None
+        from module_orders import standard
+        return standard(name, card, model, model_digest)
     link = book["parts"][name]
     record = book["profiles"][link["profile"]]
     assert link["model_sha256"] == model_digest
@@ -384,6 +385,11 @@ def network(t, spec, cards, assignments, roles, supplies_mv, *, regulated=None):
             params = model["parameters"]
             if book is not None:
                 mode_record = _standard(book, book_digest, name, card, model, h)
+                # Early packages predate per-order P70 reports. Recreate their
+                # original EIR but retain an explicit coverage gap below.
+                if (mode_record and mode_record["profile"] == "component_rating"
+                        and "p70" not in spec["transfer"]["devices"][name]):
+                    mode_record = None
                 if mode_record:
                     identities[name]["p70"] = mode_record
                     params = dict(params, rated_w=mode_record["standard_w"])
@@ -630,6 +636,12 @@ def verify(t, spec, cards, assignments, roles, supplies_mv):
     power = _dissipation(tr, identities, cards, passive, dc_capture[0][1])
     if power:
         result["nominal_dc_w"] = power
+    missing = sorted(
+        ref for ref, _, _, kind, *_ in passive
+        if kind == "R" and "p70" not in identities[cards[ref]["mpn"]]
+    )
+    if missing:
+        result["unreported_p70"] = missing
     if rails:
         result["rails"] = rails
     assert ("rail_screen" in t) == ("rail_screen" in tr)

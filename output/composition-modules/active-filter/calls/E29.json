@@ -1,0 +1,779 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              36,
+              24
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Harness",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "INPUT",
+                  "Q": "SENSE",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "SENSE"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW06033K30FKEA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "output": "SENSE",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "load_ohm": 1000000,
+              "tolerance": "interval",
+              "dc_v": [
+                1.16,
+                1.68
+              ],
+              "ac": [
+                {
+                  "hz": 50,
+                  "gain_db": [
+                    -13,
+                    -9.4
+                  ]
+                },
+                {
+                  "hz": 5000,
+                  "gain_db": [
+                    -34,
+                    -27
+                  ]
+                }
+              ]
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.11672760004876181,
+    "error": false,
+    "request": {
+      "bytes": 1298,
+      "tokens": 458,
+      "sha256": "3a2dfff41ed11897409337c270a8ccda15fb0be8e50ee72102a3c36d7335eb20"
+    },
+    "reply": {
+      "bytes": 2383,
+      "tokens": 828,
+      "sha256": "d705ec10b913b3e0c932563c6a9f4a87d90816d017f29d6fde6532a779e4b775"
+    },
+    "input": {
+      "bytes": 1241,
+      "tokens": 439,
+      "sha256": "75b2bc5088152a27e01a67d03b4ae87545efb50ff1f7b1e69546323f005ae466"
+    },
+    "output": {
+      "bytes": 2093,
+      "tokens": 776,
+      "sha256": "ee0719d8f3a68c74664b3c2485ebdfb1ca63c4edcd794f15c8d14f098a140585"
+    },
+    "cpu_s": 0.125,
+    "rss_after": 13361152,
+    "peak_rss_session": 13983744,
+    "result": {
+      "artifacts": [
+        "design.json",
+        "schematic.json",
+        "assembly.svg",
+        "cam/BOM.csv",
+        "cam/placement.csv",
+        "cam/manifest.json"
+      ],
+      "board": "10b874bc58fe15d1f7e315756e0c6a77f5c8292c5528f5bd3eaae74eedf1dd26",
+      "cam_files": 12,
+      "elapsed_us": 116243,
+      "engine": "module_assembly",
+      "evidence": {
+        "index": "receipt.json",
+        "read": {
+          "file": "receipt.json",
+          "op": "project_read",
+          "receipt_sha256": "e733b623608447e1c4f60e68bd3d019635f4864ed0dd1358d9ec06cd35d86bbe",
+          "revision": "3b97db9f740d0bbd9d2eda108935f4a610efd671613d34ca9692fb4620a0ab15"
+        },
+        "review": "review.json",
+        "stored": true
+      },
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": 3,
+      "next": {
+        "file": "receipt.json",
+        "op": "project_read",
+        "receipt_sha256": "e733b623608447e1c4f60e68bd3d019635f4864ed0dd1358d9ec06cd35d86bbe",
+        "revision": "3b97db9f740d0bbd9d2eda108935f4a610efd671613d34ca9692fb4620a0ab15"
+      },
+      "ok": true,
+      "pages": 1,
+      "previous": 0,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "e733b623608447e1c4f60e68bd3d019635f4864ed0dd1358d9ec06cd35d86bbe",
+      "rev": 0,
+      "revision": "3b97db9f740d0bbd9d2eda108935f4a610efd671613d34ca9692fb4620a0ab15",
+      "risk": "application_unverified",
+      "sheet_held": false,
+      "source_key": "2e53da7ba67b54a6fd660d5f354c389abba67dcb4697bf51513d5cca3d071793",
+      "status": "review_only",
+      "stock": {
+        "copper_um": [
+          35,
+          35
+        ],
+        "supplier_verified": false
+      },
+      "surface_estimate": {
+        "held": 0,
+        "repairs": 2
+      },
+      "terminals": 10,
+      "transfer": {
+        "ac": [
+          {
+            "gain_db": -12.187140856252539,
+            "hz": 50.0,
+            "phase_deg": -4.4516248196980115
+          },
+          {
+            "gain_db": -30.057388293950016,
+            "hz": 5000.0,
+            "phase_deg": -82.68052351576955
+          }
+        ],
+        "corners": {
+          "dc_interval": true,
+          "dc_v": [
+            1.2144836893595183,
+            1.2514866003051843
+          ],
+          "gain_db": [
+            [
+              -12.322976751349586,
+              -12.052356940668929
+            ],
+            [
+              -30.959594273000533,
+              -29.07102500753635
+            ]
+          ],
+          "interval_gain_db": [
+            [
+              -12.322976761349588,
+              -12.052356930668928
+            ],
+            [
+              -30.959594283000527,
+              -29.071024997536355
+            ]
+          ],
+          "vertices": 8
+        },
+        "dc_p70": {
+          "count": 2,
+          "dc_w": 0.0014050247301151365,
+          "limit_w": 0.125,
+          "limiting": "R1",
+          "mode": "standard"
+        },
+        "dc_v": 1.2328922194413656,
+        "output": "SENSE",
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 116475,
+      "written": false
+    }
+  },
+  {
+    "id": 25,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              36,
+              24
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Harness",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "INPUT",
+                  "Q": "SENSE",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "SENSE"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW12063K30FKEA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "output": "SENSE",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "load_ohm": 1000000,
+              "tolerance": "interval",
+              "dc_v": [
+                1.16,
+                1.68
+              ],
+              "ac": [
+                {
+                  "hz": 50,
+                  "gain_db": [
+                    -13,
+                    -9.4
+                  ]
+                },
+                {
+                  "hz": 5000,
+                  "gain_db": [
+                    -34,
+                    -27
+                  ]
+                }
+              ]
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.13098299998091534,
+    "error": false,
+    "request": {
+      "bytes": 1299,
+      "tokens": 458,
+      "sha256": "df2b643240b9a06a2eeb5f12502b5f6dbec784c93452da1426cca89798de82b6"
+    },
+    "reply": {
+      "bytes": 2384,
+      "tokens": 835,
+      "sha256": "068ce25c5f9ca3cdd5c32bdf2b7680fe707aa773a299f774a1f60fa024f97118"
+    },
+    "input": {
+      "bytes": 1241,
+      "tokens": 439,
+      "sha256": "7c498208c3028d48cd7e25a869894c2b6197657c5bc40a0a62c1815d7b4f5858"
+    },
+    "output": {
+      "bytes": 2093,
+      "tokens": 783,
+      "sha256": "37256978019488e6cd3d0255a9532d9da376b1862f7a2fcbc226a611fe8a4bd7"
+    },
+    "cpu_s": 0.125,
+    "rss_after": 13475840,
+    "peak_rss_session": 14540800,
+    "result": {
+      "artifacts": [
+        "design.json",
+        "schematic.json",
+        "assembly.svg",
+        "cam/BOM.csv",
+        "cam/placement.csv",
+        "cam/manifest.json"
+      ],
+      "board": "b6573ee1b64aa34370bd5eff1bb2481643461416c23e3d970e84089dbcad43be",
+      "cam_files": 12,
+      "elapsed_us": 130487,
+      "engine": "module_assembly",
+      "evidence": {
+        "index": "receipt.json",
+        "read": {
+          "file": "receipt.json",
+          "op": "project_read",
+          "receipt_sha256": "e6e55a947e57204f02130c2597a857b5285f58282cebb69b9193b368cf74e268",
+          "revision": "c1d6e449b3e5cd334b0d0e4e3e66c98e828180d1452dacff719142835c39f7a6"
+        },
+        "review": "review.json",
+        "stored": true
+      },
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": 3,
+      "next": {
+        "file": "receipt.json",
+        "op": "project_read",
+        "receipt_sha256": "e6e55a947e57204f02130c2597a857b5285f58282cebb69b9193b368cf74e268",
+        "revision": "c1d6e449b3e5cd334b0d0e4e3e66c98e828180d1452dacff719142835c39f7a6"
+      },
+      "ok": true,
+      "pages": 1,
+      "previous": 0,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "e6e55a947e57204f02130c2597a857b5285f58282cebb69b9193b368cf74e268",
+      "rev": 0,
+      "revision": "c1d6e449b3e5cd334b0d0e4e3e66c98e828180d1452dacff719142835c39f7a6",
+      "risk": "application_unverified",
+      "sheet_held": false,
+      "source_key": "e6bdc8cd7f749efba99c167cbdbcfcaad1fbca26d57587a33eab9ff7d4015394",
+      "status": "review_only",
+      "stock": {
+        "copper_um": [
+          35,
+          35
+        ],
+        "supplier_verified": false
+      },
+      "surface_estimate": {
+        "held": 0,
+        "repairs": 1
+      },
+      "terminals": 10,
+      "transfer": {
+        "ac": [
+          {
+            "gain_db": -12.187140856252539,
+            "hz": 50.0,
+            "phase_deg": -4.4516248196980115
+          },
+          {
+            "gain_db": -30.057388293950016,
+            "hz": 5000.0,
+            "phase_deg": -82.68052351576955
+          }
+        ],
+        "corners": {
+          "dc_interval": true,
+          "dc_v": [
+            1.2144836893595183,
+            1.2514866003051843
+          ],
+          "gain_db": [
+            [
+              -12.322976751349586,
+              -12.052356940668929
+            ],
+            [
+              -30.959594273000533,
+              -29.07102500753635
+            ]
+          ],
+          "interval_gain_db": [
+            [
+              -12.322976761349588,
+              -12.052356930668928
+            ],
+            [
+              -30.959594283000527,
+              -29.071024997536355
+            ]
+          ],
+          "vertices": 8
+        },
+        "dc_p70": {
+          "count": 2,
+          "dc_w": 0.0014050247301151365,
+          "limit_w": 0.125,
+          "limiting": "R1",
+          "mode": "standard"
+        },
+        "dc_v": 1.2328922194413656,
+        "output": "SENSE",
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 130652,
+      "written": false
+    }
+  },
+  {
+    "id": 47,
+    "kind": "model",
+    "op": "hardware_project",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "hardware_project",
+          "brief": {
+            "op": "hardware_brief",
+            "stage": "review",
+            "layers": 2,
+            "size_mm": [
+              36,
+              24
+            ],
+            "copper_um": [
+              35,
+              35
+            ],
+            "instances": [
+              {
+                "id": "Harness",
+                "module": "header",
+                "requires": "1.0.0",
+                "bind": {
+                  "P": "INPUT",
+                  "Q": "SENSE",
+                  "GND": "GND"
+                }
+              },
+              {
+                "id": "R1",
+                "mpn": "CRCW080510K0FKEA",
+                "bind": {
+                  "1": "INPUT",
+                  "2": "SENSE"
+                }
+              },
+              {
+                "id": "R2",
+                "mpn": "CRCW12103K30FKEA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              },
+              {
+                "id": "C1",
+                "mpn": "C2012X7R2A104K125AA",
+                "bind": {
+                  "1": "SENSE",
+                  "2": "GND"
+                }
+              }
+            ],
+            "electrical": {
+              "input": "INPUT",
+              "output": "SENSE",
+              "source_ohm": 50,
+              "bias_v": 5,
+              "load_ohm": 1000000,
+              "tolerance": "interval",
+              "dc_v": [
+                1.16,
+                1.68
+              ],
+              "ac": [
+                {
+                  "hz": 50,
+                  "gain_db": [
+                    -13,
+                    -9.4
+                  ]
+                },
+                {
+                  "hz": 5000,
+                  "gain_db": [
+                    -34,
+                    -27
+                  ]
+                }
+              ]
+            }
+          },
+          "common": {
+            "ambient_c": [
+              0,
+              45
+            ],
+            "outline": "rect",
+            "solder_mask": "both",
+            "finish": "ENIG",
+            "max_temperature_rise_c": 30,
+            "minimum_trace_gap_mm": [
+              0.15,
+              0.15
+            ],
+            "min_finished_via_mm": 0.25,
+            "dc_path_drop_fraction_max": 0.03,
+            "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+            "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+            "budget": {
+              "time_s": 1800,
+              "rss_mib": 8192,
+              "logical_cpus": 8,
+              "manual_edits": 0
+            }
+          }
+        }
+      }
+    },
+    "seconds": 0.10606969997752458,
+    "error": false,
+    "request": {
+      "bytes": 1299,
+      "tokens": 458,
+      "sha256": "37ebe6b6caba9b19e4735ae05b551d6cf7009dda984dc3bef9f7ce74927d5c22"
+    },
+    "reply": {
+      "bytes": 2384,
+      "tokens": 831,
+      "sha256": "b916a0109b289d11878f7fa59e4c26fdaaa0a85b3493ceafb7597f75ad4ea803"
+    },
+    "input": {
+      "bytes": 1241,
+      "tokens": 439,
+      "sha256": "2630d42cb19aef8c81f6aef362117c0631f6651067c5aa765ad792246d4f2e7a"
+    },
+    "output": {
+      "bytes": 2093,
+      "tokens": 779,
+      "sha256": "c11ac258228995b7abebd0ec51087943008ce448068bf9e74805165ebeb45150"
+    },
+    "cpu_s": 0.09375,
+    "rss_after": 13541376,
+    "peak_rss_session": 14540800,
+    "result": {
+      "artifacts": [
+        "design.json",
+        "schematic.json",
+        "assembly.svg",
+        "cam/BOM.csv",
+        "cam/placement.csv",
+        "cam/manifest.json"
+      ],
+      "board": "2e0d1311ed87bd49275bed10adc2f12d0f8c97dd69817516f26fe252d27d3279",
+      "cam_files": 12,
+      "elapsed_us": 105676,
+      "engine": "module_assembly",
+      "evidence": {
+        "index": "receipt.json",
+        "read": {
+          "file": "receipt.json",
+          "op": "project_read",
+          "receipt_sha256": "91cc8e1e1d0a4640815308ae10ae4b6414995236a6951d06103fdf0de30892eb",
+          "revision": "12b12d0bd41b43691a2d7d290c69223622d98baf6223a44de242694ea3724cc2"
+        },
+        "review": "review.json",
+        "stored": true
+      },
+      "evidence_gaps": [
+        "application_function",
+        "source_and_load",
+        "power_and_temperature",
+        "component_ratings"
+      ],
+      "independent_review": "UNKNOWN",
+      "measured": false,
+      "nets": 3,
+      "next": {
+        "file": "receipt.json",
+        "op": "project_read",
+        "receipt_sha256": "91cc8e1e1d0a4640815308ae10ae4b6414995236a6951d06103fdf0de30892eb",
+        "revision": "12b12d0bd41b43691a2d7d290c69223622d98baf6223a44de242694ea3724cc2"
+      },
+      "ok": true,
+      "pages": 1,
+      "previous": 0,
+      "production": false,
+      "qualified": false,
+      "receipt_sha256": "91cc8e1e1d0a4640815308ae10ae4b6414995236a6951d06103fdf0de30892eb",
+      "rev": 0,
+      "revision": "12b12d0bd41b43691a2d7d290c69223622d98baf6223a44de242694ea3724cc2",
+      "risk": "application_unverified",
+      "sheet_held": false,
+      "source_key": "f394c6e4035b05a6b1dec84114d1b378e10f7787c2098e4c5fc8e4292304e2b1",
+      "status": "review_only",
+      "stock": {
+        "copper_um": [
+          35,
+          35
+        ],
+        "supplier_verified": false
+      },
+      "surface_estimate": {
+        "held": 0,
+        "repairs": 0
+      },
+      "terminals": 10,
+      "transfer": {
+        "ac": [
+          {
+            "gain_db": -12.187140856252539,
+            "hz": 50.0,
+            "phase_deg": -4.4516248196980115
+          },
+          {
+            "gain_db": -30.057388293950016,
+            "hz": 5000.0,
+            "phase_deg": -82.68052351576955
+          }
+        ],
+        "corners": {
+          "dc_interval": true,
+          "dc_v": [
+            1.2144836893595183,
+            1.2514866003051843
+          ],
+          "gain_db": [
+            [
+              -12.322976751349586,
+              -12.052356940668929
+            ],
+            [
+              -30.959594273000533,
+              -29.07102500753635
+            ]
+          ],
+          "interval_gain_db": [
+            [
+              -12.322976761349588,
+              -12.052356930668928
+            ],
+            [
+              -30.959594283000527,
+              -29.071024997536355
+            ]
+          ],
+          "vertices": 8
+        },
+        "dc_p70": {
+          "count": 2,
+          "dc_w": 0.0014050247301151365,
+          "limit_w": 0.125,
+          "limiting": "R1",
+          "mode": "standard"
+        },
+        "dc_v": 1.2328922194413656,
+        "output": "SENSE",
+        "rating_conflicts": 0,
+        "status": "conditional"
+      },
+      "us": 105848,
+      "written": false
+    }
+  }
+]

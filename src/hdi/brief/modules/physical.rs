@@ -849,19 +849,28 @@ fn resume(
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
         if signals.is_empty() && (links.is_empty() || (links.len() == 1 && log.is_empty())) {
+            // With a mandatory surface path we have two independent routing
+            // strategies. Bound the general solver's head start, then allow
+            // the bypass-first solver to use everything left, including any
+            // unspent headroom. Plain boards have no second strategy here.
+            let limit = if links.is_empty() {
+                remaining
+            } else {
+                remaining / 2
+            };
             let initial = route::execute(
-                &json!({"op":"solve","solver":"quality","board_limit":remaining,"detail":true}),
+                &json!({"op":"solve","solver":"quality","board_limit":limit,"detail":true}),
                 b,
                 lib,
                 None,
             )?;
-            if links.is_empty() || initial["ok"] != true {
+            if links.is_empty() {
                 if let Some(fit) = placed.get("edge_search") {
                     log.push(json!({"key":initial["key"],"step_um":grid,"beam":width,
                         "edge_search":fit,"spread":true,"perimeter":placed["perimeter"],
                         "placement_tried":meter.tried,"positions_remaining":positions,
                         "solver":"quality","expanded":initial["expanded"],"open":initial["open"],
-                        "bypass":links.is_empty()}));
+                        "bypass":true}));
                 }
                 return Ok((initial, log));
             }
@@ -869,13 +878,26 @@ fn resume(
             // The generic shortest solution can connect both pads through
             // the far face. Keep it only if the direct bypass also passes.
             let runs: Vec<Run> = parse(&initial["routes"])?;
-            if carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok() {
+            let bypass = carrier::fanout::check_bypass(&b, &runs, &json!(links)).is_ok();
+            let spent: usize = parse(&initial["expanded"])?;
+            require(spent <= limit, "E_MODULE quality route budget")?;
+            if initial["ok"] == true && bypass {
                 return Ok((initial, log));
             }
-            remaining = remaining
-                .checked_sub(parse::<usize>(&initial["expanded"])?)
-                .ok_or("E_MODULE route budget")?;
-            log.push(json!({"key":b.key,"expanded":initial["expanded"],"solver":"quality","bypass":false}));
+            remaining -= spent;
+            log.push(
+                json!({"key":b.key,"expanded":spent,"solver":"quality","bypass":bypass,
+                "limit":limit,"open":initial["open"],"positions_remaining":positions}),
+            );
+            if bypass {
+                // Still useful to stitch or diagnose if later orders are worse.
+                score = 2 * initial["open"]
+                    .as_array()
+                    .ok_or("E_MODULE open nets")?
+                    .len()
+                    + 1;
+                best = Some(initial);
+            }
         }
         // Keep the two deterministic endpoint orders. On a congested two-layer
         // board, preserve early escapes while growing multi-terminal trees
@@ -1853,6 +1875,33 @@ mod tests {
         rows[1]["bind"]["30"] = json!("-");
         rows[1]["mux"][0]["bind"]["TX"] = json!("ABSENT");
         assert!(resolve(&json!(rows)).is_err());
+    }
+
+    #[test]
+    fn a_failed_first_route_leaves_work_for_bypass_first_routing() {
+        let raw =
+            std::fs::read("output/composition-modules/active-filter/requests/stageB.json").unwrap();
+        let mut q: Value = serde_json::from_slice(&raw).unwrap();
+        q["brief"]["stage"] = json!("compile");
+        let compiled = crate::hdi::brief::project(&q["brief"], &q["common"], None, None).unwrap();
+        let s = &compiled["spec"];
+        let (a, links) = assemble(s).unwrap();
+        assert_eq!(links.len(), 1);
+        let lib = library().unwrap();
+        let (answer, history) = search(plan(s, &a, &links).unwrap(), &a, &links, &lib).unwrap();
+        assert_eq!(history[0]["solver"], "quality");
+        assert!(!history[0]["open"].as_array().unwrap().is_empty());
+        assert!(history[0]["expanded"].as_u64().unwrap() < ROUTE_LIMIT as u64);
+        let spent = history
+            .iter()
+            .filter_map(|v| v["expanded"].as_u64())
+            .sum::<u64>();
+        assert!(spent <= ROUTE_LIMIT as u64 && answer["expanded"] == spent);
+        assert_eq!(answer["ok"], true, "{history:?}");
+        let b = Board::compile(parse(&answer["board"]).unwrap(), &lib).unwrap();
+        let runs: Vec<Run> = parse(&answer["routes"]).unwrap();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        carrier::fanout::check_bypass(&b, &runs, &json!(links)).unwrap();
     }
 
     #[test]
