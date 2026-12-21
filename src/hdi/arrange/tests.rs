@@ -16,6 +16,36 @@ fn sample() -> Value {
 }
 
 #[test]
+fn placement_errors_name_the_pair_and_strict_grid_separation() {
+    let mut d: Deck = parse(&arrange(&sample()).unwrap()["board"]).unwrap();
+    let lib = library().unwrap();
+    let reject = |deck: &Deck| Board::compile(deck.clone(), &lib).err().unwrap();
+    d.overhang.clear();
+    for (part, y) in d.parts.iter_mut().zip([4000, 8150]) {
+        part.at = Pt(10000, y);
+        part.rot = 0;
+    }
+    let msg = reject(&d);
+    assert!(
+        msg.contains("parts=J1,J2 layer=1 overlap_um=[5600,50]"),
+        "{msg}"
+    );
+    assert!(msg.contains("first_relative_to_second_um=[[-5700,0],[0,-100]]"));
+    d.parts[1].at.1 += 50;
+    assert!(reject(&d).contains("overlap_um=[5600,0]"));
+    d.parts[0].at.1 -= 100;
+    // This pair now clears, but the declared connector edge is still binding.
+    assert!(reject(&d).contains("edge J1"));
+    d.max_height = Some(999);
+    assert!(reject(&d).contains("height part=J1 height_um=1000 max_um=999"));
+    d.max_height = None;
+    d.parts[1].id = d.parts[0].id.clone();
+    assert!(reject(&d).contains("duplicate part id=J1"));
+    d.parts[0].at.0 = 100;
+    assert!(reject(&d).contains("courtyard outside part=J1"));
+}
+
+#[test]
 fn distance_replays_pad_and_origin_bounds() {
     let mut q = sample();
     q["board"]["parts"][0]["bottom"] = json!(true);

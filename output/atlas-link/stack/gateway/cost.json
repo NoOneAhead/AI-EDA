@@ -1,0 +1,16 @@
+{
+  "input_bytes": 2165,
+  "peak_rss_sampled": 355373056,
+  "cpu_s_sampled": 1271.953125,
+  "seconds": 616.179437200015,
+  "output_bytes": 2384,
+  "equivalent_cores_sampled": 2.0642576629624165,
+  "input_tokens": 761,
+  "output_tokens": 737,
+  "frozen": {
+    "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+    "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+    "library_files": 353
+  },
+  "input_sha256": "689f37b27f348e1548a9d49b395e3b42edab8e8846ea8798d7de46d8a67296fa"
+}

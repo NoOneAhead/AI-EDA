@@ -1,0 +1,98 @@
+[
+  {
+    "choice": 0,
+    "request": "f5d7985abd74ac40d1810ac87ce3385a19ad545a34ab41cf2c3be6c2ef64d7a1",
+    "revision": "3dcf36fc2a9bfbb2fe7c692cc2e662b7b6ab682a6a329c8f69f4755643178b02",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 50,
+      "nets": 32,
+      "board_terminals": 185,
+      "strokes": 368,
+      "vias": 73,
+      "pages": 3
+    }
+  },
+  {
+    "choice": 1,
+    "request": "2a1eefce27655adef738edba277628066ca46920410660ea38f7e1c18bed4500",
+    "revision": "de35d441ee6d5ba4f1d93d78e646c661eaa37b17e13406e7441b2d82e02ccdf6",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 50,
+      "nets": 32,
+      "board_terminals": 185,
+      "strokes": 381,
+      "vias": 77,
+      "pages": 3
+    }
+  },
+  {
+    "choice": 2,
+    "request": "09eba69ff5e07b4ddf275b9bd76457e4549c7ceada5529819e647ddd195a333a",
+    "revision": "9004120a7c1b59cf4c3c05082dad2849746110b18be077a0565ef0bc349827cc",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 50,
+      "nets": 32,
+      "board_terminals": 185,
+      "strokes": 381,
+      "vias": 77,
+      "pages": 3
+    }
+  },
+  {
+    "choice": 3,
+    "request": "e7d71afab9d754fb4e71dbfb103cd0d7c4c5790d334547246c7d674ac087474b",
+    "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 33,
+      "board_terminals": 196,
+      "strokes": 443,
+      "vias": 92,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 4,
+    "request": "715ee1eeeda735339a66ab41c22981776f19494f38c5fdb2acd5fcbe4790e7a2",
+    "revision": "ffec77077d8aa761298d6b0ed9d192ebf28e1fbdad190782a16f540a9e22c027",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 33,
+      "board_terminals": 196,
+      "strokes": 441,
+      "vias": 91,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 5,
+    "request": "71946817e87ad41863d1e08fa6300223cdc8e377b072361fc1f6dfe99462b38c",
+    "revision": "9d282325e365be90823aefd3050b44fd627bdb6655d83d01a5c9f745c1402074",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 33,
+      "board_terminals": 196,
+      "strokes": 441,
+      "vias": 91,
+      "pages": 4
+    }
+  }
+]

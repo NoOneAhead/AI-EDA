@@ -709,7 +709,15 @@ def replay_copper(exe, root):
         assert fab.geo.canonical(case) == group["conditions_sha256"]
         for row in group["rows"]:
             board = dict(live["board"], copper=row["copper_um"])
-            if row["entry"] is not None:
+            if "dielectric_from_entry" in row:
+                # A crossed trial varies dielectric on frozen tracks. Never
+                # present it as an available laminate or a production board.
+                assert row["entry"] is None and row["sensitivity_only"] is True
+                deck = entries[row["dielectric_from_entry"]]
+                assert board["copper"] != deck["copper_um"]
+                assert any(e["copper_um"] == board["copper"] for e in entries.values())
+                board["dielectric"] = deck["dielectric_um"]
+            elif row["entry"] is not None:
                 deck = entries[row["entry"]]
                 assert deck["copper_um"] == board["copper"]
                 board["dielectric"] = deck["dielectric_um"]
@@ -989,7 +997,7 @@ def direct_options(exe, root, case, api, bpe):
     for i, choice in enumerate(q["choices"]):
         resolved = deepcopy(q["package"])
         brief = resolved["brief"]
-        (host,) = [v for v in brief["instances"] if v["module"] == "spi_host"]
+        host = module_readback.rail_provider(brief["instances"])
         host.setdefault("params", {})["external_rail"] = choice["external_rail"]
         brief.pop("laminate_entry", None)
         brief.update({k: v for k, v in choice.items() if k != "external_rail"})
@@ -1044,7 +1052,7 @@ def stack_controls(exe, root, q):
                 lambda r: next(
                     x
                     for x in r["package"]["brief"]["instances"]
-                    if x["module"] == "spi_host"
+                    if x.get("module") == "spi_host"
                 ).update(requires="=1.0.0"),
             ),
             (
@@ -1624,7 +1632,7 @@ def variation_edit(exe, root, api):
     entries = read(parent / "package/receipt.json")["entries"]
     assert entries == {k: v for k, v in idx["entries"].items() if k != "stack.json"}
     save(parent / "build.json", dict(frozen=api.fingerprint(exe), reply=x, cost=stats))
-    (port,) = [v for v in q["brief"]["instances"] if v["module"] == "rs485"]
+    (port,) = [v for v in q["brief"]["instances"] if v.get("module") == "rs485"]
     api.transaction(exe, q, parent, bpe, port["bind"]["DIR"], local=True)
     edit_meshes(exe, parent, api)
     stress = heat.replay(exe, parent / "edit/cold", h, h["selected"], api, edited=True)

@@ -1,0 +1,9 @@
+{
+  "code": "E_MODEL",
+  "error": "E_MODEL missing module",
+  "hint": "Check the referenced declaration, identifiers and units",
+  "location": null,
+  "status": "error",
+  "same_input_as": "gateway/input.json",
+  "input_sha256": "689f37b27f348e1548a9d49b395e3b42edab8e8846ea8798d7de46d8a67296fa"
+}

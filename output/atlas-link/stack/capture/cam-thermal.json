@@ -1,0 +1,380 @@
+[
+  {
+    "input_sha256": "86ccd0defb45a3e094b988dfb0ac20abba1653b978a0b5269444dd78a65e66c2",
+    "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+    "receipt_sha256": "d0fcfad43dbad1007b6c9c5de2f39148c43c121ce2d1dccf0bf46d4157647328",
+    "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+    "scenario": null,
+    "case": 3,
+    "grid": {
+      "pitch_um": 500,
+      "plane_refinement": 4
+    },
+    "cost": {
+      "input_bytes": 86451,
+      "peak_rss_sampled": 76128256,
+      "cpu_s_sampled": 6.640625,
+      "seconds": 6.818358699965756,
+      "output_bytes": 1034429,
+      "equivalent_cores_sampled": 0.9739330669173142,
+      "input_tokens": 34388,
+      "output_tokens": 604371
+    },
+    "joule_sha256": "4f27bbfbf24df5fc31ae21b295dabd8590f5448a712415541d874c66a2a64b16",
+    "native": {
+      "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+      "max_rise_k": 14.700704883429902,
+      "hotspot": [
+        [
+          45250,
+          36250
+        ],
+        1,
+        59.7007048834299
+      ],
+      "balance_w": 1.401380234078431e-09,
+      "ok": true,
+      "copper_w": 0.001807071600827468
+    },
+    "same_discretization": "matched",
+    "reference": [
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 8,
+        "pitch_um": 500,
+        "peak_k": 14.70070487883824,
+        "hotspot": [
+          [
+            45250,
+            36250
+          ],
+          1
+        ],
+        "delta_k": -4.591662161601562e-09,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018070716008271395,
+        "balance_w": 6.940004126931854e-13,
+        "seconds": 1.508372399955988,
+        "size": 77760,
+        "nnz": 503136,
+        "branches": 212688,
+        "residual_inf": 1.6653345369376476e-15,
+        "gradient_energy": 3.082942621144364
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 16,
+        "pitch_um": 500,
+        "peak_k": 14.69711749040289,
+        "hotspot": [
+          [
+            45250,
+            36250
+          ],
+          1
+        ],
+        "delta_k": -0.0035873930270113874,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018070716008271395,
+        "balance_w": 4.2599257454867256e-13,
+        "seconds": 1.6073494000011124,
+        "size": 77760,
+        "nnz": 503136,
+        "branches": 212688,
+        "residual_inf": 1.1108645462035833e-15,
+        "gradient_energy": 3.074254536815636
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 32,
+        "pitch_um": 500,
+        "peak_k": 14.710530434443978,
+        "hotspot": [
+          [
+            45250,
+            36250
+          ],
+          1
+        ],
+        "delta_k": 0.009825551014076339,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018070716008271395,
+        "balance_w": 4.2654768606098514e-13,
+        "seconds": 1.8191101000411436,
+        "size": 77760,
+        "nnz": 503136,
+        "branches": 212688,
+        "residual_inf": 1.5543122344752314e-15,
+        "gradient_energy": 3.0656101468533326
+      }
+    ],
+    "measured": false,
+    "qualified": false,
+    "scope": "Same thin-sheet model with independent CAM assembly and sparse thermal solve. Electrical heat from the native solve is fixed during integration sensitivity checks.",
+    "seconds_with_solves": 12.041053700027987
+  },
+  {
+    "input_sha256": "f8f7f1251f11a43c6e99db66c6846fdaee16990694775eceb92dada3d322a4d5",
+    "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+    "receipt_sha256": "d0fcfad43dbad1007b6c9c5de2f39148c43c121ce2d1dccf0bf46d4157647328",
+    "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+    "scenario": null,
+    "case": 3,
+    "grid": {
+      "pitch_um": 300,
+      "plane_refinement": 2
+    },
+    "cost": {
+      "input_bytes": 86451,
+      "peak_rss_sampled": 123904000,
+      "cpu_s_sampled": 9.703125,
+      "seconds": 9.83119739999529,
+      "output_bytes": 2800799,
+      "equivalent_cores_sampled": 0.9869728584642852,
+      "input_tokens": 34388,
+      "output_tokens": 1649738
+    },
+    "joule_sha256": "04ea41b42f7a2524653868fc6b4dbce81d819db285f44dac5b4499096b4c85cf",
+    "native": {
+      "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+      "max_rise_k": 15.404561648714377,
+      "hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        60.40456164871438
+      ],
+      "balance_w": 4.747767623491939e-09,
+      "ok": true,
+      "copper_w": 0.0018078872439975028
+    },
+    "same_discretization": "matched",
+    "reference": [
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 8,
+        "pitch_um": 300,
+        "peak_k": 15.404561661837418,
+        "hotspot": [
+          [
+            45450,
+            36450
+          ],
+          1
+        ],
+        "delta_k": 1.3123040432105881e-08,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018078872439967319,
+        "balance_w": 6.046274592108603e-13,
+        "seconds": 4.901090100000147,
+        "size": 216000,
+        "nnz": 1400160,
+        "branches": 592080,
+        "residual_inf": 1.332267629543619e-15,
+        "gradient_energy": 3.3659982578073055
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 16,
+        "pitch_um": 300,
+        "peak_k": 15.201504767238868,
+        "hotspot": [
+          [
+            45450,
+            36450
+          ],
+          1
+        ],
+        "delta_k": -0.2030568814755096,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018078872439967319,
+        "balance_w": -9.889866703360894e-13,
+        "seconds": 5.207577800028957,
+        "size": 216000,
+        "nnz": 1400160,
+        "branches": 592080,
+        "residual_inf": 1.208770808175662e-15,
+        "gradient_energy": 3.347378629092057
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 32,
+        "pitch_um": 300,
+        "peak_k": 15.223435088635437,
+        "hotspot": [
+          [
+            45450,
+            36450
+          ],
+          1
+        ],
+        "delta_k": -0.18112656007894046,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018078872439967319,
+        "balance_w": -1.0410561301910093e-12,
+        "seconds": 5.472407799970824,
+        "size": 216000,
+        "nnz": 1400160,
+        "branches": 592080,
+        "residual_inf": 1.7763568393936816e-15,
+        "gradient_energy": 3.3466764987036064
+      }
+    ],
+    "measured": false,
+    "qualified": false,
+    "scope": "Same thin-sheet model with independent CAM assembly and sparse thermal solve. Electrical heat from the native solve is fixed during integration sensitivity checks.",
+    "seconds_with_solves": 26.144140999997035
+  },
+  {
+    "input_sha256": "b125244deca97f69a464e9ebaf97733c9522d805d784f16a5b6dacb21f2869df",
+    "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+    "receipt_sha256": "d0fcfad43dbad1007b6c9c5de2f39148c43c121ce2d1dccf0bf46d4157647328",
+    "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+    "scenario": null,
+    "case": 3,
+    "grid": {
+      "pitch_um": 360,
+      "plane_refinement": 2
+    },
+    "cost": {
+      "input_bytes": 86451,
+      "peak_rss_sampled": 91586560,
+      "cpu_s_sampled": 5.921875,
+      "seconds": 6.016873200016562,
+      "output_bytes": 1945854,
+      "equivalent_cores_sampled": 0.984211367456389,
+      "input_tokens": 34388,
+      "output_tokens": 1145872
+    },
+    "joule_sha256": "ab0ea9971b848007bd0e06251e297d3c5054161b862ca1fee91955be2f9c2364",
+    "native": {
+      "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+      "max_rise_k": 14.911287164240226,
+      "hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        59.91128716424023
+      ],
+      "balance_w": 4.642395468046345e-09,
+      "ok": true,
+      "copper_w": 0.001808243607002108
+    },
+    "same_discretization": "matched",
+    "reference": [
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 8,
+        "pitch_um": 360,
+        "peak_k": 14.911287188327584,
+        "hotspot": [
+          [
+            45540,
+            36180
+          ],
+          1
+        ],
+        "delta_k": 2.408735788606009e-08,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018082436070018294,
+        "balance_w": 1.4768186673563832e-12,
+        "seconds": 3.2157437999849208,
+        "size": 150000,
+        "nnz": 971800,
+        "branches": 410900,
+        "residual_inf": 1.9984014443252818e-15,
+        "gradient_energy": 3.261613307086619
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 16,
+        "pitch_um": 360,
+        "peak_k": 14.917496911001653,
+        "hotspot": [
+          [
+            45540,
+            36180
+          ],
+          1
+        ],
+        "delta_k": 0.00620974676142616,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018082436070018294,
+        "balance_w": 1.173616759331253e-12,
+        "seconds": 3.2461343000177294,
+        "size": 150000,
+        "nnz": 971800,
+        "branches": 410900,
+        "residual_inf": 1.9199593238813415e-15,
+        "gradient_energy": 3.247348865843549
+      },
+      {
+        "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+        "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "trial_board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+        "subdivisions": 32,
+        "pitch_um": 360,
+        "peak_k": 14.8936973853025,
+        "hotspot": [
+          [
+            45540,
+            36180
+          ],
+          1
+        ],
+        "delta_k": -0.017589778937725953,
+        "same_cell": true,
+        "within_rise_limit": true,
+        "device_w": 0.5075694532405416,
+        "copper_w": 0.0018082436070018294,
+        "balance_w": 1.2104761637488082e-12,
+        "seconds": 3.6156581999966875,
+        "size": 150000,
+        "nnz": 971800,
+        "branches": 410900,
+        "residual_inf": 2.1094237467877974e-15,
+        "gradient_energy": 3.2513085125102044
+      }
+    ],
+    "measured": false,
+    "qualified": false,
+    "scope": "Same thin-sheet model with independent CAM assembly and sparse thermal solve. Electrical heat from the native solve is fixed during integration sensitivity checks.",
+    "seconds_with_solves": 16.623482699971646
+  }
+]

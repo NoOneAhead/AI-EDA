@@ -1,0 +1,55 @@
+{
+  "initial_declarations": {
+    "twopole": {
+      "selection.json": "6a6f7dfac110b6fc8288feb14dce19ce4e599b61304312ca3faa2d11d63d9c37",
+      "platform.json": "9b3ae37aee2c0ae8b6684eddc830c4e69bb5dfea8f483554c870d86e60c311d5"
+    }
+  },
+  "attempt": {
+    "id": "C5",
+    "delta_um": [
+      0,
+      100
+    ],
+    "budget": 3000
+  },
+  "diagnostic": [
+    {
+      "executable": "ff1aabf8b2f3945b880cb5053451019242117810162a0f611878ce3a1c595c68",
+      "probes_sha256": "4d3545bf045982905728c2de920b472c93dcaa550c8f91e7a3c9ffc222693926",
+      "status": "rejected",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "receipt_sha256": "134130f9f992f22c5f63083eff9e65bb72d8a7cd01d7f8b366daa884b9e0ed46",
+      "committed": false,
+      "board": "72f3c32f9b0f823b5d94ecdc0303b6e838689160930586a9183512c151830f8c",
+      "rejection": "E_HDI courtyard, height or duplicate",
+      "elapsed_us": 867
+    },
+    {
+      "executable": "590a587bbb103c5a28a4b1849164e82b2b32782c3384e65607f0a1d2223c8369",
+      "probes_sha256": "8a14a4a042324daffa5b1ae2b0ffeb557ffb45c5030eb05b7fbfbc218e988f01",
+      "status": "rejected",
+      "revision": "d1828581b7e92dbe398dcc18dafc48fb3e852caf78ab520b4edc15c5999e360a",
+      "receipt_sha256": "134130f9f992f22c5f63083eff9e65bb72d8a7cd01d7f8b366daa884b9e0ed46",
+      "committed": false,
+      "board": "72f3c32f9b0f823b5d94ecdc0303b6e838689160930586a9183512c151830f8c",
+      "rejection": "E_HDI courtyard conflict parts=C5,ldo_CQ layer=1 overlap_um=[2700,50] first_relative_to_second_um=[[-2800,0],[0,-100]] recheck_required",
+      "elapsed_us": 2044
+    }
+  ],
+  "changed_normalized_field": {
+    "snapshot": {
+      "file": "atlas-1797819167875877500.sqlite",
+      "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+    },
+    "source": "ebadec3e3b3cae2191ac0f4a",
+    "source_ref": "R14",
+    "value": "100k",
+    "raw_si": "100000",
+    "mutated_si": "10000",
+    "before_mpn": "ERA6AEB103V",
+    "expected_mpn": "ERA6AEB104V",
+    "after": "normalized value disagrees with marking",
+    "scope": "Synthetic mutation at evidence handoff. The unmodified source returned 100000."
+  }
+}

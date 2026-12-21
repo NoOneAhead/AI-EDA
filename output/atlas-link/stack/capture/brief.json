@@ -1,0 +1,141 @@
+{
+  "artifacts": [
+    "design.json",
+    "schematic.json",
+    "assembly.svg",
+    "cam/BOM.csv",
+    "cam/placement.csv",
+    "cam/manifest.json",
+    "stack.json"
+  ],
+  "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+  "cases": 4,
+  "dielectric_um": [
+    93,
+    230,
+    93
+  ],
+  "elapsed_us": 418074491,
+  "engine": "mixed_capture",
+  "evidence_gaps": [
+    "host_levels_and_drive",
+    "reference_bias_and_capacitance",
+    "adc_kickback_and_noise",
+    "timing_and_startup",
+    "assembly_and_physical_tests",
+    "peripheral_loaded_current_termination_and_emc",
+    "independent_output_line_load_and_startup",
+    "thermal_mesh_convergence_unverified"
+  ],
+  "external_output": {
+    "do_not_tie_to": "VCC",
+    "net": "VEXT",
+    "port": [
+      "J1.3",
+      "J1.4"
+    ],
+    "reg": "U3",
+    "verified": false
+  },
+  "independent_review": "UNKNOWN",
+  "measured": false,
+  "mesh_qualified": false,
+  "next": [
+    "python",
+    "-B",
+    "experiments/composition.py",
+    "--audit",
+    "build\\atlas-link\\atlas-stack2\\capture\\package"
+  ],
+  "ok": true,
+  "priority": "lower_rise",
+  "production": false,
+  "qualified": false,
+  "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+  "rise_margin_k": 14.595438351285623,
+  "risks": [
+    "conditional_thermal_model",
+    "supplier_process_unconfirmed",
+    "independent_cam_required"
+  ],
+  "selected": 3,
+  "status": "review_only",
+  "stock": {
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "entry": 35,
+    "line_gap_um": [
+      150,
+      150
+    ],
+    "supplier_verified": false
+  },
+  "thermal_sensitivity": {
+    "case": 3,
+    "limit_k": 30.0,
+    "max_rise_k": 15.404561648714377,
+    "mesh_qualified": false,
+    "status": "screened"
+  },
+  "trials": [
+    {
+      "choice": 0,
+      "drill_margin_um": 1.789321881345245,
+      "entry": 35,
+      "external_rail": "shared",
+      "parts": 50,
+      "peak_k": 19.773945720785704,
+      "status": "screened"
+    },
+    {
+      "choice": 1,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 37,
+      "external_rail": "shared",
+      "parts": 50,
+      "peak_k": 18.569495988344237,
+      "status": "screened"
+    },
+    {
+      "choice": 2,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 46,
+      "external_rail": "shared",
+      "parts": 50,
+      "peak_k": 25.639706788223638,
+      "status": "screened"
+    },
+    {
+      "choice": 3,
+      "drill_margin_um": 1.789321881345245,
+      "entry": 35,
+      "external_rail": "independent",
+      "parts": 54,
+      "peak_k": 15.404561648714377,
+      "status": "screened"
+    },
+    {
+      "choice": 4,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 37,
+      "external_rail": "independent",
+      "parts": 54,
+      "peak_k": 15.798056561690563,
+      "status": "screened"
+    },
+    {
+      "choice": 5,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 46,
+      "external_rail": "independent",
+      "parts": 54,
+      "peak_k": 26.822706277485377,
+      "status": "screened"
+    }
+  ],
+  "written": true
+}

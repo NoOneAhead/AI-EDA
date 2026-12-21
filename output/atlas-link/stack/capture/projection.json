@@ -1,0 +1,38 @@
+{
+  "sources": {
+    "host": {
+      "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+      "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+      "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+    },
+    "line": {
+      "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+      "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+      "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+    }
+  },
+  "verified_terminals": 17,
+  "source_pins": 17,
+  "isolated_pins": [],
+  "series_junctions": [],
+  "board_terminals": 196,
+  "parts": 54,
+  "nets": 33,
+  "layers": 4,
+  "copper_um": [
+    35,
+    35,
+    35,
+    35
+  ],
+  "line_um": 150,
+  "gap_um": 150,
+  "min_finished_um": 250,
+  "size_um": [
+    90000,
+    54000
+  ],
+  "strokes": 443,
+  "vias": 92,
+  "pages": 4
+}

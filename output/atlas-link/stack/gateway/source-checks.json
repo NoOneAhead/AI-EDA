@@ -1,0 +1,98 @@
+[
+  {
+    "choice": 0,
+    "request": "2ea99298cb6c25e225fde9e56c16e9b0bd9341172593248dcff4446a4599cc6f",
+    "revision": "03dd210f43db5797965506b4404cff65d46a3c4379ac6b0d518c9e0e4bfb224b",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 36,
+      "board_terminals": 201,
+      "strokes": 432,
+      "vias": 93,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 1,
+    "request": "33e3747342fe3351c3e8d3a283e44b9573f7ac20241bedb2a7b875ab3acf0480",
+    "revision": "7cc0e8686f9a539feb65c59781f6a94b0598fbecb7317d49c2eaf6fce413ca85",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 36,
+      "board_terminals": 201,
+      "strokes": 428,
+      "vias": 87,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 2,
+    "request": "e5ffbd23ddda44d0ccb8ed416d5d863f81558425755ab35d5f6fd2a0af9d4cf0",
+    "revision": "2c6c1de00683275a19b7ade51efd9f59548147d82d88543e6e287b4bc6a36ec9",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 54,
+      "nets": 36,
+      "board_terminals": 201,
+      "strokes": 430,
+      "vias": 88,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 3,
+    "request": "d474a77ca706090706151cdbcd75f3222ab6999c37d432cd63d9312c08d5fa56",
+    "revision": "0423bf9f78354d38b5f8e376ca3a31d6a26aebd7168a364535ffe7defab60a98",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 58,
+      "nets": 37,
+      "board_terminals": 212,
+      "strokes": 454,
+      "vias": 96,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 4,
+    "request": "36020c024e73ccd9858866c5a472d916745034bc8c487b100f461d6f1604a1de",
+    "revision": "a80ae16265e85acc46c8d30c401cd3930e5b29eaec671bb0a7751d6e40c82b9a",
+    "thermal_status": "screened",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 58,
+      "nets": 37,
+      "board_terminals": 212,
+      "strokes": 467,
+      "vias": 104,
+      "pages": 4
+    }
+  },
+  {
+    "choice": 5,
+    "request": "0a918bd54084b2c1c56191b90718f600617dc840c27023b517214760af1a167a",
+    "revision": "4fedd1ff56d29753a7f2990444fbbc60ba2c315f4f267228f6d5d99a3b8df339",
+    "thermal_status": "FAIL",
+    "counts": {
+      "source_pins": 17,
+      "verified_terminals": 17,
+      "parts": 58,
+      "nets": 37,
+      "board_terminals": 212,
+      "strokes": 467,
+      "vias": 104,
+      "pages": 4
+    }
+  }
+]

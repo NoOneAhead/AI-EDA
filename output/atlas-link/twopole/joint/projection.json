@@ -1,0 +1,55 @@
+[
+  {
+    "source": "supply",
+    "ref": "U2",
+    "target": "ldo_U2",
+    "mpn": "TLV75533PDBVR",
+    "pads": {
+      "1": "VIN",
+      "2": "GND",
+      "3": "VIN",
+      "4": "-",
+      "5": "V33"
+    }
+  },
+  {
+    "source": "clamp",
+    "ref": "R14",
+    "target": "R14",
+    "mpn": "ERA6AEB104V",
+    "pads": {
+      "1": "AIN",
+      "2": "SENSE"
+    }
+  },
+  {
+    "source": "clamp",
+    "ref": "R15",
+    "target": "R15a",
+    "mpn": "ERA6AEB103V",
+    "pads": {
+      "1": "SENSE",
+      "2": "MID"
+    }
+  },
+  {
+    "source": "clamp",
+    "ref": "R15",
+    "target": "R15b",
+    "mpn": "ERA6AEB103V",
+    "pads": {
+      "1": "MID",
+      "2": "GND"
+    }
+  },
+  {
+    "source": "clamp",
+    "ref": "C5",
+    "target": "C5",
+    "mpn": "C2012X7R2A104K125AA",
+    "pads": {
+      "1": "SENSE",
+      "2": "GND"
+    }
+  }
+]

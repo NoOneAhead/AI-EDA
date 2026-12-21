@@ -1,0 +1,99 @@
+{
+  "cost": {
+    "frozen": {
+      "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+      "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+      "library_files": 353
+    },
+    "tokenizer": "o200k_base",
+    "cost": {
+      "input_bytes": 1888,
+      "peak_rss_sampled": 8081408,
+      "cpu_s_sampled": 0.0,
+      "seconds": 0.013622600003145635,
+      "output_bytes": 1188,
+      "equivalent_cores_sampled": 0.0,
+      "input_tokens": 651,
+      "output_tokens": 333
+    },
+    "input_sha256": "7b314ae5302bc579c91ecf83cbb47f9775cd7bd4116703081e3b31b045189b22"
+  },
+  "reply": {
+    "artifacts": [],
+    "elapsed_us": 3194,
+    "engine": "mixed_capture",
+    "independent_review": "UNKNOWN",
+    "measured": false,
+    "mesh_qualified": false,
+    "next": [
+      "aieda",
+      "hdi",
+      "-"
+    ],
+    "ok": false,
+    "priority": "lower_rise",
+    "production": false,
+    "qualified": false,
+    "retry": {
+      "detail": true
+    },
+    "risks": [
+      "conditional_thermal_model",
+      "supplier_process_unconfirmed",
+      "independent_cam_required"
+    ],
+    "selected": null,
+    "status": "no_validated_stack",
+    "trials": [
+      {
+        "choice": 0,
+        "drill_margin_um": 1.789321881345245,
+        "entry": 35,
+        "external_rail": "shared",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 1,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 37,
+        "external_rail": "shared",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 2,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 46,
+        "external_rail": "shared",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 3,
+        "drill_margin_um": 1.789321881345245,
+        "entry": 35,
+        "external_rail": "independent",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 4,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 37,
+        "external_rail": "independent",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 5,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 46,
+        "external_rail": "independent",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      }
+    ],
+    "written": false
+  }
+}

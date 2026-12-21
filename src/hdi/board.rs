@@ -409,6 +409,31 @@ pub struct Board {
     pub holes: Vec<(Pt, i32)>,
     pub key: String,
 }
+/// Axis-aligned courtyards include placement tolerance. Two touching edges
+/// are a conflict, so use the next strictly separating grid multiple.
+/// These are relative moves for this pair only, never pre-approved edits.
+fn courtyard_conflict(
+    first: (&str, Shape),
+    second: (&str, Shape),
+    face: usize,
+    grid: i32,
+) -> String {
+    let (a, b) = (first.1, second.1);
+    let axis = |lo: i32, hi: i32, other_lo: i32, other_hi: i32| {
+        let overlap = hi.min(other_hi) - lo.max(other_lo);
+        let (neg, pos) = (hi - other_lo, other_hi - lo);
+        let shift = (neg.min(pos) / grid + 1) * grid;
+        (overlap, if neg <= pos { -shift } else { shift })
+    };
+    let (x, dx) = axis(a.lo.0, a.hi.0, b.lo.0, b.hi.0);
+    let (y, dy) = axis(a.lo.1, a.hi.1, b.lo.1, b.hi.1);
+    format!(
+        "E_HDI courtyard conflict parts={},{} layer={face} overlap_um=[{x},{y}] \
+         first_relative_to_second_um=[[{dx},0],[0,{dy}]] recheck_required",
+        first.0, second.0
+    )
+}
+
 impl Board {
     pub fn barrels<'a>(&'a self, runs: &'a [Run]) -> impl Iterator<Item = (&'a str, &'a Via)> {
         runs.iter()
@@ -495,13 +520,32 @@ impl Board {
                     .unwrap_or_default() as i32
             });
             let face = if part.bottom { n } else { 1 };
-            require(
-                ids.insert(&part.id)
-                    && arrange::body_inside(&d, &part.id, body)
-                    && d.max_height.is_none_or(|m| h <= m)
-                    && !bodies.iter().any(|&(s, l)| l == face && body.touches(s)),
-                "courtyard, height or duplicate",
-            )?;
+            if !ids.insert(&part.id) {
+                return Err(format!("E_HDI duplicate part id={}", part.id));
+            }
+            if !arrange::body_inside(&d, &part.id, body) {
+                return Err(format!(
+                    "E_HDI courtyard outside part={} bounds_um=[{},{},{},{}] board_um=[{},{}]",
+                    part.id, body.lo.0, body.lo.1, body.hi.0, body.hi.1, d.size.0, d.size.1
+                ));
+            }
+            if let Some(max) = d.max_height.filter(|&m| h > m) {
+                return Err(format!(
+                    "E_HDI height part={} height_um={h} max_um={max}",
+                    part.id
+                ));
+            }
+            if let Some(i) = bodies
+                .iter()
+                .position(|&(s, l)| l == face && body.touches(s))
+            {
+                return Err(courtyard_conflict(
+                    (&d.parts[i].id, bodies[i].0),
+                    (&part.id, body),
+                    face,
+                    d.grid,
+                ));
+            }
             bodies.push((body, face));
             let first = pins.len();
             for p in pp.into_iter().filter(|p| p.land.is_some()) {

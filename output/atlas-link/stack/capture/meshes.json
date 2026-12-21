@@ -1,0 +1,301 @@
+{
+  "revision": "04b1ca6660d45bf73ff14d81574b5eda76c7ea190d4bfcf219b8615455882c98",
+  "board": "9e193e79b401e09d9b90c69861ffdb127a6f8d150b52a15f7d4f5ad91535638b",
+  "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+  "calls": 8,
+  "tokenizer": "o200k_base",
+  "rows": [
+    {
+      "index": 0,
+      "channel": 1,
+      "corner": 0,
+      "pitch_um": 300,
+      "plane_refinement": 2,
+      "seconds": 10.418326299986802,
+      "input_sha256": "bcaf46772981fac6397724c52eceada61cd6aa03a7ba9034fdbb11ca83348ee8",
+      "input_bytes": 86427,
+      "input_tokens": 34382,
+      "output_bytes": 4625,
+      "output_tokens": 1772,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        14.493257400735859
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.493257400735859,
+      "hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        14.493257400735859
+      ],
+      "balance_w": 3.846986790234652e-08,
+      "converged": true
+    },
+    {
+      "index": 0,
+      "channel": 1,
+      "corner": 0,
+      "pitch_um": 360,
+      "plane_refinement": 2,
+      "seconds": 5.983003199973609,
+      "input_sha256": "ec8ec3cafb05574462d8577c665385b7252f4bb981ca67f24502a1f4e23cd73c",
+      "input_bytes": 86427,
+      "input_tokens": 34382,
+      "output_bytes": 4628,
+      "output_tokens": 1774,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        14.002289987705511
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.002289987705511,
+      "hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        14.002289987705511
+      ],
+      "balance_w": 3.4948534066714387e-09,
+      "converged": true
+    },
+    {
+      "index": 1,
+      "channel": 2,
+      "corner": 0,
+      "pitch_um": 300,
+      "plane_refinement": 2,
+      "seconds": 10.119206899951678,
+      "input_sha256": "03d699ff96b93cde3ef725f907b6f4680a635096c89de8528e2c797a09821109",
+      "input_bytes": 86427,
+      "input_tokens": 34382,
+      "output_bytes": 4627,
+      "output_tokens": 1775,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        14.49960523062679
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.49960523062679,
+      "hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        14.49960523062679
+      ],
+      "balance_w": 3.4249944214082007e-08,
+      "converged": true
+    },
+    {
+      "index": 1,
+      "channel": 2,
+      "corner": 0,
+      "pitch_um": 360,
+      "plane_refinement": 2,
+      "seconds": 6.0020777999889106,
+      "input_sha256": "eb3999d2e8b6ae657ea854d0337c0607e61ceece42a737588489bdc0f67cab4d",
+      "input_bytes": 86427,
+      "input_tokens": 34382,
+      "output_bytes": 4633,
+      "output_tokens": 1773,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        14.008554393651483
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.008554393651483,
+      "hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        14.008554393651483
+      ],
+      "balance_w": 3.2683730721849713e-09,
+      "converged": true
+    },
+    {
+      "index": 2,
+      "channel": 1,
+      "corner": 1,
+      "pitch_um": 300,
+      "plane_refinement": 2,
+      "seconds": 10.068001399980858,
+      "input_sha256": "596986faeb1266bf6f520945573294de43aa818885481ec38f16b60ac11975da",
+      "input_bytes": 86434,
+      "input_tokens": 34382,
+      "output_bytes": 4627,
+      "output_tokens": 1775,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        60.3982138529681
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 15.398213852968095,
+      "hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        60.3982138529681
+      ],
+      "balance_w": 4.235128026053303e-09,
+      "converged": true
+    },
+    {
+      "index": 2,
+      "channel": 1,
+      "corner": 1,
+      "pitch_um": 360,
+      "plane_refinement": 2,
+      "seconds": 6.239209499966819,
+      "input_sha256": "2bf5a3b4b0b91098553e3ffabb4f7906467fdc3643b12a9be2c6b0270969261f",
+      "input_bytes": 86434,
+      "input_tokens": 34382,
+      "output_bytes": 4643,
+      "output_tokens": 1776,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        59.90502279724464
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.905022797244639,
+      "hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        59.90502279724464
+      ],
+      "balance_w": 3.7426601817713845e-09,
+      "converged": true
+    },
+    {
+      "index": 3,
+      "channel": 2,
+      "corner": 1,
+      "pitch_um": 300,
+      "plane_refinement": 2,
+      "seconds": 9.94483809999656,
+      "input_sha256": "4bf3083c241dabfcf05f30be62883ab169373861d31663676f91de41b33bec56",
+      "input_bytes": 86434,
+      "input_tokens": 34382,
+      "output_bytes": 4633,
+      "output_tokens": 1773,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        60.40456164871438
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 15.404561648714377,
+      "hotspot": [
+        [
+          45450,
+          36450
+        ],
+        1,
+        60.40456164871438
+      ],
+      "balance_w": 4.747767623491939e-09,
+      "converged": true
+    },
+    {
+      "index": 3,
+      "channel": 2,
+      "corner": 1,
+      "pitch_um": 360,
+      "plane_refinement": 2,
+      "seconds": 6.209070900047664,
+      "input_sha256": "c694d3fbb38018f39de67c2ef5f17157ff1b2252fa7ac8357787034f1c6e1b41",
+      "input_bytes": 86434,
+      "input_tokens": 34382,
+      "output_bytes": 4636,
+      "output_tokens": 1776,
+      "delta_k": 0.0,
+      "within_1e_minus_9_k": true,
+      "selected_hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        59.91128716424023
+      ],
+      "replay_agrees": true,
+      "status": "screened",
+      "max_rise_k": 14.911287164240226,
+      "hotspot": [
+        [
+          45540,
+          36180
+        ],
+        1,
+        59.91128716424023
+      ],
+      "balance_w": 4.642395468046345e-09,
+      "converged": true
+    }
+  ],
+  "status": "screened",
+  "mesh_qualified": false,
+  "measured": false,
+  "scope": "Native solver replay across all declared cases and requested pitches. No independent thermal reference."
+}

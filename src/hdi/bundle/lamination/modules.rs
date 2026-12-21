@@ -83,6 +83,11 @@ fn validate(r: &Options) -> Res<usize> {
         .iter()
         .enumerate()
     {
+        // plan_project already checked direct parts and their terminal bindings.
+        // Only versioned modules can own a rail option. Keep the original index.
+        if inst.get("mpn").is_some() {
+            continue;
+        }
         let def = hierarchy::library(text(inst, "module")?, text(inst, "requires")?)?;
         if let Some(rails) = def["params"]["external_rail"]["choices"].as_array() {
             require(
@@ -456,6 +461,26 @@ mod tests {
         same.as_object_mut().unwrap().remove("laminate_entry");
         v["choices"][1] = same;
         assert!(search(&v).is_err());
+    }
+
+    #[test]
+    fn direct_parts_keep_their_slot_and_cannot_provide_rail_options() {
+        let mut v = input();
+        let resistor = json!({"id":"RL","mpn":"CRCW08054K70FKEA","bind":{"1":"VCC","2":"GND"}});
+        let instances = v["package"]["brief"]["instances"].as_array_mut().unwrap();
+        instances.insert(0, resistor.clone());
+        let opts: Options = parse(&v).unwrap();
+        let host = validate(&opts).unwrap();
+        assert_eq!(host, 1);
+        let req = resolve(&opts.package, host, &opts.choices[1]).unwrap();
+        assert_eq!(req.brief["instances"][0], resistor);
+        assert_eq!(
+            req.brief["instances"][host]["params"]["external_rail"],
+            "independent"
+        );
+        // Invalid bindings must still be rejected before any candidate routing.
+        v["package"]["brief"]["instances"][0]["bind"]["1"] = json!("VIN");
+        assert!(validate(&parse(&v).unwrap()).is_err());
     }
 
     #[test]

@@ -627,6 +627,19 @@ def stress_peak(q, row, live, nominal):
     return peak
 
 
+def rail_provider(instances):
+    """Locate the unique versioned module advertising an external supply choice."""
+    (host,) = [
+        v
+        for v in instances
+        if "module" in v and module_tree.library(v["module"], v["requires"])
+        .get("params", {})
+        .get("external_rail", {})
+        .get("choices")
+    ]
+    return host
+
+
 def stack_selection(history, index, live, src, review):
     """Reconstruct the winning intent, reserves, ranking and sampled corners from delivery."""
     q = history["request"]
@@ -748,7 +761,7 @@ def stack_selection(history, index, live, src, review):
     assert isclose(margin, row["drill_margin_um"]) and margin >= drill_floor
     choice = q["choices"][chosen]
     brief = base["brief"]
-    (host,) = [v for v in brief["instances"] if v.get("module") == "spi_host"]
+    host = rail_provider(brief["instances"])
     host.setdefault("params", {})["external_rail"] = choice["external_rail"]
     brief["copper_um"] = choice["copper_um"]
     brief.pop("laminate_entry", None)

@@ -1,0 +1,141 @@
+{
+  "artifacts": [
+    "design.json",
+    "schematic.json",
+    "assembly.svg",
+    "cam/BOM.csv",
+    "cam/placement.csv",
+    "cam/manifest.json",
+    "stack.json"
+  ],
+  "board": "8f15d6da7caf9cd3b42611558aac5ce1bfbaf57191e83e800510b3e50aebaabe",
+  "cases": 4,
+  "conditional_rise_k": 25.58954463447322,
+  "dielectric_um": [
+    305,
+    630,
+    305
+  ],
+  "elapsed_us": 616031305,
+  "engine": "mixed_capture",
+  "evidence_gaps": [
+    "host_levels_and_drive",
+    "reference_bias_and_capacitance",
+    "adc_kickback_and_noise",
+    "timing_and_startup",
+    "assembly_and_physical_tests",
+    "can_external_termination_timing_and_emc",
+    "peripheral_loaded_current_termination_and_emc",
+    "thermal_mesh_convergence_unverified"
+  ],
+  "independent_review": "UNKNOWN",
+  "measured": false,
+  "mesh_qualified": false,
+  "next": [
+    "python",
+    "-B",
+    "experiments/composition.py",
+    "--audit",
+    "build\\atlas-link\\atlas-stack2\\gateway\\package"
+  ],
+  "ok": true,
+  "priority": "lower_rise",
+  "production": false,
+  "qualified": false,
+  "revision": "2c6c1de00683275a19b7ade51efd9f59548147d82d88543e6e287b4bc6a36ec9",
+  "rise_margin_k": 4.410455365526779,
+  "risks": [
+    "conditional_thermal_model",
+    "supplier_process_unconfirmed",
+    "independent_cam_required"
+  ],
+  "selected": 2,
+  "status": "review_only",
+  "stock": {
+    "copper_um": [
+      70,
+      70,
+      70,
+      70
+    ],
+    "entry": 46,
+    "line_gap_um": [
+      154,
+      154
+    ],
+    "supplier_verified": false
+  },
+  "thermal_search": {
+    "added_vias": 1,
+    "adopted": true,
+    "attempts": 1,
+    "initial_rise_k": 35.58291964635802,
+    "limit_k": 30.0,
+    "widened_segments": 16
+  },
+  "thermal_sensitivity": {
+    "case": 3,
+    "limit_k": 30.0,
+    "max_rise_k": 25.141553856689402,
+    "mesh_qualified": false,
+    "status": "screened"
+  },
+  "trials": [
+    {
+      "choice": 0,
+      "drill_margin_um": 1.789321881345245,
+      "entry": 35,
+      "external_rail": "shared",
+      "parts": 54,
+      "peak_k": 28.544214380248224,
+      "status": "screened"
+    },
+    {
+      "choice": 1,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 37,
+      "external_rail": "shared",
+      "parts": 54,
+      "peak_k": 26.71283656302301,
+      "status": "screened"
+    },
+    {
+      "choice": 2,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 46,
+      "external_rail": "shared",
+      "parts": 54,
+      "peak_k": 25.58954463447322,
+      "status": "screened"
+    },
+    {
+      "choice": 3,
+      "drill_margin_um": 1.789321881345245,
+      "entry": 35,
+      "external_rail": "independent",
+      "parts": 58,
+      "peak_k": 26.238355856150612,
+      "status": "screened"
+    },
+    {
+      "choice": 4,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 37,
+      "external_rail": "independent",
+      "parts": 58,
+      "peak_k": 26.640535625414593,
+      "status": "screened"
+    },
+    {
+      "choice": 5,
+      "drill_margin_um": 6.789321881345245,
+      "entry": 46,
+      "external_rail": "independent",
+      "parts": 58,
+      "peak_k": 31.51753774246236,
+      "reason": "rise_limit",
+      "status": "FAIL"
+    }
+  ],
+  "written": true
+}

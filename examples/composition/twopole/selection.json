@@ -1,0 +1,306 @@
+{
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "filters": {
+    "min_compared": 60,
+    "min_coverage": 75,
+    "limit": 8
+  },
+  "sources": {
+    "supply": {
+      "id": "2b929c34841138796e87afcb",
+      "revision": "43d0b51ec08c083807a5202963372e3a106f5028",
+      "ref": "U2",
+      "mpn": "TLV75533PDBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "bind": {
+        "+5V_USB": "VIN",
+        "GND": "GND",
+        "+3V3": "V33"
+      },
+      "files_sha256": {
+        "board": "30c061081ff03fb6d891403f825af07a77da64ff3d397f3b4a17e24b48f7ea78",
+        "schematic": "4d3764af707e6548d41f6eeffb84a1a1c53853a316609ca41993fb2bce1ad854",
+        "project": "1bf5c9bddce170ba28afc6227e1ecb087e8becef01df17b40cffbf86f6a7cc5c",
+        "hierarchy": "d8223a69e7e50cb477f09048c4bba7078cc6e5090696e96b28ca4960bfcdb923",
+        "anchor_sheet": "a006b060b9b8740c45d2ba9355ad0dcf1773d106151a3efcf19e68a272ed5943"
+      },
+      "observed_layers": [
+        4
+      ],
+      "nc_pins": [
+        "4"
+      ],
+      "locator": {
+        "sheet_file": "fa0a019b134b46337ab2528e",
+        "path": "/01610d6a-8b2b-436d-a0da-419b886f792d/ee6fceb3-c3b8-4159-a58d-7d3f1c015cb8",
+        "uuid": "45b75150-3dba-4750-b984-f3ad2c29925d"
+      }
+    },
+    "clamp": {
+      "id": "ebadec3e3b3cae2191ac0f4a",
+      "revision": "2da1363be892e240268d4bb1f2b278261882e94b",
+      "ref": "D3",
+      "mpn": "BAT54SLT1G",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "bind": {
+        "/GND": "GND",
+        "/+3V3": "V33",
+        "/VTEST": "SENSE"
+      },
+      "files_sha256": {
+        "board": "538292c8175c328ac45663cb627ada40ebbfc282e7f5af4b1e8d753c63bd7fd6",
+        "schematic": "44ae77f35e39f5fce49958190d2d581b254e52555748f72a192d843fa99d249f",
+        "project": "2b0ce23a2f93ab9e35e596e56dbb1d44b50c9ecfb2712d8fb7a9fb8a0866b538"
+      },
+      "observed_layers": [
+        2
+      ]
+    }
+  },
+  "catalog": {
+    "ohm": {
+      "100000": "ERA6AEB104V",
+      "10000": "ERA6AEB103V"
+    },
+    "farad": {
+      "0.0000001": "C2012X7R2A104K125AA"
+    }
+  },
+  "choices": {
+    "power": {
+      "source": "supply",
+      "part": "U2",
+      "instance": {
+        "module": "ldo",
+        "id": "ldo",
+        "requires": "=1.0.0"
+      }
+    },
+    "attenuate": {
+      "source": "clamp",
+      "boundary": {
+        "pin": "3",
+        "unit": "ohm",
+        "port": "AIN"
+      },
+      "id": "R14",
+      "change": "使用本地 100 kΩ 薄膜电阻。"
+    },
+    "return": {
+      "source": "clamp",
+      "branch": "R15",
+      "series": [
+        {
+          "id": "R15a",
+          "mpn": "ERA6AEB103V"
+        },
+        {
+          "id": "R15b",
+          "mpn": "ERA6AEB103V"
+        }
+      ],
+      "junctions": [
+        "MID"
+      ],
+      "change": "20 kΩ 改用两只本地 10 kΩ 串联，中点不接其他负载。"
+    },
+    "capacitor": {
+      "source": "clamp",
+      "branch": "C5",
+      "id": "C5"
+    }
+  },
+  "cases": {
+    "linear": [
+      "power",
+      "attenuate",
+      "return",
+      "capacitor"
+    ]
+  },
+  "bases": {
+    "linear": {
+      "electrical": {
+        "input": "AIN",
+        "output": "SENSE",
+        "bias_v": 1.5,
+        "source_ohm": 50.0,
+        "load_ohm": 100000.0,
+        "dc_v": [
+          0.21,
+          0.218
+        ],
+        "ac": [
+          {
+            "hz": 10,
+            "gain_db": [
+              -17.5,
+              -16.5
+            ]
+          },
+          {
+            "hz": 100,
+            "gain_db": [
+              -21,
+              -18
+            ]
+          },
+          {
+            "hz": 1000,
+            "gain_db": [
+              -39,
+              -34
+            ]
+          }
+        ],
+        "tolerance": "interval",
+        "rail_load_ma": {
+          "V33": 5
+        }
+      }
+    }
+  },
+  "derived": {
+    "twopole": {
+      "from": "linear",
+      "changes": [
+        {
+          "op": "bind",
+          "id": "J1",
+          "port": "P2",
+          "net": "OUT"
+        },
+        {
+          "op": "add",
+          "instance": {
+            "id": "R16",
+            "mpn": "ERA6AEB103V",
+            "bind": {
+              "1": "SENSE",
+              "2": "OUT"
+            }
+          }
+        },
+        {
+          "op": "add",
+          "instance": {
+            "id": "C6",
+            "mpn": "C2012X7R2A104K125AA",
+            "bind": {
+              "1": "OUT",
+              "2": "GND"
+            }
+          }
+        },
+        {
+          "op": "constrain",
+          "electrical": {
+            "input": "AIN",
+            "output": "OUT",
+            "bias_v": 1.5,
+            "source_ohm": 50.0,
+            "load_ohm": 100000.0,
+            "dc_v": [
+              0.195,
+              0.2
+            ],
+            "ac": [
+              {
+                "hz": 10,
+                "gain_db": [
+                  -18.3,
+                  -17.4
+                ]
+              },
+              {
+                "hz": 100,
+                "gain_db": [
+                  -26.4,
+                  -23.3
+                ]
+              },
+              {
+                "hz": 1000,
+                "gain_db": [
+                  -55.2,
+                  -49.8
+                ]
+              }
+            ],
+            "tolerance": "interval",
+            "rail_load_ma": {
+              "V33": 5
+            }
+          }
+        }
+      ]
+    }
+  },
+  "shift": {
+    "from": "linear",
+    "id": "C5",
+    "grid_steps": [
+      0,
+      -1
+    ],
+    "budget": 3000
+  },
+  "reject": {
+    "against": "supply",
+    "id": "69a98bd55d9200d11d0a2737",
+    "ref": "U7",
+    "name": "grounded_nc",
+    "reason": "explicit NC mismatch"
+  },
+  "control_changes": {
+    "diode_outside_linear_model": {
+      "case": "linear",
+      "changes": [
+        {
+          "op": "add",
+          "instance": {
+            "id": "D3",
+            "mpn": "BAT54SLT1G",
+            "bind": {
+              "1": "GND",
+              "2": "V33",
+              "3": "SENSE"
+            }
+          }
+        }
+      ],
+      "reason": "unsupported transfer model"
+    },
+    "wrong_resistance": {
+      "case": "linear",
+      "changes": [
+        {
+          "op": "set",
+          "id": "R15b",
+          "param": "mpn",
+          "value": "ERA6AEB104V"
+        }
+      ],
+      "reason": "E_MODULE_LIMIT"
+    }
+  },
+  "limits": [
+    "供电接法来自四层参考。新板按两层工艺独立布线。",
+    "分压与首级滤波来自 WICI 的无钳位子电路。第二级为本地新增。检查线性响应和初始容差。未证明保护、全温精度或实物性能。"
+  ]
+}

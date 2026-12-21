@@ -114,6 +114,20 @@ def check_projection(spec, case, cards, folder, claims):
                 assert row["witness"] == "same_group" and row["net"] in src["bind"]
         files = {k: origin[k]["sha256"] for k in ("board", "schematic")}
         files["project"] = geom["project"]["sha256"]
+        tree = origin["schematic"].get("hierarchy", {})
+        if tree.get("status") == "expanded":
+            files["hierarchy"] = tree["digest"]
+            loc = card["part"]["schematic"]["locator"]
+            assert loc == src["locator"]
+            child = origin["sheets"][loc["sheet_file"]]
+            assert child["id"] == loc["sheet_file"] and child["checked"]
+            assert (
+                child["revision"] == origin["revision"]
+                and child["repo"] == origin["repo"]
+            )
+            files["anchor_sheet"] = child["sha256"]
+        else:
+            assert "locator" not in src
         assert files == src["files_sha256"] and geom["project"]["state"] == "read"
         assert geom["board"]["tracks"]["min_um"] >= board["line"]
         origins[alias] = files
@@ -146,6 +160,40 @@ def check_projection(spec, case, cards, folder, claims):
                     (alias, branch["ref"], designator, {"1": left, "2": right})
                 )
             assert resistance == Decimal(branch["ohm"]) and len(joints) == len(rows) - 1
+            continue
+        if "boundary" in choice:
+            rule = choice["boundary"]
+            start, unit, port = rule["pin"], rule["unit"], rule["port"]
+            net = card["ports"][start]["net"]
+            group = card["boundary"]
+            assert not group["partial"] and len(group["items"]) == group["total"]
+            (lead,) = [
+                r for r in group["items"] if start in r["from_pins"] and unit in r
+            ]
+            assert lead["witness"] == "same_group" and not lead.get("holds")
+            assert not lead.get("external_rail_name") and not lead.get(
+                "rail_names_only"
+            )
+            assert lead["value"] == lead["schematic"]["value"] and choice["change"]
+            assert set(lead["pads"]) == {"1", "2"}
+            (external,) = set(lead["pads"].values()) - set(src["bind"])
+            assert external == lead["external_net"] and external in geom["selected"]
+            assert net in lead["pads"].values() and port not in src["bind"].values()
+            target = choice["id"]
+            mpn = bom[target]["part"]
+            assert mpn == spec["catalog"][unit][lead[unit]]
+            assert part_value(mpn, unit) == Decimal(lead[unit])
+            expected.append(
+                (
+                    alias,
+                    lead["ref"],
+                    target,
+                    {
+                        p: port if n == external else src["bind"][net]
+                        for p, n in lead["pads"].items()
+                    },
+                )
+            )
             continue
         if "branch" in choice:
             refs = [(choice["branch"], choice["id"])]
@@ -298,6 +346,18 @@ def denials(exe, spec, cards, queries, *, wire=None):
     reject(actual, cards["negative"])
     if reason := spec["reject"].get("reason"):
         assert reason == rejected[actual]
+    if "locator" in choice:
+        corrupted = deepcopy(cards[ref])
+        corrupted["source"]["schematic"]["hierarchy"]["digest"] = "0" * 64
+        reject("stale_tree", corrupted)
+        corrupted = deepcopy(cards[ref])
+        corrupted["part"]["schematic"]["locator"]["path"] = "/not-this-instance"
+        reject("wrong_instance", corrupted)
+        corrupted = deepcopy(cards[ref])
+        corrupted["source"]["sheets"][choice["locator"]["sheet_file"]]["revision"] = (
+            "0" * 40
+        )
+        reject("wrong_child_revision", corrupted)
     if choice.get("nc_pins"):
         corrupted = deepcopy(cards[ref])
         p = choice["nc_pins"][0]
@@ -334,6 +394,51 @@ def denials(exe, spec, cards, queries, *, wire=None):
     reject("not_fitted", corrupted)
 
     for key, row in spec["choices"].items():
+        if "boundary" in row:
+            card = cards[row["source"]]
+            ref, _, _ = link.external_passive(spec, row, card)
+            for reason in (
+                "omitted",
+                "ambiguous",
+                "moved",
+                "unpaired",
+                "rail",
+                "changed_value",
+                "normalized_value",
+            ):
+                altered = deepcopy(card)
+                page = altered["boundary"]
+                (part,) = [v for v in page["items"] if v["ref"] == ref]
+                if reason == "omitted":
+                    page.update(partial=True, total=page["total"] + 1)
+                elif reason == "ambiguous":
+                    page["items"].append(deepcopy(part))
+                    page["total"] += 1
+                elif reason == "moved":
+                    part["external_net"] = next(
+                        iter(spec["sources"][row["source"]]["bind"])
+                    )
+                elif reason == "unpaired":
+                    part["witness"] = "unresolved"
+                elif reason == "rail":
+                    part["external_rail_name"] = True
+                elif reason == "changed_value":
+                    part["schematic"]["value"] = "?"
+                else:
+                    unit = row["boundary"]["unit"]
+                    marked = part[unit]
+                    part[unit] = next(
+                        (k for k in spec["catalog"][unit] if k != marked),
+                        str(Decimal(marked) + 1),
+                    )
+                try:
+                    link.external_passive(spec, row, altered)
+                except link.Refused as err:
+                    if reason == "normalized_value":
+                        assert str(err) == "normalized value disagrees with marking"
+                    rejected[key + "_" + reason] = str(err)
+                else:
+                    raise AssertionError((key, reason))
         if "series" not in row:
             continue
         alias = row["source"]

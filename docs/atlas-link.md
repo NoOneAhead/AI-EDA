@@ -2,6 +2,8 @@
 
 实验使用 [Atlas 电路查询协议](https://github.com/NoOneAhead/OpenHardwareAtlas/blob/40500c69b8a79ec11fd977f28632c309d8354952/docs/modules.md) 和已有的 `hardware_project`。AI 选择源位置、决定保留哪些端口、替换哪些器件并提出目标拓扑。Python 读取证据和生成请求，Rust 内核沿用器件库、模块展开、复用分配、布线、工艺及制造输出。新设计没有写入源板坐标或走线。此实验没有训练模型或调用远程大模型服务。
 
+后续实验一并保留了[检测输入与缓冲](atlas-sensing.md)、[自动取串联支路与两级滤波](atlas-twopole.md)和[工艺候选与铜厚对照](atlas-stack.md)。
+
 ## 直接复验
 
 [联合复验](atlas-sensing.md) 在同一会话中验证后续的厚铜与检测板声明，并补齐标准输入。下文保留最初的五板数据。

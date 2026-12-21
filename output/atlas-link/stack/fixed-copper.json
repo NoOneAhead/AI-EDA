@@ -1,0 +1,1016 @@
+{
+  "program": "ff1aabf8b2f3945b880cb5053451019242117810162a0f611878ce3a1c595c68",
+  "extension_sha256": "0e79b32f06f809451c0ce1b691f8315ab5e56fa335bb9619f81330e7d7528c49",
+  "process_sha256": "79976d426f86c97c23fc3408a28b688407f64af9142f3e9c97fe79fc14bcc8e3",
+  "comparisons": [
+    {
+      "source_board": "0ab567aeba355bc4ad0236081123df2852697f6b9e86539f0ac50816ea08b5eb",
+      "revision": "136f46b5619761f69e00c8aed35b1f129f338928fd23de7d67cada9cca4295df",
+      "case": 3,
+      "conditions_sha256": "a097153a5683159c8b7df1ff437b1a6b803ca578fab03e67479efd07d6bf238b",
+      "routes_sha256": "2d8778a4ac490debcad8a8174629631dbd32efd8cd023dcfd3e40eb668219cbf",
+      "rows": [
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "1f39ff6f259728f2bf70df8d9204fa3b7472195c5229936990f37c94f8f19583",
+          "cost": {
+            "seconds": 7.612275799969211,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4201,
+            "output_tokens": 1616
+          },
+          "hotspot": [
+            [
+              38750,
+              27750
+            ],
+            1,
+            59.795469285611475
+          ],
+          "board": "0ab567aeba355bc4ad0236081123df2852697f6b9e86539f0ac50816ea08b5eb",
+          "max_rise_k": 14.795469285611478,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007755015567527018,
+          "ok": true,
+          "balance_w": 1.997038756584857e-09
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "cf8770b90c7bf1296c8c2c8d43a335716063896bd1b4f2ca0fb7bfcbde49dc6e",
+          "cost": {
+            "seconds": 12.8750960000325,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4201,
+            "output_tokens": 1616
+          },
+          "hotspot": [
+            [
+              37950,
+              28650
+            ],
+            1,
+            61.73572927197989
+          ],
+          "board": "0ab567aeba355bc4ad0236081123df2852697f6b9e86539f0ac50816ea08b5eb",
+          "max_rise_k": 16.735729271979896,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.000776797629201302,
+          "ok": true,
+          "balance_w": 2.2026505175354316e-08
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "434d91f051188417e7dbe6e891cf3cedebf6535e11afd07f264e8278866733ae",
+          "cost": {
+            "seconds": 6.8012963000219315,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4203,
+            "output_tokens": 1618
+          },
+          "hotspot": [
+            [
+              38340,
+              28260
+            ],
+            1,
+            63.56949598834424
+          ],
+          "board": "0ab567aeba355bc4ad0236081123df2852697f6b9e86539f0ac50816ea08b5eb",
+          "max_rise_k": 18.569495988344237,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007771019947245141,
+          "ok": true,
+          "balance_w": 3.4498203183019882e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "5d3e3170680f734fed4166185940b6b2d408d2951c787a72b4343b7775478382",
+          "cost": {
+            "seconds": 6.08595790003892,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4200,
+            "output_tokens": 1614
+          },
+          "hotspot": [
+            [
+              38750,
+              27750
+            ],
+            1,
+            58.11340415147353
+          ],
+          "board": "9fe68847ae07c11d0b6bde210df46c584820fd5890bb192c1212f4a3ff467601",
+          "max_rise_k": 13.113404151473528,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007634870830825467,
+          "ok": true,
+          "balance_w": 7.008216673654033e-09,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "4dc74094fdefa2090af2f2dfc339abf7d2e6bece1f51d2c970abc23fd8eda646",
+          "cost": {
+            "seconds": 10.232004999998026,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4190,
+            "output_tokens": 1613
+          },
+          "hotspot": [
+            [
+              37650,
+              28650
+            ],
+            1,
+            59.7406742304557
+          ],
+          "board": "9fe68847ae07c11d0b6bde210df46c584820fd5890bb192c1212f4a3ff467601",
+          "max_rise_k": 14.740674230455705,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007646185071276994,
+          "ok": true,
+          "balance_w": 2.623418549063672e-08,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "31a575786cf83d7a0b474a9ca54c438b52ba655216eb5b865601fcd5493300d6",
+          "cost": {
+            "seconds": 6.157091300003231,
+            "input_bytes": 78145,
+            "input_tokens": 31089,
+            "output_bytes": 4200,
+            "output_tokens": 1616
+          },
+          "hotspot": [
+            [
+              38340,
+              28260
+            ],
+            1,
+            61.640145103281654
+          ],
+          "board": "9fe68847ae07c11d0b6bde210df46c584820fd5890bb192c1212f4a3ff467601",
+          "max_rise_k": 16.64014510328165,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007647570519974592,
+          "ok": true,
+          "balance_w": 2.2659925269508108e-08,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "4a0170a892cacaf79081d3c156f946a82ea1286ef6096d18c4d4143a2c9ff4a5",
+          "cost": {
+            "seconds": 6.3853100999840535,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4193,
+            "output_tokens": 1608
+          },
+          "hotspot": [
+            [
+              50250,
+              20250
+            ],
+            1,
+            67.6494987621465
+          ],
+          "board": "5f355705cdc7b9c380838601e8bc4abee117558668825e0dda09090a4db3d254",
+          "max_rise_k": 22.649498762146496,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0008014919259485148,
+          "ok": true,
+          "balance_w": 1.2874260546524852e-09,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "6aec8294d1c4310a8dfe8cc48364ab1eb92611453bb81e030182d662c3492d1c",
+          "cost": {
+            "seconds": 10.675332900020294,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4199,
+            "output_tokens": 1617
+          },
+          "hotspot": [
+            [
+              50250,
+              21150
+            ],
+            1,
+            69.28517533638444
+          ],
+          "board": "5f355705cdc7b9c380838601e8bc4abee117558668825e0dda09090a4db3d254",
+          "max_rise_k": 24.285175336384434,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0008045637289617751,
+          "ok": true,
+          "balance_w": 4.0778252996531705e-09,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "931127f5b37f01f65b3abbdd24da6c1d62e707520b0c68250d9d8eab490219aa",
+          "cost": {
+            "seconds": 6.952821500017308,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4197,
+            "output_tokens": 1611
+          },
+          "hotspot": [
+            [
+              38340,
+              28260
+            ],
+            1,
+            72.78313961274094
+          ],
+          "board": "5f355705cdc7b9c380838601e8bc4abee117558668825e0dda09090a4db3d254",
+          "max_rise_k": 27.783139612740946,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0008045456444959479,
+          "ok": true,
+          "balance_w": 2.0741628414810975e-09,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "53d61f787c344a78ea19418bf629c56f3e358b25963335985d2e5e24f455802e",
+          "cost": {
+            "seconds": 6.276774400030263,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4191,
+            "output_tokens": 1625
+          },
+          "hotspot": [
+            [
+              50250,
+              20250
+            ],
+            1,
+            65.84363378665988
+          ],
+          "board": "8e188f4e9bb2b7e52f33d1e76a10c94a66f214b90b9095a71affcaf9f20f7caf",
+          "max_rise_k": 20.84363378665988,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007892867278390101,
+          "ok": true,
+          "balance_w": 4.899545769099234e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "e8588aaaa0b487ad3408373422546a053b6d6bb2055b24559c91174e89bc4d9a",
+          "cost": {
+            "seconds": 10.10237540001981,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4192,
+            "output_tokens": 1622
+          },
+          "hotspot": [
+            [
+              50250,
+              21150
+            ],
+            1,
+            67.43801851043528
+          ],
+          "board": "8e188f4e9bb2b7e52f33d1e76a10c94a66f214b90b9095a71affcaf9f20f7caf",
+          "max_rise_k": 22.438018510435278,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007921239027155241,
+          "ok": true,
+          "balance_w": 8.407230467355475e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "cefbc5a908111018682322a974483debdedaea9a9cdd2d6f527a1c126bfe24a0",
+          "cost": {
+            "seconds": 6.203753300011158,
+            "input_bytes": 78147,
+            "input_tokens": 31089,
+            "output_bytes": 4191,
+            "output_tokens": 1618
+          },
+          "hotspot": [
+            [
+              38340,
+              28260
+            ],
+            1,
+            70.63970678822363
+          ],
+          "board": "8e188f4e9bb2b7e52f33d1e76a10c94a66f214b90b9095a71affcaf9f20f7caf",
+          "max_rise_k": 25.639706788223638,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0007919836975171623,
+          "ok": true,
+          "balance_w": 3.1994034088711487e-09
+        }
+      ],
+      "source": "capture35"
+    },
+    {
+      "source_board": "0456ebb9c10c68ef6e9359a9af7176aad36b2bd140b1c47f340d3ca2b2f1f2a8",
+      "revision": "2e7cd91319e81b990fe99d327545b26a6fd9acf0eed5c2d03b53d300aeb715c8",
+      "case": 3,
+      "conditions_sha256": "734c29d13af2517048363312969005fcf304003a7197373de6d12f7ebcfc446f",
+      "routes_sha256": "d48a926006ac39270f5cfef10815c6f9475b8f7a50d7849ae5b964f76a9eab24",
+      "rows": [
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "73634310d378020c5448987817248112efb1555f91cbff5a50a03e2453129fe1",
+          "cost": {
+            "seconds": 6.95272699999623,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4660,
+            "output_tokens": 1785
+          },
+          "hotspot": [
+            [
+              38750,
+              28250
+            ],
+            1,
+            66.38318535254206
+          ],
+          "board": "0456ebb9c10c68ef6e9359a9af7176aad36b2bd140b1c47f340d3ca2b2f1f2a8",
+          "max_rise_k": 21.383185352542057,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014730936295804342,
+          "ok": true,
+          "balance_w": 1.2333254417740136e-09
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "3f06443c49d4f68c5da136d73a5875bd237e93f2396d06a65c740ca6a795fe6a",
+          "cost": {
+            "seconds": 11.259237100020982,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4670,
+            "output_tokens": 1789
+          },
+          "hotspot": [
+            [
+              37650,
+              28350
+            ],
+            1,
+            68.48893847393822
+          ],
+          "board": "0456ebb9c10c68ef6e9359a9af7176aad36b2bd140b1c47f340d3ca2b2f1f2a8",
+          "max_rise_k": 23.488938473938212,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014750503656516239,
+          "ok": true,
+          "balance_w": 1.374907188100849e-09
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": 37,
+          "query_sha256": "29420c197f25678fa4ee18f879b9e7eea70ce6122e35706920eb4b855cd195a8",
+          "cost": {
+            "seconds": 6.817370200005826,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4667,
+            "output_tokens": 1787
+          },
+          "hotspot": [
+            [
+              38340,
+              28620
+            ],
+            1,
+            71.71283656692714
+          ],
+          "board": "0456ebb9c10c68ef6e9359a9af7176aad36b2bd140b1c47f340d3ca2b2f1f2a8",
+          "max_rise_k": 26.712836566927134,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014749531690590335,
+          "ok": true,
+          "balance_w": 1.8633466991602177e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "d1cc904b41663b1558c3f7f6c52f114ac6946d781ceda1297fa046ba1327f943",
+          "cost": {
+            "seconds": 6.9911468999926,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4673,
+            "output_tokens": 1785
+          },
+          "hotspot": [
+            [
+              38750,
+              26250
+            ],
+            1,
+            63.92730674110072
+          ],
+          "board": "d23d6962a88edcde48a9374f87eb4d457afe977b2a8399b1a98b747fab442ebd",
+          "max_rise_k": 18.927306741100722,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014492207682690337,
+          "ok": true,
+          "balance_w": 2.1079863410378152e-09,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "5db0fe7b773ad58e435d28709c72dc646f56491b8111835a2850928bb356c0b1",
+          "cost": {
+            "seconds": 13.072559799998999,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4657,
+            "output_tokens": 1779
+          },
+          "hotspot": [
+            [
+              37650,
+              28350
+            ],
+            1,
+            65.72550478826076
+          ],
+          "board": "d23d6962a88edcde48a9374f87eb4d457afe977b2a8399b1a98b747fab442ebd",
+          "max_rise_k": 20.725504788260757,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014508474843850784,
+          "ok": true,
+          "balance_w": 2.5961941485519446e-09,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            93,
+            130,
+            93
+          ],
+          "entry": null,
+          "query_sha256": "8664e6bf4f3782bd529d7711bc00322caa460186b5b4f16bc37afb5a6220aed2",
+          "cost": {
+            "seconds": 7.630401199974585,
+            "input_bytes": 86125,
+            "input_tokens": 34217,
+            "output_bytes": 4665,
+            "output_tokens": 1784
+          },
+          "hotspot": [
+            [
+              38340,
+              28620
+            ],
+            1,
+            68.89269388830988
+          ],
+          "board": "d23d6962a88edcde48a9374f87eb4d457afe977b2a8399b1a98b747fab442ebd",
+          "max_rise_k": 23.892693888309882,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0014507286063684586,
+          "ok": true,
+          "balance_w": 2.1000290395534194e-09,
+          "dielectric_from_entry": 37,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "4a70f7ed83b1fc7b9f62462dbf0bccf34378d0e8f9e6f1547691f0369ffccdf5",
+          "cost": {
+            "seconds": 8.634747200005222,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4668,
+            "output_tokens": 1782
+          },
+          "hotspot": [
+            [
+              38750,
+              28250
+            ],
+            1,
+            76.24244134224459
+          ],
+          "board": "2acd095b213a2f3cc2042b947afbe288247f7e5469e8d0032d443c7eb5b83bf6",
+          "max_rise_k": 31.242441342244593,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0015252138287685708,
+          "ok": false,
+          "balance_w": 1.4197259146087049e-08,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "222cabcee5c2728343d232e585f4f495f303f4d2cba4d96961b72e53b38be58f",
+          "cost": {
+            "seconds": 13.91340689995559,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4677,
+            "output_tokens": 1786
+          },
+          "hotspot": [
+            [
+              37650,
+              28350
+            ],
+            1,
+            77.10304001468427
+          ],
+          "board": "2acd095b213a2f3cc2042b947afbe288247f7e5469e8d0032d443c7eb5b83bf6",
+          "max_rise_k": 32.10304001468426,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.001528503091427629,
+          "ok": false,
+          "balance_w": 1.9479929336263524e-08,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            35,
+            35,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": null,
+          "query_sha256": "390b6999bc82a0f5c6c567e1085e7950e004097f49f5dbb7bea2ef9830112e85",
+          "cost": {
+            "seconds": 8.349094600009266,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4676,
+            "output_tokens": 1786
+          },
+          "hotspot": [
+            [
+              38340,
+              28620
+            ],
+            1,
+            83.54280135265631
+          ],
+          "board": "2acd095b213a2f3cc2042b947afbe288247f7e5469e8d0032d443c7eb5b83bf6",
+          "max_rise_k": 38.54280135265631,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0015284043805705156,
+          "ok": false,
+          "balance_w": 1.608938915431679e-08,
+          "dielectric_from_entry": 46,
+          "sensitivity_only": true
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "8f341cc289a88b937ce398895dfa11c87ea01d39ed14e4a27636b53db126a9c3",
+          "cost": {
+            "seconds": 7.778833499993198,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4658,
+            "output_tokens": 1783
+          },
+          "hotspot": [
+            [
+              38750,
+              28250
+            ],
+            1,
+            73.61559988382122
+          ],
+          "board": "8f15d6da7caf9cd3b42611558aac5ce1bfbaf57191e83e800510b3e50aebaabe",
+          "max_rise_k": 28.61559988382122,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0015007535369808607,
+          "ok": true,
+          "balance_w": 2.7035823579879548e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "190977ec1721e5bc0c71acf1af25709bf4eb1d336fc59b35b74f1b2ff11bcf28",
+          "cost": {
+            "seconds": 14.08298249996733,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4664,
+            "output_tokens": 1779
+          },
+          "hotspot": [
+            [
+              37650,
+              28350
+            ],
+            1,
+            74.03335756346345
+          ],
+          "board": "8f15d6da7caf9cd3b42611558aac5ce1bfbaf57191e83e800510b3e50aebaabe",
+          "max_rise_k": 29.033357563463458,
+          "pitch_um": 300,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0015036117085342844,
+          "ok": true,
+          "balance_w": 3.3247685715664943e-09
+        },
+        {
+          "copper_um": [
+            70,
+            70,
+            70,
+            70
+          ],
+          "dielectric_um": [
+            305,
+            630,
+            305
+          ],
+          "entry": 46,
+          "query_sha256": "7a59301dd3eca862588a3aea6380c4fd124bef88bfe724c63cc38adf73d59fdf",
+          "cost": {
+            "seconds": 9.000531600031536,
+            "input_bytes": 86127,
+            "input_tokens": 34217,
+            "output_bytes": 4669,
+            "output_tokens": 1782
+          },
+          "hotspot": [
+            [
+              38340,
+              28620
+            ],
+            1,
+            80.58291964660259
+          ],
+          "board": "8f15d6da7caf9cd3b42611558aac5ce1bfbaf57191e83e800510b3e50aebaabe",
+          "max_rise_k": 35.58291964660258,
+          "pitch_um": 360,
+          "plane_refinement": 2,
+          "measured": false,
+          "qualified": false,
+          "mesh_qualified": false,
+          "copper_w": 0.0015035560883765872,
+          "ok": false,
+          "balance_w": 1.9706846710043635e-08
+        }
+      ],
+      "source": "gateway35"
+    }
+  ],
+  "calls": 24,
+  "scope": "Fixed geometry conditional rail_audit. Crossed foil and dielectric dimensions are sensitivity trials only. Recomputing with changed dimensions does not establish fabrication or thermal qualification. Sources use four layers with entry 37, not hand-placed copper.",
+  "qualified": false,
+  "measured": false,
+  "production": false
+}

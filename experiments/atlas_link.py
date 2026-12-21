@@ -71,7 +71,40 @@ def validate(choice, card):
             and re.fullmatch("[0-9a-f]{64}", f["sha256"]),
             "source not pinned",
         )
-    for kind, seal in choice.get("files_sha256", {}).items():
+    seals = choice.get("files_sha256", {})
+    tree = source["schematic"].get("hierarchy", {})
+    if tree.get("status") == "expanded" or "hierarchy" in seals:
+        require(
+            tree.get("status") == "expanded"
+            and tree.get("digest") == seals.get("hierarchy")
+            and re.fullmatch("[0-9a-f]{64}", tree.get("digest") or ""),
+            "sheet hierarchy changed",
+        )
+        loc = part.get("schematic", {}).get("locator", {})
+        page = source.get("sheets", {}).get(loc.get("sheet_file"), {})
+        require(
+            loc
+            and loc == choice.get("locator")
+            and loc.get("path")
+            and loc.get("uuid")
+            and page.get("id") == loc["sheet_file"]
+            and page.get("checked")
+            and page.get("revision") == source["revision"]
+            and page.get("repo") == source["repo"]
+            and page.get("sha256") == seals.get("anchor_sheet")
+            and re.fullmatch("[0-9a-f]{64}", page.get("sha256") or ""),
+            "unverified child sheet",
+        )
+    else:
+        require(
+            not choice.get("locator") and "anchor_sheet" not in seals,
+            "unexpected child sheet",
+        )
+    require({"schematic", "board", "project"} <= seals.keys(), "missing source digest")
+    for kind, seal in seals.items():
+        if kind in ("hierarchy", "anchor_sheet"):
+            continue
+        require(kind in ("board", "schematic", "project"), "unknown source file")
         if kind == "project":
             project = card.get("geometry", {}).get("project", {})
             require(project.get("state") == "read", "missing source rules")
@@ -167,7 +200,9 @@ async def page(session, spec, out, bpe, common, startup):
 
     info = await call("catalog", "evidence", "catalog_summary")
     require(info["index"] == current, "snapshot changed")
+    boundaries = {r["source"] for r in spec["choices"].values() if "boundary" in r}
     for alias, choice in spec["sources"].items():
+        extra = {"boundary": True} if alias in boundaries else {}
         if "follow" in choice:
             parent = cards[choice["follow"]]
             require(parent["source"]["id"] == choice["id"], "cross-project follow")
@@ -181,6 +216,7 @@ async def page(session, spec, out, bpe, common, startup):
                 pins=choice["pins"],
                 max_peers=12,
                 review=True,
+                **extra,
             )
             validate(choice, card)
             first = spec["sources"][choice["follow"]]["bind"]
@@ -239,6 +275,7 @@ async def page(session, spec, out, bpe, common, startup):
             pins=choice["pins"],
             max_peers=12,
             review=True,
+            **extra,
         )
         require(
             match["pins"] == {k: v["net"] for k, v in card["ports"].items()}
@@ -292,11 +329,42 @@ def nominal(card, unit):
     )
 
 
-def local_equivalent(spec, b):
+def source_value(part):
+    """Recompute the nominal from both markings before accepting a normalized field."""
+    unit = one((u for u in ("ohm", "farad") if u in part), "ambiguous nominal")
+    raw = part.get("value")
     require(
-        b.get("schematic", {}).get("value") == b["value"], "different schematic nominal"
+        isinstance(raw, str)
+        and 0 < len(raw.strip()) <= 28
+        and part.get("schematic", {}).get("value") == raw,
+        "different schematic nominal",
     )
-    unit = one((u for u in ("ohm", "farad") if u in b), "ambiguous nominal")
+    kind = "R" if unit == "ohm" else "C"
+    require(re.fullmatch(kind + r"[0-9]+", part["ref"]), "passive unit mismatch")
+    text = raw.strip().replace("μ", "u").replace("µ", "u")
+    if kind == "R":
+        text = re.sub(r"\s*(?:Ω|[Oo]hms?)$", "", text)
+        scale = {"": 0, "R": 0, "m": -3, "k": 3, "K": 3, "M": 6}
+    else:
+        text = re.sub(r"(?<=[munp])F$", "", text)
+        scale = {"F": 0, "m": -3, "u": -6, "n": -9, "p": -12}
+    if match := re.fullmatch(r"([0-9]+)([a-zA-Z])([0-9]+)", text):
+        number, suffix = match[1] + "." + match[3], match[2]
+    else:
+        match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*([a-zA-Z]?)", text)
+        require(match, "unclear passive marking")
+        number, suffix = match.groups()
+    require(suffix in scale, "unknown unit in passive marking")
+    actual = Decimal(number).scaleb(scale[suffix])
+    require(
+        format(actual.normalize(), "f") == part[unit],
+        "normalized value disagrees with marking",
+    )
+    return unit
+
+
+def local_equivalent(spec, b):
+    unit = source_value(b)
     mpn = spec["catalog"].get(unit, {}).get(b[unit])
     require(mpn, "no approved local equivalent")
     record, _ = device(mpn)
@@ -304,6 +372,57 @@ def local_equivalent(spec, b):
         nominal(record, unit) == Decimal(b[unit]), "nominal differs from sealed part"
     )
     return mpn
+
+
+def external_passive(spec, choice, card):
+    """Resolve one signal-to-external branch by pin and kind, never by proximity."""
+    rule = choice["boundary"]
+    source = spec["sources"][choice["source"]]
+    pin, unit, port = rule["pin"], rule["unit"], rule["port"]
+    require(
+        set(rule) == {"pin", "unit", "port"}
+        and choice.get("change")
+        and unit in ("ohm", "farad")
+        and pin in source["pins"]
+        and pin not in source.get("nc_pins", [])
+        and port not in ("", "-")
+        and port not in source["bind"].values(),
+        "invalid external port",
+    )
+    page = card.get("boundary", {})
+    rows = page.get("items", [])
+    require(
+        page.get("partial") is False and page.get("total") == len(rows),
+        "incomplete external branches",
+    )
+    inside = card["ports"][pin]["net"]
+    prefix = {"ohm": "R", "farad": "C"}[unit]
+    found = one(
+        (
+            x
+            for x in rows
+            if x["ref"].startswith(prefix) and inside in x["pads"].values()
+        ),
+        "ambiguous or missing external branch",
+    )
+    outside = found.get("external_net")
+    require(
+        found["witness"] == "same_group"
+        and not found.get("holds")
+        and not found.get("external_rail_name")
+        and not found.get("rail_names_only")
+        and pin in found.get("from_pins", [])
+        and unit in found
+        and set(found["pads"]) == {"1", "2"}
+        and set(found["pads"].values()) == {inside, outside}
+        and outside
+        and outside not in source["bind"]
+        and outside in card["geometry"]["selected"],
+        "unverified external branch",
+    )
+    mpn = local_equivalent(spec, found)
+    names = {outside: port, inside: source["bind"][inside]}
+    return found["ref"], mpn, {p: names[n] for p, n in found["pads"].items()}
 
 
 def branch_data(source, card, ref):
@@ -349,6 +468,7 @@ def series_parts(choice, b, ends):
         "ohm" in b and Decimal(b["ohm"]) == resistance and resistance > 0,
         "different series resistance",
     )
+    require(source_value(b) == "ohm", "non-resistive series source")
     nets = [ends["1"], *junctions, ends["2"]]
     return [
         dict(id=row["id"], mpn=row["mpn"], bind={"1": nets[i], "2": nets[i + 1]})
@@ -453,9 +573,13 @@ def project(platform, spec, cards, case):
                 claim(ref, row["id"], row["mpn"], row["bind"])
                 instances.append(row)
             continue
-        if "branch" in choice:
-            ref = choice["branch"]
-            mpn, binding = branch(spec, source, card, ref)
+        if "branch" in choice or "boundary" in choice:
+            if "boundary" in choice:
+                require("branch" not in choice, "ambiguous branch choice")
+                ref, mpn, binding = external_passive(spec, choice, card)
+            else:
+                ref = choice["branch"]
+                mpn, binding = branch(spec, source, card, ref)
             item = dict(id=choice["id"], mpn=mpn, bind=binding)
             claim(ref, item["id"], mpn, binding)
             instances.append(item)

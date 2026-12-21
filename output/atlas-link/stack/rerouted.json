@@ -1,0 +1,589 @@
+{
+  "capture35": {
+    "source": "capture",
+    "copper_um": [
+      70,
+      35,
+      35,
+      70
+    ],
+    "dielectric_um": [
+      93,
+      130,
+      93
+    ],
+    "input_sha256": "1bf6a63fbcc790f8139d591241afb2dce0087cb64b68f09c66f8903521c6b88c",
+    "revision": "136f46b5619761f69e00c8aed35b1f129f338928fd23de7d67cada9cca4295df",
+    "board": "0ab567aeba355bc4ad0236081123df2852697f6b9e86539f0ac50816ea08b5eb",
+    "receipt_sha256": "22d1f89792e95952a77aec54bf263d2124748d0de47f9df06ff0a31970a640e1",
+    "routes_sha256": "2d8778a4ac490debcad8a8174629631dbd32efd8cd023dcfd3e40eb668219cbf",
+    "thermal": {
+      "limit_k": 30,
+      "external_ma": 80,
+      "cases": [
+        {
+          "input_v": 4.0375,
+          "channel": 1,
+          "rise_k": 13.436532515737298
+        },
+        {
+          "input_v": 4.0375,
+          "channel": 2,
+          "rise_k": 13.440587689283824
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 1,
+          "rise_k": 14.78437705745732
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 2,
+          "rise_k": 14.795469285611475
+        }
+      ],
+      "measured": false,
+      "mesh_qualified": false,
+      "sensitivity": {
+        "after_access": "2d8778a4ac490debcad8a8174629631dbd32efd8cd023dcfd3e40eb668219cbf",
+        "case": 3,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 14.795469285611478,
+        "rows": [
+          {
+            "balance_w": 2.2026505175354316e-08,
+            "converged": true,
+            "hotspot": [
+              [
+                37950,
+                28650
+              ],
+              1,
+              61.73572927197989
+            ],
+            "max_rise_k": 16.735729271979896,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 3.4498203183019882e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                38340,
+                28260
+              ],
+              1,
+              63.56949598834424
+            ],
+            "max_rise_k": 18.569495988344237,
+            "ok": true,
+            "pitch_um": 360,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    },
+    "checks": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "cost": {
+      "input_bytes": 1467,
+      "peak_rss_sampled": 217391104,
+      "cpu_s_sampled": 53.859375,
+      "seconds": 30.2980032999767,
+      "output_bytes": 1650,
+      "equivalent_cores_sampled": 1.7776542720239727,
+      "input_tokens": 519,
+      "output_tokens": 530
+    },
+    "audit_seconds": 3.979566599999089,
+    "projection": {
+      "sources": {
+        "host": {
+          "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+          "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+          "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+        },
+        "line": {
+          "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+          "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+          "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+        }
+      },
+      "verified_terminals": 17,
+      "source_pins": 17,
+      "isolated_pins": [],
+      "series_junctions": [],
+      "board_terminals": 185,
+      "parts": 50,
+      "nets": 32,
+      "layers": 4,
+      "copper_um": [
+        70,
+        35,
+        35,
+        70
+      ],
+      "line_um": 154,
+      "gap_um": 154,
+      "min_finished_um": 250,
+      "size_um": [
+        90000,
+        54000
+      ],
+      "strokes": 381,
+      "vias": 77,
+      "pages": 3
+    }
+  },
+  "capture70": {
+    "source": "capture",
+    "copper_um": [
+      70,
+      70,
+      70,
+      70
+    ],
+    "dielectric_um": [
+      305,
+      630,
+      305
+    ],
+    "input_sha256": "0f7420fc92b463f298a5ebc94498c3635d34a0111dd6a4bf81c412506840fdc7",
+    "revision": "518526c956179e7636eb8112867ec12945ef8ba1a19e0cd178bce91f13657ad2",
+    "board": "8e188f4e9bb2b7e52f33d1e76a10c94a66f214b90b9095a71affcaf9f20f7caf",
+    "receipt_sha256": "1a00db4027e00350f88ee30918352e444200fd6722d60b942eb38902aa8c1fe1",
+    "routes_sha256": "2d8778a4ac490debcad8a8174629631dbd32efd8cd023dcfd3e40eb668219cbf",
+    "thermal": {
+      "limit_k": 30,
+      "external_ma": 80,
+      "cases": [
+        {
+          "input_v": 4.0375,
+          "channel": 1,
+          "rise_k": 20.00717160940533
+        },
+        {
+          "input_v": 4.0375,
+          "channel": 2,
+          "rise_k": 20.009427555221908
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 1,
+          "rise_k": 20.84137785132728
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 2,
+          "rise_k": 20.84363378665988
+        }
+      ],
+      "measured": false,
+      "mesh_qualified": false,
+      "sensitivity": {
+        "after_access": "2d8778a4ac490debcad8a8174629631dbd32efd8cd023dcfd3e40eb668219cbf",
+        "case": 3,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 20.84363378665988,
+        "rows": [
+          {
+            "balance_w": 8.407230467355475e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                50250,
+                21150
+              ],
+              1,
+              67.43801851043528
+            ],
+            "max_rise_k": 22.438018510435278,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 3.1994034088711487e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                38340,
+                28260
+              ],
+              1,
+              70.63970678822363
+            ],
+            "max_rise_k": 25.639706788223638,
+            "ok": true,
+            "pitch_um": 360,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    },
+    "checks": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "cost": {
+      "input_bytes": 1467,
+      "peak_rss_sampled": 217432064,
+      "cpu_s_sampled": 64.75,
+      "seconds": 37.21088310005143,
+      "output_bytes": 1649,
+      "equivalent_cores_sampled": 1.7400823255363833,
+      "input_tokens": 519,
+      "output_tokens": 531
+    },
+    "audit_seconds": 5.067126300011296,
+    "projection": {
+      "sources": {
+        "host": {
+          "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+          "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+          "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+        },
+        "line": {
+          "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+          "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+          "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+        }
+      },
+      "verified_terminals": 17,
+      "source_pins": 17,
+      "isolated_pins": [],
+      "series_junctions": [],
+      "board_terminals": 185,
+      "parts": 50,
+      "nets": 32,
+      "layers": 4,
+      "copper_um": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "line_um": 154,
+      "gap_um": 154,
+      "min_finished_um": 250,
+      "size_um": [
+        90000,
+        54000
+      ],
+      "strokes": 381,
+      "vias": 77,
+      "pages": 3
+    }
+  },
+  "gateway35": {
+    "source": "gateway",
+    "copper_um": [
+      70,
+      35,
+      35,
+      70
+    ],
+    "dielectric_um": [
+      93,
+      130,
+      93
+    ],
+    "input_sha256": "c19598d7fe561d800eec77f73bd3a1c4f7cd6c3405b1fde72b0a01c05a4f94b7",
+    "revision": "2e7cd91319e81b990fe99d327545b26a6fd9acf0eed5c2d03b53d300aeb715c8",
+    "board": "0456ebb9c10c68ef6e9359a9af7176aad36b2bd140b1c47f340d3ca2b2f1f2a8",
+    "receipt_sha256": "a09b789274a6eae57e828de98d473198977b04171fc595b2410c88ea1456350e",
+    "routes_sha256": "d48a926006ac39270f5cfef10815c6f9475b8f7a50d7849ae5b964f76a9eab24",
+    "thermal": {
+      "limit_k": 30,
+      "external_ma": 80,
+      "cases": [
+        {
+          "input_v": 4.0375,
+          "channel": 1,
+          "rise_k": 17.46665982305836
+        },
+        {
+          "input_v": 4.0375,
+          "channel": 2,
+          "rise_k": 17.47546994884745
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 1,
+          "rise_k": 21.37197215789574
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 2,
+          "rise_k": 21.383185352632466
+        }
+      ],
+      "measured": false,
+      "mesh_qualified": false,
+      "sensitivity": {
+        "after_access": "d48a926006ac39270f5cfef10815c6f9475b8f7a50d7849ae5b964f76a9eab24",
+        "case": 3,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 21.383185352632463,
+        "rows": [
+          {
+            "balance_w": 1.2968432994142631e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                37650,
+                28350
+              ],
+              1,
+              68.48893847937586
+            ],
+            "max_rise_k": 23.488938479375864,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 2.079060035242719e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                38340,
+                28620
+              ],
+              1,
+              71.71283656302302
+            ],
+            "max_rise_k": 26.71283656302301,
+            "ok": true,
+            "pitch_um": 360,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    },
+    "checks": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "cost": {
+      "input_bytes": 1768,
+      "peak_rss_sampled": 226881536,
+      "cpu_s_sampled": 86.578125,
+      "seconds": 46.67097580002155,
+      "output_bytes": 1772,
+      "equivalent_cores_sampled": 1.8550742408081389,
+      "input_tokens": 637,
+      "output_tokens": 571
+    },
+    "audit_seconds": 7.883417800010648,
+    "projection": {
+      "sources": {
+        "host": {
+          "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+          "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+          "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+        },
+        "line": {
+          "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+          "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+          "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+        }
+      },
+      "verified_terminals": 17,
+      "source_pins": 17,
+      "isolated_pins": [],
+      "series_junctions": [],
+      "board_terminals": 201,
+      "parts": 54,
+      "nets": 36,
+      "layers": 4,
+      "copper_um": [
+        70,
+        35,
+        35,
+        70
+      ],
+      "line_um": 154,
+      "gap_um": 154,
+      "min_finished_um": 250,
+      "size_um": [
+        90000,
+        54000
+      ],
+      "strokes": 428,
+      "vias": 87,
+      "pages": 4
+    }
+  },
+  "gateway70": {
+    "source": "gateway",
+    "copper_um": [
+      70,
+      70,
+      70,
+      70
+    ],
+    "dielectric_um": [
+      305,
+      630,
+      305
+    ],
+    "input_sha256": "149f42015649c1ff4cc87dad682700de66fcae5c7fa5b85adad67b8157a3c4a3",
+    "revision": "03ca683103bb036e46c5898429f6263ae84269c5bdf1623a42c7f13f4ac87152",
+    "board": "8f15d6da7caf9cd3b42611558aac5ce1bfbaf57191e83e800510b3e50aebaabe",
+    "receipt_sha256": "8de66c67e837064103485a6644f7d711cb61d7ba825e18156b7a8fa2a025d62c",
+    "routes_sha256": "72f049cd46922102c6dba4374924bce5400c5e9f385e297cc43d5a59668fb6ce",
+    "thermal": {
+      "before_k": 35.58291964635802,
+      "limit_k": 30,
+      "external_ma": 80,
+      "cases": [
+        {
+          "input_v": 4.0375,
+          "channel": 1,
+          "rise_k": 24.303439800979753
+        },
+        {
+          "input_v": 4.0375,
+          "channel": 2,
+          "rise_k": 24.30839720417485
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 1,
+          "rise_k": 25.584587225483432
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 2,
+          "rise_k": 25.589544634473214
+        }
+      ],
+      "width_changes": 16,
+      "new_taps": 1,
+      "mesh_qualified": false,
+      "measured": false,
+      "sensitivity": {
+        "after_access": "72f049cd46922102c6dba4374924bce5400c5e9f385e297cc43d5a59668fb6ce",
+        "case": 3,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 25.58954463447322,
+        "rows": [
+          {
+            "balance_w": 1.8709019888873968e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                41850,
+                39450
+              ],
+              1,
+              69.65297962866715
+            ],
+            "max_rise_k": 24.652979628667158,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 2.9973692416973563e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                41580,
+                33300
+              ],
+              1,
+              70.1415538566894
+            ],
+            "max_rise_k": 25.141553856689402,
+            "ok": true,
+            "pitch_um": 360,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    },
+    "checks": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "cost": {
+      "input_bytes": 1768,
+      "peak_rss_sampled": 243400704,
+      "cpu_s_sampled": 166.96875,
+      "seconds": 97.44935089995852,
+      "output_bytes": 1906,
+      "equivalent_cores_sampled": 1.7133900683587937,
+      "input_tokens": 637,
+      "output_tokens": 614
+    },
+    "audit_seconds": 6.929958300024737,
+    "projection": {
+      "sources": {
+        "host": {
+          "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+          "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+          "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+        },
+        "line": {
+          "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+          "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+          "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+        }
+      },
+      "verified_terminals": 17,
+      "source_pins": 17,
+      "isolated_pins": [],
+      "series_junctions": [],
+      "board_terminals": 201,
+      "parts": 54,
+      "nets": 36,
+      "layers": 4,
+      "copper_um": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "line_um": 154,
+      "gap_um": 154,
+      "min_finished_um": 250,
+      "size_um": [
+        90000,
+        54000
+      ],
+      "strokes": 430,
+      "vias": 88,
+      "pages": 4
+    }
+  }
+}

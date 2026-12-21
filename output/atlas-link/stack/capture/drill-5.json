@@ -1,0 +1,758 @@
+{
+  "equivalent_direct_entries": 25,
+  "projection": {
+    "sources": {
+      "host": {
+        "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+        "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+        "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+      },
+      "line": {
+        "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+        "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+        "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+      }
+    },
+    "verified_terminals": 17,
+    "source_pins": 17,
+    "isolated_pins": [],
+    "series_junctions": [],
+    "board_terminals": 196,
+    "parts": 54,
+    "nets": 33,
+    "layers": 4,
+    "copper_um": [
+      70,
+      35,
+      35,
+      70
+    ],
+    "line_um": 154,
+    "gap_um": 154,
+    "min_finished_um": 250,
+    "size_um": [
+      90000,
+      54000
+    ],
+    "strokes": 441,
+    "vias": 91,
+    "pages": 4
+  },
+  "cost": {
+    "frozen": {
+      "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+      "library_json": "90d88fb16f709532bcd43e8b0bb20db2db5d56272ca958b49e1b89d04c4f9a9f",
+      "library_files": 353
+    },
+    "tokenizer": "o200k_base",
+    "cost": {
+      "input_bytes": 1888,
+      "peak_rss_sampled": 333721600,
+      "cpu_s_sampled": 662.171875,
+      "seconds": 294.94884630001616,
+      "output_bytes": 2265,
+      "equivalent_cores_sampled": 2.2450397189431683,
+      "input_tokens": 651,
+      "output_tokens": 692
+    },
+    "input_sha256": "5e05be08aa6140075ecd5fa85cdb6a5b26e3a952cf8d24db2db4cdb11dc3cb4b"
+  },
+  "brief": {
+    "artifacts": [
+      "design.json",
+      "schematic.json",
+      "assembly.svg",
+      "cam/BOM.csv",
+      "cam/placement.csv",
+      "cam/manifest.json",
+      "stack.json"
+    ],
+    "board": "17309cd9ecc4e563994d58d439bf3c327114b00c5f5ad83c34bb4c29b0ac46a9",
+    "cases": 4,
+    "dielectric_um": [
+      93,
+      130,
+      93
+    ],
+    "elapsed_us": 294935599,
+    "engine": "mixed_capture",
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "peripheral_loaded_current_termination_and_emc",
+      "independent_output_line_load_and_startup",
+      "thermal_mesh_convergence_unverified"
+    ],
+    "external_output": {
+      "do_not_tie_to": "VCC",
+      "net": "VEXT",
+      "port": [
+        "J1.3",
+        "J1.4"
+      ],
+      "reg": "U3",
+      "verified": false
+    },
+    "independent_review": "UNKNOWN",
+    "measured": false,
+    "mesh_qualified": false,
+    "next": [
+      "python",
+      "-B",
+      "experiments/composition.py",
+      "--audit",
+      "build\\atlas-link\\atlas-margin\\capture5\\package"
+    ],
+    "ok": true,
+    "priority": "lower_rise",
+    "production": false,
+    "qualified": false,
+    "revision": "ffec77077d8aa761298d6b0ed9d192ebf28e1fbdad190782a16f540a9e22c027",
+    "rise_margin_k": 14.201943438309437,
+    "risks": [
+      "conditional_thermal_model",
+      "supplier_process_unconfirmed",
+      "independent_cam_required"
+    ],
+    "selected": 4,
+    "status": "review_only",
+    "stock": {
+      "copper_um": [
+        70,
+        35,
+        35,
+        70
+      ],
+      "entry": 37,
+      "line_gap_um": [
+        154,
+        154
+      ],
+      "supplier_verified": false
+    },
+    "thermal_sensitivity": {
+      "case": 3,
+      "limit_k": 30.0,
+      "max_rise_k": 14.740002517815245,
+      "mesh_qualified": false,
+      "status": "screened"
+    },
+    "trials": [
+      {
+        "choice": 0,
+        "drill_margin_um": 1.789321881345245,
+        "entry": 35,
+        "external_rail": "shared",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 1,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 37,
+        "external_rail": "shared",
+        "parts": 50,
+        "peak_k": 18.569495988344237,
+        "status": "screened"
+      },
+      {
+        "choice": 2,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 46,
+        "external_rail": "shared",
+        "parts": 50,
+        "peak_k": 25.639706788223638,
+        "status": "screened"
+      },
+      {
+        "choice": 3,
+        "drill_margin_um": 1.789321881345245,
+        "entry": 35,
+        "external_rail": "independent",
+        "reason": "drill_margin",
+        "status": "FAIL"
+      },
+      {
+        "choice": 4,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 37,
+        "external_rail": "independent",
+        "parts": 54,
+        "peak_k": 15.798056561690563,
+        "status": "screened"
+      },
+      {
+        "choice": 5,
+        "drill_margin_um": 6.789321881345245,
+        "entry": 46,
+        "external_rail": "independent",
+        "parts": 54,
+        "peak_k": 26.822706277485377,
+        "status": "screened"
+      }
+    ],
+    "written": true
+  },
+  "rejected": [
+    "missing_case",
+    "duplicate_pitch",
+    "stale_copper",
+    "inflated_margin",
+    "wrong_core",
+    "erase_peak",
+    "unauthorized_load",
+    "different_option"
+  ],
+  "audit": {
+    "revision": "ffec77077d8aa761298d6b0ed9d192ebf28e1fbdad190782a16f540a9e22c027",
+    "board": "17309cd9ecc4e563994d58d439bf3c327114b00c5f5ad83c34bb4c29b0ac46a9",
+    "ports": [
+      "CS1",
+      "CS2"
+    ],
+    "geometry": {
+      "parts": 54,
+      "nets": 33,
+      "connectors_um": {
+        "AJ1": 4200,
+        "AJ2": 4200
+      },
+      "explicit_path_um": {
+        "C1.1": 1825,
+        "C2.1": 2436,
+        "C3.1": 1675,
+        "C4.1": 1675,
+        "C5.1": 1675,
+        "C6.1": 2000,
+        "C7.1": 1400,
+        "C8.1": 2660,
+        "C9.1": 1961,
+        "C13.1": 1575,
+        "C14.1": 1200,
+        "phy_CB.1": 1395,
+        "ACI.1": 1350,
+        "ACO.1": 1550,
+        "ACB.1": 1600,
+        "ACD1.1": 1350,
+        "ACD2.1": 1625
+      },
+      "clocks_um": {
+        "OSCIN": 9514,
+        "OSCOUT": 10074
+      }
+    },
+    "drawing": {
+      "pages": 4,
+      "pins": 196,
+      "parts": 54
+    },
+    "artwork": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 201,
+      "nets": 33,
+      "islands": 384,
+      "holes": 113,
+      "files": 13,
+      "measured": false,
+      "qualified": false
+    },
+    "attachment": {
+      "pullups": {
+        "R8": {
+          "amps": 0.00034333333333333335,
+          "model_sha256": "1b92c30a68446baf509e6c4c0219c2142836c1b1dce0b8471864fc06236bfdc0",
+          "mpn": "CRCW080510K0FKEA",
+          "ohm": 10000.0,
+          "p70": {
+            "book_sha256": "65e6ad9cb444067a7f8f9a646e09ab3bc3ecfaf3b5c2526bc13892b50b545b5d",
+            "extended_w": 0.25,
+            "film_max_c": 155,
+            "mode": "standard",
+            "pdf_sha256": "38091a8799f089bec8763a21d21cc3e25e2b31c562c8efdcc430159a4e83a185",
+            "profile": "d12-e3",
+            "standard_w": 0.125
+          },
+          "power_w": 0.0011669900000000001,
+          "qualified": false,
+          "rail_max_v": 3.399,
+          "scope": "DC at initial tolerance and highest rail. P70 only. Film temperature, drift, AC and pulses unverified.",
+          "signal": {
+            "net": "RX",
+            "path": [
+              "R8.2",
+              "phy_U3.1"
+            ],
+            "scope": "Low output scenario only. Signal drop, input leakage, other loads and switching unverified.",
+            "test_ma": 8.0
+          },
+          "sink": [
+            "R8.1",
+            "phy_U3.5"
+          ],
+          "tolerance": 0.01
+        }
+      },
+      "bom": {
+        "R8": "CRCW080510K0FKEA",
+        "phy_U3": "THVD1450DR",
+        "phy_CB": "C2012X7R2A104K125AA",
+        "phy_R6": "CRCW080510K0FKEA",
+        "phy_J3": "TSW-102-07-G-D"
+      },
+      "pins": {
+        "PA2": [
+          "TX",
+          "output"
+        ],
+        "PA3": [
+          "RX",
+          "input"
+        ],
+        "PB1": [
+          "DIR",
+          "output"
+        ]
+      },
+      "loads": [
+        {
+          "sink": [
+            "phy_U3.8",
+            "phy_U3.5"
+          ],
+          "amps": 0.07
+        }
+      ],
+      "loaded_limit": "UNKNOWN",
+      "verified": false
+    },
+    "thermal": {
+      "limit_k": 30,
+      "external_ma": 80,
+      "cases": [
+        {
+          "input_v": 4.0375,
+          "channel": 1,
+          "rise_k": 13.392314222502856
+        },
+        {
+          "input_v": 4.0375,
+          "channel": 2,
+          "rise_k": 13.39987692425874
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 1,
+          "rise_k": 15.794268324085145
+        },
+        {
+          "input_v": 4.4625,
+          "channel": 2,
+          "rise_k": 15.798056561690565
+        }
+      ],
+      "measured": false,
+      "mesh_qualified": false,
+      "sensitivity": {
+        "after_access": "02039e5b3f326ea8b1545dacfc253c61e2174bce7e0fae298e8abd5536a982e0",
+        "case": 3,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 15.798056561690563,
+        "rows": [
+          {
+            "balance_w": 2.074313265598704e-08,
+            "converged": true,
+            "hotspot": [
+              [
+                44250,
+                33750
+              ],
+              1,
+              59.040940054008054
+            ],
+            "max_rise_k": 14.040940054008052,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 1.82559495298662e-08,
+            "converged": true,
+            "hotspot": [
+              [
+                44100,
+                33660
+              ],
+              1,
+              59.74000251781524
+            ],
+            "max_rise_k": 14.740002517815245,
+            "ok": true,
+            "pitch_um": 360,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    },
+    "stack": {
+      "selected": 4,
+      "eligible": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "priority": "lower_rise",
+      "cases": 4,
+      "samples": 8,
+      "stress_samples": 0,
+      "peak_k": 15.798056561690563,
+      "drill_margin_um": 6.789321881345245,
+      "scope": "Delivered option checked against declared alternatives. Ranking replay uses recorded metrics for other options. No independent temperature solution."
+    },
+    "checks": {
+      "M09": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "M10": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "M11": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "l2": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "geometry": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      },
+      "cam": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": []
+      }
+    },
+    "cases": 4,
+    "rejected": 29,
+    "seconds": 2.5851989000220783,
+    "scope": "Development readback only. Power cases checked for consistency, no independent thermal solution.",
+    "qualified": false,
+    "measured": false
+  },
+  "meshes": {
+    "revision": "ffec77077d8aa761298d6b0ed9d192ebf28e1fbdad190782a16f540a9e22c027",
+    "board": "17309cd9ecc4e563994d58d439bf3c327114b00c5f5ad83c34bb4c29b0ac46a9",
+    "executable": "2dfea6c11f2b1779fb52854c50546424d3238a9e96756d1f5ceb555639495ce6",
+    "calls": 8,
+    "tokenizer": "o200k_base",
+    "rows": [
+      {
+        "index": 0,
+        "channel": 1,
+        "corner": 0,
+        "pitch_um": 300,
+        "plane_refinement": 2,
+        "seconds": 9.24568619998172,
+        "input_sha256": "3193e2a85439f8d4bdb0e499d46d091660c3f6fe9dacc92ce76564bfad417455",
+        "input_bytes": 86288,
+        "input_tokens": 34335,
+        "output_bytes": 4649,
+        "output_tokens": 1778,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          13.094423294421333
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 13.094423294421333,
+        "hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          13.094423294421333
+        ],
+        "balance_w": 1.9783723603783443e-08,
+        "converged": true
+      },
+      {
+        "index": 0,
+        "channel": 1,
+        "corner": 0,
+        "pitch_um": 360,
+        "plane_refinement": 2,
+        "seconds": 6.304350599995814,
+        "input_sha256": "1711f388536d204c417e03d094b838e1755098947af2228f8dd5417f75b50aca",
+        "input_bytes": 86288,
+        "input_tokens": 34335,
+        "output_bytes": 4638,
+        "output_tokens": 1781,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          13.78688179700295
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 13.78688179700295,
+        "hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          13.78688179700295
+        ],
+        "balance_w": 1.5671440922737645e-08,
+        "converged": true
+      },
+      {
+        "index": 1,
+        "channel": 2,
+        "corner": 0,
+        "pitch_um": 300,
+        "plane_refinement": 2,
+        "seconds": 9.874240999983158,
+        "input_sha256": "1d3a0a7e81ed7cbfa74032ae24f6bbfa01a96090138bc24a1ec1c1a4a1465795",
+        "input_bytes": 86288,
+        "input_tokens": 34335,
+        "output_bytes": 4646,
+        "output_tokens": 1779,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          13.102082645088343
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 13.102082645088343,
+        "hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          13.102082645088343
+        ],
+        "balance_w": 2.0322924676463572e-08,
+        "converged": true
+      },
+      {
+        "index": 1,
+        "channel": 2,
+        "corner": 0,
+        "pitch_um": 360,
+        "plane_refinement": 2,
+        "seconds": 6.464362700004131,
+        "input_sha256": "6d1fcada81bcba99d333f389acaae3d1fb91ba46a9075ce3523db61f3b3b0137",
+        "input_bytes": 86288,
+        "input_tokens": 34335,
+        "output_bytes": 4643,
+        "output_tokens": 1777,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          13.79464798189877
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 13.79464798189877,
+        "hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          13.79464798189877
+        ],
+        "balance_w": 1.673446631267339e-08,
+        "converged": true
+      },
+      {
+        "index": 2,
+        "channel": 1,
+        "corner": 1,
+        "pitch_um": 300,
+        "plane_refinement": 2,
+        "seconds": 11.067470300011337,
+        "input_sha256": "634186bc9b551ae916d99220f63cf9b1bf8603f648c629dae5d7a67d3baeae78",
+        "input_bytes": 86295,
+        "input_tokens": 34335,
+        "output_bytes": 4642,
+        "output_tokens": 1779,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          59.03328065362338
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 14.033280653623375,
+        "hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          59.03328065362338
+        ],
+        "balance_w": 2.2227866991464396e-08,
+        "converged": true
+      },
+      {
+        "index": 2,
+        "channel": 1,
+        "corner": 1,
+        "pitch_um": 360,
+        "plane_refinement": 2,
+        "seconds": 6.822438900009729,
+        "input_sha256": "708ca7f5bbf93ee50d47c18af936419b7d94e501390834dae8711e256a478198",
+        "input_bytes": 86295,
+        "input_tokens": 34335,
+        "output_bytes": 4638,
+        "output_tokens": 1776,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          59.73223644037887
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 14.732236440378868,
+        "hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          59.73223644037887
+        ],
+        "balance_w": 5.694185123417128e-09,
+        "converged": true
+      },
+      {
+        "index": 3,
+        "channel": 2,
+        "corner": 1,
+        "pitch_um": 300,
+        "plane_refinement": 2,
+        "seconds": 10.841198300011456,
+        "input_sha256": "b06ae7696cd3a4c08eef33e2e6a9ed0e57b1eb09d765c70ce0623215025beeda",
+        "input_bytes": 86295,
+        "input_tokens": 34335,
+        "output_bytes": 4635,
+        "output_tokens": 1774,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          59.040940054008054
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 14.040940054008052,
+        "hotspot": [
+          [
+            44250,
+            33750
+          ],
+          1,
+          59.040940054008054
+        ],
+        "balance_w": 2.074313265598704e-08,
+        "converged": true
+      },
+      {
+        "index": 3,
+        "channel": 2,
+        "corner": 1,
+        "pitch_um": 360,
+        "plane_refinement": 2,
+        "seconds": 6.354316899960395,
+        "input_sha256": "e9447e82fbfcd0beb1dde7a7c71329fdcd2d3e1a4c5cc71c17976e572dad8982",
+        "input_bytes": 86295,
+        "input_tokens": 34335,
+        "output_bytes": 4628,
+        "output_tokens": 1775,
+        "delta_k": 0.0,
+        "within_1e_minus_9_k": true,
+        "selected_hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          59.74000251781524
+        ],
+        "replay_agrees": true,
+        "status": "screened",
+        "max_rise_k": 14.740002517815245,
+        "hotspot": [
+          [
+            44100,
+            33660
+          ],
+          1,
+          59.74000251781524
+        ],
+        "balance_w": 1.82559495298662e-08,
+        "converged": true
+      }
+    ],
+    "status": "screened",
+    "mesh_qualified": false,
+    "measured": false,
+    "scope": "Native solver replay across all declared cases and requested pitches. No independent thermal reference."
+  }
+}
