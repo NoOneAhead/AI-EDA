@@ -257,7 +257,16 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     }
                 }
             }
-            for (proposal, removed, kept) in seams::share(b, prior, &issues) {
+            let holes = seams::share(b, prior, &issues)
+                .into_iter()
+                .map(|(r, removed, kept)| (r, json!({"removed_via":removed,"shared_via":kept})));
+            let arms = seams::repair::merge_arms(b, prior, &issues)
+                .into_iter()
+                .map(|r| {
+                    let saved = prior.length() - r.length();
+                    (r, json!({"merged_arms_um_saved":saved}))
+                });
+            for (proposal, mut edit) in holes.chain(arms) {
                 if tried >= 384 || screened >= 6_000 {
                     break 'next;
                 }
@@ -269,9 +278,9 @@ fn refine(b: &Board, runs: &mut Vec<Run>, links: &Value, ground_only: bool) -> V
                     && after.improves(&issues)
                     && guard(&trial).is_ok()
                 {
-                    edits.push(
-                        json!({"net":name,"removed_via":removed,"shared_via":kept,"after":after}),
-                    );
+                    edit["net"] = json!(name);
+                    edit["after"] = json!(after);
+                    edits.push(edit);
                     *runs = trial;
                     continue 'next;
                 }

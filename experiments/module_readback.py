@@ -1106,7 +1106,7 @@ def passive_network(brief, live, source, *, expansion=None):
         if c.get("module") == "can_phy":
             headers.add(frozenset(c["bind"][k] for k in ("H", "L")))
     direction, termination = set(), set()
-    expected = {}
+    expected, pullups = {}, {}
     for ref, card in cards.items():
         if ref in port.get("devices", {}) or ref in bypass:
             continue
@@ -1117,10 +1117,29 @@ def passive_network(brief, live, source, *, expansion=None):
             continue
         assert len(pair) == len(card["pins"]) == 2
         mpn = card["mpn"]
-        if pair == {"VCC", "GND"}:
+        if "VCC" in pair:
             assert card["package"].startswith("R")
             (line,) = [t for t in extra["nets"]["VCC"] if t.startswith(ref + ".")]
-            (ret,) = [t for t in extra["nets"]["GND"] if t.startswith(ref + ".")]
+            (tail,) = [ref + "." + str(p["number"]) for p in card["pins"]
+                       if ref + "." + str(p["number"]) != line]
+            ret, signal = tail, None
+            if "GND" not in pair:
+                # Follow the installed signal wire to the unique output.
+                # Derive its ground lead from that part's independent model.
+                net = names[tail]
+                assert net not in direction and carrier["roles"][net]["role"] == "input"
+                direction.add(net)
+                (out,) = [
+                    t for t in extra["nets"][net]
+                    for pad in cards[t.split(".")[0]]["pins"]
+                    if pad["role"] == "output" and t.endswith("." + str(pad["number"]))
+                ]
+                driver = out.split(".")[0]
+                model = models["devices"][cards[driver]["mpn"]]
+                (ret,) = [driver + "." + str(p["number"]) for p in cards[driver]["pins"]
+                          if p["name"] == model["return"]]
+                assert names[ret] == "GND"
+                signal = dict(net=net, path=[tail, out], test_ma=model["io_ma"])
             # Obtain values and rating from the independent component reader.
             model, digest = tx._device(mpn)
             book = Path("library/system/passive_ratings.json")
@@ -1136,7 +1155,7 @@ def passive_network(brief, live, source, *, expansion=None):
             amps = high / (r - r * tol)
             watts = high * amps
             assert 0 < watts <= standard["standard_w"] and high <= limit["rated_v"]
-            expected[ref] = dict(
+            record = dict(
                 sink=[line, ret],
                 mpn=mpn,
                 ohm=r,
@@ -1148,6 +1167,11 @@ def passive_network(brief, live, source, *, expansion=None):
                 p70=standard,
                 qualified=False,
             )
+            if signal is not None:
+                assert 0 < amps * 1000 <= signal["test_ma"]
+                pullups[ref] = dict(record, signal=signal)
+            else:
+                expected[ref] = record
             for row in live["mixed_cases"]["cases"]:
                 case = row["conditions"]
                 branches = [
@@ -1160,7 +1184,7 @@ def passive_network(brief, live, source, *, expansion=None):
                 )
                 assert all(
                     isclose(case["watts"][t], watts / 2, abs_tol=1e-12)
-                    for t in (line, ret)
+                    for t in (line, tail)
                 )
             continue
         # Check the role of a termination or local bias against its declared
@@ -1185,11 +1209,14 @@ def passive_network(brief, live, source, *, expansion=None):
             direction.add(signal)
     assert graph.get("rail_shunts", {}) == carrier.get("rail_shunts", {})
     assert graph.get("rail_shunts", {}).keys() == expected.keys()
-    for ref, values in expected.items():
-        actual = graph["rail_shunts"][ref]
+    assert port.get("pullups", {}).keys() == pullups.keys()
+    for ref, values in (expected | pullups).items():
+        actual = (graph["rail_shunts"] if ref in expected else port["pullups"])[ref]
         assert set(actual) == values.keys() | {"scope"} and actual["scope"]
         for key, v in values.items():
-            if type(v) == float:
+            if key == "signal":
+                assert actual[key]["scope"] and {k: w for k, w in actual[key].items() if k != "scope"} == v
+            elif type(v) == float:
                 assert isclose(actual[key], v, abs_tol=1e-12)
             else:
                 assert actual[key] == v and (type(v) != bool or actual[key] is v)
@@ -1308,6 +1335,7 @@ def attachment(brief, live, source):
     resistors = passive_network(brief, live, source, expansion=(cards, anchors, extra))
     return dict(
         **({"rail_shunts": resistors} if resistors else {}),
+        **({"pullups": info["pullups"]} if info.get("pullups") else {}),
         bom=extra["bom"],
         pins=selected,
         loads=loads,

@@ -26,6 +26,32 @@
       "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
       "locator": "SLLSEY3E pp.9-10, recommended operating conditions and electrical characteristics",
       "scope": "Engineering sensitivity at 70 mA including local bias. No manufacturer maximum for loaded ICC inferred from no-load limits or typical curves. No cable, termination heating, dynamic, startup, protocol or EMC qualification."
+    },
+    "THVD1450DR": {
+      "logic": {
+        "D": "uart.TX",
+        "R": "uart.RX",
+        "DE": "gpio.IO",
+        "RE_N": "gpio.IO"
+      },
+      "bus": [
+        "A",
+        "B"
+      ],
+      "supply": "VCC",
+      "return": "GND",
+      "ambient_c": [
+        -40,
+        125
+      ],
+      "voh_drop_v": 0.4,
+      "vol_max_v": 0.4,
+      "io_ma": 8,
+      "scenario_ma": 70,
+      "loaded_max_ma": null,
+      "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+      "locator": "TI SLLSEY3E pp.5,9-10. D (SOIC-8) pin functions, 7.4 recommended conditions and 7.7 electrical characteristics. THVD1450.",
+      "scope": "Conditional 70 mA engineering scenario for comparison with the existing family member. Includes direction bias. The ICC limits are for no load. No guaranteed loaded maximum, dynamic, fault, cable, EMC or termination heating claim."
     }
   },
   "passives": {

@@ -569,6 +569,26 @@ def carrier_inputs():
     return base, target, dict(changes=changes)
 
 
+def missing_load_model(exe, q):
+    """Keep exercising the old refusal after the library gains this load."""
+    from tempfile import TemporaryDirectory
+    from shutil import copytree
+    import json
+
+    with TemporaryDirectory() as tmp:
+        local = copytree("library", Path(tmp) / "library")
+        path = local / "system/peripheral_loads.json"
+        loads = read(path)
+        (part,) = [row["params"]["driver"] for row in q["brief"]["instances"]
+                   if "driver" in row.get("params", {})]
+        loads["devices"].pop(part, None)
+        path.write_bytes((json.dumps(loads, ensure_ascii=False, indent=2) + "\n").encode())
+        path.with_suffix(".sha256").write_bytes((sha(path) + "\n").encode())
+        reply = run(q, exe=exe, strict=False, library=local)
+        assert "peripheral load model " + part in str(reply)
+        return reply
+
+
 def carrier_controls(exe, root):
     errors = {}
     for name, change in {
@@ -585,7 +605,10 @@ def carrier_controls(exe, root):
         _, q, _ = carrier_inputs()
         cpu, _, phy, end = q["brief"]["instances"][:4]
         change()
-        response = run(dict(q, detail=True), exe=exe, strict=False)
+        if name == "missing_load_model":
+            response = missing_load_model(exe, dict(q, detail=True))
+        else:
+            response = run(dict(q, detail=True), exe=exe, strict=False)
         assert not response.get("ok") and not response.get("written"), (
             name,
             response.get("status"),

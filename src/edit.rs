@@ -407,6 +407,9 @@ pub fn error(msg: &str) -> Value {
         "E_MODULE_MODEL" if msg.contains(" VCC to GND ") => {
             "Check both pads. Use a resistor with verified DC tolerance and standard P70 data, or declare a bypass on its actual supply pin"
         }
+        "E_MODULE_MODEL" if msg.contains("pullup without a sink") => {
+            "Use a single pull-up between VCC and a peripheral output that drives a host input. Check the receiver pin and its DC test current."
+        }
         "E_MODULE_MODEL" if msg.contains("peripheral") => {
             "Check the indicated passive and its nets against the peripheral model. Bind one termination across the physical bus and at most one supported direction bias"
         }
@@ -442,6 +445,9 @@ pub fn error(msg: &str) -> Value {
         }
         "E_MODULE_POWER" if msg.contains(" standard_p70_w=") => {
             "Check maximum rail voltage and initial resistance tolerance. Raise resistance or use a verified part rated for the computed DC load"
+        }
+        "E_MODULE_POWER" if msg.contains("output sink test current") => {
+            "Check the pull-up at maximum VCC and minimum resistance. Reduce the load and verify the receiver low-level voltage."
         }
         "E_MODULE_POWER" if msg.contains(" tie=") => {
             "Bind both listed device pins to the same non-NC net required by the component card"

@@ -2012,6 +2012,9 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
+    parser.add_argument("--atlas", type=Path, help="local OpenHardwareAtlas checkout for the pinned MCP experiment")
+    parser.add_argument("--atlas-input", type=Path, help="folder containing platform.json and selection.json")
+    parser.add_argument("--atlas-python", type=Path, help="interpreter with Atlas MCP dependencies")
     parser.add_argument("--two-layer", action="store_true", help="run the two-layer development matrix with --modules")
     parser.add_argument("--modules", action="store_true", help="exercise scalar leaves and edits, or use --with-can for ADC and two interfaces")
     parser.add_argument(
@@ -2048,6 +2051,19 @@ def main():
         parser.error("select one experiment")
     if not __debug__:
         parser.error("requires enabled assertions")
+    if args.atlas:
+        if not args.exe or not args.out or any((args.before, args.audit, args.audit_edit, args.modules,
+                                                args.two_layer, args.diagnostics, args.edit_impact, args.with_can)):
+            parser.error("--atlas requires --exe and a new --out directory")
+        import atlas_review
+
+        return atlas_review.experiment(
+            sys.modules[__name__], args.exe.resolve(), args.out, args.atlas,
+            args.atlas_input or Path("examples/composition/atlas"),
+            args.atlas_python.resolve() if args.atlas_python else None,
+        )
+    if args.atlas_input or args.atlas_python:
+        parser.error("use --atlas for Atlas inputs")
     if args.two_layer and (not args.modules or args.with_can):
         parser.error("--two-layer requires --modules without --with-can")
     if args.modules:

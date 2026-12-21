@@ -88,6 +88,7 @@ pub(super) fn attach(
     let mut pairs = Set::new();
     let mut devices = json!({});
     let mut loads = vec![];
+    let mut outputs = Map::new();
     for (id, mpn) in &a.bom {
         let d = crate::catalog::query(mpn, None)?;
         let pins = &ir["bom"][id]["pins"];
@@ -131,6 +132,16 @@ pub(super) fn attach(
                         || (role == "output" && contact["role"] == "input")),
                 "peripheral signal or driver mismatch",
             )?;
+            if role == "input" {
+                let ground = &pins[text(model, "return")?];
+                let terminal = format!("{id}.{}", parse::<usize>(&pins[pin]["pad"])?);
+                let ret = format!("{id}.{}", parse::<usize>(&ground["pad"])?);
+                let limit = number(model, "io_ma")?;
+                require(
+                    limit > 0. && outputs.insert(net, (terminal, ret, limit)).is_none(),
+                    "ambiguous peripheral output",
+                )?;
+            }
             let key = signal.as_str().ok_or("E_MODULE logic key")?;
             if let Some(prior) = local.insert(key, net) {
                 require(prior == net, "split control line")?;
@@ -178,6 +189,7 @@ pub(super) fn attach(
     let mut terminated = Set::new();
     let mut biased = Set::new();
     let mut rail = vec![];
+    let mut pullups = Map::new();
     let mut headers = pairs.clone();
     let mut allowed = Set::from(["GND", "VCC"]);
     allowed.extend(signals);
@@ -235,6 +247,41 @@ pub(super) fn attach(
             {
                 return Err(unsupported("bias"));
             }
+        } else if pins.len() == 2 && nets.len() == 2 && nets.contains("VCC") {
+            // A local pull-up can feed a low output. Keep the VCC terminal
+            // on the resistor and use the actual output device's return.
+            let net = nets
+                .iter()
+                .copied()
+                .find(|n| *n != "VCC")
+                .ok_or("E_MODULE bias net")?;
+            let Some((output, ret, limit)) = outputs.get(net) else {
+                return Err(unsupported("pullup without a sink"));
+            };
+            if !biased.insert(net) {
+                return Err(unsupported("bias"));
+            }
+            let contact = |name: &str| -> Res<String> {
+                let pin = pins
+                    .values()
+                    .find(|p| p["net"] == name)
+                    .ok_or("E_MODULE pullup pad")?;
+                Ok(format!("{id}.{}", parse::<usize>(&pin["pad"])?))
+            };
+            let mut load = brief::modules::transfer::shunt::resistor_load(
+                &ir["bom"][id],
+                [contact("VCC")?, ret.clone()],
+                hi,
+            )?;
+            if number(&load, "amps")? * 1000. > *limit {
+                return Err(format!(
+                    "E_MODULE_POWER terminal={id} net={net} pullup exceeds output sink test current {limit} mA"
+                ));
+            }
+            load["signal"] = json!({"net":net,"path":[contact(net)?,output],"test_ma":limit,
+                "scope":"Low output scenario only. Signal drop, input leakage, other loads and switching unverified."});
+            rail.push(json!({"sink":load["sink"],"amps":load["amps"]}));
+            pullups.insert(id.clone(), load);
         } else if crate::catalog::query(mpn, None)?["parameters"]["type"] == "connector"
             && headers
                 .iter()
@@ -249,7 +296,7 @@ pub(super) fn attach(
         require(
             loads
                 .as_object()
-                .is_some_and(|m| m.len() == rail.len() && !rail.is_empty()),
+                .is_some_and(|m| m.len() + pullups.len() == rail.len() && !m.is_empty()),
             "missing rail shunt",
         )?;
         port["rail_shunts"] = loads.clone();
@@ -284,6 +331,9 @@ pub(super) fn attach(
         c.a.nets.entry(net).or_default().extend(pads);
     }
     if active {
+        if !pullups.is_empty() {
+            port["attachment"]["pullups"] = json!(pullups);
+        }
         port["attachment"]["devices"] = devices;
         port["attachment"]["loads"] = json!(loads);
     }
@@ -342,6 +392,53 @@ mod tests {
             *bad["composition"]["ir"].pointer_mut(path).unwrap() = value;
             assert!(compile(&bad, &old, option, &lib).is_err(), "{path}");
         }
+    }
+
+    #[test]
+    fn output_bias_binds_output_return_and_rejects_overload() {
+        let mut q = serde_json::from_str::<Value>(include_str!(
+            "../../../../examples/composition/attached.json"
+        ))
+        .unwrap()["brief"]
+            .clone();
+        q["stage"] = json!("compile");
+        let resistor = json!({"id":"Rtest","mpn":"CRCW080510K0FKEA","bind":{"1":"RX","2":"VCC"}});
+        q["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(resistor.clone());
+        let req = brief::run(&q, None).unwrap()["spec"].clone();
+        let old = controller(&req).unwrap();
+        let lib = library().unwrap();
+        let attempt = |request: &Value| -> Res<(Circuit, Value)> {
+            let spec = brief::run(request, None)?["spec"].clone();
+            compile(&spec, &old, &old["options"][0], &lib)
+        };
+        let (c, d) = attempt(&q).unwrap();
+        let load = &d["port"]["attachment"]["pullups"]["Rtest"];
+        assert_eq!(load["sink"], json!(["Rtest.2", "phy_U3.5"]));
+        assert_eq!(load["signal"]["path"], json!(["Rtest.1", "phy_U3.1"]));
+        assert!(number(load, "amps").unwrap() > 0.0003);
+        assert_eq!(c.interface["module_loads"][3]["sink"], load["sink"]);
+        let mut repeated = q.clone();
+        let mut other = resistor;
+        other["id"] = json!("Rother");
+        repeated["instances"].as_array_mut().unwrap().push(other);
+        assert!(attempt(&repeated).is_err());
+        let mut wrong = q.clone();
+        wrong["instances"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap()["bind"]["1"] = json!("TX");
+        assert!(attempt(&wrong).is_err());
+        q["instances"].as_array_mut().unwrap().last_mut().unwrap()["mpn"] =
+            json!("CRCW0805330RFKEA");
+        assert!(
+            attempt(&q)
+                .err()
+                .is_some_and(|e| e.contains("output sink test current"))
+        );
     }
 
     fn with_shunt(attached: bool, mpn: &str) -> Res<Value> {

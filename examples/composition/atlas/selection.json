@@ -1,0 +1,405 @@
+{
+  "snapshot": {
+    "file": "atlas-1797819167875877500.sqlite",
+    "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+  },
+  "filters": {
+    "min_compared": 120,
+    "min_coverage": 80,
+    "limit": 6
+  },
+  "sources": {
+    "host": {
+      "id": "a6db0246bce1844b49db913e",
+      "revision": "b03b181fbe3ea7c21387590ca5b7f76935c5c32a",
+      "ref": "U1",
+      "mpn": "STM32F103C8T6",
+      "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+      "pins": [
+        "12",
+        "13",
+        "19",
+        "30",
+        "31"
+      ],
+      "bind": {
+        "/RS485_TX": "TX",
+        "/RS485_RX": "RX",
+        "/RS485_DIR": "DIR",
+        "/UART1_TX": "LOG_TX",
+        "/UART1_RX": "LOG_RX"
+      },
+      "files_sha256": {
+        "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+        "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+        "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+      },
+      "observed_layers": [
+        2
+      ]
+    },
+    "line": {
+      "id": "5297e05cfcd63d8c7537c42f",
+      "revision": "4570b11955a0957dc0e0ecd1e8890fdc64ca5bb9",
+      "ref": "U2",
+      "mpn": "THVD1450DR",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "bind": {
+        "/RS485_TX": "TX",
+        "/RS485_RX": "RX",
+        "/RS485_DE": "DIR",
+        "/BUS_A": "A",
+        "/BUS_B": "B",
+        "GND": "GND",
+        "+3V3": "VCC"
+      },
+      "files_sha256": {
+        "board": "3ca5ec425d5921a555ea17bd13e5d9430601a29a82f229ef4acfb04d592d1e2f",
+        "schematic": "63e53a57d292aaec24ad1c18cbefe6299246ba6f91bd9c55411f8b3ef538e9c0",
+        "project": "0b62040383f878994eb2fa6ab7ebcccbd0bbef815dcd993fa26f0dae9cd564cb"
+      },
+      "observed_layers": [
+        2
+      ]
+    },
+    "access": {
+      "id": "a6db0246bce1844b49db913e",
+      "revision": "b03b181fbe3ea7c21387590ca5b7f76935c5c32a",
+      "ref": "J5",
+      "mpn": "PZ254V-11-03P",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "bind": {
+        "/UART1_TX": "LOG_TX",
+        "/UART1_RX": "LOG_RX",
+        "/GND": "GND"
+      },
+      "follow": "host",
+      "files_sha256": {
+        "board": "a88a1227c861159e4f643d5e1a3f896b06bf208ae2dddb62c1355ecfa1fd9389",
+        "schematic": "600a3aca8a25dffb93e60ead6043c1ba54201ab5e3ca6161cc8692089e48e063",
+        "project": "fb9eeea43950e10f337adfdd33f8535206860952077c37530d57486e84b08f44"
+      },
+      "observed_layers": [
+        2
+      ]
+    }
+  },
+  "catalog": {
+    "ohm": {
+      "4700": "CRCW08054K70FKEA",
+      "10000": "CRCW080510K0FKEA"
+    },
+    "farad": {
+      "0.0000001": "C2012X7R2A104K125AA"
+    }
+  },
+  "choices": {
+    "serial": {
+      "source": "host",
+      "extend": "cpu",
+      "part": "U1",
+      "mux": [
+        {
+          "kind": "uart",
+          "ports": [
+            "TX",
+            "RX"
+          ],
+          "nets": [
+            "TX",
+            "RX"
+          ]
+        },
+        {
+          "kind": "gpio",
+          "ports": [
+            "IO"
+          ],
+          "nets": [
+            "DIR"
+          ],
+          "role": "output"
+        }
+      ],
+      "providers": {
+        "spi_host": {
+          "ref": "U2",
+          "book": "mixed_spi",
+          "interface": "controller"
+        }
+      }
+    },
+    "interface": {
+      "source": "line",
+      "instance": {
+        "id": "phy",
+        "module": "rs485",
+        "requires": "=1.0.0"
+      },
+      "part": "U3",
+      "verify": {
+        "R7": "R6",
+        "C12": "CB"
+      }
+    },
+    "receiver": {
+      "source": "line",
+      "branch": "R8",
+      "id": "R8"
+    },
+    "console": {
+      "source": "host",
+      "extend": "cpu",
+      "part": "U1",
+      "mux": [
+        {
+          "kind": "uart",
+          "ports": [
+            "TX",
+            "RX"
+          ],
+          "nets": [
+            "LOG_TX",
+            "LOG_RX"
+          ]
+        }
+      ]
+    },
+    "header": {
+      "source": "access",
+      "instance": {
+        "id": "log",
+        "module": "uart",
+        "requires": "=1.0.0"
+      },
+      "part": "JU",
+      "map_ports": {
+        "1": "TX",
+        "2": "RX",
+        "3": "GND"
+      },
+      "change": "使用本地双排插针，第四脚接地。只沿用源板三个端口。"
+    },
+    "high": {
+      "source": "line",
+      "branch": "R9",
+      "id": "R9"
+    },
+    "low": {
+      "source": "line",
+      "branch": "R10",
+      "id": "R10"
+    }
+  },
+  "cases": {
+    "node": [
+      "serial",
+      "interface",
+      "receiver"
+    ],
+    "service": [
+      "serial",
+      "interface",
+      "receiver",
+      "console",
+      "header"
+    ],
+    "biased": [
+      "serial",
+      "interface",
+      "receiver",
+      "console",
+      "header",
+      "high",
+      "low"
+    ],
+    "capture": [
+      "serial",
+      "interface",
+      "receiver"
+    ]
+  },
+  "edit": {
+    "from": "service",
+    "to": "biased"
+  },
+  "reject": {
+    "id": "36a1cf98a0f4579f54b214c6",
+    "ref": "U12",
+    "against": "line"
+  },
+  "limits": [
+    "控制器只采用实板的串口和方向控制。采用非隔离接口，不能继承隔离能力。",
+    "用本地 0805 料号实现标称值。没有继承源板封装、装配选项或额定值。",
+    "两层板为外部 3.3 V。四层采集板使用本地供电和采集链，附加接口按 70 mA 假设核算。主干终端在板外，偏置仅为声明选项，带载上限、EMC 与实物待测。",
+    "按源板已观察线宽和层数筛选。具体线宽、间隔、成品孔、载流与层叠由目标板工艺独立核对。"
+  ],
+  "shift": {
+    "from": "node",
+    "id": "R8",
+    "grid_steps": [
+      1,
+      0
+    ],
+    "budget": 3000
+  },
+  "bases": {
+    "capture": {
+      "layers": 4,
+      "size_mm": [
+        90,
+        54
+      ],
+      "instances": [
+        {
+          "id": "cpu",
+          "module": "spi_host",
+          "requires": "=1.0.0",
+          "bind": {
+            "VIN": "VIN",
+            "GND": "GND",
+            "SCLK": "SCLK",
+            "SDATA": "SDATA",
+            "CS": [
+              "CS1",
+              "CS2"
+            ]
+          },
+          "params": {
+            "uart": 1,
+            "external_ma": 80,
+            "supply_v": 4.25
+          }
+        },
+        {
+          "id": "inputs",
+          "module": "sar_pair",
+          "requires": "=1.0.0",
+          "bind": {
+            "VIN": "VIN",
+            "GND": "GND",
+            "SCLK": "SCLK",
+            "SDATA": "SDATA",
+            "CS": [
+              "CS1",
+              "CS2"
+            ],
+            "IN1": "IN1",
+            "IN2": "IN2"
+          },
+          "params": {
+            "rate_hz": 20000,
+            "min_bits": 12,
+            "supply_v": 4.25
+          }
+        }
+      ]
+    }
+  },
+  "derived": {
+    "gateway": {
+      "from": "capture",
+      "changes": [
+        {
+          "op": "bind",
+          "id": "cpu",
+          "ports": {
+            "VCC": "VCC",
+            "CAN_TX": "CTX",
+            "CAN_RX": "CRX"
+          }
+        },
+        {
+          "op": "add",
+          "instance": {
+            "id": "line",
+            "module": "can_phy",
+            "requires": "=1.0.0",
+            "bind": {
+              "VCC": "VCC",
+              "GND": "GND",
+              "TXD": "CTX",
+              "RXD": "CRX",
+              "H": "CAN_H",
+              "L": "CAN_L"
+            },
+            "params": {
+              "rate_bps": 500000
+            }
+          }
+        },
+        {
+          "op": "add",
+          "instance": {
+            "id": "bus",
+            "module": "header",
+            "requires": "=1.0.0",
+            "bind": {
+              "P": "CAN_H",
+              "Q": "CAN_L",
+              "GND": "GND"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "control_changes": {
+    "overload": {
+      "case": "capture",
+      "changes": [
+        {
+          "op": "set",
+          "id": "R8",
+          "param": "mpn",
+          "value": "CRCW0805330RFKEA"
+        }
+      ],
+      "reason": "output sink test current"
+    },
+    "no_sink": {
+      "case": "capture",
+      "changes": [
+        {
+          "op": "bind",
+          "id": "R8",
+          "port": "2",
+          "net": "TX"
+        }
+      ],
+      "reason": "pullup without a sink"
+    },
+    "repeated_load": {
+      "case": "capture",
+      "changes": [
+        {
+          "op": "add",
+          "instance": {
+            "id": "Rother",
+            "mpn": "CRCW080510K0FKEA",
+            "bind": {
+              "1": "VCC",
+              "2": "RX"
+            }
+          }
+        }
+      ],
+      "reason": "repeated peripheral bias"
+    }
+  }
+}

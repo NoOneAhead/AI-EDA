@@ -995,27 +995,24 @@ fn complete(
             }
         }
         let two = board.n() == 2;
-        let mut trim = Value::Null;
-        if !two
-            || cleanup["seams"]["held"]
+        // The fast seam pass samples chords. A very short uncovered
+        // interval can fall between samples, even on two-layer boards.
+        // Inspect the continuous strip before filling or adding probes.
+        let mut trial = routes.clone();
+        let strip_only = two
+            && cleanup["seams"]["held"]
                 .as_array()
-                .is_some_and(|v| !v.is_empty())
+                .is_none_or(Vec::is_empty);
+        let mut trim = carrier::seams::repair::assembly_outer(&board, &mut trial, strip_only)?;
+        if links.is_empty() || carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok()
         {
-            let mut trial = routes.clone();
-            trim = carrier::seams::repair::assembly_outer(&board, &mut trial)?;
-            if links.is_empty()
-                || carrier::fanout::check_bypass(&board, &trial, &json!(links)).is_ok()
-            {
-                trim["retained"] = json!(true);
-                routes = trial;
-            } else {
-                trim["retained"] = json!(false);
-            }
+            trim["retained"] = json!(true);
+            routes = trial;
+        } else {
+            trim["retained"] = json!(false);
         }
         let surface = if two {
-            if !trim.is_null() {
-                cleanup["trim"] = trim;
-            }
+            cleanup["trim"] = trim;
             carrier::fill::repair(&board, &mut routes)?
         } else {
             let fill = carrier::fill::repair_unconstrained_outer(&board, &mut routes, &Set::new())?;

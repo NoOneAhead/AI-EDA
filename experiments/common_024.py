@@ -34,12 +34,13 @@ def save(p, x):
     p.write_bytes(enc(x) + b"\n")
 
 
-def run(q, path=None, strict=True, exe=EXE, *, wire=None):
+def run(q, path=None, strict=True, exe=EXE, *, wire=None, library=None):
     a = [exe, "hdi", "-"]
     if path:
         a += ["--out", str(path)]
     request = enc(q)
-    p = subprocess.run(a, input=request, capture_output=True, timeout=900)
+    env = dict(os.environ, AIEDA_LIBRARY=str(library)) if library is not None else None
+    p = subprocess.run(a, input=request, capture_output=True, timeout=900, env=env)
     if wire is not None:
         wire.extend([request.decode("utf8"), p.stdout.decode("utf8")])
     try:

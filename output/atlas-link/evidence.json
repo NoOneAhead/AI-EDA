@@ -1,0 +1,779 @@
+{
+  "reference_commit": "53762617b2deab78fa956f3283881532c1320f2d",
+  "atlas_commit": "40500c69b8a79ec11fd977f28632c309d8354952",
+  "atlas_summary_sha256": "fc87eb11270c5656d65e827773173e3bb26213bb60cc9cb66013687f482a25c1",
+  "report_sha256": "7ebf8825d9b385a6a2f37e9f4b1d863b1877a939b44342a166d9ea1e8bafb26c",
+  "measurement": "Development replay. Only selected terminals were projected. Power is conditional. No production claim.",
+  "requests": {
+    "node": {
+      "sha256": "0629766c001594bc23f1ea9171e27d9184d7ccb825aa08af2833a1146a1b18fc",
+      "receipt_sha256": "6fe3843759aa1d2a7e086c044854b316237e436cdf68bb4c6738bdd2df72cff9",
+      "projection": [
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "12": "TX",
+            "13": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "19": "DIR"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "U2",
+          "target": "phy_U3",
+          "mpn": "THVD1450DR",
+          "pads": {
+            "1": "RX",
+            "2": "DIR",
+            "3": "DIR",
+            "4": "TX",
+            "5": "GND",
+            "6": "A",
+            "7": "B",
+            "8": "VCC"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R7",
+          "target": "phy_R6",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "DIR",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "C12",
+          "target": "phy_CB",
+          "mpn": "C2012X7R2A104K125AA",
+          "pads": {
+            "1": "VCC",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R8",
+          "target": "R8",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "RX"
+          }
+        }
+      ]
+    },
+    "service": {
+      "sha256": "683422716b8902ee8a8a001ba8493d9972c41844513fbe3e6832800e8cec5f3e",
+      "receipt_sha256": "210ae00bbd5cf85f0edae88b95889f2c296efc4883c3f109865a32fed1da3966",
+      "projection": [
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "12": "TX",
+            "13": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "19": "DIR"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "U2",
+          "target": "phy_U3",
+          "mpn": "THVD1450DR",
+          "pads": {
+            "1": "RX",
+            "2": "DIR",
+            "3": "DIR",
+            "4": "TX",
+            "5": "GND",
+            "6": "A",
+            "7": "B",
+            "8": "VCC"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R7",
+          "target": "phy_R6",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "DIR",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "C12",
+          "target": "phy_CB",
+          "mpn": "C2012X7R2A104K125AA",
+          "pads": {
+            "1": "VCC",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R8",
+          "target": "R8",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "30": "LOG_TX",
+            "31": "LOG_RX"
+          }
+        },
+        {
+          "source": "access",
+          "ref": "J5",
+          "target": "log_JU",
+          "mpn": "TSW-102-07-G-D",
+          "pads": {
+            "1": "LOG_TX",
+            "2": "LOG_RX",
+            "3": "GND"
+          }
+        }
+      ]
+    },
+    "biased": {
+      "sha256": "e43013ac8ae4d1c7d650b961909631ab8d48d2905a1da3be5d7b4f63e4957306",
+      "receipt_sha256": "b7346fde550f378025ad55f605b975c6b261a3e778cb60c07ce35a11a15ff1a1",
+      "projection": [
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "12": "TX",
+            "13": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "19": "DIR"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "U2",
+          "target": "phy_U3",
+          "mpn": "THVD1450DR",
+          "pads": {
+            "1": "RX",
+            "2": "DIR",
+            "3": "DIR",
+            "4": "TX",
+            "5": "GND",
+            "6": "A",
+            "7": "B",
+            "8": "VCC"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R7",
+          "target": "phy_R6",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "DIR",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "C12",
+          "target": "phy_CB",
+          "mpn": "C2012X7R2A104K125AA",
+          "pads": {
+            "1": "VCC",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R8",
+          "target": "R8",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "cpu_U1",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "30": "LOG_TX",
+            "31": "LOG_RX"
+          }
+        },
+        {
+          "source": "access",
+          "ref": "J5",
+          "target": "log_JU",
+          "mpn": "TSW-102-07-G-D",
+          "pads": {
+            "1": "LOG_TX",
+            "2": "LOG_RX",
+            "3": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R9",
+          "target": "R9",
+          "mpn": "CRCW08054K70FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "A"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R10",
+          "target": "R10",
+          "mpn": "CRCW08054K70FKEA",
+          "pads": {
+            "1": "B",
+            "2": "GND"
+          }
+        }
+      ]
+    },
+    "capture": {
+      "sha256": "f77d7a8dd6903a3a4453b6518bc7470fa9281a4f7e76d67855eea7396512480c",
+      "receipt_sha256": "0fbe7477cac0083e4a2004d3245887161d81d8712bd115a0aa783ccab84eea31",
+      "projection": [
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "U2",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "12": "TX",
+            "13": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "U2",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "19": "DIR"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "U2",
+          "target": "phy_U3",
+          "mpn": "THVD1450DR",
+          "pads": {
+            "1": "RX",
+            "2": "DIR",
+            "3": "DIR",
+            "4": "TX",
+            "5": "GND",
+            "6": "A",
+            "7": "B",
+            "8": "VCC"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R7",
+          "target": "phy_R6",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "DIR",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "C12",
+          "target": "phy_CB",
+          "mpn": "C2012X7R2A104K125AA",
+          "pads": {
+            "1": "VCC",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R8",
+          "target": "R8",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "RX"
+          }
+        }
+      ]
+    },
+    "gateway": {
+      "sha256": "9e10ab4c5453d8eca1bcaba3d96f1345c95fe747be7f7aab7613cb1f6ced6d74",
+      "receipt_sha256": "4ccbaac71fdbb46d757ef719e0a21c98af2ed1ac307ff288ee1c5933737354b4",
+      "projection": [
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "U2",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "12": "TX",
+            "13": "RX"
+          }
+        },
+        {
+          "source": "host",
+          "ref": "U1",
+          "target": "U2",
+          "mpn": "STM32F103C8T6",
+          "pads": {
+            "19": "DIR"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "U2",
+          "target": "phy_U3",
+          "mpn": "THVD1450DR",
+          "pads": {
+            "1": "RX",
+            "2": "DIR",
+            "3": "DIR",
+            "4": "TX",
+            "5": "GND",
+            "6": "A",
+            "7": "B",
+            "8": "VCC"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R7",
+          "target": "phy_R6",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "DIR",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "C12",
+          "target": "phy_CB",
+          "mpn": "C2012X7R2A104K125AA",
+          "pads": {
+            "1": "VCC",
+            "2": "GND"
+          }
+        },
+        {
+          "source": "line",
+          "ref": "R8",
+          "target": "R8",
+          "mpn": "CRCW080510K0FKEA",
+          "pads": {
+            "1": "VCC",
+            "2": "RX"
+          }
+        }
+      ]
+    }
+  },
+  "cases": {
+    "capture": {
+      "loaded_current_limit": "UNKNOWN",
+      "conditions": [
+        {
+          "channel": 1,
+          "vin": 4.0375,
+          "rise_k": 14.137716425990178,
+          "conditional_remaining_mv": 16.966674049521963,
+          "load_a": 0.16539976322636454,
+          "copper_w": 0.001275780400615316
+        },
+        {
+          "channel": 2,
+          "vin": 4.0375,
+          "rise_k": 14.141951716902028,
+          "conditional_remaining_mv": 16.96100746166572,
+          "load_a": 0.16539976322636454,
+          "copper_w": 0.0012758125170110534
+        },
+        {
+          "channel": 1,
+          "vin": 4.4625,
+          "rise_k": 16.80584961777571,
+          "conditional_remaining_mv": 16.96016693982459,
+          "load_a": 0.16539976322636454,
+          "copper_w": 0.001521526420823136
+        },
+        {
+          "channel": 2,
+          "vin": 4.4625,
+          "rise_k": 16.81727734213753,
+          "conditional_remaining_mv": 16.953406951985055,
+          "load_a": 0.16539976322636454,
+          "copper_w": 0.0015215594848754005
+        }
+      ]
+    },
+    "gateway": {
+      "loaded_current_limit": "UNKNOWN",
+      "conditions": [
+        {
+          "channel": 1,
+          "vin": 4.0375,
+          "rise_k": 18.086929710993033,
+          "conditional_remaining_mv": 16.96211360071593,
+          "load_a": 0.226133930516717,
+          "copper_w": 0.002399573822930486
+        },
+        {
+          "channel": 2,
+          "vin": 4.0375,
+          "rise_k": 18.095823879957692,
+          "conditional_remaining_mv": 16.956075229073633,
+          "load_a": 0.226133930516717,
+          "copper_w": 0.002399629625907136
+        },
+        {
+          "channel": 1,
+          "vin": 4.4625,
+          "rise_k": 23.917173316767524,
+          "conditional_remaining_mv": 16.9547745007384,
+          "load_a": 0.226133930516717,
+          "copper_w": 0.002861816589935535
+        },
+        {
+          "channel": 2,
+          "vin": 4.4625,
+          "rise_k": 23.928950229559398,
+          "conditional_remaining_mv": 16.947580965544624,
+          "load_a": 0.226133930516717,
+          "copper_w": 0.0028618728379832545
+        }
+      ]
+    }
+  },
+  "historical": {
+    "trial-01": {
+      "group": "node",
+      "executable": "4741a6c8be4fbaf89f2d08b30339078d95b1b510e9380efa5a56f4acc9eecb52",
+      "request": "requests/node.json",
+      "revision": "8b5ed4fc9531404ea87476f699e490f98b9431f98b835b1a111706bc006236c7",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "SAME_NET_VOID_REVIEW"
+      ],
+      "defects": {
+        "open_slits": [
+          {
+            "layer": 1,
+            "net": "DIR",
+            "gap_um": 131.15528128088303,
+            "open_um": 60.35512551733968,
+            "points_um": [
+              [
+                18250.0,
+                20210.0
+              ],
+              [
+                18377.247656010408,
+                20178.223513492743
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "pilot-uart-bias": {
+      "group": "biased",
+      "executable": "8770746545210b3eac9f19e66cc3ae740d6d36aaa09b51d0db1c2868d7795e7c",
+      "request": {
+        "base": "requests/biased.json",
+        "mux_order": [
+          "USART2",
+          "PB1",
+          "SWD",
+          "PB2",
+          "USART1"
+        ]
+      },
+      "revision": "ac684f4a594e476ea7cd9c846683a33c52c4c79fc2d7966e15e78e7e3cdc9d0a",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "SAME_NET_VOID_REVIEW"
+      ],
+      "defects": {
+        "open_slits": [
+          {
+            "layer": 1,
+            "net": "TX",
+            "gap_um": 149.6427498927402,
+            "open_um": 1.047997781772383,
+            "points_um": [
+              [
+                19975.266739004415,
+                16589.384195111274
+              ],
+              [
+                20025.35075424488,
+                16448.371304117718
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "mix_probe2": {
+      "group": "without_pullup",
+      "executable": "29af5bcf35e885d1b6731d4621259cfb4780a2dea029e34082761486c671dbc4",
+      "request": {
+        "base": "requests/gateway.json",
+        "remove": "R8"
+      },
+      "revision": "83848a77f98e5ebfc52127b78ee27b02bfea57a23d11eb722f53f155b9239a84",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "ENCLOSED_SAME_NET_CAVITY"
+      ],
+      "defects": {
+        "cavities": [
+          {
+            "layer": 1,
+            "bounds_um": [
+              49506.06601717799,
+              27756.066017177985,
+              49625.0,
+              27875.0
+            ],
+            "area_um2": 7072.646134953406
+          }
+        ]
+      }
+    },
+    "mix_term": {
+      "group": "terminated",
+      "executable": "29af5bcf35e885d1b6731d4621259cfb4780a2dea029e34082761486c671dbc4",
+      "request": {
+        "base": "requests/gateway.json",
+        "remove": "R8",
+        "replace_at_same_index": {
+          "id": "end",
+          "module": "termination",
+          "requires": "=1.0.0",
+          "bind": {
+            "A": "A",
+            "B": "B"
+          }
+        }
+      },
+      "revision": "ebab2204a1fd14cc99110981c8681ec46fb700da9cc8bf0ca7655ece66351781",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "ENCLOSED_SAME_NET_CAVITY"
+      ],
+      "defects": {
+        "cavities": [
+          {
+            "layer": 1,
+            "bounds_um": [
+              49506.06601717799,
+              27756.06601717799,
+              49625.0,
+              27875.0
+            ],
+            "area_um2": 7072.646134953189
+          }
+        ]
+      }
+    },
+    "mix_probe2_6": {
+      "group": "without_pullup",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/gateway.json",
+        "remove": "R8"
+      },
+      "revision": "43442cf9ef0f2ceab4780e5b40f5ab26f705da109fc4798e0b01b6ba71ab20be",
+      "M09": "PASS",
+      "gaps": [],
+      "defects": {}
+    },
+    "mix_term_6": {
+      "group": "terminated",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/gateway.json",
+        "remove": "R8",
+        "replace_at_same_index": {
+          "id": "end",
+          "module": "termination",
+          "requires": "=1.0.0",
+          "bind": {
+            "A": "A",
+            "B": "B"
+          }
+        }
+      },
+      "revision": "f12018ee2fb8bc38dc2f5b866e8e7fcc3755726614bb07ed307102215561c7f0",
+      "M09": "PASS",
+      "gaps": [],
+      "defects": {}
+    },
+    "pilot-uart-bias_6": {
+      "group": "biased",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/biased.json",
+        "mux_order": [
+          "USART2",
+          "PB1",
+          "SWD",
+          "PB2",
+          "USART1"
+        ]
+      },
+      "revision": "c818d5346d5b3e73c0cfe10577d48478984f94621bf72daeeed38494c41556d4",
+      "M09": "PASS",
+      "gaps": [],
+      "defects": {}
+    },
+    "foil_node_6": {
+      "group": "70um",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/node.json",
+        "copper_um": [
+          70,
+          70
+        ]
+      },
+      "revision": "4aa768699de22da77f34f9229706c691d21612d473ae727ba56a0db570ea2579",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "SAME_NET_VOID_REVIEW"
+      ],
+      "defects": {
+        "open_slits": [
+          {
+            "layer": 1,
+            "net": "VCC",
+            "gap_um": 168.5164807134504,
+            "open_um": 168.52453028738532,
+            "points_um": [
+              [
+                14200.0,
+                13760.0
+              ],
+              [
+                14043.781231950239,
+                13696.784386283143
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "foil_biased_6": {
+      "group": "70um",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/biased.json",
+        "copper_um": [
+          70,
+          70
+        ]
+      },
+      "revision": "7a364c070ea3c28ec3abeba8988676dfd409b10a8d0dadac468c1a73156e2b94",
+      "M09": "UNKNOWN",
+      "gaps": [
+        "SAME_NET_VOID_REVIEW"
+      ],
+      "defects": {
+        "open_slits": [
+          {
+            "layer": 1,
+            "net": "VCC",
+            "gap_um": 155.0,
+            "open_um": 155.0,
+            "points_um": [
+              [
+                17050.0,
+                23900.0
+              ],
+              [
+                16895.0,
+                23900.0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "foil_service_6": {
+      "group": "70um",
+      "executable": "b3f33b2578e05ffb9124da229465c1a5c96db5febe723f36e60af63389709392",
+      "request": {
+        "base": "requests/service.json",
+        "copper_um": [
+          70,
+          70
+        ]
+      },
+      "failure": "upstream",
+      "open": [
+        "GND"
+      ],
+      "holds": [
+        "upstream",
+        "access_or_geometry"
+      ],
+      "written": false
+    }
+  }
+}

@@ -145,9 +145,17 @@ struct Survey {
 
 impl Survey {
     fn measure(v: &[Feature], gap: i32) -> Res<Self> {
+        Self::inspect(v, gap, false)
+    }
+
+    fn inspect(v: &[Feature], gap: i32, strip_only: bool) -> Res<Self> {
         require(v.len() <= FACE_CAP, "surface footprint limit")?;
         let mut s = Self::default();
         let shapes: Vec<_> = v.iter().map(|f| f.0).collect();
+        let strips = slot_guard::exposed_pairs(&shapes, gap)?;
+        if strip_only && strips.is_empty() {
+            return Ok(s);
+        }
         for (i, &Feature(a, x)) in v.iter().enumerate() {
             for &Feature(z, y) in &v[..i] {
                 if !a.too_close(z, gap) || a.touches(z) {
@@ -169,7 +177,7 @@ impl Survey {
         }
         // A diagonal can leave a partial slit even if the closest sampled
         // chord is covered. Include the complete strip in both comparisons.
-        for [i, j] in slot_guard::exposed_pairs(&shapes, gap)? {
+        for [i, j] in strips {
             let (a, z) = (shapes[i], shapes[j]);
             s.slits.insert((a.min(z), a.max(z)));
             for k in [i, j] {
@@ -338,6 +346,124 @@ pub(in crate::hdi::carrier) fn signal_bends(b: &Board, r: &Run, i: usize) -> Vec
     out
 }
 
+// Two arms from a pin or branch can overlap and then diverge again,
+// enclosing a sliver. Reattach a prefix only to a point still reachable
+// from its original root. Neither a pin nor a branch can be cut through.
+fn shorter_arms(r: &Run, l: usize, ports: &Set<Pt>, seeds: &Set<usize>, step: i32) -> Vec<Run> {
+    let mut adj: Map<Pt, Vec<(usize, Pt)>> = Map::new();
+    for (i, &(x, y, k)) in r.lines.iter().enumerate() {
+        if k == l {
+            adj.entry(x).or_default().push((i, y));
+            adj.entry(y).or_default().push((i, x));
+        }
+    }
+    let original = topology(&r.lines, l, ports);
+    let mut out = vec![];
+    let mut checks = 0;
+    'roots: for (&root, branches) in &adj {
+        if branches.len() < 2 || (branches.len() == 2 && !ports.contains(&root)) {
+            continue;
+        }
+        for &first in branches {
+            let (mut index, mut tip) = first;
+            let mut cut = vec![];
+            for _ in 0..16 {
+                if cut.contains(&index) || tip == root {
+                    break;
+                }
+                cut.push(index);
+                if cut.iter().any(|k| seeds.contains(k)) {
+                    let mut reachable = Set::from([root]);
+                    let mut todo = vec![root];
+                    while let Some(p) = todo.pop() {
+                        for &(k, next) in &adj[&p] {
+                            if !cut.contains(&k) && reachable.insert(next) {
+                                todo.push(next);
+                            }
+                        }
+                    }
+                    let mut targets: Vec<_> = reachable
+                        .into_iter()
+                        .filter(|&z| z != tip && z != root)
+                        .collect();
+                    targets.sort_by_key(|&z| (tip.d2(z), z));
+                    for z in targets.into_iter().take(4) {
+                        for path in eco::local::paths(z, tip, l) {
+                            checks += 1;
+                            if checks > FACE_CAP {
+                                break 'roots;
+                            }
+                            if path
+                                .iter()
+                                .any(|(p, q, _)| p.d2(*q) < i64::from(step).pow(2))
+                            {
+                                continue;
+                            }
+                            let trial = replace(r, &cut, &path);
+                            if trial.length() >= r.length() || out.contains(&trial) {
+                                continue;
+                            }
+                            let face: Vec<_> =
+                                trial.lines.iter().copied().filter(|e| e.2 == l).collect();
+                            if simple_tree(&face) && topology(&face, l, ports) == original {
+                                out.push(trial);
+                            }
+                        }
+                    }
+                }
+                if ports.contains(&tip) || adj[&tip].len() != 2 {
+                    break;
+                }
+                let next = &adj[&tip];
+                (index, tip) = next[usize::from(next[0].0 == index)];
+            }
+        }
+    }
+    out.sort_by_key(Run::length);
+    out.truncate(16);
+    out
+}
+
+pub(in crate::hdi::carrier) fn merge_arms(
+    b: &Board,
+    r: &Run,
+    issues: &slot_guard::Openings,
+) -> Vec<Run> {
+    if issues.cavities.is_empty()
+        || r.lines.len() > FACE_CAP
+        || b.plane(&r.net).is_some()
+        || r.net == b.d.ground
+        || b.d.locked.contains(&r.net)
+        || b.d.rules.width_um.contains_key(&r.net)
+        || b.d.rules.priority.contains_key(&r.net)
+        || b.d.rules.clearance.contains_key(&r.net)
+        || b.d.rules.pair_width_um.contains_key(&r.net)
+        || !fill::plain_route(r, b.n())
+        || r.probe.is_some()
+    {
+        return vec![];
+    }
+    let mut proposals = vec![];
+    for l in [1, b.n()] {
+        let mut seeds = Set::new();
+        for (i, &(x, y, k)) in r.lines.iter().enumerate() {
+            let shape = Shape::stroke(x, y, b.width(&r.net));
+            if l == k
+                && issues
+                    .cavities
+                    .iter()
+                    .any(|&(j, p)| j == l && shape.too_close(Shape::circle(p, 0), b.d.gap))
+            {
+                seeds.insert(i);
+            }
+        }
+        if !seeds.is_empty() {
+            proposals.extend(shorter_arms(r, l, &anchors(b, r, l), &seeds, b.d.grid));
+        }
+    }
+    proposals
+}
+
 fn length(lines: &[Edge]) -> i64 {
     lines
         .iter()
@@ -498,6 +624,44 @@ fn slide_diagonal(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32) -> Set<Plan> {
                 }
             }
         }
+        // A gap to a pad corner is measured along the shortest chord.
+        // Moving the elbow axially by that deficit can still leave a slit.
+        // Nested axial strokes give a monotone, integer clearance test.
+        for (start, sign) in [(p, 1), (q, -1)] {
+            for &edge in &old {
+                let Some(end) = opposite(edge, start) else {
+                    continue;
+                };
+                let offset = start.taxicab(end);
+                if start.plus(dir(sign * offset)) != end {
+                    continue;
+                }
+                for &(x, y) in s.slits.iter().take(8) {
+                    for (arm, obstacle) in [(x, y), (y, x)] {
+                        let shape =
+                            |n| Shape::stroke(start, start.plus(dir(sign * n)), arm.radius * 2);
+                        if shape(offset) != arm
+                            || offset <= gap
+                            || shape(gap).too_close(obstacle, gap)
+                        {
+                            continue;
+                        }
+                        let (mut lo, mut hi) = (gap, offset);
+                        while hi - lo > 1 {
+                            let mid = lo + (hi - lo) / 2;
+                            if shape(mid).too_close(obstacle, gap) {
+                                hi = mid;
+                            } else {
+                                lo = mid;
+                            }
+                        }
+                        if lo <= extra - gap {
+                            stops.insert(if sign == 1 { lo } else { extra - lo });
+                        }
+                    }
+                }
+            }
+        }
         // A rooted tree can contain a shorter coincident stem from a
         // previous terminal. Keep every port and branch. Prune one
         // backtrack only if it would otherwise leave a dangling tip.
@@ -584,18 +748,30 @@ fn digest(r: &Run) -> String {
 }
 
 pub(in crate::hdi) fn outer(b: &Board, runs: &mut [Run], charge: impl FnMut(&str) -> bool) -> V {
-    search(b, runs, charge, None, false)
+    search(b, runs, charge, None, Scan::Standard)
 }
 
-pub(in crate::hdi) fn assembly_outer(b: &Board, runs: &mut [Run]) -> V {
-    search(b, runs, |_| true, None, true)
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Scan {
+    Standard,
+    Assembly,
+    MissedStrips,
+}
+
+pub(in crate::hdi) fn assembly_outer(b: &Board, runs: &mut [Run], strip_only: bool) -> V {
+    let mode = if strip_only {
+        Scan::MissedStrips
+    } else {
+        Scan::Assembly
+    };
+    search(b, runs, |_| true, None, mode)
 }
 
 // Opt-in sibling of the append-only fill. Do not touch the protected
 // routes, holes, widths or branches. Keep the original bus search intact.
 pub(in crate::hdi) fn trim_outer(b: &Board, runs: &mut [Run], extra: &Set<String>) -> V {
     let blocked = fill::outer_guard(b, runs, extra)?;
-    let mut report = search(b, runs, |_| true, Some(&blocked), false)?;
+    let mut report = search(b, runs, |_| true, Some(&blocked), Scan::Standard)?;
     report["protected"] = json!(blocked);
     Ok(report)
 }
@@ -652,7 +828,7 @@ fn search(
     runs: &mut [Run],
     mut charge: impl FnMut(&str) -> bool,
     trim: Option<&Set<String>>,
-    slide: bool,
+    mode: Scan,
 ) -> V {
     require(
         b.d.probes.is_empty()
@@ -682,7 +858,7 @@ fn search(
             }
             loop {
                 let v = face(b, &runs[idx], l);
-                let mut start = match Survey::measure(&v, b.d.gap) {
+                let mut start = match Survey::inspect(&v, b.d.gap, mode == Scan::MissedStrips) {
                     Ok(s) => s,
                     Err(e) => {
                         held.push(json!({"net":net,"layer":l,"reason":e}));
@@ -707,7 +883,7 @@ fn search(
                 } else {
                     Set::new()
                 };
-                let slides = if slide && tried + plans.len() + extra.len() < CAP {
+                let slides = if mode != Scan::Standard && tried + plans.len() + extra.len() < CAP {
                     slide_diagonal(&runs[idx], &start, &ports, b.d.gap)
                 } else {
                     Set::new()
@@ -862,6 +1038,98 @@ mod tests {
                 .iter()
                 .all(|m| m.removed.len() <= 3)
         );
+    }
+
+    #[test]
+    fn a_shared_stem_never_discards_an_anchor_or_bridges_separate_trees() {
+        let (p, a, z, c, d) = (
+            Pt(0, 0),
+            Pt(1000, 0),
+            Pt(1000, 1000),
+            Pt(800, 0),
+            Pt(800, -400),
+        );
+        let r = Run {
+            lines: vec![(p, a, 1), (a, z, 1), (p, c, 1), (c, d, 1)],
+            ..Run::default()
+        };
+        let ports = Set::from([p, z, d]);
+        let seeds = Set::from([0, 1, 2, 3]);
+        let plans = shorter_arms(&r, 1, &ports, &seeds, 100);
+        assert!(!plans.is_empty());
+        for trial in &plans {
+            assert_eq!(
+                topology(&r.lines, 1, &ports),
+                topology(&trial.lines, 1, &ports)
+            );
+            assert!(trial.length() < r.length() && simple_tree(&trial.lines));
+        }
+        let all = Set::from([p, a, z, c, d]);
+        for trial in shorter_arms(&r, 1, &all, &seeds, 100) {
+            assert_eq!(topology(&r.lines, 1, &all), topology(&trial.lines, 1, &all));
+        }
+        let mut separate = r.clone();
+        separate.lines[2].0 = Pt(100, 0);
+        assert!(shorter_arms(&separate, 1, &ports, &seeds, 100).is_empty());
+        assert!(shorter_arms(&r, 1, &ports, &Set::new(), 100).is_empty());
+    }
+
+    #[test]
+    fn via_elbow_keeps_a_short_open_interval_between_samples() {
+        let barrel = Shape::circle(Pt(0, 0), 740);
+        let elbow = Pt(-200, 560);
+        let shoulder = Pt(-200, 200);
+        let end = Pt(-500, 860);
+        let arm = Shape::stroke(elbow, end, 150);
+        let shapes = [
+            Feature(barrel, Kind::Hole(0)),
+            Feature(arm, Kind::Trace(0)),
+            Feature(Shape::stroke(elbow, shoulder, 150), Kind::Trace(1)),
+            Feature(Shape::stroke(shoulder, Pt(0, 0), 150), Kind::Trace(2)),
+        ];
+        assert!((149.0..150.0).contains(&arm.clearance(barrel)));
+        assert!(!exposed(arm, barrel, &shapes, 150));
+        let survey = Survey::inspect(&shapes, 150, true).unwrap();
+        assert!(survey.traces.contains(&0));
+        assert!(survey.slits.contains(&(arm.min(barrel), arm.max(barrel))));
+        assert_eq!(Survey::measure(&shapes, 149).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn axial_slide_clears_oblique_chord_from_either_end() {
+        let [p, u, v, q] = [Pt(0, 0), Pt(1400, 0), Pt(1600, 200), Pt(2000, 200)];
+        let pad = Shape::rect(q, Pt(800, 300));
+        let arm = Shape::stroke(p, u, 150);
+        let gap = 150;
+        let deficit = (f64::from(gap) - arm.clearance(pad)).ceil() as i32;
+        assert!(Shape::stroke(p, Pt(u.0 - deficit, 0), 150).too_close(pad, gap));
+        let ports = Set::from([p, q]);
+        for lines in [
+            vec![(p, u, 1), (u, v, 1), (v, q, 1)],
+            vec![(q, v, 1), (v, u, 1), (u, p, 1)],
+        ] {
+            let survey = Survey {
+                traces: Set::from([0, 2]),
+                slits: Set::from([(pad.min(arm), pad.max(arm))]),
+                ..Survey::default()
+            };
+            let r = Run {
+                lines,
+                ..Run::default()
+            };
+            let plans = slide_diagonal(&r, &survey, &ports, gap);
+            assert!(plans.iter().any(|m| {
+                m.removed.len() == 3
+                    && m.delta == 0
+                    && m.added.iter().any(|&e| {
+                        opposite(e, p).is_some_and(|z| {
+                            z.1 == 0
+                                && !Shape::stroke(p, z, 150).too_close(pad, gap)
+                                && Shape::stroke(p, z.plus(Pt(1, 0)), 150).too_close(pad, gap)
+                        })
+                    })
+            }));
+        }
     }
 
     #[test]

@@ -753,8 +753,17 @@ fn module_surface(design: &Value, review: &Value) -> Value {
         }
         return summary;
     }
-    json!({"repairs":surface["actions"].as_array().map(Vec::len),
-        "held":surface["held"].as_array().map(Vec::len)})
+    let simplify = &cleanup["simplify"];
+    let trim = &simplify["trim"];
+    let repairs = surface["actions"].as_array().map(|actions| {
+        let retained = if trim["retained"] == true {
+            count(&trim["edits"])
+        } else {
+            0
+        };
+        actions.len() + count(&simplify["seams"]["edits"]) + retained
+    });
+    json!({"repairs":repairs, "held":surface["held"].as_array().map(Vec::len)})
 }
 
 fn route_summary(report: &Value) -> V {
@@ -1052,6 +1061,17 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_layer_surface_counts_only_retained_edits() {
+        let mut design = json!({"cleanup":{
+            "simplify":{"seams":{"edits":[{}]},"trim":{"retained":false,"edits":[{},{}]}},
+            "surface":{"actions":[{}],"held":[]}}});
+        assert_eq!(module_surface(&design, &Value::Null)["repairs"], 2);
+        design["cleanup"]["simplify"]["trim"]["retained"] = json!(true);
+        assert_eq!(module_surface(&design, &Value::Null)["repairs"], 4);
+        assert!(module_surface(&Value::Null, &Value::Null)["repairs"].is_null());
+    }
     #[test]
     fn reject_invalid_inputs_without_synthesis() {
         let mut q = json!({"op":"review_package","brief":{"op":"hardware_brief","stage":"design"}});
