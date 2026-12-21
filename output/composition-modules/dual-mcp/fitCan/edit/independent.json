@@ -1,0 +1,1247 @@
+{
+  "identity": {
+    "board": "6a3e9c5ea64369895d54570d078eb8687000168b1689915a2aa95e552bef2bf6",
+    "revision": "7324243258543df6d5b9b3368a77cd9da1017a1b25cf2c6afabada53bd33e987",
+    "parent": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+    "routes_sha256": "9eadfd2fff75143324030db03637e2ebf54417ea24abdb29e57159dea677f8ff",
+    "manifest_sha256": "8a0b9c6b67eea168e4f25fbbd03c523726f62c6e9707246e98533f4636d048e3",
+    "receipt_sha256": "e438050ba34e58122ff953405fbee2c65b8d8a38e859059b91e60ee5f36c5d9a",
+    "design_sha256": "be3ca9b64de0a94a3ca2039133acfa3ad75eb0f55b0ef0684cb7ed085d716d5c",
+    "physical_revision": "9c129347dfb7ab820705811748ebae190fbc5bd898597bbd1398f12b493ad924"
+  },
+  "readback": {
+    "ports": [
+      "SEL_A",
+      "SEL_B"
+    ],
+    "geometry": {
+      "parts": 49,
+      "nets": 31,
+      "connectors_um": {
+        "AJ1": 4200,
+        "AJ2": 4200
+      },
+      "explicit_path_um": {
+        "C1.1": 1638,
+        "C2.1": 1200,
+        "C3.1": 1675,
+        "C4.1": 1675,
+        "C5.1": 1675,
+        "C6.1": 1675,
+        "C7.1": 1400,
+        "C8.1": 5236,
+        "C9.1": 1811,
+        "Field_C.1": 3896,
+        "ACI.1": 1350,
+        "ACO.1": 1375,
+        "ACB.1": 1525,
+        "ACD1.1": 1350,
+        "ACD2.1": 1350
+      },
+      "clocks_um": {
+        "OSCIN": 9592,
+        "OSCOUT": 9378
+      }
+    },
+    "drawing": {
+      "pages": 3,
+      "pins": 183,
+      "parts": 49
+    },
+    "artwork": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 187,
+      "nets": 31,
+      "islands": 359,
+      "holes": 104,
+      "files": 13,
+      "measured": false,
+      "qualified": false
+    },
+    "can": {
+      "pin_pair": [
+        "PA12",
+        "PA11"
+      ],
+      "nominal_bps": 250000,
+      "sample_fraction": 0.8,
+      "loads_ma": [
+        60.0,
+        0.7341672903524716
+      ],
+      "trace_um": {
+        "FIELD_H": 3578.528137423857,
+        "FIELD_L": 3607.5230867899736
+      },
+      "termination": "external",
+      "verified": false
+    },
+    "thermal": {
+      "limit_k": 30,
+      "external_ma": 35,
+      "cases": [
+        {
+          "input_v": 4.75,
+          "channel": 1,
+          "rise_k": 16.76745134792107
+        },
+        {
+          "input_v": 4.75,
+          "channel": 2,
+          "rise_k": 16.765820751819557
+        },
+        {
+          "input_v": 5.25,
+          "channel": 1,
+          "rise_k": 21.28477724469481
+        },
+        {
+          "input_v": 5.25,
+          "channel": 2,
+          "rise_k": 21.283146710214425
+        }
+      ],
+      "measured": false,
+      "mesh_qualified": false,
+      "sensitivity": {
+        "after_access": "9eadfd2fff75143324030db03637e2ebf54417ea24abdb29e57159dea677f8ff",
+        "case": 2,
+        "limit_k": 30.0,
+        "mesh_qualified": false,
+        "nominal_k": 21.284777244694812,
+        "rows": [
+          {
+            "balance_w": 2.500283402540049e-08,
+            "converged": true,
+            "hotspot": [
+              [
+                34050,
+                27450
+              ],
+              1,
+              66.66208921214681
+            ],
+            "max_rise_k": 21.662089212146803,
+            "ok": true,
+            "pitch_um": 300,
+            "plane_refinement": 2
+          },
+          {
+            "balance_w": 2.9079642027696195e-09,
+            "converged": true,
+            "hotspot": [
+              [
+                34200,
+                27400
+              ],
+              1,
+              65.09457677140288
+            ],
+            "max_rise_k": 20.094576771402885,
+            "ok": true,
+            "pitch_um": 400,
+            "plane_refinement": 2
+          }
+        ],
+        "status": "screened"
+      }
+    }
+  },
+  "solved": [
+    {
+      "channel": 1,
+      "vin": 4.75,
+      "rise_k": 16.76745134792107,
+      "copper_w": 0.0006578124487183805,
+      "combined": {
+        "conditional_remaining_mv": 14.416308906079148,
+        "host": {
+          "dropout_margin_v": 1.157769246314512,
+          "load_a": 0.11279059718338366,
+          "ok": true,
+          "rail_margin_v": 0.04810677364578586,
+          "scope": "High VCC translated with fixed currents and same copper temperature. Loaded regulation, dropout curve, thermal qualification and mesh convergence unknown"
+        },
+        "ok": true,
+        "reference_dropout_margin_v": 0.9395366942512116,
+        "reference_input_v": 4.745874344251211,
+        "reference_ma": 2.086152678285042,
+        "scope": "Pair copper sensitivity added to static conditional error. No dynamic load, source ground offset, ADC settling or VREF transient guarantee.",
+        "worst_pair_mv": 0.06539306388229127
+      }
+    },
+    {
+      "channel": 2,
+      "vin": 4.75,
+      "rise_k": 16.765820751819557,
+      "copper_w": 0.0006578429158130631,
+      "combined": {
+        "conditional_remaining_mv": 14.397327470644697,
+        "host": {
+          "dropout_margin_v": 1.1577692964937496,
+          "load_a": 0.11279059718338366,
+          "ok": true,
+          "rail_margin_v": 0.048106779060220095,
+          "scope": "High VCC translated with fixed currents and same copper temperature. Loaded regulation, dropout curve, thermal qualification and mesh convergence unknown"
+        },
+        "ok": true,
+        "reference_dropout_margin_v": 0.9395367376180799,
+        "reference_input_v": 4.74587438761808,
+        "reference_ma": 2.086152678285042,
+        "scope": "Pair copper sensitivity added to static conditional error. No dynamic load, source ground offset, ADC settling or VREF transient guarantee.",
+        "worst_pair_mv": 0.08437449931674212
+      }
+    },
+    {
+      "channel": 1,
+      "vin": 5.25,
+      "rise_k": 21.284777244694812,
+      "copper_w": 0.0007836869411159918,
+      "combined": {
+        "conditional_remaining_mv": 14.403812233500126,
+        "host": {
+          "dropout_margin_v": 1.6568634042764883,
+          "load_a": 0.11279059718338366,
+          "ok": true,
+          "rail_margin_v": 0.04784237681670733,
+          "scope": "High VCC translated with fixed currents and same copper temperature. Loaded regulation, dropout curve, thermal qualification and mesh convergence unknown"
+        },
+        "ok": true,
+        "reference_dropout_margin_v": 1.438748675220701,
+        "reference_input_v": 5.245086325220701,
+        "reference_ma": 2.086152678285042,
+        "scope": "Pair copper sensitivity added to static conditional error. No dynamic load, source ground offset, ADC settling or VREF transient guarantee.",
+        "worst_pair_mv": 0.07788973646131288
+      }
+    },
+    {
+      "channel": 2,
+      "vin": 5.25,
+      "rise_k": 21.28314671021443,
+      "copper_w": 0.0007837244383258974,
+      "combined": {
+        "conditional_remaining_mv": 14.381196576857732,
+        "host": {
+          "dropout_margin_v": 1.6568634544540348,
+          "load_a": 0.11279059718338366,
+          "ok": true,
+          "rail_margin_v": 0.04784238223068993,
+          "scope": "High VCC translated with fixed currents and same copper temperature. Loaded regulation, dropout curve, thermal qualification and mesh convergence unknown"
+        },
+        "ok": true,
+        "reference_dropout_margin_v": 1.4387487185861056,
+        "reference_input_v": 5.245086368586105,
+        "reference_ma": 2.086152678285042,
+        "scope": "Pair copper sensitivity added to static conditional error. No dynamic load, source ground offset, ADC settling or VREF transient guarantee.",
+        "worst_pair_mv": 0.10050539310370679
+      }
+    }
+  ],
+  "fabrication": {
+    "identity": {
+      "board": "6a3e9c5ea64369895d54570d078eb8687000168b1689915a2aa95e552bef2bf6",
+      "revision": "7324243258543df6d5b9b3368a77cd9da1017a1b25cf2c6afabada53bd33e987",
+      "parent": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+      "routes_sha256": "9eadfd2fff75143324030db03637e2ebf54417ea24abdb29e57159dea677f8ff",
+      "manifest_sha256": "8a0b9c6b67eea168e4f25fbbd03c523726f62c6e9707246e98533f4636d048e3",
+      "receipt_sha256": "e438050ba34e58122ff953405fbee2c65b8d8a38e859059b91e60ee5f36c5d9a",
+      "design_sha256": "be3ca9b64de0a94a3ca2039133acfa3ad75eb0f55b0ef0684cb7ed085d716d5c",
+      "physical_revision": "9c129347dfb7ab820705811748ebae190fbc5bd898597bbd1398f12b493ad924"
+    },
+    "scope": "Single immutable copper. No electrical or hardware qualification.",
+    "connected": true,
+    "geometry_drc": {
+      "status": "PASS",
+      "failures": [],
+      "gaps": [],
+      "min_trace_um": 150,
+      "min_copper_um": 150.0,
+      "min_edge_um": 400.0,
+      "min_body_gap_um": 525.0,
+      "mask_dam_um": 100.0,
+      "near": 24,
+      "pair_distances": 0,
+      "keepout_zones": 0,
+      "proximity_scope": "Placement, drill and disjoint copper. Same-net artwork risks are recorded in M09."
+    },
+    "checks": {
+      "M09": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": [],
+        "geometry": {
+          "min_trace_um": 150,
+          "min_copper_um": 150.0,
+          "worst_copper": [
+            150.0,
+            1,
+            "!U2.21",
+            "BOOT1"
+          ],
+          "minimum_net_margin_um": 0.0,
+          "mask_foreign_clear_um": 80.56349186104046,
+          "worst_mask": [
+            80.56349186104046,
+            1,
+            "Y1.2",
+            "I2C1_SDA"
+          ],
+          "hole_gap_um": 740.0,
+          "min_tent_clear_um": 255.0,
+          "drill_foreign_clear_um": 325.0,
+          "open_slits": [],
+          "cavities": [],
+          "min_edge_um": 400.0,
+          "mask_expansions_um": [
+            50
+          ],
+          "min_smd_um": 300,
+          "min_package_gap_um": 525.0
+        },
+        "contract_margins": {
+          "trace_um": 0.0,
+          "clearance_um": 0.0,
+          "finished_um": 100.0
+        },
+        "roundoff_um": 1.1641532182693481e-10,
+        "profile": {
+          "sha256": "b3e3de90d0e0d5bcda8d169c76188aff87b1d92d32658cd359fd65f5d5773752",
+          "stock": {
+            "copper_um": [
+              35,
+              35,
+              35,
+              35
+            ],
+            "core_er": 4.6,
+            "dielectric_um": [
+              93,
+              230,
+              93
+            ],
+            "entry": 35,
+            "face_er": 4.45,
+            "face_um": 92.5,
+            "residual_inner_pct_min": 60,
+            "through_um": [
+              390,
+              350,
+              650
+            ],
+            "vendor": "APTPCB"
+          }
+        },
+        "declared_margins": {
+          "trace_um": 0,
+          "copper_um": 0.0,
+          "edge_um": 0.0,
+          "foreign_um": 5.563491861040461,
+          "mask_dam_um": 0.0,
+          "tent_um": 125.57611844574882,
+          "paste_gap_um": 200.0,
+          "body_um": 525.0,
+          "annulus_um": 48.0,
+          "balance_pp": 14.745068638658141,
+          "inner_pp": 35.95222172014215,
+          "retained_tool_ring_um": 1.789321881345245,
+          "retained_bore_ring_um": 21.289321881345245,
+          "finished_um": 24,
+          "drill_pair_um": 343.5786437626905,
+          "drill_foreign_um": 66.78932188134524,
+          "registration_um": 28.786796564403573,
+          "aspect_margin": 5.372262773722628
+        },
+        "additional_pressure_margins": {
+          "retained_tool_ring_um": 1.789321881345245,
+          "retained_bore_ring_um": 21.289321881345245,
+          "finished_um": 24,
+          "tent_um": 125.57611844574882,
+          "drill_pair_um": 343.5786437626905,
+          "drill_foreign_um": 66.78932188134524,
+          "registration_um": 28.786796564403573
+        },
+        "sensitivity": "Nominal geometry, tool +75, finished +/-76, drill shift 50 per axis and radial loss 15 um. Stress values alone are not supplier specifications.",
+        "paired_copper": [
+          {
+            "layers": [
+              1,
+              4
+            ],
+            "absolute_pp": 0.023250925286621982,
+            "relative_to_max_pct": 0.369309933210755
+          },
+          {
+            "layers": [
+              2,
+              3
+            ],
+            "absolute_pp": 0.2549313613418591,
+            "relative_to_max_pct": 0.2649817120416622
+          }
+        ],
+        "minimum_stencil_ratio_110um_with_10um_edge_loss": 1.0286425902864258,
+        "lead_annulus": {
+          "count": 22,
+          "fit_verified": false,
+          "scope": "Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
+          "by_terminal": {
+            "J1.1": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J1.2": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J1.3": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J1.4": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.1": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.2": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.3": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.4": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.5": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J2.6": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J3.1": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J3.2": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J3.3": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J3.4": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J4.1": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J4.2": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J4.3": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "J4.4": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "FieldJack_J.1": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "FieldJack_J.2": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "FieldJack_J.3": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            },
+            "FieldJack_J.4": {
+              "nominal_margin_um": 320.0,
+              "pressure_margin_um": 196.78932188134524
+            }
+          }
+        }
+      },
+      "M10": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": [],
+        "drawing": {
+          "parts": 49,
+          "pins": 183,
+          "captions": 69,
+          "rows": 36
+        },
+        "headers": {
+          "J1": {
+            "J1.1": {
+              "pad": [
+                37430,
+                8020
+              ],
+              "post": [
+                37430,
+                8020
+              ],
+              "net": "VIN"
+            },
+            "J1.2": {
+              "pad": [
+                37430,
+                5480
+              ],
+              "post": [
+                37430,
+                5480
+              ],
+              "net": "GND"
+            },
+            "J1.3": {
+              "pad": [
+                39970,
+                8020
+              ],
+              "post": [
+                39970,
+                8020
+              ],
+              "net": "VCC"
+            },
+            "J1.4": {
+              "pad": [
+                39970,
+                5480
+              ],
+              "post": [
+                39970,
+                5480
+              ],
+              "net": "GND"
+            }
+          },
+          "J2": {
+            "J2.1": {
+              "pad": [
+                62630,
+                4210
+              ],
+              "post": [
+                62630,
+                4210
+              ],
+              "net": "VCC"
+            },
+            "J2.2": {
+              "pad": [
+                65170,
+                4210
+              ],
+              "post": [
+                65170,
+                4210
+              ],
+              "net": "GND"
+            },
+            "J2.3": {
+              "pad": [
+                62630,
+                6750
+              ],
+              "post": [
+                62630,
+                6750
+              ],
+              "net": "DEBUG_SWDIO"
+            },
+            "J2.4": {
+              "pad": [
+                65170,
+                6750
+              ],
+              "post": [
+                65170,
+                6750
+              ],
+              "net": "DEBUG_SWCLK"
+            },
+            "J2.5": {
+              "pad": [
+                62630,
+                9290
+              ],
+              "post": [
+                62630,
+                9290
+              ],
+              "net": "NRST"
+            },
+            "J2.6": {
+              "pad": [
+                65170,
+                9290
+              ],
+              "post": [
+                65170,
+                9290
+              ],
+              "net": ""
+            }
+          },
+          "J3": {
+            "J3.1": {
+              "pad": [
+                52430,
+                48520
+              ],
+              "post": [
+                52430,
+                48520
+              ],
+              "net": "VCC"
+            },
+            "J3.2": {
+              "pad": [
+                52430,
+                45980
+              ],
+              "post": [
+                52430,
+                45980
+              ],
+              "net": "GND"
+            },
+            "J3.3": {
+              "pad": [
+                54970,
+                48520
+              ],
+              "post": [
+                54970,
+                48520
+              ],
+              "net": "I2C1_SCL"
+            },
+            "J3.4": {
+              "pad": [
+                54970,
+                45980
+              ],
+              "post": [
+                54970,
+                45980
+              ],
+              "net": "I2C1_SDA"
+            }
+          },
+          "J4": {
+            "J4.1": {
+              "pad": [
+                65170,
+                45980
+              ],
+              "post": [
+                65170,
+                45980
+              ],
+              "net": "VCC"
+            },
+            "J4.2": {
+              "pad": [
+                65170,
+                48520
+              ],
+              "post": [
+                65170,
+                48520
+              ],
+              "net": "GND"
+            },
+            "J4.3": {
+              "pad": [
+                62630,
+                45980
+              ],
+              "post": [
+                62630,
+                45980
+              ],
+              "net": "UART1_TX"
+            },
+            "J4.4": {
+              "pad": [
+                62630,
+                48520
+              ],
+              "post": [
+                62630,
+                48520
+              ],
+              "net": "UART1_RX"
+            }
+          },
+          "AJ1": {
+            "AJ1.1": {
+              "pad": [
+                5660,
+                25420
+              ],
+              "post": [
+                4200,
+                25420
+              ],
+              "net": "SLOW_A"
+            },
+            "AJ1.2": {
+              "pad": [
+                2740,
+                22880
+              ],
+              "post": [
+                4200,
+                22880
+              ],
+              "net": "GND"
+            }
+          },
+          "AJ2": {
+            "AJ2.1": {
+              "pad": [
+                5660,
+                31120
+              ],
+              "post": [
+                4200,
+                31120
+              ],
+              "net": "SLOW_B"
+            },
+            "AJ2.2": {
+              "pad": [
+                2740,
+                28580
+              ],
+              "post": [
+                4200,
+                28580
+              ],
+              "net": "GND"
+            }
+          },
+          "FieldJack_J": {
+            "FieldJack_J.1": {
+              "pad": [
+                54440,
+                10320
+              ],
+              "post": [
+                54440,
+                10320
+              ],
+              "net": "FIELD_H"
+            },
+            "FieldJack_J.2": {
+              "pad": [
+                51900,
+                10320
+              ],
+              "post": [
+                51900,
+                10320
+              ],
+              "net": "FIELD_L"
+            },
+            "FieldJack_J.3": {
+              "pad": [
+                54440,
+                7780
+              ],
+              "post": [
+                54440,
+                7780
+              ],
+              "net": "GND"
+            },
+            "FieldJack_J.4": {
+              "pad": [
+                51900,
+                7780
+              ],
+              "post": [
+                51900,
+                7780
+              ],
+              "net": "GND"
+            }
+          }
+        },
+        "accessory_headers": [],
+        "lead_fit": {
+          "headers": {
+            "J1": {
+              "nominal_shift_um": [
+                0,
+                0
+              ],
+              "common_error_fit_shift_um": [
+                76.96397507522306,
+                -50.0
+              ],
+              "adversarial_translation_um": null,
+              "rigid_fit_bound": "COUNTEREXAMPLE",
+              "minimum_bore_um": 944,
+              "position_axis_bound_um": 50,
+              "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+              "sufficient_minimum_bore_um": 1046.5180361560904,
+              "worst_pair": {
+                "pair": [
+                  "J1.1",
+                  "J1.4"
+                ],
+                "stressed_hole_centers_um": [
+                  [
+                    37380,
+                    8070
+                  ],
+                  [
+                    40020,
+                    5430
+                  ]
+                ],
+                "material_point_separation_um": 2687.0057685088805,
+                "necessary_minimum_bore_um": 1046.5180361560906,
+                "diameter_shortfall_um": 102.5180361560906
+              }
+            },
+            "J2": {
+              "nominal_shift_um": [
+                0,
+                0
+              ],
+              "common_error_fit_shift_um": [
+                76.96397507522306,
+                -50.0
+              ],
+              "adversarial_translation_um": null,
+              "rigid_fit_bound": "COUNTEREXAMPLE",
+              "minimum_bore_um": 944,
+              "position_axis_bound_um": 50,
+              "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+              "sufficient_minimum_bore_um": 1046.5180361560904,
+              "worst_pair": {
+                "pair": [
+                  "J2.1",
+                  "J2.4"
+                ],
+                "stressed_hole_centers_um": [
+                  [
+                    62580,
+                    4160
+                  ],
+                  [
+                    65220,
+                    6800
+                  ]
+                ],
+                "material_point_separation_um": 2687.0057685088805,
+                "necessary_minimum_bore_um": 1046.5180361560906,
+                "diameter_shortfall_um": 102.5180361560906
+              }
+            },
+            "J3": {
+              "nominal_shift_um": [
+                0,
+                0
+              ],
+              "common_error_fit_shift_um": [
+                76.96397507522306,
+                -50.0
+              ],
+              "adversarial_translation_um": null,
+              "rigid_fit_bound": "COUNTEREXAMPLE",
+              "minimum_bore_um": 944,
+              "position_axis_bound_um": 50,
+              "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+              "sufficient_minimum_bore_um": 1046.5180361560904,
+              "worst_pair": {
+                "pair": [
+                  "J3.1",
+                  "J3.4"
+                ],
+                "stressed_hole_centers_um": [
+                  [
+                    52380,
+                    48570
+                  ],
+                  [
+                    55020,
+                    45930
+                  ]
+                ],
+                "material_point_separation_um": 2687.0057685088805,
+                "necessary_minimum_bore_um": 1046.5180361560906,
+                "diameter_shortfall_um": 102.5180361560906
+              }
+            },
+            "J4": {
+              "nominal_shift_um": [
+                0,
+                0
+              ],
+              "common_error_fit_shift_um": [
+                76.96397507522306,
+                -50.0
+              ],
+              "adversarial_translation_um": null,
+              "rigid_fit_bound": "COUNTEREXAMPLE",
+              "minimum_bore_um": 944,
+              "position_axis_bound_um": 50,
+              "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+              "sufficient_minimum_bore_um": 1046.5180361560904,
+              "worst_pair": {
+                "pair": [
+                  "J4.1",
+                  "J4.4"
+                ],
+                "stressed_hole_centers_um": [
+                  [
+                    65220,
+                    45930
+                  ],
+                  [
+                    62580,
+                    48570
+                  ]
+                ],
+                "material_point_separation_um": 2687.0057685088805,
+                "necessary_minimum_bore_um": 1046.5180361560906,
+                "diameter_shortfall_um": 102.5180361560906
+              }
+            },
+            "FieldJack_J": {
+              "nominal_shift_um": [
+                0,
+                0
+              ],
+              "common_error_fit_shift_um": [
+                76.96397507522306,
+                -50.0
+              ],
+              "adversarial_translation_um": null,
+              "rigid_fit_bound": "COUNTEREXAMPLE",
+              "minimum_bore_um": 944,
+              "position_axis_bound_um": 50,
+              "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+              "sufficient_minimum_bore_um": 1046.5180361560904,
+              "worst_pair": {
+                "pair": [
+                  "FieldJack_J.1",
+                  "FieldJack_J.4"
+                ],
+                "stressed_hole_centers_um": [
+                  [
+                    54490,
+                    10370
+                  ],
+                  [
+                    51850,
+                    7730
+                  ]
+                ],
+                "material_point_separation_um": 2687.0057685088805,
+                "necessary_minimum_bore_um": 1046.5180361560906,
+                "diameter_shortfall_um": 102.5180361560906
+              }
+            }
+          },
+          "guaranteed": false,
+          "scope": "640 um reference square at exact pitch, rigid translation. Independent axis +/-50 and finished bore -76 um are sensitivity only. SMT before separate lead assembly."
+        },
+        "geometry_only": [
+          "AJ1",
+          "AJ2",
+          "C10",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C9",
+          "D1",
+          "FieldJack_J",
+          "J1",
+          "J2",
+          "J3",
+          "J4",
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "S1",
+          "S2",
+          "U2"
+        ],
+        "assembly_svg_sha256": "86ebeca229145922a51108ed0af4d4455466d11fd26d8e595945c1d7f9fe4a7c",
+        "assembly_json_sha256": "f785dfe423e3e910deb77291a9b9cbb3aa030933f12b7704955c5b6c766e54e7"
+      },
+      "M11": {
+        "status": "PASS",
+        "failures": [],
+        "gaps": [],
+        "contacts": {
+          "GND": {
+            "at_um": [
+              6240,
+              21680
+            ],
+            "layer": 4,
+            "nominal": {
+              "minimum_um": 64.0,
+              "feature": "copper",
+              "checks": 133
+            },
+            "sensitivity": {
+              "minimum_um": 65.0,
+              "feature": "copper",
+              "checks": 155
+            }
+          },
+          "VCC": {
+            "at_um": [
+              42925,
+              24250
+            ],
+            "layer": 4,
+            "nominal": {
+              "minimum_um": 64.0,
+              "feature": "copper",
+              "checks": 133
+            },
+            "sensitivity": {
+              "minimum_um": 65.0,
+              "feature": "copper",
+              "checks": 155
+            }
+          },
+          "VIN": {
+            "at_um": [
+              36600,
+              23600
+            ],
+            "layer": 1,
+            "nominal": {
+              "minimum_um": 64.0,
+              "feature": "copper",
+              "checks": 504
+            },
+            "sensitivity": {
+              "minimum_um": 65.0,
+              "feature": "copper",
+              "checks": 504
+            }
+          },
+          "VREF": {
+            "at_um": [
+              23400,
+              31225
+            ],
+            "layer": 1,
+            "nominal": {
+              "minimum_um": 64.0,
+              "feature": "copper",
+              "checks": 504
+            },
+            "sensitivity": {
+              "minimum_um": 65.0,
+              "feature": "copper",
+              "checks": 504
+            }
+          }
+        },
+        "stress_negative": [],
+        "ground": "GND",
+        "fixture": {
+          "drill_pressure": {
+            "tool_plus_um": 75,
+            "xy_each_um": 50
+          },
+          "edge_um": 1500,
+          "face": "both",
+          "keepout_radius_um": 750,
+          "min_pitch_um": 1500,
+          "no_access": [],
+          "position_um": 60,
+          "tip_um": 250
+        }
+      }
+    },
+    "measured": false,
+    "production": false,
+    "qualified": false,
+    "l2": {
+      "status": "PASS",
+      "failures": [],
+      "gaps": [],
+      "connected": true,
+      "nets": 31,
+      "nc": 25,
+      "terminals": 183,
+      "plated_holes": 104,
+      "physical_islands": {
+        "1": 130,
+        "2": 62,
+        "3": 86,
+        "4": 81
+      },
+      "connected_clusters": 56,
+      "planes": {
+        "2": "GND",
+        "3": "VCC"
+      },
+      "copper_fraction": {
+        "1": 0.06272524843450505,
+        "2": 0.9620715308148401,
+        "3": 0.9595222172014215,
+        "4": 0.06295775768737127
+      },
+      "objects": {
+        "1": 595,
+        "2": 166,
+        "3": 190,
+        "4": 179
+      },
+      "lead_count": 22,
+      "rejected": {
+        "missing_barrel": "E_DRILL_CAM ",
+        "extra_trace": "E_COPPER_ART 1",
+        "extra_pad": "E_COPPER_ART 1",
+        "filled_antipads_2": "E_PLANE 2",
+        "filled_antipads_3": "E_PLANE 3",
+        "wrong_trace_owner": "E_TRACE_NET [1, (27900, 21025)]"
+      }
+    },
+    "cam": {
+      "status": "PASS",
+      "failures": [],
+      "gaps": [],
+      "file_count": 14,
+      "drill": {
+        "count": 104,
+        "depth_um": 556,
+        "max_aspect": 1.4256410256410257,
+        "min_tool_gap_um": 740.0,
+        "min_registration_ring_um": 155.0,
+        "plating_verified": false,
+        "open_component_holes": 22
+      },
+      "components": 49,
+      "mask_dam_um": 100.0,
+      "paste_gap_um": 200.0,
+      "windows": 161,
+      "area_ratio_at_125um": 0.96
+    },
+    "drill_pressure": {
+      "declared": true,
+      "evaluated": {
+        "xy_each_um": 50,
+        "tool_plus_um": 75
+      },
+      "worst": {
+        "net": "VCC",
+        "at": [
+          42925,
+          24250
+        ],
+        "layer": 4,
+        "selected": true,
+        "hole_at": [
+          44175,
+          24250
+        ],
+        "hole_net": "VCC",
+        "tool_um": 390,
+        "distance_squared_um2": 1562500,
+        "nominal_margin_um": 225.0,
+        "pressure_margin_um": 136.78932188134524,
+        "clear": true
+      },
+      "by_net": {
+        "GND": {
+          "minimum_um": 2386.789321881345,
+          "hole_at": [
+            2740,
+            21680
+          ],
+          "net": "GND"
+        },
+        "VCC": {
+          "minimum_um": 136.78932188134524,
+          "hole_at": [
+            44175,
+            24250
+          ],
+          "net": "VCC"
+        },
+        "VIN": {
+          "minimum_um": 745.0479152961584,
+          "hole_at": [
+            37975,
+            24850
+          ],
+          "net": "GND"
+        },
+        "VREF": {
+          "minimum_um": 172.28533509958933,
+          "hole_at": [
+            24650,
+            31525
+          ],
+          "net": "SEL_A"
+        }
+      },
+      "source": "declared"
+    },
+    "rejected": {
+      "closed_lead": "E_LEAD_FINISH (37430, 8020)",
+      "lead_owner": "E_LEAD_OWNER (37430, 8020)",
+      "bare_via": "E_VIA_FINISH (28340, 22375)",
+      "missing_exit": "E_MASK 4",
+      "open_via": "E_TENT ",
+      "finish": "E_TENT ",
+      "relaxed_ring": "E_POLICY ",
+      "wrong_stack": "E_STACK ",
+      "unsupported_bore": "E_PLATE (28340, 22375)",
+      "placement.csv": "E_PNP C1",
+      "BOM.csv": "E_BOM ",
+      "Mask": "E_MASK 1",
+      "Paste": "E_PASTE 1",
+      "missing_power_access": "E_POWER_ACCESS ",
+      "moved_power_access": "E_POWER_ACCESS ",
+      "weakened_probe": "E_PROBE_POLICY ",
+      "invalid_near": "E_NEAR ['C1.1', 'U1.1']",
+      "rotation": "E_ROTATION C1",
+      "stale_laminate": "E_STOCK_BIND ",
+      "stale_provenance": "E_STOCK ",
+      "overprint": "E_DRAW_EXTRA",
+      "pad": "E_LEGEND_PIN J1.1",
+      "post": "E_LEGEND_EXTRA J1.1",
+      "wrong_reference": "E_LEGEND_PIN C1.1"
+    }
+  }
+}

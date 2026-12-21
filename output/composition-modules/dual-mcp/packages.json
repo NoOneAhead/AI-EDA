@@ -1,0 +1,1086 @@
+{
+  "base35": {
+    "revision": "ce6854200eb015ea17d92a47b589035387c74cde66a3b04022c4be0f75f59cbf",
+    "receipt_sha256": "2440b48ddb93d696b66bf3ad2619134800f7031255e0b75f04afe5ad02975183",
+    "files": 23,
+    "bytes": 903843,
+    "start": 4,
+    "stop": 47,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ce6854200eb015ea17d92a47b589035387c74cde66a3b04022c4be0f75f59cbf",
+    "parts": 45,
+    "nets": 27,
+    "board": "4bf831e3f5b65e2ec3dd90284dad1b980c91d0c7fadbe974bb17439a62976019",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 12,
+    "segments": 517,
+    "vias": 68,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_limit_exceeded"
+    ],
+    "hashes": {
+      "assembly.json": "7602a25b1debfb57adf057bc714a46c5d3a1d6f007d84d8ee092844d6554dae6",
+      "assembly.svg": "b6a71982a54bf418211ea0cdbc4bbc199b894ae9d8323bd0957e296d6620d669",
+      "design.json": "a9f51fa7aaf76c9053cefd25ee600e6b9da23536068b55f812073317f53ecaa3",
+      "page-001.svg": "7a739d7304cf23fd993c73ff18e9532781e824de309138fbc121af6e8435015c",
+      "page-002.svg": "414e68bb5c33563dfdb866a1f5f75371bf1058a986fc4339e313f56e33bc1841",
+      "page-003.svg": "ea4f90df9814975f85862f3c7b22dc71ee1d4c9d2f4fe7889b309415a57ff9ab",
+      "receipt.json": "2440b48ddb93d696b66bf3ad2619134800f7031255e0b75f04afe5ad02975183",
+      "request.json": "f5491cc54013e7242634584dd058a034f64c5ab004e7762b83cdcdd20e62cf62",
+      "review.json": "08c82b067bdb76a3500461b167a6990b91e0bf1a59fc310e5d7e1535337d98f1",
+      "schematic.json": "ce28299b2aa7accf825cfb3c664d9568c5f598cb4dcfd5a16c99dafa42532f7a",
+      "source.json": "e4907892158bfa06083afe0a8b162b20daf4f24d092ab54c58205da91c267545",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "4b5a0e7f9e522c0652d66c494894466e138b71c5635de59789ccb96ae2bc83bd",
+      "cam/L2.gbr": "dd8213617beab8bfe3266ebc518e71bfd881acbcfb35e719862c81ef0816fe36",
+      "cam/manifest.json": "2f29dfd6eedb4035f0b950b9da7a532b6b4261109adf10053e7b2a8cec6e6f7e",
+      "cam/Mask1.gbr": "2ec63406829ccd04c038b30df14279aa8f5ff5aabedc6ebe8b386a2acbcc994f",
+      "cam/Mask2.gbr": "16e5f8acaee980aa16fef3ea1743c2bc370c3eb3ce55b0ae110fb2cbc4454875",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "77410ceecd834bf836e1f5a6982f50d78dbaa77a2f786ec35a9daa218424d67b",
+      "cam/Paste2.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "989690d08964e6523a22eb941224b38b8269f9409cbaeca8bc6c7a63b0a24c82",
+      "cam/process.json": "aacdf0d95d88309c839685486b7cde3acb51aa18cbb61453a4730d0985847ce2",
+      "cam/PTH_L1-L2.drl": "4da1563bfc55c17fdec03e87cd4b4c2677d573c03b16659cd86b69394bdc135f"
+    },
+    "thermal": {
+      "status": "FAIL",
+      "nominal_k": 29.289614715365616,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 250,
+          "max_rise_k": 31.66454889027656,
+          "converged": true,
+          "ok": false
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 28.722532518356957,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 200,
+          "max_rise_k": 36.897782922883586,
+          "converged": true,
+          "ok": false
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 31,
+    "seconds": 1.7826804000069387
+  },
+  "base4": {
+    "revision": "ff25d469dfb6b18ad66d95d4da4e29b64d558e68d0f2fd2b23462dfeb7ae4de0",
+    "receipt_sha256": "d118dbc7eb229b8f1cef2dd48691ff69816c4335f7e7e6c9621c2ee0490a68ee",
+    "files": 25,
+    "bytes": 827492,
+    "start": 107,
+    "stop": 151,
+    "session": "E2",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ff25d469dfb6b18ad66d95d4da4e29b64d558e68d0f2fd2b23462dfeb7ae4de0",
+    "parts": 45,
+    "nets": 27,
+    "board": "43c9145d8b9e800ba771bcbbe6c723c307ec1a47e89690ae097ae4f9880013e3",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 338,
+    "vias": 81,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_sensitivity_unknown"
+    ],
+    "hashes": {
+      "assembly.json": "19548a687af19f358f6d6e20ea9b5ba290e5cde75233e60612075535c2465c40",
+      "assembly.svg": "05209b76676e7d91d0156b8a11289c26980110e4b62af81006dd7547859977ed",
+      "design.json": "98b314500bd78c4601b8a204749a94108be84313cd7c924950db1e1c7df4c2f1",
+      "page-001.svg": "d7b12fb27e2b4abbe4bac332e00389cb12cea752eb90c9290e6d60e6cf9fb24f",
+      "page-002.svg": "9ce3d13ddedd7fa437408372c8150f0c76cf82f454ac6e4142611735657a6690",
+      "page-003.svg": "36b6000cd45babe8294fb24bf3b539087f3690e06cb43494e06ebbdcffe73a08",
+      "receipt.json": "d118dbc7eb229b8f1cef2dd48691ff69816c4335f7e7e6c9621c2ee0490a68ee",
+      "request.json": "9ee6a0b9a8892751974951d8c103fa501051ec3db6cf951421405d56d994d80f",
+      "review.json": "945e8619149b6c99e0ce046675bc7b39b7c3108f0d286de2ecdfe55fe7b3e50c",
+      "schematic.json": "241a102a90c9b4d678acf731672a14ce79888e4184d1f792d34025704f13ef4b",
+      "source.json": "0637fac65f96f06af6002b6f04ec89c6504dfa2fc2666283dc3d9f6e173e6a03",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "007cdd825e9419700af81842ffc2e8022d7e5dee15f2fc6a9ad68dcd74433e3f",
+      "cam/L2.gbr": "4859ff848ad0151984a43ef38600f6a8ef751cd7856fcac645a9f6990ecb8147",
+      "cam/L3.gbr": "85e0c4414ef25425df7a936fdedf703ece718086a8685f1e6f1ffcb079d18b42",
+      "cam/L4.gbr": "c6ccde4e959b913b417c9a74bc9cdbb7b72fe37621392a202ff4c5b2935b109a",
+      "cam/manifest.json": "db614f02a5dbb04b8cd1c373747e995538feafdbda9112515a3388143244a48c",
+      "cam/Mask1.gbr": "d7b10cd548f491c5a8d74dd604237f401d0fc591a6de86a427b68737fb4354f7",
+      "cam/Mask4.gbr": "87565d3184aea28ed6ab5c34a689e09f0a35fa4c72c3dbe1c3c894344b957189",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "1a70827437509dec795716247233bd7807d0dea1d7d1d708b13793774761324a",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "d387875eb2554fd5bd39fe763333821f8184c2b83407cda22f2446a5501255e1",
+      "cam/process.json": "8b0e5909c3f2f67742365595d84e74b1f0c7a0bed5343d37204547d578e9d8ce",
+      "cam/PTH_L1-L4.drl": "ea53f9ffe66d4831f53e6781dadddbf19203337d1af02beeaef39a4b5efabfc5"
+    },
+    "thermal": {
+      "status": "UNKNOWN",
+      "nominal_k": 8.66523896952238,
+      "case": 3,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 400,
+          "max_rise_k": 9.086738483132665,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 24,
+    "seconds": 2.1209446000284515
+  },
+  "can4": {
+    "revision": "4fd8ad062be879c86394cb2f7eb848a93c18efe95fd6728760c3943b483c6679",
+    "receipt_sha256": "2364c448f7683f9a27ca5323f2848b044402798cf5605dbda088c85b9b7d300d",
+    "files": 25,
+    "bytes": 910140,
+    "start": 60,
+    "stop": 106,
+    "session": "E2",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "4fd8ad062be879c86394cb2f7eb848a93c18efe95fd6728760c3943b483c6679",
+    "parts": 49,
+    "nets": 31,
+    "board": "06bfa38cd38a8e783ea77ef57d392670259164fd769cdfa2b9faedf23562a219",
+    "open": [],
+    "pages": 3,
+    "terminals": 183,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 383,
+    "vias": 85,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "can_external_termination_timing_and_emc",
+      "thermal_mesh_sensitivity_unknown"
+    ],
+    "hashes": {
+      "assembly.json": "8c4adca91ec11753321fac4f282ffb2b68639c7eef982dd14240205c277d2e96",
+      "assembly.svg": "5e5c43094e3b18f9b7cbf398c9464298b880a68b7ab2db71c6894bb73fd842bd",
+      "design.json": "a0825926822fd8bce5560b9e6151b9b1b366fa12eedec96c1b079eee6049fbbc",
+      "page-001.svg": "eee7b9ef39ebf610ad3cc2792ec567b5f03383e83a13b8421ee5f0b9ab42a57e",
+      "page-002.svg": "a6fd5b5084d80416c38a88e0dd11269766b67a9f5b64895a8891e7cf68973d8e",
+      "page-003.svg": "db58b43c3927287684ca8f0aa1a343f864ece6415c297b8402d5c55deb52ccc3",
+      "receipt.json": "2364c448f7683f9a27ca5323f2848b044402798cf5605dbda088c85b9b7d300d",
+      "request.json": "776c3d27a8023e3bc3533c7625e48bb43add5fcc5626c5d4d4772b0a716a8121",
+      "review.json": "8cbfd2c88f8583df4d691e26c4b29ca086e1ca58223259efb10add85051ff924",
+      "schematic.json": "6240b61c24dfafb181ce53dc1a3132031cf903f4ca8ac2c2ed5232a12078d8bf",
+      "source.json": "cb7020b2b7c5a1d1d68386e36d601caa5bacaa1d7e75308bf05f77e4aa8fdcf2",
+      "cam/BOM.csv": "051cd68bb11e41de7bfc3ac9d40df223c503cc94369e0845a2c186c2ec042c13",
+      "cam/L1.gbr": "ebc959c407d9d086817c48fa6332f77919f877608acc4d7b5edcf3729b17158d",
+      "cam/L2.gbr": "b424e89823f04d157265d55048c33198a47c5d022544b98fe848dd5a29400ec2",
+      "cam/L3.gbr": "c0de0b2afb8819868813769106b8f847d240de34acf3a9668f7d9aeb6fc0a944",
+      "cam/L4.gbr": "710e340aa71243b1fd012b4c7b926821233a573a50dc8286e2f3d385d4a36e82",
+      "cam/manifest.json": "7d60e439d3b58a4a0168fa70aa97585f49f57b459e390f40d3d928e4317fdac2",
+      "cam/Mask1.gbr": "ea3af98c58c0dd46d4ce70bc1391ee9c017639affe480243204c85d0970027ad",
+      "cam/Mask4.gbr": "c1c95261bdedb594ead8371917ece22308bdd13819005176fc6bb35d849067a0",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "20fbb7ad1cbecfbc3fda4f9746ee0b284d98bc05465356788f4379f9b94e7163",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "fc246594aed1721753b5338ae99a8aa44c041b71eb0724e410e8823a11fa6649",
+      "cam/process.json": "1e842ec2708f78a8c741fb4917f818976ecf884949b8311ad2b1453782924231",
+      "cam/PTH_L1-L4.drl": "20ea758f1e00c0b08df909109a16535aaa77a42ab2a988dc917e2397fa43f92a"
+    },
+    "thermal": {
+      "status": "UNKNOWN",
+      "nominal_k": 20.011001500038635,
+      "case": 3,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 400,
+          "max_rise_k": 20.794074972579544,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 24,
+    "seconds": 2.4282081999699585
+  },
+  "canEdit": {
+    "revision": "300dcb356a6a9f2ffab9bf81bd42bce27e30f8d5e2d5002cab022694adc624b3",
+    "receipt_sha256": "45de69af897e6451613f6a92fca255afb27a602a2740e40f31189dd0bcf56ee4",
+    "files": 25,
+    "bytes": 909768,
+    "start": 109,
+    "stop": 134,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewBranch/1",
+    "physical_revision": "d97ea374adce5c6d1913b2a7d9aba345c32b1c66b1ac396c0108e7c9635a0cb2",
+    "parts": 49,
+    "nets": 31,
+    "board": "7b5e8424a300d9c09abf25e87bd394e95cb91b9f55c6333f2ec024370a2dd32a",
+    "open": [],
+    "pages": 3,
+    "terminals": 183,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 378,
+    "vias": 85,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "can_external_termination_timing_and_emc",
+      "thermal_mesh_sensitivity_unknown"
+    ],
+    "hashes": {
+      "assembly.json": "73cd1772aa785876e46b5442e1183b10127bd2e642ea2fae8bf42375fe073029",
+      "assembly.svg": "ce5bb7f81e408d2080845b8369c76696827b5f0d77f6ca8b74c179354b7b8029",
+      "design.json": "10a3fd7a100e39eab0171039d67a7b56f6c71100277d7decf655728b28391b6f",
+      "page-001.svg": "4a8bb5913abb40373bb156784168e50fac48dd18090f043f3e8f99974dda92b8",
+      "page-002.svg": "2486edcb8070deaaed0f1002c2b904131a9cf28696d308a4ae98c674239e3672",
+      "page-003.svg": "83f6271992c9ef0cc969a614e02a51168f18708fcd190cf1dfcf33ad4a524e1c",
+      "receipt.json": "45de69af897e6451613f6a92fca255afb27a602a2740e40f31189dd0bcf56ee4",
+      "request.json": "776c3d27a8023e3bc3533c7625e48bb43add5fcc5626c5d4d4772b0a716a8121",
+      "review.json": "8748b84643035d347e2661d0de48bfe609feae12e4b0d105cefb180dff05553e",
+      "schematic.json": "a03516915fe3541bf30b2cf94b8308f144634a8063180f28b579528d2fb3fc43",
+      "source.json": "36949d58054cb740aa47e889bc03ea1543984df6bf50813cd49c38b709846d16",
+      "cam/BOM.csv": "051cd68bb11e41de7bfc3ac9d40df223c503cc94369e0845a2c186c2ec042c13",
+      "cam/L1.gbr": "84c44bb088a1467a5b471e2fa623cb486b3c399254d022d96e870afe9eca2b94",
+      "cam/L2.gbr": "4dc3b944d1ef830889535ca11b4e22184a7590ccbfe0a49309d4f3be7fd965ce",
+      "cam/L3.gbr": "f6d5b21110068d37ef4fa4f70dddf2abb482e13a9a0f2c56263e8ed451fa5ee4",
+      "cam/L4.gbr": "27c4397030fbd5b4350d10be65c1bd0f3ac5d3612c2c65439dfaf96bbaa025bf",
+      "cam/manifest.json": "a20926625c367b62dbb1a2c77a21dcaa5e6bfb9272ccbad1be1bf0a316fd39db",
+      "cam/Mask1.gbr": "531563f8dba6f80622df53cabc313544a950e5f6d816fa68f4f8302c13b2ca11",
+      "cam/Mask4.gbr": "78cee20749123b04517f1734a2365b85e7542d7d812686dc270af52d050ddc06",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "8df1709e20536b52a414bd2f32308b98a234c6e95bbb9bd0f05becef80011ebc",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "88545db7c4c5476398ad89cd928d78e59b4765abe0ff4580b5cccf50b1ab4414",
+      "cam/process.json": "702d10e4ebc248860e45963f7f2039361f3c7f6070cb0d4cbc6eae537452f5cc",
+      "cam/PTH_L1-L4.drl": "4574af96aaad45922593dfa67647552940b62fb6d9b19b7bac593148858bc9cd"
+    },
+    "thermal": {
+      "status": "UNKNOWN",
+      "nominal_k": 20.042079645414812,
+      "case": 3,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 400,
+          "max_rise_k": 20.8240131995558,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "fitBench": {
+    "revision": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+    "receipt_sha256": "c7113540dca189872aaadb7ddd2f3f7cc5f523fa1eeeae4ad886f5a4416e2d8f",
+    "files": 25,
+    "bytes": 874564,
+    "start": 165,
+    "stop": 211,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+    "parts": 45,
+    "nets": 27,
+    "board": "a4252876c7c66b463e30b8308ae2aa17f1909e2d2bc9362a0e969e7f71669966",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 352,
+    "vias": 78,
+    "size_um": [
+      84000,
+      54000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_convergence_unverified"
+    ],
+    "hashes": {
+      "assembly.json": "94025c98daae98b28e8f542aae8a4af7c8da87270b973b9b79dd3cfba176cb28",
+      "assembly.svg": "4216a251d25c2e65bc63c67f7b151eecce974307aff56fa1d53dbe6c3c7982dd",
+      "design.json": "b766978f7ee1c827901bef512257b8faef7ade47e58c39ff48f1cafcc26912f6",
+      "page-001.svg": "a38824979fcfd6d082e9dd02afddab1d88cd746a237d1f397dd035f34933cdaf",
+      "page-002.svg": "4356ba5e8bd13e82421082af112b5bf1ea6c8affc86c616ab66bc770270ff726",
+      "page-003.svg": "9dcba3096239a5d33931e0e7f5dba5592307c2e6df7d5d15e842f16f07004ae4",
+      "receipt.json": "c7113540dca189872aaadb7ddd2f3f7cc5f523fa1eeeae4ad886f5a4416e2d8f",
+      "request.json": "5555223b9e5e262e7d5147e758615ba56f6efba3d4f7a15279e4b0bc9118861d",
+      "review.json": "42bd2cef886a7a3f0ed3358ca1585ef39a738f342e394bb9f0d1503c5c292b61",
+      "schematic.json": "1f72c902d7018fc9c1b779ee03fba5738c42f82ff65cfb83873eb9b052d44545",
+      "source.json": "a9677af3abe2520dc38fb4e79c49e1a0d60a5f35e37a99a629e5ff45dee26bae",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "ce32c300b7ff051598eb8026290c58eed7233942cb553edea40fe3db824217a2",
+      "cam/L2.gbr": "76e731ac839c0bf56bd702a9cd65129a97303bf05d674579ff759d944dd7764e",
+      "cam/L3.gbr": "436574931c88e52f360109f500aab29d99959b0bdb5e59951439f3c5b25f36c8",
+      "cam/L4.gbr": "0892262b76d45738753c6edb7470c3b07051b83e92e240c6c18d87648f272d8b",
+      "cam/manifest.json": "5cf7b0f2635654d2b7e22350251246f41b047faee522281e007f5d2d41b1c3c2",
+      "cam/Mask1.gbr": "d3b9835d91160a436429b11d79e68c9e22ecce3d9974ccc2f4ac2b027a0fea4d",
+      "cam/Mask4.gbr": "afc6108992425f170c1ac8a8b00174f1c2491f056f800a876ce9c3e132926a0e",
+      "cam/Outline.gbr": "6d590ffcc5b965b47214337fde518f500b443c1dd23b6b9c2dca3767a0aa1178",
+      "cam/Paste1.gbr": "0e247756b126f071faa8b21e5af9e80117debff8fd74da4de120f59b49568153",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "8b42c44da9ace7d5801320172be1c62c356ff597050823c36a5f6759ad427dde",
+      "cam/process.json": "9ec8bbe0d84d86172d57edb9020525468334e42399f02be3123a5e1d41cebdb1",
+      "cam/PTH_L1-L4.drl": "d530bdfe19694cd1cd46d1a52c05c1ac607fb6cf6a352cc9404ae35ac5eaed1c"
+    },
+    "thermal": {
+      "status": "screened",
+      "nominal_k": 9.262323151709243,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 300,
+          "max_rise_k": 9.482622353043407,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 8.760125128362855,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 24,
+    "seconds": 2.251573499990627
+  },
+  "fitCan": {
+    "revision": "84cd8b7c2f8dd631d6f6d8b034c0a354dcc1038189ef4e260af945b618392cd1",
+    "receipt_sha256": "786f2191624aaa71f7e3ada2a86a664dc373de48a19c4c6542ed426236d3a85f",
+    "files": 25,
+    "bytes": 923881,
+    "start": 152,
+    "stop": 198,
+    "session": "E2",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "84cd8b7c2f8dd631d6f6d8b034c0a354dcc1038189ef4e260af945b618392cd1",
+    "parts": 49,
+    "nets": 31,
+    "board": "8fe09d54d2689ac9f63e710df1d31c04cb9a6249bef7d9591e3963777812f9cc",
+    "open": [],
+    "pages": 3,
+    "terminals": 183,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 397,
+    "vias": 81,
+    "size_um": [
+      84000,
+      54000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "can_external_termination_timing_and_emc",
+      "thermal_mesh_convergence_unverified"
+    ],
+    "hashes": {
+      "assembly.json": "5f262c51c0ad8b40f674e42df8f71e3e1e875a33265bd1fdf276186d9dc9384d",
+      "assembly.svg": "8cac329cda9ca4b4ccdb42e08f6b044f04d394278db03d1408c2a84083c678c9",
+      "design.json": "0a8203c6a2ebd9c52b3dda607974d6fbaf1c7a0f8b2f97edea74e0a9ff4f31fa",
+      "page-001.svg": "c491c09f08e9bb67e227822f958547686aed9d8e420811e86493af0ddf0765ae",
+      "page-002.svg": "793921a0f2f07aa1e0fc101cd06ad66b674f6ac63f64934199a16e9f29185d19",
+      "page-003.svg": "d4a3ad67402ec1ce29314c6c0c37846c1bb11057664b79d9f4bdf4cbc9a77a2b",
+      "receipt.json": "786f2191624aaa71f7e3ada2a86a664dc373de48a19c4c6542ed426236d3a85f",
+      "request.json": "3372564b0a0dd7ca35913d68ecf6567fc12beba1cf02a0273f3a0316d9c71fac",
+      "review.json": "7f0129b1c339956ed2c7d8f0c78c4f4527f1ab7da3b53ec42cbb6a1e3c2c802d",
+      "schematic.json": "16df7562acf7dc86d895809c6f83a364d628176fc8a47008259f6e38f8cb14d6",
+      "source.json": "809e6402f46237426c6e0fca9bb5f5bd34aad52593bb61e3bc175f4bd2f443e0",
+      "cam/BOM.csv": "051cd68bb11e41de7bfc3ac9d40df223c503cc94369e0845a2c186c2ec042c13",
+      "cam/L1.gbr": "d92521de265929af4de776abed3a0630c4266d3723a8ef9a093560ec78199cc4",
+      "cam/L2.gbr": "8ff497aa53021e36a40966165ee214d50554734f2ac427f00f9be532944b284e",
+      "cam/L3.gbr": "406a35f8e03a12e5f739d4d62def78d6d0600cd347c091980b67cfae30093ecc",
+      "cam/L4.gbr": "a2c69fb8c97a27968134373bd2602b476dc0e07652354dbf0161b52b4d68725d",
+      "cam/manifest.json": "97bd9a5fb3941866cff1c3ee4ec49701bd69eb8da96f3f06cd38229f41dddb1a",
+      "cam/Mask1.gbr": "1ba61d39265d03e3c6aeff2043a79e4be0aecfbbc6af01ccf35159f68ddcfa78",
+      "cam/Mask4.gbr": "2557e6f82df2c47a877af03ca4077e71233251c49fdcce4fdf9f574f32a0b0a0",
+      "cam/Outline.gbr": "6d590ffcc5b965b47214337fde518f500b443c1dd23b6b9c2dca3767a0aa1178",
+      "cam/Paste1.gbr": "5a2f592d7e1ee94e37d82671b257df419efb91878dac29505a9e497c1bbe7472",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "35d3dac49d6f4c8c8137fbe8d93ef6201b669ae8d16ea165391437e3fb97106b",
+      "cam/process.json": "3b99824a9cdb3ee6f3dc9d031d7fa2314946d9028d6f154cfdf5218da7115904",
+      "cam/PTH_L1-L4.drl": "b1130ccddd6fc78143e6f1b0fbb91b22dce7bc858e14b0c65d5fe096c9882b47"
+    },
+    "thermal": {
+      "status": "screened",
+      "nominal_k": 21.25233660998393,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 300,
+          "max_rise_k": 21.629641928276293,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 20.066600931993293,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 24,
+    "seconds": 2.607274999958463
+  },
+  "fitEdit": {
+    "revision": "7324243258543df6d5b9b3368a77cd9da1017a1b25cf2c6afabada53bd33e987",
+    "receipt_sha256": "e438050ba34e58122ff953405fbee2c65b8d8a38e859059b91e60ee5f36c5d9a",
+    "files": 25,
+    "bytes": 956111,
+    "start": 11,
+    "stop": 36,
+    "session": "C",
+    "engine": "mixed_capture",
+    "schema": "ReviewBranch/1",
+    "physical_revision": "9c129347dfb7ab820705811748ebae190fbc5bd898597bbd1398f12b493ad924",
+    "parts": 49,
+    "nets": 31,
+    "board": "6a3e9c5ea64369895d54570d078eb8687000168b1689915a2aa95e552bef2bf6",
+    "open": [],
+    "pages": 3,
+    "terminals": 183,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 401,
+    "vias": 82,
+    "size_um": [
+      84000,
+      54000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "can_external_termination_timing_and_emc",
+      "thermal_mesh_convergence_unverified"
+    ],
+    "hashes": {
+      "assembly.json": "f785dfe423e3e910deb77291a9b9cbb3aa030933f12b7704955c5b6c766e54e7",
+      "assembly.svg": "86ebeca229145922a51108ed0af4d4455466d11fd26d8e595945c1d7f9fe4a7c",
+      "design.json": "be3ca9b64de0a94a3ca2039133acfa3ad75eb0f55b0ef0684cb7ed085d716d5c",
+      "page-001.svg": "713e548814dd69af5a58c4e1f67cebd310fc12e68117a9d2e26e823ac1344bfb",
+      "page-002.svg": "be1b0066db7b83798d908153f3cb8260fa30e77c95c854431919f106578a4815",
+      "page-003.svg": "7dd636f6e0d76e803da3fa9991e2ed982905314da30237c64e8582943c69d986",
+      "receipt.json": "e438050ba34e58122ff953405fbee2c65b8d8a38e859059b91e60ee5f36c5d9a",
+      "request.json": "3372564b0a0dd7ca35913d68ecf6567fc12beba1cf02a0273f3a0316d9c71fac",
+      "review.json": "424ab11e1a31f7ecfd02598a7c67dff65795767468e41121f6229e9914f84c38",
+      "schematic.json": "cc89b3b40758d0474fb209d5bece610fc0a1f291bec8e576710fd6c6e3572954",
+      "source.json": "840fac78d1a4bde5ca8a169dd23ebfe06d08d1fe519965fccbc4705bba8ae933",
+      "cam/BOM.csv": "051cd68bb11e41de7bfc3ac9d40df223c503cc94369e0845a2c186c2ec042c13",
+      "cam/L1.gbr": "bc20595670f44bd125962c13c4fa1f75af73d91e52e7a2bdd833a651df174509",
+      "cam/L2.gbr": "4d46624b1cac0ee2b3ec4624d6a8249bd3a829b27acc197f9772946fda00973b",
+      "cam/L3.gbr": "010815e087d2e491b5bd03d25a7c63cff1a2f7ab9bb53ca02ef3e2bde3fa62f9",
+      "cam/L4.gbr": "885871663a1a81e8581117992ae35fb945ea943734de22cc16eed9a287431615",
+      "cam/manifest.json": "8a0b9c6b67eea168e4f25fbbd03c523726f62c6e9707246e98533f4636d048e3",
+      "cam/Mask1.gbr": "630089b97ef26d7604179d4c85637898a2cffd1d08b27cc5780d6337fbc8d735",
+      "cam/Mask4.gbr": "d8da23e3f1b60f3f1b7708015de87b9fcd7e186532d25c98b86683c52931bfd2",
+      "cam/Outline.gbr": "6d590ffcc5b965b47214337fde518f500b443c1dd23b6b9c2dca3767a0aa1178",
+      "cam/Paste1.gbr": "3051877c1c7332d59c54be6a63a6ae90ec37a28da401165d66f2684c429d6f36",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "648447761a8575d672a120058cc1eddf0ec7e1304bb629f78a52ae30b148a8e1",
+      "cam/process.json": "be9a439923a486b28479e92982a32a00c3af8428a54227b60e2f8524ba749aa3",
+      "cam/PTH_L1-L4.drl": "a97556361d0c1b78517b327592d37e45a9bd2395aaade00a3246dbbec8f7074a"
+    },
+    "thermal": {
+      "status": "screened",
+      "nominal_k": 21.284777244694812,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 300,
+          "max_rise_k": 21.662089212146803,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 20.094576771402885,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    },
+    "independent": {
+      "M09": "PASS",
+      "M10": "PASS",
+      "M11": "PASS",
+      "l2": "PASS",
+      "geometry": "PASS",
+      "cam": "PASS"
+    },
+    "rejected": 24
+  },
+  "fitUndo": {
+    "revision": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+    "receipt_sha256": "c7113540dca189872aaadb7ddd2f3f7cc5f523fa1eeeae4ad886f5a4416e2d8f",
+    "files": 25,
+    "bytes": 874564,
+    "start": 38,
+    "stop": 63,
+    "session": "C",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ade304b9a070ceafff530c87c6d81ef6e6894986794955897ae7041e82efaa0d",
+    "parts": 45,
+    "nets": 27,
+    "board": "a4252876c7c66b463e30b8308ae2aa17f1909e2d2bc9362a0e969e7f71669966",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 352,
+    "vias": 78,
+    "size_um": [
+      84000,
+      54000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_convergence_unverified"
+    ],
+    "hashes": {
+      "assembly.json": "94025c98daae98b28e8f542aae8a4af7c8da87270b973b9b79dd3cfba176cb28",
+      "assembly.svg": "4216a251d25c2e65bc63c67f7b151eecce974307aff56fa1d53dbe6c3c7982dd",
+      "design.json": "b766978f7ee1c827901bef512257b8faef7ade47e58c39ff48f1cafcc26912f6",
+      "page-001.svg": "a38824979fcfd6d082e9dd02afddab1d88cd746a237d1f397dd035f34933cdaf",
+      "page-002.svg": "4356ba5e8bd13e82421082af112b5bf1ea6c8affc86c616ab66bc770270ff726",
+      "page-003.svg": "9dcba3096239a5d33931e0e7f5dba5592307c2e6df7d5d15e842f16f07004ae4",
+      "receipt.json": "c7113540dca189872aaadb7ddd2f3f7cc5f523fa1eeeae4ad886f5a4416e2d8f",
+      "request.json": "5555223b9e5e262e7d5147e758615ba56f6efba3d4f7a15279e4b0bc9118861d",
+      "review.json": "42bd2cef886a7a3f0ed3358ca1585ef39a738f342e394bb9f0d1503c5c292b61",
+      "schematic.json": "1f72c902d7018fc9c1b779ee03fba5738c42f82ff65cfb83873eb9b052d44545",
+      "source.json": "a9677af3abe2520dc38fb4e79c49e1a0d60a5f35e37a99a629e5ff45dee26bae",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "ce32c300b7ff051598eb8026290c58eed7233942cb553edea40fe3db824217a2",
+      "cam/L2.gbr": "76e731ac839c0bf56bd702a9cd65129a97303bf05d674579ff759d944dd7764e",
+      "cam/L3.gbr": "436574931c88e52f360109f500aab29d99959b0bdb5e59951439f3c5b25f36c8",
+      "cam/L4.gbr": "0892262b76d45738753c6edb7470c3b07051b83e92e240c6c18d87648f272d8b",
+      "cam/manifest.json": "5cf7b0f2635654d2b7e22350251246f41b047faee522281e007f5d2d41b1c3c2",
+      "cam/Mask1.gbr": "d3b9835d91160a436429b11d79e68c9e22ecce3d9974ccc2f4ac2b027a0fea4d",
+      "cam/Mask4.gbr": "afc6108992425f170c1ac8a8b00174f1c2491f056f800a876ce9c3e132926a0e",
+      "cam/Outline.gbr": "6d590ffcc5b965b47214337fde518f500b443c1dd23b6b9c2dca3767a0aa1178",
+      "cam/Paste1.gbr": "0e247756b126f071faa8b21e5af9e80117debff8fd74da4de120f59b49568153",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "8b42c44da9ace7d5801320172be1c62c356ff597050823c36a5f6759ad427dde",
+      "cam/process.json": "9ec8bbe0d84d86172d57edb9020525468334e42399f02be3123a5e1d41cebdb1",
+      "cam/PTH_L1-L4.drl": "d530bdfe19694cd1cd46d1a52c05c1ac607fb6cf6a352cc9404ae35ac5eaed1c"
+    },
+    "thermal": {
+      "status": "screened",
+      "nominal_k": 9.262323151709243,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 300,
+          "max_rise_k": 9.482622353043407,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 8.760125128362855,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "fourEdit": {
+    "revision": "3b056e675498dd55d6d465fd032fda5536ee6a2c137459eb138f4013b852e22b",
+    "receipt_sha256": "285198efec0f2f53a665931814b3e26833be1ae76cc268ab721ac7cd13ef9813",
+    "files": 25,
+    "bytes": 827955,
+    "start": 53,
+    "stop": 78,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewBranch/1",
+    "physical_revision": "ff25d469dfb6b18ad66d95d4da4e29b64d558e68d0f2fd2b23462dfeb7ae4de0",
+    "parts": 45,
+    "nets": 27,
+    "board": "43c9145d8b9e800ba771bcbbe6c723c307ec1a47e89690ae097ae4f9880013e3",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 338,
+    "vias": 81,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_sensitivity_unknown"
+    ],
+    "hashes": {
+      "assembly.json": "19548a687af19f358f6d6e20ea9b5ba290e5cde75233e60612075535c2465c40",
+      "assembly.svg": "05209b76676e7d91d0156b8a11289c26980110e4b62af81006dd7547859977ed",
+      "design.json": "98b314500bd78c4601b8a204749a94108be84313cd7c924950db1e1c7df4c2f1",
+      "page-001.svg": "d7b12fb27e2b4abbe4bac332e00389cb12cea752eb90c9290e6d60e6cf9fb24f",
+      "page-002.svg": "9ce3d13ddedd7fa437408372c8150f0c76cf82f454ac6e4142611735657a6690",
+      "page-003.svg": "36b6000cd45babe8294fb24bf3b539087f3690e06cb43494e06ebbdcffe73a08",
+      "receipt.json": "285198efec0f2f53a665931814b3e26833be1ae76cc268ab721ac7cd13ef9813",
+      "request.json": "9ee6a0b9a8892751974951d8c103fa501051ec3db6cf951421405d56d994d80f",
+      "review.json": "945e8619149b6c99e0ce046675bc7b39b7c3108f0d286de2ecdfe55fe7b3e50c",
+      "schematic.json": "241a102a90c9b4d678acf731672a14ce79888e4184d1f792d34025704f13ef4b",
+      "source.json": "0637fac65f96f06af6002b6f04ec89c6504dfa2fc2666283dc3d9f6e173e6a03",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "007cdd825e9419700af81842ffc2e8022d7e5dee15f2fc6a9ad68dcd74433e3f",
+      "cam/L2.gbr": "4859ff848ad0151984a43ef38600f6a8ef751cd7856fcac645a9f6990ecb8147",
+      "cam/L3.gbr": "85e0c4414ef25425df7a936fdedf703ece718086a8685f1e6f1ffcb079d18b42",
+      "cam/L4.gbr": "c6ccde4e959b913b417c9a74bc9cdbb7b72fe37621392a202ff4c5b2935b109a",
+      "cam/manifest.json": "db614f02a5dbb04b8cd1c373747e995538feafdbda9112515a3388143244a48c",
+      "cam/Mask1.gbr": "d7b10cd548f491c5a8d74dd604237f401d0fc591a6de86a427b68737fb4354f7",
+      "cam/Mask4.gbr": "87565d3184aea28ed6ab5c34a689e09f0a35fa4c72c3dbe1c3c894344b957189",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "1a70827437509dec795716247233bd7807d0dea1d7d1d708b13793774761324a",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "d387875eb2554fd5bd39fe763333821f8184c2b83407cda22f2446a5501255e1",
+      "cam/process.json": "8b0e5909c3f2f67742365595d84e74b1f0c7a0bed5343d37204547d578e9d8ce",
+      "cam/PTH_L1-L4.drl": "ea53f9ffe66d4831f53e6781dadddbf19203337d1af02beeaef39a4b5efabfc5"
+    },
+    "thermal": {
+      "status": "UNKNOWN",
+      "nominal_k": 8.66523896952238,
+      "case": 3,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 400,
+          "max_rise_k": 9.086738483132665,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "initial": {
+    "revision": "de82791886561d7f530d1b1ff0dabb93df2da57ca38f72af67c27c23f64c92aa",
+    "receipt_sha256": "25c3332db6d67c2e3ddff77881f3317e413e6a92d62018c8e8dea52dca156c6e",
+    "files": 23,
+    "bytes": 903563,
+    "start": 8,
+    "stop": 51,
+    "session": "E2",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "de82791886561d7f530d1b1ff0dabb93df2da57ca38f72af67c27c23f64c92aa",
+    "parts": 45,
+    "nets": 27,
+    "board": "4bf831e3f5b65e2ec3dd90284dad1b980c91d0c7fadbe974bb17439a62976019",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 12,
+    "segments": 517,
+    "vias": 68,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_limit_exceeded"
+    ],
+    "hashes": {
+      "assembly.json": "7602a25b1debfb57adf057bc714a46c5d3a1d6f007d84d8ee092844d6554dae6",
+      "assembly.svg": "b6a71982a54bf418211ea0cdbc4bbc199b894ae9d8323bd0957e296d6620d669",
+      "design.json": "44e3579dced6ac9acf760fa464311665ad33ca906f2cb6068dfcca6c89a5d9ac",
+      "page-001.svg": "7a739d7304cf23fd993c73ff18e9532781e824de309138fbc121af6e8435015c",
+      "page-002.svg": "414e68bb5c33563dfdb866a1f5f75371bf1058a986fc4339e313f56e33bc1841",
+      "page-003.svg": "ea4f90df9814975f85862f3c7b22dc71ee1d4c9d2f4fe7889b309415a57ff9ab",
+      "receipt.json": "25c3332db6d67c2e3ddff77881f3317e413e6a92d62018c8e8dea52dca156c6e",
+      "request.json": "f5491cc54013e7242634584dd058a034f64c5ab004e7762b83cdcdd20e62cf62",
+      "review.json": "08c82b067bdb76a3500461b167a6990b91e0bf1a59fc310e5d7e1535337d98f1",
+      "schematic.json": "ce28299b2aa7accf825cfb3c664d9568c5f598cb4dcfd5a16c99dafa42532f7a",
+      "source.json": "38c0f411bdfe3156e11236840cc87fc44c77fe81260748ce381079ea110b0144",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "4b5a0e7f9e522c0652d66c494894466e138b71c5635de59789ccb96ae2bc83bd",
+      "cam/L2.gbr": "dd8213617beab8bfe3266ebc518e71bfd881acbcfb35e719862c81ef0816fe36",
+      "cam/manifest.json": "2f29dfd6eedb4035f0b950b9da7a532b6b4261109adf10053e7b2a8cec6e6f7e",
+      "cam/Mask1.gbr": "2ec63406829ccd04c038b30df14279aa8f5ff5aabedc6ebe8b386a2acbcc994f",
+      "cam/Mask2.gbr": "16e5f8acaee980aa16fef3ea1743c2bc370c3eb3ce55b0ae110fb2cbc4454875",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "77410ceecd834bf836e1f5a6982f50d78dbaa77a2f786ec35a9daa218424d67b",
+      "cam/Paste2.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "989690d08964e6523a22eb941224b38b8269f9409cbaeca8bc6c7a63b0a24c82",
+      "cam/process.json": "aacdf0d95d88309c839685486b7cde3acb51aa18cbb61453a4730d0985847ce2",
+      "cam/PTH_L1-L2.drl": "4da1563bfc55c17fdec03e87cd4b4c2677d573c03b16659cd86b69394bdc135f"
+    },
+    "thermal": {
+      "status": "FAIL",
+      "nominal_k": 29.289614715365616,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 250,
+          "max_rise_k": 31.66454889027656,
+          "converged": true,
+          "ok": false
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 28.722532518356957,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 200,
+          "max_rise_k": 36.897782922883586,
+          "converged": true,
+          "ok": false
+        }
+      ]
+    },
+    "rejected_by": "E_COMMON"
+  },
+  "restore35": {
+    "revision": "ce6854200eb015ea17d92a47b589035387c74cde66a3b04022c4be0f75f59cbf",
+    "receipt_sha256": "2440b48ddb93d696b66bf3ad2619134800f7031255e0b75f04afe5ad02975183",
+    "files": 23,
+    "bytes": 903843,
+    "start": 80,
+    "stop": 103,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ce6854200eb015ea17d92a47b589035387c74cde66a3b04022c4be0f75f59cbf",
+    "parts": 45,
+    "nets": 27,
+    "board": "4bf831e3f5b65e2ec3dd90284dad1b980c91d0c7fadbe974bb17439a62976019",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 12,
+    "segments": 517,
+    "vias": 68,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_limit_exceeded"
+    ],
+    "hashes": {
+      "assembly.json": "7602a25b1debfb57adf057bc714a46c5d3a1d6f007d84d8ee092844d6554dae6",
+      "assembly.svg": "b6a71982a54bf418211ea0cdbc4bbc199b894ae9d8323bd0957e296d6620d669",
+      "design.json": "a9f51fa7aaf76c9053cefd25ee600e6b9da23536068b55f812073317f53ecaa3",
+      "page-001.svg": "7a739d7304cf23fd993c73ff18e9532781e824de309138fbc121af6e8435015c",
+      "page-002.svg": "414e68bb5c33563dfdb866a1f5f75371bf1058a986fc4339e313f56e33bc1841",
+      "page-003.svg": "ea4f90df9814975f85862f3c7b22dc71ee1d4c9d2f4fe7889b309415a57ff9ab",
+      "receipt.json": "2440b48ddb93d696b66bf3ad2619134800f7031255e0b75f04afe5ad02975183",
+      "request.json": "f5491cc54013e7242634584dd058a034f64c5ab004e7762b83cdcdd20e62cf62",
+      "review.json": "08c82b067bdb76a3500461b167a6990b91e0bf1a59fc310e5d7e1535337d98f1",
+      "schematic.json": "ce28299b2aa7accf825cfb3c664d9568c5f598cb4dcfd5a16c99dafa42532f7a",
+      "source.json": "e4907892158bfa06083afe0a8b162b20daf4f24d092ab54c58205da91c267545",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "4b5a0e7f9e522c0652d66c494894466e138b71c5635de59789ccb96ae2bc83bd",
+      "cam/L2.gbr": "dd8213617beab8bfe3266ebc518e71bfd881acbcfb35e719862c81ef0816fe36",
+      "cam/manifest.json": "2f29dfd6eedb4035f0b950b9da7a532b6b4261109adf10053e7b2a8cec6e6f7e",
+      "cam/Mask1.gbr": "2ec63406829ccd04c038b30df14279aa8f5ff5aabedc6ebe8b386a2acbcc994f",
+      "cam/Mask2.gbr": "16e5f8acaee980aa16fef3ea1743c2bc370c3eb3ce55b0ae110fb2cbc4454875",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "77410ceecd834bf836e1f5a6982f50d78dbaa77a2f786ec35a9daa218424d67b",
+      "cam/Paste2.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "989690d08964e6523a22eb941224b38b8269f9409cbaeca8bc6c7a63b0a24c82",
+      "cam/process.json": "aacdf0d95d88309c839685486b7cde3acb51aa18cbb61453a4730d0985847ce2",
+      "cam/PTH_L1-L2.drl": "4da1563bfc55c17fdec03e87cd4b4c2677d573c03b16659cd86b69394bdc135f"
+    },
+    "thermal": {
+      "status": "FAIL",
+      "nominal_k": 29.289614715365616,
+      "case": 2,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 250,
+          "max_rise_k": 31.66454889027656,
+          "converged": true,
+          "ok": false
+        },
+        {
+          "pitch_um": 400,
+          "max_rise_k": 28.722532518356957,
+          "converged": true,
+          "ok": true
+        },
+        {
+          "pitch_um": 200,
+          "max_rise_k": 36.897782922883586,
+          "converged": true,
+          "ok": false
+        }
+      ]
+    }
+  },
+  "restore4": {
+    "revision": "ff25d469dfb6b18ad66d95d4da4e29b64d558e68d0f2fd2b23462dfeb7ae4de0",
+    "receipt_sha256": "d118dbc7eb229b8f1cef2dd48691ff69816c4335f7e7e6c9621c2ee0490a68ee",
+    "files": 25,
+    "bytes": 827492,
+    "start": 136,
+    "stop": 161,
+    "session": "E3",
+    "engine": "mixed_capture",
+    "schema": "ReviewPackage/1",
+    "physical_revision": "ff25d469dfb6b18ad66d95d4da4e29b64d558e68d0f2fd2b23462dfeb7ae4de0",
+    "parts": 45,
+    "nets": 27,
+    "board": "43c9145d8b9e800ba771bcbbe6c723c307ec1a47e89690ae097ae4f9880013e3",
+    "open": [],
+    "pages": 3,
+    "terminals": 167,
+    "sheet_held": true,
+    "cam_files": 14,
+    "segments": 338,
+    "vias": 81,
+    "size_um": [
+      86000,
+      56000
+    ],
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "evidence_gaps": [
+      "host_levels_and_drive",
+      "reference_bias_and_capacitance",
+      "adc_kickback_and_noise",
+      "timing_and_startup",
+      "assembly_and_physical_tests",
+      "thermal_mesh_sensitivity_unknown"
+    ],
+    "hashes": {
+      "assembly.json": "19548a687af19f358f6d6e20ea9b5ba290e5cde75233e60612075535c2465c40",
+      "assembly.svg": "05209b76676e7d91d0156b8a11289c26980110e4b62af81006dd7547859977ed",
+      "design.json": "98b314500bd78c4601b8a204749a94108be84313cd7c924950db1e1c7df4c2f1",
+      "page-001.svg": "d7b12fb27e2b4abbe4bac332e00389cb12cea752eb90c9290e6d60e6cf9fb24f",
+      "page-002.svg": "9ce3d13ddedd7fa437408372c8150f0c76cf82f454ac6e4142611735657a6690",
+      "page-003.svg": "36b6000cd45babe8294fb24bf3b539087f3690e06cb43494e06ebbdcffe73a08",
+      "receipt.json": "d118dbc7eb229b8f1cef2dd48691ff69816c4335f7e7e6c9621c2ee0490a68ee",
+      "request.json": "9ee6a0b9a8892751974951d8c103fa501051ec3db6cf951421405d56d994d80f",
+      "review.json": "945e8619149b6c99e0ce046675bc7b39b7c3108f0d286de2ecdfe55fe7b3e50c",
+      "schematic.json": "241a102a90c9b4d678acf731672a14ce79888e4184d1f792d34025704f13ef4b",
+      "source.json": "0637fac65f96f06af6002b6f04ec89c6504dfa2fc2666283dc3d9f6e173e6a03",
+      "cam/BOM.csv": "34e7e1c4359e96612ad1b89d198f8a2bd2f0c0d296b0d65c145e743e642b2467",
+      "cam/L1.gbr": "007cdd825e9419700af81842ffc2e8022d7e5dee15f2fc6a9ad68dcd74433e3f",
+      "cam/L2.gbr": "4859ff848ad0151984a43ef38600f6a8ef751cd7856fcac645a9f6990ecb8147",
+      "cam/L3.gbr": "85e0c4414ef25425df7a936fdedf703ece718086a8685f1e6f1ffcb079d18b42",
+      "cam/L4.gbr": "c6ccde4e959b913b417c9a74bc9cdbb7b72fe37621392a202ff4c5b2935b109a",
+      "cam/manifest.json": "db614f02a5dbb04b8cd1c373747e995538feafdbda9112515a3388143244a48c",
+      "cam/Mask1.gbr": "d7b10cd548f491c5a8d74dd604237f401d0fc591a6de86a427b68737fb4354f7",
+      "cam/Mask4.gbr": "87565d3184aea28ed6ab5c34a689e09f0a35fa4c72c3dbe1c3c894344b957189",
+      "cam/Outline.gbr": "a809ad51e4994dd6b7f3d7b6657d29188a69b404c041877765eb9944dc5de838",
+      "cam/Paste1.gbr": "1a70827437509dec795716247233bd7807d0dea1d7d1d708b13793774761324a",
+      "cam/Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+      "cam/placement.csv": "d387875eb2554fd5bd39fe763333821f8184c2b83407cda22f2446a5501255e1",
+      "cam/process.json": "8b0e5909c3f2f67742365595d84e74b1f0c7a0bed5343d37204547d578e9d8ce",
+      "cam/PTH_L1-L4.drl": "ea53f9ffe66d4831f53e6781dadddbf19203337d1af02beeaef39a4b5efabfc5"
+    },
+    "thermal": {
+      "status": "UNKNOWN",
+      "nominal_k": 8.66523896952238,
+      "case": 3,
+      "measurements": false,
+      "rows": [
+        {
+          "pitch_um": 400,
+          "max_rise_k": 9.086738483132665,
+          "converged": true,
+          "ok": true
+        }
+      ]
+    }
+  }
+}

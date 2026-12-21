@@ -152,6 +152,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         )?;
     }
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "module_catalog" {
+        require(out.is_none(), "read-only module catalog")?;
+        return brief::modules::catalog::query(q);
+    }
     if op == "rmii_port" {
         require(out.is_none(), "use fabrication_review for RMII CAM")?;
         return ether::phy::run(q);

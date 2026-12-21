@@ -22,6 +22,33 @@ fn accepts(v: &str, req: &str) -> Res<bool> {
 fn field(v: &V, k: &str) -> Res<String> {
     ident(s(&v[k]))
 }
+/// Enumerate identities only. Details and builds both use library() below.
+pub fn versions() -> Res<Map<String, Vec<String>>> {
+    let mut index = Map::new();
+    for entry in fs::read_dir(catalog::root()?.join("modules")).map_err(err)? {
+        let dir = entry.map_err(err)?;
+        if !dir.file_type().map_err(err)?.is_dir() {
+            continue;
+        }
+        let id = ident(&dir.file_name().to_string_lossy())?;
+        let mut versions = Vec::new();
+        for file in fs::read_dir(dir.path()).map_err(err)? {
+            let path = file.map_err(err)?.path();
+            if path.extension().is_some_and(|e| e == "json") {
+                let name = path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .ok_or("E_MODULE file")?;
+                versions.push((ver(name)?, name.to_owned()));
+            }
+        }
+        if !versions.is_empty() {
+            versions.sort();
+            index.insert(id, versions.into_iter().map(|(_, s)| s).collect());
+        }
+    }
+    Ok(index)
+}
 pub fn library(id: &str, req: &str) -> Res<V> {
     let dir = catalog::root()?.join("modules").join(ident(id)?);
     let mut files = vec![];

@@ -1,0 +1,1760 @@
+[
+  {
+    "id": 3,
+    "kind": "search",
+    "op": "catalog_summary",
+    "params": {
+      "name": "catalog_summary",
+      "arguments": {
+        "view": "identity"
+      }
+    },
+    "seconds": 0.004133399983402342,
+    "error": false,
+    "request": {
+      "bytes": 115,
+      "tokens": 32,
+      "sha256": "158d57926e674c39a173d64ee652e0e5fa9419229fd5e7c1e6c9958ca0275b58"
+    },
+    "reply": {
+      "bytes": 405,
+      "tokens": 159,
+      "sha256": "3d38f0b965522a5bb2f0a640801324a31660c7fd3a7b0ba18f1db72451f61a55"
+    },
+    "input": {
+      "bytes": 58,
+      "tokens": 12,
+      "sha256": "4efaa19a072a2bbb9e1a3d51c912761ed07c611c1b8cef6f9c9d82ba87704aa2"
+    },
+    "output": {
+      "bytes": 129,
+      "tokens": 54,
+      "sha256": "f2fc2c3eab43df10d6ba24549c522527c3f0a4e0d0f899ac0aab5369e633e298"
+    },
+    "result": {
+      "index": {
+        "file": "atlas-1797819167875877500.sqlite",
+        "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "kind": "search",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "@MCU",
+        "peer": "@ADC",
+        "path": "direct",
+        "witness": "same_group",
+        "min_coverage": 80,
+        "min_compared": 60,
+        "peer_filter": {
+          "adc_bus": "SPI",
+          "min_bits": 12
+        },
+        "group_by": "wiring",
+        "limit": 3,
+        "examples": 1
+      }
+    },
+    "seconds": 0.14476370002375916,
+    "error": false,
+    "request": {
+      "bytes": 290,
+      "tokens": 88,
+      "sha256": "e744a1e729139953c8b195a5bf5223368c9412ef32e8dbad29ee16bc71c4bd12"
+    },
+    "reply": {
+      "bytes": 17595,
+      "tokens": 6047,
+      "sha256": "5edfc15b5e80747515eab256fc8c336c79d2ebcd23cfef9ec534f7ca044fc831"
+    },
+    "input": {
+      "bytes": 233,
+      "tokens": 68,
+      "sha256": "b85d22b162b39768ee4045aa7a0ef0ea21d58612a97a20e869075bfc8755e633"
+    },
+    "output": {
+      "bytes": 6620,
+      "tokens": 2371,
+      "sha256": "8c0b23e694fe2620e350e4ff9164c6c0bcd3e65c2b7413fd6151e7035bed70e8"
+    },
+    "witness": {
+      "total": 14,
+      "projects": 14,
+      "next_offset": 3,
+      "partial": false
+    }
+  },
+  {
+    "id": 5,
+    "kind": "search",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "STM32",
+        "peer": "@ADC",
+        "path": "direct",
+        "witness": "same_group",
+        "min_coverage": 80,
+        "min_compared": 60,
+        "peer_filter": {
+          "adc_bus": "SPI",
+          "min_bits": 12
+        },
+        "group_by": "wiring",
+        "limit": 5,
+        "examples": 1
+      }
+    },
+    "seconds": 0.1846584000159055,
+    "error": false,
+    "request": {
+      "bytes": 291,
+      "tokens": 87,
+      "sha256": "1a87f37f1ed7196fce211660ae062d2de598d215b114bbe2373c9a2772559d4b"
+    },
+    "reply": {
+      "bytes": 19209,
+      "tokens": 6510,
+      "sha256": "c1833524b8f38ef91d1b5a0d30143cf6cfc129f68bf54f7b35d41d76ca1d48b7"
+    },
+    "input": {
+      "bytes": 234,
+      "tokens": 67,
+      "sha256": "9940e8ec2f93f4aaf7ae83c9d343063ea81c2a6be89b14c312123baf7f4179f5"
+    },
+    "output": {
+      "bytes": 7340,
+      "tokens": 2626,
+      "sha256": "681fa67c34dfbd0e2889ed04cf2dc800356ae25527b14b3ecebc356065747e85"
+    },
+    "witness": {
+      "total": 4,
+      "projects": 4,
+      "next_offset": null,
+      "partial": false
+    }
+  },
+  {
+    "id": 6,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "238b239f63d8731841a3f39f",
+        "ref": "U11",
+        "targets": [
+          "U20"
+        ],
+        "path": "either",
+        "review": true
+      }
+    },
+    "seconds": 0.050280600029509515,
+    "error": false,
+    "request": {
+      "bytes": 189,
+      "tokens": 65,
+      "sha256": "38f3bf1fb89b5a26283f5d1eac274bb88e98bc09eb6f32976269805a25f7b8da"
+    },
+    "reply": {
+      "bytes": 16483,
+      "tokens": 5405,
+      "sha256": "26f3f2dcd26b0ff76fcc786d5c2740b5132139298766f2d4e77badfd89ad5a49"
+    },
+    "input": {
+      "bytes": 132,
+      "tokens": 45,
+      "sha256": "7601deda890afc60ee46233ed5e90b3f86e8c0474ab467732c540ef5a4a7c5f1"
+    },
+    "output": {
+      "bytes": 5916,
+      "tokens": 1950,
+      "sha256": "07136571eff69169cd25aa1cce8142f0c534ffac885d10d68835bb9c1c55bd9e"
+    },
+    "witness": {
+      "source": {
+        "id": "238b239f63d8731841a3f39f",
+        "revision": "06af9ce624a38d983aa0003b914648917022a42e",
+        "path": "hardware/Explorer.kicad_pcb",
+        "url": "https://github.com/anyshake/explorer/blob/06af9ce624a38d983aa0003b914648917022a42e/hardware/Explorer.kicad_pcb",
+        "sha256": "aecc4b6f223f8fa1b4a2ed250143d44d2fd4fa50baac64b6525328ded9453721",
+        "git_blob": "46eb6eb29a9985a9279dc2f153879be82bb48803",
+        "fetched": "2026-12-20T15:51:08+00:00",
+        "checked": 1,
+        "repo": "anyshake/explorer"
+      },
+      "sheet": {
+        "id": "e30f9126fe735bfac738ccb3",
+        "revision": "06af9ce624a38d983aa0003b914648917022a42e",
+        "path": "hardware/Explorer.kicad_sch",
+        "url": "https://github.com/anyshake/explorer/blob/06af9ce624a38d983aa0003b914648917022a42e/hardware/Explorer.kicad_sch",
+        "sha256": "8655b6ce824c81405b2a23abe0cedca2eed198e3120d861e3a37bda73545edfe",
+        "git_blob": "141e920ccc5214f5072e4af97aad6fd6b28710ed",
+        "fetched": "2026-12-20T15:59:15+00:00",
+        "checked": 1,
+        "repo": "anyshake/explorer",
+        "hierarchy": {
+          "status": "expanded",
+          "digest": "5217c885d027ea9a3ce886466f6786846bccd3226c53cfc5d88aa77834fecc1b",
+          "files": 4,
+          "instances": 4,
+          "ports": 29
+        }
+      },
+      "parts": [
+        {
+          "component": 167,
+          "mount": "package",
+          "ref": "U11",
+          "value": "STM32F103C8Tx",
+          "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+        },
+        {
+          "component": 139,
+          "mount": "package",
+          "ref": "U20",
+          "value": "ADS1262IPWR",
+          "footprint": "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
+        }
+      ],
+      "paths": [
+        {
+          "pad": "32",
+          "net": "/MCU Controller/ADC_DRDY",
+          "target": 139,
+          "target_pad": "14",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/ADC_DRDY"
+          }
+        },
+        {
+          "pad": "11",
+          "net": "/MCU Controller/ADC_RESET",
+          "target": 139,
+          "target_pad": "20",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/ADC_RESET"
+          }
+        },
+        {
+          "pad": "33",
+          "net": "/MCU Controller/ADC_START",
+          "target": 139,
+          "target_pad": "9",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/ADC_START"
+          }
+        },
+        {
+          "pad": "14",
+          "net": "/MCU Controller/MCU_CSEL",
+          "target": 139,
+          "target_pad": "10",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/MCU_CSEL"
+          }
+        },
+        {
+          "pad": "16",
+          "net": "/MCU Controller/MCU_MISO",
+          "target": 139,
+          "target_pad": "13",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/MCU_MISO"
+          }
+        },
+        {
+          "pad": "17",
+          "net": "/MCU Controller/MCU_MOSI",
+          "target": 139,
+          "target_pad": "12",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/MCU_MOSI"
+          }
+        },
+        {
+          "pad": "15",
+          "net": "/MCU Controller/MCU_SCLK",
+          "target": 139,
+          "target_pad": "11",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "@3/MCU_SCLK"
+          }
+        }
+      ],
+      "checks": {
+        "same_group": 7
+      },
+      "warnings": [
+        "repeated_designators"
+      ],
+      "partial": false
+    }
+  },
+  {
+    "id": 7,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "172e0098f6085f167d458bb6",
+        "ref": "U200",
+        "targets": [
+          "U303"
+        ],
+        "path": "either",
+        "review": true
+      }
+    },
+    "seconds": 0.016833300003781915,
+    "error": false,
+    "request": {
+      "bytes": 191,
+      "tokens": 64,
+      "sha256": "6bc5951794128762c793a762d341a63575179048fb243fcaa1cac0f0b84fbf33"
+    },
+    "reply": {
+      "bytes": 14328,
+      "tokens": 4817,
+      "sha256": "da1c5ae9fe0c69c33e7c076ea81c2c0eaf1732eb8b0fb98878c3bdf5097c7d4b"
+    },
+    "input": {
+      "bytes": 134,
+      "tokens": 44,
+      "sha256": "7132be68717d00db2d7914e441b5e541e5e43f9bb6c1430f77080bd971301240"
+    },
+    "output": {
+      "bytes": 5153,
+      "tokens": 1761,
+      "sha256": "f7de0e2b865fbf39e953d5409cce54e1f776b03c8793585b031963309014ee9a"
+    },
+    "witness": {
+      "source": {
+        "id": "172e0098f6085f167d458bb6",
+        "revision": "11229e047ffc60937f12267d1a32b7ef93e1a837",
+        "path": "Nemesis-MixSigPCB.kicad_pcb",
+        "url": "https://github.com/JacobParent7/Mixed-Signal-STM32-Dev-Board/blob/11229e047ffc60937f12267d1a32b7ef93e1a837/Nemesis-MixSigPCB.kicad_pcb",
+        "sha256": "d3818c2e4cd251ba73f7e9291bc6684c8fa3b62d862af41bdb17bc6ac461e008",
+        "git_blob": "3ddb03721b63107adcbd63886813f09ea5d55e97",
+        "fetched": "2026-12-20T19:25:14+00:00",
+        "checked": 1,
+        "repo": "JacobParent7/Mixed-Signal-STM32-Dev-Board"
+      },
+      "sheet": {
+        "id": "b1ba5244a7d4ecfd09c4e263",
+        "revision": "11229e047ffc60937f12267d1a32b7ef93e1a837",
+        "path": "Nemesis-MixSigPCB.kicad_sch",
+        "url": "https://github.com/JacobParent7/Mixed-Signal-STM32-Dev-Board/blob/11229e047ffc60937f12267d1a32b7ef93e1a837/Nemesis-MixSigPCB.kicad_sch",
+        "sha256": "3aa1fb9d6bdb01bafd68f9fc6f2de830593bf780c8881a8acc04acb1b32dc643",
+        "git_blob": "113d1f5c5042ecb3f9a086d7037965e19e65eddf",
+        "fetched": "2026-12-20T19:46:10+00:00",
+        "checked": 1,
+        "repo": "JacobParent7/Mixed-Signal-STM32-Dev-Board",
+        "hierarchy": {
+          "status": "expanded",
+          "digest": "45a892b6931f0ad13fc3a531b6b1410ea6980883039d6dedc206203b2d4a4a17",
+          "files": 5,
+          "instances": 5,
+          "ports": 0
+        }
+      },
+      "parts": [
+        {
+          "component": 49,
+          "mount": "package",
+          "ref": "U200",
+          "value": "STM32F103CBT6",
+          "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+          "mpn": "STM32F103CBT6"
+        },
+        {
+          "component": 57,
+          "mount": "package",
+          "ref": "U303",
+          "value": "ADC141S626CIMM_NOPB",
+          "footprint": "MixedSignalBoardParts:SOIC-10"
+        },
+        {
+          "component": 87,
+          "mount": "unknown",
+          "ref": "R309",
+          "value": "0R",
+          "footprint": "Resistor_SMD:R_0402_1005Metric"
+        }
+      ],
+      "paths": [
+        {
+          "pad": "16",
+          "net": "SPI1_MISO",
+          "target": 57,
+          "target_pad": "7",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "SPI1_MISO"
+          }
+        },
+        {
+          "pad": "14",
+          "net": "SPI1_NSS",
+          "target": 57,
+          "target_pad": "6",
+          "check": {
+            "status": "same_group",
+            "sheet_net": "SPI1_NSS"
+          }
+        },
+        {
+          "pad": "15",
+          "net": "SPI1_SCK",
+          "target": 57,
+          "target_pad": "8",
+          "check": {
+            "status": "same_group",
+            "sections": [
+              {
+                "status": "same_group",
+                "sheet_net": "SPI1_SCK"
+              },
+              {
+                "status": "same_group",
+                "sheet_net": "@3/ADC_SCLK"
+              }
+            ]
+          },
+          "peer_net": "/ADC/ADC_SCLK",
+          "via": {
+            "component": 87,
+            "in_pad": "1",
+            "out_pad": "2",
+            "kind_hint": "resistor"
+          }
+        }
+      ],
+      "checks": {
+        "same_group": 3
+      },
+      "warnings": [],
+      "partial": false
+    }
+  },
+  {
+    "id": 8,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "172e0098f6085f167d458bb6",
+        "ref": "U200",
+        "view": "module",
+        "pins": [
+          "14",
+          "15",
+          "16"
+        ],
+        "boundary": true
+      }
+    },
+    "seconds": 0.03395380004076287,
+    "error": false,
+    "request": {
+      "bytes": 198,
+      "tokens": 67,
+      "sha256": "5262efe3552007934e23ffd78aa4164b13140db9f88702fba3c037989ff9491f"
+    },
+    "reply": {
+      "bytes": 3525,
+      "tokens": 1221,
+      "sha256": "c1bd4129fdc4de30e14587c19e62df55e436d8190da767175c31b126e9ab3b86"
+    },
+    "input": {
+      "bytes": 141,
+      "tokens": 47,
+      "sha256": "b201e4b569f18fdfe18d0b51635b785361b2c0d2334d75afbc045984a44f0c5f"
+    },
+    "output": {
+      "bytes": 1313,
+      "tokens": 447,
+      "sha256": "e3b64f232f66430b69493416762ff1d58b2ddcb60525559745bb0a80a5b409b4"
+    },
+    "result": {
+      "source": {
+        "repo": "JacobParent7/Mixed-Signal-STM32-Dev-Board",
+        "revision": "11229e047ffc60937f12267d1a32b7ef93e1a837",
+        "id": "172e0098f6085f167d458bb6",
+        "sheet": "b1ba5244a7d4ecfd09c4e263",
+        "coverage_pct": 91,
+        "license_signal": "unknown"
+      },
+      "part": {
+        "ref": "U200",
+        "value": "STM32F103CBT6",
+        "mpn": "STM32F103CBT6",
+        "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+        "index": 49,
+        "bom": "none"
+      },
+      "ports": {
+        "14": {
+          "net": "SPI1_NSS",
+          "witness": "same_group",
+          "pin": "PA4"
+        },
+        "15": {
+          "net": "SPI1_SCK",
+          "witness": "same_group",
+          "pin": "PA5"
+        },
+        "16": {
+          "net": "SPI1_MISO",
+          "witness": "same_group",
+          "pin": "PA6"
+        }
+      },
+      "branches": [],
+      "branch_count": 0,
+      "partial": false,
+      "observed": {
+        "layers": 4,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6062,
+          "outer_min_um": 35,
+          "inner_min_um": 15.2,
+          "stack_um": 1606.2,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.261,
+          0.5
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [
+          {
+            "ref": "R309",
+            "value": "0R",
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "index": 87,
+            "bom": "none",
+            "ohm": "0",
+            "centers_mm": 15.809,
+            "pads": {
+              "1": "SPI1_SCK",
+              "2": "/ADC/ADC_SCLK"
+            },
+            "witness": "same_group",
+            "external_net": "/ADC/ADC_SCLK",
+            "from_pins": [
+              "15"
+            ]
+          }
+        ],
+        "total": 1,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 9,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "238b239f63d8731841a3f39f",
+        "ref": "U11",
+        "view": "module",
+        "pins": [
+          "14",
+          "15",
+          "16",
+          "17"
+        ],
+        "boundary": true
+      }
+    },
+    "seconds": 0.012984199973288924,
+    "error": false,
+    "request": {
+      "bytes": 202,
+      "tokens": 70,
+      "sha256": "0dfeb0bc69de6ab5332f3d247646ec30457d411a273c6b15716a5a852900628c"
+    },
+    "reply": {
+      "bytes": 2950,
+      "tokens": 1009,
+      "sha256": "122ed104ca417d9ef50b9718a807d5f3dcc0da1c8f1ece81723c7c0975c9665f"
+    },
+    "input": {
+      "bytes": 145,
+      "tokens": 50,
+      "sha256": "cc488d5e66109436fe59389426fc6fd56329306c352f927792fa44735ec6d56e"
+    },
+    "output": {
+      "bytes": 1133,
+      "tokens": 371,
+      "sha256": "20f870dc53dda5af8045b20fc24b851b54d00ff27ed4b11f26046eeb3b47570a"
+    },
+    "result": {
+      "source": {
+        "repo": "anyshake/explorer",
+        "revision": "06af9ce624a38d983aa0003b914648917022a42e",
+        "id": "238b239f63d8731841a3f39f",
+        "sheet": "e30f9126fe735bfac738ccb3",
+        "coverage_pct": 92,
+        "license_signal": "unknown"
+      },
+      "part": {
+        "ref": "U11",
+        "value": "STM32F103C8Tx",
+        "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+        "index": 167,
+        "bom": "none"
+      },
+      "ports": {
+        "14": {
+          "net": "/MCU Controller/MCU_CSEL",
+          "witness": "same_group",
+          "pin": "PA4_14"
+        },
+        "15": {
+          "net": "/MCU Controller/MCU_SCLK",
+          "witness": "same_group",
+          "pin": "PA5_15"
+        },
+        "16": {
+          "net": "/MCU Controller/MCU_MISO",
+          "witness": "same_group",
+          "pin": "PA6_16"
+        },
+        "17": {
+          "net": "/MCU Controller/MCU_MOSI",
+          "witness": "same_group",
+          "pin": "PA7_17"
+        }
+      },
+      "branches": [],
+      "branch_count": 0,
+      "partial": false,
+      "observed": {
+        "layers": 2,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6,
+          "outer_min_um": 35,
+          "stack_um": 1600.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.8
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [],
+        "total": 0,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 10,
+    "kind": "search",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "STM32F103",
+        "peer": "@CAN",
+        "path": "direct",
+        "witness": "same_group",
+        "min_coverage": 80,
+        "min_compared": 60,
+        "group_by": "wiring",
+        "limit": 3,
+        "examples": 1
+      }
+    },
+    "seconds": 0.0640821999986656,
+    "error": false,
+    "request": {
+      "bytes": 250,
+      "tokens": 76,
+      "sha256": "f65d94adc77f532fe7dd1fbe086b65e3e4ad34e05d9c9daaf0f23d97a144a7ed"
+    },
+    "reply": {
+      "bytes": 11506,
+      "tokens": 3992,
+      "sha256": "9ed4e96c5c14dbdbdf5be24fc5919c223f44f9dbf22d190c53ff3136696649bb"
+    },
+    "input": {
+      "bytes": 192,
+      "tokens": 56,
+      "sha256": "184814132dd755f3dc39ddf3b5528263748ab6174f08b2fe1c64302ef5c11041"
+    },
+    "output": {
+      "bytes": 4449,
+      "tokens": 1616,
+      "sha256": "255e359d5ec3ad298a7dc3e4115d9e0ed0d4676e93d5cb6b98e181b5ecfffe62"
+    },
+    "witness": {
+      "total": 6,
+      "projects": 6,
+      "next_offset": 3,
+      "partial": false
+    }
+  },
+  {
+    "id": 11,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "bb2166123c4574b92d502539",
+        "ref": "U5",
+        "view": "module",
+        "pins": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "boundary": true
+      }
+    },
+    "seconds": 0.016105999995488673,
+    "error": false,
+    "request": {
+      "bytes": 214,
+      "tokens": 76,
+      "sha256": "86d934b17972794142312ea8296b2c143d50663de7a79feaa15e402e3d8e89a9"
+    },
+    "reply": {
+      "bytes": 6654,
+      "tokens": 2331,
+      "sha256": "62d5e3f073db7510478f37be579706dc6afefae56daae9a1913f5d25ee1ff83a"
+    },
+    "input": {
+      "bytes": 156,
+      "tokens": 56,
+      "sha256": "0c97a0fe8d9b2f4944bfed485428f607f5e4ea6fb0a72164df81de2e1a426cb0"
+    },
+    "output": {
+      "bytes": 2407,
+      "tokens": 840,
+      "sha256": "207c4c2b16942cc289c7a6fbdf8d3ccddb9f4672f0549b6af0e213bd9c4e3337"
+    },
+    "result": {
+      "source": {
+        "repo": "JochiSt/OpenFlowMeter",
+        "revision": "34cd53a113a4911234ae1d617d1d013f2a3cc1cb",
+        "id": "bb2166123c4574b92d502539",
+        "sheet": "620e0525173eb33809865ea9",
+        "coverage_pct": 97,
+        "license_signal": "general"
+      },
+      "part": {
+        "ref": "U5",
+        "value": "SN65HVD231",
+        "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "index": 82,
+        "bom": "none"
+      },
+      "ports": {
+        "1": {
+          "net": "/Controller/CAN_TX",
+          "witness": "same_group",
+          "pin": "D"
+        },
+        "2": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "GND"
+        },
+        "3": {
+          "net": "+3.3V",
+          "witness": "same_group",
+          "pin": "VCC"
+        },
+        "4": {
+          "net": "/Controller/CAN_RX",
+          "witness": "same_group",
+          "pin": "R"
+        },
+        "5": {
+          "net": "unconnected-(U5-Vref-Pad5)",
+          "witness": "unresolved",
+          "pin": "Vref"
+        },
+        "6": {
+          "net": "/CAN L",
+          "witness": "same_group",
+          "pin": "CANL"
+        },
+        "7": {
+          "net": "/CAN H",
+          "witness": "same_group",
+          "pin": "CANH"
+        },
+        "8": {
+          "net": "Net-(U5-Rs)",
+          "witness": "same_group",
+          "pin": "Rs"
+        }
+      },
+      "branches": [
+        {
+          "ref": "R13",
+          "value": "0",
+          "footprint": "Resistor_SMD:R_0603_1608Metric",
+          "index": 38,
+          "bom": "none",
+          "ohm": "0",
+          "centers_mm": 4.144,
+          "pads": {
+            "1": "Net-(U5-Rs)",
+            "2": "GND"
+          },
+          "witness": "same_group"
+        },
+        {
+          "ref": "C32",
+          "value": "100n",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 126,
+          "bom": "none",
+          "farad": "0.0000001",
+          "centers_mm": 3.183,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C21",
+          "value": "100n",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 84,
+          "bom": "none",
+          "farad": "0.0000001",
+          "centers_mm": 3.992,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C33",
+          "value": "100n",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 101,
+          "bom": "none",
+          "farad": "0.0000001",
+          "centers_mm": 4.781,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        }
+      ],
+      "branch_count": 18,
+      "partial": true,
+      "observed": {
+        "layers": 4,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.55992,
+          "outer_min_um": 40,
+          "inner_min_um": 35,
+          "stack_um": 1559.92,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.508
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [
+          {
+            "ref": "R14",
+            "value": "120",
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "index": 127,
+            "bom": "none",
+            "ohm": "120",
+            "centers_mm": 9.188,
+            "pads": {
+              "1": "Net-(JP1-B)",
+              "2": "/CAN L"
+            },
+            "witness": "same_group",
+            "external_net": "Net-(JP1-B)",
+            "from_pins": [
+              "6"
+            ]
+          }
+        ],
+        "total": 1,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 12,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "7da5de31b454dc69898b6f74",
+        "ref": "U5",
+        "view": "module",
+        "pins": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6",
+          "7",
+          "8"
+        ],
+        "boundary": true
+      }
+    },
+    "seconds": 0.00968069996451959,
+    "error": false,
+    "request": {
+      "bytes": 210,
+      "tokens": 76,
+      "sha256": "1452bd1a689d8e5df40e525520aa2a2bb666217eb8732c6067ba5b339df50dcd"
+    },
+    "reply": {
+      "bytes": 4552,
+      "tokens": 1623,
+      "sha256": "5aa90124d6c1f770cbccfa6396eca4ec375bb7155dabcdc1efdbd0c399b4b787"
+    },
+    "input": {
+      "bytes": 152,
+      "tokens": 56,
+      "sha256": "19e91d084448467d5cc1ab7405d13083f87378d73421ddc385c9b4e8252f65d9"
+    },
+    "output": {
+      "bytes": 1684,
+      "tokens": 592,
+      "sha256": "151a1a5d45093a7c249a556a4948b559afac452c57eccf8a8e1188f946b5b80e"
+    },
+    "result": {
+      "source": {
+        "repo": "Vaaarad07/PCB_Designs",
+        "revision": "34fd3602b26703bab6a83cee57d19a18b5c466e3",
+        "id": "7da5de31b454dc69898b6f74",
+        "sheet": "dd29d41442eb87f8d413c099",
+        "coverage_pct": 93,
+        "license_signal": "general"
+      },
+      "part": {
+        "ref": "U5",
+        "value": "MCP2551-I-SN",
+        "footprint": "Package_DIP:DIP-8_W7.62mm",
+        "index": 22,
+        "bom": "none"
+      },
+      "ports": {
+        "1": {
+          "net": "/CAN_Tx",
+          "witness": "same_group",
+          "pin": "TXD"
+        },
+        "2": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "VSS"
+        },
+        "3": {
+          "net": "VBUS",
+          "witness": "same_group",
+          "pin": "VDD"
+        },
+        "4": {
+          "net": "/CAN_Rx",
+          "witness": "same_group",
+          "pin": "RXD"
+        },
+        "6": {
+          "net": "Net-(J10-Pad2)",
+          "witness": "same_group",
+          "pin": "CANL"
+        },
+        "7": {
+          "net": "Net-(J10-Pad7)",
+          "witness": "same_group",
+          "pin": "CANH"
+        },
+        "8": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "Rs"
+        }
+      },
+      "branches": [
+        {
+          "ref": "R16",
+          "value": "120",
+          "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+          "index": 41,
+          "bom": "none",
+          "ohm": "120",
+          "centers_mm": 10.979,
+          "pads": {
+            "1": "Net-(J10-Pad2)",
+            "2": "Net-(J10-Pad7)"
+          },
+          "witness": "same_group"
+        },
+        {
+          "ref": "C2",
+          "value": "22uF",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 3,
+          "bom": "none",
+          "farad": "0.000022",
+          "centers_mm": 38.604,
+          "pads": {
+            "1": "VBUS",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        }
+      ],
+      "branch_count": 2,
+      "partial": false,
+      "observed": {
+        "layers": 2,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 1.6,
+          "outer_min_um": 35,
+          "stack_um": 1600.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.5
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [],
+        "total": 0,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 13,
+    "kind": "search",
+    "op": "find_components",
+    "params": {
+      "name": "find_components",
+      "arguments": {
+        "part": "ADS7866",
+        "limit": 2,
+        "examples": 1
+      }
+    },
+    "seconds": 0.0048059000400826335,
+    "error": false,
+    "request": {
+      "bytes": 138,
+      "tokens": 42,
+      "sha256": "172958e180e63439dfa4a3cc9229fc96bf14cdf6373d18aaa4b8967aa3862101"
+    },
+    "reply": {
+      "bytes": 1257,
+      "tokens": 391,
+      "sha256": "b153d858220c909575c7b82282b982565f4bbe6fbfbc55bfe00b7f2093a6f4cb"
+    },
+    "input": {
+      "bytes": 80,
+      "tokens": 22,
+      "sha256": "b254ed59422436a2606ec179d3ed000dcf5222e5c2515a0261fdb5c52fa4e2b8"
+    },
+    "output": {
+      "bytes": 533,
+      "tokens": 159,
+      "sha256": "c5b656dab8a6afd53a31ad543f0b3ab9ea81d1db19055700baa864257630db06"
+    },
+    "witness": {
+      "total": 0,
+      "projects": 0,
+      "positions": 0,
+      "next_offset": null
+    }
+  },
+  {
+    "id": 14,
+    "kind": "search",
+    "op": "find_components",
+    "params": {
+      "name": "find_components",
+      "arguments": {
+        "part": "STM32F103C8T6",
+        "field": "mpn",
+        "exact": true,
+        "min_compared": 60,
+        "min_coverage": 80,
+        "limit": 2,
+        "examples": 1
+      }
+    },
+    "seconds": 0.5818754000356421,
+    "error": false,
+    "request": {
+      "bytes": 207,
+      "tokens": 68,
+      "sha256": "59a60d74230c0c635486eb15d2bdd203cbb22af8bdcfce96dd6e2e682c228a1b"
+    },
+    "reply": {
+      "bytes": 5064,
+      "tokens": 1784,
+      "sha256": "a7e1eeff7e464da71343b21fc2f1ecf201212bf4761323a47c3d09beeed04590"
+    },
+    "input": {
+      "bytes": 149,
+      "tokens": 48,
+      "sha256": "d4c51acfaa8d949ce6552f0d91e1fb5397f763d9c37d97813a1e6436f88f7be9"
+    },
+    "output": {
+      "bytes": 1953,
+      "tokens": 712,
+      "sha256": "fce3947ec2dea529aaa7ac47d1a00c8ac5274cf279149c81233f43c337fa8ac2"
+    },
+    "witness": {
+      "total": 2,
+      "projects": 2,
+      "positions": 2,
+      "next_offset": null
+    }
+  },
+  {
+    "id": 15,
+    "kind": "search",
+    "op": "find_components",
+    "params": {
+      "name": "find_components",
+      "arguments": {
+        "part": "AD7476",
+        "limit": 2,
+        "examples": 1
+      }
+    },
+    "seconds": 0.0036037000245414674,
+    "error": false,
+    "request": {
+      "bytes": 137,
+      "tokens": 42,
+      "sha256": "b01fa2e42d6742ebd7fb216bd34efd7797dbb7117ba455f35f98b97f001d0007"
+    },
+    "reply": {
+      "bytes": 1255,
+      "tokens": 391,
+      "sha256": "eb930a0465ed5b91212955d66b07dbd05c11215acadcdae52ad8ef08017f61fd"
+    },
+    "input": {
+      "bytes": 79,
+      "tokens": 22,
+      "sha256": "2de2dc721526b8cf0d4a4498ce4acf2f400e3b9843042a3b7454763316c5437d"
+    },
+    "output": {
+      "bytes": 532,
+      "tokens": 159,
+      "sha256": "1c8048d5b4c46898376c500c64d36d14100de7525655d1a40f5a60d37b9e7895"
+    },
+    "witness": {
+      "total": 0,
+      "projects": 0,
+      "positions": 0,
+      "next_offset": null
+    }
+  },
+  {
+    "id": 16,
+    "kind": "search",
+    "op": "find_components",
+    "params": {
+      "name": "find_components",
+      "arguments": {
+        "part": "TCAN332",
+        "examples": 1,
+        "limit": 2
+      }
+    },
+    "seconds": 0.011628600012045354,
+    "error": false,
+    "request": {
+      "bytes": 138,
+      "tokens": 42,
+      "sha256": "699f54c4160d3dcd8072586c0e136dd97ee6df89a1e09d7595c2a8ea12067b0c"
+    },
+    "reply": {
+      "bytes": 6709,
+      "tokens": 2225,
+      "sha256": "f8cf73965fc7deba3d3db03abe1b51f9e6bcb3fe1acaf770c4c33b4e173a20ed"
+    },
+    "input": {
+      "bytes": 80,
+      "tokens": 22,
+      "sha256": "6e50e0451b15022860fa63d2020daa537ff7b8a3abfadf12c78e7566d30359e0"
+    },
+    "output": {
+      "bytes": 2592,
+      "tokens": 881,
+      "sha256": "6c74f80fd9d2bb39aa9c59e76b79d597f0b41a9f3b9f8e16cf4ddcc9ef79f254"
+    },
+    "witness": {
+      "total": 15,
+      "projects": 21,
+      "positions": 25,
+      "next_offset": 2
+    }
+  },
+  {
+    "id": 17,
+    "kind": "search",
+    "op": "find_components",
+    "params": {
+      "name": "find_components",
+      "arguments": {
+        "part": "TCAN332DR",
+        "field": "mpn",
+        "exact": true,
+        "min_compared": 60,
+        "min_coverage": 75,
+        "examples": 1,
+        "limit": 1
+      }
+    },
+    "seconds": 0.3767492999904789,
+    "error": false,
+    "request": {
+      "bytes": 203,
+      "tokens": 64,
+      "sha256": "e95ead604f4bb5ab791067b1ca7e887df9db83eb5e19126fd72dba38dae7c206"
+    },
+    "reply": {
+      "bytes": 1261,
+      "tokens": 393,
+      "sha256": "18fa55fcf3c87474d41ecf6423295cc590203e7200aef8a157db1685a1e7eb63"
+    },
+    "input": {
+      "bytes": 145,
+      "tokens": 44,
+      "sha256": "c91c3aa19fc455428f835f230796e20e26df0821fce24550a9cba472c0d9b4b7"
+    },
+    "output": {
+      "bytes": 535,
+      "tokens": 160,
+      "sha256": "01e58c51bddd3d075c57ff644e28e6bac6a95f8c84b157b8fd3650129e136696"
+    },
+    "witness": {
+      "total": 0,
+      "projects": 0,
+      "positions": 0,
+      "next_offset": null
+    }
+  },
+  {
+    "id": 18,
+    "kind": "search",
+    "op": "find_connections",
+    "params": {
+      "name": "find_connections",
+      "arguments": {
+        "part": "@MCU",
+        "peer": "TCAN332",
+        "path": "direct",
+        "witness": "same_group",
+        "min_coverage": 80,
+        "min_compared": 60,
+        "group_by": "wiring",
+        "limit": 2,
+        "examples": 1
+      }
+    },
+    "seconds": 0.016987600014545023,
+    "error": false,
+    "request": {
+      "bytes": 248,
+      "tokens": 76,
+      "sha256": "8d9e0a4dc02b4d4c579b7c92f96a8c6d9f9a2531e170ba35106c490b7ed983dd"
+    },
+    "reply": {
+      "bytes": 8555,
+      "tokens": 2947,
+      "sha256": "e1fe41445d818c3686fb36fcaed06afdf86042d6994d74c42316da8f3310ba3c"
+    },
+    "input": {
+      "bytes": 190,
+      "tokens": 56,
+      "sha256": "51c9f6daede87144d48e6316a73cef95f630bdc99b14e6c217e2eb365df9e518"
+    },
+    "output": {
+      "bytes": 3305,
+      "tokens": 1182,
+      "sha256": "38ca8783e25563b0f32eacfeaa4a971b46f53154699b6d43bfe15cbac023bbca"
+    },
+    "witness": {
+      "total": 2,
+      "projects": 2,
+      "next_offset": null,
+      "partial": false
+    }
+  },
+  {
+    "id": 19,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "da731efd9da4d3199f354177",
+        "ref": "U8",
+        "view": "module",
+        "pins": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6",
+          "7"
+        ],
+        "boundary": true,
+        "max_peers": 4
+      }
+    },
+    "seconds": 0.017871399992145598,
+    "error": false,
+    "request": {
+      "bytes": 220,
+      "tokens": 78,
+      "sha256": "b2e63c40243a009cf745313c6214c22521f19a8fec39a029870a6dcf725286ea"
+    },
+    "reply": {
+      "bytes": 6295,
+      "tokens": 2246,
+      "sha256": "50ba9c9858ebcf7ebd4540ca186f0ec1798289ed0d99a788a94467544f042aed"
+    },
+    "input": {
+      "bytes": 162,
+      "tokens": 58,
+      "sha256": "84ccbb50187e932cd21aa7c4bad4817d33e230b68556aa2357b816108d5886c7"
+    },
+    "output": {
+      "bytes": 2298,
+      "tokens": 828,
+      "sha256": "00efa6850486bd0ce1d020375493f03d0b07810c6b7163878d60f2933fdc79cb"
+    },
+    "result": {
+      "source": {
+        "repo": "enkhbold470/spinner",
+        "revision": "5222fcdfbe397b219d4b4eeeb5f848369e94f446",
+        "id": "da731efd9da4d3199f354177",
+        "sheet": "303e7047f38887b2f756b5f3",
+        "coverage_pct": 96,
+        "license_signal": "hardware_file"
+      },
+      "part": {
+        "ref": "U8",
+        "value": "TCAN332G",
+        "mpn": "TCAN332GDR",
+        "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "index": 32,
+        "bom": "mpn_agrees"
+      },
+      "ports": {
+        "1": {
+          "net": "CAN_TX",
+          "witness": "same_group"
+        },
+        "2": {
+          "net": "GND",
+          "witness": "same_group"
+        },
+        "3": {
+          "net": "3V3",
+          "witness": "same_group"
+        },
+        "4": {
+          "net": "CAN_RX",
+          "witness": "same_group"
+        },
+        "6": {
+          "net": "U8_CANL",
+          "witness": "same_group"
+        },
+        "7": {
+          "net": "U8_CANH",
+          "witness": "same_group"
+        }
+      },
+      "branches": [
+        {
+          "ref": "C33",
+          "value": "100nF",
+          "mpn": "CC0603KRX7R9BB104",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 31,
+          "bom": "mpn_agrees",
+          "farad": "0.0000001",
+          "centers_mm": 4.87,
+          "pads": {
+            "1": "3V3",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C13",
+          "value": "4.7uF",
+          "mpn": "CL21A475KAQNNNE",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric",
+          "index": 5,
+          "bom": "mpn_agrees",
+          "farad": "0.0000047",
+          "centers_mm": 8.245,
+          "pads": {
+            "1": "3V3",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C10",
+          "value": "100nF",
+          "mpn": "CC0603KRX7R9BB104",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 60,
+          "bom": "mpn_agrees",
+          "farad": "0.0000001",
+          "centers_mm": 10.963,
+          "pads": {
+            "1": "3V3",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C32",
+          "value": "100nF",
+          "mpn": "CC0603KRX7R9BB104",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "index": 39,
+          "bom": "mpn_agrees",
+          "farad": "0.0000001",
+          "centers_mm": 14.466,
+          "pads": {
+            "1": "3V3",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        }
+      ],
+      "branch_count": 9,
+      "partial": true,
+      "observed": {
+        "layers": 4,
+        "stackup": {
+          "state": "missing",
+          "basis": "KiCad setup",
+          "board_mm": 1.6
+        },
+        "trace_mm": [
+          0.15,
+          1.5
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [
+          {
+            "ref": "R12",
+            "value": "120",
+            "mpn": "0603WAF1200T5E",
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "index": 38,
+            "bom": "mpn_agrees",
+            "ohm": "120",
+            "centers_mm": 5.656,
+            "pads": {
+              "1": "U8_CANH",
+              "2": "U8_TERM"
+            },
+            "witness": "same_group",
+            "external_net": "U8_TERM",
+            "from_pins": [
+              "7"
+            ]
+          }
+        ],
+        "total": 1,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 20,
+    "kind": "search",
+    "op": "circuit_context",
+    "params": {
+      "name": "circuit_context",
+      "arguments": {
+        "id": "1e7e185e1765137729fcc875",
+        "ref": "U1",
+        "view": "module",
+        "pins": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "boundary": true,
+        "max_peers": 3
+      }
+    },
+    "seconds": 0.00838440004736185,
+    "error": false,
+    "request": {
+      "bytes": 228,
+      "tokens": 82,
+      "sha256": "6c2f3e6436b12f73dc0e0402555bb15e1979a74c0bf92acb036b5c66ecb41f3d"
+    },
+    "reply": {
+      "bytes": 5560,
+      "tokens": 1999,
+      "sha256": "026fef158ce1dd3d23798df6aec6d44d92c2a3bd958790e4f4150f8688ae928f"
+    },
+    "input": {
+      "bytes": 170,
+      "tokens": 62,
+      "sha256": "b326c1f77e6537652b4b9a6eddefa888fa78365f70fbfea90b08ba36d44e5920"
+    },
+    "output": {
+      "bytes": 2064,
+      "tokens": 737,
+      "sha256": "51f5ecb93dfeaa63eb4e59984f4aa344b99ecf5e3c1b19f8aa14287b0aaaf738"
+    },
+    "result": {
+      "source": {
+        "repo": "rnadolny13/Solar-Car-PCB-Steering-Wheel",
+        "revision": "90e0da48cc3441347a4bfdf293df766888054e91",
+        "id": "1e7e185e1765137729fcc875",
+        "sheet": "7e8e9f79e3c76558c1e5ad9e",
+        "coverage_pct": 81,
+        "license_signal": "unknown"
+      },
+      "part": {
+        "ref": "U1",
+        "value": "TCAN332",
+        "footprint": "Library2:SOIC127P599X175-8N",
+        "index": 15,
+        "bom": "none"
+      },
+      "ports": {
+        "1": {
+          "net": "CAN_TX",
+          "witness": "same_group",
+          "pin": "TXD"
+        },
+        "2": {
+          "net": "GND",
+          "witness": "same_group",
+          "pin": "GND"
+        },
+        "3": {
+          "net": "+3.3V",
+          "witness": "same_group",
+          "pin": "VCC"
+        },
+        "4": {
+          "net": "CAN_RX",
+          "witness": "same_group",
+          "pin": "RXD"
+        },
+        "5": {
+          "net": "unconnected-(U1-NC-Pad5)",
+          "witness": "declared_nc",
+          "pin": "NC"
+        },
+        "6": {
+          "net": "Net-(J11-Pin_1)",
+          "witness": "same_group",
+          "pin": "CANL"
+        },
+        "7": {
+          "net": "Net-(J11-Pin_2)",
+          "witness": "same_group",
+          "pin": "CANH"
+        },
+        "8": {
+          "net": "unconnected-(U1-NC-Pad8)",
+          "witness": "declared_nc",
+          "pin": "NC"
+        }
+      },
+      "branches": [
+        {
+          "ref": "C3",
+          "value": "1uF",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 32,
+          "bom": "none",
+          "farad": "0.000001",
+          "centers_mm": 58.525,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C5",
+          "value": "1uF",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 47,
+          "bom": "none",
+          "farad": "0.000001",
+          "centers_mm": 59.339,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        },
+        {
+          "ref": "C2",
+          "value": "1uF",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+          "index": 0,
+          "bom": "none",
+          "farad": "0.000001",
+          "centers_mm": 63.186,
+          "pads": {
+            "1": "+3.3V",
+            "2": "GND"
+          },
+          "witness": "same_group",
+          "rail_names_only": true
+        }
+      ],
+      "branch_count": 4,
+      "partial": true,
+      "observed": {
+        "layers": 6,
+        "stackup": {
+          "state": "declared",
+          "basis": "KiCad setup",
+          "board_mm": 4.8,
+          "outer_min_um": 35,
+          "inner_min_um": 35,
+          "stack_um": 4800.0,
+          "delta_um": 0.0
+        },
+        "trace_mm": [
+          0.2,
+          0.254
+        ]
+      },
+      "scope": "Selected pins, direct R/C only. Shared terminals. Board observations, not design rules. No qualification. Boundary lists R/C from non-rail named pins to other nets, separate from direct branches. Rail names are hints.",
+      "boundary": {
+        "items": [],
+        "total": 0,
+        "partial": false
+      }
+    }
+  },
+  {
+    "id": 21,
+    "kind": "audit",
+    "op": "catalog_summary",
+    "params": {
+      "name": "catalog_summary",
+      "arguments": {
+        "view": "identity"
+      }
+    },
+    "seconds": 0.003127100004348904,
+    "error": false,
+    "request": {
+      "bytes": 116,
+      "tokens": 32,
+      "sha256": "36452122d4c303d8be84a9fcaf72458b97ab4375e71910787136bfaf1a647e93"
+    },
+    "reply": {
+      "bytes": 406,
+      "tokens": 159,
+      "sha256": "60cf0124f43dd1e30806af6f380fe1360446923566a0a58dccbbc8574e11348d"
+    },
+    "input": {
+      "bytes": 58,
+      "tokens": 12,
+      "sha256": "4efaa19a072a2bbb9e1a3d51c912761ed07c611c1b8cef6f9c9d82ba87704aa2"
+    },
+    "output": {
+      "bytes": 129,
+      "tokens": 54,
+      "sha256": "f2fc2c3eab43df10d6ba24549c522527c3f0a4e0d0f899ac0aab5369e633e298"
+    },
+    "result": {
+      "index": {
+        "file": "atlas-1797819167875877500.sqlite",
+        "sha256": "d5c90ea1acd4c58771654378e67dbac20afbf2377e33778857943ddcb1d1bbdd"
+      }
+    }
+  }
+]

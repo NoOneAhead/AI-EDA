@@ -1,0 +1,47 @@
+[
+  {
+    "id": 3,
+    "kind": "model",
+    "op": "module_catalog",
+    "params": {
+      "name": "inspect",
+      "arguments": {
+        "topic": "hdi",
+        "query": {
+          "op": "module_catalog"
+        }
+      }
+    },
+    "seconds": 0.0014081000117585063,
+    "error": true,
+    "request": {
+      "bytes": 135,
+      "tokens": 39,
+      "sha256": "accd105072337cb8496aecbe900a015cac1f656859263e84bdd7cd8a4070350d"
+    },
+    "reply": {
+      "bytes": 312,
+      "tokens": 81,
+      "sha256": "c8a1733a7c722edcaf6cade0c15af5ed538a5de79c766a54faf696f348d46a30"
+    },
+    "input": {
+      "bytes": 78,
+      "tokens": 20,
+      "sha256": "52076b6e708d0c4f39d09bb57b466fec09a718abd7b023ec24c58a6a7181076f"
+    },
+    "output": {
+      "bytes": 201,
+      "tokens": 51,
+      "sha256": "53996183be8e1c3be53156b147679d6d491e8fde542a1aeac5f15ca0479259e7"
+    },
+    "result": {
+      "code": "E_HDI_INPUT",
+      "error": "E_HDI_INPUT invalid type: null, expected struct Deck",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": null,
+      "rev": 0,
+      "status": "error",
+      "us": 1166
+    }
+  }
+]

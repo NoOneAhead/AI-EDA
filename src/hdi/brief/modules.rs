@@ -2,6 +2,7 @@
 //! Only an intent crosses the boundary. No inline definitions, placements or copper.
 use super::*;
 pub(in crate::hdi) mod access;
+pub(in crate::hdi) mod catalog;
 mod declaration;
 mod leaf;
 pub(in crate::hdi) use leaf::binding_key;
