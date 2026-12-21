@@ -1,8 +1,8 @@
-# AI-EDA 0.72.0
+# AI-EDA 0.73.0
 
 AI-EDA 是供 AI 调用的离线 Rust 电路与 PCB 设计引擎。AI 在工程声明里决定电路拓扑、器件、端口和约束，内核展开网表、计算电气条件、布局布线并生成制造文件。可沿用原有中文需求入口。运行时无需图形界面、模型密钥、GPU 或其他 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.72.0) · [验收与成本](docs/validation-072.md) · [变更记录](CHANGELOG.md) · [研发记录](docs/development.md) · [分级规则](docs/acceptance-stages-060.md) · [v1.0 合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.73.0) · [验收与成本](docs/validation-073.md) · [变更记录](CHANGELOG.md) · [研发记录](docs/development.md) · [分级规则](docs/acceptance-stages-060.md) · [v1.0 合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
 ## 用声明生成和修改 PCB
 
@@ -23,13 +23,19 @@ AI-EDA 是供 AI 调用的离线 Rust 电路与 PCB 设计引擎。AI 在工程�
 
 成功时先读简报的文件清单、`independent_review`、风险与下一步。目录中的 `request.json` 是工程简报输入，`source.json` 和 `schematic.json` 保存板源、网表和原理图，`design.json` 保存 PCB，`cam/` 包含 BOM、贴片坐标、Gerber、钻孔和工艺记录。按 `receipt.json` 核对文件摘要。没有写出文件时，按网络、端点或工况诊断修改原声明。[失败诊断](docs/composition-diagnostics.md)保留无法完成的例子。
 
-交付候选保持 `review_only`。独立回读需用开发环境并绑定同一修订，见[整组复验](docs/validation-072.md)。器件支持范围受本地封装、引脚、电气模型和工艺数据约束。缺失证据和超限结果分别记录。实物、认证和生产放行均未完成。
+交付候选保持 `review_only`。独立回读需用开发环境并绑定同一修订，见[整组复验](docs/validation-073.md)。器件支持范围受本地封装、引脚、电气模型和工艺数据约束。缺失证据和超限结果分别记录。实物、认证和生产放行均未完成。
 
 [双 MCP 现场设计与独立回读](docs/dual-mcp.md) · [双通道采集与 CAN 修改的交付件](output/composition-modules/dual-mcp/fitCan/edit/cold) · [同型号外接支路和两层重布](docs/atlas-ports.md)
 
 [从开源原理图和 PCB 选择电路再生成新板](docs/atlas-link.md) · [五份可直接复验的标准请求](output/atlas-link/requests) · [开发实测](output/atlas-link/report.json)
 
-## 0.72 · 组合设计和独立回读
+## 0.73 · USB 通过同版制造和装配复核
+
+公开十题 **L1、L2 各 10/10，L3 升至 7/10，L4 为 0/10**。两层采集、四层 MCU 和多通道 ADC 三题有完整修改、冷算、回滚证据。USB 使用面板线束，随板采购附件 W1。保留温升超限。DDR3L 维持 110 网连通，新修订消除外层同网开缝、封闭空腔及两个比例时钟角点的明确额定冲突。追加检查在内层检出 7 条窄缝记录和 2 处小空腔。第 9、11、15 题仍缺制造数据。
+
+[USB 交付物及适用条件](docs/validation-073.md#usb-交付条件) · [公开工程](output/v0.73.0/project73) · [四板研发记录](docs/public-l3.md)
+
+### 0.72 · 组合设计和独立回读
 
 公开十题 **L1 和 L2 均为 10/10，L3 为 6/10，L4 为 0/10**。两层采集、四层 MCU、多通道 ADC 三题已有局部修改、冷算与回滚证据。高速存储从上版严格通过 80/110 网进展到同版独立回读 110/110 网。快时钟角点超限、同网铜缝、封闭空腔和叠层缺证仍保留。USB、BGA 和综合板的制造缺证未关闭。
 

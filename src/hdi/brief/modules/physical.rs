@@ -430,7 +430,7 @@ pub(in crate::hdi) fn assemble_with_ports(
                 Role::Source(mv) => {
                     if host.is_some()
                         || d["parameters"]["vout_mv"] != mv
-                        || !card.matches_device(&d)?
+                        || !card.matches_device(d)?
                     {
                         return Err(format!(
                             "E_MODULE_POWER terminal={term} unsupported regulated source"

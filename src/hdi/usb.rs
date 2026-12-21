@@ -765,6 +765,13 @@ fn synthesize(input: &Value, out: Option<&Path>, policy: PortPolicy) -> V {
                 }
                 let mut deck = place["board"].take();
                 deck["planes"] = original_planes.clone();
+                // Legacy folded pairs do not pass through the stock selection
+                // above. Keep their launch margin on every routed variant.
+                if electrical.get("attachment").is_none()
+                    && let Some(reserve) = q.launch.as_ref().and_then(|l| l.fold_reserve_um)
+                {
+                    deck["coupled"][0]["fold_reserve_um"] = json!(reserve);
+                }
                 let replay =
                     json!({"op":"solve","solver":"link","board":deck,"link":q.link,"detail":true});
                 let r = query(&replay, None)?;
@@ -884,6 +891,16 @@ mod tests {
             bad["launch"][k] = json!(n);
             assert!(run(&bad, None).is_err());
         }
+    }
+    #[test]
+    fn folded_launch_retains_the_requested_clearance_after_placement() {
+        let mut q: Value =
+            serde_json::from_str(include_str!("../../examples/acceptance/usb-return.json"))
+                .unwrap();
+        q["launch"]["fold_reserve_um"] = json!(10);
+        q["detail"] = json!(true);
+        let d = run(&q, None).unwrap();
+        assert_eq!(d["board"]["coupled"][0]["fold_reserve_um"], 10);
     }
     #[test]
     fn pin_completeness_and_limits() {

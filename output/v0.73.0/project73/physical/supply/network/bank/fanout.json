@@ -1,0 +1,934 @@
+[
+  {
+    "counts": {
+      "BOOT0": 3162,
+      "BOOT0_SW": 15,
+      "DEBUG_SWCLK": 5405,
+      "DEBUG_SWDIO": 10097,
+      "GND": 4098,
+      "I2C1_SCL": 2965,
+      "I2C1_SDA": 11644,
+      "LIGHT": 9,
+      "NRST": 4545,
+      "NRST_SW": 1561,
+      "OSCIN": 40,
+      "OSCOUT": 60,
+      "STATUS_N": 4805,
+      "UART1_RX": 7870,
+      "UART1_TX": 4081,
+      "UART2_RX": 24932,
+      "UART2_TX": 15861,
+      "VCC": 2635,
+      "VEXT": 11233,
+      "VIN": 321
+    },
+    "error": null,
+    "expanded": 115339,
+    "explicit_unreachable": {},
+    "fanout_sha256": "44f33c996f7a796cb6f3b7b16763cae3b27bc218a07494a9b99caa3210ab6cc9",
+    "local_paths": [
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.5"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.6"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.3"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.4"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C3.1",
+          "U2.24"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C4.1",
+          "U2.48"
+        ],
+        "upper_um": 1550
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C5.1",
+          "U2.48"
+        ],
+        "upper_um": 2700
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C6.1",
+          "U2.48"
+        ],
+        "upper_um": 2807
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C7.1",
+          "U2.36"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C8.1",
+          "U2.36"
+        ],
+        "upper_um": 2650
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C9.1",
+          "U2.9"
+        ],
+        "upper_um": 2164
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C10.1",
+          "U2.9"
+        ],
+        "upper_um": 3209
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.5"
+        ],
+        "upper_um": 1349
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.6"
+        ],
+        "upper_um": 1754
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.3"
+        ],
+        "upper_um": 1551
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.4"
+        ],
+        "upper_um": 1723
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U1.8",
+          "U1.9"
+        ],
+        "upper_um": 1680
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U3.8",
+          "U3.9"
+        ],
+        "upper_um": 1680
+      }
+    ],
+    "missed": [],
+    "native_access_missing": [],
+    "native_access_ok": true,
+    "native_connected": 20,
+    "native_fanout_ok": true,
+    "native_open": [],
+    "repair_present": true,
+    "reserved": [
+      {
+        "axis": [
+          1,
+          0
+        ],
+        "pin": "U2.9",
+        "to": [
+          23875,
+          18750
+        ]
+      }
+    ],
+    "scope": "Explicit endpoint diagnostic only. Plane pins require an actual attached via. No reservation is an edge.",
+    "status": "ROUTED_GEOMETRY_ONLY",
+    "trial": "002df4f80ea6d6957edee673da94b4448e127a85b280a39aa4a79c8c94517bfa"
+  },
+  {
+    "counts": {
+      "BOOT0": 3162,
+      "BOOT0_SW": 15,
+      "DEBUG_SWCLK": 5405,
+      "DEBUG_SWDIO": 10097,
+      "GND": 4196,
+      "I2C1_SCL": 2965,
+      "I2C1_SDA": 11644,
+      "LIGHT": 9,
+      "NRST": 4545,
+      "NRST_SW": 1561,
+      "OSCIN": 40,
+      "OSCOUT": 60,
+      "STATUS_N": 4805,
+      "UART1_RX": 7870,
+      "UART1_TX": 4081,
+      "UART2_RX": 24932,
+      "UART2_TX": 15861,
+      "VCC": 2740,
+      "VEXT": 11233,
+      "VIN": 321
+    },
+    "error": null,
+    "expanded": 115542,
+    "explicit_unreachable": {},
+    "fanout_sha256": "256edaddce9d5a230955ffb29de956a753095fa1a9585d35a9c9947974977911",
+    "local_paths": [
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.5"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.6"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.3"
+        ],
+        "upper_um": 2339
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.4"
+        ],
+        "upper_um": 2526
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C3.1",
+          "U2.24"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C4.1",
+          "U2.48"
+        ],
+        "upper_um": 1550
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C5.1",
+          "U2.48"
+        ],
+        "upper_um": 2700
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C6.1",
+          "U2.48"
+        ],
+        "upper_um": 2807
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C7.1",
+          "U2.36"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C8.1",
+          "U2.36"
+        ],
+        "upper_um": 2650
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C9.1",
+          "U2.9"
+        ],
+        "upper_um": 2164
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C10.1",
+          "U2.9"
+        ],
+        "upper_um": 3209
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.5"
+        ],
+        "upper_um": 1349
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.6"
+        ],
+        "upper_um": 1754
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.3"
+        ],
+        "upper_um": 1551
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.4"
+        ],
+        "upper_um": 1723
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U1.8",
+          "U1.9"
+        ],
+        "upper_um": 1680
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U3.8",
+          "U3.9"
+        ],
+        "upper_um": 1680
+      }
+    ],
+    "missed": [],
+    "native_access_missing": [],
+    "native_access_ok": true,
+    "native_connected": 20,
+    "native_fanout_ok": true,
+    "native_open": [],
+    "repair_present": true,
+    "reserved": [
+      {
+        "axis": [
+          1,
+          0
+        ],
+        "pin": "U2.9",
+        "to": [
+          23875,
+          18750
+        ]
+      }
+    ],
+    "scope": "Explicit endpoint diagnostic only. Plane pins require an actual attached via. No reservation is an edge.",
+    "status": "ROUTED_GEOMETRY_ONLY",
+    "trial": "305e3b77b19491f93ce7b3903cb207810a5ac371e0306be46b0bc9110c5aa24b"
+  },
+  {
+    "counts": {
+      "BOOT0": 3162,
+      "BOOT0_SW": 15,
+      "DEBUG_SWCLK": 2116,
+      "DEBUG_SWDIO": 4394,
+      "GND": 4175,
+      "I2C1_SCL": 5238,
+      "I2C1_SDA": 1460,
+      "LIGHT": 9,
+      "NRST": 4557,
+      "NRST_SW": 1542,
+      "OSCIN": 40,
+      "OSCOUT": 60,
+      "STATUS_N": 4805,
+      "UART1_RX": 7870,
+      "UART1_TX": 4081,
+      "UART2_RX": 949,
+      "UART2_TX": 5416,
+      "VCC": 2662,
+      "VEXT": 3238,
+      "VIN": 323
+    },
+    "error": null,
+    "expanded": 56112,
+    "explicit_unreachable": {},
+    "fanout_sha256": "a82c644dfba5fb40c89b0ec932f9cac27de0be1c5cf29fc5943c5498e33df8be",
+    "local_paths": [
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.5"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.6"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.3"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.4"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C3.1",
+          "U2.24"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C4.1",
+          "U2.48"
+        ],
+        "upper_um": 1550
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C5.1",
+          "U2.48"
+        ],
+        "upper_um": 2700
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C6.1",
+          "U2.48"
+        ],
+        "upper_um": 2807
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C7.1",
+          "U2.36"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C8.1",
+          "U2.36"
+        ],
+        "upper_um": 2650
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C9.1",
+          "U2.9"
+        ],
+        "upper_um": 2164
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C10.1",
+          "U2.9"
+        ],
+        "upper_um": 3209
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.5"
+        ],
+        "upper_um": 1607
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.6"
+        ],
+        "upper_um": 2056
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.3"
+        ],
+        "upper_um": 1958
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.4"
+        ],
+        "upper_um": 2115
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U1.8",
+          "U1.9"
+        ],
+        "upper_um": 1680
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U3.8",
+          "U3.9"
+        ],
+        "upper_um": 1680
+      }
+    ],
+    "missed": [],
+    "native_access_missing": [],
+    "native_access_ok": true,
+    "native_connected": 20,
+    "native_fanout_ok": true,
+    "native_open": [],
+    "repair_present": true,
+    "reserved": [
+      {
+        "axis": [
+          1,
+          0
+        ],
+        "pin": "U2.9",
+        "to": [
+          23875,
+          18750
+        ]
+      }
+    ],
+    "scope": "Explicit endpoint diagnostic only. Plane pins require an actual attached via. No reservation is an edge.",
+    "status": "ROUTED_GEOMETRY_ONLY",
+    "trial": "b99558c6e73880d679b398f161a6d22a60e241eafa81431c61e244b8be71944c"
+  },
+  {
+    "counts": {
+      "BOOT0": 3162,
+      "BOOT0_SW": 15,
+      "DEBUG_SWCLK": 2116,
+      "DEBUG_SWDIO": 4394,
+      "GND": 4273,
+      "I2C1_SCL": 5238,
+      "I2C1_SDA": 1460,
+      "LIGHT": 9,
+      "NRST": 4557,
+      "NRST_SW": 1542,
+      "OSCIN": 40,
+      "OSCOUT": 60,
+      "STATUS_N": 4805,
+      "UART1_RX": 7870,
+      "UART1_TX": 4081,
+      "UART2_RX": 949,
+      "UART2_TX": 5416,
+      "VCC": 2767,
+      "VEXT": 3238,
+      "VIN": 323
+    },
+    "error": null,
+    "expanded": 56315,
+    "explicit_unreachable": {},
+    "fanout_sha256": "bd49cf736b08bed1ee98322fc671109519f288cd7ac9c3f4d1fe0108c0311b52",
+    "local_paths": [
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.5"
+        ],
+        "upper_um": 1215
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C1.1",
+          "U1.6"
+        ],
+        "upper_um": 1401
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.3"
+        ],
+        "upper_um": 2339
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C2.1",
+          "U1.4"
+        ],
+        "upper_um": 2526
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C3.1",
+          "U2.24"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C4.1",
+          "U2.48"
+        ],
+        "upper_um": 1550
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C5.1",
+          "U2.48"
+        ],
+        "upper_um": 2700
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C6.1",
+          "U2.48"
+        ],
+        "upper_um": 2807
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C7.1",
+          "U2.36"
+        ],
+        "upper_um": 1775
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C8.1",
+          "U2.36"
+        ],
+        "upper_um": 2650
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C9.1",
+          "U2.9"
+        ],
+        "upper_um": 2164
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C10.1",
+          "U2.9"
+        ],
+        "upper_um": 3209
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.5"
+        ],
+        "upper_um": 1607
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C14.1",
+          "U3.6"
+        ],
+        "upper_um": 2056
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.3"
+        ],
+        "upper_um": 1958
+      },
+      {
+        "inside": true,
+        "kind": "bypass",
+        "limit_um": 4000,
+        "pair": [
+          "C15.1",
+          "U3.4"
+        ],
+        "upper_um": 2115
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U1.8",
+          "U1.9"
+        ],
+        "upper_um": 1680
+      },
+      {
+        "inside": true,
+        "kind": "ground",
+        "limit_um": 1680,
+        "pair": [
+          "U3.8",
+          "U3.9"
+        ],
+        "upper_um": 1680
+      }
+    ],
+    "missed": [],
+    "native_access_missing": [],
+    "native_access_ok": true,
+    "native_connected": 20,
+    "native_fanout_ok": true,
+    "native_open": [],
+    "repair_present": true,
+    "reserved": [
+      {
+        "axis": [
+          1,
+          0
+        ],
+        "pin": "U2.9",
+        "to": [
+          23875,
+          18750
+        ]
+      }
+    ],
+    "scope": "Explicit endpoint diagnostic only. Plane pins require an actual attached via. No reservation is an edge.",
+    "status": "ROUTED_GEOMETRY_ONLY",
+    "trial": "f9aeb0b31cfe5e04ef12d4b97066dddd51a5c62b021a1dc1e9954ad858fd3016"
+  }
+]

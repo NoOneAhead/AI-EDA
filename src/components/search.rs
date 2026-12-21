@@ -50,6 +50,62 @@ fn filters(q: &Value, key: &str, n: usize) -> Res<Vec<Value>> {
             .ok_or_else(|| format!("E_LIMIT {key}")),
     }
 }
+// The global JSON decoder is part of the archived board revision protocol.
+// Only project indexed nominal resistances for search, from the digest-checked
+// decimal tokens. Do not change catalog identities or other numeric fields.
+fn candidate(c: &Connection, id: &str) -> V {
+    use serde::Deserialize;
+    use serde_json::value::RawValue;
+    #[derive(Deserialize)]
+    struct Nominal<'a> {
+        #[serde(borrow)]
+        r_ohm: &'a RawValue,
+    }
+    #[derive(Deserialize)]
+    struct Attribute<'a> {
+        #[serde(borrow)]
+        value: Option<&'a RawValue>,
+    }
+    #[derive(Deserialize)]
+    struct Values<'a> {
+        #[serde(borrow)]
+        parameters: Nominal<'a>,
+        #[serde(borrow)]
+        summary: Nominal<'a>,
+        #[serde(borrow)]
+        attributes: Vec<Attribute<'a>>,
+    }
+    fn restore(v: &mut Value, raw: &RawValue) -> Res<()> {
+        if v.is_f64() {
+            let n = raw.get().parse::<f64>().map_err(db_err)?;
+            *v = json!(n);
+        }
+        Ok(())
+    }
+    let (mut p, source) = record(c, id)?;
+    if p["dataset"] == "order_match"
+        && p["parameters"]["r_ohm"].is_f64()
+        && p["summary"]["r_ohm"].is_number()
+    {
+        let values: Values<'_> = serde_json::from_str(&source).map_err(db_err)?;
+        restore(&mut p["parameters"]["r_ohm"], values.parameters.r_ohm)?;
+        restore(&mut p["summary"]["r_ohm"], values.summary.r_ohm)?;
+        let attrs = p["attributes"]
+            .as_array_mut()
+            .ok_or("E_SCHEMA attributes")?;
+        for (attr, token) in attrs.iter_mut().zip(values.attributes) {
+            if attr["key"] == "r_ohm"
+                && attr["unit"] == "Ohm"
+                && attr["kind"] == "nominal"
+                && let Some(raw) = token.value
+            {
+                restore(&mut attr["value"], raw)?;
+            }
+        }
+    }
+    Ok(p)
+}
+
 // The original order import multiplied an already rounded mantissa by
 // 1000. Re-read the sealed decimal label, never widen an electrical limit.
 fn nominal_ohms(part: &Value, stored: f64) -> f64 {
@@ -112,7 +168,7 @@ fn bound(
             .map_err(db_err)?;
         for v in rows {
             let (name, stored) = v.map_err(db_err)?;
-            let exact = nominal_ohms(&get(c, &name)?, stored);
+            let exact = nominal_ohms(&candidate(c, &name)?, stored);
             if exact != stored {
                 overrides.push((name, stored, exact));
             }
@@ -313,7 +369,7 @@ pub(super) fn run(c: &Connection, q: &Value, original: Option<&Value>) -> V {
     let mut front: Vec<(Vec<f64>, Value)> = vec![];
     let dominates = |a: &[f64], b: &[f64]| a != b && a.iter().zip(b).all(|(x, y)| x <= y);
     for id in ids.iter().take(budget) {
-        let p = get(c, id)?;
+        let p = candidate(c, id)?;
         // Candidate indices accelerate retrieval. A stale positive must never grant a capability.
         for f in &conditions {
             let vals = p["attributes"].as_array().ok_or("E_SCHEMA attributes")?;
@@ -444,7 +500,15 @@ mod tests {
             ("CRCW12068K06FKEA", 8060., "8.06 kΩ"),
             ("CRCW080564K9FKEA", 64900., "64.9 kOhm"),
         ] {
-            let part = get(&db, mpn).unwrap();
+            let part = candidate(&db, mpn).unwrap();
+            let indexed: f64 = db
+                .query_row(
+                    "SELECT value FROM attr WHERE mpn=?1 AND key='r_ohm' AND kind='nominal'",
+                    [mpn],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(part["parameters"]["r_ohm"].as_f64(), Some(indexed));
             let stored = part["parameters"]["r_ohm"].as_f64().unwrap();
             let normalized = nominal_ohms(&part, stored);
             assert_eq!(normalized, nominal, "{mpn}");

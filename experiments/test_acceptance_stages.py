@@ -741,7 +741,7 @@ class PeerEvidence(unittest.TestCase):
             save(base / "contract.json", facts)
             save(pkg / "design.json", dict(schematic={}, physical={}))
             save(pkg / "review.json", dict(candidate={}))
-            save(pkg / "receipt.json", dict(power=dict(ok=True)))
+            save(pkg / "receipt.json", dict(power=dict(ok=True), entries={}))
             held = dict(held=True, artifact="blocked", holds=["upstream"])
             direct = dict(held=False, artifact="exact", holds=[])
             example = dict(
@@ -781,6 +781,19 @@ class PeerEvidence(unittest.TestCase):
                         self.assertRaisesRegex(ValueError, "peer controls"),
                     ):
                         verify_controls(base, bad, facts, {}, usage)
+
+                # The manifest binds the extra reopen challenges even if the
+                # archived reviewer dropped them and refreshed its digests.
+                idx = read(pkg / "receipt.json")
+                idx.update(entries={"BOM-accessories.csv": "hash"}, books={})
+                save(pkg / "receipt.json", idx)
+                example["reopen"]["receipt"] = sha(pkg / "receipt.json")
+                with patch("usb_panel.reopen", return_value={"deleted": "E_USB cable missing"}) as panel:
+                    with self.assertRaisesRegex(ValueError, "peer controls"):
+                        verify_controls(base, example, facts, {}, usage)
+                    panel.assert_called_once_with(read(pkg / "design.json"), idx["books"])
+                    example["reopen"]["accessory"] = panel.return_value
+                    verify_controls(base, example, facts, {}, usage)
 
 
 if __name__ == "__main__":

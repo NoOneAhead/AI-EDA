@@ -39,13 +39,19 @@ fn open() -> Res<Connection> {
     Ok(c)
 }
 fn decoded((s, h): (String, String)) -> V {
-    if s.len() > 4194304 || hash(&s) != h {
+    decode_checked(&s, &h)
+}
+fn decode_checked(s: &str, h: &str) -> V {
+    if s.len() > 4194304 || hash(s) != h {
         return Err("E_DIGEST component".into());
     }
-    serde_json::from_str(&s).map_err(db_err)
+    serde_json::from_str(s).map_err(db_err)
 }
 fn get(c: &Connection, id: &str) -> V {
-    let row = c
+    record(c, id).map(|(value, _)| value)
+}
+fn record(c: &Connection, id: &str) -> Res<(Value, String)> {
+    let (s, h): (String, String) = c
         .query_row(
             "SELECT body,sha FROM part WHERE mpn=?1 OR uid=?1",
             [id],
@@ -54,11 +60,11 @@ fn get(c: &Connection, id: &str) -> V {
         .optional()
         .map_err(db_err)?
         .ok_or_else(|| format!("E_MISSING {id}"))?;
-    let p = decoded(row)?;
+    let p = decode_checked(&s, &h)?;
     if (p["mpn"] != id && p["uid"] != id) || p["format"] != 21 {
         return Err("E_IDENTITY component".into());
     }
-    Ok(p)
+    Ok((p, s))
 }
 fn usable(p: &Value, k: &str) -> bool {
     matches!(
