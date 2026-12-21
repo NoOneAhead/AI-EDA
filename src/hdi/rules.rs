@@ -112,6 +112,13 @@ pub struct ArtworkInspection {
 }
 
 impl ArtworkInspection {
+    // The copper between two antipads is a conductor. Etch removes
+    // material from both edges. Round up the required final dimension.
+    pub(super) fn plane_web(&self, etch: i32) -> i32 {
+        let line = self.min_trace_gap_nm[0];
+        line / 1000 + i32::from(line % 1000 != 0) + 2 * etch
+    }
+
     pub(super) fn fits(&self, [tool, bore, land]: [i32; 3], min: i32) -> bool {
         let q = *self;
         (1..=5000).contains(&land) && (1..land).contains(&tool) && (1..tool).contains(&bore)

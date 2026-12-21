@@ -2,6 +2,17 @@
 //! terminals fixed and permit small clearance corrections on unpaired
 //! internal doglegs. The entire board must still pass verification.
 use super::*;
+mod web;
+
+fn restore_lines(lines: &[(Pt, Pt, usize)], r: &Run) -> Value {
+    let changed = lines
+        .iter()
+        .zip(&r.lines)
+        .enumerate()
+        .filter_map(|(i, (p, q))| (p != q).then_some((i, p)))
+        .collect::<Vec<_>>();
+    json!({"count":lines.len(),"restore":changed})
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -368,25 +379,21 @@ pub(super) fn transfer(b: &Board, runs: &mut [Run], m: &mut Meter) -> V {
         if !moved.is_empty() {
             let lines = r.lines.clone();
             rejoin(r, &moved);
-            let changed = lines
-                .iter()
-                .zip(&r.lines)
-                .enumerate()
-                .filter_map(|(i, (p, q))| (p != q).then_some((i, p)))
-                .collect::<Vec<_>>();
-            joins.insert(
-                r.net.clone(),
-                json!({"count":lines.len(),"restore":changed}),
-            );
+            joins.insert(r.net.clone(), restore_lines(&lines, r));
         }
     }
     // A full clearance replay is mandatory, including hole pairs,
     // foreign traces, planes and unchanged matched launches.
     let bends = clear_bends(b, runs, &points, m)?;
+    let relief = web::relieve(b, runs, m, &points)?;
     let chamfers = chamfer(b, runs, m);
     let missing = b.verify(runs)?;
-    Ok(json!({"before":old,"after":hash(&json!(runs).to_string()),
-        "work":m.work-start,"bends":bends,"chamfers":chamfers,"moves":log,"joins":joins,"unresolved":missing}))
+    let mut record = json!({"before":old,"after":hash(&json!(runs).to_string()),
+        "work":m.work-start,"bends":bends,"chamfers":chamfers,"moves":log,"joins":joins,"unresolved":missing});
+    if !relief.is_empty() {
+        record["plane_relief"] = json!(relief);
+    }
+    Ok(record)
 }
 
 #[cfg(test)]

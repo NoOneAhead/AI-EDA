@@ -168,7 +168,12 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
                 deck.copper.len() == target.n() && deck.dielectric.len() + 1 == target.n(),
                 "seed stack layer count",
             )?;
-            Board::compile(deck, &library()?)
+            let proposal = Board::compile(deck, &library()?)?;
+            Ok(if raw.get("fanout").is_some() {
+                proposal.terminal_template()
+            } else {
+                proposal
+            })
         })
         .transpose()?;
     let b = seed.as_ref().unwrap_or(target);
@@ -575,7 +580,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         let launch = if let Some(guide) = q["bus_seed_stack"].get("fanout") {
             let mut deck = target.d.clone();
             transfer::guide(&mut deck, guide)?;
-            Some(Board::compile(deck, &library()?)?)
+            Some(Board::compile(deck, &library()?)?.terminal_template())
         } else {
             None
         };

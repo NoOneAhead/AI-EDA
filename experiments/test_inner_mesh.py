@@ -148,6 +148,75 @@ def controls(s, root=Path(".")):
     return out
 
 
+def plane_controls():
+    from carrier_window_061 import plane_necks
+
+    face = (True, "rect", 4000, 2000, (0, 0), None)
+
+    def cut(x, diameter=668):
+        return (False, "round", diameter, diameter, (x, 0), None)
+
+    need(not plane_necks({2: (face, [])}), "unperforated layer")
+    for gap in [103, 104]:
+        data = {2: (face, [cut(-334), cut(334+gap)]),
+                4: (face, [cut(2000-334-gap)]),
+                5: (face, [cut(-333, 666), cut(334+gap)])}
+        result = plane_necks(data)
+        need([r["width_um"] for r in result] == [gap]*3
+             and result[1]["other_um"] is None, "pair and edge measurements")
+
+
+def withdrawn_plane(folder, case, report, rebuilt):
+    from common_024 import read, sha
+    from math import isclose
+
+    log = read(folder / "comparison.json")
+    row = log["snapshots"][case]
+    observed = folder / f"{case}.json"
+    before = read(report)
+    need(log["counted_as_pass"] is False and sha(report) == row["previous_sha256"]
+         and sha(observed) == row["plane_readback_sha256"]
+         and before["identity"] == rebuilt["identity"] == read(observed)["identity"]
+         and row["revision"] == rebuilt["identity"]["revision"]
+         and before["checks"]["M09"]["status"] == row["previous_m09"], "prior artwork")
+    m = rebuilt["checks"]["M09"]
+    need(m == read(observed)["checks"]["M09"]
+         and rebuilt["geometry_drc"] == row["geometry_drc"]
+         and (m["status"], m["failures"], m["gaps"]) == (row["m09"], row["failures"], row["gaps"]),
+         f"plane fixture {case}")
+    if "fine_screen" in m["profile"]:
+        gate = m["profile"]["inspection"]
+        need(gate["joint_design"]["status"] == gate["conditional_design"]
+             == ("FAIL" if m["failures"] else "PASS"), "joint plane verdict")
+    web = min(r["width_um"] for r in m["geometry"]["plane_necks"])
+    need(isclose(web, row["min_plane_web_um"], rel_tol=0, abs_tol=1e-8), "plane measurement")
+    return m
+
+
+def review_archived_planes(root):
+    import json
+    from common_024 import enc, read, sha
+    from general_fab_061 import audit
+
+    plane_controls()
+    folder = root / "attempts/plane"
+    snapshots = root / "l8/signed23"
+    log = read(folder / "comparison.json")
+    need(read(snapshots / "summary.json")["engine"] == log["prior_engine"], "prior program")
+    direct = read(folder / "direct.json")
+    need(sha(folder / "direct.json") == log["direct_search_sha256"]
+         and direct["written"] is False and direct["status"] == "blocked"
+         and direct["connected"] + len(direct["open"]) == direct["nets"]
+         and direct["open"], "first direct search")
+    for case, expected in (("9","FAIL"), ("11","FAIL"), ("15","PASS")):
+        source = snapshots / case
+        fresh = json.loads(enc(audit(source / "cold/initial/package", False, require_pressure=True)))
+        m = withdrawn_plane(folder, case, source / "manufacturing.json", fresh)
+        need(m["status"] == expected and ("etched_plane_web_um" in m["failures"]) == (expected == "FAIL")
+             and ("etched_line_um" in m["failures"]) == (case == "9"), "superseded plane decisions")
+        print("plane", case, m["status"], m["failures"], flush=True)
+
+
 def review_archived_layers(peers):
     """Reopen the withdrawn positive results and their historical controls."""
     import json
@@ -156,6 +225,7 @@ def review_archived_layers(peers):
     from general_fab_061 import audit
 
     folder = Path("output/development/public-l3/attempts/inner")
+    review_archived_planes(folder.parent.parent)
     log = read(folder / "comparison.json")
     need(log["counted_as_pass"] is False, "withdrawn receipts")
     need(set(log["expanded"]) == {"11", "15"} and set(log["historical"]) == {"9", "11", "12", "15"},
@@ -180,11 +250,15 @@ def review_archived_layers(peers):
             snapshot = read(report)
             need(rebuilt["identity"] == snapshot["identity"]
                  and rebuilt["identity"]["revision"] == row["revision"], "archived layer revision")
-            need(actual == snapshot["checks"]["M09"], f"inner-layer regression {group} {case}")
+            if group == "expanded":
+                withdrawn_plane(folder.parent / "plane", "initial"+case, report, rebuilt)
+            else:
+                need(actual == snapshot["checks"]["M09"], f"inner-layer regression {group} {case}")
             copper = actual["geometry"]
             counts = (len(copper["open_slits"]), len(copper["cavities"]))
             need(counts == (row["slit_observations"], row["small_cavities"])
-                 and (actual["status"], actual["gaps"]) == (row["M09"], row["gaps"]),
+                 and actual["gaps"] == row["gaps"]
+                 and snapshot["checks"]["M09"]["status"] == row["M09"],
                  "layer observation count")
             print(group, case, actual["status"], *counts, flush=True)
 

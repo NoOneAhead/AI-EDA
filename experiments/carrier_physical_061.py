@@ -480,6 +480,7 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
     count = {}
     fill = {}
     planes = {}
+    boundaries = {}
     actual = {}
     before = {}
     for i, records in positive.items():
@@ -503,6 +504,7 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
                 "E_PLANE",
                 i,
             )
+            boundaries[i] = (obs[0], obs[1 : 1 + len(antis)])
             required.extend([plane, *antis])
         check(Counter(obs) == Counter(required), "E_COPPER_ART", i)
         actual[i] = len(obs)
@@ -616,7 +618,7 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
         objects=actual,
     )
     return result, dict(
-        items=positive, holes=holes, pins=pins, outline=edge, metal=before
+        items=positive, holes=holes, pins=pins, outline=edge, metal=before, plane_art=boundaries
     )
 
 

@@ -83,9 +83,14 @@ def moved(board, pins, routes, guide, record, policy):
         and record["work"] >= len(moves),
         "E_TRANSFER_DUPLICATE",
     )
+    relief = record.get("plane_relief", [])
+    if relief:
+        peak = max(peak, web_charges(board, lookup, record, work, fixed, affected,
+                                     lambda p: min(margin(pin,p,land) for pin in pins)))
     check(record["work"] == sum(work.values()), "E_TRANSFER_CHARGE")
     return dict(
-        count=len(moves),
+        count=len(moves)+len(relief),
+        **(dict(plane_moves=len(relief), lane_edits=sum(len(v["lanes"]) for v in relief)) if relief else {}),
         bends=len(record["bends"]),
         chamfers=sum(c["accepted"] is True for c in record["chamfers"]),
         charged=dict(work),
@@ -215,6 +220,141 @@ def undo_bends(board, lookup, record):
         lines[i - 1 : i + 2] = [[u, a, layer], [a, z, layer], [z, v, layer]]
 
 
+def web_charges(board, lookup, record, work, fixed, affected, margin):
+    """Independently count full eight-ray stencils and signed track trials."""
+    peak = 0
+    used = {(m["net"], m["via"]) for m in record["moves"]}
+    fixed = fixed | set(board["locked"])
+    for event in record.get("plane_relief", []):
+        check(set(event) == {"net", "via", "from", "to", "screened", "join", "lanes"}, "E_WEB_FIELDS")
+        k, i = event["net"], event["via"]
+        tested = event["screened"]
+        check(0 < len(tested) <= 2 and [k, i] in tested and len(set(map(tuple, tested))) == len(tested),
+              "E_WEB_OWNERS")
+        for name, index in tested:
+            check(name in lookup and name not in fixed and (name, index) not in used
+                  and type(index) is int and 0 <= index < len(lookup[name]["vias"]), "E_WEB_FIXED")
+            work[name] += 8 * 25
+        v = lookup[k]["vias"][i]
+        p, q = event["from"], event["to"]
+        dx, dy = (abs(x-y) for x, y in zip(p, q, strict=True))
+        check(all(type(x) is int for x in p+q) and v["at"] == q and not v["vip"]
+              and 0 < max(dx,dy) <= 25 and (min(dx,dy) == 0 or dx == dy)
+              and 2*dist(p,q) + board["line"] < v["land"]
+              and min(margin(p), margin(q)) >= -1e-7, "E_WEB_SHIFT")
+        affected[k] += 1
+        used.add((k, i))
+        peak = max(peak, dist(p,q))
+        for trace in event["lanes"]:
+            owner, step = trace["net"], trace["step"]
+            check(set(trace) == {"net","at","from","count","step"} and owner in lookup and owner != k
+                  and owner not in board["locked"] and owner not in board["rules"]["clearance"]
+                  and all(owner not in item["nets"] for item in board["coupled"])
+                  and type(step) is int and 0 < abs(step) <= 25, "E_WEB_LANE")
+            work[owner] += 2*abs(step) - (step > 0)
+    return peak
+
+
+def undo_lane(lines, trace, pt, clearance):
+    """Verify a slide or an offset at one end, retaining the original endpoints."""
+    i, count, prior = trace["at"], trace["count"], trace["from"]
+    check(type(i) is int and type(count) is int and count in (3, 5)
+          and 0 <= i <= len(lines)-count and len(prior) == 3, "E_WEB_LANE_COUNT")
+    after = lines[i:i+count]
+    (u, p, layer), (a, z, middle), (q, w, last) = prior
+    step = trace["step"]
+    hor = u[1] == p[1] and q[1] == w[1]
+    vert = u[0] == p[0] and q[0] == w[0]
+    check((hor != vert) and a == p and z == q and layer == middle == last
+          and after[0][0] == u and after[-1][1] == w
+          and all(left[1] == right[0] for left, right in zip(after, after[1:]))
+          and all(l == layer and x != y for x,y,l in after), "E_WEB_LANE_ENDPOINTS")
+    def translated(t):
+        return [t[0] + (step if hor else 0), t[1] + (0 if hor else step)]
+
+    def separation(s, t):
+        dx, dy = t[0]-s[0], t[1]-s[1]
+        f = ((pt[0]-s[0])*dx + (pt[1]-s[1])*dy)/(dx*dx+dy*dy)
+        f = min(1, max(0, f))
+        return dist(pt, (s[0]+f*dx, s[1]+f*dy))
+
+    check(p != q and separation(p,q) < clearance - 1e-7
+          and all(separation(x,y) >= clearance - 1e-7 for x,y,_ in after), "E_WEB_LANE_NEED")
+    if count == 3:
+        check(abs(p[0]-q[0]) == abs(p[1]-q[1])
+              and after[1] == [translated(p),translated(q),layer], "E_WEB_DIAGONAL")
+    else:
+        # A straight track gets just one diagonal transition, returning
+        # to its original coordinate before the unaffected endpoint.
+        s, t = after[1][0], after[3][1]
+        a, z = after[2][:2]
+        normal = int(not hor)
+        along = 1-normal
+        check(p[normal] == q[normal]
+              and ((s == translated(p) and t == q) or (s == p and t == translated(q)))
+              and s[normal] == a[normal] and z[normal] == t[normal]
+              and abs(a[along] - z[along]) == abs(step)
+              and sum(abs(x[along]-y[along]) for x,y,_ in after[1:4]) == abs(p[along]-q[along]),
+              "E_WEB_KNEE")
+    lines[i:i+count] = prior
+
+
+def undo_web(board, lookup, record, policy):
+    if not record.get("plane_relief"):
+        return
+    nm = board["rules"]["artwork_inspection"]["min_trace_gap_nm"][0]
+    minimum = max((nm+999)//1000+2*policy["etch"], policy["min_line"], board["rules"].get("plane_web_um",0))
+    for event in reversed(record["plane_relief"]):
+        name, i, p, q = (event[field] for field in ("net","via","from","to"))
+        v = lookup[name]["vias"][i]
+        bad = set()
+        for net, row in lookup.items():
+            for index, other in enumerate(row["vias"]):
+                if (net,index) == (name,i):
+                    continue
+                for plane in set(board["planes"].values()):
+                    if name == net == plane:
+                        continue
+                    d = v["land"] if name == plane else v["anti"]
+                    e = other["land"] if net == plane else other["anti"]
+                    threshold = minimum + (d+e)/2
+                    if dist(p, other["at"]) < threshold:
+                        bad.add((net,index))
+                    check(dist(q, other["at"]) >= threshold, "E_WEB_RESULT")
+        check(bad and all(pair in bad or pair == (name,i) for pair in map(tuple,event["screened"])),
+              "E_WEB_NEED")
+        for trace in reversed(event["lanes"]):
+            gap = max(board["gap"], board["rules"]["clearance"].get(name, board["gap"]))
+            undo_lane(lookup[trace["net"]]["lines"], trace, q, (board["line"]+v["land"])/2 + gap)
+        undo_join(lookup[name]["lines"], event["join"], {tuple(p): q}, board)
+        v["at"] = p
+
+
+def undo_join(lines, joined, changes, board):
+    n = joined["count"]
+    check(type(n) is int and 0 <= n <= len(lines), "E_TRANSFER_SIZE")
+    restored = set()
+    for i, old in joined["restore"]:
+        check(type(i) is int and 0 <= i < n and i not in restored and old != lines[i], "E_TRANSFER_INDEX")
+        restored.add(i)
+        before, after = old[:2], lines[i][:2]
+        check(
+            old[2] == lines[i][2]
+            and all(a == z or changes.get(tuple(a)) == z for a, z in zip(before, after, strict=True)),
+            "E_TRANSFER_SEGMENT",
+        )
+        lines[i] = old
+    for a, z, _ in lines[n:]:
+        check(
+            any(
+                max(dist(a, p), dist(z, p)) + board["line"] / 2 < board["through_um"][2] / 2
+                for p in changes.values()
+            ),
+            "E_TRANSFER_STUB",
+        )
+    del lines[n:]
+
+
 def restore(board, prior, record, guide, policy):
     from delivery_042 import json_hash as stamp
 
@@ -222,6 +362,7 @@ def restore(board, prior, record, guide, policy):
     rows = deepcopy(prior)
     lookup = {r["net"]: r for r in rows}
     undo_chamfers(board, lookup, record)
+    undo_web(board, lookup, record, policy)
     undo_bends(board, lookup, record)
     index = {}
     for m in record["moves"]:
@@ -231,28 +372,7 @@ def restore(board, prior, record, guide, policy):
     for name, changes in index.items():
         lines = lookup[name]["lines"]
         joined = record["joins"][name]
-        n = joined["count"]
-        check(type(n) is int and 0 <= n <= len(lines), "E_TRANSFER_SIZE")
-        restored = set()
-        for i, old in joined["restore"]:
-            check(type(i) is int and 0 <= i < n and i not in restored and old != lines[i], "E_TRANSFER_INDEX")
-            restored.add(i)
-            before, after = old[:2], lines[i][:2]
-            check(
-                old[2] == lines[i][2]
-                and all(a == z or changes.get(tuple(a)) == z for a, z in zip(before, after, strict=True)),
-                "E_TRANSFER_SEGMENT",
-            )
-            lines[i] = old
-        for a, z, _ in lines[n:]:
-            check(
-                any(
-                    max(dist(a, p), dist(z, p)) + board["line"] / 2 < board["through_um"][2] / 2
-                    for p in changes.values()
-                ),
-                "E_TRANSFER_STUB",
-            )
-        del lines[n:]
+        undo_join(lines, joined, changes, board)
     tool, bore, diameter = guide["through_um"]
     for r in rows:
         for v in r["vias"]:
@@ -358,6 +478,25 @@ def audit(source, root, prior, mutate=False):
             forged["bends"] = []
             forged["work"] -= len(v["bends"])
             bad["lost_bend"] = rejects(lambda: verify(forged))
+    if mutate and v.get("plane_relief"):
+        from usb_parts_032 import rejects
+
+        for field, value in (("from", v["plane_relief"][0]["to"]), ("via",-1), ("screened",[])):
+            forged = deepcopy(v)
+            forged["plane_relief"][0][field] = value
+            bad["web_" + field] = rejects(lambda: verify(forged))
+        forged = deepcopy(v)
+        del forged["plane_relief"]
+        bad["web_deleted"] = rejects(lambda: verify(forged))
+        for count in (3,5):
+            forged = deepcopy(v)
+            notes = [n for patch in forged["plane_relief"] for n in patch["lanes"] if n["count"] == count]
+            if notes:
+                notes[0]["from"][1][0][0] += 1
+                bad[f"lane_{count}_source"] = rejects(lambda: verify(forged))
+                notes[0]["from"][1][0][0] -= 1
+                notes[0]["step"] *= -1
+                bad[f"lane_{count}_side"] = rejects(lambda: verify(forged))
     if mutate and v["chamfers"]:
         from usb_parts_032 import rejects
 

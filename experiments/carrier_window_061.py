@@ -1369,6 +1369,34 @@ def perimeter_margin(p, geo):
     return min(margins)
 
 
+def plane_necks(boundaries):
+    """Measure the clear flashes actually parsed from each negative plane.
+
+    A dark annulus inside an antipad is not part of the plane. It must
+    not be used to lengthen the remaining strip of plane copper.
+    """
+    rows = []
+    for layer, (face, cuts) in sorted(boundaries.items()):
+        dark, kind, width, height, (cx, cy), end = face
+        check(dark and kind == "rect" and end is None, "E_PLANE_FACE")
+        nearest = None
+        holes = []
+        for positive, style, dx, dy, at, target in cuts:
+            check(not positive and style == "round" and dx == dy and dx > 0
+                  and target is None, "E_PLANE_CUT")
+            edge = min(width / 2 - abs(cx - at[0]), height / 2 - abs(cy - at[1])) - dx / 2
+            if nearest is None or edge < nearest["width_um"]:
+                nearest = dict(width_um=edge, at_um=at, other_um=None)
+            holes.append((at, dx))
+        for ((a, dia), (b, other)) in combinations(holes, 2):
+            web = dist(a, b) - (dia + other) / 2
+            if web < nearest["width_um"]:
+                nearest = dict(width_um=web, at_um=a, other_um=b)
+        if nearest is not None:
+            rows.append(dict(layer=layer, cut_count=len(holes), **nearest))
+    return rows
+
+
 def measure(d, p, geo, masks):
     b = d["board"]
     n = len(b["copper"])
@@ -1523,6 +1551,8 @@ def measure(d, p, geo, masks):
         min_tent_clear_um=min(tent, default=None),
         **({"tent_scope": "all_drills_are_component_leads"} if not tent else {}),
         drill_foreign_clear_um=min(drill_clear),
+        **(dict(plane_necks=plane_necks(geo["plane_art"]))
+           if {"artwork_inspection", "through_inspection"}.intersection(b["rules"]) else {}),
         open_slits=slits,
         cavities=cavities,
         min_edge_um=min_edge,
@@ -2245,6 +2275,26 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None, s
         risks.append("SAME_NET_VOID_REVIEW")
     if details["cavities"]:
         risks.append("ENCLOSED_SAME_NET_CAVITY")
+    # Include the physical plane and etch margins in the joint design
+    # window itself, before deciding whether the drawing has a solution.
+    if profile and ("fine_screen" in profile or "through_inspection" in b["rules"]):
+        # Use the chosen shop's conductor limit, including the adverse unit
+        # column, on copper that is not represented as a routed stroke.
+        shop = profile["supplier"]
+        if "fine_screen" in profile:
+            limits = [25.4 * max(a, c) for a, c in zip(
+                shop["inner_line_gap_mil"], shop["outer_base_18_line_gap_mil"], strict=True)]
+        else:
+            limits = [max(a, 25.4 * c) for a, c in zip(
+                shop["finished_line_gap_um"], shop["finished_line_gap_mil"], strict=True)]
+            ordinary.update(
+                etched_line_um=details["min_trace_um"] - 2 * policy["etch"] - max(1000 * line, limits[0]),
+                etched_gap_um=details["min_copper_um"] - 2 * policy["etch"] - max(1000 * gap, limits[1]),
+            )
+        web = min((r["width_um"] for r in details["plane_necks"]), default=None)
+        if web is not None:
+            ordinary["etched_plane_web_um"] = web - 2 * policy["etch"] - max(1000 * line, limits[0])
+            ordinary["declared_plane_web_um"] = web - b["rules"].get("plane_web_um", policy["min_line"])
     if not profile:
         risks.append("NO_REFERENCED_BUILDUP")
     elif "fine_screen" in profile:
@@ -2643,6 +2693,10 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     holes = geo["holes"]
     web = rule.get("plane_web_um", policy["min_line"])
     check(type(web) is int and policy["min_line"] <= web <= 5000, "E_PLANE_WEB_RULE")
+    if "artwork_inspection" in rule:
+        nm = rule["artwork_inspection"]["min_trace_gap_nm"][0]
+        check(type(nm) is int and nm > 0, "E_PLANE_WEB_RULE")
+        web = max(web, (nm + 999)//1000 + 2*policy["etch"])
     mask_axes = [(key, cmd, *rb.core(cmd)) for key, cmd in p["masks"].items()]
     mask_shapes = np.asarray([axis for _, _, axis, _ in mask_axes], dtype=object)
     tool_points = np.asarray([sh.Point(at) for at in holes], dtype=object)

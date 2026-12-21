@@ -12,10 +12,20 @@ fn diagonal_fit(pitch: i64, pad: i64, via: i64, clearance: i64) -> bool {
 
 mod untented;
 
+// One trace must fit with clearance on both sides. Maximize the
+// smaller width/space surplus after reserving both etched edges.
+fn balanced_slot(open: i32, width: i32, space: i32) -> Option<(i32, i32)> {
+    (width..=open.min(1000))
+        .filter(|w| w % 2 == 0)
+        .map(|w| (w, (open - w) / 2))
+        .filter(|&(_, g)| (space..=1000).contains(&g))
+        .max_by_key(|&(w, g)| ((w - width).min(g - space), g))
+}
+
 // The through lot supplies both the finished copper class and the
 // pressure-screened tool. Do not inherit an open-mask schedule from a
 // previous vendor. Width and diagonal fit use actual package dimensions.
-fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) -> V {
+fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value, etch: i32) -> V {
     let pitch: i32 = parse(&chosen["pitch_um"])?;
     let [min_line, min_gap]: [i32; 2] = parse(&stock["line_gap_um"])?;
     let [_, _, land]: [i32; 3] = parse(&stock["drill_design"]["through_um"])?;
@@ -24,16 +34,17 @@ fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) 
     let web: i32 = parse(&rules["plane_web_um"])?;
     let width: i32 = parse(&rules["signal_return_width_um"])?;
     let foreign: i32 = parse(&rules["mask_foreign_um"])?;
-    let line = min_line.max(parse(&board["line"])?);
+    require((0..=100).contains(&etch), "E_BOOK invalid edge loss")?;
+    let floor = (min_line + 2 * etch).max(parse(&board["line"])?);
     let before: i32 = parse(&board["gap"])?;
     require(
         (50..=250).contains(&step)
             && (1..=500).contains(&dam)
             && (min_line..=500).contains(&web)
-            && (line..=1600).contains(&width)
+            && (floor..=1600).contains(&width)
             && (0..=500).contains(&foreign)
             && (1..=5000).contains(&pitch)
-            && (1..=1000).contains(&line)
+            && (1..=1000).contains(&floor)
             && rules["via_field"] == "perimeter"
             && rules["through_cover"] == "both_faces_no_fill_requirement"
             && rules["max_shared_balls"] == 1
@@ -62,12 +73,17 @@ fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) 
         pkg["lands"]["ball"]["mask"] = json!([x + 2 * step, x + 2 * step]);
         pkg["source"]["mask_revision"] = rules["mask_revision"].clone();
         pkg["source"]["mask_card_sha256"] = stock["stock_provenance"]["sha256"].clone();
-        corridor = Some((pitch - x - line) / 2);
+        let opening = pitch - x;
+        corridor = Some(corridor.map_or(opening, |old: i32| old.min(opening)));
     }
-    let gap = corridor.ok_or("E_PROJECT missing ball array")?;
+    let (line, gap) = balanced_slot(
+        corridor.ok_or("E_PROJECT missing ball array")?,
+        floor,
+        (min_gap + 2 * etch).max(before).max(step + foreign),
+    )
+    .ok_or("E_PROJECT insufficient foil escape")?;
     require(
-        gap >= min_gap.max(before).max(step + foreign)
-            && gap <= 1000
+        line <= width
             && board["rules"].get("through_opening_um").is_none()
             && board["rules"].get("pth_file_diameter").is_none(),
         "E_PROJECT insufficient foil escape",
@@ -80,7 +96,7 @@ fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) 
     )?);
     board["rules"]["drill_reserve_um"] = json!(reserve);
     board["rules"]["mask_dam_um"] = json!(dam);
-    board["rules"]["plane_web_um"] = json!(web);
+    board["rules"]["plane_web_um"] = json!(web.max(line));
     board["rules"]["pth_file_diameter"] = json!("finished");
     stock["drill_design"]["via_field"] = rules["via_field"].clone();
     stock["drill_design"]["through_cover"] = rules["through_cover"].clone();
@@ -98,7 +114,8 @@ fn perimeter(board: &mut Value, chosen: &Value, mut stock: Value, rules: Value) 
 
 pub(super) fn select(board: &mut Value, chosen: &Value, lib: &Value, base: &str) -> V {
     if let Some((choice, rules)) = assembly::heavy::foil(board)? {
-        return perimeter(board, chosen, choice, rules);
+        let etch: i32 = parse(&lib["entries"][text(board, "process")?]["etch"])?;
+        return perimeter(board, chosen, choice, rules, etch);
     }
     if let Some(open) = untented::prepare(board, chosen, lib, base)? {
         return Ok(open);
@@ -264,6 +281,14 @@ fn screen(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn etch_reserve_uses_both_spaces_and_rejects_tight_slots() {
+        assert_eq!(balanced_slot(390, 130, 130), Some((130, 130)));
+        assert_eq!(balanced_slot(389, 130, 130), None);
+        assert_eq!(balanced_slot(400, 130, 130), Some((134, 133)));
+        assert_eq!(balanced_slot(460, 140, 130), Some((160, 150)));
+    }
 
     #[test]
     fn mask_fit_can_still_fail_foreign_ball_clearance() {

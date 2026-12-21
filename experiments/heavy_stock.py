@@ -198,9 +198,19 @@ def foil_declaration(d, source, root):
     arrays = [p["package"] for p in b["parts"] if p["mpn"] == device["mpn"]]
     check(len(arrays) == 1 and all(arrays[0][k] == pkg[k] for k in ("source", "lands")), "E_MASK_REVISION")
     sc = book["screen"]
-    line = max(sc["line_gap_um"][0], device["pad_trace_recommended_um"], 120)
     pitch, pad = design["pitch_um"], pkg["lands"]["ball"]["size"][0]
-    gap = (pitch - pad - line)//2
+    etch = rb.reference(library / "hdi/parts23.json")[b["process"]]["etch"]
+    width = max(sc["line_gap_um"][0] + 2*etch, device["pad_trace_recommended_um"], 120)
+    space = max(120, sc["line_gap_um"][1] + 2*etch, (mask-pad)//2+sc["mask_foreign_um"])
+    options = [(min(w-width, g-space), g, w) for w in range(2, min(pitch-pad, 1000)+1, 2)
+               if w >= width and space <= (g := (pitch-pad-w)//2) <= 1000]
+    check(bool(options), "E_ESCAPE_WINDOW")
+    _, gap, line = max(options)
+    # Historical minimum-width drawings must stay readable. Their measured
+    # etched margins are graded separately and can reject them at M09.
+    old = max(sc["line_gap_um"][0], device["pad_trace_recommended_um"], 120)
+    if b["line"] == old:
+        line, gap = old, (pitch-pad-old)//2
     check((b["line"], b["gap"]) == (line, gap)
           and gap >= max(120, sc["line_gap_um"][1], (mask-pad)//2+sc["mask_foreign_um"])
           and canonical(source.get("escape_window")) == canonical(dict(
@@ -220,7 +230,7 @@ def foil_declaration(d, source, root):
     reserve = sc["tool_plus_um"] + ceil(2*hypot(sc["xy_each_um"], sc["xy_each_um"]))
     expected = dict(through_inspection=sc["inspection"], ground_fill_width_um=sc["signal_return_width_um"],
                     drill_reserve_um=reserve, edge_um=sc["trace_to_edge_um"],
-                    pth_file_diameter="finished", plane_web_um=sc["plane_web_um"],
+                    pth_file_diameter="finished", plane_web_um=max(line, sc["plane_web_um"]),
                     mask_dam_um=sc["mask_dam_min_um"])
     check(not {"through_opening_um","plane_fanout"}.intersection(b["rules"])
           and canonical(expected) == canonical({k:b["rules"].get(k) for k in expected})

@@ -406,6 +406,8 @@ pub struct Board {
     pub pins: Vec<Pin>,
     pub nets: Map<String, Vec<usize>>,
     pub bodies: Vec<(Shape, usize)>,
+    // Search state only. Serialized decks always compile to full artwork rules.
+    terminal_guide: bool,
     barrels: Vec<(usize, Via)>,
     face_blocks: Vec<(usize, std::ops::Range<usize>, Shape)>,
     pub routing_keepout: Vec<(std::ops::Range<usize>, Shape)>,
@@ -705,6 +707,7 @@ impl Board {
             }
         }
         let b = Self {
+            terminal_guide: false,
             barrels,
             face_blocks,
             d,
@@ -763,12 +766,26 @@ impl Board {
             .filter_map(|(&l, net)| (net == k).then_some(l))
             .min_by_key(|&l| target.abs_diff(z(l)))
     }
+    // Only a temporary terminal template, never a manufacturing deck. Keep
+    // the explicit web and process rules while placing coarse launches.
+    // Transfer on a freshly compiled target must close all residual deficits.
+    pub(super) fn terminal_template(mut self) -> Self {
+        self.terminal_guide = true;
+        self
+    }
     pub fn plane_web(&self) -> i32 {
+        let floor = self
+            .d
+            .rules
+            .artwork_inspection
+            .filter(|_| !self.terminal_guide)
+            .map_or(self.proc.min_line, |spec| spec.plane_web(self.proc.etch));
         self.d
             .rules
             .plane_web_um
             .unwrap_or(self.proc.min_line)
             .max(self.proc.min_line)
+            .max(floor)
     }
     pub fn web_clear(&self, l: usize, plane: &str, k: &str, v: &Via, net: &str, z: &Via) -> bool {
         if k == plane && net == plane {
@@ -776,7 +793,7 @@ impl Board {
         }
         let a = if plane == k { v.pad(l) } else { v.anti };
         let c = if plane == net { z.pad(l) } else { z.anti };
-        if self.d.rules.plane_web_um.is_some() {
+        if self.d.rules.plane_web_um.is_some() || self.d.rules.artwork_inspection.is_some() {
             return v.at.d2(z.at) * 4 >= i64::from(a + c + 2 * self.plane_web()).pow(2);
         }
         v.at.d2(z.at) >= i64::from((a + c) / 2 + self.proc.min_line).pow(2)
@@ -1044,16 +1061,17 @@ impl<'a> World<'a> {
             } else {
                 4200
             };
-            let extra = if b.d.rules.plane_web_um.is_some() {
-                // The index contains actual pads, not the larger antipads.
-                // Include the worst previous pad-to-antipad delta and the
-                // independent mechanical drilling allowance.
-                extra
-                    .max((v.anti - v.pad(l) + self.max_antipad_excess + 1) / 2 + b.plane_web())
-                    .max(b.proc.hole_gap + b.d.rules.drill_reserve_um.unwrap_or(0))
-            } else {
-                extra
-            };
+            let extra =
+                if b.d.rules.plane_web_um.is_some() || b.d.rules.artwork_inspection.is_some() {
+                    // The index contains actual pads, not the larger antipads.
+                    // Include the worst previous pad-to-antipad delta and the
+                    // independent mechanical drilling allowance.
+                    extra
+                        .max((v.anti - v.pad(l) + self.max_antipad_excess + 1) / 2 + b.plane_web())
+                        .max(b.proc.hole_gap + b.d.rules.drill_reserve_um.unwrap_or(0))
+                } else {
+                    extra
+                };
             let window = opening
                 .filter(|_| l == 1 || l == b.n())
                 .map(|d| Shape::circle(v.at, d));

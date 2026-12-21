@@ -587,6 +587,23 @@ mod tests {
             super::super::heavy::read_book("fine", "FineThroughLaminateCandidates/1").unwrap();
         let win: rules::ArtworkInspection = parse(&book["screen"]["artwork_inspection"]).unwrap();
         assert!(win.fits([300, 250, 460], 200));
+        assert_eq!(win.plane_web(0), 102);
+        assert_eq!(win.plane_web(1), 104);
+        let mut exact = book["screen"]["artwork_inspection"].clone();
+        exact["min_trace_gap_nm"][0] = json!(102000);
+        assert_eq!(
+            parse::<rules::ArtworkInspection>(&exact)
+                .unwrap()
+                .plane_web(2),
+            106
+        );
+        exact["min_trace_gap_nm"][0] = json!(102001);
+        assert_eq!(
+            parse::<rules::ArtworkInspection>(&exact)
+                .unwrap()
+                .plane_web(2),
+            107
+        );
         for v in [
             [290, 250, 450],
             [300, 250, 458],
