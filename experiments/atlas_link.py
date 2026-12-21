@@ -168,6 +168,30 @@ async def fetch(root, jobs, bpe, python):
     return pages
 
 
+def requested_refs(spec, alias):
+    """Only explicitly selected or cross-checked direct branches may be projected."""
+    refs = set()
+    for row in spec["choices"].values():
+        if row.get("source") == alias:
+            if "branch" in row:
+                refs.add(row["branch"])
+            refs.update(row.get("verify", {}))
+    return sorted(refs)
+
+
+def verify_selection(refs, card):
+    branches = card["branches"]
+    total = card["branch_count"]
+    require(
+        card.get("direct_refs") == refs
+        and sorted(row["ref"] for row in branches) == refs
+        and type(total) is int
+        and total >= len(refs)
+        and card["partial"] is (total > len(refs)),
+        "inconsistent direct selection",
+    )
+
+
 async def page(session, spec, out, bpe, common, startup):
     import composition
 
@@ -198,11 +222,21 @@ async def page(session, spec, out, bpe, common, startup):
         save(out / (label + ".json"), dict(request=req, result=doc))
         return doc
 
-    info = await call("catalog", "evidence", "catalog_summary")
+    level = spec.get("evidence", "selected")
+    require(level in ("selected", "full"), "unknown evidence mode")
+    selected = level == "selected"
+    info = await call(
+        "catalog",
+        "evidence",
+        "catalog_summary",
+        **({"view": "identity"} if selected else {}),
+    )
     require(info["index"] == current, "snapshot changed")
     boundaries = {r["source"] for r in spec["choices"].values() if "boundary" in r}
     for alias, choice in spec["sources"].items():
         extra = {"boundary": True} if alias in boundaries else {}
+        if selected:
+            extra["direct_refs"] = requested_refs(spec, alias)
         if "follow" in choice:
             parent = cards[choice["follow"]]
             require(parent["source"]["id"] == choice["id"], "cross-project follow")
@@ -218,6 +252,8 @@ async def page(session, spec, out, bpe, common, startup):
                 review=True,
                 **extra,
             )
+            if selected:
+                verify_selection(extra["direct_refs"], card)
             validate(choice, card)
             first = spec["sources"][choice["follow"]]["bind"]
             shared = first.keys() & choice["bind"].keys()
@@ -284,6 +320,8 @@ async def page(session, spec, out, bpe, common, startup):
             and match["footprint"] == card["part"]["footprint"],
             "search and detail disagree",
         )
+        if selected:
+            verify_selection(extra["direct_refs"], card)
         validate(choice, card)
         cards[alias] = card
     test = spec["reject"]

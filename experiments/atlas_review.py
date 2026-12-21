@@ -343,6 +343,28 @@ def denials(exe, spec, cards, queries, *, wire=None):
         else:
             raise AssertionError(key)
 
+    if spec.get("evidence", "selected") == "selected":
+        for alias in spec["sources"]:
+            chosen = cards[alias]
+            refs = link.requested_refs(spec, alias)
+            link.verify_selection(refs, chosen)
+            faults = {
+                "request": dict(direct_refs=refs + ["unexpected"]),
+                "count": dict(branch_count=len(refs) - 1),
+                "partial": dict(partial=not chosen["partial"]),
+            }
+            if refs:
+                faults["missing"] = dict(branches=chosen["branches"][:-1])
+                faults["extra"] = dict(
+                    branches=chosen["branches"] + chosen["branches"][:1]
+                )
+            for field, replacement in faults.items():
+                try:
+                    link.verify_selection(refs, {**chosen, **replacement})
+                except link.Refused as err:
+                    rejected[f"selection_{alias}_{field}"] = str(err)
+                else:
+                    raise AssertionError(field)
     actual = spec["reject"].get("name", "same_value_other_mpn")
     reject(actual, cards["negative"])
     if reason := spec["reject"].get("reason"):
@@ -818,6 +840,7 @@ def evaluate(api, exe, root, spec, platform, cards, bpe, inputs, lock, start):
         freeze=lock,
         snapshot=spec["snapshot"],
         atlas=summary(read(root / "atlas/cost.json")),
+        evidence=spec.get("evidence", "selected"),
         scope=spec["limits"],
         designs={},
     )
