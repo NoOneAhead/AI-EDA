@@ -200,19 +200,22 @@ fn part_number(name: &str) -> bool {
             && !suffix.is_empty()
             && suffix.bytes().all(|b| b.is_ascii_alphanumeric());
     }
-    let Some((base, suffix)) = name.strip_suffix(')').and_then(|v| v.split_once('(')) else {
+    // Catalog order codes can have multiple independent finish/packaging
+    // suffixes. Preserve the original spelling, never broaden net identifiers.
+    let Some((base, suffixes)) = name.split_once('(') else {
         return false;
     };
-    ident(base) && ident(suffix)
+    ident(base)
+        && suffixes
+            .split('(')
+            .all(|s| s.strip_suffix(')').is_some_and(ident))
 }
 
 impl Part {
     pub fn map(&self, lib: &Value, n: usize, bind: bool) -> Res<(Shape, Vec<Pin>)> {
+        require(part_number(&self.mpn), "component order code")?;
         require(
-            ident(&self.id)
-                && part_number(&self.mpn)
-                && bounds(self.at)
-                && matches!(self.rot, 0 | 90 | 180 | 270),
+            ident(&self.id) && bounds(self.at) && matches!(self.rot, 0 | 90 | 180 | 270),
             "placement",
         )?;
         let known = &lib["entries"][&self.mpn];

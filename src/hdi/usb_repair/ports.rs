@@ -35,8 +35,12 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
     let c = &b.d.coupled[0];
     let (book, raw) = assembly::Book::document("usb_parts", "UsbParts/1")?;
     let api = book.interfaces;
-    let sink = &api["usbc_sink"];
     let device = &d["electrical"];
+    let panel = device
+        .get("attachment")
+        .map(|_| usb::panel::confirmed(device))
+        .transpose()?;
+    let sink = panel.as_ref().unwrap_or(&api["usbc_sink"]);
     if device.get("topology").is_some() || device.get("receptacle").is_some() {
         let digest = hash(&raw);
         require(
@@ -101,7 +105,9 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
     for (j, key) in ["dp", "dm"].into_iter().enumerate() {
         let net = c.nets[j].as_str();
         let tag = format!("{key}_pin");
-        let contacts = parse::<[usize; 2]>(&sink[format!("{tag}s")])?;
+        let contacts = parse::<Vec<usize>>(&sink[format!("{tag}s")])?;
+        let endpoints = if panel.is_some() { 1 } else { 2 };
+        require(contacts.len() == endpoints, "USB board contact count")?;
         let mut first = false;
         for t in contacts {
             let id = expected(port, t, net)?;
@@ -111,14 +117,20 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
                 alternate[j] = id;
             }
         }
+        if panel.is_some() && first {
+            alternate[j].clone_from(&c.pins[0][j]);
+        }
         let tvs = clamp(data, tvs_io[j], net)?;
         owners.insert(tvs);
         expected(tvs, parse(&data["ground_pin"])?, &b.d.ground)?;
         protection[j] = expected(tvs, tvs_io[j], net)?;
         let remote = expected(bridge, parse(&chip[&tag])?, net)?;
         require(
-            first && !alternate[j].is_empty() && c.pins[1][j] == remote && b.nets[net].len() == 4,
-            "USB two contacts, feed-through protection and sink required; series parts need their own model",
+            first
+                && !alternate[j].is_empty()
+                && c.pins[1][j] == remote
+                && b.nets[net].len() == endpoints + 2,
+            "USB board contacts, protection and sink required",
         )?;
     }
     let gnd = &b.d.ground;
@@ -159,34 +171,43 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
     expected(supply_tvs, parse(&api["vbus_esd"]["ground_pin"])?, gnd)?;
     let cc = parse::<[usize; 2]>(&sink["cc_pins"])?.map(|i| format!("{port}.{i}"));
     let mut pull = vec![];
-    for k in &cc {
-        let n = pin(k)?.net.as_str();
-        let others = b
-            .nets
-            .get(n)
-            .filter(|v| v.len() == 2)
-            .ok_or("E_USB_REPAIR CC load")?;
-        let p = others
-            .iter()
-            .map(|&i| &b.pins[i])
-            .find(|p| p.id != *k && p.role == "passive")
-            .ok_or("E_USB_REPAIR CC resistor")?;
-        let id = p.id.rsplit_once('.').ok_or("E_USB_REPAIR CC pin")?.0;
-        let part =
-            b.d.parts
+    if panel.is_some() {
+        for key in &cc {
+            require(
+                pin(key)?.role == "nc" && pin(key)?.net.is_empty(),
+                "duplicate CC termination",
+            )?;
+        }
+    } else {
+        for k in &cc {
+            let n = pin(k)?.net.as_str();
+            let others = b
+                .nets
+                .get(n)
+                .filter(|v| v.len() == 2)
+                .ok_or("E_USB_REPAIR CC load")?;
+            let p = others
                 .iter()
-                .find(|p| p.id == id)
-                .ok_or("E_USB_REPAIR CC owner")?;
+                .map(|&i| &b.pins[i])
+                .find(|p| p.id != *k && p.role == "passive")
+                .ok_or("E_USB_REPAIR CC resistor")?;
+            let id = p.id.rsplit_once('.').ok_or("E_USB_REPAIR CC pin")?.0;
+            let part =
+                b.d.parts
+                    .iter()
+                    .find(|p| p.id == id)
+                    .ok_or("E_USB_REPAIR CC owner")?;
+            require(
+                part.bind.len() == 2 && part.bind.values().any(|v| v == gnd),
+                "CC return",
+            )?;
+            pull.push(id);
+        }
         require(
-            part.bind.len() == 2 && part.bind.values().any(|v| v == gnd),
-            "CC return",
+            pull[0] != pull[1] && pin(&cc[0])?.net != pin(&cc[1])?.net,
+            "independent CC pulls",
         )?;
-        pull.push(id);
     }
-    require(
-        pull[0] != pull[1] && pin(&cc[0])?.net != pin(&cc[1])?.net,
-        "independent CC pulls",
-    )?;
     let mut uart = Vec::new();
     for (k, n) in parse::<Vec<String>>(&api["uart_header"]["engineering_order"])?
         .iter()
@@ -202,11 +223,19 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
         )?;
     }
     let span = differential(&c.pins[0], b)?.min(differential(&c.pins[1], b)?);
-    Ok(Ports {
-        report: json!({"primary":c.pins[0],"reverse":alternate,"sink":c.pins[1],
+    let mut report = json!({"primary":c.pins[0],"reverse":alternate,"sink":c.pins[1],
         "data_protection":protection,"data_series":[],"cc":cc,"pull_down":pull,"rd_ohm":sink["cc_rd_ohm"],
         "uart":uart,"supply_tvs":supply_tvs,
-        "scope":"Parallel data clamp pins must lie on both paths. VBUS clamp order and CC surge protection unverified. No series data components in this controller topology."}),
+        "scope":"Parallel data clamp pins must lie on both paths. VBUS clamp order and CC surge protection unverified. No series data components in this controller topology."});
+    if let Some(attachment) = panel {
+        report["rd_ohm"] = attachment["rd_ohm"].clone();
+        report["cable"] = attachment;
+        report["scope"] = json!(
+            "Type-C contacts converge in the mandatory harness. Both receive the same PCB geometry check. Cable continuity, SI, CC rating, shielding and surge immunity unmeasured."
+        );
+    }
+    Ok(Ports {
+        report,
         alternate,
         protection,
         source,

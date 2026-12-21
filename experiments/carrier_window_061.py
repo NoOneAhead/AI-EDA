@@ -706,6 +706,9 @@ def usb_records(d, root, source):
           and not source.get("book_lands"), "E_USB_BOOK")
     cards, sink = book["parts"], book["interfaces"]["usbc_sink"]
     inspect_receptacles(cards, sink)
+    import usb_panel
+    if usb_panel.augment(book, d, source, root):
+        sink = usb_panel.sink(book)
     records, ports = {}, []
     for mpn in set(bom.values()):
         card = cards[mpn]
@@ -713,13 +716,13 @@ def usb_records(d, root, source):
         check(n == len(set(card["pins"])) == len(card["pins"]) == len(card["roles"])
               == len(card["functions"]) and n > 0 and not any(card.get(k) for k in
               ("ep","composite","pth_um","overhang_um")), "E_SCOPE_USB_SMT", mpn)
-        if card["origin"] == "pcb_edge_center":
+        if card["origin"] == "pcb_edge_center" or mpn == book["interfaces"].get("panel", {}).get("mpn"):
             ports.extend(p for p in b["parts"] if p["mpn"] == mpn)
         else:
             check(not card.get("npth_um"), "E_SCOPE_USB_MOUNT", mpn)
         records[mpn] = dict(card, pins=[str(i+1) for i in range(n)])
     check(len(ports)==1 and ports[0]["mpn"] == e["connector"]
-          and e["connector"] in [sink["mpn"], *sink["alternatives"]], "E_USB_PORT")
+          and e["connector"] in [sink["mpn"], *sink.get("alternatives", [])], "E_USB_PORT")
     return records, ports[0]
 
 
@@ -813,7 +816,7 @@ def package_data(d, geometry, root=".", source=None):
               and (not usb or "schematic" not in source or source["schematic"] == d["schematic"]),
               "E_MATERIAL_BIND")
         physical = d["board"]
-        if source.get("mode") == "ddr_controller":
+        if source.get("mode") == "ddr_controller" or (usb and "attachment" in source["electrical"]):
             physical = {"overhang": {}, "mounts": []} | physical
         basic, body_offsets, extra = placed_controller(physical, geometry, records, positions,
                                                        flush=usb)
@@ -1081,8 +1084,12 @@ def package_data(d, geometry, root=".", source=None):
               {k for card in extra["mixed_leads"].values() for k in card["holes_um"]}
               == set(geometry.get("leads", {}).values()), "E_TERMINAL_DRILLS")
     if usb:
-        from port_fit import locating_posts
-        extra["locators"] = locating_posts(d, port, records[port["mpn"]], source, root)
+        if "attachment" in source["electrical"]:
+            from usb_panel import side_entry
+            extra["panel"] = side_entry(d, port, records[port["mpn"]], source, root)
+        else:
+            from port_fit import locating_posts
+            extra["locators"] = locating_posts(d, port, records[port["mpn"]], source, root)
     if power or phase or controller or usb:
         for item in partlist:
             space = records[item["mpn"]].get("route_keepout_um")
@@ -1753,6 +1760,9 @@ def fixtures(d, geo, p, masks, paste, spec):
                     )
             for name, (layer, shape) in p["bodies"].items():
                 if layer == i:
+                    if name == p.get("panel", {}).get("ref"):
+                        from usb_panel import fitted
+                        shape = fitted(p)
                     gaps["part/" + name] = (
                         point.distance(
                             shape.buffer(p["spans"][name], join_style="mitre")
@@ -1992,7 +2002,24 @@ def declaration(d, source, root):
             "E_STOCK",
         )
     else:
-        raw = (Path(root) / "library/laminate/choices.json").read_bytes()
+        path = Path(root) / "library/laminate/choices.json"
+        if "board_tolerance_pct" in name:
+            from mcu_fab_052 import KNOWN_STACKS
+            path = path.with_name("four-layer-options.json")
+            table = rb.reference(path)
+            ref, nominal, h, er = KNOWN_STACKS[tuple(b["dielectric"])]
+            check(table["schema"] == "FourLayerWindow/1" and table["source"] ==
+                  "https://aptpcb.com/en/pcb/multi-layer-laminated-structure"
+                  and table["capabilities"] == "https://aptpcb.com/en/capabilities/rigid-pcb"
+                  and ref == f"APTPCB-4L-{name['entry']:02d}" and nominal == name["nominal_board_um"]
+                  and (h, er) == (name["face_um"],name["face_er"]) and name["core_er"] == 4.6
+                  and name["board_tolerance_pct"] == 10 and name["residual_inner_pct_min"] == 60
+                  and name["through_um"] == [390,350,650]
+                  and {20:([70,35,35,70],150),23:([35]*4,125)}.get(name["entry"])
+                  == (b["copper"], name["outer_min_um"]) and name["inner_min_um"] == 125
+                  and min(b["line"], b["gap"]) >= max(name["outer_min_um"], name["inner_min_um"]),
+                  "E_STOCK_FOIL_OR_THICKNESS")
+        raw = path.read_bytes()
         chosen = rb.read(raw)
         check(
             name in chosen["choices"]

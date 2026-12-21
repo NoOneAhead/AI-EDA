@@ -55,6 +55,41 @@ fn port<'a>(board: &'a Value, e: &Value) -> Res<&'a Value> {
 pub(super) fn record(job: &Value, e: &mut Value, raw: &str) -> Res<()> {
     let p = port(&job["board"], e)?;
     let mounts = &job["placement"]["npth"];
+    if e.get("attachment").is_some() {
+        let port = panel::confirmed(e)?;
+        let (cards, _) = Book::section("usb_parts", "cabled", "UsbCabledPorts/1")?;
+        let card = cards.get(text(&port, "mpn")?)?;
+        let package: Package = parse(&p["package"])?;
+        require(
+            mounts.as_array().is_some_and(Vec::is_empty)
+                && package.sites.len() == card.pads_um.len()
+                && package.lands.len() == card.pads_um.len()
+                && card.pads_um.iter().enumerate().all(|(i, &[x, y, w, h])| {
+                    let site = &package.sites[i];
+                    site.0 == (i + 1).to_string()
+                        && site.1 == card.functions[i]
+                        && site.3 == Pt(x, y)
+                        && package.lands.get(&site.4).is_some_and(|l| {
+                            l.rect
+                                && !l.smd
+                                && l.pth_um.is_none()
+                                && l.size == Pt(w, h)
+                                && l.paste == l.size
+                                && l.mask == Pt(w + 100, h + 100)
+                        })
+                }),
+            "cable header lands or assembly",
+        )?;
+        e["receptacle"] = json!({
+            "window":"cabled-smt/1","book_sha256":hash(raw),
+            "assembly_sha256":fingerprint(p,mounts)?,"mask_min_um":50,"web_min_um":100,
+            "stock_verified":false,"qualified":false
+        });
+        e["unknown"].as_array_mut().ok_or("E_BOOK assembly")?.push(json!(
+            "Required external USB-C assembly. Verify cable continuity both ways, CC resistance, skew, differential impedance, shield and panel strain relief."
+        ));
+        return Ok(());
+    }
     let source: Value = serde_json::from_str(raw).map_err(|x| x.to_string())?;
     let item = &source["parts"][e["connector"].as_str().ok_or("E_BOOK empty connector")?];
     let contact: Package = parse(&p["package"])?;
@@ -109,10 +144,21 @@ pub(super) fn record(job: &Value, e: &mut Value, raw: &str) -> Res<()> {
 
 pub(in crate::hdi) fn check_assembly(board: &Value, e: &Value) -> Res<()> {
     let p = port(board, e)?;
+    // Deck omits an empty owner-relative mount list when serializing.
+    let empty = json!([]);
+    let mounts = board.get("mounts").unwrap_or(&empty);
+    if e.get("attachment").is_some() {
+        panel::confirmed(e)?;
+        require(
+            e["receptacle"]["window"] == "cabled-smt/1"
+                && mounts.as_array().is_some_and(Vec::is_empty),
+            "unexpected mounting hardware",
+        )?;
+    }
     require(
         board["npth"].as_array().is_some_and(Vec::is_empty)
             && p["bottom"] == false
-            && e["receptacle"]["assembly_sha256"] == fingerprint(p, &board["mounts"])?,
+            && e["receptacle"]["assembly_sha256"] == fingerprint(p, mounts)?,
         "USB receptacle changed after assembly",
     )
 }

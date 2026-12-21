@@ -1,0 +1,66 @@
+{
+  "schema": "FourLayerWindow/1",
+  "source": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+  "source_sha256": "257638489d8fa2a316c58b23eb1f5189d58c395729614b575d285f607c483703",
+  "capabilities": "https://aptpcb.com/en/capabilities/rigid-pcb",
+  "capabilities_sha256": "590f7b572ce1309a6f3cfd58ced2fa403302452803185ef51ddc1d09926f5c9d",
+  "scope": "APTPCB four-layer stack references. Finished outer copper, inner 1 oz and dielectric after lamination. Tool/bore/land are independent design choices. Finished thickness includes surfaces. Use supplier design minima plus the existing four-layer stress checks. No order or material certificate.",
+  "choices": [
+    {
+      "vendor": "APTPCB",
+      "entry": 20,
+      "copper_um": [
+        70,
+        35,
+        35,
+        70
+      ],
+      "dielectric_um": [
+        120,
+        730,
+        120
+      ],
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "face_um": 119.5,
+      "face_er": 4.45,
+      "core_er": 4.6,
+      "residual_inner_pct_min": 60,
+      "nominal_board_um": 1240,
+      "board_tolerance_pct": 10,
+      "outer_min_um": 150,
+      "inner_min_um": 125
+    },
+    {
+      "vendor": "APTPCB",
+      "entry": 23,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_um": [
+        186,
+        430,
+        186
+      ],
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "face_um": 185.5,
+      "face_er": 4.74,
+      "core_er": 4.6,
+      "residual_inner_pct_min": 60,
+      "nominal_board_um": 1010,
+      "board_tolerance_pct": 10,
+      "outer_min_um": 125,
+      "inner_min_um": 125
+    }
+  ]
+}

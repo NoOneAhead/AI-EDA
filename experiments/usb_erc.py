@@ -8,9 +8,10 @@ import math
 from pathlib import Path
 
 import usb_signal as signal
+import usb_panel
 from usb_signal import rv, usb, check
 from usb_vip_051 import holes, record
-from peer_061 import ratings as check_ratings
+from peer_061 import ratings as check_ratings, assembly_bom
 
 
 def partition(q, book, policy, spec):
@@ -45,8 +46,8 @@ def partition(q, book, policy, spec):
     check(
         active
         == {
-            j + ".1",
-            j + ".2",
+            *(j + "." + str(usb_panel.sink(book)[key][0])
+              for key in ("ground_pins", "vbus_pins")),
             f"{u}.{profile['vdd_pin']}",
             f"{u}.{profile['txd_pin']}",
             *auxiliary,
@@ -223,12 +224,18 @@ def ratings(q, book, names, e, spec):
         elif ref == names["connector"]:
             margins = dict(
                 vbus_v=lim["connector_voltage_v"] - hi,
-                current_a=lim["connector_rated_a"] - e["current"]["budget_ma"] / 1000,
             )
+            if "panel" in book["interfaces"]:
+                margins["current_at_awg24_a"] = lim["vbus_collective_a"] - e["current"]["budget_ma"] / 1000
+            else:
+                margins["current_a"] = lim["connector_rated_a"] - e["current"]["budget_ma"] / 1000
             missing = (
                 "Mating contact sharing, cable, insertion and inrush at temperature."
                 + (" Mount/post fit, paired tolerances and applicable board thickness."
                    if q["bom"][ref] == "USB4216-03-A" else "")
+                + (" Header rating conditional on AWG24. Harness voltage, wire gauge, Rd tolerance,"
+                   " contact continuity, shield, strain relief, signal integrity and ESD unverified."
+                   if "panel" in book["interfaces"] else "")
             )
         elif ref == names["uart"]:
             margins = {}
@@ -320,7 +327,8 @@ def current_evidence(actual, cp, spec, e, profile, sha):
               and current["status"] == "UNKNOWN" and not e["production_lot_verified"]
               and actual.get("unknown") and set(actual) <= {
                   "bridge", "connector", "book_sha256", "baud", "rejected", "conditions", "current_limit",
-                  "max_ma", "nominal_screen", "normal_typ_ma", "topology", "unknown", "receptacle", "data_protection"},
+                  "max_ma", "nominal_screen", "normal_typ_ma", "topology", "unknown", "receptacle", "data_protection"}
+              | ({"attachment"} if "panel" in e else set()),
               "unsubstantiated bus current or shared profile")
     else:
         # Legacy CP archives have neither a stock nor a bus-LDO certificate.
@@ -397,11 +405,12 @@ def controls(q, book, names, pins, spec, policy, m14, e):
         reject("test_as_return", lambda: partition(obj, book, policy, spec))
     for x, y, label in [
         (pin("uart") + "2", pin("uart") + "3", "uart_swapped"),
-        (pin("connector") + "4", pin("connector") + "6", "cc_data_swap"),
+        (pin("connector") + "4", pin("connector") + ("2" if "panel" in book["interfaces"] else "6"), "cc_data_swap"),
         (pin("bridge") + str(profile["vdd_pin"]), pin("bridge") + str(profile["vbus_pin"]), "rail_reversal"),
     ]:
         obj = deepcopy(q)
-        a, z = obj["nets"][pins[x]], obj["nets"][pins[y]]
+        a = obj["nets"][pins[x]] if pins[x] else obj["nc"]
+        z = obj["nets"][pins[y]]
         a[a.index(x)], z[z.index(y)] = y, x
         reject(label, lambda: usb.wiring(obj, book))
     obj = deepcopy(q)
@@ -432,16 +441,20 @@ def controls(q, book, names, pins, spec, policy, m14, e):
 
 def connector_evidence(q, names, electrical, sha):
     ref = names["connector"]
-    if q["bom"][ref] != "USB4216-03-A":
+    panel = "attachment" in electrical
+    if not panel and q["bom"][ref] != "USB4216-03-A":
         check("receptacle" not in electrical, "unexpected receptacle evidence")
         return
     b = q["board"]
     p = next(p for p in b["parts"] if p["id"] == ref)
-    digest = signal.digest([ref, p["mpn"], p["bind"], p["package"], b["mounts"]])
+    digest = signal.digest([ref, p["mpn"], p["bind"], p["package"], b.get("mounts", [])])
     actual = electrical.get("receptacle")
     expected = dict(window="top-smt/1", book_sha256=sha, assembly_sha256=digest,
                     mask_min_um=50, web_min_um=100, npth_gap_um=250,
                     stock_verified=False, qualified=False)
+    if panel:
+        expected.pop("npth_gap_um")
+        expected["window"] = "cabled-smt/1"
     check(signal.digest(actual) == signal.digest(expected), "receptacle evidence")
 
 
@@ -473,6 +486,14 @@ def audit(package, mutate=True, root=Path(".")):
     profile = book["interfaces"][names["interface"]]
     current_evidence(s["electrical"], cp, spec, e, profile, proof["book_sha256"])
     app = ratings(q, book, names, e, spec)
+    if "panel" in book["interfaces"]:
+        w = d["required_cable"]
+        ref = w["reference"]
+        app["components"][ref] = usb_panel.rating(w, spec)
+        app["missing"] = sorted([*app["missing"], ref])
+        if not app["failed"]:
+            app["status"] = "UNKNOWN"
+        check_ratings(app, assembly_bom(d))
     identity = dict(
         board=d["key"],
         receipt=proof["receipt_sha256"],
@@ -507,6 +528,10 @@ def audit(package, mutate=True, root=Path(".")):
         report["operating"] = dict(M05=stock_thermal(index, s, d, review, common, book))
     if mutate:
         report["rejected"] = controls(q, book, names, pins, spec, policy, m14, e)
+        if "panel" in book["interfaces"]:
+            original_book = signal.read(root / rv.BOOK)
+            usb_panel.augment(deepcopy(original_book), d, s, root)
+            report["rejected"].extend(usb_panel.negatives(original_book, d, s, root))
         if profile.get("topology") == "bus_ldo_io":
             original = s["physical"]["cases"]
             audit_row = original[1]["audit"]

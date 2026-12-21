@@ -7,7 +7,7 @@ from shutil import copytree, copy2
 from common_024 import read, save, sha
 from contract_051 import need, FAIL
 from peer_origin_061 import inspect, electrical_model
-from peer_061 import ROUTED_ERC, assess, score, needs_edit
+from peer_061 import ROUTED_ERC, assess, score, needs_edit, assembly_bom
 from wire_guard_060 import same
 
 
@@ -139,6 +139,8 @@ def project_control(folder, job, engine):
     actions = ()
     if args[2].get("engine") == "ddr_controller":
         actions = ((0, "next", "memory project actions"),)
+    if "BOM-accessories.csv" in args[2]["entries"]:
+        actions = ((0, "next", "cable project actions"), (0, "required_cable", "cable project actions"))
     for frame, change, expected in (
         *actions,
         (0, "elapsed_us", "MCP summary differs from CLI"),
@@ -205,6 +207,8 @@ def reopen_plan(pkg, idx):
         )
 
     for tag, (design, blocked) in cases.items():
+        if "required_cable" in d:
+            design["required_cable"] = d["required_cable"]
         holds = ["upstream"] if blocked else []
         active = next((item for item in (design, design.get("solution", {}), design.get("result", {}))
                        if "recommended_conditions" in item), None)
@@ -253,6 +257,9 @@ def reopen_controls(pkg, exe):
             "sheet/CAM disagree on " + tag,
         )
     result = dict(engine=sha(exe), receipt=sha(pkg / "receipt.json"), cases=results)
+    if "BOM-accessories.csv" in idx["entries"]:
+        import usb_panel
+        result["accessory"] = usb_panel.reopen(read(pkg / "design.json"), idx["books"], exe)
     if electrical_model(idx) == "buck_layout":
         import reopen_power
         result["power_ports"] = reopen_power.controls(pkg, exe=exe)
@@ -301,6 +308,9 @@ def verify_controls(directory, actual, facts, maker, usage, *, generation=None):
         factory=factory_controls(pkg, maker),
         **heat_controls(pkg, idx),
     )
+    if "BOM-accessories.csv" in idx["entries"]:
+        import usb_panel
+        expected["reopen"]["accessory"] = usb_panel.reopen(read(pkg / "design.json"), idx["books"])
     if electrical_model(idx) == "buck_layout":
         import reopen_power
         recorded = actual.get("reopen", {}).get("power_ports")
@@ -445,7 +455,7 @@ def controls(directory, *, scratch=None, generation=None):
             app["missing"].remove(ref)
         app["status"] = FAIL
         explicit = score(
-            read(pkg / "design.json")["schematic"]["bom"],
+            assembly_bom(read(pkg / "design.json")),
             read(work / "origin.json"),
             erc,
             read(work / "manufacturing.json"),

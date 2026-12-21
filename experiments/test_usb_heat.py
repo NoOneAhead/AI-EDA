@@ -12,6 +12,8 @@ from peer_controls_061 import reopen_plan
 def exercise(pkg, root):
     index, src, d, rev = [read(pkg / f"{k}.json") for k in ("receipt", "source", "design", "review")]
     book = read(root / "library/usb_parts/parts.json")
+    from usb_panel import augment
+    augment(book, d, src, root)
     common = read(root / "examples/acceptance/public.json")["common"]
     tc = unittest.TestCase()
     proof = stock_thermal(index, src, d, rev, common, book)

@@ -470,7 +470,15 @@ pub(in crate::hdi) fn balance_reference(
         old.n() == 4
             && d.coupled.len() == 1
             && d.coupled[0].reference == 2
-            && d.coupled[0].transitions == Some(2)
+            && (d.coupled[0].transitions == Some(2)
+                || (d.coupled[0].inline_shunts()
+                    && d.coupled[0].nets.iter().all(|net| {
+                        initial.iter().find(|r| &r.net == net).is_some_and(|r| {
+                            r.vias.is_empty()
+                                && !r.lines.is_empty()
+                                && r.lines.iter().all(|line| line.2 == 1)
+                        })
+                    })))
             && !d.coupled[0].nets.contains(&d.ground)
             && d.rules.pair_width_um.is_empty()
             && d.rules.clearance.is_empty()

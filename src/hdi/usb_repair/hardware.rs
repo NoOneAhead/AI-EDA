@@ -68,18 +68,29 @@ fn same_copper(screens: &mut Value, a: &Value, link: &Value, ports: &Value) -> R
         rows.len() == 2
             && pins[0] == ports["primary"]
             && pins[1] == ports["sink"]
-            && ports["primary"] != ports["reverse"],
+            && match ports.get("cable") {
+                Some(w) => {
+                    w["primary"] == json!(["A6", "A7", "A5"])
+                        && w["reverse"] == json!(["B6", "B7", "B5"])
+                        && w["rd_ohm"] == json!([5100, 5100])
+                        && ports["primary"] == ports["reverse"]
+                }
+                None => ports["primary"] != ports["reverse"],
+            },
         "USB missing orientation",
     )?;
     let routes = hash(&a["routes"].to_string());
     for (side, screen) in ["primary", "reverse"].into_iter().zip(rows) {
-        // Only the active contacts may change. The reverse orientation has
-        // its own board key, but must replay exactly the same post-DFT copper.
+        // Only the active contacts may change. A cabled receptacle switches
+        // off board. Either way, replay exactly the same post-DFT copper.
         board["coupled"][0]["pins"][0] = ports[side].clone();
         let test = &screen["candidate"];
         let selected = &screen["selected"];
         require(
             screen["orientation"] == side
+                && ports.get("cable").is_none_or(|w| {
+                    screen["type_c_contacts"] == w[side] && screen["board_pins"] == ports[side]
+                })
                 && test["board"] == board
                 && test["routes"] == a["routes"]
                 && test["link"] == *link
@@ -305,6 +316,9 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
     d["physical"] = json!({"all_screens_met":met});
     d["physical"]["cases"] = cases;
     d["key"] = a["base_key"].clone();
+    if d["electrical"].get("attachment").is_some() {
+        d["required_cable"] = usb::panel::kit(&d["electrical"], &d["board"])?;
+    }
     // fabrication_review replays the original probe repair, terminal binding
     // and every rail case. Reject even a legal but different probe revision.
     let review = fabrication::run(

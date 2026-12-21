@@ -8,6 +8,7 @@ from math import dist, floor, isclose, sqrt
 from pathlib import Path
 
 import usb_parts_032 as usb
+import usb_panel
 import usb_stock_signal as fixed
 import usb_review_046 as rv
 import usb_repair_046 as rr
@@ -96,6 +97,8 @@ def binding(pkg, root):
     book = read(path)
     sha = sha256(path.read_bytes()).hexdigest()
     lib = read(root / rv.PROCESS)
+    panel = usb_panel.augment(book, d, src, root)
+    usb_panel.package(pkg, d, sheet, panel)
     stock = fixed.binding(d, src, book, root, sha, lib[b["process"]], base)
     if stock:
         expected["launch"]["via_pitch_um"] = stock["via_pitch_um"]
@@ -173,6 +176,8 @@ def binding(pkg, root):
     x["process_sha256"] = sha256((root / rv.PROCESS).read_bytes()).hexdigest()
     if stock:
         x["fixed_stock"] = stock
+    if panel:
+        x["attachment"] = panel
     return d, src, spec, book, lib, x, c
 
 
@@ -453,6 +458,11 @@ def trace(d, src, spec, book, lib):
     cut = ep_cut(b, names["bridge"], book, spec["launch"])
     link = q["link"]
     (pair,) = b["coupled"]
+    panel = book["interfaces"].get("panel")
+    if panel:
+        check(pair["transitions"] == 0 and "fold_reserve_um" not in pair
+              and "fold_exit_at_edge" not in pair and pair["max_stub_um"] == pair["stub_skew_um"] == 0
+              and spec["max_stub_um"] >= 0, "direct surface pair")
     nets = [names["dp"], names["dm"]]
     routes = {r["net"]: r for r in q["routes"]}
     source = {r["net"]: r for r in src["result"]["routes"]}
@@ -461,12 +471,12 @@ def trace(d, src, spec, book, lib):
         and pair["nets"] == nets
         and pair["pitch"] == spec["pitch_um"]
         and b["line"] == spec["line_um"]
-        and pair["max_stub_um"] == spec["max_stub_um"]
+        and pair["max_stub_um"] == (0 if panel else spec["max_stub_um"])
         and pair["free"] <= 8000
         and pair["skew"] <= 500
         and pair["stitch"] <= 2000
         and pair["via_pitch_um"] == spec["launch"]["via_pitch_um"]
-        and pair["fold_reserve_um"] == spec["launch"]["fold_reserve_um"]
+        and (panel or pair["fold_reserve_um"] == spec["launch"]["fold_reserve_um"])
         and not b["rules"].get("pair_width_um")
         and (not any(x.get("width_um") for x in routes.values())
              or (src["electrical"].get("topology") == fixed.TOPOLOGY
@@ -485,13 +495,14 @@ def trace(d, src, spec, book, lib):
         floor(margin + 1e-8) == src["usb_repair"]["selected"]["trace_reserve_um"],
         "spacing evidence",
     )
-    connectors = book["interfaces"]["usbc_sink"]
+    connectors = usb_panel.sink(book)
     contacts = book["parts"][q["bom"][names["connector"]]]["pins"]
     c = rv.copper(q, book, deck)
     fixed_stock = src["electrical"].get("topology") == fixed.TOPOLOGY
     if fixed_stock:
-        c["reference_apertures"] = fixed.planes(q, policy, c["data_plane_projection"])
-    c["fold_reference"] = rv.local_ground(q, deck, policy)
+        c["reference_apertures"] = fixed.planes(q, policy, c["data_plane_projection"], surface=bool(panel))
+    c["fold_reference"] = (dict(kind="plane", verified_interior=None, layer=2, fold=False)
+                           if panel else rv.local_ground(q, deck, policy))
     ref = c["fold_reference"]
     check(
         ref["kind"] == "plane"
@@ -512,8 +523,18 @@ def trace(d, src, spec, book, lib):
     jobs = {}
     for i, view in enumerate(c["orientations"]):
         starts = []
+        if panel:
+            active = [view["orientation"] + label for label in ("6", "7", "5")]
+            side = screens[i]["orientation"]
+            check(screens[i]["type_c_contacts"] == active == panel[side]
+                  and screens[i]["board_pins"] == pair["pins"][0]
+                  and ports["pull_down"] == [] and panel == src["electrical"]["attachment"]
+                  and ports["cable"] == {k: v for k,v in panel.items() if k != "catalog_sha256"},
+                  "orientation or CC witness")
+            view["type_c_contacts"] = active
+            view["end_to_end_verified"] = False
         for signal, label in zip(("dp", "dm"), ("6", "7")):
-            pin = contacts.index(view["orientation"] + label) + 1
+            pin = (2 if signal == "dp" else 3) if panel else contacts.index(view["orientation"] + label) + 1
             check(
                 pin in connectors[signal + "_pins"]
                 and view["pair"][signal]["source"] == f"{names['connector']}.{pin}",
@@ -527,7 +548,7 @@ def trace(d, src, spec, book, lib):
             and ports["data_protection"]
             == [view["pair"][k]["tvs"] for k in ("dp", "dm")]
             and ports["supply_tvs"] == names["vbus_esd"]
-            and ports["rd_ohm"] == connectors["cc_rd_ohm"],
+            and ports["rd_ohm"] == (panel["rd_ohm"] if panel else connectors["cc_rd_ohm"]),
             "port mapping",
         )
         if not i:
@@ -547,7 +568,7 @@ def trace(d, src, spec, book, lib):
         rows = [screens[i][name] for name in ("audit", "refined_audit")]
         selected = screens[i]["selected"]
         check(
-            (selected["key"] == d["key"]) == (i == 0)
+            (selected["key"] == d["key"]) == (i == 0 or bool(panel))
             and selected["routes"] == keys
             and all(
                 row["link"]["board_key"] == selected["key"]
@@ -963,8 +984,15 @@ def controls(d, src, spec, book, lib, review):
                 changed["plane"]["edits"].pop()
             bad(label, lambda: lineage(changed, d, review, policy))
         t, c = deepcopy((d, src))
+        panel = book["interfaces"].get("panel")
+        if panel:
+            changed = deepcopy(src)
+            changed["usb_repair"]["screens"][1]["type_c_contacts"] = panel["primary"]
+            bad("duplicated_face", lambda: trace(d, changed, spec, book, lib))
+        test_net = next(r["net"] for r in c["result"]["routes"]
+                        if r["vias"] and r["net"] != d["board"]["ground"]) if panel else dp
         for field in (t, c["result"]):
-            next(r for r in field["routes"] if r["net"] == dp)["vias"][0]["anti"] -= 2
+            next(r for r in field["routes"] if r["net"] == test_net)["vias"][0]["anti"] -= 2
         bad("short_antipad", lambda: trace(t, c, spec, book, lib))
         for name, key in [
             ("stale_return", "transitions"),
@@ -974,7 +1002,10 @@ def controls(d, src, spec, book, lib, review):
             changed = deepcopy(src)
             item = changed["usb_repair"]["screens"][1]["audit"]["link"]["pairs"][0]
             if key == "transitions":
-                item[key][0]["return_um"][0] += 1
+                if panel:
+                    item[key].append({"return_um": [0,0]})
+                else:
+                    item[key][0]["return_um"][0] += 1
             elif key == "stubs":
                 item[key][0][0]["tap_um"][1] += 1
             else:

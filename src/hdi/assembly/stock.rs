@@ -7,7 +7,11 @@ fn catalog() -> V {
 }
 
 pub(in crate::hdi) fn stock(entry: u64) -> V {
-    let book = catalog()?;
+    material(DECKS, entry)
+}
+
+fn material(raw: &str, entry: u64) -> V {
+    let book: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
     let mut matches = book["choices"]
         .as_array()
         .ok_or("E_PROJECT materials")?
@@ -26,8 +30,50 @@ pub(in crate::hdi) fn stock(entry: u64) -> V {
     )?;
     let drill = carrier::project::drill::plan(d, 15)?;
     Ok(
-        json!({"laminate":d,"drill_design":drill,"stock_provenance":{"source":book["source"],"scope":book["scope"],"sha256":hash(DECKS)}}),
+        json!({"laminate":d,"drill_design":drill,"stock_provenance":{"source":book["source"],"scope":book["scope"],"sha256":hash(raw)}}),
     )
+}
+
+/// Check the full finished-thickness interval before ranking by distance
+/// to the reference plane. Foil, nominal thickness and dielectric are distinct.
+pub(in crate::hdi) fn compatible([lo, hi]: [i32; 2], trace: i32, gap: i32) -> V {
+    let raw = include_str!("../../../library/laminate/four-layer-options.json");
+    let table: Value = serde_json::from_str(raw).map_err(|x| x.to_string())?;
+    require(
+        lo > 0 && lo < hi && table["schema"] == "FourLayerWindow/1",
+        "board thickness interval",
+    )?;
+    let mut matches = vec![];
+    for row in table["choices"].as_array().ok_or("E_PROJECT stock")? {
+        let nominal: i32 = parse(&row["nominal_board_um"])?;
+        let pct: i32 = parse(&row["board_tolerance_pct"])?;
+        let minimum: i32 = parse(&row["outer_min_um"])?;
+        let inner: i32 = parse(&row["inner_min_um"])?;
+        let entry: u64 = parse(&row["entry"])?;
+        let h: i32 = parse(&row["dielectric_um"][0])?;
+        let foil: [i32; 4] = parse(&row["copper_um"])?;
+        let core: [i32; 3] = parse(&row["dielectric_um"])?;
+        let model: i32 = foil.iter().chain(&core).sum();
+        require(
+            (1..=25).contains(&pct)
+                && (100..=10000).contains(&nominal)
+                && foil[0] == foil[3]
+                && foil[1] == foil[2]
+                && (nominal * (100 - pct)..=nominal * (100 + pct)).contains(&(100 * model)),
+            "stock model outside nominal window",
+        )?;
+        if nominal * (100 - pct) >= 100 * lo
+            && nominal * (100 + pct) <= 100 * hi
+            && gap.min(trace) >= minimum.max(inner)
+        {
+            matches.push((h, entry));
+        }
+    }
+    let (_, entry) = matches
+        .into_iter()
+        .min()
+        .ok_or("E_PROJECT no compatible stock")?;
+    material(raw, entry)
 }
 
 pub(in crate::hdi) fn apply(board: &mut Value, material: &Value) -> Res<()> {

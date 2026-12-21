@@ -12,7 +12,7 @@ fn sample() -> Value {
 fn project_window_keeps_legacy_sink_and_rebuilds_real_mounts() {
     let q = sample();
     let original = run(&q, None).unwrap();
-    let fresh = generate(&q, None, true).unwrap();
+    let fresh = synthesize(&q, None, PortPolicy::BoardOnly).unwrap();
     assert_eq!(original["electrical"]["connector"], "126-221-160018-H8G");
     assert!(original["electrical"].get("receptacle").is_none());
     assert_eq!(original["placement"]["npth"], json!([]));
@@ -162,4 +162,81 @@ fn project_window_rejects_unsupported_profile_and_never_falls_back() {
     old["interfaces"]["usbc_sink"]["project_window"] = json!("unreviewed");
     let wrong = Book::decode(&old.to_string(), "UsbParts/1").unwrap();
     assert!(enabled(&wrong, true).is_err());
+}
+
+#[test]
+fn cable_requires_an_exact_mate_and_isolated_cc_contacts() {
+    let q = sample();
+    let direct = synthesize(&q, None, PortPolicy::BoardOnly).unwrap();
+    let a = generate(&q, None, true).unwrap();
+    let e = &a["electrical"];
+    assert_eq!(e["receptacle"]["window"], "cabled-smt/1");
+    assert_eq!(direct["link"], a["link"]);
+    assert_eq!(a["placement"]["npth"], json!([]));
+    let mut b = a["board"].clone();
+    assert_eq!(b["coupled"][0]["pins"][0], json!(["J1.2", "J1.3"]));
+    assert_ne!(e["connector"], direct["electrical"]["connector"]);
+    assert_eq!(a["stock"]["laminate"]["entry"], 20);
+    let w = panel::kit(e, &b).unwrap();
+    assert_eq!(
+        w["connected"],
+        json!({"1":"GND","2":"DP","3":"DM","6":"VBUS"})
+    );
+    assert_eq!(w["rd_ohm"], json!([5100, 5100]));
+    assert_eq!(w["mates"], "J1");
+    assert_eq!(
+        panel::bom(&w).unwrap(),
+        "ref,part,quantity,mates\nW1,Adafruit 6153,1,J1\n"
+    );
+    let d = json!({"required_cable":w});
+    panel::validate_kit(&d, &b).unwrap();
+    assert!(panel::validate_kit(&json!({}), &b).is_err());
+    let mut erased = b.clone();
+    for p in erased["parts"].as_array_mut().unwrap() {
+        p["package"]["source"]
+            .as_object_mut()
+            .unwrap()
+            .remove("accessory_catalog");
+    }
+    assert!(panel::validate_kit(&json!({}), &erased).is_err());
+    for n in 0..8 {
+        let mut altered = d.clone();
+        let k = &mut altered["required_cable"];
+        match n {
+            0 => k["mates"] = json!("J2"),
+            1 => k["wire_order"].as_array_mut().unwrap().swap(1, 2),
+            2 => k["rd_ohm"][1] = json!(0),
+            3 => k["reverse"] = k["primary"].clone(),
+            4 => k["connected"]["4"] = json!("GND"),
+            5 => k["catalog_sha256"] = json!(""),
+            6 => k["accessory_count"] = json!(0),
+            _ => k["drawing_sha256"] = json!("?"),
+        }
+        assert!(panel::validate_kit(&altered, &b).is_err(), "case {n}");
+    }
+    let p = b["parts"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|v| v["id"] == "J1")
+        .unwrap();
+    p["bind"]["4"] = json!("CC2");
+    let mut both = d.clone();
+    both["required_cable"]["connected"] = p["bind"].clone();
+    assert!(panel::validate_kit(&d, &b).is_err());
+    assert!(panel::validate_kit(&both, &b).is_err());
+}
+
+#[test]
+fn use_the_full_laminate_range_and_foil_rules() {
+    assert!(stock::compatible([800, 900], 150, 150).is_err());
+    assert!(stock::compatible([800, 1600], 110, 110).is_err());
+    assert_eq!(
+        stock::compatible([800, 1600], 150, 150).unwrap()["laminate"]["entry"],
+        20
+    );
+    assert_eq!(
+        stock::compatible([800, 1200], 150, 150).unwrap()["laminate"]["entry"],
+        23
+    );
 }

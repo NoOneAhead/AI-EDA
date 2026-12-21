@@ -74,7 +74,10 @@ def profile(q, b, c):
     bus_io = profile.get("topology") == "bus_ldo_io"
     check(b["interface"] == "usb_uart_28" or bus_io, "unsupported bridge electrical profile")
     jack = q["bom"][b["connector"]]
-    if jack == "USB4216-03-A":
+    panel = c["interfaces"].get("panel")
+    if panel:
+        check(jack == panel["mpn"] and bus_io, "connector or interface")
+    elif jack == "USB4216-03-A":
         check(c["interfaces"]["usbc_sink"].get("project_window") == "top-smt/1"
               and jack in c["interfaces"]["usbc_sink"]["alternatives"], "unsupported receptacle")
     else:
@@ -90,6 +93,7 @@ def profile(q, b, c):
         ports["data_esd_dm"] = q["bom"][b["data_esd_dm"]]
     names = c["parts"][ports["connector"]]["pins"]
     check(
+        (names == ["1", "2", "3", "4", "5", "6", "MP1", "MP2"]) if panel else
         len(names) == 16
         and names[:12]
         == [
@@ -109,7 +113,7 @@ def profile(q, b, c):
         "physical A/B contact map",
     )
     sources = {k: c["parts"][v]["source"] for k, v in ports.items()}
-    sources["cc"] = app["usbc_sink"]["source"]
+    sources["cc"] = (panel or app["usbc_sink"])["source"]
     if bus_io:
         check(ports["bridge"] == profile["mpn"], "bridge identity")
         usb.bus_io(profile, c["parts"][ports["bridge"]])
@@ -184,14 +188,22 @@ def electrical(book, components, request, common):
               and mode["nominal_baud"] == request["baud"]
               and limits["baud"][0] <= request["baud"] <= limits["baud"][1]
               and mode["vbus_screen_v"][0] <= lo <= hi <= mode["vbus_screen_v"][1], "bus IO mode")
-        sink = book["interfaces"]["usbc_sink"]
-        rd = span(sink["cc_rd_ohm"])
-        check(max(abs(x / 5100 - 1) for x in rd) <= sink["cc_tolerance_pct"] / 100, "Rd tolerance")
+        panel = book["interfaces"].get("panel")
+        if panel:
+            check(panel["rd_ohm"] == [5100, 5100], "built-in Rd values")
+        else:
+            sink = book["interfaces"]["usbc_sink"]
+            rd = span(sink["cc_rd_ohm"])
+            check(max(abs(x / 5100 - 1) for x in rd) <= sink["cc_tolerance_pct"] / 100, "Rd tolerance")
         bias = [span(x["r_ohm"])[0] for x in app["bias"]]
         drop = common["dc_path_drop_fraction_max"]
         rail = limits["vregin_v"]
         vio = limits["vio_v"]
         extra = {}
+        if panel:
+            extra["panel"] = dict(rd_ohm=panel["rd_ohm"], tolerance_verified=False,
+                                  header_condition=chips[classes["connector"]]["limits"]["condition"],
+                                  full_link_verified=False, cable_voltage_range_verified=False)
         if "data_protection" in components or "data_protection" in app:
             esd = usb.shunt_profile(chips, book["interfaces"], app)
             check(esd["profile"] == components.get("data_protection")
@@ -517,9 +529,12 @@ def copper(q, book, deck):
     ground = paths[names["ground"]]
     ret = {k: ground.exit(k) for k in returns}
     supply = paths[names["vbus"]]
-    vb = [supply.path(j + str(k), u + str(app["vbus_pin"]), v + "1") for k in (2, 11)]
+    panel = book["interfaces"].get("panel")
+    vb = [supply.path(j + str(k), u + str(app["vbus_pin"]), v + "1")
+          for k in ([6] if panel else [2, 11])]
     views = []
-    for face, pin_p, pin_m, cc in (("A", 6, 7, 4), ("B", 8, 5, 10)):
+    faces = (("A", 2, 3, 5), ("B", 2, 3, 4)) if panel else (("A", 6, 7, 4), ("B", 8, 5, 10))
+    for face, pin_p, pin_m, cc in faces:
         pair = {}
         for name, pin, e, other in (
             ("dp", pin_p, 1, 14 - pin_p),
@@ -529,8 +544,8 @@ def copper(q, book, deck):
             dest = u + str(app[name + "_pin"])
             main = topo.path(j + str(pin), dest, shunts[e-1])
             # Distance from unused contact to the chosen path in a tree.
-            spare = j + str(other)
-            branch = topo.path(j + str(pin), dest, spare)["via_tvs_excess_um"] / 2
+            spare = None if panel else j + str(other)
+            branch = 0 if panel else topo.path(j + str(pin), dest, spare)["via_tvs_excess_um"] / 2
             main.update(inactive=spare, inactive_branch_tree_um=branch)
             pair[name] = main
         a, d = [pair[k]["total_um"] for k in ("dp", "dm")]

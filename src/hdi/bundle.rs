@@ -30,8 +30,10 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
         json!([])
     };
     answer["next"] = if let Some(folder) = out
-        && answer["engine"] == "ddr_controller"
-    {
+        && matches!(
+            answer["engine"].as_str(),
+            Some("ddr_controller" | "usb_uart")
+        ) {
         json!([
             "python",
             "-B",
@@ -173,6 +175,9 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         if let Some(item) = d.get(field) {
             project[field] = item.clone();
         }
+    }
+    if d["electrical"].get("attachment").is_some() {
+        project["required_cable"] = usb::panel::kit(&d["electrical"], &project["board"])?;
     }
     if let Some(assessment) = d.get("edited_accuracy") {
         require(
@@ -378,6 +383,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     files.insert("request.json".into(), req.brief.to_string());
     files.insert("source.json".into(), full["design"].to_string());
     files.insert("review.json".into(), review.to_string());
+    if let Some(w) = live.get("required_cable") {
+        files.insert("BOM-accessories.csv".into(), usb::panel::bom(w)?);
+    }
     if full["engine"] == "mcu_carrier" {
         legend::legend(&b, &mut files, &full["design"]["header_design"]["mating"])?;
     } else if req.op == "hardware_project"
@@ -933,6 +941,23 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         fs::write(folder.join("receipt.json"), index).map_err(|e| format!("E_PACKAGE {e}"))?;
     } else if let Some(slot) = slot {
         answer["evidence"] = slot.store(&receipt, index, digest, files, artwork)?;
+    }
+    if req.op == "hardware_project"
+        && full["engine"] == "usb_uart"
+        && let Some(w) = full["design"]["electrical"].get("attachment")
+    {
+        let stored = out.is_some() || answer["evidence"]["stored"] == true;
+        delivery(&mut answer, stored, out);
+        if stored {
+            answer["artifacts"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!("BOM-accessories.csv"));
+        }
+        answer["required_cable"] = w["accessory"].clone();
+        answer["cable_risk"] =
+            json!("Verify incoming wire order, both Rd values, end-to-end SI and ESD");
+        answer["independent_review"] = json!("UNKNOWN");
     }
     if req.op == "hardware_project"
         && matches!(

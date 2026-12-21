@@ -185,6 +185,7 @@ pub(super) fn project(q: &Value, render: bool, files: &mut Map<String, String>) 
     let board = &container["board"];
     let s = d.get("schematic").unwrap_or(d);
     let lib = library()?;
+    usb::panel::validate_kit(d, board)?;
     let b = Board::compile(parse(board)?, &lib)?;
     let binding = match fabrication::terminals(s, &b) {
         Ok(v) => v,
@@ -243,7 +244,10 @@ pub(super) fn project(q: &Value, render: bool, files: &mut Map<String, String>) 
         "upstream_ok":d["ok"],"upstream_status":d["status"],"written":render,
         "coverage":plan.scope,"qualified":false,"measured":false,"electrical_pass":null});
     if req.detail || render {
-        let mapping = plan.mapping(&b, &check, &binding, pages);
+        let mut mapping = plan.mapping(&b, &check, &binding, pages);
+        if let Some(w) = d.get("required_cable") {
+            mapping["required_cable"] = w.clone();
+        }
         if render {
             let bytes = mapping.to_string();
             require(

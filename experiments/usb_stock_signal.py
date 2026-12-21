@@ -81,13 +81,13 @@ def binding(d, s, book, root, sha, policy, base):
     return dict(**profile, via_pitch_um=pitch)
 
 
-def planes(q, policy, projection):
+def planes(q, policy, projection, *, surface=False):
     b = q["board"]
     check(
         len(b["copper"]) == 4
         and b["planes"] == {"2": b["ground"], "3": b["ground"]}
         and b["coupled"][0]["reference"] == 2
-        and b["coupled"][0]["transitions"] == 2
+        and b["coupled"][0]["transitions"] == (0 if surface else 2)
         and all(
             not any(k in land for k in ("chamfer_um", "vip_um", "pth_um"))
             for p in b["parts"]
@@ -135,7 +135,8 @@ def planes(q, policy, projection):
         check(
             full["no_adjacent_ground_um"] == full["segments_at_edge_um"] == 0
             and full["antipad_um"] >= own - 1e-7
-            and own > 0,
+            and ((own == full["antipad_um"] == 0 and not r["vias"]
+                  and all(k == 1 for _,_,k in r["lines"])) if surface else own > 0),
             "USB reference projection",
         )
         breakdown[net] = dict(
@@ -157,15 +158,20 @@ def side(board, routes, pair, pins, view, policy):
     net_vias, stubs = [], []
     for net, label in zip(pair["nets"], ("dp", "dm"), strict=True):
         rail = view["pair"][label]
-        start, dest, tvs, free = [
-            pins[rail[k]] for k in ("source", "destination", "tvs", "inactive")
-        ]
-        check(start[2] == dest[2] == tvs[2] == free[2] == 1, "USB surface endpoints")
+        start, dest, tvs = [pins[rail[k]] for k in ("source", "destination", "tvs")]
+        check(start[2] == dest[2] == tvs[2] == 1, "USB surface endpoints")
         r = routes[net]
         trunk = path(r, start, dest, tvs)
         core = {node for edge in trunk for node in edge}
         vias = {tuple(v["at"]): v for v in r["vias"]}
         net_vias.append([vias[a[:2]] for a, z in trunk if a[2] != z[2]])
+        if rail["inactive"] is None:
+            check(pair["transitions"] == pair["max_stub_um"] == 0 and not vias
+                  and tvs in core and all(a[2] == z[2] == 1 for a,z in trunk), "on-path surface clamp")
+            stubs.append({rail["tvs"]: (0, tvs[:2], tvs[:2])})
+            continue
+        free = pins[rail["inactive"]]
+        check(free[2] == 1, "USB inactive endpoint")
         stub = 0
         fork = free
         for a, z in path(r, free, dest, tvs):
@@ -212,7 +218,7 @@ def side(board, routes, pair, pins, view, policy):
                 span=[1, 4],
             )
         )
-    check(len(changes) == 2, "USB launch count")
+    check(len(changes) == pair["transitions"] and len(changes) in (0, 2), "USB launch count")
     view["paired_ground_neck"] = dict(
         transitions=necks,
         scope="Centre-to-centre paired neck only. Other apertures and overall plane integrity require CAM.",
@@ -259,11 +265,11 @@ def audit_side(item, evidence, ground):
             and not corner["failures"]
             and full["ok"]
             and not full["failures"]
-            and len(full["references"]) == 2
+            and len(full["references"]) == (2 if changes else 1)
             and refs
             == {
                 i: dict(signal_layer=i, reference_layer=j, kind="plane")
-                for i, j in ((1, 2), (4, 3))
+                for i, j in ([(1, 2), (4, 3)] if changes else [(1, 2)])
             },
             "USB trunk reference witness",
         )

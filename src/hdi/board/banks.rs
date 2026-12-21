@@ -81,6 +81,21 @@ mod tests {
             assert!(!part_number(name));
         }
         assert!(!ident("A1-2#PBF"));
+        assert!(part_number("B6B-PH-SM4-TB(LF)(SN)"));
+        assert!(!ident("IC(LF)(SN)"));
+        for name in [
+            "A()",
+            "A(X)()",
+            "(X)(Y)",
+            "A(X)Y",
+            "A((Y))",
+            "A(X)(Y",
+            "A(X)(",
+            "A(X)(;)",
+            "A(X)(Y)#Z",
+        ] {
+            assert!(!part_number(name), "{name}");
+        }
     }
 
     #[test]

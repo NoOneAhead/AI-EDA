@@ -577,14 +577,23 @@ def wiring(q, book):
     else:
         require(selected[0] in ("usb_uart", "usb_uart_28") and "topology" not in profile,
                 "unknown bridge profile")
-    u, j, h = map(ref, (selected[0], "usbc_sink", "uart_header"))
-    gnd, bus, cc1, cc2, dm, dp = (wire(j, n) for n in (1, 2, 4, 10, 5, 6))
+    panel = apps.get("panel")
+    u, j, h = map(ref, (selected[0], "panel" if panel else "usbc_sink", "uart_header"))
+    if panel:
+        require(regulated and panel["rd_ohm"] == [5100, 5100]
+                and panel["cc_pins"] == [5, 4], "harness termination")
+        gnd, bus, dm, dp = (wire(j, n) for n in (1, 6, 3, 2))
+        cc1 = cc2 = None
+    else:
+        gnd, bus, cc1, cc2, dm, dp = (wire(j, n) for n in (1, 2, 4, 10, 5, 6))
     vdd, rst, rx, tx = (
         wire(u, profile[k])
         for k in ("vdd_pin", "reset_pin", "rxd_pin", "txd_pin")
     )
     controls = [wire(u, n) for n in profile["active_low_inputs"]]
-    roles = [gnd, bus, cc1, cc2, dm, dp, vdd, rx, tx, *controls]
+    roles = [gnd, bus, dm, dp, vdd, rx, tx, *controls]
+    if not panel:
+        roles.extend([cc1, cc2])
     if regulated:
         tie(u, profile["analog_ground_pins"] + profile["tie_ground_pins"], gnd)
         tie(u, [profile["reset_pin"]] + profile["internal_pullup_inputs"] + profile["internal_clock_open"], None)
@@ -598,13 +607,14 @@ def wiring(q, book):
         None not in roles and len(set(roles)) == len(roles),
         "short or open functional net",
     )
-    for target, indices in [
+    for target, indices in ([(gnd, [1]), (bus, [6]), (dp, [2]), (dm, [3]), (None, [4,5,7,8])]
+                            if panel else [
         (gnd, [1, 12, 13, 14, 15, 16]),
         (bus, [2, 11]),
         (dp, [6, 8]),
         (dm, [5, 7]),
         (None, [3, 9]),
-    ]:
+    ]):
         tie(j, indices, target)
     for target, indices in [
         (gnd, profile["ground_pins"]),
@@ -660,7 +670,7 @@ def wiring(q, book):
                 "dc rating",
             )
         actual[passive(key, value, a, b)] += 1
-    resistors = [(5100, cc1, gnd), (5100, cc2, gnd)]
+    resistors = [] if panel else [(5100, cc1, gnd), (5100, cc2, gnd)]
     if regulated:
         resistors.extend((x["r_ohm"], vdd, wire(u, x["pin"])) for x in profile["bias"])
     else:
@@ -807,6 +817,17 @@ def deck_check(q, book):
                     actual_um=mask_gaps[ref],
                 )
             )
+        if ref == contract["connector"] and "panel" in book["interfaces"]:
+            require(p["bottom"] is False and shift == (0, 0) and not b.get("mounts")
+                    and not b["npth"] and not pkg.get("body_offset") and mask_gaps[ref] >= 100
+                    and pkg["source"]["ref"] == d["source"] and pkg["kind"] == d["package"]
+                    and all(tag == group and (role == "nc") == (int(tag) in (4, 5, 7, 8))
+                            for tag, _, role, _, group in pkg["sites"])
+                    and all(l["mask"] == [k + 100 for k in l["size"]]
+                            and l["paste"] == l["size"] and not l.get("paste_offsets")
+                            and not any(l.get(k) for k in ("pth_um", "vip_um", "smd", "chamfer_um",
+                                                           "extra_copper_um", "paste_windows_um"))
+                            for l in pkg["lands"].values()), "connector SMT footprint")
         if d["origin"] == "pcb_edge_center":
             peg_gap = distances(d, [250])["npth_gap_um"]
             if peg_gap is not None and peg_gap < 250:

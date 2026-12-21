@@ -130,15 +130,22 @@ def replay(src, design, access, policy):
                 if layer == 4
             )
     back = next(r for r in result["routes"] if r["net"] == b["ground"])
-    margin = min(
+    if not seen:
+        (pair,) = b["coupled"]
+        check(pair["transitions"] == pair["max_stub_um"] == 0
+              and {r["net"] for r in result["routes"] if r["net"] in pair["nets"]
+                   and not r["vias"] and r["lines"] and all(l == 1 for _,_,l in r["lines"])}
+              == set(pair["nets"]) and all(back["lines"][int(i)][2] == 4 for i in back["width_um"]),
+              "unbound surface traces or bridge layer")
+    margin = min((
         LineString(back["lines"][int(i)][:2]).distance(shape)
         - radius
         - width / 2
         - guard
         for i, width in back["width_um"].items()
         for shape, radius in seen
-    )
-    check(margin >= -1e-8, "new coplanar ground in differential corridor")
+    ), default=None)
+    check(margin is None or margin >= -1e-8, "new coplanar ground in differential corridor")
     return dict(
         info,
         guard_um=guard,

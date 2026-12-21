@@ -48,10 +48,11 @@ def decode_legend(d, p, raw, record, *, bottom=False):
         ref = a["id"]
         check(ref in declared, "E_LEGEND_PART", ref)
         part = declared[ref]
-        header = ref in p["headers"] or ref in leads
+        cable = ref == p.get("panel", {}).get("ref")
+        header = ref in p["headers"] or ref in leads or cable
         marks = p.get("polarity", {}).get(ref)
         check(a["header"] is header and a["polar"] is bool(marks), "E_LEGEND_ROLE", ref)
-        if header:
+        if header and not cable:
             headers[ref] = {}
         for i, pin in enumerate(a["pins"], 1):
             label, first = drawing.pin_label(part, i)
@@ -66,7 +67,7 @@ def decode_legend(d, p, raw, record, *, bottom=False):
                 "E_LEGEND_PIN",
                 name,
             )
-            if header:
+            if header and not cable:
                 post = pin.get("post_um")
                 if p.get("leads", {}).get(tuple(pin["at"])) == name:
                     check("post_um" not in pin, "E_LEGEND_EXTRA", name)
@@ -183,6 +184,13 @@ def assembly(d, p, folder, root=".", *, source=None):
                 "lead tolerances, fit and separate solder process remain unqualified."
             )
     unresolved, conflicts = [], list(p["conflicts"])
+    if "panel" in p:
+        import usb_panel
+        data = p["panel"]
+        usb_panel.package(folder, d, document(folder/"schematic.json"), data)
+        usb_panel.fitted(p)
+        test["panel"] = data
+        test["accessory_bom_sha256"] = rb.sha((folder/"BOM-accessories.csv").read_bytes())
     if "locators" in p:
         test["locators"] = p["locators"]
         fit = p["locators"]["insertion"]

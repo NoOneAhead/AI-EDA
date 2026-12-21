@@ -323,6 +323,30 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
+    if model.get("panel"):
+        import usb_panel
+        ref = model["panel"]["ref"]
+        for label, code in (("invented_post", "E_MOUNT_TABLE"),
+                            ("unowned_header", "USB attachment"),
+                            ("mating_hint", "E_PANEL_DIRECTION"),
+                            ("stale_accessory", "USB attachment"),
+                            ("connector_approval", "E_PORT_BIND")):
+            trial, alt = deepcopy((d, src))
+            if label == "invented_post":
+                trial["board"]["mounts"] = [[ref,[0,0],500]]
+            elif label == "unowned_header":
+                trial["required_cable"]["mates"] += "_wrong"
+            elif label == "mating_hint":
+                trial["board"]["rules"]["edge"][ref][0][0] = "left"
+            elif label == "stale_accessory":
+                alt["electrical"]["attachment"]["catalog_sha256"] = "0"*64
+            else:
+                alt["electrical"]["receptacle"]["qualified"] = True
+            g.mutation(label, code, lambda: g.window.package_data(trial, objects, root, alt), actual)
+        model2 = deepcopy(model)
+        model2["bodies"]["blocker"] = model["bodies"][ref]
+        model2["spans"]["blocker"] = model["spans"][ref]
+        g.mutation("blocked_mouth", "E_PANEL_INTERFERENCE", lambda: usb_panel.fitted(model2), actual)
     if model.get("locators"):
         for label, reason in (("unowned_post","E_MOUNT_TABLE"), ("unreported_post","E_MOUNT_TABLE"),
                               ("post_overhang","E_EDGE_DATUM"), ("stale_post_hash","E_PORT_BIND"),
@@ -511,6 +535,8 @@ def run(pkg, root, data=None):
             from usb_parts_032 import tvs_pins, wiring
 
             book = rb.reference(Path(root) / "library/usb_parts/parts.json")
+            import usb_panel
+            usb_panel.augment(book, d, src, root)
             clamps, _ = tvs_pins(wiring(d["schematic"], book))
             for pin, field in zip(clamps, ("court", "tolerance"), strict=True):
                 ref = pin.rsplit(".", 1)[0]
@@ -733,7 +759,14 @@ def run(pkg, root, data=None):
     if "drawing" in data["checks"]["M10"] and not data["checks"]["M10"]["failures"]:
         artwork = (pkg / "assembly.svg").read_bytes()
         idx = rb.read((pkg / "assembly.json").read_bytes())
-        header = next(x for x in idx["parts"] if x["header"])
+        if model.get("panel"):
+            other = deepcopy(idx)
+            mate = next(x for x in other["parts"] if x["id"] == model["panel"]["ref"])
+            mate["pins"][0]["post_um"] = mate["pins"][0]["at"]
+            g.mutation("invented_mating_post", "E_LEGEND_EXTRA",
+                       lambda: g.decode_legend(d, model, artwork, other), actual)
+        header = next(x for x in idx["parts"] if x["header"]
+                      and x["id"] != model.get("panel", {}).get("ref"))
         if header["pins"][0]["id"] in model.get("leads", {}).values():
             header["header"] = False
             label, reason = "missing_lead_header", "E_LEGEND_ROLE"

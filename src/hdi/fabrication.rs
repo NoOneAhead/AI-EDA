@@ -285,6 +285,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) 
             || conditions.is_some_and(Value::is_object),
         "missing power conditions",
     )?;
+    usb::panel::validate_kit(d, &board["board"])?;
     let mut request = json!({"op":"power_access","board":board["board"],"routes":routing["routes"],"repair":req.repair,"detail":true});
     // A saved fixture can include a drill-position envelope. Reopening
     // must never silently replace it with the default process.

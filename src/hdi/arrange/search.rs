@@ -422,7 +422,9 @@ impl Scene<'_> {
             return None;
         };
         let pair = &self.d.coupled[k];
-        pair.fold_reserve_um?;
+        if !pair.inline_shunts() {
+            pair.fold_reserve_um?;
+        }
         if u.pins.len() != 2 || u.pins[1 - pad].net != self.d.ground {
             return None;
         }
@@ -453,8 +455,12 @@ impl Scene<'_> {
             return None;
         }
         let grid = (self.d.grid / 4).max(1);
-        let r = (pair.via_pitch_um? + self.bridge) / 2;
-        let offset = ((r + grid - 1) / grid) * grid;
+        let offset = if pair.inline_shunts() {
+            a.taxicab(x)
+        } else {
+            let r = (pair.via_pitch_um? + self.bridge) / 2;
+            ((r + grid - 1) / grid) * grid
+        };
         Some(
             x.plus(Pt(
                 side.0 * offset + axis.0 * distance,
@@ -787,7 +793,9 @@ impl Scene<'_> {
                 // A constrained two-row fold cannot translate the trunk.
                 // Discard poses that the link solver must reject before
                 // they consume the placement beam.
-                if d.coupled[k].fold_reserve_um.is_some() && (!same || off != 0) {
+                if (d.coupled[k].fold_reserve_um.is_some() || d.coupled[k].inline_shunts())
+                    && (!same || off != 0)
+                {
                     return None;
                 }
                 if !same {

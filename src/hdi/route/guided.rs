@@ -528,7 +528,16 @@ pub(super) fn solve(
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
     order.sort_by_key(|k| {
         let pins = &b.nets[k];
-        let priority = if b.plane(k).is_some() {
+        // A same-face pair with on-path clamps needs no return stitch.
+        // Route it before unconstrained plane escapes can occupy its neck.
+        let priority = if a.link
+            && b.d
+                .coupled
+                .iter()
+                .any(|p| p.inline_shunts() && p.nets.contains(k))
+        {
+            -1
+        } else if b.plane(k).is_some() {
             0
         } else if b.d.coupled.iter().any(|p| p.nets.contains(k))
             || b.d.pairs.iter().any(|(p, m, _)| k == p || k == m)

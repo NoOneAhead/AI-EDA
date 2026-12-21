@@ -3,6 +3,7 @@ use super::{assembly::*, *};
 pub(super) mod cooling;
 mod feed;
 use feed::Feed;
+pub(super) mod panel;
 mod receptacle;
 pub(super) use receptacle::check_assembly;
 #[derive(Deserialize)]
@@ -45,8 +46,8 @@ struct Sink {
     cc_pins: [usize; 2],
     ground_pins: Vec<usize>,
     vbus_pins: Vec<usize>,
-    dp_pins: [usize; 2],
-    dm_pins: [usize; 2],
+    dp_pins: Vec<usize>,
+    dm_pins: Vec<usize>,
     open_pins: Vec<usize>,
 }
 #[derive(Deserialize)]
@@ -76,12 +77,7 @@ struct Bypass {
     c_f: Vec<Value>,
 }
 
-fn select<'a>(
-    q: &Request,
-    book: &'a Book,
-    s: &'a Sink,
-    review: bool,
-) -> Res<(&'a str, Bridge, Value)> {
+fn select(q: &Request, book: &Book, s: &Sink, review: bool) -> Res<(String, Bridge, Value)> {
     let proc: Process = parse(&library()?["entries"]["ML23"])?;
     let mut rejects = Map::new();
     let mut accepted = vec![];
@@ -169,16 +165,42 @@ fn select<'a>(
         }
     }
     bridges.sort_by_key(|v| v.0);
+    if review
+        && let Some(port) = book.interfaces.get("attachment")
+        && bridges.first().is_some_and(|(_, b)| b.independent_io())
+    {
+        let cable = text(port, "mpn")?;
+        for name in &accepted {
+            if !book.get(name)?.npth_um.is_empty() {
+                rejects.insert(name.to_string(), "unverified locating post fit".into());
+            }
+        }
+        accepted.retain(|n| !rejects.contains_key(*n));
+        accepted.push(cable);
+    }
     let Some((connector, (_, bridge))) = accepted.first().zip(bridges.into_iter().next()) else {
         return Err(format!("E_USB no supported combination {}", json!(rejects)));
     };
-    Ok((*connector, bridge, json!(rejects)))
+    Ok((connector.to_string(), bridge, json!(rejects)))
 }
 
 fn build(q: &Request, book: &Book, review: bool) -> Res<(Assembly, Value, Value)> {
     let api = &book.interfaces;
-    let s: Sink = parse(&api["usbc_sink"])?;
-    let (conn, u, rejected) = select(q, book, &s, review)?;
+    let mut s: Sink = parse(&api["usbc_sink"])?;
+    let (choice, u, rejected) = select(q, book, &s, review)?;
+    let conn = choice.as_str();
+    let attached = api.get("attachment").filter(|p| p["mpn"] == conn);
+    if let Some(port) = attached {
+        require(
+            review && u.independent_io(),
+            "cable needs a reviewed bus-powered interface",
+        )?;
+        s.ground_pins = parse(&port["ground_pins"])?;
+        s.vbus_pins = parse(&port["vbus_pins"])?;
+        s.open_pins = parse(&port["open_pins"])?;
+        s.dp_pins = parse(&port["dp_pins"])?;
+        s.dm_pins = parse(&port["dm_pins"])?;
+    }
     let mut a = Assembly::default();
     let mut port = Assignment::default();
     for (list, n) in [
@@ -191,7 +213,7 @@ fn build(q: &Request, book: &Book, review: bool) -> Res<(Assembly, Value, Value)
     port.group(&s.dp_pins, "DP")?;
     port.group(&s.dm_pins, "DM")?;
     let mut resistors = vec![];
-    for (i, pin) in s.cc_pins.iter().enumerate() {
+    for (i, pin) in s.cc_pins.iter().enumerate().filter(|_| attached.is_none()) {
         let n = format!("CC{}", i + 1);
         port.pin(*pin, &n)?;
         resistors.push((s.cc_rd_ohm, n, "GND".to_string()));
@@ -316,7 +338,7 @@ fn build(q: &Request, book: &Book, review: bool) -> Res<(Assembly, Value, Value)
     }
     // Select the two inner contacts among the orientation duplicates.
     let receptacle = book.get(conn)?;
-    let inner = |indices: &[usize; 2]| -> Res<usize> {
+    let inner = |indices: &[usize]| -> Res<usize> {
         indices
             .iter()
             .filter_map(|i| {
@@ -375,7 +397,7 @@ fn build(q: &Request, book: &Book, review: bool) -> Res<(Assembly, Value, Value)
         deck["planes"]["3"] = json!("VDD");
     }
     deck["parts"] = Value::Array(std::mem::take(&mut a.parts));
-    let job = json!({"op":"arrange","board":deck,"placement":{"step":250,"beam":8,"near":near,"corridor":7500,
+    let mut job = json!({"op":"arrange","board":deck,"placement":{"step":250,"beam":8,"near":near,"corridor":7500,
         "npth":a.mounts,"edge":{"J1":[["top",0,0]],"J2":[["bottom",4000,180]]}}});
     let evidence = if let Feed::Sense {
         divider_upper_ohm,
@@ -412,6 +434,17 @@ fn build(q: &Request, book: &Book, review: bool) -> Res<(Assembly, Value, Value)
             .as_array_mut()
             .ok_or("E_USB limits")?
             .push(json!("loaded data-line capacitance and edges"));
+    }
+    if let Some(port) = attached {
+        evidence["attachment"] = port.clone();
+        let hdr = job["board"]["parts"]
+            .as_array_mut()
+            .ok_or("E_USB parts")?
+            .iter_mut()
+            .find(|p| p["mpn"] == conn)
+            .ok_or("E_USB cable header")?;
+        hdr["package"]["source"]["accessory_catalog"] = port["catalog_sha256"].clone();
+        job["board"].as_object_mut().unwrap().remove("overhang");
     }
     Ok((a, job, evidence))
 }
@@ -468,6 +501,26 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
 }
 
 pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
+    synthesize(
+        input,
+        out,
+        if project {
+            PortPolicy::Project
+        } else {
+            PortPolicy::Legacy
+        },
+    )
+}
+
+#[derive(PartialEq)]
+enum PortPolicy {
+    Legacy,
+    #[cfg(test)]
+    BoardOnly,
+    Project,
+}
+
+fn synthesize(input: &Value, out: Option<&Path>, policy: PortPolicy) -> V {
     let q: Request = parse(input)?;
     require(
         q.op == "usb_uart"
@@ -499,8 +552,13 @@ pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
             "USB launch requires full trunk screening and valid geometry",
         )?;
     }
-    let (book, raw) = Book::document("usb_parts", "UsbParts/1")?;
-    let window = receptacle::enabled(&book, project)?;
+    let (mut book, raw) = Book::document("usb_parts", "UsbParts/1")?;
+    let window = receptacle::enabled(&book, policy != PortPolicy::Legacy)?;
+    let preferred = if window && policy == PortPolicy::Project {
+        panel::select(&mut book, &q)?
+    } else {
+        None
+    };
     let (a, mut job, mut electrical) = build(&q, &book, window)?;
     let material = if electrical["topology"] == "bus_ldo_io" {
         require(
@@ -511,18 +569,29 @@ pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
                     .is_none_or(|l| !l.ep_corners && l.thermal.is_none()),
             "ordinary USB stock only",
         )?;
-        let (_, entry) = stock::stocks()?
-            .into_iter()
-            .next()
-            .ok_or("E_USB missing stock")?;
-        let choice = stock::stock(entry)?;
+        let choice =
+            if let Some(material) = preferred.filter(|_| electrical.get("attachment").is_some()) {
+                material
+            } else {
+                let (_, entry) = stock::stocks()?
+                    .into_iter()
+                    .next()
+                    .ok_or("E_USB missing stock")?;
+                stock::stock(entry)?
+            };
         let b = &mut job["board"];
         stock::apply(b, &choice)?;
         b["rules"]["drill_reserve_um"] = json!(carrier::project::drill::pair_reserve(
             &choice["drill_design"]
         )?);
         b["planes"]["3"] = json!("GND");
-        if let Some(reserve) = q.launch.as_ref().and_then(|l| l.fold_reserve_um) {
+        if electrical.get("attachment").is_some() {
+            // Contacts are already combined off board. Stay on the launch
+            // face and require both shunt pads on the trunk (no stub).
+            b["coupled"][0]["transitions"] = json!(0);
+            b["coupled"][0]["max_stub_um"] = json!(0);
+            b["coupled"][0]["stub_skew_um"] = json!(0);
+        } else if let Some(reserve) = q.launch.as_ref().and_then(|l| l.fold_reserve_um) {
             b["coupled"][0]["fold_reserve_um"] = json!(reserve);
             b["coupled"][0]["fold_exit_at_edge"] = json!(true);
         }
@@ -537,10 +606,36 @@ pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
         } else {
             parse(&book.interfaces["data_esd"]["io_pins"])?
         };
-        let separation = 4 * land + 2 * gap;
+        let separation = if let Some(port) = electrical.get("attachment") {
+            // No via launch here. Give the clamp the exposed pad half-length,
+            // both pad shoulders and a gap, with clearance at the solder toe.
+            let card = book.get(text(port, "mpn")?)?;
+            let tabs = parse::<[usize; 1]>(&port["dp_pins"])?
+                .into_iter()
+                .chain(parse::<[usize; 1]>(&port["dm_pins"])?);
+            let reach = tabs
+                .filter_map(|i| card.pads_um.get(i - 1))
+                .map(|r| (r[3] + 1) / 2)
+                .max()
+                .ok_or("E_USB pair contacts")?;
+            let protector = book.get(text(&book.interfaces["data_esd_single"], "mpn")?)?;
+            let pad = protector
+                .pads_um
+                .get(clamp[0] - 1)
+                .ok_or("E_USB clamp pad")?;
+            reach + (pad[2].max(pad[3]) + 1) / 2 + 2 * gap
+        } else {
+            4 * land + 2 * gap
+        };
+        let mut escapes = json!({});
         for (j, contact) in clamp.into_iter().enumerate() {
             let port = b["coupled"][0]["pins"][0][j].clone();
             let id = if j == 1 && split { "D3" } else { "D1" };
+            if split && electrical.get("attachment").is_some() {
+                // Keep the ground barrel radius and the process gap clear
+                // around the inline TVS, without selecting a via position.
+                escapes[id] = json!((land + 1) / 2 + gap);
+            }
             // Reserve clearance for the pad shoulders and receiver toe.
             let receiver = b["coupled"][0]["pins"][1][j].clone();
             let sink_gap = separation + 2 * land;
@@ -589,10 +684,31 @@ pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
             .ok_or("E_USB UART pads")?;
         let edge: i32 = parse(&b["rules"]["edge_um"])?;
         let body = header.body_um[1] / 2 + edge;
+        if electrical.get("attachment").is_some() {
+            let p = b["parts"]
+                .as_array()
+                .ok_or("E_USB parts")?
+                .iter()
+                .find(|p| p["mpn"] == electrical["connector"])
+                .ok_or("E_USB cable header")?;
+            let package: Package = parse(&p["package"])?;
+            let land = package
+                .sites
+                .iter()
+                .map(|s| (package.lands[&s.4].size.1 + 1) / 2 - s.3.1)
+                .max()
+                .ok_or("E_USB contact geometry")?;
+            let shell = (package.body.1 + 1) / 2 + package.court + package.tolerance;
+            job["placement"]["edge"]["J1"][0][1] =
+                json!((land + edge).max(shell + arrange::BODY_EDGE_UM));
+        }
         job["placement"]["edge"]["J2"][0][1] = json!((edge + reach).max(body));
         let step: i32 = parse(&job["placement"]["step"])?;
         let prior: i32 = parse(&job["placement"]["corridor"])?;
         job["placement"]["corridor"] = json!(prior.max(2 * separation + 2 * land + 2 * step));
+        if split && electrical.get("attachment").is_some() {
+            job["placement"]["escape_um"] = escapes;
+        }
         Some(choice)
     } else {
         None
@@ -649,9 +765,6 @@ pub(super) fn generate(input: &Value, out: Option<&Path>, project: bool) -> V {
                 }
                 let mut deck = place["board"].take();
                 deck["planes"] = original_planes.clone();
-                if let Some(reserve) = q.launch.as_ref().and_then(|v| v.fold_reserve_um) {
-                    deck["coupled"][0]["fold_reserve_um"] = json!(reserve);
-                }
                 let replay =
                     json!({"op":"solve","solver":"link","board":deck,"link":q.link,"detail":true});
                 let r = query(&replay, None)?;

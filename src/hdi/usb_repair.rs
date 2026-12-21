@@ -72,6 +72,11 @@ fn verify(q: &Value, p: &ports::Ports, row: &mut Value) -> V {
         "audit":result["audit"].take(),"refined_audit":result["refined_audit"].take(),
         "selected":result["selected"].take()}),
         );
+        if let Some(cable) = p.report.get("cable") {
+            let screen = screens.last_mut().unwrap();
+            screen["type_c_contacts"] = cable[side].clone();
+            screen["board_pins"] = test["board"]["coupled"][0]["pins"][0].clone();
+        }
     }
     row["min_margin_ohm"] = json!(spare);
     Ok(json!(screens))

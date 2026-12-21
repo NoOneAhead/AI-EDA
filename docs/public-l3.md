@@ -24,9 +24,9 @@
 
 ### 拆分器件数据后的复验
 
-最初将可编程振荡器直接加入共享 DDR 库，导致旧十题第 12 题电气回放拒绝。该板只借用 4 个无源器件，但独立报告核对整本库的摘要。唯一的差异是 §books.ddr§ 从 §ed91af30…e3538b5d§ 变为 §d22c16b1…136c633§。恢复原始共享文件，将可编程型号及 TI 参考时钟范围移到单独校验的 [oscillators.json](../library/ddr/oscillators.json)。v0.72 十题重新回放得到原成绩。
+最初将可编程振荡器直接加入共享 DDR 库，导致旧十题第 12 题电气回放拒绝。该板只借用 4 个无源器件，但独立报告核对整本库的摘要。唯一的差异是 `books.ddr` 从 `ed91af30…e3538b5d` 变为 `d22c16b1…136c633`。恢复原始共享文件，将可编程型号及 TI 参考时钟范围移到单独校验的 [oscillators.json](../library/ddr/oscillators.json)。v0.72 十题重新回放得到原成绩。
 
-[拆分后的第二次复验](../output/development/public-l3/a4/summary.json)使用 §946d4256bd50d072e2b4297d4dbd748851e2d14b16b7a7c51c888ba7d5a3b203§。两板初次和重复工程与 a3 的收据及清单逐字节相同。电气、制造报告也相同。两轮冷算合计各 28.350、18.189 秒。默认 MCP 的输入、输出字节和 Token 与 a3 相同，实测耗时各 14.246、9.088 秒。下方重放命令中的目录及程序摘要换为 a4 即可核对第二次复验。
+[拆分后的第二次复验](../output/development/public-l3/a4/summary.json)使用 `946d4256bd50d072e2b4297d4dbd748851e2d14b16b7a7c51c888ba7d5a3b203`。两板初次和重复工程与 a3 的收据及清单逐字节相同。电气、制造报告也相同。两轮冷算合计各 28.350、18.189 秒。默认 MCP 的输入、输出字节和 Token 与 a3 相同，实测耗时各 14.246、9.088 秒。下方重放命令中的目录及程序摘要换为 a4 即可核对第二次复验。
 
 ### 可复验的成本
 
@@ -46,4 +46,23 @@
 ```powershell
 $env:PYTHONPATH = "build/gerberparser;build/em19/independent;experiments"
 python -B -c "from pathlib import Path; import peer_061 as p; r=p.review_subset(Path('output/development/public-l3/a3'), [11,15], 'db6a9a74af76e18fd2cd0c793c580274438816b9b2b751c8321fcc128981fb7a', generation=72); print(r['projects'])"
+```
+
+## USB 定向 L3 通过
+
+[第二轮工程与成本](../output/development/public-l3/u20/summary.json)和[首轮工程](../output/development/public-l3/u19/summary.json)在同一原题分别做两次冷算。四份包各 24 个文件逐字节相同，修订 `87ba489b74f9ada4c45aa00ea7ae96f32e56cf6bfee63404f1d25cc4fbe50bea`。M01、M09、M10、M11、M13、M14、结构性 M02、独立连通与 CAM 回读通过。L1 至 L3 定向通过，L4 失败。四板阻断项按上次口径从 9 降至 7，9、11、15 分别剩 3、1、3 项。旧 v0.72 十题重放仍为 6/10。
+
+* [可编辑设计和网络](../output/development/public-l3/u20/5/cold/initial/package/design.json)、[原理图](../output/development/public-l3/u20/5/cold/initial/package/schematic.json)、[装配图](../output/development/public-l3/u20/5/cold/initial/package/assembly.svg)、[板上 BOM](../output/development/public-l3/u20/5/cold/initial/package/cam/BOM.csv)、[必需线束](../output/development/public-l3/u20/5/cold/initial/package/BOM-accessories.csv)、[制造清单](../output/development/public-l3/u20/5/cold/initial/package/cam/manifest.json)。板为 44 × 30 mm 四层，13 → 11 个贴装器件，10 → 8 条网络，3 个测试接入点，14 个 CAM 文件。线束 W1 必须随板采购和装配，不占贴装位。
+* 采用面板式 USB-C，假设允许面板开孔和线束。[Adafruit 6153](https://www.adafruit.com/product/6153)在插座端将 CC1、CC2 分别经 5.1 kΩ 接地，去掉板上两颗重复下拉。按[接线图](https://cdn-shop.adafruit.com/product-files/6153/6153+datasheet.png)的压接窗口视向与 [JST PH 图册第 2 至 4 页](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf#page=2)交叉核对。用 S6B-PH-SM4-TB(LF)(SN) 侧插座。板端 1 至 6 为 GND、D+、D−、CC2、CC1、VBUS，两个 CC 在板上悬空。A、B 两组插入触点在线束汇合，独立检查两组映射后才允许共享板内差分对。图纸和网表不能证明来料线序、连续性或实物极性。
+* [APTPCB 四层第 20 项](https://aptpcb.com/en/pcb/multi-layer-laminated-structure)为 1.24 mm ±10%，包含公差后落在插座允许的 0.8 至 1.6 mm 内。按[外层 2 oz、内层 1 oz 工艺](https://aptpcb.com/en/capabilities/rigid-pcb)预筛间隙。求解时在零换层、零支线约束下先落差分对，再求电源地。用孔环半径加间距为 TVS 留出返回路径。第一次成板曾有 3 个同网狭缝，调整后为 0，外层铜相对差 94.34% → 0.31%。[独立制造复核](../output/development/public-l3/u20/5/manufacturing.json)按配合后外伸 3.6 mm 的刚性空间检查干涉和探针。线束弯曲、机箱和插拔受力仍待确认。
+* [电气证据](../output/development/public-l3/u20/5/electrical.json)逐一列出 11 个板件及 W1 的额定缺证。无明确额定冲突。M02 整项仍为 UNKNOWN。板内差分线宽 230 µm、中心距 650 µm，给定 3 个模型角下全路径 83.83 至 96.32 Ω、相对偏斜 0 ps、最大延迟 44.60 ps。材料表面介质 Dk 4.45 未被 3.95 至 4.25 覆盖，整条 175 mm 线束的阻抗和时延、5.25 V 上限、90 mA 总电流、整机 ESD 均无完整结论。桥片典型条件升温 5.44 K，输入功率全部发热的压力条件为 73.39 K，高出限值 43.39 K。M05 保留 FAIL，M12 未做，制造放行仍被阻止。
+* [历史尝试](../output/development/public-l3/attempts/port/index.json)保留几何失败、差分对失败、受阻和方向判读错误。u10、u11 按错误视向理解上插座，作废，禁止打样。u19 单删线束会被拒绝，同时删去目录标记时仍可得到受限的重开结果。u20 根据两个独立悬空 CC、差分功能和目录型号再次识别，原理图和制造入口都返回 `E_USB cable missing`。常规[反例档案](../output/development/public-l3/u20/5/negative.json)含 21 项工程、57 项制造挑战，另有 5 种线束篡改各走两个入口。MCP 独立核对收据、板件和附件 BOM。以上为脚本驱动的公开题验收。
+
+### 程序与复验
+
+u20 程序 SHA256 为 `f4e98ce52427411ccd6fa3534f7ed1eb0ff01d2a7309c76af2483d19eed5d871`，以本机 release、opt-level 2、64 个代码生成单元、增量编译、关闭 LTO 生成。相同请求和调用方式下，v0.72 → u20 的 `hardware_project` 默认 MCP 均仅调用 1 次，请求 958 字节、316 Token，回复 1496 → 2033 字节、512 → 689 Token，耗时 13.966 → 8.940 秒。新简报增加附件、证据、风险和复核动作。额外 3 次成功 `project_read` 共输入 416、输出 6883 Token，另 1 次拒绝。两次详细 CLI 冷算 8.619 和 8.557 秒，峰值 36,536,320 字节，输入与输出合计分别 574、10038 Token。单轮样本只用于复验。通用 Rust 路由、布置、数据选择、封装与重开接口 +151/−19 行，USB 适配 +486/−61 行，测试 +93/−1 行。未新增按题号、坐标或走线匹配的分支。
+
+```powershell
+$env:PYTHONPATH = "build/gerberparser;build/em19/independent;experiments"
+python -B -c "from pathlib import Path; import peer_061 as p; r=p.review_subset(Path('output/development/public-l3/u20'), [5], 'f4e98ce52427411ccd6fa3534f7ed1eb0ff01d2a7309c76af2483d19eed5d871', generation=72); print(r['projects'])"
 ```

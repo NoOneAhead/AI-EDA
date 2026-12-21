@@ -286,7 +286,7 @@ fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) ->
     let change = c
         .transitions
         .unwrap_or(usize::from(path.face[0] != path.face[1]));
-    let lead = ends.map(|pins| {
+    let mut lead = ends.map(|pins| {
         pins.iter()
             .filter_map(|pin| pin.land.as_ref())
             .map(|pad| proj(pad.size, path.u).abs() / 2)
@@ -295,6 +295,27 @@ fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) ->
             + b.d.line / 2
             + b.d.gap
     });
+    // An aligned shunt is a mandatory through point. Keep the launch
+    // straight through the land before tapering to the specified pitch.
+    if c.inline_shunts() {
+        for (j, net) in c.nets.iter().enumerate() {
+            for &i in &b.nets[net] {
+                let p = &b.pins[i];
+                let v = p.at.minus(ends[0][j].at);
+                let station = proj(v, path.u);
+                if p.id != c.pins[1][j]
+                    && p.l == path.face[0]
+                    && station > 0
+                    && station < path.span
+                    && proj(v, path.n) == 0
+                    && let Some(land) = &p.land
+                {
+                    let through = station + proj(land.size, path.u).abs() / 2 + b.d.line / 2;
+                    lead[0] = lead[0].max(through);
+                }
+            }
+        }
+    }
     let frame = Frame {
         b,
         c,

@@ -109,7 +109,8 @@ fn draw(b: &Board, files: &mut Files, mating: &Value, bottom: bool) -> Res<()> {
             "ambiguous polar assembly pins",
         )?;
         let posts = mating.get(&p.id).and_then(Value::as_array);
-        let header = posts.is_some()
+        let header = pkg.source.get("accessory_catalog").is_some()
+            || posts.is_some()
             || pins
                 .iter()
                 .all(|v| v.land.as_ref().is_some_and(|land| land.pth_um.is_some()));

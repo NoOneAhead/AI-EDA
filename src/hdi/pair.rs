@@ -118,6 +118,12 @@ fn return_limits_preserve_polarity_and_reject_partial_application() {
     }
 }
 
+impl Pair {
+    pub(super) fn inline_shunts(&self) -> bool {
+        self.transitions == Some(0) && self.max_stub_um == Some(0) && self.stub_skew_um == Some(0)
+    }
+}
+
 pub fn validate(b: &Board) -> Res<()> {
     let mut used = Set::new();
     for c in &b.d.coupled {

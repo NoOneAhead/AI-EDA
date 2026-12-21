@@ -88,6 +88,18 @@ def operating_row(missing, pressure, margins=None):
     )
 
 
+def assembly_bom(design):
+    """Include required off-board hardware without adding false placements."""
+    parts = dict(design["schematic"]["bom"])
+    if "required_cable" in design:
+        cable = design["required_cable"]
+        ref = cable["reference"]
+        need(ref not in parts and cable["accessory_count"] == 1
+             and parts.get(cable["mates"]) == cable["mpn"], "accessory BOM")
+        parts[ref] = cable["accessory"]
+    return parts
+
+
 def ratings(app, bom):
     parts = app["components"]
     need({k: v["mpn"] for k, v in parts.items()} == bom, "rating coverage")
@@ -771,7 +783,7 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         bind("edit", edit)
     if exe is None:
         fab = manufacturing()
-    result = score(d["schematic"]["bom"], report, elec, fab, drc, edit, generation=generation)
+    result = score(assembly_bom(d), report, elec, fab, drc, edit, generation=generation)
     proof = dict(
         project=project,
         engine=engine,
@@ -871,6 +883,19 @@ def project_messages(raw, job, summary, idx, package, engine):
     # corrupted summary digest must not be diagnosed as a bad next action.
     need(same(opened["evidence"]["read"], reader), "MCP summary differs from CLI")
 
+    if "BOM-accessories.csv" in idx["entries"]:
+        from peer_origin_061 import reply_register
+
+        kit = read(package / "design.json")["required_cable"]
+        need(idx["engine"] == "usb_uart" and reply_register(summary, idx, job)
+             and summary["next"] == recorded_action(package, raw)
+             and same(opened["next"], reader)
+             and opened["independent_review"] == "UNKNOWN"
+             and opened["required_cable"] == kit["accessory"]
+             and "BOM-accessories.csv" in opened["artifacts"]
+             and all(k in idx["entries"] for k in opened["artifacts"]),
+             "cable project actions")
+        summary = dict(summary, next=reader)
     if idx["engine"] == "ddr_controller":
         from peer_origin_061 import reply_register
 
@@ -938,12 +963,11 @@ def project_messages(raw, job, summary, idx, package, engine):
         and semantic_signature(None, index) == semantic_signature(None, idx),
         "different MCP design",
     )
-    bom = "cam/BOM.csv"
-    need(
-        contents(bom, index["entries"][bom]) == (package / bom).read_bytes()
-        and next(it, None) is None,
-        "MCP evidence drift",
-    )
+    for bom in ("cam/BOM.csv", "BOM-accessories.csv"):
+        if bom == "cam/BOM.csv" or bom in index["entries"]:
+            need(contents(bom, index["entries"][bom]) == (package / bom).read_bytes(),
+                 "MCP evidence drift")
+    need(next(it, None) is None, "MCP evidence drift")
     return raw["rows"]
 
 
@@ -965,7 +989,10 @@ def capture_project(exe, folder, q):
                 opened = client.call(q)
                 reader = opened["evidence"]["read"]
                 client.call(dict(reader, file="../receipt.json"), True)
-                for name in ("receipt.json", "cam/BOM.csv"):
+                names = ["receipt.json", "cam/BOM.csv"]
+                if "BOM-accessories.csv" in opened.get("artifacts", []):
+                    names.append("BOM-accessories.csv")
+                for name in names:
                     offset = 0
                     for _ in range(128):
                         part = client.call(
@@ -981,7 +1008,7 @@ def capture_project(exe, folder, q):
         proc.cpu_affinity(saved)
     data = dict(rows=client.rows, frames=recorder.frames, engine=sha(exe))
     index = read(folder / "package/receipt.json")
-    if index["engine"] == "ddr_controller":
+    if index["engine"] == "ddr_controller" or "BOM-accessories.csv" in index["entries"]:
         data["cli_output"] = str(folder / "package")
     save(folder / "mcp.json", data)
     project_messages(

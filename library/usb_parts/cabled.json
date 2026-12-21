@@ -1,0 +1,194 @@
+{
+  "schema": "UsbCabledPorts/1",
+  "units": "um",
+  "parts": {
+    "S6B-PH-SM4-TB(LF)(SN)": {
+      "maker": "JST",
+      "package": "PH-SMT-6-SIDE",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "MP1",
+        "MP2"
+      ],
+      "functions": [
+        "GND",
+        "DP",
+        "DM",
+        "CC2",
+        "CC1",
+        "VBUS",
+        "HOLD",
+        "HOLD"
+      ],
+      "roles": [
+        "ground",
+        "io",
+        "io",
+        "nc",
+        "nc",
+        "source(5V)",
+        "nc",
+        "nc"
+      ],
+      "pads_um": [
+        [
+          -5000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          -3000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          -1000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          1000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          3000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          5000,
+          4050,
+          1000,
+          3500
+        ],
+        [
+          -7350,
+          -1500,
+          1500,
+          3400
+        ],
+        [
+          7350,
+          -1500,
+          1500,
+          3400
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        15900,
+        6000
+      ],
+      "body_basis": "nominal",
+      "height_um": 5500,
+      "height_basis": "nominal",
+      "mask_clearance_um": 50,
+      "parameters": {
+        "pitch_um": 2000,
+        "positions": 6,
+        "board_um": [
+          800,
+          1600
+        ],
+        "entry": "side",
+        "mouth_axis": [
+          0,
+          -1
+        ],
+        "mated_depth_um": 9600,
+        "mating_width_um": 13800,
+        "layout_tolerance_um": 50
+      },
+      "limits": {
+        "connector_voltage_v": 100,
+        "vbus_collective_a": 2,
+        "condition": "AWG 24. Cable gauge and connector-pair current unknown.",
+        "temperature_c": [
+          -25,
+          85
+        ]
+      },
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf",
+      "source_sha256": "5878e549f54c42a0d544d26fa75a666ad6f0f9486aaf4b4f44f1279cead9e524",
+      "locator": "PH Connector pp.1-4. SMT side entry with six circuits. Fig. p.2 from the component side, x right and y up. Opening faces -Y. Datum at body centre. Hold-down outer edge is 0.2 past the mouth. Dimensions from this edge are 9.0 min and 5.5 max. Inner edges 1.6 beyond the end contact centres, width 1.5, length 3.4. Board pitch tolerance +/-0.05 noncumulative. No rigid posts or leads.",
+      "scope": "Application functions are bound to the wire map of the required mating assembly. CC pads are electrically isolated on this PCB. MP1 and MP2 are solder anchors."
+    }
+  },
+  "interfaces": {
+    "mounts": [
+      {
+        "mpn": "S6B-PH-SM4-TB(LF)(SN)",
+        "accessory": "Adafruit 6153",
+        "housing": "PHR-6",
+        "housing_class": "JST PH 2 mm 6 positions",
+        "accessory_count": 1,
+        "origin": "panel",
+        "kind": "usb2_type_c_sink",
+        "wire_order": [
+          "black",
+          "blue",
+          "white",
+          "yellow",
+          "green",
+          "red"
+        ],
+        "ground_pins": [
+          1
+        ],
+        "vbus_pins": [
+          6
+        ],
+        "dp_pins": [
+          2
+        ],
+        "dm_pins": [
+          3
+        ],
+        "cc_pins": [
+          5,
+          4
+        ],
+        "open_pins": [
+          4,
+          5,
+          7,
+          8
+        ],
+        "primary": [
+          "A6",
+          "A7",
+          "A5"
+        ],
+        "reverse": [
+          "B6",
+          "B7",
+          "B5"
+        ],
+        "rd_ohm": [
+          5100,
+          5100
+        ],
+        "length_mm": 175,
+        "source": "https://www.adafruit.com/product/6153",
+        "source_sha256": "49f5383b0d9dc19c51a28eeb7ad148600770900d1f71f72ef24cde7b9b23cfad",
+        "drawing": "https://cdn-shop.adafruit.com/product-files/6153/6153+datasheet.png",
+        "drawing_sha256": "0e7a268298139e598ce6fcf9c42fc079881a861bf4fa77c218f7b2bfe5c6ae0e",
+        "locator": "Description and Technical Details, internal Rd on CC1 and CC2. Datasheet wiring photo with crimp windows facing viewer and wires up, left to right per JST housing circuit 1. Receptacle pinout A6/A7 and B6/B7. No PCB Rd in parallel.",
+        "scope": "Required harness, detached from PCB CAM placement. Inspect wire order and continuity on receipt. CC resistance accuracy, as-built orientation continuity, gauge, shield, strain relief, immunity, cable skew, loss and impedance unverified."
+      }
+    ]
+  },
+  "axes": "top_view_x_right_y_up"
+}

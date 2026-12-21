@@ -220,6 +220,12 @@ def usb_search(index, source, d, review, query, root=Path(".")):
     else:
         need(t["status"] == ("stock_limit" if limited else "not_needed") and not heat and "thermal" not in selected
              and not source.get("cooling",{}).get("profile"), "USB unexpected thermal branch")
+    panel = source["electrical"].get("attachment")
+    if panel:
+        need(pair.get("transitions") == pair["max_stub_um"] == pair["stub_skew_um"] == 0 and q["max_stub_um"] >= 0
+             and not ({"fold_reserve_um","fold_exit_at_edge"} & pair.keys())
+             and all(not r["vias"] and r["lines"] and all(k == 1 for _,_,k in r["lines"])
+                     for r in d["routes"] if r["net"] in pair["nets"]), "USB same-face routing")
     fill = source["outer_fill"]
     if "local_cleanup" in source or "before_local" in sol or "local_cleanup" in winner:
         local = source.get("local_cleanup")
@@ -233,11 +239,12 @@ def usb_search(index, source, d, review, query, root=Path(".")):
         and q["link"] == d["link"] == source["link"] == review["candidate"]["link"]
         and q["line_um"] == b["line"] == selected["line_um"]
         and q["pitch_um"] == pair["pitch"] == selected["pitch_um"]
-        and q["launch"]["fold_reserve_um"] == pair["fold_reserve_um"] == selected["fold_reserve_um"]
+        and q["launch"]["fold_reserve_um"] == selected["fold_reserve_um"]
+        and (bool(panel) or pair["fold_reserve_um"] == selected["fold_reserve_um"])
         and q["launch"]["outer_um"] == b["dielectric"][0] == b["dielectric"][-1] == selected["outer_um"]
-        and (pair.get("fold_exit_at_edge") is True if stock else "fold_exit_at_edge" not in pair)
+        and (pair.get("fold_exit_at_edge") is True if stock and not panel else "fold_exit_at_edge" not in pair)
         and q["launch"]["via_pitch_um"] == pair["via_pitch_um"]
-        and q["max_stub_um"] == pair["max_stub_um"] and not source["board"]["probes"]
+        and (bool(panel) or q["max_stub_um"] == pair["max_stub_um"]) and not source["board"]["probes"]
         and source["board"] | dict(probes=b["probes"]) == b
         and source["key"] == sol["key"] == winner["key"] == sol["link"]["board_key"]
         and sol["revision"] == digest([sol["key"], sol["routes"]])
@@ -255,7 +262,9 @@ def usb_search(index, source, d, review, query, root=Path(".")):
             need(corner.pop("mesh_um") > 0, "USB refinement")
         need(
             check["orientation"] == side and s["source"] is s["ok"] is True
-            and (s["key"] == d["key"]) == (side == "primary")
+            and (s["key"] == d["key"]) == (side == "primary" or bool(panel))
+            and (not panel or (check["type_c_contacts"] == panel[side]
+                               and check["board_pins"] == pair["pins"][0]))
             and s["mesh"] == winner[side]["mesh"] and s["mesh"]["refined_link_ok"] is True
             and check["audit"]["link"]["conditions"] == base["link"] == fine
             and all(r["ok"] is r["geometry_drc"] is r["link"]["ok"] is True
@@ -360,7 +369,7 @@ def usb_energy(board, book, spec, source):
     need(rail and rail != ground, "USB missing feed")
     port = []
     for key, net in (("vbus_pins", rail), ("ground_pins", ground)):
-        names = {str(k) for k in api["usbc_sink"][key]}
+        names = {str(k) for k in api.get("panel",api["usbc_sink"])[key]}
         need(all(jack["bind"][k] == net for k in names), "USB source roles")
         (pin,) = [k for k, _, role, *_ in jack["package"]["sites"] if k in names and role == "source"]
         port.append(jack["id"]+"."+pin)
@@ -448,6 +457,9 @@ def usb_origin(root, index, source, design, review, mapping, query):
         and flatten(mapping["schematic"]) == flatten(schematic),
         "USB policy, book or terminal binding",
     )
+    from usb_panel import augment
+    augment(book, design, source, root)
+    need(mapping.get("required_cable") == design.get("required_cable"), "USB accessory drawing")
     wiring(schematic, book)
     usb_corners(index, design, book, source["electrical"]["bridge"])
     for ref, mpn in schematic["bom"].items():
