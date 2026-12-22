@@ -502,7 +502,8 @@ fn pass(
                 rec.failure = None;
                 rec.terminal_layer = r.probe.map(|x| x.1);
                 a.book(&r);
-                runs.push(r)
+                runs.push(r);
+                crate::hdi::preview::routing(b, &runs, false);
             }
             Err(reason) => {
                 rec.failure = Some(reason);

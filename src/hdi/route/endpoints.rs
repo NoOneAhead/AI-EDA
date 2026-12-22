@@ -1064,6 +1064,7 @@ fn trunks(
             }
         }
         runs.push(route);
+        crate::hdi::preview::routing(b, &runs, false);
     }
     Ok((runs, obstacles))
 }

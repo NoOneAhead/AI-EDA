@@ -544,7 +544,10 @@ fn legacy(
             continue;
         }
         match one(&mut w, k, &mut stats, &fans) {
-            Ok(r) => runs.push(r),
+            Ok(r) => {
+                runs.push(r);
+                crate::hdi::preview::routing(b, &runs, false);
+            }
             Err(e) => {
                 errors.insert(k.clone(), e);
                 w = build(b, &runs, &fans)?

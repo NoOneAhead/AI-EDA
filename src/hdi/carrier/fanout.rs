@@ -496,6 +496,7 @@ pub(in crate::hdi) fn budgeted<'b>(
         roots,
     }: Trial<'_, 'b>,
 ) -> V {
+    crate::hdi::preview::routing(b, &[], false);
     let find = |name: &str| {
         b.pins
             .iter()
@@ -698,6 +699,11 @@ pub(in crate::hdi) fn budgeted<'b>(
                         grow,
                         roots.and_then(|r| r.get(net)).copied(),
                     )?;
+                    crate::hdi::preview::candidate(
+                        "routing",
+                        false,
+                        || json!({"board":b.d,"routes":router.copper.values().collect::<Vec<_>>()}),
+                    );
                 }
             }
         }

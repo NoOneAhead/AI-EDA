@@ -1197,6 +1197,24 @@ fn place(
             }
             *pool = next;
         }
+        if let Some((_, state)) = states.iter().flatten().next() {
+            crate::hdi::preview::candidate("placing", depth == 0, || {
+                let mut deck = d.clone();
+                deck.parts = d
+                    .parts
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, part)| {
+                        let seat = state[i]?;
+                        let mut p = part.clone();
+                        p.at = seat.at;
+                        p.rot = scene.poses[i][seat.r].rot;
+                        Some(p)
+                    })
+                    .collect();
+                json!({"board":deck,"routes":[]})
+            });
+        }
         if states.iter().all(Vec::is_empty) {
             if let Some(s) = reserve {
                 let start = meter.tried;

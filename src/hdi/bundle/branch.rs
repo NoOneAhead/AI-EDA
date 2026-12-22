@@ -140,6 +140,10 @@ struct State {
 }
 
 impl State {
+    fn observe(&self, phase: &str) {
+        crate::hdi::preview::design(phase, &self.design, &self.index["revision"]);
+    }
+
     fn assemble(req: &Request, full: &Value) -> Res<Self> {
         // Keep the exact in-memory load values. Re-parsing the serialized
         // design after each transaction can shift a float by one ULP.
@@ -667,6 +671,7 @@ impl Branch {
                     result["impact"] = json!(candidate.impact);
                 }
                 let revision = &candidate.index["revision"];
+                candidate.observe(if preview { "preview" } else { "updated" });
                 result["next"] = if preview {
                     json!({"op":"review_move","step":raw,"expected":revision})
                 } else {
@@ -689,6 +694,7 @@ impl Branch {
                 result
             }
             Err(reason) => {
+                self.current.observe("rejected");
                 let mut r = self.current.report("rejected");
                 r["ok"] = json!(false);
                 r["committed"] = json!(false);
@@ -765,6 +771,7 @@ impl Live {
                     "close the current review before opening another",
                 )?;
                 let branch = Branch::begin(&package)?;
+                branch.current.observe("opened");
                 let r = branch.current.report("opened");
                 self.0 = Some(branch);
                 r
@@ -840,6 +847,7 @@ impl Live {
                         }
                         b.preview = None;
                         b.failure = None;
+                        b.current.observe("restored");
                         b.current.report("restored")
                     }
                     Command::Close { revision } => {

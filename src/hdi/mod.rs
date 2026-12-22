@@ -22,6 +22,7 @@ mod interconnect;
 mod pair;
 mod phase;
 mod portfolio;
+mod preview;
 mod revision;
 mod rules;
 mod session;

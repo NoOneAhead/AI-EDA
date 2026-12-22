@@ -1111,6 +1111,11 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
     if answer["thermal_sensitivity"]["status"] == "FAIL" {
         answer["risk"] = json!("thermal_mesh_limit_exceeded");
     }
+    super::preview::design(
+        if hold { "hold" } else { "ready" },
+        &live,
+        &answer["revision"],
+    );
     answer["elapsed_us"] = json!(start.elapsed().as_micros());
     Ok(answer)
 }
