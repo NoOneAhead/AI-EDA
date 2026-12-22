@@ -230,7 +230,8 @@ def crosscheck(brief, d):
         if x.get("module") == "header":
             (part,) = read("library/modules/header/1.0.0.json")["parts"]
             ref = x["id"] + "_" + part["ref"]
-            assert bom[ref] == part["mpn"]
+            from connector_readback import replacements
+            assert bom[ref] == replacements(brief, d).get(ref, part["mpn"])
             for i, name in enumerate(part["pins"], 1):
                 assert pad[f"{ref}.{i}"] == x["bind"][name]
         if x.get("module") == "probe":
@@ -421,6 +422,9 @@ def audit(folder, report=None):
             from module_readback import stack_selection
 
             evidence["stack"] = stack_selection(read(folder / "stack.json"), index, live, src, review)
+    from outline_readback import physical
+
+    evidence.update(physical(folder, live, src, index))
     fab = general_fab_061.audit(folder, require_pressure=True)
     assert fab["identity"]["revision"] == index["revision"]
     status = {
@@ -461,6 +465,8 @@ def audit_edit(root):
     ]
     assert head["execution"] == index["execution"]
     assert head["engine"] == index["engine"] == "mixed_capture"
+    if (parent.get("port") or {}).get("swd"):
+        assert before_dft.get("mux") == source["mux"], "E_SWD_MUX_SOURCE"
     assert head["board"] == current["key"] == review["board"]
     for k in ("board", "key", "routes", "contacts", "fixture"):
         assert current[k] == before_dft[k] == review["candidate"][k]
@@ -472,6 +478,9 @@ def audit_edit(root):
     digest = fab.rb.sha(files["manifest.json"])
     assert digest == head["entries"]["cam/manifest.json"] == review["artifact"]["manifest_sha256"]
     evidence = inspect(folder, source, index["execution"]["brief"], edited=True)
+    from outline_readback import physical
+
+    evidence.update(physical(folder, current, before_dft, head))
     identity = dict(
         board=current["key"],
         revision=lineage["child"],
@@ -608,7 +617,6 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
     assert head["parent"] == receipt["revision"]
     for key in ("schematic", "mixed_cases", "port", "source", "contacts", "fixture"):
         assert old[key] == read(cold / "design.json")[key]
-    after = inspect(cold, read(root / "package/source.json"), q["brief"], edited=True)
     verified = audit_edit(root)
     save(root / "edited-independent.json", verified)
     updated = info["updated"]
@@ -626,7 +634,7 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
         replay_cli=cost(info["replay_cli"], bpe),
         mcp=pipe_cost(info["mcp"]),
         seconds=perf_counter() - start if start is not None else None,
-        readback=after,
+        readback=verified["readback"],
         independent_process_recheck={
             k: v["status"] for k, v in verified["fabrication"]["checks"].items()
         },
@@ -1276,10 +1284,10 @@ def daily_move(exe, folder, source, net, *, compact, probe=False):
                 for p in old["board"]["parts"]
                 if len(p["bind"]) == 2 and net in p["bind"].values()
             )
-        step = {"from": base, "shifts": [dict(id=ref, delta_um=[100, 0])], "budget": 3000}
+        step, preview, failed = branch_048.preview_shift(c, base, [ref])
+        if failed:
+            result["failed"] = failed
         move = dict(op="review_move", step=step)
-        preview = c.call(dict(move, preview=True))
-        assert preview["ok"] and not preview["committed"] and preview["head"] == base
         revision = preview["revision"]
         commit = preview["next"] if compact else move
         if compact:
@@ -1367,6 +1375,33 @@ def daily_move(exe, folder, source, net, *, compact, probe=False):
     assert result["frozen_after"] == frozen
     save(folder / "daily.json", result)
     return result
+
+
+def impact_heat(source, cases):
+    """Derive the branch's mesh summary from the same revision as the nominal review."""
+    probe = source.get("thermal_sensitivity")
+    if probe is None:
+        return {}
+    rows = probe["rows"]
+    assert rows and probe["mesh_qualified"] is False
+    case = probe["case"]
+    assert 0 <= case < len(cases) and probe["nominal_k"] == cases[case]["rise_k"]
+    summary = dict(
+        status=probe["status"],
+        limit_k=probe["limit_k"],
+        case=case,
+        mesh_qualified=False,
+        max_rise_k=max((r["max_rise_k"] for r in rows if "max_rise_k" in r), default=None),
+    )
+    if "other_cases" in probe:
+        from module_readback import probe_order
+
+        summary.update(
+            sampled_cases=len(probe_order(probe, len(cases))),
+            declared_cases=len(cases),
+            grids=len(rows),
+        )
+    return dict(thermal_sensitivity=summary)
 
 
 def validate_impact(day, folder):
@@ -1457,7 +1492,15 @@ def validate_impact(day, folder):
         cases = review["power"]["cases"]
         assert len(cases) == len(d["mixed_cases"]["cases"]) and cases
         assert all(c["solved"]["board"] == d["key"] and c["solved"]["ok"] for c in cases)
+        extra = impact_heat(read(path / "source.json"), cases)
+        if extra or "thermal_sensitivity" in opened:
+            reports = (opened, restored) if side == "before" else (preview, updated)
+            expected = extra.get(
+                "thermal_sensitivity", dict(status="UNKNOWN", mesh_qualified=False)
+            )
+            assert all(r.get("thermal_sensitivity") == expected for r in reports)
         assert impact["screen"][side] == dict(
+            **extra,
             artifact=review["artifact"]["status"],
             access=review["access"]["status"],
             power_ok=review["power"]["ok"],
@@ -1492,6 +1535,11 @@ def impact_negatives(day, folder):
         ("preview", "impact", "risks", "evidence_gaps"),
         ("preview", "impact", "artifacts", "changed"),
     ]
+    if "thermal_sensitivity" in day["preview"]["impact"]["screen"]["before"]:
+        paths.extend([
+            ("preview", "impact", "screen", "before", "thermal_sensitivity", "max_rise_k"),
+            ("updated", "thermal_sensitivity", "status"),
+        ])
     if day["preview"]["impact"]["constraints"]["changed_links"]:
         paths.append(("preview", "impact", "constraints", "changed_links", 0, "after", "upper_um"))
     rejected = []

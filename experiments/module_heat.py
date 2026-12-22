@@ -252,9 +252,9 @@ def bias_work(c, result):
     return fsum(offsets[pad] * i for pad, i in currents.items())
 
 
-def solve(folder, query, result, subdivisions=8):
+def solve(folder, query, result, subdivisions=8, *, parent=None):
     start = perf_counter()
-    live, _, index, _ = geo.package(folder)
+    live, _, index, _ = geo.package(folder, parent=parent)
     files = geo.rb.contents(folder / "cam")
     # Compare the drill file, all positive and negative commands, and terminal ownership.
     _, geometry = geo.topology(live, files)

@@ -1,0 +1,4 @@
+port,board_mpn,mate_mpn,mate_qty,crimp_mpn,crimp_qty,mated_height_um,pin_order
+debug_J2,TSW-104-07-G-S,,0,,0,,1=VCC 2=GND 3=SWDIO 4=SWCLK
+phy_J3,1984633,,0,,0,9150,1=A 2=B 3=GND 4=GND
+power_J1,1984633,,0,,0,9150,1=VCC 2=GND 3=<NC> 4=GND

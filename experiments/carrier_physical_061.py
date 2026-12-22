@@ -221,6 +221,10 @@ def package(pkg, *, parent=None):
         routes_sha256=routes,
         manifest_sha256=manifest,
     )
+    if parent is not None and receipt["moves"][0].get("shifts"):
+        # These branches carry the routed deck and fixed fixture directly.
+        # Declaration replays have a separately rebuilt physical revision.
+        identity["parent"] = parent["revision"]
     return d, src, receipt, identity
 
 
@@ -725,9 +729,9 @@ def negative(d, files, root="."):
     return rejected
 
 
-def l2(pkg, mutate=True, root="."):
+def l2(pkg, mutate=True, root=".", *, parent=None):
     """Package identity is mandatory. No fabrication or operating preconditions."""
-    d, _, _, identity = package(pkg)
+    d, _, _, identity = package(pkg, parent=parent)
     files = rb.contents(Path(pkg) / "cam")
     check(
         identity["manifest_sha256"] == rb.sha(files["manifest.json"]), "E_FILES_CHANGED"
@@ -740,5 +744,5 @@ def l2(pkg, mutate=True, root="."):
             identity=identity, status=status, connected=False, reason=str(error)
         )
     tests = negative(d, files, root) if mutate else {}
-    check(package(pkg)[3] == identity, "E_PACKAGE_CHANGED")
+    check(package(pkg, parent=parent)[3] == identity, "E_PACKAGE_CHANGED")
     return dict(identity=identity, status="PASS", **facts, rejected=tests)

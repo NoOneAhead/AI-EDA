@@ -81,7 +81,12 @@ def poses(board, library, input_count=2):
             if pin in p["bind"]:
                 require(role not in ("nc", "unused", "reserved"), "bound NC")
                 nets[k] = p["bind"][pin]
-        if all(s[1].startswith("CONTACT") for s in pkg["sites"]) and name in windows:
+        # A remated input retains its output/return pin roles. The catalog
+        # and the harness are checked separately against the original brief.
+        remated_input = ("termination_sha256" in pkg["source"] and
+                         [t[2] for t in pkg["sites"]] == ["output", "passive"] and
+                         p["bind"].get("2") == board["ground"])
+        if (remated_input or all(s[1].startswith("CONTACT") for s in pkg["sites"])) and name in windows:
             if left == 0 or right == board["size"][0]:
                 space = x if left == 0 else board["size"][0] - x
                 require(r in (90, 270) and 0 < space <= 5000, "analog connector edge")

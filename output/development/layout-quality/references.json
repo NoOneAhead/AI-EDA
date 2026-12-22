@@ -1,0 +1,242 @@
+[
+  {
+    "pcb": "28c0563849238275519126a1",
+    "sheet": "f0bdf1cbdbdf3af29393144e",
+    "project": "csabaala/SHIOGW",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 90,
+      "shared_pins": 178,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "eb860cc719832815c8e76a6e",
+    "sheet": "bcd445821aa7772ea661b73c",
+    "project": "VinnyCordeiro/BT_DC_motor_board",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 171,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "2f7459d5176161af5238289c",
+    "sheet": "0c91fa3f4a9bc70b2d107c08",
+    "project": "bobbycar-reinvented/bobbycar-boardcomputer-reinvented",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 89,
+      "shared_pins": 462,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "3a57e1ebb6cd1c42a6e60c64",
+    "sheet": "c7e6d8f33fad39673cc2384d",
+    "project": "CNES/argos-demo-board",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 95,
+      "shared_pins": 281,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "4a4d31f0a13d18765b9dcd05",
+    "sheet": "ae80fa0e5231d150e9bb1495",
+    "project": "techy-robot/Mighty-Micro-Motors",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 350,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "212071bf5f4a8351a5f87ddc",
+    "sheet": "4c4e01408164f9ab15e3c41d",
+    "project": "baoqi-zhong/RoboMotor",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 93,
+      "shared_pins": 263,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "4f1b7f62a914730514004326",
+    "sheet": "c821e65d914fdb671f39e9a2",
+    "project": "CaptainJaja/DRV8701_2Motors",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 91,
+      "shared_pins": 426,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "0fb856e47a7e6670bf0e72c0",
+    "sheet": "9e3ce8fb0aa48c00c594574b",
+    "project": "szolotykh/kinisi-motor-controller-board",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 94,
+      "shared_pins": 335,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "83446abbceb9b418bc96d98f",
+    "sheet": "2b5c4d153ec0fc7e3905c4e8",
+    "project": "yussufadel8/BLDC-Motor-Controller-STM32",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 82,
+      "shared_pins": 350,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "e955fe6fa558b01966f9923e",
+    "sheet": "49831a5f80d3ab10a21afea0",
+    "project": "MarijnVerschuren/BLDC_driver",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 83,
+      "shared_pins": 371,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "74abebda15afdd7aa6322056",
+    "sheet": "9f488dd43adcd4bb4399296c",
+    "project": "summit00/motor_control_pcb_design",
+    "repository_license": "CERN-OHL-P-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 87,
+      "shared_pins": 393,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "773d0b156a8a5d5c407ab573",
+    "sheet": "6be44e4d65d72f4c6ec78e2e",
+    "project": "anthony-bernaert/stall-detect-motor-driver",
+    "repository_license": "CERN-OHL-P-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 98,
+      "shared_pins": 174,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "83732199c20605e2428df53e",
+    "sheet": "5c74ca69dc7a906d29adafed",
+    "project": "ucandevices/UsbServoController",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 90,
+      "shared_pins": 195,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "09ee05507718829923e21acd",
+    "sheet": "ea2b871cc5d22155c1883c25",
+    "project": "mohamed-belal-10/can-motor-controller-node",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 84,
+      "shared_pins": 156,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "6a42ad2bb63111f0e078fba7",
+    "sheet": "2797061d41de522ba18185a5",
+    "project": "jericholab/rdl",
+    "repository_license": "GPL-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 124,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "36610a1bb3f520a715ac7fc0",
+    "sheet": "97339d93a5d27e02ceab1c01",
+    "project": "gobabygocarswithjoysticks/gbg-pcb",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 100,
+      "shared_pins": 10,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "36a1cf98a0f4579f54b214c6",
+    "sheet": "c8459750a077917833c8a936",
+    "project": "OpenModbus/OM-16LED",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 344,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "f4e692c201e82b64ac020995",
+    "sheet": "28412519cf6e10099027a631",
+    "project": "jkramarz/TheTick",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 96,
+      "shared_pins": 102,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "12ce3fea8444b857a876551b",
+    "sheet": "33c641904612fed5fe77d215",
+    "project": "axpaul/KinetiCoreDC",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 93,
+      "shared_pins": 323,
+      "disputed": 0
+    }
+  },
+  {
+    "pcb": "23e19aec57af08e30a55f51e",
+    "sheet": "bd48b91adf5bde4284c6989d",
+    "project": "csabaala/SHIO88W",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 98,
+      "shared_pins": 164,
+      "disputed": 0
+    }
+  }
+]

@@ -168,6 +168,24 @@ def assembly(d, p, folder, root=".", *, source=None):
                   and all(p["leads"].get(at) == name for name, at in sites.items()),
                   "E_SCOPE_HEADER_FIT", ref)
             bore, = {v["pth_um"][1] for v in part["package"]["lands"].values()}
+            if drawing_data and "pin_diameter_um" in drawing_data:
+                # Round leads constrain center offset directly. For a uniform
+                # bore all independent +/-50 um shifts fit at the unshifted
+                # center if the residual radial clearance covers that square.
+                diameter = drawing_data["pin_diameter_um"]
+                check(0 < diameter <= bore and len(set(sites.values())) == len(sites) >= 2,
+                      "E_ROUND_LEAD_FIT", ref)
+                stressed = bore - 76 - diameter
+                sufficient = diameter + 2*hypot(50,50)
+                groups[ref] = dict(
+                    diameter_um=diameter, nominal_bore_um=bore, nominal_shift_um=[0,0],
+                    nominal_diametral_margin_um=bore-diameter, minimum_bore_um=bore-76,
+                    single_lead_stress_diametral_margin_um=stressed,
+                    position_axis_bound_um=50, sufficient_minimum_bore_um=sufficient,
+                    rigid_fit_bound="WITHIN_REFERENCE_MODEL" if bore-76 >= sufficient
+                    else "COUNTEREXAMPLE" if stressed < 0 else "UNRESOLVED",
+                )
+                continue
             side = drawing_data["pin_section_um"][0] if drawing_data else 640
             groups[ref] = screen(sites, bore, 76, 50, side)
             check(groups[ref]["nominal_shift_um"] is not None, "E_LEAD_FIT", ref)
@@ -184,8 +202,9 @@ def assembly(d, p, folder, root=".", *, source=None):
             scope="640 um reference square at exact pitch, rigid translation. Independent axis +/-50 and finished bore -76 um are sensitivity only. SMT before separate lead assembly.",
         )
         if p.get("lead_specs"):
+            kinds = "square and round" if any("diameter_um" in g for g in groups.values()) else "square"
             test["lead_fit"]["scope"] = (
-                "Reference square pins, nominal holes and drawing pitches. Bore -76 um and "
+                f"Reference {kinds} pins, nominal holes and drawing pitches. Bore -76 um and "
                 "independent 50 um axis shifts are sensitivity only. Screw and wire clearance, "
                 "lead tolerances, fit and separate solder process remain unqualified."
             )
@@ -911,11 +930,9 @@ def audit(pkg, mutate=True, root=".", require_pressure=False, *, parent=None, st
               and d["source"]["composition"]["instances"] == brief["instances"]
               and src["source"] == d["source"], "E_MODULE_SOURCE")
     if "layers" in brief:
-        check(
-            brief["layers"] == len(d["board"]["copper"])
-            and [i * 1000 for i in brief["size_mm"]] == d["board"]["size"],
-            "E_OUTLINE",
-        )
+        import outline_readback
+        check(brief["layers"] == len(d["board"]["copper"]), "E_OUTLINE")
+        outline_readback.verify(folder,brief,d,receipt)
     answer = inspect(d, files, src, identity, folder, mutate, root, require_pressure,
                      stitch_base=stitch_base)
     if stitch_base is not None:

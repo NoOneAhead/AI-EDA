@@ -1,0 +1,2808 @@
+[
+  {
+    "pcb": "28c0563849238275519126a1",
+    "sheet": "f0bdf1cbdbdf3af29393144e",
+    "project": "csabaala/SHIOGW",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 90,
+      "shared_pins": 178,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/csabaala/SHIOGW/blob/156b08d11d54e77c160418584d35ddf66cdd1f1c/Hardware/LRMNT/LRMNT.kicad_pcb",
+      "sha256": "236c59dca84d32c3b54b7a1372c5b1d0d7c7690ebda5f6b06904a2b8fe79b26b",
+      "git_blob": "a69e1e482868b10fe1e75cc8e5d775c2afb87ac5",
+      "revision": "156b08d11d54e77c160418584d35ddf66cdd1f1c"
+    },
+    "sheet_source": {
+      "url": "https://github.com/csabaala/SHIOGW/blob/156b08d11d54e77c160418584d35ddf66cdd1f1c/Hardware/LRMNT/LRMNT.kicad_sch",
+      "sha256": "98a2f01e50b99c82509fd7f6323b57c2ca6abdde7ca998201f13368473a42a2f",
+      "git_blob": "f2f05e94b69342dc9b8570d73d5048fe27c2a85e",
+      "revision": "156b08d11d54e77c160418584d35ddf66cdd1f1c"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        51.613,
+        62.916
+      ],
+      "counted_mount_footprints": 1,
+      "front_footprints": 58,
+      "front_gr_text": 34,
+      "front_text_degrees": {
+        "0.0": 34
+      },
+      "front_text_first_size_mm": {
+        "1.0": 34
+      },
+      "passive_centers": {
+        "aligned": 36,
+        "total": 36
+      },
+      "front_connector_sample": 3,
+      "centers_within_6mm_of_box": 3,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "PhoenixContact_MCV_1,5_4-G-3.5_1x04_P3.50mm_Vertical",
+          "refs": [
+            "H3",
+            "H2"
+          ],
+          "spacing_mm": [
+            16.932
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 53,
+      "straight_track_mm": {
+        "diagonal_45": 370.72,
+        "orthogonal": 880.1
+      }
+    }
+  },
+  {
+    "pcb": "eb860cc719832815c8e76a6e",
+    "sheet": "bcd445821aa7772ea661b73c",
+    "project": "VinnyCordeiro/BT_DC_motor_board",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 171,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/VinnyCordeiro/BT_DC_motor_board/blob/b8736f8c4bbb32d2542e4236d1fa0126703e25d7/BoxTurtle_DC_motors_RPiPico.kicad_pcb",
+      "sha256": "aeac660cfcbff42e8795d6f08d800df60de7c5d35ffc5a92f6c15a84184a9301",
+      "git_blob": "40eeb12929e40ca46acca292264c26a0dd1ef81d",
+      "revision": "b8736f8c4bbb32d2542e4236d1fa0126703e25d7"
+    },
+    "sheet_source": {
+      "url": "https://github.com/VinnyCordeiro/BT_DC_motor_board/blob/b8736f8c4bbb32d2542e4236d1fa0126703e25d7/BoxTurtle_DC_motors_RPiPico.kicad_sch",
+      "sha256": "a6f29baac6b3f72742703a881285e9e8fcf7fed8ee9d4e2caf81f017ba487b54",
+      "git_blob": "5a1db5dd908bf54a6213b97a409bd15911903211",
+      "revision": "b8736f8c4bbb32d2542e4236d1fa0126703e25d7"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        99.06,
+        73.66
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 59,
+      "front_gr_text": 1,
+      "front_text_degrees": {
+        "0.0": 1
+      },
+      "front_text_first_size_mm": {
+        "0.9": 1
+      },
+      "passive_centers": {
+        "aligned": 0,
+        "total": 0
+      },
+      "front_connector_sample": 27,
+      "centers_within_6mm_of_box": 6,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+          "refs": [
+            "J10",
+            "J11",
+            "J12",
+            "J13"
+          ],
+          "spacing_mm": [
+            10.0,
+            10.0,
+            10.25
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW1",
+            "SW7"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW2",
+            "SW8"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW3",
+            "SW9"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW4",
+            "SW10"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW5",
+            "SW11"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW6",
+            "SW12"
+          ],
+          "spacing_mm": [
+            11.5
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinSocket_1x02_P2.54mm_Vertical",
+          "refs": [
+            "J2",
+            "J4"
+          ],
+          "spacing_mm": [
+            19.05
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinSocket_1x02_P2.54mm_Vertical",
+          "refs": [
+            "J1",
+            "J3"
+          ],
+          "spacing_mm": [
+            19.05
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinSocket_1x08_P2.54mm_Vertical",
+          "refs": [
+            "J7",
+            "J9"
+          ],
+          "spacing_mm": [
+            22.86
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinSocket_1x08_P2.54mm_Vertical",
+          "refs": [
+            "J6",
+            "J8"
+          ],
+          "spacing_mm": [
+            22.86
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW1",
+            "SW2",
+            "SW3",
+            "SW4",
+            "SW5",
+            "SW6"
+          ],
+          "spacing_mm": [
+            7.0,
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "SW7",
+            "SW8",
+            "SW9",
+            "SW10",
+            "SW11",
+            "SW12"
+          ],
+          "spacing_mm": [
+            7.0,
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinSocket_1x02_P2.54mm_Vertical",
+          "refs": [
+            "J2",
+            "J1"
+          ],
+          "spacing_mm": [
+            10.16
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinSocket_1x02_P2.54mm_Vertical",
+          "refs": [
+            "J4",
+            "J3"
+          ],
+          "spacing_mm": [
+            10.16
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinSocket_1x08_P2.54mm_Vertical",
+          "refs": [
+            "J7",
+            "J6"
+          ],
+          "spacing_mm": [
+            16.51
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinSocket_1x08_P2.54mm_Vertical",
+          "refs": [
+            "J9",
+            "J8"
+          ],
+          "spacing_mm": [
+            16.51
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 111,
+      "straight_track_mm": {
+        "diagonal_45": 541.53,
+        "orthogonal": 1334.63
+      }
+    }
+  },
+  {
+    "pcb": "2f7459d5176161af5238289c",
+    "sheet": "0c91fa3f4a9bc70b2d107c08",
+    "project": "bobbycar-reinvented/bobbycar-boardcomputer-reinvented",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 89,
+      "shared_pins": 462,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/bobbycar-reinvented/bobbycar-boardcomputer-reinvented/blob/2a43dc2831214975bbf082832ff807135866c08b/kicad/boardcomputer-reinvented.kicad_pcb",
+      "sha256": "48022dfb81649f305129ddd19802644ce3aedcc5e31d1d1906e1c31ce2f73377",
+      "git_blob": "0555fb81af2f665ee87a8e5623902febe77806cd",
+      "revision": "2a43dc2831214975bbf082832ff807135866c08b"
+    },
+    "sheet_source": {
+      "url": "https://github.com/bobbycar-reinvented/bobbycar-boardcomputer-reinvented/blob/2a43dc2831214975bbf082832ff807135866c08b/kicad/boardcomputer-reinvented.kicad_sch",
+      "sha256": "65e70c01a96d0af390406b08d6f0cb8dc2a303224913dcfef125db82444aa954",
+      "git_blob": "d85ba347c15a82c0c9691de78206de7ce63a2928",
+      "revision": "2a43dc2831214975bbf082832ff807135866c08b"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        52.0,
+        75.0
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 141,
+      "front_gr_text": 12,
+      "front_text_degrees": {
+        "0.0": 10,
+        "315.0": 2
+      },
+      "front_text_first_size_mm": {
+        "1.0": 5,
+        "1.15": 5,
+        "1.2": 2
+      },
+      "passive_centers": {
+        "aligned": 32,
+        "total": 75
+      },
+      "front_connector_sample": 16,
+      "centers_within_6mm_of_box": 5,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+          "refs": [
+            "J11",
+            "J8",
+            "J10",
+            "J9"
+          ],
+          "spacing_mm": [
+            6.55,
+            6.4,
+            6.45
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
+          "refs": [
+            "J16",
+            "J6",
+            "J7",
+            "J17"
+          ],
+          "spacing_mm": [
+            11.462,
+            11.638,
+            11.15
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+          "refs": [
+            "J1",
+            "J2"
+          ],
+          "spacing_mm": [
+            6.8
+          ]
+        }
+      ],
+      "local_links": [
+        {
+          "pin": "U7.6",
+          "part": "SN65HVD231",
+          "face": "F.Cu",
+          "net": "CANL",
+          "targets": [
+            {
+              "pin": "R31.2",
+              "face": "F.Cu",
+              "span_mm": 2.146
+            },
+            {
+              "pin": "D13.2",
+              "face": "F.Cu",
+              "span_mm": 3.666
+            },
+            {
+              "pin": "JP4.2",
+              "face": "F.Cu",
+              "span_mm": 4.796
+            },
+            {
+              "pin": "J2.2",
+              "face": "F.Cu",
+              "span_mm": 12.293
+            },
+            {
+              "pin": "J1.2",
+              "face": "F.Cu",
+              "span_mm": 18.736
+            },
+            {
+              "pin": "U6.6",
+              "face": "F.Cu",
+              "span_mm": 45.301
+            },
+            {
+              "pin": "D12.2",
+              "face": "F.Cu",
+              "span_mm": 47.545
+            },
+            {
+              "pin": "R29.2",
+              "face": "F.Cu",
+              "span_mm": 48.806
+            }
+          ]
+        },
+        {
+          "pin": "U7.7",
+          "part": "SN65HVD231",
+          "face": "F.Cu",
+          "net": "CANH",
+          "targets": [
+            {
+              "pin": "R30.1",
+              "face": "F.Cu",
+              "span_mm": 2.117
+            },
+            {
+              "pin": "D13.1",
+              "face": "F.Cu",
+              "span_mm": 3.58
+            },
+            {
+              "pin": "JP3.1",
+              "face": "F.Cu",
+              "span_mm": 4.37
+            },
+            {
+              "pin": "J2.3",
+              "face": "F.Cu",
+              "span_mm": 12.827
+            },
+            {
+              "pin": "J1.3",
+              "face": "F.Cu",
+              "span_mm": 19.091
+            },
+            {
+              "pin": "U6.7",
+              "face": "F.Cu",
+              "span_mm": 45.301
+            },
+            {
+              "pin": "D12.1",
+              "face": "F.Cu",
+              "span_mm": 47.494
+            },
+            {
+              "pin": "R28.1",
+              "face": "F.Cu",
+              "span_mm": 49.555
+            }
+          ]
+        },
+        {
+          "pin": "U6.6",
+          "part": "SN65HVD231",
+          "face": "F.Cu",
+          "net": "CANL",
+          "targets": [
+            {
+              "pin": "D12.2",
+              "face": "F.Cu",
+              "span_mm": 2.244
+            },
+            {
+              "pin": "R29.2",
+              "face": "F.Cu",
+              "span_mm": 4.687
+            },
+            {
+              "pin": "J1.2",
+              "face": "F.Cu",
+              "span_mm": 28.433
+            },
+            {
+              "pin": "J2.2",
+              "face": "F.Cu",
+              "span_mm": 34.96
+            },
+            {
+              "pin": "JP4.2",
+              "face": "F.Cu",
+              "span_mm": 41.291
+            },
+            {
+              "pin": "D13.2",
+              "face": "F.Cu",
+              "span_mm": 41.672
+            },
+            {
+              "pin": "R31.2",
+              "face": "F.Cu",
+              "span_mm": 43.206
+            },
+            {
+              "pin": "U7.6",
+              "face": "F.Cu",
+              "span_mm": 45.301
+            }
+          ]
+        },
+        {
+          "pin": "U6.7",
+          "part": "SN65HVD231",
+          "face": "F.Cu",
+          "net": "CANH",
+          "targets": [
+            {
+              "pin": "D12.1",
+              "face": "F.Cu",
+              "span_mm": 2.285
+            },
+            {
+              "pin": "R28.1",
+              "face": "F.Cu",
+              "span_mm": 5.067
+            },
+            {
+              "pin": "J1.3",
+              "face": "F.Cu",
+              "span_mm": 28.838
+            },
+            {
+              "pin": "J2.3",
+              "face": "F.Cu",
+              "span_mm": 35.291
+            },
+            {
+              "pin": "JP3.1",
+              "face": "F.Cu",
+              "span_mm": 41.591
+            },
+            {
+              "pin": "D13.1",
+              "face": "F.Cu",
+              "span_mm": 41.725
+            },
+            {
+              "pin": "R30.1",
+              "face": "F.Cu",
+              "span_mm": 43.214
+            },
+            {
+              "pin": "U7.7",
+              "face": "F.Cu",
+              "span_mm": 45.301
+            }
+          ]
+        }
+      ],
+      "repeated_links": [
+        {
+          "port_pin": "2",
+          "device": "100k",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J11",
+              "R43"
+            ],
+            [
+              "J9",
+              "R42"
+            ]
+          ],
+          "spans_mm": [
+            7.257,
+            14.964
+          ],
+          "span_range_mm": 7.707,
+          "vector_range_mm": 15.044
+        },
+        {
+          "port_pin": "2",
+          "device": "100n",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J11",
+              "C27"
+            ],
+            [
+              "J9",
+              "C24"
+            ]
+          ],
+          "spans_mm": [
+            7.988,
+            13.643
+          ],
+          "span_range_mm": 5.655,
+          "vector_range_mm": 14.983
+        },
+        {
+          "port_pin": "2",
+          "device": "100n",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J10",
+              "C26"
+            ],
+            [
+              "J8",
+              "C25"
+            ]
+          ],
+          "spans_mm": [
+            8.551,
+            9.347
+          ],
+          "span_range_mm": 0.796,
+          "vector_range_mm": 2.5
+        },
+        {
+          "port_pin": "2",
+          "device": "10k",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J10",
+              "R36"
+            ],
+            [
+              "J8",
+              "R38"
+            ]
+          ],
+          "spans_mm": [
+            5.943,
+            11.048
+          ],
+          "span_range_mm": 5.105,
+          "vector_range_mm": 7.035
+        },
+        {
+          "port_pin": "2",
+          "device": "BAV99",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "D16"
+            ],
+            [
+              "J17",
+              "D22"
+            ],
+            [
+              "J6",
+              "D20"
+            ],
+            [
+              "J7",
+              "D18"
+            ]
+          ],
+          "spans_mm": [
+            5.113,
+            5.241,
+            5.215,
+            5.196
+          ],
+          "span_range_mm": 0.129,
+          "vector_range_mm": 0.525
+        },
+        {
+          "port_pin": "2",
+          "device": "USBLC6-4SC6",
+          "pad": "4",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "U9"
+            ],
+            [
+              "J6",
+              "U11"
+            ]
+          ],
+          "spans_mm": [
+            4.888,
+            4.991
+          ],
+          "span_range_mm": 0.103,
+          "vector_range_mm": 0.151
+        },
+        {
+          "port_pin": "2",
+          "device": "USBLC6-4SC6",
+          "pad": "6",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J17",
+              "U10"
+            ],
+            [
+              "J7",
+              "U8"
+            ]
+          ],
+          "spans_mm": [
+            5.249,
+            5.323
+          ],
+          "span_range_mm": 0.074,
+          "vector_range_mm": 0.2
+        },
+        {
+          "port_pin": "3",
+          "device": "BAV99",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "D16"
+            ],
+            [
+              "J17",
+              "D22"
+            ],
+            [
+              "J6",
+              "D20"
+            ],
+            [
+              "J7",
+              "D18"
+            ]
+          ],
+          "spans_mm": [
+            5.015,
+            5.085,
+            5.11,
+            5.056
+          ],
+          "span_range_mm": 0.095,
+          "vector_range_mm": 0.525
+        },
+        {
+          "port_pin": "3",
+          "device": "USBLC6-4SC6",
+          "pad": "4",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J17",
+              "U10"
+            ],
+            [
+              "J7",
+              "U8"
+            ]
+          ],
+          "spans_mm": [
+            5.49,
+            5.582
+          ],
+          "span_range_mm": 0.092,
+          "vector_range_mm": 0.2
+        },
+        {
+          "port_pin": "3",
+          "device": "USBLC6-4SC6",
+          "pad": "6",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "U9"
+            ],
+            [
+              "J6",
+              "U11"
+            ]
+          ],
+          "spans_mm": [
+            6.903,
+            6.913
+          ],
+          "span_range_mm": 0.01,
+          "vector_range_mm": 0.151
+        },
+        {
+          "port_pin": "4",
+          "device": "BAV99",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "D15"
+            ],
+            [
+              "J17",
+              "D21"
+            ],
+            [
+              "J6",
+              "D19"
+            ],
+            [
+              "J7",
+              "D17"
+            ]
+          ],
+          "spans_mm": [
+            5.012,
+            4.99,
+            5.084,
+            4.988
+          ],
+          "span_range_mm": 0.096,
+          "vector_range_mm": 0.5
+        },
+        {
+          "port_pin": "4",
+          "device": "USBLC6-4SC6",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J17",
+              "U10"
+            ],
+            [
+              "J7",
+              "U8"
+            ]
+          ],
+          "spans_mm": [
+            9.929,
+            10.068
+          ],
+          "span_range_mm": 0.139,
+          "vector_range_mm": 0.2
+        },
+        {
+          "port_pin": "4",
+          "device": "USBLC6-4SC6",
+          "pad": "3",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "U9"
+            ],
+            [
+              "J6",
+              "U11"
+            ]
+          ],
+          "spans_mm": [
+            9.011,
+            9.04
+          ],
+          "span_range_mm": 0.029,
+          "vector_range_mm": 0.151
+        },
+        {
+          "port_pin": "5",
+          "device": "BAV99",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "D15"
+            ],
+            [
+              "J17",
+              "D21"
+            ],
+            [
+              "J6",
+              "D19"
+            ],
+            [
+              "J7",
+              "D17"
+            ]
+          ],
+          "spans_mm": [
+            5.089,
+            5.008,
+            5.154,
+            5.027
+          ],
+          "span_range_mm": 0.146,
+          "vector_range_mm": 0.5
+        },
+        {
+          "port_pin": "5",
+          "device": "USBLC6-4SC6",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J16",
+              "U9"
+            ],
+            [
+              "J6",
+              "U11"
+            ]
+          ],
+          "spans_mm": [
+            12.205,
+            12.19
+          ],
+          "span_range_mm": 0.014,
+          "vector_range_mm": 0.151
+        },
+        {
+          "port_pin": "5",
+          "device": "USBLC6-4SC6",
+          "pad": "3",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J17",
+              "U10"
+            ],
+            [
+              "J7",
+              "U8"
+            ]
+          ],
+          "spans_mm": [
+            10.352,
+            10.497
+          ],
+          "span_range_mm": 0.145,
+          "vector_range_mm": 0.2
+        }
+      ],
+      "via_count": 330,
+      "straight_track_mm": {
+        "diagonal_45": 952.47,
+        "orthogonal": 1808.43
+      }
+    }
+  },
+  {
+    "pcb": "3a57e1ebb6cd1c42a6e60c64",
+    "sheet": "c7e6d8f33fad39673cc2384d",
+    "project": "CNES/argos-demo-board",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 95,
+      "shared_pins": 281,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/CNES/argos-demo-board/blob/1eccb3f20cb9004c046dba82b72bf85c500efcaa/ARGOS%20DEMO.kicad_pcb",
+      "sha256": "1b6cc778366e6ada089c600afb9977484d836ec01098ce26004f6f91b8ec0313",
+      "git_blob": "e1ebb1455e9182d7cc54ce94a4e4e2e729e855d8",
+      "revision": "1eccb3f20cb9004c046dba82b72bf85c500efcaa"
+    },
+    "sheet_source": {
+      "url": "https://github.com/CNES/argos-demo-board/blob/1eccb3f20cb9004c046dba82b72bf85c500efcaa/ARGOS%20DEMO.kicad_sch",
+      "sha256": "4c806840d88d4d4966d77d2f33f46b69c1cfd9878ecdf89e18eac9a4c9d85343",
+      "git_blob": "2c46d32193a3cea24ba5bf6696846cc3e2756f41",
+      "revision": "1eccb3f20cb9004c046dba82b72bf85c500efcaa"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        50.0,
+        80.0
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 90,
+      "front_gr_text": 12,
+      "front_text_degrees": {
+        "0.0": 6,
+        "90.0": 6
+      },
+      "front_text_first_size_mm": {
+        "1.0": 8,
+        "1.2": 3,
+        "1.5": 1
+      },
+      "passive_centers": {
+        "aligned": 37,
+        "total": 50
+      },
+      "front_connector_sample": 8,
+      "centers_within_6mm_of_box": 7,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 252,
+      "straight_track_mm": {
+        "diagonal_45": 384.22,
+        "orthogonal": 769.98
+      }
+    }
+  },
+  {
+    "pcb": "4a4d31f0a13d18765b9dcd05",
+    "sheet": "ae80fa0e5231d150e9bb1495",
+    "project": "techy-robot/Mighty-Micro-Motors",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 350,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/techy-robot/Mighty-Micro-Motors/blob/8bfaabd3ca5a2f096687f65f07bc4e7a446bae65/Kicad/esp32-s3%20single%20motor%20%26%20battery%20controller/esp32-s3%20single%20motor%20%26%20battery%20controller.kicad_pcb",
+      "sha256": "68da3729a4f4d0c084fce658fa4da1834426e120dc6dfd99709c03261584cbe8",
+      "git_blob": "89709f3e380e4f93bdb99eb9b8cad1ef0eda5597",
+      "revision": "8bfaabd3ca5a2f096687f65f07bc4e7a446bae65"
+    },
+    "sheet_source": {
+      "url": "https://github.com/techy-robot/Mighty-Micro-Motors/blob/8bfaabd3ca5a2f096687f65f07bc4e7a446bae65/Kicad/esp32-s3%20single%20motor%20%26%20battery%20controller/esp32-s3%20single%20motor%20%26%20battery%20controller.kicad_sch",
+      "sha256": "4d8c07ff1d843ee96a78b8cdadbb56a55614ad04582483cac58e5dcf15211230",
+      "git_blob": "6d88d890d1b88d232fafca9003315687f560855e",
+      "revision": "8bfaabd3ca5a2f096687f65f07bc4e7a446bae65"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        44.9,
+        42.0
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 79,
+      "front_gr_text": 41,
+      "front_text_degrees": {
+        "0.0": 19,
+        "270.0": 1,
+        "45.0": 4,
+        "90.0": 17
+      },
+      "front_text_first_size_mm": {
+        "1.0": 41
+      },
+      "passive_centers": {
+        "aligned": 19,
+        "total": 33
+      },
+      "front_connector_sample": 4,
+      "centers_within_6mm_of_box": 3,
+      "same_part_rows": [
+        {
+          "axis": "Y",
+          "package": "PinHeader_1x03_P1.27mm_Vertical",
+          "refs": [
+            "J3",
+            "J4"
+          ],
+          "spacing_mm": [
+            4.87
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 139,
+      "straight_track_mm": {
+        "diagonal_45": 541.45,
+        "orthogonal": 776.8
+      }
+    }
+  },
+  {
+    "pcb": "212071bf5f4a8351a5f87ddc",
+    "sheet": "4c4e01408164f9ab15e3c41d",
+    "project": "baoqi-zhong/RoboMotor",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 93,
+      "shared_pins": 263,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/baoqi-zhong/RoboMotor/blob/46ce39f9309144cc8188189de3c590481ae94a43/Hardware/RoboMotor-DJI-M3508/RoboMotor-DJI-M3508.kicad_pcb",
+      "sha256": "dc461c98b75555c7731675673aefccb86c4667c89031d6bd6ea271ce74c2a0ba",
+      "git_blob": "6ce3ea8c39c227de63b24559a0fc92e0c70bb326",
+      "revision": "46ce39f9309144cc8188189de3c590481ae94a43"
+    },
+    "sheet_source": {
+      "url": "https://github.com/baoqi-zhong/RoboMotor/blob/46ce39f9309144cc8188189de3c590481ae94a43/Hardware/RoboMotor-DJI-M3508/RoboMotor-DJI-M3508.kicad_sch",
+      "sha256": "cbd027f93404496c183e2a85d1edf02791385fc7633e2b37efe31cbcb19622bb",
+      "git_blob": "018ec1b598ac3e9068dc8318d36ad8eb2cb766f9",
+      "revision": "46ce39f9309144cc8188189de3c590481ae94a43"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        21.4,
+        32.3
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 40,
+      "front_gr_text": 3,
+      "front_text_degrees": {
+        "0.0": 3
+      },
+      "front_text_first_size_mm": {
+        "0.6": 1,
+        "0.8": 2
+      },
+      "passive_centers": {
+        "aligned": 23,
+        "total": 29
+      },
+      "front_connector_sample": 2,
+      "centers_within_6mm_of_box": 2,
+      "same_part_rows": [],
+      "local_links": [
+        {
+          "pin": "U3.6",
+          "part": "TJA1042TK-3",
+          "face": "F.Cu",
+          "net": "/CAN_L",
+          "targets": [
+            {
+              "pin": "D4.1",
+              "face": "B.Cu",
+              "span_mm": 3.057
+            },
+            {
+              "pin": "J3.1",
+              "face": "F.Cu",
+              "span_mm": 3.134
+            },
+            {
+              "pin": "R27.2",
+              "face": "B.Cu",
+              "span_mm": 4.402
+            }
+          ]
+        },
+        {
+          "pin": "U3.7",
+          "part": "TJA1042TK-3",
+          "face": "F.Cu",
+          "net": "/CAN_H",
+          "targets": [
+            {
+              "pin": "J3.2",
+              "face": "F.Cu",
+              "span_mm": 3.505
+            },
+            {
+              "pin": "D4.2",
+              "face": "B.Cu",
+              "span_mm": 4.779
+            },
+            {
+              "pin": "R27.1",
+              "face": "B.Cu",
+              "span_mm": 4.964
+            }
+          ]
+        }
+      ],
+      "repeated_links": [],
+      "via_count": 171,
+      "straight_track_mm": {
+        "diagonal_45": 220.77,
+        "orthogonal": 305.59,
+        "other": 10.65
+      }
+    }
+  },
+  {
+    "pcb": "4f1b7f62a914730514004326",
+    "sheet": "c821e65d914fdb671f39e9a2",
+    "project": "CaptainJaja/DRV8701_2Motors",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 91,
+      "shared_pins": 426,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/CaptainJaja/DRV8701_2Motors/blob/a2facfcb091ff23d547c29143d28be666687b795/DRV8701_2Motors.kicad_pcb",
+      "sha256": "2a44ca90d5c9ca15baf000e1a66ee67e214e5c84420c057f57d07029f9b457be",
+      "git_blob": "c8da91f50b7d3d6f03bea2375a23bfffca622b7a",
+      "revision": "a2facfcb091ff23d547c29143d28be666687b795"
+    },
+    "sheet_source": {
+      "url": "https://github.com/CaptainJaja/DRV8701_2Motors/blob/a2facfcb091ff23d547c29143d28be666687b795/DRV8701_2Motors.kicad_sch",
+      "sha256": "8c575be1c1a6f6478286675d3360fd8bab211468b16ae7c240167de226cf3199",
+      "git_blob": "c7e672474aaea47e3e03b0cbd10349b10802cd92",
+      "revision": "a2facfcb091ff23d547c29143d28be666687b795"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        100.0,
+        40.0
+      ],
+      "counted_mount_footprints": 2,
+      "front_footprints": 107,
+      "front_gr_text": 10,
+      "front_text_degrees": {
+        "0.0": 10
+      },
+      "front_text_first_size_mm": {
+        "0.8": 9,
+        "1.0": 1
+      },
+      "passive_centers": {
+        "aligned": 43,
+        "total": 67
+      },
+      "front_connector_sample": 9,
+      "centers_within_6mm_of_box": 7,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [
+        {
+          "port_pin": "3",
+          "device": "51",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J6",
+              "R27"
+            ],
+            [
+              "J9",
+              "R30"
+            ]
+          ],
+          "spans_mm": [
+            28.523,
+            20.317
+          ],
+          "span_range_mm": 8.206,
+          "vector_range_mm": 47.973
+        }
+      ],
+      "via_count": 409,
+      "straight_track_mm": {
+        "diagonal_45": 506.0,
+        "orthogonal": 1029.74
+      }
+    }
+  },
+  {
+    "pcb": "0fb856e47a7e6670bf0e72c0",
+    "sheet": "9e3ce8fb0aa48c00c594574b",
+    "project": "szolotykh/kinisi-motor-controller-board",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 94,
+      "shared_pins": 335,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/szolotykh/kinisi-motor-controller-board/blob/4c667f84aec8e3e263a3d3811a5244eb4806cf76/smart_motor_controller.kicad_pcb",
+      "sha256": "9ed161323496421ab05ced36b3a73fe75ed65611bebfb6c23dac06f8470cdd67",
+      "git_blob": "350f71212404cb07db30ab932f44392b05f9530f",
+      "revision": "4c667f84aec8e3e263a3d3811a5244eb4806cf76"
+    },
+    "sheet_source": {
+      "url": "https://github.com/szolotykh/kinisi-motor-controller-board/blob/4c667f84aec8e3e263a3d3811a5244eb4806cf76/smart_motor_controller.kicad_sch",
+      "sha256": "baa904650a7e2f78f7ee3f7bde52491242bc2acc3c822fded5b9aeec0d892b35",
+      "git_blob": "605fca79cc68c764ef4baa23c85b1a61ee43592f",
+      "revision": "4c667f84aec8e3e263a3d3811a5244eb4806cf76"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        75.0,
+        60.0
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 101,
+      "front_gr_text": 51,
+      "front_text_degrees": {
+        "0.0": 38,
+        "180.0": 1,
+        "270.0": 5,
+        "90.0": 7
+      },
+      "front_text_first_size_mm": {
+        "0.7": 2,
+        "0.8": 16,
+        "0.85": 1,
+        "1.0": 32
+      },
+      "passive_centers": {
+        "aligned": 30,
+        "total": 61
+      },
+      "front_connector_sample": 11,
+      "centers_within_6mm_of_box": 10,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 291,
+      "straight_track_mm": {
+        "diagonal_45": 562.42,
+        "orthogonal": 1051.92,
+        "other": 23.56
+      }
+    }
+  },
+  {
+    "pcb": "83446abbceb9b418bc96d98f",
+    "sheet": "2b5c4d153ec0fc7e3905c4e8",
+    "project": "yussufadel8/BLDC-Motor-Controller-STM32",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 82,
+      "shared_pins": 350,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/yussufadel8/BLDC-Motor-Controller-STM32/blob/2067b472d99a22eaffdeb9f04eaf931bb0afe04e/BLDC_Project.kicad_pcb",
+      "sha256": "daa89aae06bc869d92d3127d50540c3eb5523cff1af48e91138b55235529f74a",
+      "git_blob": "ea2972ab63bad87dd9900828620abbfd3aab615d",
+      "revision": "2067b472d99a22eaffdeb9f04eaf931bb0afe04e"
+    },
+    "sheet_source": {
+      "url": "https://github.com/yussufadel8/BLDC-Motor-Controller-STM32/blob/2067b472d99a22eaffdeb9f04eaf931bb0afe04e/BLDC_Project.kicad_sch",
+      "sha256": "2aa3742278a25844a2f24b01f84c312f8c8949d5137f928445d31f06c0615848",
+      "git_blob": "9db6d1a1968fc73837d9917a88f701cca6ec0ed2",
+      "revision": "2067b472d99a22eaffdeb9f04eaf931bb0afe04e"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        85.0,
+        64.95
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 97,
+      "front_gr_text": 6,
+      "front_text_degrees": {
+        "0.0": 2,
+        "90.0": 4
+      },
+      "front_text_first_size_mm": {
+        "0.5": 4,
+        "0.7": 2
+      },
+      "passive_centers": {
+        "aligned": 37,
+        "total": 62
+      },
+      "front_connector_sample": 5,
+      "centers_within_6mm_of_box": 3,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 184,
+      "straight_track_mm": {
+        "diagonal_45": 536.81,
+        "orthogonal": 1002.59
+      }
+    }
+  },
+  {
+    "pcb": "e955fe6fa558b01966f9923e",
+    "sheet": "49831a5f80d3ab10a21afea0",
+    "project": "MarijnVerschuren/BLDC_driver",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 83,
+      "shared_pins": 371,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/MarijnVerschuren/BLDC_driver/blob/57dcdaee2c4756e7701c081b105d8026bba0dd0c/BLDC_driver/BLDC_driver.kicad_pcb",
+      "sha256": "7eb01b88ae8dbd073514a5aba214507db10ddc329345a2fa3a068536e9e3f769",
+      "git_blob": "a27bc6aad2805290957257f320c8e4896cef3a19",
+      "revision": "57dcdaee2c4756e7701c081b105d8026bba0dd0c"
+    },
+    "sheet_source": {
+      "url": "https://github.com/MarijnVerschuren/BLDC_driver/blob/57dcdaee2c4756e7701c081b105d8026bba0dd0c/BLDC_driver/BLDC_driver.kicad_sch",
+      "sha256": "e14fbc25e6a9dc9c2b667fa053dfeccc1bc51dd6e5e1d3100311cca66aeb4ed6",
+      "git_blob": "294dcd40f463685bc7712c7b88c233edae7d2e2b",
+      "revision": "57dcdaee2c4756e7701c081b105d8026bba0dd0c"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        100.0,
+        100.0
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 125,
+      "front_gr_text": 0,
+      "front_text_degrees": {},
+      "front_text_first_size_mm": {},
+      "passive_centers": {
+        "aligned": 47,
+        "total": 80
+      },
+      "front_connector_sample": 7,
+      "centers_within_6mm_of_box": 1,
+      "same_part_rows": [
+        {
+          "axis": "Y",
+          "package": "4mm_Banana_Jack_Vertical",
+          "refs": [
+            "J5",
+            "J6",
+            "J7"
+          ],
+          "spacing_mm": [
+            33.3,
+            33.3
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 374,
+      "straight_track_mm": {
+        "diagonal_45": 95.31,
+        "orthogonal": 664.67
+      }
+    }
+  },
+  {
+    "pcb": "74abebda15afdd7aa6322056",
+    "sheet": "9f488dd43adcd4bb4399296c",
+    "project": "summit00/motor_control_pcb_design",
+    "repository_license": "CERN-OHL-P-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 87,
+      "shared_pins": 393,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/summit00/motor_control_pcb_design/blob/7ac8f71da258ee562517c9796689f4dc432b3dad/motor_bldc_esc_V1.kicad_pcb",
+      "sha256": "2562a3e4502a8f48e158e46ca1c351916c18ada5202ec4fb74c2e31ecf74e5b6",
+      "git_blob": "8e68923ea0d0fd989cd2e2d459a19f7b5e7629f8",
+      "revision": "7ac8f71da258ee562517c9796689f4dc432b3dad"
+    },
+    "sheet_source": {
+      "url": "https://github.com/summit00/motor_control_pcb_design/blob/7ac8f71da258ee562517c9796689f4dc432b3dad/motor_bldc_esc_V1.kicad_sch",
+      "sha256": "009706e3b8db00e4ba99ecaf37e2416552aab3238efb3d5a5501a235a4e75b13",
+      "git_blob": "5f19ff208795c217da2797fa88736061a8887186",
+      "revision": "7ac8f71da258ee562517c9796689f4dc432b3dad"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        94.336,
+        95.682
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 119,
+      "front_gr_text": 6,
+      "front_text_degrees": {
+        "0.0": 3,
+        "90.0": 3
+      },
+      "front_text_first_size_mm": {
+        "1.0": 1,
+        "1.5": 1,
+        "2.0": 4
+      },
+      "passive_centers": {
+        "aligned": 37,
+        "total": 84
+      },
+      "front_connector_sample": 6,
+      "centers_within_6mm_of_box": 4,
+      "same_part_rows": [],
+      "local_links": [
+        {
+          "pin": "U7.6",
+          "part": "SN65HVD230DR",
+          "face": "F.Cu",
+          "net": "Net-(D4-A2)",
+          "targets": [
+            {
+              "pin": "R20.2",
+              "face": "F.Cu",
+              "span_mm": 2.363
+            },
+            {
+              "pin": "D4.2",
+              "face": "F.Cu",
+              "span_mm": 4.628
+            },
+            {
+              "pin": "J1.2",
+              "face": "F.Cu",
+              "span_mm": 10.513
+            }
+          ]
+        },
+        {
+          "pin": "U7.7",
+          "part": "SN65HVD230DR",
+          "face": "F.Cu",
+          "net": "Net-(D4-A1)",
+          "targets": [
+            {
+              "pin": "R20.1",
+              "face": "F.Cu",
+              "span_mm": 2.355
+            },
+            {
+              "pin": "D4.1",
+              "face": "F.Cu",
+              "span_mm": 4.621
+            },
+            {
+              "pin": "J1.3",
+              "face": "F.Cu",
+              "span_mm": 10.493
+            }
+          ]
+        }
+      ],
+      "repeated_links": [],
+      "via_count": 208,
+      "straight_track_mm": {
+        "diagonal_45": 603.82,
+        "orthogonal": 1221.44
+      }
+    }
+  },
+  {
+    "pcb": "773d0b156a8a5d5c407ab573",
+    "sheet": "6be44e4d65d72f4c6ec78e2e",
+    "project": "anthony-bernaert/stall-detect-motor-driver",
+    "repository_license": "CERN-OHL-P-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 98,
+      "shared_pins": 174,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/anthony-bernaert/stall-detect-motor-driver/blob/06730eb39ff5774f40eb32404e23dc644c029c1f/MotorDriver/MotorDriver.kicad_pcb",
+      "sha256": "367e576964f3ce8778696f1c0470dee2731705cdcc370039c16df7d65ccf5937",
+      "git_blob": "02a02a70dcc39413237aeb71d8752599b9a77d3c",
+      "revision": "06730eb39ff5774f40eb32404e23dc644c029c1f"
+    },
+    "sheet_source": {
+      "url": "https://github.com/anthony-bernaert/stall-detect-motor-driver/blob/06730eb39ff5774f40eb32404e23dc644c029c1f/MotorDriver/MotorDriver.kicad_sch",
+      "sha256": "152110d54fa59ba6c586f367f83fafb3c1e1b890d01724bd957650e4d3c2b6cb",
+      "git_blob": "1d806e55202945715005dc8b7f3132dd7b4c6ff1",
+      "revision": "06730eb39ff5774f40eb32404e23dc644c029c1f"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        56.0,
+        54.0
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 84,
+      "front_gr_text": 8,
+      "front_text_degrees": {
+        "0.0": 5,
+        "90.0": 3
+      },
+      "front_text_first_size_mm": {
+        "0.9": 2,
+        "1.0": 3,
+        "1.1": 3
+      },
+      "passive_centers": {
+        "aligned": 18,
+        "total": 37
+      },
+      "front_connector_sample": 2,
+      "centers_within_6mm_of_box": 2,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 154,
+      "straight_track_mm": {
+        "diagonal_45": 122.52,
+        "orthogonal": 489.42
+      }
+    }
+  },
+  {
+    "pcb": "83732199c20605e2428df53e",
+    "sheet": "5c74ca69dc7a906d29adafed",
+    "project": "ucandevices/UsbServoController",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 90,
+      "shared_pins": 195,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/ucandevices/UsbServoController/blob/0522cb29081ca4e256d1f62ea9226a2a0ec42ca0/PCB/usbservocontroller/usbservocontroller.kicad_pcb",
+      "sha256": "bd46fcfe55e3c34687752363f2f6dcffc1e8df152545e55f95c0ee6137dc24d1",
+      "git_blob": "cbff3bbd0e5c14fbae0d971eca95bedba2d70669",
+      "revision": "0522cb29081ca4e256d1f62ea9226a2a0ec42ca0"
+    },
+    "sheet_source": {
+      "url": "https://github.com/ucandevices/UsbServoController/blob/0522cb29081ca4e256d1f62ea9226a2a0ec42ca0/PCB/usbservocontroller/usbservocontroller.kicad_sch",
+      "sha256": "b11811062dc7cdddd1f1d4f198447fe3cef81ccf968b7fa9d737f7a2231a4b6e",
+      "git_blob": "b3f71326f82892723bf26f97a3b1d3e0819e2569",
+      "revision": "0522cb29081ca4e256d1f62ea9226a2a0ec42ca0"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        66.0,
+        38.0
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 63,
+      "front_gr_text": 22,
+      "front_text_degrees": {
+        "0.0": 21,
+        "90.0": 1
+      },
+      "front_text_first_size_mm": {
+        "0.8": 4,
+        "0.9": 14,
+        "1.4": 1,
+        "1.5": 2,
+        "2.0": 1
+      },
+      "passive_centers": {
+        "aligned": 30,
+        "total": 40
+      },
+      "front_connector_sample": 9,
+      "centers_within_6mm_of_box": 4,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "PinHeader_1x06_P2.54mm_Vertical",
+          "refs": [
+            "J3",
+            "J4"
+          ],
+          "spacing_mm": [
+            15.24
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinHeader_1x06_P2.54mm_Vertical",
+          "refs": [
+            "J5",
+            "J6"
+          ],
+          "spacing_mm": [
+            15.24
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "PinHeader_1x06_P2.54mm_Vertical",
+          "refs": [
+            "J7",
+            "J8"
+          ],
+          "spacing_mm": [
+            15.24
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinHeader_1x06_P2.54mm_Vertical",
+          "refs": [
+            "J3",
+            "J5",
+            "J7"
+          ],
+          "spacing_mm": [
+            2.54,
+            2.54
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "PinHeader_1x06_P2.54mm_Vertical",
+          "refs": [
+            "J4",
+            "J6",
+            "J8"
+          ],
+          "spacing_mm": [
+            2.54,
+            2.54
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [
+        {
+          "port_pin": "1",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R1"
+            ],
+            [
+              "J4",
+              "R7"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "2",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R2"
+            ],
+            [
+              "J4",
+              "R8"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "3",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R3"
+            ],
+            [
+              "J4",
+              "R9"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "4",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R4"
+            ],
+            [
+              "J4",
+              "R10"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "5",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R5"
+            ],
+            [
+              "J4",
+              "R11"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "6",
+          "device": "220R",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J3",
+              "R6"
+            ],
+            [
+              "J4",
+              "R12"
+            ]
+          ],
+          "spans_mm": [
+            4.151,
+            4.151
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        }
+      ],
+      "via_count": 140,
+      "straight_track_mm": {
+        "diagonal_45": 380.08,
+        "orthogonal": 662.55
+      }
+    }
+  },
+  {
+    "pcb": "09ee05507718829923e21acd",
+    "sheet": "ea2b871cc5d22155c1883c25",
+    "project": "mohamed-belal-10/can-motor-controller-node",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 84,
+      "shared_pins": 156,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/mohamed-belal-10/can-motor-controller-node/blob/f632a7c15268957cdfcd1b880d79d3b40c656db9/hardware/motor_controller/motor_controller.kicad_pcb",
+      "sha256": "486bb0f76e77c3dc194c8f430d244ea55befdbfe30299626ac48b54bf610b3cd",
+      "git_blob": "25302b8fa2a00aec79bb1870be7188802dc38f8f",
+      "revision": "f632a7c15268957cdfcd1b880d79d3b40c656db9"
+    },
+    "sheet_source": {
+      "url": "https://github.com/mohamed-belal-10/can-motor-controller-node/blob/f632a7c15268957cdfcd1b880d79d3b40c656db9/hardware/motor_controller/motor_controller.kicad_sch",
+      "sha256": "bab53db3fd016b8e6b455b669d0c77e8c18478be6bc41c4bbeee31355e0a72c0",
+      "git_blob": "7e9e5f3b455e229aaccd699e406d44bc6e551288",
+      "revision": "f632a7c15268957cdfcd1b880d79d3b40c656db9"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        92.1,
+        62.8
+      ],
+      "counted_mount_footprints": 2,
+      "front_footprints": 55,
+      "front_gr_text": 1,
+      "front_text_degrees": {
+        "0.0": 1
+      },
+      "front_text_first_size_mm": {
+        "3.0": 1
+      },
+      "passive_centers": {
+        "aligned": 13,
+        "total": 27
+      },
+      "front_connector_sample": 7,
+      "centers_within_6mm_of_box": 5,
+      "same_part_rows": [
+        {
+          "axis": "Y",
+          "package": "JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal",
+          "refs": [
+            "J5",
+            "J2"
+          ],
+          "spacing_mm": [
+            14.65
+          ]
+        }
+      ],
+      "local_links": [
+        {
+          "pin": "U5.6",
+          "part": "SN65HVD230",
+          "face": "F.Cu",
+          "net": "/CANL",
+          "targets": [
+            {
+              "pin": "J4.1",
+              "face": "F.Cu",
+              "span_mm": 4.777
+            },
+            {
+              "pin": "D4.1",
+              "face": "F.Cu",
+              "span_mm": 5.478
+            },
+            {
+              "pin": "J5.1",
+              "face": "F.Cu",
+              "span_mm": 19.177
+            },
+            {
+              "pin": "J2.1",
+              "face": "F.Cu",
+              "span_mm": 32.406
+            }
+          ]
+        },
+        {
+          "pin": "U5.7",
+          "part": "SN65HVD230",
+          "face": "F.Cu",
+          "net": "/CANH",
+          "targets": [
+            {
+              "pin": "D4.2",
+              "face": "F.Cu",
+              "span_mm": 5.467
+            },
+            {
+              "pin": "R7.2",
+              "face": "F.Cu",
+              "span_mm": 7.031
+            },
+            {
+              "pin": "J5.2",
+              "face": "F.Cu",
+              "span_mm": 18.166
+            },
+            {
+              "pin": "J2.2",
+              "face": "F.Cu",
+              "span_mm": 31.247
+            }
+          ]
+        }
+      ],
+      "repeated_links": [],
+      "via_count": 82,
+      "straight_track_mm": {
+        "diagonal_45": 270.66,
+        "orthogonal": 469.31
+      }
+    }
+  },
+  {
+    "pcb": "6a42ad2bb63111f0e078fba7",
+    "sheet": "2797061d41de522ba18185a5",
+    "project": "jericholab/rdl",
+    "repository_license": "GPL-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 124,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/jericholab/rdl/blob/557b274e05526737cd3966141d119fd32bd66484/PCB%20Design/NAU7802_revB1/WIRED-NAU7802-board-revB1.kicad_pcb",
+      "sha256": "37431dbe34fe6f82629d89ca8476d4b62d0ad009ac0fe615ad70a2c799974f4d",
+      "git_blob": "e3443677b80cea45fd465b4a2e74380f06e94553",
+      "revision": "557b274e05526737cd3966141d119fd32bd66484"
+    },
+    "sheet_source": {
+      "url": "https://github.com/jericholab/rdl/blob/557b274e05526737cd3966141d119fd32bd66484/PCB%20Design/NAU7802_revB1/WIRED-NAU7802-board-revB1.kicad_sch",
+      "sha256": "4bb35d40f29609404383ff00aa180329815b3691ee402e747bf1242a787a19ef",
+      "git_blob": "25ac86700e2ab939a50417e525364903190cbd06",
+      "revision": "557b274e05526737cd3966141d119fd32bd66484"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        70.053,
+        74.828
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 42,
+      "front_gr_text": 27,
+      "front_text_degrees": {
+        "0.0": 23,
+        "90.0": 4
+      },
+      "front_text_first_size_mm": {
+        "1.0": 14,
+        "1.5": 5,
+        "2.0": 8
+      },
+      "passive_centers": {
+        "aligned": 20,
+        "total": 24
+      },
+      "front_connector_sample": 6,
+      "centers_within_6mm_of_box": 2,
+      "same_part_rows": [
+        {
+          "axis": "Y",
+          "package": "RJ45_Amphenol_RJHSE538X",
+          "refs": [
+            "J6",
+            "J4"
+          ],
+          "spacing_mm": [
+            20.32
+          ]
+        }
+      ],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 64,
+      "straight_track_mm": {
+        "diagonal_45": 346.21,
+        "orthogonal": 745.82,
+        "other": 1.13
+      }
+    }
+  },
+  {
+    "pcb": "36610a1bb3f520a715ac7fc0",
+    "sheet": "97339d93a5d27e02ceab1c01",
+    "project": "gobabygocarswithjoysticks/gbg-pcb",
+    "repository_license": "MIT",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 100,
+      "shared_pins": 10,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/gobabygocarswithjoysticks/gbg-pcb/blob/1a074dab1a1de62758354673218629b0e80e8cd3/joystickpcb/joystickpcb.kicad_pcb",
+      "sha256": "105c6749323b4bfe29d43788c86aa03a5d5f0193d164917dcafd1c47eebfc710",
+      "git_blob": "4bcea34c02ff9dc7a48a53317a3930f24ebdd81b",
+      "revision": "1a074dab1a1de62758354673218629b0e80e8cd3"
+    },
+    "sheet_source": {
+      "url": "https://github.com/gobabygocarswithjoysticks/gbg-pcb/blob/1a074dab1a1de62758354673218629b0e80e8cd3/joystickpcb/joystickpcb.kicad_sch",
+      "sha256": "d8973075e8b79a92f646242aa0bb94cdd6760129ea8dc2eee7c71a57eefa3a51",
+      "git_blob": "91b6b031e927990e57f55e1ae89d7c4aeceee044",
+      "revision": "1a074dab1a1de62758354673218629b0e80e8cd3"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        22.86,
+        17.145
+      ],
+      "counted_mount_footprints": 2,
+      "front_footprints": 4,
+      "front_gr_text": 1,
+      "front_text_degrees": {
+        "0.0": 1
+      },
+      "front_text_first_size_mm": {
+        "1.2": 1
+      },
+      "passive_centers": {
+        "aligned": 0,
+        "total": 0
+      },
+      "front_connector_sample": 2,
+      "centers_within_6mm_of_box": 1,
+      "same_part_rows": [],
+      "local_links": [],
+      "repeated_links": [],
+      "via_count": 0,
+      "straight_track_mm": {
+        "diagonal_45": 31.46,
+        "orthogonal": 30.55
+      }
+    }
+  },
+  {
+    "pcb": "36a1cf98a0f4579f54b214c6",
+    "sheet": "c8459750a077917833c8a936",
+    "project": "OpenModbus/OM-16LED",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 92,
+      "shared_pins": 344,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/OpenModbus/OM-16LED/blob/84a06e32d53084a1cdb2fca99f1276946442626a/kicad/OM-16LED.kicad_pcb",
+      "sha256": "b6a8435c0b1d3bc4f3566bd281e9e7fcb67e75cbc44e390d4c687da6bee500b7",
+      "git_blob": "780790359a051b7704019b0c9be1df6309acfba9",
+      "revision": "84a06e32d53084a1cdb2fca99f1276946442626a"
+    },
+    "sheet_source": {
+      "url": "https://github.com/OpenModbus/OM-16LED/blob/84a06e32d53084a1cdb2fca99f1276946442626a/kicad/OM-16LED.kicad_sch",
+      "sha256": "501c76a03a9c76cc9cc3034e9df40f568cee46f842fbe9cd02417d42fd6dcf66",
+      "git_blob": "132a40c107e9293cf3550d4833b06410751f8614",
+      "revision": "84a06e32d53084a1cdb2fca99f1276946442626a"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        100.0,
+        72.0
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 57,
+      "front_gr_text": 38,
+      "front_text_degrees": {
+        "0.0": 31,
+        "90.0": 7
+      },
+      "front_text_first_size_mm": {
+        "1.0": 38
+      },
+      "passive_centers": {
+        "aligned": 8,
+        "total": 12
+      },
+      "front_connector_sample": 6,
+      "centers_within_6mm_of_box": 0,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "TerminalBlock_DEGSON_2EDGVC-5.0-06P_No_SilkScreen",
+          "refs": [
+            "J2",
+            "J3"
+          ],
+          "spacing_mm": [
+            33.0
+          ]
+        },
+        {
+          "axis": "X",
+          "package": "TerminalBlock_DEGSON_2EDGVC-5.0-06P_No_SilkScreen",
+          "refs": [
+            "J4",
+            "J5"
+          ],
+          "spacing_mm": [
+            33.0
+          ]
+        }
+      ],
+      "local_links": [
+        {
+          "pin": "U12.6",
+          "part": "THVD1450DR",
+          "face": "B.Cu",
+          "net": "A",
+          "targets": [
+            {
+              "pin": "D3.1",
+              "face": "B.Cu",
+              "span_mm": 5.933
+            },
+            {
+              "pin": "J1.3",
+              "face": "F.Cu",
+              "span_mm": 10.025
+            }
+          ]
+        },
+        {
+          "pin": "U12.7",
+          "part": "THVD1450DR",
+          "face": "B.Cu",
+          "net": "B",
+          "targets": [
+            {
+              "pin": "D3.2",
+              "face": "B.Cu",
+              "span_mm": 5.933
+            },
+            {
+              "pin": "J1.4",
+              "face": "F.Cu",
+              "span_mm": 10.025
+            }
+          ]
+        }
+      ],
+      "repeated_links": [
+        {
+          "port_pin": "3",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J2",
+              "F1"
+            ],
+            [
+              "J3",
+              "F5"
+            ]
+          ],
+          "spans_mm": [
+            12.493,
+            12.493
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "4",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J2",
+              "F2"
+            ],
+            [
+              "J3",
+              "F6"
+            ]
+          ],
+          "spans_mm": [
+            11.941,
+            11.941
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "5",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J2",
+              "F3"
+            ],
+            [
+              "J3",
+              "F7"
+            ]
+          ],
+          "spans_mm": [
+            11.558,
+            11.558
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "6",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J2",
+              "F4"
+            ],
+            [
+              "J3",
+              "F8"
+            ]
+          ],
+          "spans_mm": [
+            11.361,
+            11.361
+          ],
+          "span_range_mm": 0.0,
+          "vector_range_mm": 0.0
+        },
+        {
+          "port_pin": "3",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J4",
+              "F12"
+            ],
+            [
+              "J5",
+              "F16"
+            ]
+          ],
+          "spans_mm": [
+            14.631,
+            14.622
+          ],
+          "span_range_mm": 0.01,
+          "vector_range_mm": 0.013
+        },
+        {
+          "port_pin": "4",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J4",
+              "F11"
+            ],
+            [
+              "J5",
+              "F15"
+            ]
+          ],
+          "spans_mm": [
+            13.732,
+            13.722
+          ],
+          "span_range_mm": 0.01,
+          "vector_range_mm": 0.013
+        },
+        {
+          "port_pin": "5",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J4",
+              "F10"
+            ],
+            [
+              "J5",
+              "F14"
+            ]
+          ],
+          "spans_mm": [
+            12.945,
+            12.956
+          ],
+          "span_range_mm": 0.011,
+          "vector_range_mm": 0.013
+        },
+        {
+          "port_pin": "6",
+          "device": "8A 60VDC",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J4",
+              "F9"
+            ],
+            [
+              "J5",
+              "F13"
+            ]
+          ],
+          "spans_mm": [
+            12.291,
+            12.303
+          ],
+          "span_range_mm": 0.012,
+          "vector_range_mm": 0.013
+        }
+      ],
+      "via_count": 409,
+      "straight_track_mm": {
+        "diagonal_45": 442.74,
+        "orthogonal": 1677.22,
+        "other": 3.36
+      }
+    }
+  },
+  {
+    "pcb": "f4e692c201e82b64ac020995",
+    "sheet": "28412519cf6e10099027a631",
+    "project": "jkramarz/TheTick",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 96,
+      "shared_pins": 102,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/jkramarz/TheTick/blob/3fb14ec1169de7d932481465db49f8ce431be67b/hardware/Tick.kicad_pcb",
+      "sha256": "8c590d42ba0bdaa401bbee85790d345e7c7fdc7e96b2844e4bbed52e257ddee6",
+      "git_blob": "e268c187a62a402a0716c09b5290c09447df3f4e",
+      "revision": "3fb14ec1169de7d932481465db49f8ce431be67b"
+    },
+    "sheet_source": {
+      "url": "https://github.com/jkramarz/TheTick/blob/3fb14ec1169de7d932481465db49f8ce431be67b/hardware/Tick.kicad_sch",
+      "sha256": "9815701e16b225ac923c409854deb0fe008ebd420389783d5c431a89ccc2ac95",
+      "git_blob": "65b66362a66285bb7678ac49f5904a00c4e704f8",
+      "revision": "3fb14ec1169de7d932481465db49f8ce431be67b"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        33.0,
+        22.5
+      ],
+      "counted_mount_footprints": 0,
+      "front_footprints": 32,
+      "front_gr_text": 13,
+      "front_text_degrees": {
+        "0.0": 5,
+        "90.0": 8
+      },
+      "front_text_first_size_mm": {
+        "0.7": 2,
+        "0.8": 2,
+        "1.0": 9
+      },
+      "passive_centers": {
+        "aligned": 15,
+        "total": 19
+      },
+      "front_connector_sample": 0,
+      "centers_within_6mm_of_box": 0,
+      "same_part_rows": [],
+      "local_links": [
+        {
+          "pin": "U2.6",
+          "part": "THVD1410D",
+          "face": "F.Cu",
+          "net": "Net-(U2-A)",
+          "targets": [
+            {
+              "pin": "R11.1",
+              "face": "F.Cu",
+              "span_mm": 7.975
+            }
+          ]
+        },
+        {
+          "pin": "U2.7",
+          "part": "THVD1410D",
+          "face": "F.Cu",
+          "net": "Net-(U2-B)",
+          "targets": [
+            {
+              "pin": "R12.1",
+              "face": "F.Cu",
+              "span_mm": 8.513
+            }
+          ]
+        }
+      ],
+      "repeated_links": [],
+      "via_count": 72,
+      "straight_track_mm": {
+        "diagonal_45": 155.0,
+        "orthogonal": 333.04
+      }
+    }
+  },
+  {
+    "pcb": "12ce3fea8444b857a876551b",
+    "sheet": "33c641904612fed5fe77d215",
+    "project": "axpaul/KinetiCoreDC",
+    "repository_license": "CERN-OHL-S-2.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 93,
+      "shared_pins": 323,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/axpaul/KinetiCoreDC/blob/d89c7b4f9de988787158834638c9a045ccfbb24d/KinetiCoreDC.kicad_pcb",
+      "sha256": "6e1235a66216def903ffc031348b3f8b526f0a419d576b0784622c27f84c2453",
+      "git_blob": "98187f3bb1b43e813aabe83211b166979bef68b4",
+      "revision": "d89c7b4f9de988787158834638c9a045ccfbb24d"
+    },
+    "sheet_source": {
+      "url": "https://github.com/axpaul/KinetiCoreDC/blob/d89c7b4f9de988787158834638c9a045ccfbb24d/KinetiCoreDC.kicad_sch",
+      "sha256": "59805a500fa1743ee53db42f535fe86d233d81442712a58b08c099b73a148e23",
+      "git_blob": "9c0f56708ef75b490ce7b445e4f19263ea958bdd",
+      "revision": "d89c7b4f9de988787158834638c9a045ccfbb24d"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        45.0,
+        70.0
+      ],
+      "counted_mount_footprints": 4,
+      "front_footprints": 100,
+      "front_gr_text": 4,
+      "front_text_degrees": {
+        "0.0": 4
+      },
+      "front_text_first_size_mm": {
+        "1.0": 2,
+        "1.2": 2
+      },
+      "passive_centers": {
+        "aligned": 56,
+        "total": 64
+      },
+      "front_connector_sample": 10,
+      "centers_within_6mm_of_box": 10,
+      "same_part_rows": [
+        {
+          "axis": "X",
+          "package": "JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal",
+          "refs": [
+            "J7",
+            "J8"
+          ],
+          "spacing_mm": [
+            8.18
+          ]
+        },
+        {
+          "axis": "Y",
+          "package": "JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal",
+          "refs": [
+            "J4",
+            "J5"
+          ],
+          "spacing_mm": [
+            7.5
+          ]
+        }
+      ],
+      "local_links": [
+        {
+          "pin": "U8.6",
+          "part": "THVD1400D",
+          "face": "F.Cu",
+          "net": "Net-(U8-A)",
+          "targets": [
+            {
+              "pin": "R8.2",
+              "face": "F.Cu",
+              "span_mm": 3.719
+            }
+          ]
+        },
+        {
+          "pin": "U8.7",
+          "part": "THVD1400D",
+          "face": "F.Cu",
+          "net": "Net-(U8-B)",
+          "targets": [
+            {
+              "pin": "R15.2",
+              "face": "F.Cu",
+              "span_mm": 3.974
+            }
+          ]
+        }
+      ],
+      "repeated_links": [
+        {
+          "port_pin": "1",
+          "device": "330R",
+          "pad": "1",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J7",
+              "R2"
+            ],
+            [
+              "J8",
+              "R4"
+            ]
+          ],
+          "spans_mm": [
+            6.411,
+            10.391
+          ],
+          "span_range_mm": 3.98,
+          "vector_range_mm": 4.42
+        },
+        {
+          "port_pin": "2",
+          "device": "SMF6.0A",
+          "pad": "2",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J7",
+              "D1"
+            ],
+            [
+              "J8",
+              "D2"
+            ]
+          ],
+          "spans_mm": [
+            5.876,
+            9.735
+          ],
+          "span_range_mm": 3.859,
+          "vector_range_mm": 4.42
+        },
+        {
+          "port_pin": "2",
+          "device": "TLP2310",
+          "pad": "3",
+          "layer": "F.Cu",
+          "channels": [
+            [
+              "J7",
+              "U4"
+            ],
+            [
+              "J8",
+              "U5"
+            ]
+          ],
+          "spans_mm": [
+            4.591,
+            7.807
+          ],
+          "span_range_mm": 3.216,
+          "vector_range_mm": 4.32
+        }
+      ],
+      "via_count": 0,
+      "straight_track_mm": {
+        "diagonal_45": 11.02,
+        "orthogonal": 25.94
+      }
+    }
+  },
+  {
+    "pcb": "23e19aec57af08e30a55f51e",
+    "sheet": "bd48b91adf5bde4284c6989d",
+    "project": "csabaala/SHIO88W",
+    "repository_license": "GPL-3.0",
+    "overlap": {
+      "status": "consistent_on_overlap",
+      "coverage_pct": 98,
+      "shared_pins": 164,
+      "disputed": 0
+    },
+    "pcb_source": {
+      "url": "https://github.com/csabaala/SHIO88W/blob/43a739e8294c99a80cd51fddca419609276b4866/Hardware/SHADRS485/SHADRS485.kicad_pcb",
+      "sha256": "4b1c8ce185239707124a5d416cc881e5c94f2dd0270b422e7a43269a3357e109",
+      "git_blob": "b69079908d038e50828af90c3b530a3782c2c74e",
+      "revision": "43a739e8294c99a80cd51fddca419609276b4866"
+    },
+    "sheet_source": {
+      "url": "https://github.com/csabaala/SHIO88W/blob/43a739e8294c99a80cd51fddca419609276b4866/Hardware/SHADRS485/SHADRS485.kicad_sch",
+      "sha256": "36b6ff52eeb21a8f1e15e21c3579affd1fa3c61c9f13d7ddf1cad8d39cc9b50c",
+      "git_blob": "d61f626c10152a4420cb946be1b31464eb455ef9",
+      "revision": "43a739e8294c99a80cd51fddca419609276b4866"
+    },
+    "geometry": {
+      "extent_sample_mm": [
+        71.704,
+        58.75
+      ],
+      "counted_mount_footprints": 5,
+      "front_footprints": 44,
+      "front_gr_text": 81,
+      "front_text_degrees": {
+        "0.0": 79,
+        "90.0": 2
+      },
+      "front_text_first_size_mm": {
+        "0.8": 10,
+        "1.0": 59,
+        "1.5": 12
+      },
+      "passive_centers": {
+        "aligned": 21,
+        "total": 25
+      },
+      "front_connector_sample": 3,
+      "centers_within_6mm_of_box": 3,
+      "same_part_rows": [
+        {
+          "axis": "Y",
+          "package": "PinHeader_1x02_P2.54mm_Vertical",
+          "refs": [
+            "J2",
+            "J1"
+          ],
+          "spacing_mm": [
+            6.579
+          ]
+        }
+      ],
+      "local_links": [
+        {
+          "pin": "IC1.6",
+          "part": "MAX3485",
+          "face": "F.Cu",
+          "net": "Net-(D2-A1)",
+          "targets": [
+            {
+              "pin": "R22.1",
+              "face": "F.Cu",
+              "span_mm": 4.875
+            },
+            {
+              "pin": "D2.1",
+              "face": "F.Cu",
+              "span_mm": 10.448
+            },
+            {
+              "pin": "F2.2",
+              "face": "F.Cu",
+              "span_mm": 12.921
+            }
+          ]
+        },
+        {
+          "pin": "IC1.7",
+          "part": "MAX3485",
+          "face": "F.Cu",
+          "net": "Net-(D1-A1)",
+          "targets": [
+            {
+              "pin": "R23.1",
+              "face": "F.Cu",
+              "span_mm": 4.17
+            },
+            {
+              "pin": "D1.1",
+              "face": "F.Cu",
+              "span_mm": 13.255
+            },
+            {
+              "pin": "F1.2",
+              "face": "F.Cu",
+              "span_mm": 14.862
+            }
+          ]
+        }
+      ],
+      "repeated_links": [],
+      "via_count": 54,
+      "straight_track_mm": {
+        "diagonal_45": 266.55,
+        "orthogonal": 696.34
+      }
+    }
+  }
+]

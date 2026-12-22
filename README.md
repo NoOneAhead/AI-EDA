@@ -4,6 +4,10 @@ AI-EDA 是供 AI 调用的离线 Rust 电路与 PCB 设计引擎。AI 在工程�
 
 [Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.74.0) · [验收与成本](docs/validation-074.md) · [变更记录](CHANGELOG.md) · [研发记录](docs/development.md) · [分级规则](docs/acceptance-stages-060.md) · [v1.0 合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
+## 源码开发实验
+
+[自由板框与工业接线布局](docs/layout-quality.md)支持省略尺寸、限定范围或固定板框。用实例信号指定接口边、配套端子、局部距离和丝印，按需查选板记录。见[双路接口板](examples/composition/layout/serial-free.json)、[两层 MCU 节点](examples/composition/layout/controller-swd.json)和[四层控制板自由尺寸声明](output/development/layout-quality/short-input.json)。[样板图与完整工程](output/development/layout-quality/)可直接对照 104 mm 自由选板结果和 96 mm 紧凑方案。需要从当前源码构建，独立于已发布的 0.74.0 便携包和正式成绩。
+
 ## 用声明生成和修改 PCB
 
 在解压后的根目录运行以下命令，每次输出到新目录。源码环境可把 `./dist/aieda.exe` 换成 `./target/release/aieda.exe`。

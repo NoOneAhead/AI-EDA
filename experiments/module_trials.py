@@ -22,11 +22,16 @@ def patched(original, changes):
     for change in changes:
         op = change["op"]
         if op == "constrain":
-            assert {"op"} < set(change) <= {"op", "electrical", "access", "size_mm", "layers", "copper_um", "laminate_entry"}
-            for key in ("size_mm","layers","copper_um","laminate_entry"):
+            assert {"op"} < set(change) <= {"op", "electrical", "access", "layout", "size_mm", "sizing", "layers", "copper_um", "laminate_entry"}
+            assert not {"size_mm","sizing"} <= set(change)
+            if "sizing" in change:
+                q["brief"].pop("size_mm",None)
+            if "size_mm" in change:
+                q["brief"].pop("sizing",None)
+            for key in ("size_mm","sizing","layers","copper_um","laminate_entry"):
                 if key in change:
                     q["brief"][key] = deepcopy(change[key])
-            for key in ("electrical", "access"):
+            for key in ("electrical", "access", "layout"):
                 if key in change:
                     assert change[key]
                     field = q["brief"].setdefault(key, {})
@@ -233,11 +238,14 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
             assert direct == d and physical == index["revision"]
             assert index["entries"] == head["entries"]
         fields = [v["execution"]["brief"] for v in (before, head)]
-        assert change.get("board", {}) == {
+        delta = {
             k: dict(before=fields[0].get(k), after=fields[1].get(k))
-            for k in ("layers", "size_mm", "copper_um", "laminate_entry") if fields[0].get(k) != fields[1].get(k)
+            for k in ("layers", "size_mm", "sizing", "copper_um", "laminate_entry") if fields[0].get(k) != fields[1].get(k)
         }
-        for key in ("electrical", "access"):
+        if old["board"]["size"]!=d["board"]["size"] and any("sizing_index" in v for v in (head,before)):
+            delta["resolved_um"]=dict(before=old["board"]["size"],after=d["board"]["size"])
+        assert change.get("board", {}) == delta
+        for key in ("electrical", "access", "layout"):
             a, b = (v.get(key, {}) for v in fields)
             assert change.get(key, {}) == {
                 k: dict(before=a.get(k), after=b.get(k))
@@ -272,6 +280,12 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         assert outside(old) == outside(d)
     brief = head["execution"]["brief"]
     assert brief == read(cold / "request.json")
+    if "layout" in brief:
+        import connector_readback
+        connector_readback.verify(cold,brief,d,head)
+    if "size_mm" not in brief:
+        import outline_readback
+        outline_readback.verify(cold,brief,d,head)
     src, review = [read(cold / (k + ".json")) for k in ("source", "review")]
     assert head["board"] == review["board"] == d["key"]
     assert (
@@ -304,6 +318,9 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         design_sha256=sha(cold / "design.json"),
     )
     lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    from outline_readback import physical as check_physical
+
+    layout_evidence = check_physical(cold, d, src, head)
     if head["engine"] == "mixed_capture":
         import composition
         import mixed_050
@@ -318,6 +335,7 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
         # Cold replay binds the parent's actual poses through the step and receipt.
         identity["physical_revision"] = physical
         evidence = composition.inspect(cold, src, brief)
+        evidence.update(layout_evidence)
         cases = mixed_050.check(src, review, len(evidence["ports"]))
         return dict(
             identity=identity,
@@ -335,6 +353,7 @@ def audit_edit(root, session='edit', *, log=None, parent_root=None):
     return dict(
         identity=identity,
         modules=modules,
+        **layout_evidence,
         drawing=drawing(cold),
         artwork=cam_022.verify(cold / "cam", d["board"], d["routes"], lib),
         fabrication=fab.inspect(d, files, src, identity, cold, True, ".", True),

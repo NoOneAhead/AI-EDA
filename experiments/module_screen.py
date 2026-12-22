@@ -652,7 +652,46 @@ def witness_grid(folder):
             )
 
 
-def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
+def check_mixed_nominal(expected, actual):
+    """Mixed-case inputs round-trip through JSON. Retain the deltas to the original solve."""
+    assert expected.keys() == actual.keys()
+    tolerances = {
+        "copper_w": 1e-8, "balance_w": 1e-7, "max_rise_k": 1e-6, "thermal_margin_k": 1e-6
+    }
+    for key, value in expected.items():
+        if key == "terminals":
+            for a, b in zip(value, actual[key], strict=True):
+                assert a.keys() == b.keys()
+                for field, target in a.items():
+                    if field in ("feed_mv", "return_mv", "drop_margin_mv"):
+                        assert abs(target - b[field]) < 1e-6
+                        if field == "drop_margin_mv":
+                            assert (target >= 0) == (b[field] >= 0)
+                    elif field == "actual_v":
+                        assert abs(target - b[field]) < 1e-9
+                    else:
+                        assert target == b[field], field
+        elif key == "hotspot":
+            assert value[:2] == actual[key][:2] and abs(value[2] - actual[key][2]) < 1e-6
+        elif key in tolerances:
+            assert abs(actual[key] - value) < tolerances[key]
+        else:
+            assert value == actual[key], key
+    assert expected["converged"] and actual["converged"]
+    assert max(abs(x["balance_w"]) for x in (actual, expected)) < 1e-7
+    assert (actual["thermal_margin_k"] >= 0) == (expected["thermal_margin_k"] >= 0)
+    return actual["max_rise_k"] - expected["max_rise_k"]
+
+
+def reference_files(folder, key, index, mesh, edited):
+    tag = f"{key}-{'edit-' if edited else ''}{index}"
+    if mesh is not None:
+        tag += f"-{mesh['pitch_um']}-{mesh['plane_refinement']}"
+    out = folder / "loss" / (tag + ".json")
+    return out, out.with_suffix(".json.gz")
+
+
+def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None, edited=False):
     from common_024 import read, enc, save, sha
     from hashlib import sha256
     from math import prod
@@ -662,24 +701,35 @@ def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
     import json
 
     pkg = folder / key / "package"
+    parent = None
+    if edited:
+        from carrier_physical_061 import package
+
+        parent = package(pkg)[2]
+        pkg = folder / key / "edit/cold"
+        package(pkg, parent=parent)
     d = read(pkg / "design.json")
     row = read(pkg / "review.json")["power"]["cases"][index]
-    tag = f"{key}-{index}"
+    mixed_nominal = mesh is None and "conditions" not in row
     if mesh is None:
-        q = dict(op="rail_audit", board=d["board"], routes=d["routes"], conditions=row["conditions"])
+        if "conditions" in row:
+            conditions = row["conditions"]
+        else:
+            # Mixed-capture reviews store only the index into the routed deck.
+            assert row["index"] == index and row["solved"]["board"] == d["key"]
+            conditions = d["mixed_cases"]["cases"][index]["conditions"]
+        q = dict(op="rail_audit", board=d["board"], routes=d["routes"], conditions=conditions)
     else:
         from module_heat import request
         assert mesh["index"] == index and row["index"] == index
         q = request(d, index, mesh)
         assert sha256(enc(q)).hexdigest() == mesh["input_sha256"]
-        tag += f"-{mesh['pitch_um']}-{mesh['plane_refinement']}"
     q["joule_map"] = True
-    loss = folder / "loss" / (tag + ".json.gz")
-    out = folder / "loss" / (tag + ".json")
+    out, loss = reference_files(folder, key, index, mesh, edited)
     if exe:
         live, stats = api.measure(exe, q, None, hardware_037.tokenizer())
         m = live.pop("joule_map")
-        if mesh is None:
+        if mesh is None and not mixed_nominal:
             assert live == row["solved"]
         loss.parent.mkdir(exist_ok=True, parents=True)
         loss.write_bytes(gzip.compress(enc(m), compresslevel=5, mtime=0))
@@ -691,10 +741,13 @@ def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
             loss_sha256=sha(loss),
             cost=stats,
         )
-        if mesh is not None:
+        if mesh is not None or mixed_nominal:
             record["solved"] = live
     else:
         record = read(out)
+    if mixed_nominal:
+        check_mixed_nominal(row["solved"], record["solved"])
+        row = dict(solved=record["solved"])
     if mesh is not None:
         solved = record["solved"]
         assert solved["board"] == d["key"] and solved["converged"]
@@ -712,7 +765,7 @@ def reference_point(folder, key, index, counts, api, exe=None, *, mesh=None):
     audit = json.loads(gzip.decompress(loss.read_bytes()))
     assert prod(audit["shape"]) == len(audit["watts"]) <= 300000
     result = dict(row["solved"], joule_map=audit)
-    rows = [solve(pkg, q, result, n) for n in counts]
+    rows = [solve(pkg, q, result, n, parent=parent) for n in counts]
     if exe:
         save(out, dict(record, rows=rows))
     saved = read(out)

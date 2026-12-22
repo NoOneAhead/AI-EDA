@@ -85,10 +85,24 @@ def replay(exe, root, q, selected, revision):
     return fresh,cold_s,wire
 
 
+def preview_shift(client, base, refs, **options):
+    """Try the same bounded, deterministic moves in detailed and brief trials."""
+    failed = []
+    for ref in refs[:24]:
+        for delta in ([100, 0], [0, 100], [-100, 0], [0, -100]):
+            step = {"from": base, "shifts": [dict(id=ref, delta_um=delta)], "budget": 3000}
+            test = client.call(dict(op="review_move", step=step, preview=True, **options))
+            assert not test["committed"] and test["head"] == base
+            if test["ok"]:
+                return step, test, failed
+            failed.append(dict(step=step, reason=test["rejection"]))
+    raise AssertionError(failed)
+
+
 def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
     assert not profile or local_parent
     options = {"profile": True} if profile else {}
-    opened = c.call(dict(op="review_open",package=q))
+    opened = c.open_detail(q)
     assert opened["ok"] and not opened["qualified"]
     base = opened["revision"]
     if local_parent:
@@ -103,8 +117,6 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
     bad = dict(op="review_move",step=dict(**{"from":base},budget=3000,
                shifts=[dict(id="MISSING",delta_um=[100,0])]))
     assert not c.call(bad)["ok"] and c.get(base)["revision"]==base
-    failed=[]
-    selected=None
     # Derive the candidate set from actual components, never from recorded coordinates.
     if on_net is None:
         parts=[p for p in old["board"]["parts"] if p["id"].startswith(("R","C"))]
@@ -112,35 +124,24 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
         parts=[p for p in old["board"]["parts"]
                if len(p.get("bind",{}))==2 and on_net in p["bind"].values()]
     parts.sort(key=lambda p:(len(p.get("bind",{})),p["id"]))
-    for p in parts[:24]:
-        for delta in ([100,0],[0,100],[-100,0],[0,-100]):
-            step={"from":base,"shifts":[dict(id=p["id"],delta_um=delta)],"budget":3000}
-            test=c.call(dict(op="review_move",step=step,preview=True,**options))
-            assert not test["committed"] and test["head"]==base
-            if test["ok"]:
-                selected = step
-                break
-            failed.append(dict(step=step,reason=test["rejection"]))
-        if selected:
-            break
-    assert selected, failed
+    step, test, failed = preview_shift(c, base, [p["id"] for p in parts], **options)
     if local_parent:
         assert bound_files(c.get(base),local_parent) == (receipt,old)
-        assert test["next"] == dict(op="review_move",step=selected,expected=test["revision"])
+        assert test["next"] == dict(op="review_move",step=step,expected=test["revision"])
         updated=c.call(dict(test["next"],**options))
     else:
         assert c.get(base,"design.json")==old
-        updated=c.call(dict(op="review_move",step=selected))
+        updated=c.call(dict(op="review_move",step=step))
     revision=updated["revision"]
     assert updated["ok"] and updated["committed"] and revision==test["revision"]!=base
     assert updated["manifest_sha256"]!=opened["manifest_sha256"]
-    c.call(dict(op="review_move",step=selected),True)
+    c.call(dict(op="review_move",step=step),True)
     c.call(dict(op="review_undo",revision=base),True)
-    c.call(dict(op="review_move",step=dict(selected,**{"from":revision,"routes":[]})),True)
+    c.call(dict(op="review_move",step=dict(step,**{"from":revision,"routes":[]})),True)
     if local_parent:
         changes = c.call(dict(op="review_read",revision=revision,changes_from=base))
         assert changes["impact"] == test["impact"]
-        fresh,cold_s,wire = replay(exe,root,q,selected,revision)
+        fresh,cold_s,wire = replay(exe,root,q,step,revision)
         manifest,new = bound_files(updated,fresh)
         assert bound_files(test,fresh) == bound_files(changes,fresh) == (manifest,new)
     else:
@@ -183,7 +184,7 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
     save(root/"before.json",old)
     save(root/"after.json",new)
     if not local_parent:
-        fresh,cold_s,wire = replay(exe,root,q,selected,revision)
+        fresh,cold_s,wire = replay(exe,root,q,step,revision)
     assert read(fresh/"design.json")==new
     copy=read(fresh/"receipt.json")
     for f,h in copy["entries"].items():

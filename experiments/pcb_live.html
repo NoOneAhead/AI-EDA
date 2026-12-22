@@ -28,7 +28,7 @@ footer{border-top:1px solid #324350;border-bottom:0}#counter{font:13px Consolas,
 <label class="btn" style="margin:0">打开设计<input id="file" type="file" accept=".json" multiple hidden></label>
 <button id="live">● 跟随实时</button></header>
 <main><article><canvas id="view"></canvas>
-<nav><button id="iso">立体</button><button id="top">正面</button><button id="back">背面</button><button id="explode">分层</button><button id="reset">适配</button></nav>
+<nav><button id="assembly">装配</button><button id="iso">立体</button><button id="top">正面</button><button id="back">背面</button><button id="explode">分层</button><button id="reset">适配</button></nav>
 <div id="empty">等待设计数据<small>拖入 design.json 或启动已启用预览的内核</small></div>
 <div id="help">拖动旋转　右键平移　滚轮缩放　点击器件查详情　橙色为变化，红色虚线为旧位置</div></article>
 <aside><small id="mode">实时观察</small><div id="phase">就绪</div><div id="hint" class="muted"></div>
@@ -41,6 +41,7 @@ footer{border-top:1px solid #324350;border-bottom:0}#counter{font:13px Consolas,
 <label><select id="layer"><option value="0">所有层</option></select></label>
 <select id="net"><option value="">所有网络</option></select></section>
 <section><h2>修订差异</h2><div id="diff">—</div></section>
+<section id="access" hidden><h2>板上接点</h2><button id="socket" hidden></button> <button id="contact" hidden></button></section>
 <section><h2>器件资料</h2><div id="info" class="muted">点击板上器件</div></section>
 <section class="muted">封装按外形尺寸绘制，未建模的平面铜、机械细节和器件外观不作制造依据。</section></aside></main>
 <footer><button id="play" class="main">▶ 播放</button><button id="prev">◀</button><button id="next">▶</button>
@@ -69,7 +70,7 @@ function normalize(raw){
   });
   for(const v of r.vias||[])vias.push({...v,net:r.net,key:JSON.stringify([r.net,v.at,v.first,v.last,v.land,v.finished])});
  }
- return {b,parts,lines,vias,phase:raw.phase||'file',rev:raw.revision||raw.key||'',time:raw.time};
+ return {b,parts,lines,vias,silk:raw.silk||[],probes:raw.probes||[],debug:raw.debug,phase:raw.phase||'file',rev:raw.revision||raw.key||'',time:raw.time};
 }
 function stats(f,old){
  const prev=new Map((old?.parts||[]).map(p=>[p.id,p])),ids=new Set(f.parts.map(p=>p.id));
@@ -101,7 +102,7 @@ function show(n){
  $('counter').textContent=(pos+1)+' / '+records.length;
  $('mode').textContent=film?'演示 · 按最终板图展开':following?'实时 · 最近 160 帧':f.phase==='file'?'载入的板图':'记录回放';
  $('phase').textContent=phaseName[f.phase]||f.phase;
- $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿');
+ $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿')+(f.silk.length?'\n含制造丝印':b.rules?.port_labels?'\n当前帧未载入制造丝印':'');
  $('stats').innerHTML=[['器件',f.parts.length],['布线网络',new Set([...f.lines,...f.vias].map(x=>x.net)).size],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
  $('diff').textContent=diff.text;
  list('layer',b.copper.map((v,i)=>[i+1,'L'+(i+1)+' · '+v+' µm '+(b.planes?.[i+1]||'')]));
@@ -109,8 +110,26 @@ function show(n){
  detail(); redraw();
 }
 function detail(){
- const p=records[pos]?.parts.find(x=>x.id===pick);
- $('info').textContent=p?[p.id+'   '+(p.bottom?'底面':'顶面'),p.mpn,p.package?.kind,p.at.map(mm).join(', ')+' mm  ·  '+p.rot+'°',[...new Set(Object.values(p.bind||{}))].join(' · ')].join('\n'):'点击板上器件';
+ const f=records[pos],p=f?.parts.find(x=>x.id===pick),debug=f?.debug;
+ const debugView=debug&&debug.id===pick;
+ const notes=$('info'),access=$('access');
+ access.hidden=!debug&&!f?.probes.some(p=>p.net==='NRST');
+ $('socket').hidden=!debug;
+ if(debug)$('socket').textContent=debug.id+' · SWD';
+ const reset=f?.probes.find(p=>p.net==='NRST');
+ $('contact').hidden=!reset;
+ if(reset)$('contact').textContent='复位探点 · L'+reset.layer;
+ if(!p){notes.textContent='点击板上器件';return}
+ const lines=[p.id+'   '+(p.bottom?'底面':'顶面'),p.mpn,p.package?.kind,p.at.map(mm).join(', ')+' mm  ·  '+p.rot+'°'];
+ if(/^TS[WM]/.test(p.package?.kind)||p.package?.source?.mating){
+  if(debugView)lines.push(mm(debug.pitch_um)+' mm  ·  从 1 脚起');
+  for(const [i,[pin]] of (p.package.sites||[]).entries()){
+   const role=debugView?debug.pins[i]:'',signal=p.bind?.[pin]||'NC';
+   lines.push(pin+'  '+signal+(role&&role!==signal?'  ('+role+')':''));
+  }
+  if(debugView&&debug.reference==='sense_only')lines.push('1 脚仅检测 '+(debug.voltage==null?'目标板电压':debug.voltage+' V'),'请核对线束方向和供电');
+ }else lines.push([...new Set(Object.values(p.bind||{}))].join(' · '));
+ notes.textContent=lines.join('\n');
 }
 function redraw(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
 
@@ -150,12 +169,16 @@ function draw(){
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
  }
  const hot=$('changes').checked;
+ const assembled=!layer&&!space&&!net&&!$('xray').checked&&!$('changes').checked&&!$('tags').checked;
  const parts=f.parts.map(p=>{
   const a=p.rot*Math.PI/180,body=p.package?.body||[1200,900],side=p.bottom?-1:1;
-  const [x,y]=p.at.map(mm),[dx,dy]=(p.rot%180?[body[1],body[0]]:body).map(mm);
+  const [ax,ay]=p.at.map(mm),[dx,dy]=(p.rot%180?[body[1],body[0]]:body).map(mm);
+  const pos=(u,v)=>[ax+u*side*Math.cos(a)-v*Math.sin(a),ay+v*Math.cos(a)+u*side*Math.sin(a)];
+  const [x,y]=pos(...(p.package?.body_offset||[0,0]).map(mm));
   const pins=(p.package?.sites||[]).map(([id,,,at,key])=>{
-   const u=mm(at[0])*side,v=mm(at[1]),land=p.package.lands?.[key]||{},[sx,sy]=(land.size||[450,450]).map(mm);
-   return {x:x+u*Math.cos(a)-v*Math.sin(a),y:y+v*Math.cos(a)+u*Math.sin(a),sx:p.rot%180?sy:sx,sy:p.rot%180?sx:sy,net:p.bind?.[id],land};
+   const u=mm(at[0]),v=mm(at[1]),land=p.package.lands?.[key]||{},[sx,sy]=(land.size||[450,450]).map(mm);
+   const [px,py]=pos(u,v),[postX,postY]=pos(u,p.package.kind==='TSM-SV'?0:v);
+   return {x:px,y:py,postX,postY,sx:p.rot%180?sy:sx,sy:p.rot%180?sx:sy,net:p.bind?.[id],land};
   });
   return {p,x,y,dx,dy,pins,side,layer:p.bottom?L:1,high:hot&&diff.hot.has(p.id)};
  });
@@ -205,12 +228,13 @@ function draw(){
    ctx.globalAlpha=(active?1:.12)*(ghost?.5:1);
    const a=r.a.map(mm),b=r.z.map(mm),width=mm(r.w);
    if(film&&playing&&diff.wire.has(r.key))for(let i=0;i<2;i++)b[i]=a[i]+anim*(b[i]-a[i]);
+   if(assembled){segment(a,b,'#28725f',width);continue}
    segment(a,b,'#062d2b',width+.08);
    segment(a,b,hot&&diff.wire.has(r.key)?'#ff9349':net===r.net?'#ffff80':colors[(l-1)%colors.length],width);
   }
   for(const v of f.vias)if(l>=(v.first||1)&&l<=(v.last||L)){
    const [x,y]=v.at.map(mm);ctx.globalAlpha=net&&v.net!==net?.2:1;
-   dot(x,y,mm(v.land||650)/2,hot&&diff.wire.has(v.key)?'#ff914d':'#daba72');
+   dot(x,y,mm(v.land||650)/2,assembled?'#368372':hot&&diff.wire.has(v.key)?'#ff914d':'#daba72');
    dot(x,y,mm(v.finished||250)/2,'#091720');
   }
   ctx.globalAlpha=ghost?.45:1;
@@ -223,6 +247,12 @@ function draw(){
   }
   ctx.globalAlpha=1;
   for(const [at,d] of b.npth||[]){dot(...at.map(mm),mm(d)/2+.12,'#a5b0aa');dot(...at.map(mm),mm(d)/2,'#101a24')}
+  if(l===1&&!ghost&&(!film||f.phase==='end')){
+   for(const [x,y,first,u,v] of f.silk){
+    if(u!=null)segment([x,y],[u,v],'#fffceb',.18);
+    else dot(x,y,first ? .3 : .09,'#fffceb');
+   }
+  }
   reset();
  }
  if(space&&!layer)for(const v of f.vias){
@@ -230,29 +260,68 @@ function draw(){
   if(!net||net===v.net)segment(proj(x,y,Z(v.first||1)),proj(x,y,Z(v.last||L)),'#edbf7360',Math.max(.8,mm(v.finished||200)*scale));
  }
  const labels=[];
+ for(const probe of f.probes){
+  if((layer||near)!==probe.layer||(net&&net!==probe.net))continue;
+  const [x,y]=probe.at.map(mm),z=Z(probe.layer);
+  surface(z);dot(x,y,mm(probe.copper_um)/2,'#edd28a');reset();
+  if(net||$('tags').checked){
+   const [a,b]=proj(x,y,z),move=b>H*.42?-24:24;
+   segment([a,b+Math.sign(move)*4],[a,b+move],'#fbdb87',1);
+   labels.push([probe.net,a,b+move,!!net]);
+  }
+ }
  if($('parts').checked){
   for(const item of parts.sort((a,b)=>depth(a.x,a.y,0)-depth(b.x,b.y,0))){
    const {x,y,p,dx,dy,side,pins,high}=item;
    if(layer?layer!==item.layer:side!==up)continue;
    const z=Z(item.layer)+(film&&playing&&high?up*3*(1-anim)**2:0),ht=mm(p.package?.height||850),sel=pick===p.id;
-   const id=p.id.split('_').pop(),head=/^TS[WM]/.test(p.package?.kind||''),pass=pins.length===2;
-   const dz=(head?Math.min(ht,2.5):ht)*up;
+   const id=p.id.split('_').pop(),kind=p.package?.kind||'',head=/^TS[WM]/.test(kind);
+   const fixed=kind==='Phoenix-PT',green=fixed||kind==='Phoenix-MCV',plug=green||kind==='JST-XH',pass=!head&&!plug&&pins.length===2;
+   const dz=(fixed?ht:plug?1.6:head?Math.min(ht,2.5):ht)*up;
    const onNet=net&&pins.some(q=>q.net===net);
    const edge=sel||onNet?'#f8ff65':high?'#ff984b':'#849b9b88';
    if(net&&!onNet)ctx.globalAlpha=.36;
-   if(!pass&&!head&&pins.length<100)for(const pin of pins){
+   if(!pass&&!head&&!plug&&pins.length<100)for(const pin of pins){
     box(pin.x,pin.y,z,pin.sx*.7,pin.sy*.7,up*.18,'#c7d2d3','#879297',null)
    }
-   const face=high?'#bc582d':pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
-   const hull=box(x,y,z,dx,dy,dz,face,pass&&/^C/.test(id)?'#7e5139':'#10191e',edge);
-   if(pass){
+   const face=high?'#bc582d':plug?(green?'#17785b':'#cabfa6'):pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
+   const hull=box(x,y,z,dx,dy,dz,face,plug?(green?'#106349':'#aa9f86'):pass&&/^C/.test(id)?'#7e5139':'#10191e',edge);
+   if(fixed){
+    // The harness enters along local -Y. Show schematic openings only
+    // on the visible face. The catalog controls the body and post centers.
+    const a=p.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const outX=s,outY=-c,half=mm(p.package.body[1])/2;
+    if(depth(outX,outY,0)>.001)for(const pin of pins){
+     const t=(pin.x-x)*c+(pin.y-y)*s;
+     const front=(u,v)=>proj(x+(t+u)*c+half*outX,y+(t+u)*s+half*outY,z+up*v);
+     const slot=(r,lo,hi,color)=>polygon([front(-r,lo),front(r,lo),front(r,hi),front(-r,hi)],color);
+     slot(1.35,1.33,4.82,'#07382b');slot(1.12,1.8,3.85,'#a1b5a5');slot(.98,1.97,3.54,'#132326');
+    }
+    surface(z+dz);
+    for(const pin of pins){
+     const {x,y}=pin;
+     dot(x,y,1.42,'#0e382a');dot(x,y,1.18,'#d3d4cb');
+     segment([x-.87,y-.65],[x+.87,y+.65],'#516165',.29);
+    }
+    reset();
+   }else if(plug){
+    const wall=green?.77:.58,lead=green?.8:.64;
+    const rim=high?'#f49448':green?'#56c998':'#fff8e6',shade=green?'#106349':'#aa9f86';
+    const inner=pins.map(p=>[p.x,p.y,lead,lead,ht-.9,'#fff2bd','#ae8f50']);
+    for(const sign of [-1,1]){
+     inner.push([x+sign*(dx-wall)/2,y,wall,dy,ht,rim,shade]);
+     inner.push([x,y+sign*(dy-wall)/2,dx-wall*2,wall,ht,rim,shade]);
+    }
+    for(const [u,v,w,h,t,c,s] of inner.sort((a,b)=>depth(a[0],a[1],0)-depth(b[0],b[1],0)))
+     hull.push(...box(u,v,z+dz,w,h,up*t-dz,c,s,sel||onNet?edge:null));
+   }else if(pass){
     for(const k of [-1,1]){
      const along=dx>=dy;
      box(x+(along?k*.39*dx:0),y+(along?0:k*.39*dy),z,along?.22*dx:dx,along?dy:.22*dy,dz+up*.02,'#c6c9bd','#828888',null)
     }
    }else if(head){
     for(const pin of pins.sort((a,b)=>depth(a.x,a.y,0)-depth(b.x,b.y,0))){
-     hull.push(...box(pin.x,pin.y,z+dz,.62,.62,up*ht-dz,'#ffe7a4','#bd8a3c','#e7ca7f'))
+     hull.push(...box(pin.postX,pin.postY,z+dz,.62,.62,up*ht-dz,'#ffe7a4','#bd8a3c','#e7ca7f'))
     }
    }else if(pins.length&&dx>2&&dy>2){
     const pin=pins[0];surface(z+dz);
@@ -261,7 +330,7 @@ function draw(){
    ctx.globalAlpha=1;
    const xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]);
    hits.push({id:p.id,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)});
-   if(sel||($('tags').checked&&(!net||onNet)))labels.push([p.id,...proj(x,y,z+dz),sel]);
+   if(sel||($('tags').checked&&(!net||onNet)))labels.push([p.id,...proj(x,y,z+up*ht),sel]);
   }
  }
  const occupied=[];
@@ -367,6 +436,24 @@ $('play').onclick=()=>{
 $('prev').onclick=()=>{pause();show(pos-1)};$('next').onclick=()=>{pause();show(pos+1)};
 $('timeline').oninput=e=>{pause();show(+e.target.value)};
 function orient(yaw,pitch){angle=yaw;tilt=pitch;zoom=1;pan=[0,0];redraw()}
+function seeAssembly(){
+ pause();show(records.length-1);
+ for(const id of ['changes','tags','xray'])$(id).checked=false;
+ $('parts').checked=true;$('layer').value='0';$('spread').value=0;$('net').value='';
+ pick='';detail();orient(-.19,.67);
+}
+$('socket').onclick=()=>{
+ const f=records[pos];if(!f?.debug)return;
+ pause();$('layer').value='0';$('spread').value=0;$('net').value='';$('parts').checked=true;
+ pick=f.debug.id;detail();orient(0,0)
+};
+$('contact').onclick=()=>{
+ const q=records[pos]?.probes.find(p=>p.net==='NRST');if(!q)return;
+ pause();$('layer').value='0';$('spread').value=0;$('net').value=q.net;
+ pick='';detail();orient(0,q.layer===1?0:Math.PI);
+ $('info').textContent=q.net+'  ·  L'+q.layer+'\n板顶坐标 '+q.at.map(mm).join(', ')+' mm\n探点直径 '+mm(q.copper_um)+' mm\n面向当前板面显示';
+};
+$('assembly').onclick=()=>{if(records.length)seeAssembly()};
 $('top').onclick=()=>orient(0,0);$('back').onclick=()=>orient(0,Math.PI);$('iso').onclick=()=>orient(-.33,.85);
 $('reset').onclick=()=>orient(angle,tilt);
 $('explode').onclick=()=>{$('spread').value=+$('spread').value?0:5;$('layer').value='0';orient(-.33,.96)};
@@ -402,6 +489,6 @@ window.addEventListener('keydown',e=>{
 cv.onwheel=e=>{e.preventDefault();zoom=Math.min(15,Math.max(.3,zoom*Math.exp(-.001*e.deltaY)));redraw()};
 new ResizeObserver(redraw).observe(cv);
 const embedded=JSON.parse($('embedded').textContent);
-if(embedded.length){hist=embedded.map(normalize);film=false;follow(false);timeline(hist.slice());if(hist.length===1)buildFilm();else run(true)}
-if(location.protocol==='http:'){watch();poll()}else $('live').hidden=true;
+if(embedded.length){hist=embedded.map(normalize);film=false;follow(false);timeline(hist.slice());if(hist.length===1){if(hist[0].silk.length)seeAssembly();else buildFilm()}else run(true)}
+if(!embedded.length&&location.protocol==='http:'){watch();poll()}else $('live').hidden=true;
 </script></html>

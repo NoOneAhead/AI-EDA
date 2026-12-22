@@ -274,11 +274,14 @@ def opening_controls(d, files, model, objects, src, root, pkg):
     return rejected
 
 
-def run(pkg, root, data=None):
+def run(pkg, root, data=None, *, base=None):
+    # Check the original package itself, including every indexed file, before
+    # applying its parent contract to a cold physical edit.
+    parent = package(base)[2] if base is not None else None
     if data is None:
-        data = g.audit(pkg, mutate=True, root=root)
-    d, src, receipt, identity = package(pkg)
-    proof = g.l2(pkg, mutate=False, root=root)
+        data = g.audit(pkg, mutate=True, root=root, parent=parent)
+    d, src, receipt, identity = package(pkg, parent=parent)
+    proof = g.l2(pkg, mutate=False, root=root, parent=parent)
     check(
         proof["status"] == "PASS"
         and proof["connected"]
@@ -734,7 +737,8 @@ def run(pkg, root, data=None):
         actual,
     )
     changed = deepcopy(src)
-    direct = src.get("mode") == "usb_uart" or src.get("source", {}).get("op") == "module_assembly"
+    moved = bool(identity.get("parent") and src.get("mixed_cases"))
+    direct = moved or src.get("mode") == "usb_uart" or src.get("source", {}).get("op") == "module_assembly"
     rules = (changed if direct else changed["solution"])["board"]["rules"]
     if rules.get("near"):
         rules["near"][0][2] += 1
@@ -743,7 +747,9 @@ def run(pkg, root, data=None):
     structural = g.inspect(d, files, changed, identity, pkg, False, root)
     check(
         structural["geometry_drc"]["status"] == "FAIL"
-        and structural["geometry_drc"]["failures"][0].startswith("E_SOURCE_DECK"),
+        and structural["geometry_drc"]["failures"][0].startswith(
+            "E_EDIT_DECK" if moved else "E_SOURCE_DECK"
+        ),
         "E_STALE_GATE",
     )
     actual["stale_rules"] = structural["geometry_drc"]["failures"][0]
@@ -867,6 +873,15 @@ def run(pkg, root, data=None):
         )
         check("drill_pair_um" in process["failures"], "E_WINDOW_THRESHOLD")
         actual["holes_too_close"] = "drill_pair_um"
+    if parent is not None:
+        check(package(base)[2] == parent, "E_PARENT_CHANGED")
+        g.mutation(
+            "unbound_edit", "E_PACKAGE", lambda: package(pkg), actual
+        )
+        g.mutation(
+            "wrong_parent", "E_EDIT_PARENT",
+            lambda: package(pkg, parent=dict(parent, revision=receipt["revision"])), actual,
+        )
     return dict(
         identity=identity,
         geometry=data["geometry_drc"],
@@ -884,12 +899,14 @@ if __name__ == "__main__":
     cli.add_argument("packages", nargs="+", type=Path)
     cli.add_argument("--root", type=Path, default=Path("."))
     cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--base", type=Path, help="Original project package for physical edits")
     opt = cli.parse_args()
+    inputs = opt.packages + ([opt.base] if opt.base is not None else [])
     check(
-        not any(opt.out.resolve().is_relative_to(p.resolve()) for p in opt.packages),
+        not any(opt.out.resolve().is_relative_to(p.resolve()) for p in inputs),
         "E_OUTPUT",
     )
-    tests = [run(p, opt.root) for p in opt.packages]
+    tests = [run(p, opt.root, base=opt.base) for p in opt.packages]
     save(opt.out, tests)
     for x in tests:
         print(x["identity"]["revision"][:12], x["checks"])

@@ -234,21 +234,49 @@ def _catalog_part(item):
     return leaf
 
 
+def check_debug_modules(ir, actual):
+    """Verify each debug connector against its target rails and mux signals."""
+    scopes = ir["hierarchy"]["instances"]
+    for scope, item in scopes.items():
+        policy = (item.get("constraints") or {}).get("swd")
+        if not policy or item["constraints"].get("provider"):
+            continue
+        mux = ir["mux"]
+        group, = [x for x in mux["groups"] if x["kind"] == "debug"]
+        cpu, = [ref for ref, p in ir["bom"].items() if p["mpn"] == mux["mpn"]]
+        owner = scopes[ir["owner"][cpu]]["nets"]
+        header, = [actual[ref] for ref, path in ir["owner"].items() if path == scope]
+        assert group["unit"] == "SWD"
+        signals = ["VCC", "GND", "SWDIO", "SWCLK"]
+        nets = [owner["VCC"], owner["GND"], group["bind"]["SWDIO"], group["bind"]["SWCLK"]]
+        assert [item["nets"][k] for k in signals] == nets and len(set(nets)) == 4
+        assert policy["reference"] == "sense_only" and policy["mpn"] == header["mpn"]
+        assert policy["pins"] == ["VTREF", "GND", "SWDIO", "SWCLK"]
+        assert header["bind"] == dict(zip("1234", nets, strict=True))
+        sites = header["package"]["sites"]
+        assert [s[0] for s in sites] == list("1234")
+        assert all(y[3][0] - x[3][0] == policy["pitch_um"] and x[3][1] == y[3][1]
+                   for x, y in zip(sites, sites[1:]))
+
+
 def declarations(brief, live, *, attached=False):
     """Reconstruct each pad from local module data, without using the router's netlist."""
     spec, board = live["source"], live["board"]
     assert spec["op"] == ("mixed_capture" if attached else "module_assembly")
-    assert (
-        spec["size_um"] == board["size"] == [round(x * 1000) for x in brief["size_mm"]]
-    )
+    from outline_readback import limits
+    limits(brief,board["size"])
+    assert spec["size_um"] == board["size"]
     assert len(board["copper"]) == spec["layers"] == brief["layers"]
     ir = spec["composition"]["ir"]
     assert spec["composition"]["instances"] == brief["instances"]
     nets = defaultdict(list)
     tests, nc, roles, anchors = set(), [], [], []
     cards, bom, positions, kinds = {}, {}, {}, {}
+    from connector_readback import replacements
+    orders = replacements(brief, live)
     actual = {p["id"]: p for p in board["parts"]}
     assert len(actual) == len(board["parts"])
+    check_debug_modules(ir, actual)
     owners = {}
     for item, prefix, scope, owner, wires, params, leaf in module_tree.leaves(
         brief, ir, attached, tests, _catalog_part
@@ -262,8 +290,10 @@ def declarations(brief, live, *, attached=False):
             mpn = params[mpn[1:]]
         placed = actual[ref]
         part, digest = device(mpn, placed)
-        cards[ref], bom[ref] = part, mpn
-        assert placed["mpn"] == mpn and not placed["bottom"]
+        if ref in orders:
+            assert part["package"].startswith("TSW") and all(k["role"] == "passive" for k in part["pins"])
+        cards[ref], bom[ref] = part, orders.get(ref, mpn)
+        assert placed["mpn"] == bom[ref] and not placed["bottom"]
         geometry = placed["package"]["sites"]
         row = ir["bom"][ref]
         assert row["zone"] == leaf.get("zone", "local")
@@ -491,7 +521,7 @@ def check_external(host, live, groups, case, ext):
     assert aux + ".4" in live["schematic"]["nc"]
 
 
-def finer_pitches(board, base):
+def finer_pitches(board, base, *, finest=False):
     """Nearest even common divisors within the solver's cell cap, tie to finer grid."""
     w, h = board["size"]
     layers = len(board["copper"])
@@ -506,6 +536,8 @@ def finer_pitches(board, base):
             pitch = min(choices, key=lambda d: (abs(d * 100 - base * fraction), d))
             choices.remove(pitch)
             out.append(pitch)
+    if finest and layers == 4 and choices and min(choices) < min(out):
+        out.append(min(choices))
     return out
 
 
@@ -552,7 +584,10 @@ def sensitivity(live, src, rows, limit, review):
             )
         return probe
     # Older releases and four-layer projects sample the nominal peak only.
-    assert len(probe["rows"]) <= 2
+    assert len(probe["rows"]) <= 2 or (
+        len(live["board"]["copper"]) == 4
+        and probe.get("grid_policy") == "reference_plus_finest"
+    )
     return check_probe(live, review, probe, worst, rows[worst]["rise_k"], limit)
 
 
@@ -570,9 +605,17 @@ def check_probe(live, review, probe, idx, nominal, limit, *, full=False):
 def check_grid(live, probe, limit, *, full):
     assert probe["limit_k"] == limit and probe["mesh_qualified"] is False
     c = live["mixed_cases"]["cases"][probe["case"]]["conditions"]
-    expected = finer_pitches(live["board"], c["pitch_um"])
-    if not full:
+    # A layout declaration requires the finer check when possible.
+    # Earlier designs without a layout or policy keep the original pair.
+    four = len(live["board"]["copper"]) == 4
+    extended = four and ("layout" in live.get("source", {}) or "grid_policy" in probe)
+    expected = finer_pitches(live["board"], c["pitch_um"], finest=extended)
+    if not full and not extended:
         expected = expected[:2]
+    if extended and len(expected) == 3:
+        assert probe.get("grid_policy") == "reference_plus_finest"
+    else:
+        assert "grid_policy" not in probe
     assert [r["pitch_um"] for r in probe["rows"]] == expected
     rises = []
     for r in probe["rows"]:
@@ -932,14 +975,16 @@ def undo_profiles(source, event):
     assert trial["ok"] and not trial["widths"] and 1 <= len(edits) <= 48
     assert not {"tap", "secondary"} & trial.keys()
     board = source["board"]
-    assert len(board["copper"]) == 2
+    layers = len(board["copper"])
+    assert layers in (2,4)
     maximum = board["rules"]["power"]["spread_max_um"]
     assert maximum <= 1600 and "mesh" in trial
     routes = deepcopy(source["routes"])
     seen = set()
     for step in reversed(edits):
         key, idx, layer = step["net"], step["edge"], step["layer"]
-        assert (key, idx) not in seen and layer in (1, 2)
+        assert (key, idx) not in seen and (layer == 1 or (layers == 2 and layer == 2))
+        assert key in board["rules"]["width_um"]
         seen.add((key, idx))
         (run,) = [r for r in routes if r["net"] == key]
         lines, widths = run["lines"], run["width_um"]
@@ -999,7 +1044,13 @@ def previous_spread(event, routes):
     )
     assert isclose(valid["max_rise_k"], nominal["nominal_k"])
     if routes is not None:
-        assert valid["widths"]
+        taps = ([valid] if "tap" in valid else [])
+        if valid.get("secondary",{}).get("used"):
+            taps.append(valid["secondary"])
+        assert valid["widths"] or taps
+        for row in taps:
+            (via,)=[v for run in routes for v in run["vias"] if v["at"]==row["tap"]["at_um"]]
+            assert via["drill"]=="through" and via["first"]==1 and via["last"] in (2,4)
         checked = set()
         for step in valid["widths"]:
             point = step["net"], step["edge"]
@@ -1628,7 +1679,9 @@ def inspect(brief, live, receipt):
         )
         paths_um[cap] = upper
     assert not required and not need and links == live.get("bypass", [])
-    assert [row[:3] for row in links] == live["board"]["rules"].get("near", [])
+    from connector_readback import proximity
+    extra = proximity(brief, live) if brief.get("layout") else []
+    assert [row[:3] for row in links] + extra == live["board"]["rules"].get("near", [])
     source = live["source"]
     assert ("electrical" in brief) == ("electrical" in source) == ("transfer" in source)
     evidence = dict(

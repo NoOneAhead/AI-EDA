@@ -109,6 +109,9 @@ def inventory(files, b, q, *, mounts=False):
     n, _, required = stack_info(b["copper"])
     if mounts:
         required = required | {f"NPTH_L1-L{n}.drl"}
+    labels = b.get("rules",{}).get("port_labels",{})
+    if labels:
+        required = required | {"Silk1.gbr"}
     check(set(files) == required, "E_FILES", set(files) ^ required)
     check(digests(files) == read(files["manifest.json"]), "E_HASH")
     bom = csv_map(files["BOM.csv"], ["ref", "part"])
@@ -137,6 +140,19 @@ def inventory(files, b, q, *, mounts=False):
             ref,
         )
         order[ref] = (int(x), int(y), 1 if face == "T" else n, int(rot))
+    if labels:
+        import port_silk
+        # Pin tables are derived from the board bindings. A stale binding
+        # must be diagnosed at its source before blaming the lettering.
+        terminals = assign(q)
+        for ref in labels:
+            part = items[ref]
+            for site in part["package"]["sites"]:
+                pin = site[0]
+                name = ref + "." + pin
+                check(terminals.get(name) == (part["bind"].get(pin) or "!" + name),
+                      "E_PIN_BIND", name)
+        port_silk.review(files,b)
     return order
 
 
@@ -382,6 +398,7 @@ def _file_role(files, name, text, parsed):
         f"NPTH_L1-L{n}.drl": ("NonPlated", "1", str(n), "NPTH"),
         f"PTH_L1-L{n}.drl": ("Plated", "1", str(n), "PTH"),
         "Outline.gbr": ("Profile", "NP"),
+        "Silk1.gbr": ("Legend", "Top"),
     }
     for layer in range(1, n + 1):
         side = "Top" if layer == 1 else "Bot" if layer == n else "Inr"

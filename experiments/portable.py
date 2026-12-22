@@ -88,6 +88,13 @@ def smoke_compositions(folder, run):
     assert names and {p.name for p in names} == {
         p.name for p in (ROOT / "examples/composition").glob("*.json")
     }
+    # The layout folder also holds data for controlled negative trials.
+    # Exercise both free-size positive declarations with different topologies.
+    layout = examples / "layout"
+    assert {p.name for p in layout.glob("*.json")} == {
+        p.name for p in (ROOT / "examples/composition/layout").glob("*.json")
+    }
+    names.extend(layout / name for name in ("serial-free.json", "controller-swd.json"))
     for sample in names:
         request = parse(sample.read_bytes())
         assert request["op"] == "hardware_project" and request["brief"]["instances"]
@@ -107,6 +114,9 @@ def smoke_compositions(folder, run):
         assert {"design.json", "schematic.json", "source.json", "cam/manifest.json",
                 "cam/BOM.csv", "cam/placement.csv"} <= index["entries"].keys()
         assert inventory(dest) == index["entries"]
+        if sample.parent == layout:
+            assert result["sizing"]["policy"] == "free"
+            assert {"BOM-harness.csv", "sizing.json", "cam/Silk1.gbr"} <= index["entries"].keys()
         external = audit(dest)
         assert external["revision"] == index["revision"] and external["board"] == index["board"]
         assert set(external["checks"]) == {"l2", "geometry", "cam", "M09", "M10", "M11"}
@@ -529,7 +539,8 @@ def package():
             continue
         if name.startswith("examples/") and not (
             name.startswith(("examples/acceptance/", "examples/repair28/", "examples/adc_data/"))
-            or ((major, minor) >= (0, 72) and p.parent == ROOT / "examples/composition" and p.suffix == ".json")
+            or ((major, minor) >= (0, 72) and p.parent in (ROOT / "examples/composition", ROOT / "examples/composition/layout")
+                and p.suffix == ".json")
             or (p.parent == ROOT / "examples" and p.suffix in (".board", ".circuit"))
         ):
             continue

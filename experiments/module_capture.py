@@ -148,10 +148,38 @@ def paired(
     )
 
 
+def mesh_rows(d, check, pitches):
+    """Bind the complete set of converged grid and operating cases to routed copper."""
+    import module_heat as heat
+    import module_screen as screens
+
+    cases = d["mixed_cases"]["cases"]
+    data = {}
+    assert check["mesh_qualified"] is False and check["measured"] is False
+    assert check["calls"] == len(check["rows"]) == len(cases) * len(pitches)
+    assert len(set(pitches)) == len(pitches) and pitches and cases
+    for row in check["rows"]:
+        i, pitch = row["index"], row["pitch_um"]
+        assert i in range(len(cases)) and pitch in pitches and row["plane_refinement"] == 2
+        assert (i, pitch) not in data and row["converged"] and abs(row["balance_w"]) < 1e-7
+        assert all(row[key] == cases[i][key] for key in ("channel", "corner"))
+        q = heat.request(d, i, row)
+        assert row["input_sha256"] == sha256(enc(q)).hexdigest()
+        rise = row["max_rise_k"]
+        screens.close(row["hotspot"][2] - q["conditions"]["ambient_c"], rise)
+        assert row["status"] == (
+            "FAIL" if rise > q["conditions"]["max_rise_c"] else "screened"
+        )
+        data[i, pitch] = row
+    assert check["status"] == (
+        "FAIL" if any(r["status"] == "FAIL" for r in check["rows"]) else "screened"
+    )
+    return data
+
+
 def thermal(root, api, exe=None, *, keys=None, reference=(200, 250)):
     """All channel and corner combinations on the final artwork, including the cold grid."""
     import module_screen as screens
-    import module_heat as heat
 
     frozen = read(root / "freeze.json")["frozen"]
     if exe:
@@ -174,34 +202,9 @@ def thermal(root, api, exe=None, *, keys=None, reference=(200, 250)):
             check = read(path)
             assert check["executable"] == frozen["executable"]
             assert all(check[key] == v for key, v in identity.items())
-            assert not check["mesh_qualified"] and not check["measured"]
-            assert check["calls"] == len(check["rows"]) == len(cases) * len(pitches)
-            for row in check["rows"]:
-                i, pitch = row["index"], row["pitch_um"]
-                assert (
-                    i in range(len(cases))
-                    and pitch in pitches
-                    and row["plane_refinement"] == 2
-                )
-                assert (
-                    (i, pitch) not in data
-                    and row["converged"]
-                    and abs(row["balance_w"]) < 1e-7
-                )
-                assert all(row[key] == cases[i][key] for key in ("channel", "corner"))
-                q = heat.request(d, i, row)
-                assert row["input_sha256"] == sha256(enc(q)).hexdigest()
-                rise = row["max_rise_k"]
-                screens.close(row["hotspot"][2] - q["conditions"]["ambient_c"], rise)
-                assert row["status"] == (
-                    "FAIL" if rise > q["conditions"]["max_rise_c"] else "screened"
-                )
-                data[i, pitch] = row
-            assert check["status"] == (
-                "FAIL"
-                if any(r["status"] == "FAIL" for r in check["rows"])
-                else "screened"
-            )
+            rows = mesh_rows(d, check, pitches)
+            assert data.keys().isdisjoint(rows)
+            data.update(rows)
         peaks = {
             p: max(
                 (data[i, p] for i in range(len(cases))), key=lambda x: x["max_rise_k"]

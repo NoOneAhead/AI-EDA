@@ -354,12 +354,42 @@ def module_path(library, name):
                  if (base / (name + ".json")).is_file()), None)
 
 
+def header_bounds(library, name, part, interface):
+    """Cross-check the device DSL against the sealed nominal header geometry."""
+    from delivery_042 import footprint
+    path = library / "connectors/parts.json"
+    book = rb.reference(path)
+    card = book["parts"][name]
+    port = book["interfaces"][name]
+    params = part["parameters"]
+    pins = part["pins"]
+    pads = footprint(part["geometry"])
+    through = interface["pth_um"]
+    check(book["schema"] == "ConnectorParts/1"
+          and params["connector_sha256"] == rb.sha(path.read_bytes())
+          and params["type"] == "connector" and part["geometry"].startswith("header(")
+          and card["package"] == part["package"] and card["origin"] == "center"
+          and params["pitch_um"] == card["parameters"]["pitch_um"]
+          and port["entry"] == "vertical" and port["unshrouded"] is True
+          and port.get("nominal_board_um") is None
+          and not card["npth_um"] and card["pth_um"] == [through] * len(pins)
+          and 0 < params["hole_um"] == through[1]
+          and all(p[4] == through[1] for p in pads)
+          and [list(p[:4]) for p in pads] == card["pads_um"]
+          and [p["name"] for p in pins] == card["functions"]
+          and [p["role"] for p in pins] == card["roles"] == ["passive"] * len(pads),
+          "E_HEADER_ENVELOPE", name)
+    return [*card["body_um"], card["height_um"]]
+
+
 def module_device(library, name, interface):
     """Use local, independently digested data for the device and all three body bounds."""
     path = module_path(library, name)
     if path:
         part = rb.reference(path)
-        if name in interface["envelope_um"]:
+        if "connector_sha256" in part.get("parameters", {}):
+            dims = header_bounds(library, name, part, interface)
+        elif name in interface["envelope_um"]:
             dims = interface["envelope_um"][name]
         else:
             model = rb.reference(library / "system/envelopes.json")[name]
@@ -482,7 +512,7 @@ def catalog_records(required, library, *, expanded=False, carrier=False):
     return cards
 
 
-def records_for(required, root, source):
+def records_for(required, root, source, *, replaced=()):
     """Use one library tree. Do not fall back to a process-global current directory."""
     library = Path(root) / "library"
     if source.get("source", {}).get("op") == "module_assembly":
@@ -565,7 +595,7 @@ def records_for(required, root, source):
     if source.get("mixed_cases") and source.get("source", {}).get("op") == "mixed_capture":
         graph = source["source"].get("composition", {})
         ir = graph.get("ir", {})
-        attached = ({entry["mpn"] for entry in ir["bom"].values()}
+        attached = ({entry["mpn"] for ref, entry in ir["bom"].items() if ref not in replaced}
                     if "attachment_mux" in ir or "rail_shunts" in graph else set())
         check(attached <= required, "E_MISSING_ATTACHED_PART")
         catalog = catalog_records(required - attached, library)
@@ -795,7 +825,16 @@ def package_data(d, geometry, root=".", source=None):
     power = None
     phase = (source or {}).get("mode") == "phase_bridge"
     usb = (source or {}).get("mode") == "usb_uart"
-    if phase:
+    plugs = {}
+    declaration = (source or {}).get("source", {})
+    if (declaration.get("layout", {}).get("connectors")
+            or declaration.get("composition", {}).get("swd")):
+        from connector_readback import connector_cards
+        plugs, changed = connector_cards(root, d, source)
+        records = records_for(required - plugs.keys(), root, source, replaced=changed)
+        check(not set(records).intersection(plugs), "E_SHADOW_CONNECTOR")
+        records.update(plugs)
+    elif phase:
         records = phase_records(required, root, source)
     elif usb:
         records, port = usb_records(d, root, source)
@@ -895,11 +934,15 @@ def package_data(d, geometry, root=".", source=None):
                 parameters=card["parameters"], source=card["source"], scope=card["scope"])
         elif lead:
             tsm[ref] = {}
-            if phase:
+            if phase or mpn in plugs:
                 spec = card["parameters"]
-                check(spec["pitch_um"] > 0 and spec["pin_length_um"] > 0
-                      and spec["pin_section_um"][0] == spec["pin_section_um"][1] > 0
-                      and all(y == row == 0 and z - x == spec["pitch_um"]
+                diameter = spec.get("pin_diameter_um")
+                section = spec.get("pin_section_um")
+                circular = mpn in plugs and diameter and diameter > 0 and not section
+                square = not diameter and section and len(section) == 2 and section[0] == section[1] > 0
+                offset = spec.get("row_offset_um", 0) if mpn in plugs else 0
+                check(spec["pitch_um"] > 0 and spec["pin_length_um"] > 0 and (square or circular)
+                      and all(y == row == offset and z - x == spec["pitch_um"]
                               for (x,y,*_), (z,row,*_) in zip(card["pads_um"],card["pads_um"][1:])),
                       "E_SCOPE_LEAD_SHAPE", ref)
                 lead_specs[ref] = dict(spec, output_sensor=card.get("output_sensor"))
@@ -983,7 +1026,7 @@ def package_data(d, geometry, root=".", source=None):
                     check(not land.get("vip_um") and not land.get("paste_offsets")
                           and (lead or windows == [rb.pose(positions[ref], *xy, *land["paste"])]),
                           "E_MIXED_WINDOW", key)
-            if phase:
+            if phase or mpn in plugs:
                 check(land_id == pin and xy == card["pads_um"][int(pin)-1][:2]
                       and land.get("pth_um") == lead and not land.get("chamfer_um")
                       and (land["rect"] is (not lead)), "E_PHASE_SITE", key)

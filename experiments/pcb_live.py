@@ -1,6 +1,7 @@
 """Local PCB observer. Only reads completed snapshots in one dedicated spool."""
 
 import argparse
+import hashlib
 import json
 import re
 import threading
@@ -101,6 +102,104 @@ def serve(directory, port):
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
+def legend(design):
+    """Handle the two round tools and linear draws used by the connector legend.
+
+    Offline previews keep the standard-library-only viewer. The independent
+    Gerber and clearance check remains in port_silk.py. Spool frames do not
+    imply a manufactured overlay and never fetch paths supplied by a frame.
+    """
+    folder = design.parent
+    plot = folder / "cam/Silk1.gbr"
+    receipt = folder / "receipt.json"
+    if design.name != "design.json" or not receipt.is_file():
+        return []
+    entries = json.loads(receipt.read_bytes())["entries"]
+    for path in (design, plot):
+        name = path.relative_to(folder).as_posix()
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != entries.get(name):
+            raise ValueError(f"Preview receipt mismatch for {name}")
+    lines = data.decode("ascii").splitlines()
+    if (lines[:6] != ["%FSLAX46Y46*%", "%MOMM*%", "%LPD*%", "%ADD11C,0.180*%",
+                     "%ADD10C,0.600*%", "G01*"] or lines[-1] != "M02*"):
+        raise ValueError("Unsupported port legend header")
+    def point(text):
+        xy = re.fullmatch(r"X(\d{1,10})Y(\d{1,10})D0([123])\*", text or "")
+        if not xy:
+            raise ValueError("Unsupported port legend coordinate")
+        return int(xy[1]) / 1e6, int(xy[2]) / 1e6, xy[3]
+    commands = iter(lines[6:-1])
+    ink = []
+    for aperture in commands:
+        x, y, mode = point(next(commands, None))
+        if aperture == "D11*" and mode == "2":
+            u, v, op = point(next(commands, None))
+            if op != "1":
+                raise ValueError("Missing port legend draw")
+            ink.append([x, y, False, u, v])
+        elif aperture in ("D10*", "D11*") and mode == "3":
+            ink.append([x, y, aperture == "D10*"])
+        else:
+            raise ValueError("Unsupported port legend tool")
+    return ink
+
+
+def module_swd(design):
+    """Resolve a single declared module port without guessing a probe or voltage."""
+    source = design.get("source") or {}
+    ir = (source.get("composition") or {}).get("ir") or {}
+    scopes = (ir.get("hierarchy") or {}).get("instances") or {}
+    found = []
+    for scope, item in scopes.items():
+        spec = item.get("constraints") or {}
+        if not spec.get("swd") or spec.get("provider"):
+            continue
+        (ref,) = [key for key, owner in ir["owner"].items() if owner == scope]
+        nets = [item["nets"][k] for k in ("VCC", "GND", "SWDIO", "SWCLK")]
+        found.append(dict(spec["swd"], id=ref, nets=nets))
+    return found[0] if len(found) == 1 else None
+
+
+def service_points(design):
+    """Load a compact view from the same immutable design as the artwork."""
+    index = design.with_name("receipt.json")
+    if design.name != "design.json" or not index.is_file():
+        return {}
+    raw = design.read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest()
+        != json.loads(index.read_bytes())["entries"]["design.json"]
+    ):
+        raise ValueError("Preview receipt mismatch for design.json")
+    d = json.loads(raw)
+    points = [
+        {k: row[k] for k in ("net", "at", "layer", "copper_um")}
+        for row in (d.get("contacts") or [])
+        if isinstance(row, dict)
+        and row.get("contact") == "probe"
+        and all(k in row for k in ("net", "at", "layer", "copper_um"))
+    ]
+    result = {"probes": points} if points else {}
+    port = d.get("port")
+    swd = port.get("swd") if isinstance(port, dict) else None
+    swd = swd or module_swd(d)
+    if swd:
+        (part,) = [p for p in d["board"]["parts"] if p["id"] == swd["id"]]
+        if (
+            part["mpn"] != swd["mpn"]
+            or [part["bind"][site[0]] for site in part["package"]["sites"]]
+            != swd["nets"]
+            or len(swd["pins"]) != len(swd["nets"])
+        ):
+            raise ValueError("Debug port and PCB disagree")
+        result["debug"] = dict(swd)
+        voltage = (d["source"].get("digital") or {}).get("rail_v")
+        if voltage is not None:
+            result["debug"]["voltage"] = voltage
+    return result
+
+
 def export(target, directory, design=None):
     if design:
         rows = [json.loads(design.read_bytes())]
@@ -122,6 +221,10 @@ def export(target, directory, design=None):
         }
         for r in rows
     ]
+    if design:
+        data[0].update(service_points(design))
+    if design and data[0]["board"].get("rules", {}).get("port_labels"):
+        data[0]["silk"] = legend(design)
     literal = json.dumps(data, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
     )
