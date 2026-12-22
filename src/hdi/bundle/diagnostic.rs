@@ -125,7 +125,7 @@ impl Snapshot {
             }
         }
         // A board key alone does not bind copper, the request, or the load cases.
-        let identity = json!([
+        let mut identity = json!([
             full["source_sha256"],
             b.key,
             hash(&candidate["routes"].to_string()),
@@ -135,8 +135,24 @@ impl Snapshot {
             roles,
             pads,
             cases
-        ])
-        .to_string();
+        ]);
+        // Equal copper can fail for different fixture targets. Bind access
+        // provenance without retaining a copy of the whole search history.
+        if candidate["status"] == "missing_access" {
+            let contact = json!([
+                candidate["fixture"],
+                candidate["missing"],
+                candidate["blocked"],
+                candidate["checks"],
+                candidate["budget"],
+                candidate["search_reserve_um"]
+            ]);
+            identity
+                .as_array_mut()
+                .unwrap()
+                .push(json!(hash(&contact.to_string())));
+        }
+        let identity = identity.to_string();
         require(identity.len() <= 262_144, "diagnostic snapshot limit")?;
         Ok(Self {
             digest: hash(&identity),
@@ -268,7 +284,8 @@ pub(super) fn attach(
     // solved thermal case is also available on the incomplete candidate.
     let access = &full["review"]["candidate"];
     let mut targets = vec![];
-    if full["engine"] == "module_assembly" {
+    // Both mixed and module assemblies share the same fixture search.
+    if access["status"] == "missing_access" || full["engine"] == "module_assembly" {
         let pending = if access["status"] == "missing_access" {
             if let Some(names) = access["missing"].as_array() {
                 let reasons: Map<_, _> = names

@@ -147,3 +147,34 @@ fn power_view_keeps_the_grid_and_margins_of_a_held_edit() {
     full["review"]["power"]["cases"][0]["conditions"] = Value::Null;
     assert!(Snapshot::capture(&full).is_err());
 }
+
+#[test]
+fn missing_contacts_select_their_pads_even_with_solved_power_cases() {
+    let mut full = failed("limit20/detail");
+    full["engine"] = json!("mixed_capture");
+    let snapshot = Snapshot::capture(&full).unwrap();
+    let name = snapshot.pads.keys().next().unwrap();
+    let contact = &mut full["review"]["candidate"];
+    contact["status"] = json!("missing_access");
+    contact["missing"] = json!([name]);
+    contact["blocked"] = json!({(name): "search_exhausted"});
+    let mut slot = readonly::Slot::default();
+    let mut blocked = json!({});
+    attach(&full, None, Some(&mut slot), &mut blocked).unwrap();
+    let step = &blocked["next"];
+    assert_eq!(blocked["access"]["reasons"][name], "search_exhausted");
+    assert_eq!(step["diagnostic"], json!({"view":"ports","nets":[name]}));
+    let pads = &slot.read(step).unwrap()["diagnostic"]["pads_um_layer"];
+    assert_eq!(pads.as_object().unwrap().len(), 1);
+    assert_eq!(pads[name], json!(snapshot.pads[name]));
+    let mut power = step.clone();
+    power["diagnostic"] = json!({"view":"power"});
+    assert!(slot.read(&power).unwrap()["diagnostic"]["cases"].is_array());
+    full["review"]["candidate"]["blocked"][name] = json!("budget");
+    let mut other = json!({});
+    attach(&full, None, Some(&mut slot), &mut other).unwrap();
+    assert!(slot.read(step).is_err());
+    let mut cli = json!({});
+    attach(&full, None, None, &mut cli).unwrap();
+    assert_eq!(cli["next"]["retry_patch"]["diagnostic"], step["diagnostic"]);
+}
