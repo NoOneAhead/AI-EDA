@@ -42,6 +42,14 @@ pub(super) fn fit(d: &mut Deck, lib: &Value) -> Res<()> {
 // Keep extremes and the midpoint of the legal inset interval in the same
 // final placement pass. They share the position counter with the old beams.
 pub(super) fn profiles(d: &Deck, lib: &Value, beam: usize) -> Res<Vec<arrange::EdgeTrial>> {
+    // The intersection of a bank window and an edge is a user constraint.
+    if d.rules
+        .edge
+        .keys()
+        .any(|id| d.rules.window.contains_key(id))
+    {
+        return Ok(vec![]);
+    }
     let mut projected = d.clone();
     fit(&mut projected, lib)?;
     let nearest = projected.rules.edge;

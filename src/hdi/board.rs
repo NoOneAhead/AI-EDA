@@ -511,7 +511,8 @@ impl Board {
         )?;
         let mut nets: Map<String, Vec<usize>> = Map::new();
         let mut pins = Vec::new();
-        let mut bodies = Vec::new();
+        let mut bodies: Vec<(Shape, usize)> = Vec::new();
+        let mut access = Vec::new();
         let mut routing_keepout = Vec::new();
         let mut face_blocks = vec![];
         let mut ids = Set::new();
@@ -540,10 +541,17 @@ impl Board {
                     part.id
                 ));
             }
-            if let Some(i) = bodies
+            let occupied = arrange::access_area(body, arrange::wire_exit(part), d.size);
+            if let Some(i) = access
                 .iter()
-                .position(|&(s, l)| l == face && body.touches(s))
+                .position(|&(s, l)| l == face && occupied.touches(s))
             {
+                if !body.touches(bodies[i].0) {
+                    return Err(format!(
+                        "E_LAYOUT wire access obstructed between {} and {}",
+                        d.parts[i].id, part.id
+                    ));
+                }
                 return Err(courtyard_conflict(
                     (&d.parts[i].id, bodies[i].0),
                     (&part.id, body),
@@ -551,6 +559,7 @@ impl Board {
                     d.grid,
                 ));
             }
+            access.push((occupied, face));
             bodies.push((body, face));
             let first = pins.len();
             for p in pp.into_iter().filter(|p| p.land.is_some()) {
@@ -617,6 +626,21 @@ impl Board {
             }
         }
         require(pins.len() <= 12000, "geometry limit")?;
+        if d.rules.guard_mounts {
+            for (part, &(body, face)) in d.parts.iter().zip(&bodies) {
+                let zone = arrange::mounting_zone(part, body, arrange::wire_exit(part), d.size);
+                let own = format!("{}.", part.id);
+                if let Some(pin) = pins
+                    .iter()
+                    .find(|p| arrange::covers(zone, face, p, Pt(0, 0)) && !p.id.starts_with(&own))
+                {
+                    return Err(format!(
+                        "E_LAYOUT {} covers solder opening {} on layer {face}. Increase spacing or change orientation",
+                        part.id, pin.id
+                    ));
+                }
+            }
+        }
         let holes = arrange::drills(&d, &bodies)?;
         require(
             face_blocks

@@ -1,0 +1,132 @@
+{
+  "id": "spi_host",
+  "version": "2.0.0",
+  "ports": {
+    "VIN": "rail",
+    "GND": "ground",
+    "SCLK": "out",
+    "SDATA": "in"
+  },
+  "parts": [],
+  "params": {
+    "bits": {
+      "default": 32,
+      "min": 32,
+      "max": 32
+    },
+    "flash_kib": {
+      "default": 64,
+      "min": 1,
+      "max": 4096,
+      "unit": "KiB"
+    },
+    "sram_kib": {
+      "default": 16,
+      "min": 1,
+      "max": 4096,
+      "unit": "KiB"
+    },
+    "clock_hz": {
+      "default": 8000000,
+      "min": 1,
+      "max": 100000000,
+      "unit": "Hz"
+    },
+    "uart": {
+      "default": 2,
+      "min": 1,
+      "max": 2
+    },
+    "bus_hz": {
+      "default": 400000,
+      "min": 1000,
+      "max": 1000000,
+      "unit": "Hz"
+    },
+    "bus_pf": {
+      "default": 120,
+      "min": 1,
+      "max": 400,
+      "unit": "pF"
+    },
+    "rise_ns": {
+      "default": 300,
+      "min": 1,
+      "max": 10000,
+      "unit": "ns"
+    },
+    "supply_v": {
+      "default": 5,
+      "min": 1,
+      "max": 12,
+      "unit": "V"
+    },
+    "input_tolerance": {
+      "default": 0.05,
+      "min": 0,
+      "max": 0.2
+    },
+    "rail_v": {
+      "default": 3.3,
+      "min": 1,
+      "max": 5,
+      "unit": "V"
+    },
+    "output_tolerance": {
+      "default": 0.03,
+      "min": 0,
+      "max": 0.2
+    },
+    "external_ma": {
+      "default": 80,
+      "min": 1,
+      "max": 500,
+      "unit": "mA"
+    },
+    "core_ma": {
+      "default": 10,
+      "min": 1,
+      "max": 500,
+      "unit": "mA"
+    },
+    "external_rail": {
+      "default": "shared",
+      "choices": [
+        "shared",
+        "independent"
+      ]
+    }
+  },
+  "constraints": {
+    "provider": "mcu_design",
+    "vector": {
+      "name": "CS",
+      "role": "out",
+      "min": 2,
+      "max": 4
+    },
+    "source": "MCUCarrierParts/1, mux_caps, mux and MixedSPI/1, ConnectorParts/1. VTREF is the local VCC. NRST remains local. Add a probe on NRST for separate reset access.",
+    "features": [
+      "HSE",
+      "SWD",
+      "reset",
+      "boot",
+      "LED",
+      "UART",
+      "I2C",
+      "receive-only SPI"
+    ],
+    "external_rail": "MCUSupplyParts/1, same registered regulator on the designated output pair. Common ground. Do not tie VEXT to VCC.",
+    "swd": {
+      "mpn": "TSW-104-07-G-S",
+      "pitch_um": 2540,
+      "pins": [
+        "VTREF",
+        "GND",
+        "SWDIO",
+        "SWCLK"
+      ],
+      "reference": "sense_only"
+    }
+  }
+}

@@ -9,6 +9,7 @@ pub(in crate::hdi) mod modules;
 mod power;
 mod rmii;
 mod sensor;
+pub(in crate::hdi) mod sizing;
 #[cfg(test)]
 mod tests;
 mod thermal;
@@ -38,6 +39,7 @@ struct Brief {
     #[serde(default)]
     text: String,
     instances: Option<Value>,
+    layout: Option<Value>,
     electrical: Option<Value>,
     access: Option<Value>,
     #[serde(default)]
@@ -338,7 +340,48 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    execute(q, out, None, None, None)
+    if !sizing::requested(q) {
+        return execute(q, out, None, None, None);
+    }
+    let start = Instant::now();
+    let plan = sizing::plan(q, None)?;
+    let stage = q["stage"].as_str().unwrap_or("design");
+    require(
+        matches!(stage, "compile" | "review" | "design") && (out.is_none() || stage == "review"),
+        "stage, --out requires review",
+    )?;
+    let mut answer = if stage == "compile" {
+        let mut a = execute(&sizing::fixed(q, plan.sizes[0]), None, None, None, None)?;
+        a["sizing"] = plan.record;
+        a["sizing"]["provisional"] = json!(true);
+        a
+    } else {
+        let detail = q["detail"] == true;
+        let full = sizing::explore(plan, None, false, |size| {
+            let mut input = sizing::fixed(q, size);
+            input["detail"] = json!(true);
+            execute(&input, None, None, None, None)
+        })?;
+        let mut summary = json!({});
+        sizing::report(&full, detail, &mut summary);
+        let mut a = if full["ok"] == true && out.is_some() {
+            let i: usize = parse(&full["sizing"]["selected"])?;
+            let size = parse(&full["sizing"]["candidates_um"][i])?;
+            execute(&sizing::fixed(q, size), out, None, None, None)?
+        } else {
+            full
+        };
+        if !detail {
+            for k in ["design", "review", "spec", "interpretation", "screen"] {
+                a.as_object_mut().unwrap().remove(k);
+            }
+        }
+        a["sizing"] = summary["sizing"].take();
+        a
+    };
+    answer["source_sha256"] = json!(hash(&q.to_string()));
+    answer["elapsed_us"] = json!(start.elapsed().as_micros());
+    Ok(answer)
 }
 
 /// Project builds use the approved assembly revisions. Historic brief and package
@@ -375,6 +418,7 @@ fn execute(
                         matches!(
                             k.as_str(),
                             "op" | "instances"
+                                | "layout"
                                 | "electrical"
                                 | "access"
                                 | "stage"
@@ -397,6 +441,12 @@ fn execute(
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if q.get("layout").is_some() {
+        modules::layout::declare(
+            &mut spec,
+            req.layout.as_ref().ok_or("E_LAYOUT expected object")?,
+        )?;
+    }
     if q.get("electrical").is_some() {
         let t = req
             .electrical
@@ -545,7 +595,7 @@ fn execute(
             Some("ether_controller") => ether::run(&spec),
             Some("rmii_port") => ether::phy::run(&spec),
             Some("module_assembly") => modules::physical::run(&spec, previous),
-            Some("mixed_capture") => carrier::mixed::run(&spec, previous),
+            Some("mixed_capture") => carrier::mixed::run(&spec, previous, cutoff),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),

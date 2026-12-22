@@ -1,0 +1,167 @@
+{
+  "books": [],
+  "brief": {
+    "copper_um": [
+      70,
+      35,
+      35,
+      70
+    ],
+    "instances": [
+      {
+        "bind": {
+          "CAN_RX": "CRX",
+          "CAN_TX": "CTX",
+          "CS": [
+            "CS_IU",
+            "CS_IV"
+          ],
+          "GND": "GND",
+          "SCLK": "SCLK",
+          "SDATA": "SDATA",
+          "VCC": "VCC",
+          "VIN": "VIN"
+        },
+        "id": "cpu",
+        "module": "spi_host",
+        "mux": [
+          {
+            "bind": {
+              "RX": "RS485_RX",
+              "TX": "RS485_TX"
+            },
+            "config": "default",
+            "kind": "uart",
+            "unit": "USART2"
+          },
+          {
+            "bind": {
+              "IO": "RS485_DIR"
+            },
+            "kind": "gpio",
+            "role": "output",
+            "unit": "PA8"
+          }
+        ],
+        "params": {
+          "external_ma": 80,
+          "external_rail": "independent",
+          "supply_v": 5,
+          "uart": 1
+        },
+        "requires": "=1.1.0"
+      },
+      {
+        "bind": {
+          "CS": [
+            "CS_IU",
+            "CS_IV"
+          ],
+          "GND": "GND",
+          "IN1": "IU_SENSE",
+          "IN2": "IV_SENSE",
+          "SCLK": "SCLK",
+          "SDATA": "SDATA",
+          "VIN": "VIN"
+        },
+        "id": "sense",
+        "module": "sar_pair",
+        "params": {
+          "input_max_v": 3.0,
+          "input_min_v": 0.25,
+          "min_bits": 12,
+          "pass_hz": 100,
+          "rate_hz": 20000,
+          "source_ohm": 100,
+          "stop_hz": 10000,
+          "supply_v": 5
+        },
+        "requires": "=1.1.0"
+      },
+      {
+        "bind": {
+          "A": "RS485_A",
+          "B": "RS485_B",
+          "DIR": "RS485_DIR",
+          "GND": "GND",
+          "RX": "RS485_RX",
+          "TX": "RS485_TX",
+          "VCC": "VCC"
+        },
+        "id": "rs485_phy",
+        "module": "rs485",
+        "params": {
+          "driver": "THVD1450DR"
+        },
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "A": "RS485_A",
+          "B": "RS485_B"
+        },
+        "id": "rs485_term",
+        "module": "termination",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "H": "CAN_H",
+          "L": "CAN_L",
+          "RXD": "CRX",
+          "TXD": "CTX",
+          "VCC": "VCC"
+        },
+        "id": "can_phy",
+        "module": "can_phy",
+        "params": {
+          "rate_bps": 500000
+        },
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "P": "CAN_H",
+          "Q": "CAN_L"
+        },
+        "id": "can_port",
+        "module": "header",
+        "requires": "=1.0.0"
+      }
+    ],
+    "layers": 4,
+    "op": "hardware_brief",
+    "size_mm": [
+      90,
+      54
+    ],
+    "stage": "review"
+  },
+  "common": {
+    "ambient_c": [
+      0,
+      45
+    ],
+    "budget": {
+      "logical_cpus": 8,
+      "manual_edits": 0,
+      "rss_mib": 8192,
+      "time_s": 1800
+    },
+    "dc_path_drop_fraction_max": 0.03,
+    "finish": "ENIG",
+    "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+    "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+    "max_temperature_rise_c": 30,
+    "min_finished_via_mm": 0.25,
+    "minimum_trace_gap_mm": [
+      0.15,
+      0.15
+    ],
+    "outline": "rect",
+    "solder_mask": "both"
+  },
+  "op": "hardware_project"
+}

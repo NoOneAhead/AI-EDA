@@ -1,0 +1,49 @@
+{
+  "id": "swd",
+  "version": "2.0.0",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "SWDIO": "io",
+    "SWCLK": "io"
+  },
+  "parts": [
+    {
+      "ref": "J2",
+      "mpn": "TSW-104-07-G-S",
+      "pins": [
+        "VCC",
+        "GND",
+        "SWDIO",
+        "SWCLK"
+      ],
+      "zone": "debug",
+      "roles": {
+        "4": "output"
+      }
+    }
+  ],
+  "scope": "SWD pins 1 through 4 at 2.54 mm. VTREF senses the target logic rail only. No reset on header. Confirm probe harness, insertion and polarity.",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC",
+    "swd": {
+      "mpn": "TSW-104-07-G-S",
+      "pitch_um": 2540,
+      "pins": [
+        "VTREF",
+        "GND",
+        "SWDIO",
+        "SWCLK"
+      ],
+      "reference": "sense_only"
+    }
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  }
+}

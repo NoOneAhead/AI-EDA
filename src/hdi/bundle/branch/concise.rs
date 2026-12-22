@@ -87,10 +87,13 @@ fn impact(full: &Value) -> Value {
             }
         }
     }
-    for field in ["electrical", "access", "board"] {
+    for field in ["electrical", "access", "layout", "board"] {
         if let Some(map) = full[field].as_object() {
             out[field] = json!(map.keys().collect::<Vec<_>>());
         }
+    }
+    if let Some(delta) = full["board"].get("resolved_um") {
+        out["outline_change_um"] = delta.clone();
     }
     if !full["screen"]["after"]["max_rise_k"].is_null() {
         out["screen"] = full["screen"]["after"].clone();
@@ -120,6 +123,7 @@ impl Branch {
                 "engine",
                 "revision",
                 "receipt_sha256",
+                "outline_um",
                 "depth",
                 "committed",
                 "preview_reused",
@@ -140,6 +144,7 @@ impl Branch {
                 "rail_screen",
                 "surface_estimate",
                 "port",
+                "swd",
                 "thermal_sensitivity",
                 "spi_risk",
                 "expanded",

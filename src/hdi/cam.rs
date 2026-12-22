@@ -1,6 +1,7 @@
 //! Deterministic, auditable Gerber subset: circular draws, pad flashes and clear antipads.
 use super::*;
 mod finish;
+pub(in crate::hdi) mod ports;
 use std::fmt::Write;
 struct Film {
     apertures: Map<(bool, Pt), usize>,
@@ -302,6 +303,9 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         return Err("E_CAM finish".into());
     };
     complete.as_object_mut().unwrap().extend(finish);
+    if !d.rules.port_labels.is_empty() || !d.rules.port_pinout.is_empty() {
+        files.insert("Silk1.gbr".into(), ports::film(b, runs)?);
+    }
     files.insert("process.json".into(), complete.to_string());
     let digests = files
         .iter()

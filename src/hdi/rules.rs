@@ -173,6 +173,33 @@ pub struct ArtworkSource {
     pub entry: u16,
 }
 
+/// A single pin legend or up to four groups sharing one wire-order contract.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Pinout {
+    One(Vec<String>),
+    Groups(Vec<Vec<String>>),
+}
+
+impl Default for Pinout {
+    fn default() -> Self {
+        Self::One(Vec::new())
+    }
+}
+
+impl Pinout {
+    pub fn groups(&self) -> &[Vec<String>] {
+        match self {
+            Self::One(v) if v.is_empty() => &[],
+            Self::One(v) => std::slice::from_ref(v),
+            Self::Groups(group) => group,
+        }
+    }
+    pub fn is_empty(&self) -> bool {
+        self.groups().is_empty()
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
@@ -254,6 +281,19 @@ pub struct Rules {
     pub distance: Vec<(String, String, i32, i32)>,
     pub clearance: Map<String, i32>,
     pub priority: Map<String, i32>,
+    /// Optional soft preference for neighboring components sharing a row or column.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub row_weight: Option<u8>,
+    /// Relative, same-rotation placement of components serving repeated ports.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repeat_weight: Option<u8>,
+    /// Keep a body with tolerance clear of foreign exposed solder lands.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub guard_mounts: bool,
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub port_labels: Map<String, String>,
+    #[serde(skip_serializing_if = "Pinout::is_empty")]
+    pub port_pinout: Pinout,
     pub attract: Vec<(String, String, u32)>,
     pub heat: Map<String, u32>,
 }
@@ -310,6 +350,11 @@ impl Rules {
             && self.distance.is_empty()
             && self.clearance.is_empty()
             && self.priority.is_empty()
+            && self.row_weight.is_none()
+            && self.repeat_weight.is_none()
+            && !self.guard_mounts
+            && self.port_labels.is_empty()
+            && self.port_pinout.is_empty()
             && self.attract.is_empty()
             && self.heat.is_empty()
     }

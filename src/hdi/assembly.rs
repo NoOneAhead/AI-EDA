@@ -76,6 +76,24 @@ impl Record {
     /// A catalog may prefix a passive package code with R or C. Require
     /// congruent geometry and function data before accepting the assembly card.
     pub(super) fn matches_device(&self, d: &Value) -> Res<bool> {
+        self.matches_lands(d, 0)
+    }
+
+    pub(super) fn matches_header(&self, d: &Value, bore: [i32; 3]) -> Res<bool> {
+        let n = self.pads_um.len();
+        Ok(bore[1] > 0
+            && self.package == d["package"]
+            && text(d, "geometry")?.starts_with("header(")
+            && self.npth_um.is_empty()
+            && self.pth_um.len() == n
+            && self.pth_um.iter().all(|p| p == &bore)
+            && self.roles.len() == n
+            && self.roles.iter().all(|role| role == "passive")
+            && self.functions.len() == n
+            && self.matches_lands(d, bore[1])?)
+    }
+
+    fn matches_lands(&self, d: &Value, drill: i32) -> Res<bool> {
         let package = text(d, "package")?;
         let geometry = text(d, "geometry")?;
         if package != self.package {
@@ -105,7 +123,7 @@ impl Record {
             && self.pads_um.iter().enumerate().all(|(i, p)| {
                 d["pins"][i]["name"] == self.functions[i]
                     && d["pins"][i]["role"] == self.roles[i]
-                    && lands["pads"][i]["drill"] == 0
+                    && lands["pads"][i]["drill"] == drill
                     && lands["pads"][i]["copper"] == json!([p])
             }))
     }

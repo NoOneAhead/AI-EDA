@@ -14,6 +14,19 @@ struct Request {
     detail: bool,
     diagnostic: Option<diagnostic::View>,
 }
+impl Request {
+    fn at_size(&self, size: [i32; 2]) -> Self {
+        Self {
+            op: self.op.clone(),
+            brief: brief::sizing::fixed(&self.brief, size),
+            common: self.common.clone(),
+            books: self.books.clone(),
+            detail: self.detail,
+            diagnostic: None,
+        }
+    }
+}
+
 type Files = Map<String, String>;
 
 fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
@@ -56,6 +69,13 @@ fn delivery(answer: &mut Value, stored: bool, out: Option<&Path>) {
     };
 }
 
+fn debug_summary(d: &Value, answer: &mut Value) {
+    if let Some(debug) = d["port"].get("swd") {
+        answer["swd"] = debug.clone();
+        answer["swd"]["vtref_v"] = d["source"]["digital"]["rail_v"].clone();
+    }
+}
+
 fn port_summary(d: &Value, answer: &mut Value) {
     let p = &d["port"];
     if p["unit"].is_string() {
@@ -93,6 +113,7 @@ fn cooling_summary(d: &Value, answer: &mut Value) {
         }
         answer["stock"] = stock;
     }
+    debug_summary(d, answer);
     if let Some(s) = d["port"].get("external_output") {
         answer["external_output"] = json!({"port":s["port"],"net":s["net"],"reg":s["reg"],"do_not_tie_to":"VCC","verified":false});
     }
@@ -409,6 +430,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         )
     {
         legend::legend(&b, &mut files, &legend::posts(&b)?)?;
+        legend::harness(&b, &mut files)?;
     }
     let mut entries = Map::new();
     for (prefix, group) in [("", &files), ("cam/", &artwork)] {
@@ -466,6 +488,19 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     if let Some(check) = links {
         receipt["links"] = check;
     }
+    if let Some(record) = full.get("sizing") {
+        let i: usize = parse(&record["selected"])?;
+        let selected = &record["trials"][i];
+        require(
+            selected["eligible"] == true && selected["size_um"] == live["board"]["size"],
+            "E_SIZING selected envelope changed",
+        )?;
+        let history = record.to_string();
+        receipt["entries"]["sizing.json"] = json!(hash(&history));
+        files.insert("sizing.json".into(), history);
+        receipt["sizing_index"] = json!(i);
+        receipt["sizing_origin"] = selected["key"].clone();
+    }
     if let Some(record) = full.get("stack_search") {
         let history = record.to_string();
         receipt["entries"]["stack.json"] = json!(hash(&history));
@@ -501,6 +536,8 @@ fn plan_project(req: &Request) -> V {
                             | "electrical"
                             | "access"
                             | "coupled"
+                            | "layout"
+                            | "sizing"
                             | "size_mm"
                             | "layers"
                             | "stage"
@@ -540,6 +577,25 @@ fn prepare_project(
             .common
             .as_ref()
             .ok_or("E_PROJECT physical constraints")?;
+        if brief::sizing::requested(&req.brief) {
+            let budget = start
+                .checked_add(std::time::Duration::from_secs(parse(
+                    &common["budget"]["time_s"],
+                )?))
+                .ok_or("E_SIZING project budget")?;
+            let end = deadline.map_or(budget, |limit| limit.min(budget));
+            let plan = brief::sizing::plan(&req.brief, Some(common))?;
+            // Replay every independent trial against the same declaration.
+            // Explicit pose retention remains a constraint for every size.
+            let mut pin = previous.filter(|p| p.retained().is_some());
+            let mut full = brief::sizing::explore(plan, Some(end), true, |size| {
+                prepare_project(&req.at_size(size), Some(end), pin.as_deref_mut())
+            })?;
+            full["execution"] =
+                json!({"op":req.op,"common":common,"brief":req.brief,"books":req.books});
+            full["source_sha256"] = json!(hash(&full["execution"].to_string()));
+            return Ok(full);
+        }
         let plan = plan_project(req)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
@@ -879,7 +935,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
     let attempts = full["earlier_attempts"]
         .as_array()
         .ok_or("E_PACKAGE missing attempts")?;
-    let hold = structural(&req, &full);
+    let hold = full.get("sizing").is_none() && structural(&req, &full);
     if !hold && (full["ok"] != true || full["review"]["artifact"]["status"] != "ready") {
         let mut blocked = json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],
             "reason":full["status"],"attempts":if req.detail{Some(attempts)}else{None},"previous":attempts.len(),"written":false,"qualified":false,"measured":false,
@@ -904,7 +960,12 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         {
             module_failure(&full, attempts, req.detail, &mut blocked);
         }
-        if req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail {
+        brief::sizing::report(&full, req.detail, &mut blocked);
+        if req.op == "hardware_project"
+            && req.brief["instances"].is_array()
+            && !req.detail
+            && full.get("sizing").is_none()
+        {
             diagnostic::attach(&full, req.diagnostic.as_ref(), slot, &mut blocked)?;
             blocked["elapsed_us"] = json!(start.elapsed().as_micros());
         } else if let Some(slot) = slot {
@@ -922,6 +983,7 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         "adc_mpn":full["adc_mpn"],"signal_policy":full["signal_policy"],
         "cam_files":artwork.len(),"receipt_sha256":digest,"evidence_gaps":full["evidence_gaps"],
         "qualified":false,"measured":false,"production":false});
+    brief::sizing::report(&full, req.detail, &mut answer);
     if req.op == "hardware_project" && full["thermal_k"].is_number() {
         answer["conditional_rise_k"] = full["thermal_k"].clone();
     }
@@ -1029,6 +1091,23 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             }
         }
         delivery(&mut answer, stored, out);
+        if stored && receipt["entries"].get("cam/Silk1.gbr").is_some() {
+            answer["artifacts"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!("cam/Silk1.gbr"));
+        }
+        if receipt["entries"].get("BOM-harness.csv").is_some() {
+            if stored {
+                answer["artifacts"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!("BOM-harness.csv"));
+            }
+            answer["harness_risk"] = json!(
+                "Verify mate coding, wire order, crimp, pin/hole tolerances, board supports and mated clearance"
+            );
+        }
     }
     if req.op == "hardware_project" && full["engine"] == "ddr_controller" {
         let stored = out.is_some() || answer["evidence"]["stored"] == true;

@@ -1,0 +1,597 @@
+{
+  "serial": {
+    "base": "serial-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          62,
+          44
+        ]
+      }
+    ]
+  },
+  "serial-compact": {
+    "base": "serial-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          62,
+          34
+        ]
+      }
+    ]
+  },
+  "serial-bound": {
+    "base": "serial-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "sizing": {
+          "min_mm": [
+            60,
+            33
+          ],
+          "max_mm": [
+            64,
+            37
+          ],
+          "trials": 4
+        }
+      }
+    ]
+  },
+  "control-headers": {
+    "base": "control-original",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "west",
+              "signals": [
+                "IU_SENSE",
+                "IV_SENSE"
+              ],
+              "inset_um": 2680,
+              "reverse": true,
+              "compact": true,
+              "gap_um": 2100
+            },
+            {
+              "side": "south",
+              "signals": [
+                "VIN",
+                "RS485_A",
+                "DEBUG_SWDIO"
+              ],
+              "reverse": true
+            },
+            {
+              "side": "north",
+              "signals": [
+                "I2C1_SCL",
+                "UART1_TX"
+              ]
+            },
+            {
+              "side": "east",
+              "signals": [
+                "CAN_H"
+              ],
+              "reverse": true
+            }
+          ],
+          "near_um": {
+            "IU_SENSE": 7000,
+            "IV_SENSE": 7000,
+            "F1": 10500,
+            "F2": 10500,
+            "RS485_A": 10700,
+            "RS485_B": 10700,
+            "ADC1": 14000,
+            "ADC2": 14000
+          },
+          "row_weight": 70
+        }
+      }
+    ]
+  },
+  "control-plug": {
+    "base": "control",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          90,
+          54
+        ],
+        "layout": {
+          "banks": [
+            {
+              "side": "west",
+              "signals": [
+                "IU_SENSE",
+                "IV_SENSE"
+              ],
+              "inset_um": 1850,
+              "reverse": false,
+              "compact": true,
+              "gap_um": 2100
+            },
+            {
+              "side": "south",
+              "signals": [
+                "VIN",
+                "RS485_A",
+                "DEBUG_SWDIO"
+              ],
+              "gap_um": 1300,
+              "compact": true,
+              "inset_um": 1850
+            },
+            {
+              "side": "north",
+              "signals": [
+                "I2C1_SCL",
+                "UART1_TX"
+              ],
+              "gap_um": 1300,
+              "compact": true,
+              "inset_um": 1850
+            },
+            {
+              "side": "east",
+              "signals": [
+                "CAN_H"
+              ],
+              "gap_um": 1300,
+              "inset_um": 1850
+            }
+          ],
+          "near_um": {
+            "IU_SENSE": 7000,
+            "IV_SENSE": 7000,
+            "F1": 10500,
+            "F2": 10500,
+            "RS485_A": 14000,
+            "RS485_B": 14000,
+            "ADC1": 14000,
+            "ADC2": 14000
+          },
+          "connectors": {
+            "CAN_H": "1843622",
+            "RS485_A": "1843622",
+            "VIN": "1984633",
+            "IU_SENSE": "B2B-XH-A(LF)(SN)",
+            "IV_SENSE": "B2B-XH-A(LF)(SN)",
+            "UART1_TX": "B4B-XH-A(LF)(SN)",
+            "I2C1_SCL": "B4B-XH-A(LF)(SN)",
+            "DEBUG_SWDIO": "B6B-XH-A(LF)(SN)"
+          },
+          "row_weight": 65,
+          "pinout": [
+            "VIN",
+            "RS485_A",
+            "CAN_H"
+          ]
+        }
+      }
+    ]
+  },
+  "control-fixed": {
+    "base": "control",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          90,
+          54
+        ]
+      }
+    ]
+  },
+  "control-narrow": {
+    "base": "control",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          86,
+          54
+        ]
+      }
+    ]
+  },
+  "control-long": {
+    "base": "control",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          104,
+          52
+        ]
+      }
+    ]
+  },
+  "control-field": {
+    "base": "control-pair",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          80,
+          56
+        ]
+      }
+    ]
+  },
+  "serial-equal": {
+    "base": "serial-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "south",
+              "signals": [
+                "A1",
+                "V5",
+                "A2"
+              ],
+              "compact": true,
+              "inset_um": 2400,
+              "gap_um": 1000
+            },
+            {
+              "side": "north",
+              "signals": [
+                "RX1",
+                "DIR1",
+                "RX2",
+                "DIR2"
+              ],
+              "gap_um": 2600,
+              "compact": true,
+              "inset_um": 1850
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "serial-repeat": {
+    "base": "serial-equal",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "repeat_weight": 80
+        }
+      }
+    ]
+  },
+  "control-repeat": {
+    "base": "control-pair",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "repeat_weight": 80
+        }
+      }
+    ]
+  },
+  "serial-matched": {
+    "base": "serial-even",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "repeat_weight": 80
+        }
+      }
+    ]
+  },
+  "serial-even": {
+    "base": "serial-equal",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "row_weight": 100
+        }
+      }
+    ]
+  },
+  "serial-legend": {
+    "base": "serial-matched",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "south",
+              "signals": [
+                "A1",
+                "V5",
+                "A2"
+              ],
+              "compact": true,
+              "inset_um": 2400,
+              "gap_um": 500
+            },
+            {
+              "side": "north",
+              "signals": [
+                "RX1",
+                "DIR1",
+                "RX2",
+                "DIR2"
+              ],
+              "gap_um": 2100,
+              "compact": true,
+              "inset_um": 1850
+            }
+          ],
+          "pinout": [
+            "A1",
+            "V5",
+            "A2",
+            "RX1",
+            "DIR1",
+            "RX2",
+            "DIR2"
+          ]
+        },
+        "sizing": {
+          "trials": 8
+        }
+      }
+    ]
+  },
+  "serial-side": {
+    "base": "serial-legend",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "east",
+              "signals": [
+                "A1",
+                "V5",
+                "A2"
+              ],
+              "compact": true,
+              "inset_um": 2400,
+              "gap_um": 500
+            },
+            {
+              "side": "west",
+              "signals": [
+                "RX1",
+                "DIR1",
+                "RX2",
+                "DIR2"
+              ],
+              "gap_um": 2100,
+              "compact": true,
+              "inset_um": 1850
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "control-swd-wide": {
+    "base": "control-swd",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          104,
+          52
+        ]
+      }
+    ]
+  },
+  "control-swd-mid": {
+    "base": "control-swd",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          88,
+          56
+        ]
+      }
+    ]
+  },
+  "control-swd-narrow": {
+    "base": "control-swd",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          86,
+          54
+        ]
+      }
+    ]
+  },
+  "control-swd-small": {
+    "base": "control-swd-pair",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          80,
+          56
+        ]
+      }
+    ]
+  },
+  "control-swd-guide": {
+    "base": "control-swd-mid",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "pinout": [
+            [
+              "VIN",
+              "RS485_A",
+              "CAN_H",
+              "IU_SENSE",
+              "IV_SENSE"
+            ],
+            [
+              "I2C1_SCL",
+              "UART1_TX",
+              "DEBUG_SWDIO"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "control-swd-front": {
+    "base": "control-swd-front-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          104,
+          52
+        ]
+      }
+    ]
+  },
+  "control-swd-front-free": {
+    "base": "control-swd",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "west",
+              "signals": [
+                "IV_SENSE",
+                "IU_SENSE"
+              ],
+              "inset_um": 1850,
+              "reverse": false,
+              "compact": true,
+              "gap_um": 2100
+            },
+            {
+              "side": "south",
+              "signals": [
+                "VIN",
+                "RS485_A",
+                "DEBUG_SWDIO"
+              ],
+              "gap_um": 1300,
+              "compact": true,
+              "inset_um": 1850
+            },
+            {
+              "side": "north",
+              "signals": [
+                "I2C1_SCL",
+                "UART1_TX"
+              ],
+              "gap_um": 1300,
+              "compact": true,
+              "inset_um": 1850,
+              "reverse": true
+            },
+            {
+              "side": "east",
+              "signals": [
+                "CAN_H"
+              ],
+              "gap_um": 1300,
+              "inset_um": 1850
+            }
+          ],
+          "near_um": {
+            "IU_SENSE": 7000,
+            "IV_SENSE": 7000,
+            "F1": 8000,
+            "F2": 8000,
+            "RS485_A": 12500,
+            "RS485_B": 12500,
+            "ADC1": 14000,
+            "ADC2": 14000
+          },
+          "pinout": [
+            [
+              "VIN",
+              "RS485_A",
+              "CAN_H",
+              "IU_SENSE",
+              "IV_SENSE"
+            ],
+            [
+              "I2C1_SCL",
+              "UART1_TX",
+              "DEBUG_SWDIO"
+            ]
+          ],
+          "repeat_weight": 80
+        }
+      }
+    ]
+  },
+  "controller-spaced": {
+    "base": "controller-swd",
+    "changes": [
+      {
+        "op": "constrain",
+        "layout": {
+          "banks": [
+            {
+              "side": "east",
+              "signals": [
+                "power:VCC",
+                "A"
+              ],
+              "inset_um": 1850,
+              "gap_um": 2500,
+              "compact": true
+            },
+            {
+              "side": "west",
+              "signals": [
+                "SWDIO"
+              ],
+              "inset_um": 1850,
+              "reverse": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "control-swd-original-front": {
+    "base": "control-swd-front-free",
+    "changes": [
+      {
+        "op": "constrain",
+        "size_mm": [
+          90,
+          54
+        ]
+      }
+    ]
+  }
+}

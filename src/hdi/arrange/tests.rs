@@ -16,6 +16,30 @@ fn sample() -> Value {
 }
 
 #[test]
+fn a_solder_opening_must_not_contact_the_other_body_at_tolerance() {
+    // The nominal pad has 10 um of space. Both courtyards and both pairs
+    // of solder openings are disjoint, but J1 has 50 um of body tolerance.
+    let mut b = arrange(&sample()).unwrap()["board"].clone();
+    b["rules"] = json!({"guard_mounts":true});
+    b["overhang"] = json!({});
+    b["mounts"] = json!([]);
+    b["parts"][0]["at"] = json!([10000, 4000]);
+    b["parts"][0]["package"]["tolerance"] = json!(50);
+    b["parts"][1]["rot"] = json!(0);
+    b["parts"][1]["at"] = json!([10000, 9000]);
+    b["parts"][1]["package"]["sites"][0][3] = json!([-500, -360]);
+    let lib = library().unwrap();
+    let mut d: Deck = parse(&b).unwrap();
+    Board::compile(d.clone(), &lib).unwrap();
+    d.parts[1].at.1 = 8700;
+    for _ in 0..2 {
+        let error = Board::compile(d.clone(), &lib).err().unwrap();
+        assert!(error.contains("J1 covers solder opening J2.1"), "{error}");
+        d.parts.reverse();
+    }
+}
+
+#[test]
 fn placement_errors_name_the_pair_and_strict_grid_separation() {
     let mut d: Deck = parse(&arrange(&sample()).unwrap()["board"]).unwrap();
     let lib = library().unwrap();

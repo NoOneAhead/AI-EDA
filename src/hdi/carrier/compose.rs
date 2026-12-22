@@ -135,6 +135,20 @@ fn surface_policy(d: &Deck) -> bool {
         .is_some_and(|p| p["spread_max_um"].is_number())
 }
 
+fn primary_region(size: Pt, zone: (Pt, Pt)) -> (Pt, Pt) {
+    let (lo, hi) = zone;
+    if lo.0 == 0 {
+        (Pt(hi.0, 0), size)
+    } else {
+        (Pt(0, 0), Pt(lo.0, size.1))
+    }
+}
+
+pub(in crate::hdi) fn primary_window(d: &Deck) -> Res<(Pt, Pt)> {
+    let (chip, _) = pair(d)?;
+    Ok(primary_region(d.size, side(d, &chip.id)?))
+}
+
 fn anchors(
     plan: &Value,
     d: &Deck,
@@ -145,12 +159,8 @@ fn anchors(
 ) -> V {
     let spread = hints.spread;
     let mut q = plan.clone();
-    let (lo, hi) = zone;
-    let primary = if lo.0 == 0 {
-        (Pt(hi.0, 0), d.size)
-    } else {
-        (Pt(0, 0), Pt(lo.0, d.size.1))
-    };
+    let (lo, _) = zone;
+    let primary = primary_region(d.size, zone);
     let mut trial = d.rules.clone();
     trial.mask_dam_um = dam;
     trial.rotation.extend(hints.face.clone());

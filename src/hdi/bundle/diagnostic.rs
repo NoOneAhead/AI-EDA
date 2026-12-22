@@ -217,6 +217,30 @@ impl Snapshot {
     }
 }
 
+// With no placed board there are no pad coordinates to inspect. Show a
+// bounded summary only if every recorded pass actually failed at placement.
+fn placement_only(full: &Value) -> Option<Value> {
+    let mut first = None;
+    let mut passes = 0;
+    for attempt in full["earlier_attempts"].as_array()? {
+        let history = attempt["history"].as_array()?;
+        if history.is_empty() || attempt["ok"] != false || !attempt["connected"].is_null() {
+            return None;
+        }
+        for pass in history {
+            if pass["stage"] != "placement" {
+                return None;
+            }
+            let error = pass["error"].as_str()?;
+            first.get_or_insert(error);
+            passes += 1;
+        }
+    }
+    Some(
+        json!({"first_error":first?.chars().take(240).collect::<String>(), "failed_passes":passes}),
+    )
+}
+
 pub(super) fn attach(
     full: &Value,
     requested: Option<&View>,
@@ -229,6 +253,12 @@ pub(super) fn attach(
             // Absence of a bound candidate must never turn a refusal into a success.
             if let Some(slot) = slot {
                 slot.failure = None;
+            }
+            if let Some(info) = placement_only(full) {
+                blocked["placement"] = info;
+                blocked["next"]["check"] = json!(
+                    "Inspect the first failing part, its near limits and allowed placement window. Check bank order, setbacks and outline clearance."
+                );
             }
             blocked["diagnostic_unavailable"] = json!(reason);
             return Ok(());
@@ -325,3 +355,22 @@ pub(super) fn attach(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod no_candidate_tests {
+    use super::*;
+
+    #[test]
+    fn show_only_unambiguous_placement_failures() {
+        let pass = json!({"stage":"placement","error":"no usable sites"});
+        let mut full = json!({"earlier_attempts":[{"connected":null, "ok":false,
+            "history":[pass,pass]}]});
+        let row = placement_only(&full).unwrap();
+        assert_eq!(row["first_error"], "no usable sites");
+        assert_eq!(row["failed_passes"], 2);
+        full["earlier_attempts"][0]["history"][1]["stage"] = json!("route");
+        assert!(placement_only(&full).is_none());
+        full["earlier_attempts"][0]["history"] = json!([]);
+        assert!(placement_only(&full).is_none());
+    }
+}

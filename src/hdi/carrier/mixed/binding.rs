@@ -18,6 +18,32 @@ pub(super) fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+// Identify a mismatched constraint without returning the whole board.
+fn difference(a: &Value, b: &Value) -> String {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            for k in x.keys().chain(y.keys()) {
+                if !x.contains_key(k) || !y.contains_key(k) || !same(&a[k], &b[k]) {
+                    return format!("/{k}{}", difference(&a[k], &b[k]));
+                }
+            }
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            for i in 0..x.len().max(y.len()) {
+                if x.get(i).is_none() || y.get(i).is_none() || !same(&a[i], &b[i]) {
+                    return format!("/{i}{}", difference(&a[i], &b[i]));
+                }
+            }
+        }
+        _ => {}
+    }
+    if a.is_number() && b.is_number() {
+        format!(" expected {a} found {b}")
+    } else {
+        String::new()
+    }
+}
+
 pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     let q = &d["source"];
     let structured = q.get("composition").is_some();
@@ -93,10 +119,16 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
             part.rot = placed.rot;
         }
         deck.probes = actual.probes.clone();
-        require(
-            same(&json!(deck), &json!(actual)),
-            "mixed deck or geometry constraints changed",
-        )?;
+        let (expected, observed) = (json!(deck), json!(actual));
+        if !same(&expected, &observed) {
+            return Err(format!(
+                "mixed deck or geometry constraints changed at /board{}",
+                difference(&expected, &observed)
+            ));
+        }
+    }
+    if q["composition"].get("swd").is_some() && d.get("mux").is_some() {
+        require(same(&d["mux"], &expected["mux"]), "inconsistent SWD mux")?;
     }
     for key in [
         "port",
@@ -138,6 +170,74 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn swd_port_has_its_own_version_and_keeps_the_reset_circuit() {
+        let mut req: Value = serde_json::from_str(include_str!(
+            "../../../../examples/composition/request.json"
+        ))
+        .unwrap();
+        let b = &mut req["brief"];
+        b["stage"] = json!("compile");
+        let netlist = |b: &Value| -> V {
+            let spec = &brief::run(b, None)?["spec"];
+            let old = controller(spec)?;
+            let option = &old["options"][0];
+            Ok(compile(spec, &old, option, &library()?)?.1)
+        };
+        b["instances"][0]["requires"] = json!("^1.0.0");
+        let legacy = netlist(b).unwrap();
+        assert!(legacy["port"].get("swd").is_none());
+        b["instances"][0]["requires"] = json!("=2.0.0");
+        let new = netlist(b).unwrap();
+        let swd = &new["port"]["swd"];
+        assert_eq!(swd["pins"], json!(["VTREF", "GND", "SWDIO", "SWCLK"]));
+        assert_eq!(
+            swd["nets"],
+            json!(["VCC", "GND", "DEBUG_SWDIO", "DEBUG_SWCLK"])
+        );
+        assert_eq!(swd["reference"], "sense_only");
+        assert_eq!(swd["nrst_probe_requested"], false);
+        assert_eq!(swd["cable_verified"], false);
+        assert_eq!(swd["pitch_um"], 2540);
+        let id = swd["id"].as_str().unwrap();
+        let mut before = legacy["schematic"].clone();
+        let cut = json!(format!("{id}.5"));
+        let spare = json!(format!("{id}.6"));
+        assert!(before["nets"]["NRST"].as_array().unwrap().contains(&cut));
+        assert!(before["nc"].as_array().unwrap().contains(&spare));
+        before["nets"]["NRST"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|p| p != &cut);
+        before["nc"].as_array_mut().unwrap().retain(|p| p != &spare);
+        before["bom"][id] = swd["mpn"].clone();
+        assert_eq!(new["schematic"], before);
+        let part = new["request"]["board"]["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == id)
+            .unwrap();
+        let sites = part["package"]["sites"].as_array().unwrap();
+        assert_eq!(sites.len(), 4);
+        for (s, x) in sites.iter().zip([-3810, -1270, 1270, 3810]) {
+            assert_eq!(s[3], json!([x, 0]));
+            assert_eq!(
+                part["package"]["lands"][s[0].as_str().unwrap()]["pth_um"][1],
+                1020
+            );
+        }
+        b["instances"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"rst","module":"probe","requires":"=1.0.0","bind":{"P":"NRST"}}));
+        let observed = netlist(b).unwrap();
+        assert_eq!(observed["required_access"], json!(["NRST"]));
+        assert_eq!(observed["port"]["swd"]["nrst_probe_requested"], true);
+        assert_eq!(observed["schematic"], before);
+        b["layout"] = json!({"banks":[{"side":"east","signals":["DEBUG_SWDIO"]}],"connectors":{"DEBUG_SWDIO":"B6B-XH-A(LF)(SN)"}});
+        assert!(netlist(b).is_err());
+    }
     #[test]
     fn replay_preserves_keys_types_and_currents() {
         let a = json!({"samples":[1,3.3,0.0002],"optional":null});

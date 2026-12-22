@@ -29,6 +29,8 @@ enum Change {
         #[serde(default, deserialize_with = "supplied")]
         access: Option<std::collections::BTreeMap<String, Value>>,
         #[serde(default, deserialize_with = "supplied")]
+        layout: Option<std::collections::BTreeMap<String, Value>>,
+        #[serde(default, deserialize_with = "supplied")]
         layers: Option<usize>,
         #[serde(default, deserialize_with = "supplied")]
         copper_um: Option<brief::CopperSchedule>,
@@ -36,6 +38,8 @@ enum Change {
         laminate_entry: Option<u64>,
         #[serde(default, deserialize_with = "supplied")]
         size_mm: Option<[serde_json::Number; 2]>,
+        #[serde(default, deserialize_with = "supplied")]
+        sizing: Option<std::collections::BTreeMap<String, Value>>,
     },
     Set {
         id: String,
@@ -92,21 +96,29 @@ fn apply(brief: &mut Value, change: Change, touched: &mut Bindings) -> Res<()> {
         Change::Constrain {
             electrical,
             access,
+            layout,
             layers,
             copper_um,
             laminate_entry,
             size_mm,
+            sizing,
         } => {
             require(
                 electrical.is_some()
                     || access.is_some()
+                    || layout.is_some()
                     || layers.is_some()
+                    || sizing.is_some()
                     || size_mm.is_some()
                     || copper_um.is_some()
                     || laminate_entry.is_some(),
                 "empty module constraints",
             )?;
-            for (key, changes) in [("electrical", electrical), ("access", access)] {
+            for (key, changes) in [
+                ("electrical", electrical),
+                ("access", access),
+                ("layout", layout),
+            ] {
                 if let Some(fields) = changes {
                     if fields.is_empty() {
                         return Err(format!("empty {key} update"));
@@ -126,6 +138,7 @@ fn apply(brief: &mut Value, change: Change, touched: &mut Bindings) -> Res<()> {
                         }
                     }
                     for (k, v) in fields {
+                        require(key != "layout" || !v.is_null(), "null layout change")?;
                         brief[key][k] = v;
                     }
                 }
@@ -139,7 +152,16 @@ fn apply(brief: &mut Value, change: Change, touched: &mut Bindings) -> Res<()> {
             if let Some(entry) = laminate_entry {
                 brief["laminate_entry"] = json!(entry);
             }
+            require(
+                sizing.is_none() || size_mm.is_none(),
+                "E_SIZING conflicting outline change",
+            )?;
+            if let Some(options) = sizing {
+                brief.as_object_mut().unwrap().remove("size_mm");
+                brief["sizing"] = json!(options);
+            }
             if let Some(size) = size_mm {
+                brief.as_object_mut().unwrap().remove("sizing");
                 brief["size_mm"] = json!(size);
             }
         }
@@ -316,7 +338,15 @@ impl Branch {
         let (full, receipt, layout_reused) = if let Some(saved) = solution {
             // Re-resolve both sets of dependencies, including modules added by
             // this edit. No candidate is supplied by the client or by replay.
-            let plan = plan_project(&req)?;
+            let plan = if let Some(h) = saved.full.get("sizing") {
+                let i: usize = parse(&h["selected"])?;
+                let size = parse(&h["trials"][i]["size_um"])?;
+                let current = brief::sizing::plan(&req.brief, req.common.as_ref())?;
+                require(current.matches(h), "E_SIZING preview candidates changed")?;
+                plan_project(&req.at_size(size))?
+            } else {
+                plan_project(&req)?
+            };
             require(
                 saved.full["execution"] == q
                     && saved.full["engine"] == plan["engine"]
@@ -429,14 +459,21 @@ impl Branch {
             if let Some(delta) = port_changes(&a["port"], &b["port"]) {
                 impact["port"] = delta;
             }
-            for field in ["size_mm", "layers", "copper_um", "laminate_entry"] {
+            if a["board"]["size"] != b["board"]["size"]
+                && (parent.index.get("sizing_index").is_some()
+                    || next.index.get("sizing_index").is_some())
+            {
+                impact["board"]["resolved_um"] =
+                    json!({"before":a["board"]["size"],"after":b["board"]["size"]});
+            }
+            for field in ["size_mm", "sizing", "layers", "copper_um", "laminate_entry"] {
                 let before = &parent.index["execution"]["brief"][field];
                 let after = &q["brief"][field];
                 if before != after {
                     impact["board"][field] = json!({"before":before,"after":after});
                 }
             }
-            for field in ["electrical", "access"] {
+            for field in ["electrical", "access", "layout"] {
                 let (from, to) = (
                     &parent.index["execution"]["brief"][field],
                     &q["brief"][field],
@@ -848,6 +885,9 @@ mod tests {
             json!({"op":"constrain","size_mm":[12]}),
             json!({"op":"constrain","size_mm":["12",45]}),
             json!({"op":"constrain","layers":2,"electrical":null}),
+            json!({"op":"constrain","sizing":null}),
+            json!({"op":"constrain","sizing":[],"layers":2}),
+            json!({"op":"constrain","layout":null}),
             json!({"op":"constrain","access":null}),
             json!({"op":"constrain","budget":100}),
         ] {

@@ -4,6 +4,73 @@ use super::*;
 use assembly::{Assembly, Assignment};
 mod edge;
 
+// A standalone debug module does not own the MCU mux. Require both
+// modules to describe the same target, including its voltage reference.
+fn validate_debug_ports(ir: &Value) -> Res<()> {
+    let hierarchy = &ir["hierarchy"]["instances"];
+    for (path, instance) in hierarchy.as_object().ok_or("E_MODULE hierarchy")? {
+        let Some(policy) = instance["constraints"].get("swd") else {
+            continue;
+        };
+        let nets = &instance["nets"];
+        let mux = &ir["mux"];
+        let mut selected = mux["groups"]
+            .as_array()
+            .ok_or("E_SWD add a target MCU and a debug mux")?
+            .iter()
+            .filter(|r| r["kind"] == "debug");
+        let group = selected
+            .next()
+            .ok_or("E_SWD select SWD on the target MCU")?;
+        let bom = ir["bom"].as_object().ok_or("E_SWD parts")?;
+        let mut targets = bom.iter().filter(|(_, p)| p["mpn"] == mux["mpn"]);
+        let (cpu, _) = targets.next().ok_or("E_SWD target MCU")?;
+        let target = &hierarchy[text(&ir["owner"], cpu)?]["nets"];
+        let mut headers = bom
+            .iter()
+            .filter(|(id, _)| ir["owner"][id.as_str()] == *path);
+        let (_, header) = headers.next().ok_or("E_SWD port")?;
+        let code = text(policy, "mpn")?;
+        let book = assembly::Book::read("connectors", "ConnectorParts/1")?;
+        let part = book.get(code)?;
+        require(
+            selected.next().is_none()
+                && targets.next().is_none()
+                && headers.next().is_none()
+                && group["unit"] == "SWD"
+                && ["SWDIO", "SWCLK"]
+                    .iter()
+                    .all(|&n| nets[n] == group["bind"][n])
+                && target["VCC"] == nets["VCC"]
+                && target["GND"] == nets["GND"]
+                && header["mpn"] == policy["mpn"]
+                && book.interfaces[code]["rows"] == 1
+                && part.pads_um.len() == 4
+                && part.parameters["pitch_um"] == policy["pitch_um"]
+                && part.pads_um.windows(2).all(|p| {
+                    p[0][1] == p[1][1]
+                        && policy["pitch_um"] == i64::from(p[1][0]) - i64::from(p[0][0])
+                })
+                && policy["reference"] == "sense_only"
+                && policy["pins"] == json!(["VTREF", "GND", "SWDIO", "SWCLK"])
+                && header["pins"].as_object().is_some_and(|pins| {
+                    pins.len() == 4
+                        && ["VCC", "GND", "SWDIO", "SWCLK"]
+                            .iter()
+                            .enumerate()
+                            .all(|(i, &n)| {
+                                nets[n].is_string()
+                                    && pins
+                                        .values()
+                                        .any(|p| p["pad"] == i + 1 && p["net"] == nets[n])
+                            })
+                }),
+            "E_SWD check MCU rail, ground, SWDIO and SWCLK against the target debug mux",
+        )?;
+    }
+    Ok(())
+}
+
 pub(super) fn compile(
     instances: &Value,
     size: [u64; 2],
@@ -17,6 +84,7 @@ pub(super) fn compile(
                 .is_some_and(|b| (1..=128).contains(&b.len())),
         "populated module assembly without fixed holes",
     )?;
+    validate_debug_ports(&ir)?;
     for instance in instances.as_array().ok_or("E_MODULE instances")? {
         if instance.get("mpn").is_some() {
             // Device pads can share a net, e.g. ground or negative feedback.
@@ -67,7 +135,34 @@ pub(super) fn compile(
 }
 
 // Prefer the sealed board envelope, then qualified geometry from the same device projection.
-fn dimensions(device: &Value, models: &Value) -> Res<Option<[i32; 3]>> {
+// A discrete header can also be offered as a change of termination. Reuse
+// the nominal body only when both catalog projections describe the same
+// passive through-hole part. Keep existing carrier and timing seals intact.
+fn header_bounds(device: &Value, through: &Value) -> Res<[i32; 3]> {
+    let name = text(device, "mpn")?;
+    let (book, raw) = assembly::Book::document("connectors", "ConnectorParts/1")?;
+    let card = book.get(name)?;
+    let params = &device["parameters"];
+    let bore: [i32; 3] = parse(through)?;
+    let port = &book.interfaces[name];
+    require(
+        params["connector_sha256"] == crate::fab::hash(&raw)
+            && params["type"] == "connector"
+            && params["pitch_um"] == card.parameters["pitch_um"]
+            && params["hole_um"] == bore[1]
+            && port["entry"] == "vertical"
+            && port["unshrouded"] == true
+            && port["nominal_board_um"].is_null()
+            && card.matches_header(device, bore)?,
+        "E_MODULE catalog header geometry or connector digest",
+    )?;
+    Ok([card.body_um[0], card.body_um[1], card.height_um])
+}
+
+fn dimensions(device: &Value, models: &Value, through: &Value) -> Res<Option<[i32; 3]>> {
+    if device["parameters"].get("connector_sha256").is_some() {
+        return header_bounds(device, through).map(Some);
+    }
     let mpn = text(device, "mpn")?;
     if let Some(m) = models.get(mpn) {
         require(
@@ -215,7 +310,7 @@ impl Cards {
             book.parts.insert(mpn.into(), card);
         }
         if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
-            let size = match dimensions(&d, models)? {
+            let size = match dimensions(&d, models, &book.interfaces["pth_um"])? {
                 Some(size) => size,
                 None => {
                     let (bounds, record) = orders.dimensions(&d)?;
@@ -270,7 +365,9 @@ pub(super) fn part_catalog(parts: &[String]) -> V {
 }
 
 pub(super) fn assemble(spec: &Value) -> Res<(Assembly, Vec<Link>)> {
-    assemble_with_ports(spec, None)
+    let (mut a, links) = assemble_with_ports(spec, None)?;
+    layout::terminate(spec, &mut a)?;
+    Ok((a, links))
 }
 
 // A mixed carrier supplies VCC and the far ends of the explicitly bound nets.
@@ -602,6 +699,11 @@ pub(in crate::hdi) fn assemble_with_ports(
     Ok((a, links))
 }
 
+pub(in crate::hdi) fn unplaced(spec: &Value) -> Res<Deck> {
+    let (a, links) = assemble(spec)?;
+    carrier::compose::source(&plan(spec, &a, &links)?)
+}
+
 fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
     let size: Pt = parse(&spec["size_um"])?;
     let mut edges = json!({});
@@ -680,6 +782,7 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
     if let Some(common) = spec.get("common") {
         carrier::project::check_rules(common, spec, &q["board"])?;
     }
+    layout::constrain(spec, &mut q)?;
     Ok(q)
 }
 

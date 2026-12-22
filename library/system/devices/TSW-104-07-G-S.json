@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "mpn": "TSW-104-07-G-S",
+  "manufacturer": "Samtec",
+  "revision": "1.0.0",
+  "package": "TSW1x4",
+  "geometry": "header(1,4,2.54mm,1.8mm,1.02mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "P3",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "P4",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "type": "connector",
+    "pitch_um": 2540,
+    "hole_um": 1020,
+    "connector_sha256": "63afd1abed20789c3e2afe8d7f20dacd8763401238d2b8f930e7a3812d9722ce"
+  },
+  "recommended": [
+    "1.02 mm nominal finished PTH from recommended layout. 1.8 mm annulus outer diameter, mask and plating follow the existing TSW family design assumptions. Mating and lead tolerances require verification.",
+    "Nominal single row, four lengths of 2.54 mm. Sequential posts along local +X. Unkeyed.",
+    "Nominal 0.230 in exposed post + 0.100 in insulator. Check actual mating envelope independently."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.samtec.com/products/tsw-104-07-g-s",
+    "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+    "https://suddendocs.samtec.com/prints/tsw-xxx-xx-x-x-xx-xxx-footprint.pdf"
+  ]
+}

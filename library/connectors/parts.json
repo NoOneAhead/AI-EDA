@@ -1,0 +1,647 @@
+{
+  "schema": "ConnectorParts/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "1843622": {
+      "maker": "Phoenix Contact",
+      "package": "Phoenix-MCV",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "pads_um": [
+        [
+          -5250,
+          -625,
+          2200,
+          2200
+        ],
+        [
+          -1750,
+          -625,
+          2200,
+          2200
+        ],
+        [
+          1750,
+          -625,
+          2200,
+          2200
+        ],
+        [
+          5250,
+          -625,
+          2200,
+          2200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        15400,
+        7250
+      ],
+      "height_um": 9200,
+      "body_basis": "Nominal top-entry body. Local +X follows ascending pin order. Pad row offset relative to body center, Y up.",
+      "height_basis": "Unmated, above PCB",
+      "source": "https://www.phoenixcontact.com/en-gb/products/pcb-header-mcv-15-4-g-35-1843622?type=pdf",
+      "locator": "pp. 3, 6. MCV 1,5/4-G-3,5. Vertical, not MC horizontal.",
+      "reference": {
+        "url": "https://github.com/csabaala/SHIOGW/blob/156b08d11d54e77c160418584d35ddf66cdd1f1c/Hardware/LRMNT/LRMNT.kicad_pcb",
+        "sha256": "236c59dca84d32c3b54b7a1372c5b1d0d7c7690ebda5f6b06904a2b8fe79b26b",
+        "ref": "H3"
+      },
+      "scope": "Nominal hole reference. Circular copper, plating and mask are design choices. Confirm finished bore tolerance, lead fit and mated access before manufacture.",
+      "parameters": {
+        "pitch_um": 3500,
+        "pin_section_um": [
+          800,
+          800
+        ],
+        "pin_length_um": 3400,
+        "row_offset_um": -625
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ]
+      ]
+    },
+    "B2B-XH-A(LF)(SN)": {
+      "maker": "JST",
+      "package": "JST-XH",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "P1",
+        "P2"
+      ],
+      "pads_um": [
+        [
+          -1250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          1250,
+          525,
+          1800,
+          1800
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        7400,
+        5750
+      ],
+      "height_um": 7000,
+      "body_basis": "Nominal top-entry body. Local +X follows ascending pin order. Pad row offset relative to body center, Y up.",
+      "height_basis": "Unmated, above PCB",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "locator": "pp. 1–5, XH top entry, no boss, full population",
+      "reference": {
+        "url": "https://github.com/VinnyCordeiro/BT_DC_motor_board/blob/b8736f8c4bbb32d2542e4236d1fa0126703e25d7/BoxTurtle_DC_motors_RPiPico.kicad_pcb",
+        "sha256": "aeac660cfcbff42e8795d6f08d800df60de7c5d35ffc5a92f6c15a84184a9301",
+        "ref": "J10"
+      },
+      "scope": "Nominal hole reference. Circular copper, plating and mask are design choices. Confirm finished bore tolerance, lead fit and mated access before manufacture.",
+      "parameters": {
+        "pitch_um": 2500,
+        "pin_section_um": [
+          640,
+          640
+        ],
+        "pin_length_um": 3400,
+        "row_offset_um": 525
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ]
+      ]
+    },
+    "B4B-XH-A(LF)(SN)": {
+      "maker": "JST",
+      "package": "JST-XH",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "pads_um": [
+        [
+          -3750,
+          525,
+          1800,
+          1800
+        ],
+        [
+          -1250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          1250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          3750,
+          525,
+          1800,
+          1800
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        12400,
+        5750
+      ],
+      "height_um": 7000,
+      "body_basis": "Nominal top-entry body. Local +X follows ascending pin order. Pad row offset relative to body center, Y up.",
+      "height_basis": "Unmated, above PCB",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "locator": "pp. 1–5, XH top entry, no boss, full population",
+      "reference": {
+        "url": "https://github.com/bobbycar-reinvented/bobbycar-boardcomputer-reinvented/blob/2a43dc2831214975bbf082832ff807135866c08b/kicad/boardcomputer-reinvented.kicad_pcb",
+        "sha256": "48022dfb81649f305129ddd19802644ce3aedcc5e31d1d1906e1c31ce2f73377",
+        "ref": "J1"
+      },
+      "scope": "Nominal hole reference. Circular copper, plating and mask are design choices. Confirm finished bore tolerance, lead fit and mated access before manufacture.",
+      "parameters": {
+        "pitch_um": 2500,
+        "pin_section_um": [
+          640,
+          640
+        ],
+        "pin_length_um": 3400,
+        "row_offset_um": 525
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ]
+      ]
+    },
+    "B6B-XH-A(LF)(SN)": {
+      "maker": "JST",
+      "package": "JST-XH",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "pads_um": [
+        [
+          -6250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          -3750,
+          525,
+          1800,
+          1800
+        ],
+        [
+          -1250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          1250,
+          525,
+          1800,
+          1800
+        ],
+        [
+          3750,
+          525,
+          1800,
+          1800
+        ],
+        [
+          6250,
+          525,
+          1800,
+          1800
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        17400,
+        5750
+      ],
+      "height_um": 7000,
+      "body_basis": "Nominal top-entry body. Local +X follows ascending pin order. Pad row offset relative to body center, Y up.",
+      "height_basis": "Unmated, above PCB",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "locator": "pp. 1–5, XH top entry, no boss, full population",
+      "reference": {
+        "url": "https://github.com/CNES/argos-demo-board/blob/1eccb3f20cb9004c046dba82b72bf85c500efcaa/ARGOS%20DEMO.kicad_pcb",
+        "sha256": "1b6cc778366e6ada089c600afb9977484d836ec01098ce26004f6f91b8ec0313",
+        "ref": "J6"
+      },
+      "scope": "Nominal hole reference. Circular copper, plating and mask are design choices. Confirm finished bore tolerance, lead fit and mated access before manufacture.",
+      "parameters": {
+        "pitch_um": 2500,
+        "pin_section_um": [
+          640,
+          640
+        ],
+        "pin_length_um": 3400,
+        "row_offset_um": 525
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ],
+        [
+          1040,
+          1000,
+          20
+        ]
+      ]
+    },
+    "1984633": {
+      "maker": "Phoenix Contact",
+      "package": "Phoenix-PT",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "pads_um": [
+        [
+          -5250,
+          675,
+          2400,
+          2400
+        ],
+        [
+          -1750,
+          675,
+          2400,
+          2400
+        ],
+        [
+          1750,
+          675,
+          2400,
+          2400
+        ],
+        [
+          5250,
+          675,
+          2400,
+          2400
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        14000,
+        7550
+      ],
+      "height_um": 9150,
+      "body_basis": "Horizontal entry along local -Y. Width and depth per factory, post line 3.1 mm from back. Reference file rounds the depth to 7.6 mm.",
+      "height_basis": "Installed block, above PCB",
+      "source": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-pt-15-4-35-h-1984633?type=pdf",
+      "locator": "pp. 3-4, 6. PT 1,5/4-3,5-H. Circular diameter 0.9 solder pin.",
+      "reference": {
+        "url": "https://github.com/jericholab/rdl/blob/557b274e05526737cd3966141d119fd32bd66484/PCB%20Design/NAU7802_revB1/WIRED-NAU7802-board-revB1.kicad_pcb",
+        "sha256": "37431dbe34fe6f82629d89ca8476d4b62d0ad009ac0fe615ad70a2c799974f4d",
+        "ref": "J1"
+      },
+      "scope": "Circular lands using reference pitch, drill and pad diameter. Plating and mask are design choices. Allow screwdriver access from above, 4.5 mm tails below the seating plane and wire exit to edge.",
+      "parameters": {
+        "pitch_um": 3500,
+        "pin_diameter_um": 900,
+        "pin_length_um": 4500,
+        "row_offset_um": 675
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ],
+        [
+          1240,
+          1200,
+          20
+        ]
+      ]
+    },
+    "TSW-104-07-G-S": {
+      "maker": "Samtec",
+      "package": "TSW1x4",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "pads_um": [
+        [
+          -3810,
+          0,
+          1800,
+          1800
+        ],
+        [
+          -1270,
+          0,
+          1800,
+          1800
+        ],
+        [
+          1270,
+          0,
+          1800,
+          1800
+        ],
+        [
+          3810,
+          0,
+          1800,
+          1800
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        10160,
+        2540
+      ],
+      "height_um": 8382,
+      "body_basis": "Nominal single row, four lengths of 2.54 mm. Sequential posts along local +X. Unkeyed.",
+      "height_basis": "Nominal 0.230 in exposed post + 0.100 in insulator. Check actual mating envelope independently.",
+      "source": "https://www.samtec.com/products/tsw-104-07-g-s",
+      "locator": "TSW-104-07-G-S, single row. Samtec TSW drawing sheets 1-2, 6 and recommended P.C. board layout, single row.",
+      "drawing": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+      "footprint": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-x-x-xx-xxx-footprint.pdf",
+      "scope": "1.02 mm nominal finished PTH from recommended layout. 1.8 mm annulus outer diameter, mask and plating follow the existing TSW family design assumptions. Mating and lead tolerances require verification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "pin_section_um": [
+          640,
+          640
+        ],
+        "pin_length_um": 2540,
+        "row_offset_um": 0
+      },
+      "limits": {},
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1060,
+          1020,
+          20
+        ],
+        [
+          1060,
+          1020,
+          20
+        ],
+        [
+          1060,
+          1020,
+          20
+        ],
+        [
+          1060,
+          1020,
+          20
+        ]
+      ]
+    }
+  },
+  "interfaces": {
+    "1843622": {
+      "entry": "vertical",
+      "mate": "1840382",
+      "source": "https://www.phoenixcontact.com/en-au/products/pcb-plug-mc-15-4-st-35-1840382",
+      "contact": null,
+      "mated_height_um": 18700,
+      "wire": "Screw plug. Verify tool and wire access. No coding fitted."
+    },
+    "B2B-XH-A(LF)(SN)": {
+      "entry": "vertical",
+      "mate": "XHP-2",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "contact": "SXH-001T-P0.6",
+      "mated_height_um": 9800,
+      "wire": "Check contact, insulation, wire gauge and crimp tooling",
+      "nominal_board_um": 1600,
+      "board_basis": "JST XH, p.1, Applicable PC board thickness"
+    },
+    "B4B-XH-A(LF)(SN)": {
+      "entry": "vertical",
+      "mate": "XHP-4",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "contact": "SXH-001T-P0.6",
+      "mated_height_um": 9800,
+      "wire": "Check contact, insulation, wire gauge and crimp tooling",
+      "nominal_board_um": 1600,
+      "board_basis": "JST XH, p.1, Applicable PC board thickness"
+    },
+    "B6B-XH-A(LF)(SN)": {
+      "entry": "vertical",
+      "mate": "XHP-6",
+      "source": "https://www.jst.com/wp-content/uploads/2025/06/eXH.pdf",
+      "contact": "SXH-001T-P0.6",
+      "mated_height_um": 9800,
+      "wire": "Check contact, insulation, wire gauge and crimp tooling",
+      "nominal_board_um": 1600,
+      "board_basis": "JST XH, p.1, Applicable PC board thickness"
+    },
+    "1984633": {
+      "entry": "edge",
+      "mate": null,
+      "source": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-pt-15-4-35-h-1984633?type=pdf",
+      "contact": null,
+      "mated_height_um": 9150,
+      "wire": "Direct screw clamp. Allow overhead tool access and outward wire exit. Check conductor size, stripping and torque."
+    },
+    "TSW-104-07-G-S": {
+      "entry": "vertical",
+      "rows": 1,
+      "unshrouded": true,
+      "mate": null,
+      "source": "https://www.samtec.com/products/tsw-104-07-g-s",
+      "contact": null,
+      "mated_height_um": null,
+      "wire": "Unkeyed single row. Mate unspecified. Check pin one, actual cable direction and voltage reference before use."
+    }
+  }
+}

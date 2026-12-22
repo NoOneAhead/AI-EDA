@@ -4,6 +4,7 @@ use super::*;
 pub(in crate::hdi) mod access;
 pub(in crate::hdi) mod catalog;
 mod declaration;
+pub(in crate::hdi) mod layout;
 mod leaf;
 pub(in crate::hdi) use leaf::binding_key;
 pub(in crate::hdi) mod physical;
@@ -386,6 +387,9 @@ pub(super) fn compile(
     if let Some(rail) = external {
         graph["external_rail"] = rail;
     }
+    if let Some(card) = host["constraints"].get("swd") {
+        graph["swd"] = card.clone();
+    }
     if let Some((id, path, can)) = bus {
         let n = &can["nets"];
         require(
@@ -522,6 +526,9 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         parse(&q["layers"])?,
         &policy,
     )?;
+    if let Some(v) = q.get("layout") {
+        layout::declare(&mut spec, v)?;
+    }
     if q.get("plane_policy").is_none() {
         // Preserve the original deck of archived four-layer assemblies.
         spec.as_object_mut().unwrap().remove("plane_policy");

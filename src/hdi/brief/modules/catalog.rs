@@ -13,6 +13,8 @@ struct Request {
     #[serde(default)]
     guide: bool,
     #[serde(default)]
+    layout: bool,
+    #[serde(default)]
     parts: Vec<String>,
 }
 
@@ -49,14 +51,14 @@ fn preflight(row: &Value) -> V {
     }
     let m = material(&spec)?;
     let rules = process_rules(&spec, &m)?;
-    let grids = carrier::thermal_repair::mixed::pitches(
+    let grids = carrier::thermal_repair::mixed::screen_pitches(
         Pt(size[0] as i32, size[1] as i32),
         r.layers,
         carrier::SCREEN_PITCH_UM,
     );
     Ok(
         json!({"available":true,"size_um":size,"copper_um":rules["copper"],
-        "laminate_entry":m["laminate"]["entry"], "line_gap_um":[rules["line"],rules["gap"]],
+        "laminate_entry":m["laminate"]["entry"],"nominal_board_um":m["laminate"]["nominal_board_um"], "line_gap_um":[rules["line"],rules["gap"]],
         "min_finished_um":rules["min_finished_um"],"through_um":m["drill_design"]["through_um"],
         "additional_grids_um":grids,"grid_pair_possible":grids.len()>=2}),
     )
@@ -74,15 +76,17 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
             && r.parts.iter().collect::<Set<_>>().len() == r.parts.len(),
         "select up to eight distinct part numbers",
     )?;
-    if r.modules.is_empty() && r.process.is_empty() && !r.guide && r.parts.is_empty() {
+    if r.modules.is_empty() && r.process.is_empty() && !r.guide && !r.layout && r.parts.is_empty() {
         return Ok(json!({
             "versions":hierarchy::versions()?,
             "parts":"parts:[mpn,...] returns up to 8 physical candidates, pins and bypass requirements",
+            "layout":"layout=true for edge banks, connectors, board thickness and labels",
             "guide":"guide=true for component search, electrical targets and review edits",
             "read":"module_catalog with modules:{id:version,...} (exact or ^x.y.z, up to 8)",
             "process":"optional list of {layers,size_mm,copper_um?,laminate_entry?}, up to 8. Unplaced mixed capture profiles and thermal grid eligibility only.",
             "create":{"op":"hardware_project","brief":{"op":"hardware_brief","stage":"review",
-                "layers":"2 or 4","size_mm":"[width,height], 12..200 each","copper_um":"optional array per layer",
+                "layers":"2 or 4","size_mm":"optional fixed [width,height] mm, 12..200 each. Omit for automatic rectangular search",
+                "sizing":"without size_mm only. Optional {min_mm:[w,h],max_mm:[w,h],trials:1..8}. Unspecified limits use the search domain, default 5 trials under one budget","copper_um":"optional array per layer",
                 "instances":"2..128 rows, <=16 modules. {id,module,requires,bind,params?,mux?} or {id,mpn,bind,roles?,bypass?,mux?}"},
                 "common":{"ambient_c":"[min,max]","outline":"rect","solder_mask":"both","finish":"ENIG",
                     "max_temperature_rise_c":">0","minimum_trace_gap_mm":"[line,gap]","min_finished_via_mm":">0",
@@ -129,8 +133,12 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
             "Standalone module_assembly package screening only. Pins [pad,name,role]. On each bypass capacitor set bypass to <instance>.<power pad>. Missing pins, models, connectivity, board DRC and production unverified."
         );
     }
+    if r.layout {
+        out["layout"] = layout::catalog()?;
+    }
     if r.guide {
         out["guide"] = json!({
+            "swd":"For new designs prefer 1x4 SWD. Use spi_host@2.0.0 or the independent swd@2.0.0 module without an NRST binding. Read constraints.swd for pin order. VTREF senses the target logic rail only. Optional separate probe on NRST. Keep existing module locks.",
             "component":{
                 "inspect":{"topic":"component","query":{"op":"search","brief":true,
                     "category":"resistor or capacitor","package":"optional exact package",
@@ -150,7 +158,7 @@ pub(in crate::hdi) fn query(q: &Value) -> V {
                 "open":"review_open with package=hardware_project request",
                 "preview":{"op":"review_move","preview":true,"step":{"from":"revision","changes":"1..16 operations","keep_placement":"optional bool",
                     "release_placement":"optional 1..32 surviving refs only with keep_placement=true"}},
-                "changes":["set id,param,value (mpn for a discrete part)","bind id,port,net","mux id,unit,group","add instance","remove id","constrain electrical,access,layers,copper_um,laminate_entry,size_mm (changed fields only)"],
+                "changes":["set id,param,value (mpn for a discrete part)","bind id,port,net","mux id,unit,group","add instance","remove id","constrain electrical,access,layout,layers,copper_um,laminate_entry,size_mm or sizing (changed fields only, sizing:{} frees a fixed size)"],
                 "commit":"review_move with same step and expected=candidate revision. Inspect candidate.failure on rejection. review_undo with revision or review_replay with package,moves,expected."
             }
         });
@@ -224,7 +232,9 @@ mod tests {
         let v = query(&q).unwrap();
         let rows = &v["process"];
         assert_eq!(rows[0]["grid_pair_possible"], false);
-        assert_eq!(rows[1]["additional_grids_um"], json!([300, 400]));
+        // Preserve both reference grids and include the finer exact divisor
+        // (336 x 216 x 4 = 290304 cells), which fits the existing cap.
+        assert_eq!(rows[1]["additional_grids_um"], json!([300, 400, 250]));
         assert_eq!(rows[2]["line_gap_um"], json!([180, 180]));
         for i in 3..8 {
             assert_eq!(rows[i]["available"], false);

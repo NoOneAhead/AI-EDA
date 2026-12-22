@@ -58,7 +58,7 @@ fn hot<'a>(b: &'a Board, condition: &Value, solved: &Value) -> Res<(&'a Pin, Pt,
     let owner = source.id.split_once('.').ok_or("E_HEAT component")?.0;
     let same = |p: &Pin| p.id.split_once('.').is_some_and(|(id, _)| id == owner);
     require(
-        b.n() == 2 && contacts.all(same),
+        matches!(b.n(), 2 | 4) && contacts.all(same),
         "ambiguous or unsupported heat source",
     )?;
     let pin = b
@@ -301,7 +301,7 @@ pub(in crate::hdi) fn retry_probe(
             || p.get("previous").is_some()
             || !d["solution"]["board"]["copper"]
                 .as_array()
-                .is_some_and(|v| v.len() == 2))
+                .is_some_and(|v| matches!(v.len(), 2 | 4)))
     {
         return;
     }
@@ -398,11 +398,10 @@ pub(in crate::hdi) fn recover(
     require(Instant::now() < deadline, "thermal retry budget")?;
     let initial = physics::rail::audit(&b, &original, &json!({"conditions":c}))?;
     let mut winner = None;
-    // Use existing centre lines on two-layer boards. If uniform widening
-    // fails, spread only the clear part of each line and recheck all cases.
-    let profile = b.n() == 2;
+    // Keep the existing center lines. If uniform widening fails, spread
+    // only clear subsegments and recheck all nominal cases and mesh limits.
     let first = if b.n() == 2 { MAX_PASSES - 1 } else { 0 };
-    for pass in first..(MAX_PASSES + usize::from(profile)) {
+    for pass in first..=MAX_PASSES {
         if Instant::now() >= deadline {
             break;
         }
@@ -504,24 +503,39 @@ pub(in crate::hdi) fn recover(
 
 // Preserve the two original probes and try an additional fine grid for
 // two-face artwork. Agreement does not certify mesh independence.
+fn supported_pitches(size: Pt, layers: usize, base: i32) -> impl Iterator<Item = i32> {
+    (100..base).step_by(2).filter(move |h| {
+        size.0 % h == 0
+            && size.1 % h == 0
+            && (size.0 / h) as usize * (size.1 / h) as usize * layers <= 300_000
+    })
+}
+
+// Keep the original two reference spacings for the fixed-cost laminate
+// stress contract. The project sensitivity screen can add one finer check.
 pub(in crate::hdi) fn pitches(size: Pt, layers: usize, base: i32) -> Vec<i32> {
     let mut picks = vec![];
     for pct in [60, 70, 40]
         .into_iter()
         .take(if layers == 2 { 3 } else { 2 })
     {
-        if let Some(h) = (100..base)
-            .step_by(2)
-            .filter(|h| {
-                size.0 % h == 0
-                    && size.1 % h == 0
-                    && !picks.contains(h)
-                    && (size.0 / h) as usize * (size.1 / h) as usize * layers <= 300_000
-            })
+        if let Some(h) = supported_pitches(size, layers, base)
+            .filter(|h| !picks.contains(h))
             .min_by_key(|h| (h * 100 - base * pct).abs())
         {
             picks.push(h);
         }
+    }
+    picks
+}
+
+pub(in crate::hdi) fn screen_pitches(size: Pt, layers: usize, base: i32) -> Vec<i32> {
+    let mut picks = pitches(size, layers, base);
+    if layers == 4
+        && let Some(h) = supported_pitches(size, layers, base).next()
+        && picks.iter().all(|&old| old > h)
+    {
+        picks.push(h);
     }
     picks
 }
@@ -641,7 +655,7 @@ pub(in crate::hdi) fn probe(
     let (b, runs) = scope.design();
     let limit = number(c, "max_rise_c")?;
     let mut rows = vec![];
-    for h in pitches(b.d.size, b.n(), parse(&c["pitch_um"])?) {
+    for h in screen_pitches(b.d.size, b.n(), parse(&c["pitch_um"])?) {
         let mut sample = c.clone();
         sample["pitch_um"] = json!(h);
         sample["plane_refinement"] = json!(2);
@@ -668,10 +682,12 @@ pub(in crate::hdi) fn probe(
         }
         rows.push(row);
     }
-    Ok(
-        json!({"case":idx,"nominal_k":nominal,"limit_k":limit,"after_access":digest(runs),
-        "status":assess(&rows,limit),"mesh_qualified":false,"rows":rows}),
-    )
+    let mut probe = json!({"case":idx,"nominal_k":nominal,"limit_k":limit,"after_access":digest(runs),
+        "status":assess(&rows,limit),"mesh_qualified":false,"rows":rows});
+    if b.n() == 4 && rows.len() == 3 {
+        probe["grid_policy"] = json!("reference_plus_finest");
+    }
+    Ok(probe)
 }
 
 #[cfg(test)]
@@ -700,6 +716,29 @@ mod tests {
             }
         }
         assert!(hot(&b, &condition, solved).is_err());
+    }
+
+    #[test]
+    fn include_the_finest_supported_pitch_without_dropping_reference_samples() {
+        for (width, height) in [
+            (80000, 56000),
+            (66000, 60000),
+            (90000, 54000),
+            (86000, 54000),
+            (121000, 128000),
+        ] {
+            let size = Pt(width, height);
+            let rows = screen_pitches(size, 4, 500);
+            assert!(rows.starts_with(&pitches(size, 4, 500)) && rows.len() <= 3);
+            assert_eq!(rows.iter().collect::<Set<_>>().len(), rows.len());
+            let expected = (100..500).step_by(2).find(|&h| {
+                width % h == 0
+                    && height % h == 0
+                    && i64::from(width) * i64::from(height) * 4 <= 300_000 * i64::from(h).pow(2)
+            });
+            assert_eq!(rows.iter().min().copied(), expected);
+        }
+        assert_eq!(screen_pitches(Pt(80000, 56000), 4, 500), [320, 400, 250]);
     }
 
     #[test]

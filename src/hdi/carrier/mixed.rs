@@ -155,6 +155,8 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
                 json!(split + (i64::from(x) * i64::from(width - split) / i64::from(width)) as i32);
         }
     }
+    let channels: Vec<_> = (1..=count).map(|i| rename(&format!("IN{i}"))).collect();
+    let slots = brief::modules::layout::slots(q, &channels)?;
     let members = a["members"].as_array().ok_or("E_MIXED ADC members")?;
     let original = &a["schematic"];
     let terminals = parse::<Map<String, Vec<String>>>(&original["nets"])?;
@@ -181,6 +183,7 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
         c.a.parts.push(item);
         win[&new] = if let Some(i) = id.strip_prefix('J').and_then(|s| s.parse::<i32>().ok()) {
             require((1..=count).contains(&i), "channel region")?;
+            let i = slots[(i - 1) as usize];
             json!([
                 [0, height * (i - 1) / count],
                 [split / 3, height * i / count]
@@ -225,6 +228,7 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
         let name = text(path, "net")?;
         path["terminals"] = json!(c.a.nets.get(name).ok_or("E_MIXED missing rail")?);
     }
+    brief::modules::layout::terminate(q, &mut c.a)?;
     plan["board"]["parts"] = json!(c.a.parts);
     for item in a["near"].as_array().ok_or("E_ZONE analog near")? {
         let (u, v, n): (String, String, i32) = parse(item)?;
@@ -366,6 +370,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         Some(Some("shared")) | None => (),
         _ => return Err("E_MIXED unknown external rail".into()),
     }
+    let swd = brief::modules::layout::swd(q, t, &mut c.a)?;
     let mut plan = supply::plan(t, &c, &old["intent"])?;
     require(
         q["size_um"] == plan["board"]["size"],
@@ -373,6 +378,9 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
     )?;
     let digital = electrical::screen(&c, old)?;
     let mut port = assign(&mut c, old, option, q)?;
+    if let Some(header) = swd {
+        port["swd"] = header;
+    }
     if let Some(split) = c.interface.get("split") {
         port["external_output"] = split.clone();
     }
@@ -414,6 +422,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
             carrier::project::check_rules(common, q, &plan["board"])?;
         }
     }
+    brief::modules::layout::constrain(q, &mut plan)?;
     let mut result = json!({"ok":true,"status":"netlist","qualified":false,"production":false,"measured":false,
        "request":plan,"source":q,"port":port,"analog":a["electrical"],"adc":a["adc_mpn"],"pin_map":a["pin_map"],"electrical":digital,
        "schematic":{"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc},"mux":t["mux"],"bypass":c.bypass,
@@ -482,7 +491,27 @@ fn controller(q: &Value) -> V {
     }
 }
 
-pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) -> V {
+/// Resolve the same assembly and bank constraints as the router. This is only
+/// a dimensional estimate. It does not choose a bus or place any part.
+pub(in crate::hdi) fn unplaced(q: &Value) -> Res<Deck> {
+    let old = controller(q)?;
+    require(old["ok"] == true, "E_SIZING controller selection")?;
+    let lib = library()?;
+    let mut failure = String::from("E_MUX missing SPI options");
+    for option in old["options"].as_array().ok_or("E_MUX SPI options")? {
+        match compile(q, &old, option, &lib) {
+            Ok((_, result)) => return compose::source(&result["request"]),
+            Err(e) => failure = e,
+        }
+    }
+    Err(failure)
+}
+
+pub(in crate::hdi) fn run(
+    q: &Value,
+    mut previous: Option<&mut Previous<'_>>,
+    cutoff: Option<Instant>,
+) -> V {
     let deadline = if let Some(common) = q.get("common") {
         Some(
             Instant::now()
@@ -494,6 +523,9 @@ pub(in crate::hdi) fn run(q: &Value, mut previous: Option<&mut Previous<'_>>) ->
     } else {
         None
     };
+    let deadline = deadline
+        .map(|end| cutoff.map_or(end, |limit| limit.min(end)))
+        .or(cutoff);
     let old = controller(q)?;
     if old["ok"] != true {
         return Ok(json!({"ok":false,"status":"controller_selection","variants":[old]}));

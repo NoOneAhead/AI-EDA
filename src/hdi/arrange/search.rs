@@ -1,6 +1,7 @@
 use super::*;
 pub(super) mod groups;
 mod pockets;
+mod repetition;
 
 type Ref = (usize, Option<usize>);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -14,6 +15,7 @@ struct Pose {
     rot: i32,
     face: usize,
     height: i32,
+    wire_exit: Option<i32>,
     body: Shape,
     preferred: Shape,
     pins: Vec<Pin>,
@@ -26,6 +28,7 @@ struct Scene<'a> {
     d: &'a Deck,
     poses: Vec<Vec<Pose>>,
     near: Vec<(Ref, Ref, i32, i32)>,
+    repeated: Vec<Set<repetition::Peer>>,
     wires: Vec<Vec<(usize, Ref, i64)>>,
     pairs: Vec<[[Ref; 2]; 2]>,
     stubs: Vec<Vec<(usize, usize, usize)>>,
@@ -76,6 +79,7 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         rot: r,
         face: if p.bottom { n } else { 1 },
         height,
+        wire_exit: wire_exit(&part),
         body,
         preferred: body,
         pins,
@@ -132,6 +136,8 @@ impl<'a> Scene<'a> {
                 && d.line <= 1000
                 && (0..=1000).contains(&d.gap)
                 && d.rules.heat.values().all(|v| *v <= 100000)
+                && d.rules.row_weight.is_none_or(|w| (1..=100).contains(&w))
+                && d.rules.repeat_weight.is_none_or(|w| (1..=100).contains(&w))
                 && d.rules.attract.len() <= 2048
                 && d.rules.attract.iter().all(|v| v.2 <= 10000)
                 && d.coupled.len() <= 128
@@ -272,6 +278,7 @@ impl<'a> Scene<'a> {
         }
         Ok(Self {
             d,
+            repeated: repetition::match_ports(d, &poses, &nets, &near[..d.rules.near.len()]),
             poses,
             near,
             wires,
@@ -321,6 +328,7 @@ impl<'a> Scene<'a> {
         let p = &d.parts[i];
         let u = &self.poses[i][seat.r];
         let body = u.body.shifted(seat.at);
+        let occupied = access_area(body, u.wire_exit, d.size);
         let gap = d.rules.npth_clearance();
         if !body_inside(d, &p.id, body)
             || d.rules.window.get(&p.id).is_some_and(|&(lo, hi)| {
@@ -357,8 +365,30 @@ impl<'a> Scene<'a> {
                 continue;
             }
             let other = &self.poses[j][z.r];
-            if u.face == other.face && body.touches(other.body.shifted(z.at)) {
+            if u.face == other.face
+                && occupied.touches(access_area(
+                    other.body.shifted(z.at),
+                    other.wire_exit,
+                    d.size,
+                ))
+            {
                 return false;
+            }
+            if d.rules.guard_mounts {
+                let a = mounting_zone(p, body, u.wire_exit, d.size);
+                let b = mounting_zone(
+                    &d.parts[j],
+                    other.body.shifted(z.at),
+                    other.wire_exit,
+                    d.size,
+                );
+                if (a.touches(other.envelope.shifted(z.at))
+                    && other.pins.iter().any(|pin| covers(a, u.face, pin, z.at)))
+                    || (b.touches(u.envelope.shifted(seat.at))
+                        && u.pins.iter().any(|pin| covers(b, other.face, pin, seat.at)))
+                {
+                    return false;
+                }
             }
             if !u
                 .mounts
@@ -541,6 +571,10 @@ impl Scene<'_> {
         let mut anchors = Set::new();
         let mut exact = Set::new();
         exact.extend(self.opposed_shunt(s, i, u));
+        exact.extend(
+            self.repeats(s, i)
+                .filter_map(|(at, angle)| (angle == u.rot).then_some(at)),
+        );
         anchors.insert(mid);
         if let Some(&(lo, hi)) = d.rules.window.get(&p.id)
             && bounded(lo)
@@ -612,6 +646,28 @@ impl Scene<'_> {
             }
         }
         let mut out = exact;
+        if d.rules.row_weight.is_some() && !d.rules.edge.contains_key(&p.id) {
+            // Add only four legal-to-test aligned seats per placed sibling.
+            // These share the original placement counter and legality checks.
+            let gap = self.step.max(200);
+            for (j, slot) in s.iter().enumerate() {
+                let Some(z) = slot else { continue };
+                let other = &self.poses[j][z.r];
+                if u.face == other.face
+                    && u.pins.len() == other.pins.len()
+                    && other.rot % 180 == u.rot % 180
+                {
+                    let a = u.preferred;
+                    let b = other.preferred.shifted(z.at);
+                    out.extend([
+                        Pt(b.lo.0 - a.hi.0 - gap, z.at.1),
+                        Pt(b.hi.0 - a.lo.0 + gap, z.at.1),
+                        Pt(z.at.0, b.lo.1 - a.hi.1 - gap),
+                        Pt(z.at.0, b.hi.1 - a.lo.1 + gap),
+                    ]);
+                }
+            }
+        }
         let step = self.step;
         for pt in anchors {
             let mut xs = Set::from([pt.0]);
@@ -741,6 +797,20 @@ impl Scene<'_> {
         let d = self.d;
         let name = &d.parts[i].id;
         let mut score = i64::from(seat.at.taxicab(center(Pt(0, 0), d.size)));
+        score += self.repeat_cost(s, i, seat, u);
+        let weight = i64::from(d.rules.row_weight.unwrap_or(0));
+        let mut axes = [0, 0];
+        if weight > 0
+            && u.pins.len() > 3
+            && !d.rules.edge.contains_key(name)
+            && let Some(&(lo, hi)) = d.rules.window.get(name)
+        {
+            // Prefer the center of the assigned functional region over an
+            // arbitrary board center, with a larger weight for high fan-out.
+            score +=
+                weight * i64::from(seat.at.taxicab(center(lo, hi))) * u.pins.len().min(24) as i64
+                    / 60;
+        }
         for &(x, y, lo, hi) in &self.near {
             if (x.0 == i || y.0 == i)
                 && let (Some(a), Some(b)) = (self.at(s, x), self.at(s, y))
@@ -763,6 +833,19 @@ impl Scene<'_> {
             }
             let k = &d.parts[j].id;
             let dist = i64::from(seat.at.taxicab(other.at));
+            if weight > 0 && dist <= 12500 {
+                let v = &self.poses[j][other.r];
+                if v.face == u.face && u.pins.len() == v.pins.len() {
+                    // One neighbor per axis. Never trade a hard clearance
+                    // or proximity rule for a row of like packages.
+                    let delta = seat.at.minus(other.at);
+                    let parallel = if v.rot % 180 == u.rot % 180 { 2 } else { 1 };
+                    for (best, off) in axes.iter_mut().zip([delta.0, delta.1]) {
+                        let gain = (800 - i64::from(off).abs()).max(0) * (12500 - dist) * parallel;
+                        *best = (*best).max(gain);
+                    }
+                }
+            }
             if let (Some(&a), Some(&b)) = (d.rules.heat.get(name), d.rules.heat.get(k)) {
                 score += i64::from(a) * i64::from(b) * 1000 / (1000 + dist);
             }
@@ -772,6 +855,7 @@ impl Scene<'_> {
                 }
             }
         }
+        score -= weight * (axes[0] + axes[1]) / 25000;
         for (k, pair) in self.pairs.iter().enumerate() {
             let (Some((a, b)), Some((c, z))) =
                 (self.pair_points(s, pair[0]), self.pair_points(s, pair[1]))

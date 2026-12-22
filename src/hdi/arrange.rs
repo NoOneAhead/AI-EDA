@@ -200,7 +200,64 @@ pub(super) fn drills(d: &Deck, bodies: &[(Shape, usize)]) -> Res<Vec<(Pt, i32)>>
     Ok(holes)
 }
 
+// A side-entry block has a local -Y wire exit. Reserve the full width of
+// the expanded case to the board edge for straight wire entry. This is a
+// placement constraint. It does not prohibit traces under the wires.
+pub(super) fn wire_exit(p: &Part) -> Option<i32> {
+    let source = &p.package.as_ref()?.source;
+    (source.get("termination_sha256").is_some() && source["mating"]["entry"] == "edge")
+        .then_some(p.rot)
+}
+
+pub(super) fn access_area(mut body: Shape, exit: Option<i32>, size: Pt) -> Shape {
+    match exit {
+        Some(0) => body.lo.1 = 0,
+        Some(90) => body.hi.0 = size.0,
+        Some(180) => body.hi.1 = size.1,
+        Some(270) => body.lo.0 = 0,
+        _ => {}
+    }
+    body
+}
+
+// The body courtyard and the solder openings are separate sets. Two
+// packages may pass both pairwise tests while a gull-wing toe is under
+// the neighboring housing. Reserve its actual projection plus tolerance,
+// retaining the separate courtyard rule between bodies.
+pub(super) fn mounting_zone(p: &Part, mut body: Shape, exit: Option<i32>, size: Pt) -> Shape {
+    if let Some(pkg) = &p.package {
+        let c = Pt(pkg.court, pkg.court);
+        body.lo = body.lo.plus(c);
+        body.hi = body.hi.minus(c);
+    }
+    access_area(body, exit, size)
+}
+pub(super) fn covers(zone: Shape, face: usize, pin: &Pin, offset: Pt) -> bool {
+    pin.land.as_ref().is_some_and(|land| {
+        (pin.l == face || land.pth_um.is_some())
+            && zone.touches(land.shape(pin.at.plus(offset), land.mask))
+    })
+}
+
 fn edge_allowed(d: &Deck, p: &Part) -> bool {
+    if let Some(rot) = wire_exit(p) {
+        let side = match rot {
+            0 => "top",
+            90 => "right",
+            180 => "bottom",
+            270 => "left",
+            _ => return false,
+        };
+        if p.bottom
+            || !d
+                .rules
+                .edge
+                .get(&p.id)
+                .is_some_and(|opts| matches!(opts.as_slice(), [(s,_,_)] if s == side))
+        {
+            return false;
+        }
+    }
     d.rules.edge.get(&p.id).is_none_or(|options| {
         options.iter().any(|(side, dist, rot)| {
             p.rot == *rot

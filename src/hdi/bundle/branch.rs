@@ -192,8 +192,12 @@ impl State {
             r["scope"] = self.index["scope"].clone();
         }
         if status != "file" {
+            if self.index.get("sizing_index").is_some() {
+                r["outline_um"] = self.design["board"]["size"].clone();
+            }
             if self.index["engine"] == "mixed_capture" {
                 port_summary(&self.design, &mut r);
+                debug_summary(&self.design, &mut r);
                 if let Some(probe) = self.screen.get("thermal_sensitivity") {
                     r["thermal_sensitivity"] = probe.clone();
                     if probe["status"] == "FAIL" {
@@ -354,6 +358,16 @@ impl Branch {
             "holds",
         ] {
             provenance[k] = full[k].take();
+        }
+        // Pad-to-mux assignments are part of the electrical source.
+        // Physical edits keep them, while a declaration edit rebuilds them.
+        if state.design["port"].get("swd").is_some() {
+            let mux = &full["design"]["mux"];
+            require(mux["selected"].is_array(), "E_SWD missing source mux")?;
+            provenance["debug_mux"] = mux.clone();
+        }
+        if let Some(sizes) = full.get("sizing") {
+            provenance["sizing"] = sizes.clone();
         }
         if let Some(stack) = full.get("stack_search") {
             provenance["stack_search"] = stack.clone();
@@ -574,6 +588,9 @@ impl Branch {
             full["design"] = source;
         } else {
             full["design"] = changed;
+            if let Some(mux) = self.provenance.get("debug_mux") {
+                full["design"]["mux"] = mux.clone();
+            }
         }
         let mut state = State::assemble(&self.req, &full)?;
         if let Some(t) = assessment {

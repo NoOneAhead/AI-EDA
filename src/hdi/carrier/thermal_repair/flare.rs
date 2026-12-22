@@ -221,7 +221,12 @@ pub(super) fn rail_profile(
 ) -> Option<(Run, Value)> {
     let (a, z, layer) = *run.lines.get(index)?;
     let b = world.b;
-    if b.n() != 2 || !(1..=2).contains(&layer) || !unlocked(b, &run.net) || run.probe.is_some() {
+    // A four-layer carrier may widen the component face only. Neither an
+    // internal reference plane nor any off-net segment is an editable rail.
+    if !matches!((b.n(), layer), (2, 1 | 2) | (4, 1))
+        || !unlocked(b, &run.net)
+        || run.probe.is_some()
+    {
         return None;
     }
     let old = Piece {

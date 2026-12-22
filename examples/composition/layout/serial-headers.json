@@ -1,0 +1,132 @@
+{
+  "books": [],
+  "brief": {
+    "instances": [
+      {
+        "bind": {
+          "GND": "GND",
+          "VIN": "V5"
+        },
+        "id": "power",
+        "module": "inlet",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "RX": "TX1",
+          "TX": "RX1"
+        },
+        "id": "link1",
+        "module": "uart",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "IN": "DIR1"
+        },
+        "id": "drive1",
+        "module": "input",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "A": "A1",
+          "B": "B1",
+          "DIR": "DIR1",
+          "GND": "GND",
+          "RX": "RX1",
+          "TX": "TX1",
+          "VCC": "V5"
+        },
+        "id": "phy1",
+        "module": "rs485",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "A": "A1",
+          "B": "B1"
+        },
+        "id": "end1",
+        "module": "termination",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "RX": "TX2",
+          "TX": "RX2"
+        },
+        "id": "link2",
+        "module": "uart",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "GND": "GND",
+          "IN": "DIR2"
+        },
+        "id": "drive2",
+        "module": "input",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "A": "A2",
+          "B": "B2",
+          "DIR": "DIR2",
+          "GND": "GND",
+          "RX": "RX2",
+          "TX": "TX2",
+          "VCC": "V5"
+        },
+        "id": "phy2",
+        "module": "rs485",
+        "requires": "=1.0.0"
+      },
+      {
+        "bind": {
+          "A": "A2",
+          "B": "B2"
+        },
+        "id": "end2",
+        "module": "termination",
+        "requires": "=1.0.0"
+      }
+    ],
+    "layers": 2,
+    "op": "hardware_brief",
+    "size_mm": [
+      62,
+      44
+    ],
+    "stage": "review"
+  },
+  "common": {
+    "ambient_c": [
+      0,
+      45
+    ],
+    "budget": {
+      "logical_cpus": 8,
+      "manual_edits": 0,
+      "rss_mib": 8192,
+      "time_s": 1800
+    },
+    "dc_path_drop_fraction_max": 0.03,
+    "finish": "ENIG",
+    "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+    "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+    "max_temperature_rise_c": 30,
+    "min_finished_via_mm": 0.25,
+    "minimum_trace_gap_mm": [
+      0.15,
+      0.15
+    ],
+    "outline": "rect",
+    "solder_mask": "both"
+  },
+  "op": "hardware_project"
+}

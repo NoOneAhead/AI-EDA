@@ -73,6 +73,76 @@ pub(super) fn posts(b: &Board) -> V {
     Ok(out)
 }
 
+// Mates and crimp contacts are not PCB population. A physical cavity
+// whose logical pin is NC remains in the order, with no loose contact.
+pub(super) fn harness(b: &Board, files: &mut Files) -> Res<()> {
+    let mut csv = String::from(
+        "port,board_mpn,mate_mpn,mate_qty,crimp_mpn,crimp_qty,mated_height_um,pin_order\r\n",
+    );
+    let mut present = false;
+    for part in &b.d.parts {
+        let Some(package) = &part.package else {
+            continue;
+        };
+        let Some(mate) = package
+            .source
+            .get("mating")
+            .filter(|_| package.source.get("termination_sha256").is_some())
+        else {
+            continue;
+        };
+        let loose_header = mate["entry"] == "vertical"
+            && mate["unshrouded"] == true
+            && mate["mate"].is_null()
+            && mate["contact"].is_null()
+            && mate["mated_height_um"].is_null();
+        let plug = if loose_header || (mate["entry"] == "edge" && mate["mate"].is_null()) {
+            ""
+        } else {
+            assembly::text(mate, "mate")?
+        };
+        let plugs = usize::from(!plug.is_empty());
+        let contact = mate["contact"].as_str().unwrap_or("");
+        let height = if loose_header {
+            String::new()
+        } else {
+            parse::<u32>(&mate["mated_height_um"])?.to_string()
+        };
+        let qty = if contact.is_empty() {
+            0
+        } else {
+            part.bind.len()
+        };
+        let mut wires = vec![];
+        for (n, site) in package.sites.iter().enumerate() {
+            require(site.0 == (n + 1).to_string(), "E_LAYOUT cavity order")?;
+            let net = part.bind.get(&site.0).map_or("<NC>", String::as_str);
+            wires.push(format!("{}={net}", site.0));
+        }
+        let refdes = &part.id;
+        let code = &part.mpn;
+        require(
+            [refdes.as_str(), code, plug, contact].into_iter().all(|s| {
+                s.is_empty()
+                    || s.as_bytes()[0].is_ascii_alphanumeric()
+                        && !s.contains([',', '"', '\r', '\n'])
+            }),
+            "E_LAYOUT invalid harness text",
+        )?;
+        writeln!(
+            csv,
+            "{refdes},{code},{plug},{plugs},{contact},{qty},{height},{}\r",
+            wires.join(" ")
+        )
+        .unwrap();
+        present = true;
+    }
+    if present {
+        files.insert("BOM-harness.csv".into(), csv);
+    }
+    Ok(())
+}
+
 pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
     draw(b, files, mating, false)?;
     if b.d.parts.iter().any(|p| p.bottom) {
