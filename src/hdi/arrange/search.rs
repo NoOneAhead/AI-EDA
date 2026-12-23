@@ -20,6 +20,7 @@ struct Pose {
     preferred: Shape,
     pins: Vec<Pin>,
     mounts: Vec<(Pt, i32)>,
+    barrels: Vec<(Pt, i32, i32, String)>,
     envelope: Shape,
     reserve: i32,
 }
@@ -35,6 +36,7 @@ struct Scene<'a> {
     step: i32,
     corridor: i32,
     bridge: i32,
+    hole_gap: i32,
 }
 
 fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
@@ -60,6 +62,16 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         }
         mounts.push((pt, *dia));
     }
+    let mut barrels = vec![];
+    for pin in &pins {
+        let a = pin.land.as_ref().unwrap();
+        if let Some([tool, _, _]) = a.pth_um {
+            barrels.push((pin.at, tool, a.size.0, pin.net.clone()));
+        }
+        for &[x, y, tool, _, dia] in &a.vip_um {
+            barrels.push((pin.at.plus(Pt(x, y)), tool, dia, pin.net.clone()));
+        }
+    }
     let mut envelope = body;
     for pin in &pins {
         let a = pin.land.as_ref().unwrap();
@@ -84,6 +96,7 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         preferred: body,
         pins,
         mounts,
+        barrels,
         envelope,
         reserve: 0,
     })
@@ -287,6 +300,7 @@ impl<'a> Scene<'a> {
             step,
             corridor,
             bridge: process.mask_bridge,
+            hole_gap: process.hole_gap,
         })
     }
 
@@ -400,6 +414,46 @@ impl<'a> Scene<'a> {
                     .all(|&(a, t)| holes_clear(a.plus(z.at), t, u, seat.at, gap))
             {
                 return false;
+            }
+            if (!u.barrels.is_empty() || !other.barrels.is_empty())
+                && u.envelope
+                    .shifted(seat.at)
+                    .too_close(other.envelope.shifted(z.at), 2000.max(self.bridge).max(self.hole_gap))
+            {
+                let clear = |src: &Pose, sat: Pt, dst: &Pose, dat: Pt| -> bool {
+                    for (bp, tool, land, net) in &src.barrels {
+                        let at = bp.plus(sat);
+                        let pad = Shape::circle(at, *land);
+                        let bore = Shape::circle(at, *tool);
+                        for pin in &dst.pins {
+                            let pl = pin.land.as_ref().unwrap();
+                            if pad.too_close(
+                                pin.shape().shifted(dat),
+                                spacing(d, net).max(spacing(d, &pin.net)),
+                            ) || pad.too_close(
+                                pl.shape(pin.at.plus(dat), pl.mask),
+                                self.bridge,
+                            ) {
+                                return false;
+                            }
+                        }
+                        for (obp, otool, oland, onet) in &dst.barrels {
+                            let oat = obp.plus(dat);
+                            if bore.too_close(Shape::circle(oat, *otool), self.hole_gap)
+                                || pad.too_close(
+                                    Shape::circle(oat, *oland),
+                                    spacing(d, net).max(spacing(d, onet)),
+                                )
+                            {
+                                return false;
+                            }
+                        }
+                    }
+                    true
+                };
+                if !clear(u, seat.at, other, z.at) || !clear(other, z.at, u, seat.at) {
+                    return false;
+                }
             }
             // Temporary placement-only allowance around pad envelopes.
             // The router still verifies every clearance on final copper.
@@ -520,6 +574,9 @@ impl Scene<'_> {
         let mut remaining = 0;
         let mut widest = 0;
         for (j, p) in self.d.parts.iter().enumerate() {
+            if p.bottom != self.d.parts[i].bottom {
+                continue;
+            }
             let Some(rows) = choices.get(&p.id).filter(|v| v[0].0 == *edge) else {
                 continue;
             };

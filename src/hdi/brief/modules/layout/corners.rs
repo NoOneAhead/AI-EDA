@@ -84,11 +84,20 @@ impl Row {
             ];
             plan["board"]["rules"]["window"][&item.name] = json!(window);
             plan["placement"]["edge"][&item.name] = json!([[side.edge(), self.setback, rot]]);
+            if self.bank.bottom
+                && let Some(parts) = plan["board"]["parts"].as_array_mut()
+                && let Some(p) = parts.iter_mut().find(|p| p["id"] == item.name)
+            {
+                p["bottom"] = json!(true);
+            }
         }
     }
 }
 
-pub(super) fn place(plan: &mut Value, rows: &[Row], corner_keepout: i32) -> Res<()> {
+fn place_face(plan: &mut Value, rows: &[&Row], corner_keepout: i32) -> Res<()> {
+    if rows.is_empty() {
+        return Ok(());
+    }
     let mut reach = [0; 4];
     for row in rows {
         reach[row.bank.side as usize] =
@@ -136,5 +145,13 @@ pub(super) fn place(plan: &mut Value, rows: &[Row], corner_keepout: i32) -> Res<
     for (row, pos) in rows.iter().zip(solution) {
         row.store(plan, &pos)
     }
+    Ok(())
+}
+
+pub(super) fn place(plan: &mut Value, rows: &[Row], corner_keepout: i32) -> Res<()> {
+    let top: Vec<&Row> = rows.iter().filter(|r| !r.bank.bottom).collect();
+    let bot: Vec<&Row> = rows.iter().filter(|r| r.bank.bottom).collect();
+    place_face(plan, &top, corner_keepout)?;
+    place_face(plan, &bot, corner_keepout)?;
     Ok(())
 }

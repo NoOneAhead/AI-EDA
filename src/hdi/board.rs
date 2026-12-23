@@ -230,8 +230,8 @@ impl Part {
             pkg.source.is_object()
                 && !pkg.sites.is_empty()
                 && pkg.sites.len() <= 4096
-                && between(pkg.body.0)
-                && between(pkg.body.1)
+                && body_dim(pkg.body.0)
+                && body_dim(pkg.body.1)
                 && pkg.body_offset.is_none_or(bounds)
                 && (1..=30000).contains(&pkg.height)
                 && (0..=3000).contains(&pkg.tolerance)

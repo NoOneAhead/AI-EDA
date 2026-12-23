@@ -96,6 +96,9 @@ fn ident(s: &str) -> bool {
 fn between(n: i32) -> bool {
     (2..=30000).contains(&n) && n % 2 == 0
 }
+fn body_dim(n: i32) -> bool {
+    (2..=120000).contains(&n) && n % 2 == 0
+}
 fn library() -> V {
     let p = crate::catalog::root()?.join("hdi");
     let s = fs::read_to_string(p.join("index.json")).map_err(|e| format!("E_HDI_LIB {e}"))?;

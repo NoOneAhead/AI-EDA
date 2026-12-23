@@ -67,6 +67,8 @@ struct Bank {
     reverse: bool,
     #[serde(default)]
     compact: bool,
+    #[serde(default)]
+    bottom: bool,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -158,8 +160,8 @@ fn read_layout(v: &Value) -> Res<Layout> {
         || !layout.power_zones.is_empty()
         || !layout.rail_widths_um.is_empty();
     require(
-        layout.banks.len() <= 4 && (!layout.banks.is_empty() || has_extra),
-        "E_LAYOUT one to four connector banks or explicit mechanical/layer directives",
+        layout.banks.len() <= 8 && (!layout.banks.is_empty() || has_extra),
+        "E_LAYOUT one to eight connector banks (max one top and one bottom per edge) or explicit mechanical/layer directives",
     )?;
     if let Some(mh) = &layout.mounting_holes {
         require(
@@ -208,7 +210,7 @@ fn read_layout(v: &Value) -> Res<Layout> {
     let mut edges = Set::new();
     for row in &layout.banks {
         require(
-            edges.insert(row.side.edge())
+            edges.insert((row.side.edge(), row.bottom))
                 && (1..=24).contains(&row.signals.len())
                 && row.signals.iter().all(|s| Selector::parse(s).is_some())
                 && (300..=20000).contains(&row.gap_um.unwrap_or(2000))
@@ -223,7 +225,7 @@ fn read_layout(v: &Value) -> Res<Layout> {
             && layout
                 .connectors
                 .keys()
-                .all(|net| layout.banks.iter().any(|b| b.signals.contains(net)))
+                .all(|net| layout.banks.iter().any(|b| !b.bottom && b.signals.contains(net)))
             && layout.near_um.len() <= 64
             && layout
                 .near_um
@@ -235,8 +237,8 @@ fn read_layout(v: &Value) -> Res<Layout> {
         let bank = layout
             .banks
             .iter_mut()
-            .find(|b| b.signals.contains(net))
-            .ok_or_else(|| format!("E_LAYOUT no bank for label {net}"))?;
+            .find(|b| !b.bottom && b.signals.contains(net))
+            .ok_or_else(|| format!("E_LAYOUT no top-side bank for label {net}"))?;
         let inset = *bank.inset_um.get_or_insert(1850);
         require(
             inset >= 1750 && cam::ports::valid(tag),
@@ -350,9 +352,11 @@ fn seats(spec: &Value, d: &Deck, row: &Bank, used: &mut Set<String>) -> Res<Vec<
             &format!("E_LAYOUT repeated connector {name}"),
         )?;
         let pkg = part.package.as_ref().ok_or("E_LAYOUT missing body")?;
+        let has_pth = pkg.lands.values().any(|l| l.pth_um.is_some());
         require(
             pkg.body_offset.is_none()
                 && !part.bottom
+                && (!row.bottom || (!has_pth && pkg.source.get("termination_sha256").is_none()))
                 && pkg.body.0 > 0
                 && pkg.body.1 > 0
                 && pkg.body.0 <= 200000
@@ -751,6 +755,16 @@ mod tests {
             invalid["banks"][0][key] = bad;
             assert!(read_layout(&invalid).is_err(), "{key}");
         }
+        let mut dual = json!({"banks":[
+            {"side":"south","signals":["PCIE_A"],"inset_um":600},
+            {"side":"south","signals":["PCIE_B"],"inset_um":600,"bottom":true}
+        ]});
+        let parsed_dual = read_layout(&dual).unwrap();
+        assert_eq!(parsed_dual.banks.len(), 2);
+        assert!(!parsed_dual.banks[0].bottom && parsed_dual.banks[1].bottom);
+        dual["banks"].as_array_mut().unwrap().push(json!({"side":"south","signals":["DUP"],"bottom":true}));
+        assert!(read_layout(&dual).is_err());
+
         let extra = q["banks"][0].clone();
         q["banks"].as_array_mut().unwrap().push(extra);
         assert!(read_layout(&q).is_err());

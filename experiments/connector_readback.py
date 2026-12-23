@@ -391,12 +391,14 @@ def verify(folder, brief, d, index):
             extent(p["package"], 1) for p in packets
         )
         turn = (rotation + 180 * int(row.get("reverse", False))) % 360
-        assert row["side"] not in measured
+        is_bottom = bool(row.get("bottom", False))
+        bank_key = f"{row['side']}_bottom" if is_bottom else row["side"]
+        assert bank_key not in measured
         starts, ends = [], []
         for p in packets:
             key = p["id"]
             along = p["at"][1 - axis]
-            assert p["rot"] == turn and not p["bottom"]
+            assert p["rot"] == turn and bool(p["bottom"]) == is_bottom
             if p["package"]["source"].get("mating", {}).get("entry") == "edge":
                 assert turn == rotation
                 # Check every other top courtyard against the full prism
@@ -435,7 +437,7 @@ def verify(folder, brief, d, index):
         gaps = [a - b for a, b in zip(starts[1:], ends)]
         assert starts[0] >= 1000 and ends[-1] <= b["size"][1 - axis] - 1000
         assert all(x >= row.get("gap_um", 2000) for x in gaps)
-        measured[row["side"]] = dict(
+        measured[bank_key] = dict(
             centers_um=inset, refs=[p["id"] for p in packets], gaps_um=gaps
         )
     from layout_quality import mounting_clearance

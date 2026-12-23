@@ -20,7 +20,7 @@ pub(in crate::hdi) fn catalog() -> V {
     Ok(json!({
         "connector_sha256":hash(&raw),"connectors":choices,
         "brief.layout":{
-          "banks":"[{side:west|east|south|north,signals:[net,...],inset_um?,gap_um?,compact?,reverse?}]. Top view. Order west to east or south to north. One bank per edge. No reverse with edge entry.",
+          "banks":"[{side:west|east|south|north,signals:[net,...],inset_um?,gap_um?,compact?,reverse?,bottom?}]. Top view. Order west to east or south to north. Up to one top and one bottom SMD bank per edge (e.g. dual-sided PCIe/M.2 gold fingers). No reverse with edge entry.",
           "connectors":"optional net to board MPN. Use one distinct net or instance:net per header in banks. Retains numbered pins. Optional connector_sha256 locks the catalog.",
           "near_um":"optional signal to max pair distance for 2..8 pins across devices",
           "row_weight":"optional 1..100 soft alignment preference",

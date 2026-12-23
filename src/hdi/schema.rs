@@ -259,7 +259,7 @@ fn detail(target: &str) -> Option<Value> {
             },
             "optional_fields": {
                 "supply_mv": "[min_mv, max_mv] (REQUIRED if any pin has role=\"power_in\"; max 60000 mV)",
-                "parameters": "object (e.g. {\"value\":\"10mR\"} or {\"type\":\"connector\",\"style\":\"smd_jst|power_pad|tag_connect\"} for SMD/pad external ports)",
+                "parameters": "object (e.g. {\"value\":\"10mR\"} or {\"type\":\"connector\",\"style\":\"smd_jst|power_pad|tag_connect|edge_finger|shielded_io\"} for SMD/pad/edge external ports)",
                 "functions": "map<pin_name, description>"
             },
             "minimal_example": {
@@ -314,7 +314,7 @@ fn detail(target: &str) -> Option<Value> {
             "op": "hardware_brief.layout",
             "notes": "Soft geometric & aesthetic constraints consumed by module_assembly; never relaxes DRC, clearance, or electrical checks.",
             "fields": {
-                "banks": "[{\"side\":\"north|south|east|west\",\"signals\":[\"NET_A\",...],\"gap_um\"?:int,\"inset_um\"?:int,\"reverse\"?:bool,\"compact\"?:bool}]",
+                "banks": "[{\"side\":\"north|south|east|west\",\"signals\":[\"NET_A\",...],\"gap_um\"?:int,\"inset_um\"?:int,\"reverse\"?:bool,\"compact\"?:bool,\"bottom\"?:bool}]",
                 "connectors": "map<signal_net, connector_mpn> (paired with connector_sha256)",
                 "near_um": "map<signal_net, max_distance_um> (for nets with 2..=8 pins)",
                 "row_weight": "integer >=0 (collinear passive/row alignment weight, e.g. 32..64)",
@@ -770,7 +770,8 @@ mod tests {
         assert_eq!(six_layer["ok"], true, "{six_layer}");
         assert_eq!(six_layer["receipt"]["design_spec"]["layers"], 6);
 
-        // 6. 8-layer board with two distinct split power zones on Layer 4 + negative overlap control!
+        // 6. 8-layer board with dual-face south edge fingers (Top L1 + Bottom L8),
+        //    two distinct split power zones on Layer 4 + negative overlap control!
         let eight_req = |overlap: bool| {
             json!({
                 "op": "hardware_project",
@@ -788,6 +789,11 @@ mod tests {
                             "roles": {"1": "source(3.3V)", "2": "ground", "3": "source(1.8V)"}
                         },
                         {
+                            "id": "J1_BOT",
+                            "mpn": jst_gh,
+                            "bind": {"1": "V33", "2": "GND", "3": "VDD_1V8", "4": "SIG_B"}
+                        },
+                        {
                             "id": "r1",
                             "mpn": "CRCW080510K0FKEA",
                             "bind": {"1": "V33", "2": "SIG"}
@@ -795,7 +801,7 @@ mod tests {
                         {
                             "id": "r2",
                             "mpn": "CRCW080510K0FKEA",
-                            "bind": {"1": "VDD_1V8", "2": "SIG"}
+                            "bind": {"1": "VDD_1V8", "2": "SIG_B"}
                         },
                         {
                             "id": "c1",
@@ -813,10 +819,13 @@ mod tests {
                         "auto_bottom": true,
                         "planes": {"2": "GND", "5": "GND", "7": "GND"},
                         "power_zones": [
-                            {"layer": 4, "net": "V33", "rect_mm": [4.0, 4.0, 16.0, 26.0]},
-                            {"layer": 4, "net": "VDD_1V8", "rect_mm": [if overlap { 15.0 } else { 18.0 }, 4.0, 32.0, 26.0]}
+                            {"layer": 4, "net": "V33", "rect_mm": [4.0, 8.0, 16.0, 26.0]},
+                            {"layer": 4, "net": "VDD_1V8", "rect_mm": [if overlap { 15.0 } else { 18.0 }, 8.0, 32.0, 26.0]}
                         ],
-                        "banks": [{"side": "west", "signals": ["V33"], "inset_um": 1850}]
+                        "banks": [
+                            {"side": "south", "signals": ["SIG"], "inset_um": 800, "compact": true},
+                            {"side": "south", "signals": ["SIG_B"], "inset_um": 800, "compact": true, "bottom": true}
+                        ]
                     }
                 },
                 "common": {
@@ -828,17 +837,27 @@ mod tests {
                     "minimum_trace_gap_mm": [0.15, 0.15],
                     "min_finished_via_mm": 0.25,
                     "dc_path_drop_fraction_max": 0.05,
-                    "interface": "8L-split-zones",
+                    "interface": "8L-split-zones-dual-face-edge",
                     "manufacture": "8L-nextpcb-provisional",
                     "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
                 }
             })
         };
-        let eight_ok = query_hdi(&eight_req(false)).unwrap();
+        let eight_out = dir.join("eight-out");
+        let eight_ok = crate::hdi::query(&eight_req(false), Some(&eight_out)).unwrap();
         assert_eq!(eight_ok["ok"], true, "{eight_ok}");
         assert_eq!(eight_ok["receipt"]["design_spec"]["layers"], 8);
         assert!(eight_ok["receipt"]["entries"]["cam/L8.gbr"].is_string());
         assert!(eight_ok["receipt"]["entries"]["assembly-bottom.svg"].is_string());
+        let design: Value =
+            serde_json::from_str(&fs::read_to_string(eight_out.join("design.json")).unwrap())
+                .unwrap();
+        let parts = design["board"]["parts"].as_array().unwrap();
+        let jtop = parts.iter().find(|p| p["id"] == "J1").unwrap();
+        let jbot = parts.iter().find(|p| p["id"] == "J1_BOT").unwrap();
+        assert_eq!(jtop["bottom"], false);
+        assert_eq!(jbot["bottom"], true);
+        assert_eq!(jtop["at"], jbot["at"], "dual-face south edge connectors must align");
 
         let eight_bad = query_hdi(&eight_req(true)).unwrap_err();
         assert!(eight_bad.contains("overlapping split power zones"), "{eight_bad}");

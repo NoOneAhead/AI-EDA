@@ -116,6 +116,9 @@ fn traverse(
     let mut q = BinaryHeap::new();
     let mut seen = Map::new();
     let bottom = b.n();
+    let signal_layers: Vec<usize> = (1..=bottom)
+        .filter(|&k| !b.d.planes.contains_key(&k) && !b.d.zones.iter().any(|z| z.layer == k))
+        .collect();
     for &site in roots {
         q.push(Reverse((0, 0_i32, site)));
         seen.insert(site, (site, 0));
@@ -209,8 +212,12 @@ fn traverse(
             };
             push(p.plus(d), l, metric(Pt(0, 0), d) + bend);
         }
-        if !top && !goals.is_empty() {
-            push(p, if l == 1 { bottom } else { 1 }, step * 12);
+        if !top && !goals.is_empty() && prior.1 == l {
+            for &k in &signal_layers {
+                if k != l {
+                    push(p, k, step * 12);
+                }
+            }
         }
     }
     None

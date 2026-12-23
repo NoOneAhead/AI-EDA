@@ -430,7 +430,7 @@ pub(super) fn measured(q: &Value, meter: &mut SearchBudget, spread: bool) -> Res
     require(
         (50..=3000).contains(&step)
             && (1..=24).contains(&beam)
-            && (1..=2_000_000).contains(&budget)
+            && (1..=5_000_000).contains(&budget)
             && (0..=50000).contains(&corridor),
         "placement limits",
     )?;

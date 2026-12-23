@@ -215,7 +215,7 @@ impl Book {
                     && a.npth_um.iter().all(|&[x, y, d]| {
                         x.abs_diff(0) < 100000 && y.abs_diff(0) < 100000 && between(d)
                     })
-                    && a.body_um.into_iter().all(between)
+                    && a.body_um.into_iter().all(body_dim)
                     && (0..=500).contains(&a.mask())
                     && a.mask_clearance_max_um.is_none_or(|max| a.mask() <= max)
                     && a.valid_composites()

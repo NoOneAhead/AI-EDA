@@ -752,9 +752,9 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
         edges[text(p, "id")?] = analog::edge_options(size, side);
     }
     let layers: usize = parse(&spec["layers"])?;
-    let place_budget = 1_200_000usize.max(a.parts.len() * 25_000);
+    let place_budget = 1_200_000usize.max(a.parts.len() * 45_000).min(5_000_000);
     let net_budget = if layers >= 6 || a.parts.len() > 24 {
-        160_000
+        100_000
     } else {
         30_000
     };
@@ -817,6 +817,20 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
                 let [line, gap]: [i32; 2] = parse(pair)?;
                 q["board"]["line"] = json!(line);
                 q["board"]["gap"] = json!(gap);
+            } else if layers == 8
+                && let Some(req_mm) = spec
+                    .get("common")
+                    .and_then(|c| c.get("minimum_trace_gap_mm"))
+                && let Ok([lw, gw]) = parse::<[f64; 2]>(req_mm)
+                && lw.is_finite()
+                && gw.is_finite()
+            {
+                let snap = |mm: f64| {
+                    let um = (mm * 1000.0).ceil() as i32;
+                    ((um.clamp(100, 150) + 1) / 2) * 2
+                };
+                q["board"]["line"] = json!(snap(lw));
+                q["board"]["gap"] = json!(snap(gw));
             }
         }
         if spec["plane_policy"] == "bypass" {
@@ -950,6 +964,14 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
 
 pub(super) const ROUTE_LIMIT: usize = 350000;
 
+fn route_budget(a: &Assembly, layers: usize) -> usize {
+    if a.parts.len() > 24 || layers >= 6 {
+        ROUTE_LIMIT.max(a.nets.len() * 45_000).min(4_000_000)
+    } else {
+        ROUTE_LIMIT
+    }
+}
+
 fn blocked_row(
     grid: usize,
     width: usize,
@@ -980,15 +1002,10 @@ fn resume(
     let original_positions = positions;
     let mut blocked = None;
     let mut guide = None;
-    let route_budget = if a.parts.len() > 24
-        || plan["board"]["copper"]
-            .as_array()
-            .is_some_and(|c| c.len() >= 6)
-    {
-        ROUTE_LIMIT.max(a.nets.len() * 35_000).min(2_500_000)
-    } else {
-        ROUTE_LIMIT
-    };
+    let layers = plan["board"]["copper"]
+        .as_array()
+        .map_or(4, Vec::len);
+    let route_budget = route_budget(a, layers);
     let mut remaining = route_budget;
     let step: usize = parse(&plan["placement"]["step"])?;
     let beam: usize = parse(&plan["placement"]["beam"])?;
@@ -1132,7 +1149,7 @@ fn resume(
             let mut v = carrier::fanout::budgeted(
                 &b,
                 links,
-                false,
+                layers >= 6,
                 &Set::new(),
                 &[],
                 narrow,
@@ -1485,10 +1502,13 @@ fn complete(
         && answer["board"]["rules"].get("power").is_none()
         && answer["open"].as_array().is_some_and(|v| !v.is_empty())
     {
+        let layers = answer["board"]["copper"]
+            .as_array()
+            .map_or(4, Vec::len);
         route::stitch::finish(
             &mut answer,
             &lib,
-            ROUTE_LIMIT,
+            route_budget(a, layers),
             &mut repair,
             route::stitch::Join::Centre,
         )?;

@@ -329,20 +329,38 @@ function draw(){
    const z=Z(item.layer)+(film&&playing&&high?up*3*(1-anim)**2:0),ht=mm(p.package?.height||850),sel=pick===p.id;
    const id=p.id.split('_').pop(),kind=p.package?.kind||'',head=/^TS[WM]/.test(kind);
    const cstyle=p.package?.source?.connector_style||'';
+   const edgeFinger=cstyle==='edge_finger'||/PCIE.?EDGE|EDGE.?FINGER|M2.?EDGE/i.test(kind);
+   const shieldIo=cstyle==='shielded_io'||/RJ45|USB.?C|HDMI|DP.?CONN|SFP/i.test(kind);
    const smdJst=cstyle==='smd_jst'||/JST.?GH|JST.?SH|PICOBLADE/i.test(kind);
    const pwrPad=cstyle==='power_pad'||/PWR.?PAD|LUG|XT30|XT60/i.test(kind);
    const tagPad=cstyle==='tag_connect'||/TC2030|SWD.?PAD/i.test(kind);
-   const fixed=kind==='Phoenix-PT',green=fixed||kind==='Phoenix-MCV',plug=green||kind==='JST-XH',pass=!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&pins.length===2;
-   const dz=(pwrPad||tagPad?.25:smdJst?1.4:fixed?ht:plug?1.6:head?Math.min(ht,2.5):ht)*up;
+   const bgaIc=!edgeFinger&&!shieldIo&&(pins.length>=100||/BGA|FTG\d+|FBGA/i.test(kind));
+   const fixed=kind==='Phoenix-PT',green=fixed||kind==='Phoenix-MCV',plug=green||kind==='JST-XH',pass=!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&!edgeFinger&&!shieldIo&&pins.length===2;
+   const dz=(edgeFinger?.06:pwrPad||tagPad?.25:smdJst?1.4:fixed?ht:plug?1.6:head?Math.min(ht,2.5):ht)*up;
    const onNet=net&&pins.some(q=>q.net===net);
    const edge=sel||onNet?'#f8ff65':high?'#ff984b':'#849b9b88';
    if(net&&!onNet)ctx.globalAlpha=.36;
-   if(!pass&&!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&pins.length<100)for(const pin of pins){
+   if(edgeFinger){
+    const hull=[];
+    for(const pin of pins)hull.push(...box(pin.x,pin.y,z,pin.sx*.96,pin.sy*.96,up*.09,net&&pin.net===net?'#ffff7d':'#f4cb54','#b88d28',sel||onNet?edge:null));
+    ctx.globalAlpha=1;
+    const xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]);
+    if(xs.length)hits.push({id:p.id,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)});
+    if(sel||($('tags').checked&&(!net||onNet)))labels.push([p.id,...proj(x,y,z+up*.35),sel]);
+    continue;
+   }
+   if(!pass&&!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&!shieldIo&&!bgaIc&&pins.length<100)for(const pin of pins){
     box(pin.x,pin.y,z,pin.sx*.7,pin.sy*.7,up*.18,'#c7d2d3','#879297',null)
    }
-   const face=high?'#bc582d':pwrPad?'#d4a24c':tagPad?'#215c4a':smdJst?'#ebe6d8':plug?(green?'#17785b':'#cabfa6'):pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
-   const hull=box(x,y,z,dx,dy,dz,face,pwrPad?'#9c7129':smdJst?'#bfb8a4':plug?(green?'#106349':'#aa9f86'):pass&&/^C/.test(id)?'#7e5139':'#10191e',edge);
-   if(smdJst){
+   const face=high?'#bc582d':shieldIo?'#aebcc7':bgaIc?'#1c4237':pwrPad?'#d4a24c':tagPad?'#215c4a':smdJst?'#ebe6d8':plug?(green?'#17785b':'#cabfa6'):pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
+   const sideCol=shieldIo?'#6c7c87':bgaIc?'#0f241d':pwrPad?'#9c7129':smdJst?'#bfb8a4':plug?(green?'#106349':'#aa9f86'):pass&&/^C/.test(id)?'#7e5139':'#10191e';
+   const hull=box(x,y,z,dx,dy,dz,face,sideCol,edge);
+   if(bgaIc){
+    hull.push(...box(x,y,z+dz,dx*.72,dy*.72,up*.55,'#2a323a','#141a20',sel||onNet?edge:'#5a697588'));
+    surface(z+dz+up*.55);dot(x-dx*.26,y+dy*.26,.45,'#c7d6dc');reset();
+   }else if(shieldIo){
+    hull.push(...box(x,y,z+dz,dx*.82,dy*.82,up*.18,'#cdd8e0','#7f8f9b',null));
+   }else if(smdJst){
     const wall=.42,inner=pins.map(p=>[p.x,p.y,.28,.28,Math.max(1.2,ht-.7),'#f4d88c','#9e8238']);
     for(const sign of [-1,1]){
      inner.push([x+sign*(dx-wall)/2,y,wall,dy,ht,'#f5f2e6','#c4bda8']);
