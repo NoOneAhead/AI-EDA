@@ -339,6 +339,22 @@ impl Part {
         ))
     }
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PowerZone {
+    pub layer: usize,
+    pub net: String,
+    pub lo: Pt,
+    pub hi: Pt,
+}
+impl PowerZone {
+    pub fn shape(&self) -> Shape {
+        Shape::rect(
+            Pt((self.lo.0 + self.hi.0) / 2, (self.lo.1 + self.hi.1) / 2),
+            Pt(self.hi.0 - self.lo.0, self.hi.1 - self.lo.1),
+        )
+    }
+}
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Deck {
@@ -354,6 +370,8 @@ pub struct Deck {
     pub copper: Vec<i32>,
     pub dielectric: Vec<i32>,
     pub planes: Map<usize, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub zones: Vec<PowerZone>,
     pub ground: String,
     pub parts: Vec<Part>,
     #[serde(default)]
@@ -673,6 +691,7 @@ impl Board {
             d.probes
                 .iter()
                 .chain(d.planes.values())
+                .chain(d.zones.iter().map(|z| &z.net))
                 .all(|k| nets.contains_key(k))
                 && d.pairs.iter().all(|(a, b, x)| {
                     a != b
@@ -683,6 +702,39 @@ impl Board {
                 }),
             "unknown net or pair",
         )?;
+        require(d.zones.len() <= 32, "too many power zones")?;
+        for (i, z) in d.zones.iter().enumerate() {
+            let s = z.shape();
+            let w = z.hi.0 - z.lo.0;
+            let h = z.hi.1 - z.lo.1;
+            require(
+                1 < z.layer
+                    && z.layer < n
+                    && !d.planes.contains_key(&z.layer)
+                    && w >= 600
+                    && h >= 600
+                    && w % 2 == 0
+                    && h % 2 == 0
+                    && s.inside(d.size, d.rules.copper_edge()),
+                "invalid split power zone",
+            )?;
+            for prev in &d.zones[..i] {
+                if prev.layer == z.layer && prev.net != z.net {
+                    let gap = d.gap.max(
+                        d.rules
+                            .clearance
+                            .get(&z.net)
+                            .copied()
+                            .unwrap_or(d.gap)
+                            .max(d.rules.clearance.get(&prev.net).copied().unwrap_or(d.gap)),
+                    );
+                    require(
+                        !s.too_close(prev.shape(), gap),
+                        "overlapping split power zones",
+                    )?;
+                }
+            }
+        }
         let key = hash(&json!([&d, &proc, &pins]).to_string());
         let mut barrels = vec![];
         for (i, p) in pins.iter().enumerate() {
@@ -1014,6 +1066,11 @@ impl<'a> World<'a> {
     }
     pub fn clear(&self, k: &str, s: Shape, l: usize) -> bool {
         self.clear_site(k, s, l, None)
+            && self.b.d.zones.iter().all(|z| {
+                z.layer != l
+                    || z.net == k
+                    || !s.too_close(z.shape(), self.b.spacing(k).max(self.b.spacing(&z.net)))
+            })
     }
     fn clear_site(&self, k: &str, s: Shape, l: usize, pad: Option<usize>) -> bool {
         let d = &self.b.d;
@@ -1124,6 +1181,13 @@ impl<'a> World<'a> {
                         && !b.web_clear(l, plane, k, v, net, z)
                     {
                         return false;
+                    }
+                    for zone in b.d.zones.iter().filter(|zn| zn.layer == l) {
+                        if (zone.shape().touches(t) || zone.shape().touches(m.s))
+                            && !b.web_clear(l, &zone.net, k, v, net, z)
+                        {
+                            return false;
+                        }
                     }
                 }
                 if let Some(a) = window
@@ -1328,6 +1392,7 @@ impl Board {
         let mut u = Union((0..w.marks.len()).collect());
         let mut barrels = Map::new();
         let mut planes = Map::new();
+        let mut zone_marks = Map::new();
         // Clearance uses the larger envelope. A contact in the removed corner
         // cannot establish connectivity. Keep other copper out of the whole
         // corner square, including traces of this same net.
@@ -1364,6 +1429,16 @@ impl Board {
                     require(!w.holes[h].1.nfp.contains(&m.l), "NFP on plane")?;
                     if let Some(j) = planes.insert(m.l, i) {
                         u.join(i, j)
+                    }
+                }
+            }
+            for (zi, zone) in self.d.zones.iter().enumerate() {
+                if zone.layer == m.l && zone.net == m.k && zone.shape().touches(m.s) {
+                    if let Some(h) = m.via {
+                        require(!w.holes[h].1.nfp.contains(&m.l), "NFP on power zone")?;
+                    }
+                    if let Some(j) = zone_marks.insert(zi, i) {
+                        u.join(i, j);
                     }
                 }
             }

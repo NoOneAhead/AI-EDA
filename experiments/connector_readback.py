@@ -265,6 +265,8 @@ def proximity(brief, live):
     pins = {}
     for p in parts:
         for pin, _, _, (x, y), _ in p["package"]["sites"]:
+            if p.get("bottom"):
+                x = -x
             ix, iy = [(x, y), (-y, x), (-x, -y), (y, -x)][p["rot"] // 90]
             pins[p["id"] + "." + pin] = (p["at"][0] + ix, p["at"][1] + iy)
     for net, limit in sorted(brief.get("layout", {}).get("near_um", {}).items()):

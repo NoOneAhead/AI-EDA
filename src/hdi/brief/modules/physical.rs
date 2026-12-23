@@ -81,7 +81,7 @@ pub(super) fn compile(
         ir["holes"].as_array().is_some_and(Vec::is_empty)
             && ir["bom"]
                 .as_object()
-                .is_some_and(|b| (1..=128).contains(&b.len())),
+                .is_some_and(|b| (1..=512).contains(&b.len())),
         "populated module assembly without fixed holes",
     )?;
     validate_debug_ports(&ir)?;
@@ -113,18 +113,22 @@ pub(super) fn compile(
             }
         }
     }
-    let material = if layers == 2 {
-        board::two_layer::selection()?.clone()
-    } else {
-        let (_, entry) = assembly::stock::stocks()?
-            .into_iter()
-            .next()
-            .ok_or("E_PROJECT material")?;
-        assembly::stock::stock(entry)?
+    let material = match layers {
+        2 => board::two_layer::selection()?.clone(),
+        4 => {
+            let (_, entry) = assembly::stock::stocks()?
+                .into_iter()
+                .next()
+                .ok_or("E_PROJECT material")?;
+            assembly::stock::stock(entry)?
+        }
+        6 => assembly::stock::six_layer()?,
+        8 => assembly::stock::eight_layer()?,
+        _ => return Err(format!("E_MODULE_BOARD unsupported layer count {layers}")),
     };
     let mut spec = json!({"op":"module_assembly","size_um":size,"layers":layers,
         "composition":{"instances":instances,"ir":ir},"material":material});
-    if layers == 4 {
+    if layers >= 4 {
         spec["plane_policy"] = json!("bypass");
     }
     Ok((
@@ -747,11 +751,18 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
         // room for fixture access even where route length alone favours a cluster.
         edges[text(p, "id")?] = analog::edge_options(size, side);
     }
+    let layers: usize = parse(&spec["layers"])?;
+    let place_budget = 1_200_000usize.max(a.parts.len() * 25_000);
+    let net_budget = if layers >= 6 || a.parts.len() > 24 {
+        160_000
+    } else {
+        30_000
+    };
     let mut q = json!({"op":"arrange","board":{"size":size,"process":"ML23","grid":100,"line":150,"gap":150,
-        "min_finished_um":250,"ground":"GND","planes":{},"parts":a.parts,"strategy":"center","budget":30000,
+        "min_finished_um":250,"ground":"GND","planes":{},"parts":a.parts,"strategy":"center","budget":net_budget,
         "rules":{"edge_um":400,"probe_opening_um":600,
         "drill_reserve_um":carrier::project::drill::pair_reserve(&spec["material"]["drill_design"])?}},
-        "placement":{"step":300,"budget":1200000,"beam":4,"edge":edges}});
+        "placement":{"step":300,"budget":place_budget,"beam":4,"edge":edges}});
     if links.len() > 1 {
         for (net, pins) in &a.nets {
             if links.iter().any(|(_, lead, _, _)| pins.contains(lead)) {
@@ -765,10 +776,10 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
             .map(|(x, y, r, _)| (x, y, r))
             .collect::<Vec<_>>()
     );
-    if links.len() > 1 && spec["layers"] == 4 && spec.get("plane_policy").is_none() {
+    if links.len() > 1 && layers == 4 && spec.get("plane_policy").is_none() {
         q["board"]["planes"] = json!({"2":"GND"});
     } else if !links.is_empty() && spec["plane_policy"] == "bypass" {
-        // Allocate the internal pair to the return and the rail serving
+        // Allocate the internal planes to the return and the rail serving
         // the most local bypass requirements, then prefer greater fanout.
         let (_, _, _, rail) = a
             .nets
@@ -783,17 +794,30 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
             .filter(|(loads, ..)| *loads > 0)
             .max()
             .ok_or("E_MODULE_POWER missing bypass rail")?;
-        q["board"]["planes"] = json!({"2":"GND","3":rail});
+        q["board"]["planes"] = match layers {
+            6 => json!({"2":"GND","3":rail,"5":"GND"}),
+            8 => json!({"2":"GND","4":rail,"5":"GND","7":"GND"}),
+            _ => json!({"2":"GND","3":rail}),
+        };
     } else if spec["plane_policy"] == "bypass" {
-        q["board"]["planes"] = json!({"2":"GND","3":"GND"});
+        q["board"]["planes"] = match layers {
+            6 => json!({"2":"GND","5":"GND"}),
+            8 => json!({"2":"GND","5":"GND","7":"GND"}),
+            _ => json!({"2":"GND","3":"GND"}),
+        };
     }
-    if spec["layers"] == 2 {
+    if layers == 2 {
         board::two_layer::apply(&mut q, &spec["material"])?;
     } else {
-        if spec["material"].get("line_gap_um").is_some() {
+        if layers == 4 && spec["material"].get("line_gap_um").is_some() {
             assembly::heavy::install(&mut q["board"], &spec["material"])?;
         } else {
             assembly::stock::apply(&mut q["board"], &spec["material"])?;
+            if let Some(pair) = spec["material"].get("line_gap_um") {
+                let [line, gap]: [i32; 2] = parse(pair)?;
+                q["board"]["line"] = json!(line);
+                q["board"]["gap"] = json!(gap);
+            }
         }
         if spec["plane_policy"] == "bypass" {
             q["board"]["rules"]["mask_dam_um"] = json!(100);
@@ -897,7 +921,11 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         part.at = placed.at;
         part.rot = placed.rot;
     }
-    if spec["plane_policy"] == "bypass" && actual.rules.power.is_some() {
+    if spec["plane_policy"] == "bypass"
+        && spec["layers"] == 4
+        && expected.rules.power.is_none()
+        && actual.rules.power.is_some()
+    {
         let bare = Board::compile(expected, &library()?)?;
         expected = carrier::copper_bridge::bridge_deck(&bare)?;
     }
@@ -952,7 +980,16 @@ fn resume(
     let original_positions = positions;
     let mut blocked = None;
     let mut guide = None;
-    let mut remaining = ROUTE_LIMIT;
+    let route_budget = if a.parts.len() > 24
+        || plan["board"]["copper"]
+            .as_array()
+            .is_some_and(|c| c.len() >= 6)
+    {
+        ROUTE_LIMIT.max(a.nets.len() * 35_000).min(2_500_000)
+    } else {
+        ROUTE_LIMIT
+    };
+    let mut remaining = route_budget;
     let step: usize = parse(&plan["placement"]["step"])?;
     let beam: usize = parse(&plan["placement"]["beam"])?;
     let mut best = None;
@@ -1015,6 +1052,15 @@ fn resume(
         }
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
+        if b.d.rules.power.is_some() {
+            let initial = route::execute(
+                &json!({"op":"solve","solver":"power","board_limit":remaining,"detail":true}),
+                b,
+                lib,
+                None,
+            )?;
+            return Ok((initial, log));
+        }
         if signals.is_empty() && (links.is_empty() || (links.len() == 1 && log.is_empty())) {
             // With a mandatory surface path we have two independent routing
             // strategies. Bound the general solver's head start, then allow
@@ -1272,7 +1318,7 @@ fn resume(
         ),
         None => "E_MODULE no placement".to_owned(),
     })?;
-    answer["expanded"] = json!(ROUTE_LIMIT - remaining);
+    answer["expanded"] = json!(route_budget.saturating_sub(remaining));
     Ok((answer, log))
 }
 
@@ -1435,7 +1481,10 @@ fn complete(
 ) -> V {
     let (mut answer, history) = result;
     let mut repair = json!({});
-    if answer["stopped"] != "bypass" && answer["open"].as_array().is_some_and(|v| !v.is_empty()) {
+    if answer["stopped"] != "bypass"
+        && answer["board"]["rules"].get("power").is_none()
+        && answer["open"].as_array().is_some_and(|v| !v.is_empty())
+    {
         route::stitch::finish(
             &mut answer,
             &lib,
@@ -1448,7 +1497,10 @@ fn complete(
     if repair.get("prior_open").is_some() {
         cleanup = json!({"initial":cleanup,"recovery":repair});
     }
-    if s["ok"] == true && (spec["layers"] == 2 || spec["plane_policy"] == "bypass") {
+    if s["ok"] == true
+        && s["board"]["rules"].get("power").is_none()
+        && (spec["layers"] == 2 || (spec["layers"] == 4 && spec["plane_policy"] == "bypass"))
+    {
         let board = Board::compile(parse(&s["board"])?, &lib)?;
         let mut routes: Vec<Run> = parse(&s["routes"])?;
         if !links.is_empty() {

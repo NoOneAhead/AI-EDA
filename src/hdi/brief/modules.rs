@@ -15,7 +15,7 @@ use assembly::{number, text};
 
 fn resolve(instances: &Value) -> V {
     let list = instances.as_array().ok_or("E_MODULE instances")?;
-    require((2..=128).contains(&list.len()), "instance count 2..128")?;
+    require((2..=512).contains(&list.len()), "instance count 2..512")?;
     let mut ids = Set::new();
     let mut parts = vec![];
     let mut definitions = json!({});
@@ -195,9 +195,9 @@ fn parameters(v: &Value) -> V {
 }
 
 fn check_size(size: [u64; 2], layers: usize) -> Res<()> {
-    if !matches!(layers, 2 | 4) || !size.iter().all(|x| (12000..=200000).contains(x)) {
+    if !matches!(layers, 2 | 4 | 6 | 8) || !size.iter().all(|x| (12000..=200000).contains(x)) {
         return Err(format!(
-            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2 or 4 layers and 12000..200000 um per side"
+            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2, 4, 6 or 8 layers and 12000..200000 um per side"
         ));
     }
     Ok(())

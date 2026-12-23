@@ -66,10 +66,53 @@ pub(in crate::hdi) fn adapt(b: &mut Book, d: &Value) -> Res<()> {
         };
         drills.push(hole);
     }
-    let value = json!({"package":d["package"],"origin":"center","functions":functions,
+    let mut value = json!({"package":d["package"],"origin":"center","functions":functions,
         "roles":roles,"source":format!("catalog:{} SHA256 {}",id,text(d,"sha256")?),
         "body_um":[w,h],"height_um":z,"pads_um":pads,"npth_um":[],"pth_um":drills,
         "mask_clearance_min_um":50,"parameters":d["parameters"],"limits":{}});
+    if d["provisional"] == true
+        && let Some(last) = pads.last().and_then(|v| v.as_array())
+        && last.len() == 4
+        && let (Some(0), Some(0), Some(pw), Some(ph)) = (
+            last[0].as_i64(),
+            last[1].as_i64(),
+            last[2].as_i64(),
+            last[3].as_i64(),
+        )
+        && pw >= 1400
+        && ph >= 1400
+        && pw == ph
+    {
+        let (pw, pin) = (pw as i32, pads.len());
+        let ep = if pw >= 3600 {
+            let sq = ((pw * 3 / 10) / 2) * 2;
+            let pitch = ((pw * 45 / 100) / 2) * 2;
+            json!({
+                "pin": pin,
+                "mask_clearance_min_um": 50,
+                "paste_square_um": sq,
+                "paste_pitch_um": pitch,
+                "paste_array": [2, 2],
+                "vip_um": [
+                    [-1000, -1000, 320, 280, 500],
+                    [1000, -1000, 320, 280, 500],
+                    [-1000, 1000, 320, 280, 500],
+                    [1000, 1000, 320, 280, 500]
+                ]
+            })
+        } else {
+            let sq = ((pw * 7 / 10) / 2) * 2;
+            json!({
+                "pin": pin,
+                "mask_clearance_min_um": 50,
+                "paste_square_um": sq,
+                "paste_pitch_um": pw,
+                "paste_array": [1, 1],
+                "vip_um": [[0, 0, 320, 280, 500]]
+            })
+        };
+        value["ep"] = ep;
+    }
     b.parts.insert(id.into(), parse(&value)?);
     Ok(())
 }

@@ -159,10 +159,16 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         let mut mask = Film::new();
         let mut paste = Film::new();
         let plane = d.planes.get(&l);
+        let layer_zones: Vec<_> = d.zones.iter().filter(|z| z.layer == l).collect();
         if plane.is_some() {
             require(x % 2 == 0 && y % 2 == 0, "odd plane")?;
             let twice = 2 * d.rules.copper_edge();
             copper.plot(true, Pt(x - twice, y - twice), Pt(x / 2, y / 2), None)
+        }
+        for z in &layer_zones {
+            let size = Pt(z.hi.0 - z.lo.0, z.hi.1 - z.lo.1);
+            let center = Pt((z.lo.0 + z.hi.0) / 2, (z.lo.1 + z.hi.1) / 2);
+            copper.plot(true, size, center, None);
         }
         for p in b.pins.iter().filter(|p| p.l == l) {
             let a = p.land.as_ref().unwrap();
@@ -210,6 +216,30 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             }
             for &(at, dia) in &b.holes {
                 copper.disc(at, d.rules.npth_antipad(dia))
+            }
+            copper.commands.push_str("%LPD*%\n");
+        } else if !layer_zones.is_empty() {
+            copper.commands.push_str("%LPC*%\n");
+            for z in &layer_zones {
+                let zs = z.shape();
+                for r in runs.iter().filter(|r| r.net != z.net) {
+                    for v in &r.vias {
+                        if v.layers().contains(&l) && zs.touches(Shape::circle(v.at, v.anti)) {
+                            copper.disc(v.at, v.anti);
+                        }
+                    }
+                }
+                for (i, v) in b.fixed_barrels() {
+                    if b.pins[*i].net != z.net && zs.touches(Shape::circle(v.at, v.anti)) {
+                        copper.disc(v.at, v.anti);
+                    }
+                }
+                for &(at, dia) in &b.holes {
+                    let anti = d.rules.npth_antipad(dia);
+                    if zs.touches(Shape::circle(at, anti)) {
+                        copper.disc(at, anti);
+                    }
+                }
             }
             copper.commands.push_str("%LPD*%\n");
         }

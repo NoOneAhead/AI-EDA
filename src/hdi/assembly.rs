@@ -542,6 +542,9 @@ pub(super) fn simplify(s: Value, lib: &Value) -> Res<(Value, Value)> {
         return Ok((s, Value::Null));
     }
     let b = Board::compile(parse(&s["board"])?, lib)?;
+    if b.d.rules.power.is_some() {
+        return Ok((s, Value::Null));
+    }
     let mut routes: Vec<Run> = parse(&s["routes"])?;
     let mut removed = vec![];
     let mut saved = 0;

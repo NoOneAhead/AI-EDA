@@ -105,9 +105,10 @@ function show(n){
  $('mode').textContent=film?'演示 · 按最终板图展开':following?'实时 · 最近 160 帧':f.phase==='file'?'载入的板图':'记录回放';
  $('phase').textContent=phaseName[f.phase]||f.phase;
  $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿')+(f.silk.length?'\n含制造丝印':b.rules?.port_labels?'\n当前帧未载入制造丝印':'');
- const bodyMm2=f.parts.reduce((s,p)=>{const bd=p.package?.body||[0,0];return s+(bd[0]*bd[1])/1e6},0);
- const densityPct=Math.round(1000*bodyMm2/(mm(b.size[0])*mm(b.size[1])))/10;
- $('stats').innerHTML=[['器件',f.parts.length],['占板率',densityPct+'%'],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
+ const topMm2=f.parts.filter(p=>!p.bottom).reduce((s,p)=>{const bd=p.package?.body||[0,0];return s+(bd[0]*bd[1])/1e6},0);
+ const botCount=f.parts.filter(p=>p.bottom).length;
+ const densityPct=Math.round(1000*topMm2/(mm(b.size[0])*mm(b.size[1])))/10;
+ $('stats').innerHTML=[[botCount?'顶/底器件':'器件',botCount?(f.parts.length-botCount)+' / '+botCount:f.parts.length],['占板率',densityPct+'%'],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
  $('diff').textContent=diff.text;
  const th=f.thermal,hasHeat=!!(th&&th.hotspots?.length);
  $('heatRow').hidden=!hasHeat;$('thermalBox').hidden=!hasHeat;
@@ -238,6 +239,15 @@ function draw(){
    }
    ctx.restore();
   }
+  const zPalette=['#49ddbd44','#ff9d4d44','#6bc7ff44','#ec8cbd44','#c59bf244'];
+  (b.zones||[]).forEach((zn,zi)=>{
+   if(zn.layer!==l)return;
+   const [x0,y0]=zn.lo.map(mm),[x1,y1]=zn.hi.map(mm);
+   ctx.fillStyle=net&&net!==zn.net?'#60788522':zPalette[zi%zPalette.length];
+   ctx.fillRect(x0,y0,x1-x0,y1-y0);
+   ctx.strokeStyle=net===zn.net?'#ffff80':'#9adfd4aa';ctx.lineWidth=.18;
+   ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+  });
   for(const r of f.lines)if(r.l===l){
    const active=!net||net===r.net;
    ctx.globalAlpha=(active?1:.12)*(ghost?.5:1);

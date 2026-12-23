@@ -183,7 +183,8 @@ impl Demand {
                 .or(compile_error)
                 .unwrap_or_else(|| "E_SIZING empty domain".into())
         })?;
-        let mut area = 0i64;
+        let mut top_area = 0i64;
+        let mut bot_area = 0i64;
         let mut pins = 0i64;
         let lib = library()?;
         for part in &d.parts {
@@ -191,9 +192,19 @@ impl Demand {
             // Reuse the board compiler's exact projection, including tolerances.
             let (body, sites) = part.map(&lib, layers, true)?;
             let Pt(w, h) = body.hi.minus(body.lo);
-            area += i64::from(w) * i64::from(h);
+            let a = i64::from(w) * i64::from(h);
+            if part.bottom {
+                bot_area += a;
+            } else {
+                top_area += a;
+            }
             pins += sites.len() as i64;
         }
+        let area = if bot_area > 0 {
+            top_area.max(bot_area) + top_area.min(bot_area) / 4
+        } else {
+            top_area
+        };
         let span = modules::layout::span(&plan["spec"], &d)?;
         // Starting density heuristic: legacy mode reserves 2x courtyard + 9 mm2/pin;
         // compact commercial mode targets 1.35x courtyard + 2.5 mm2/pin to eliminate empty space.

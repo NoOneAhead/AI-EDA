@@ -10,9 +10,27 @@ fn eligible(kind: &str) -> bool {
     kind.starts_with("TSW") || kind == "TSM-SV"
 }
 
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+struct MountingHoles {
+    diameter_um: i32,
+    inset_um: Option<i32>,
+    #[serde(default)]
+    positions_um: Vec<[i32; 2]>,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+struct PowerZoneSpec {
+    layer: usize,
+    net: String,
+    rect_mm: [f64; 4],
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layout {
+    #[serde(default)]
     banks: Vec<Bank>,
     #[serde(default)]
     connectors: Map<String, String>,
@@ -25,6 +43,17 @@ struct Layout {
     labels: Map<String, String>,
     #[serde(default)]
     pinout: rules::Pinout,
+    mounting_holes: Option<MountingHoles>,
+    #[serde(default)]
+    bottom_parts: Vec<String>,
+    #[serde(default)]
+    auto_bottom: bool,
+    #[serde(default)]
+    planes: Map<usize, String>,
+    #[serde(default)]
+    power_zones: Vec<PowerZoneSpec>,
+    #[serde(default)]
+    rail_widths_um: Map<String, i32>,
 }
 
 #[derive(Deserialize)]
@@ -122,9 +151,51 @@ fn read_layout(v: &Value) -> Res<Layout> {
         "E_LAYOUT null or invalid layout field",
     )?;
     let mut layout: Layout = parse(v)?;
+    let has_extra = layout.mounting_holes.is_some()
+        || !layout.bottom_parts.is_empty()
+        || layout.auto_bottom
+        || !layout.planes.is_empty()
+        || !layout.power_zones.is_empty()
+        || !layout.rail_widths_um.is_empty();
     require(
-        (1..=4).contains(&layout.banks.len()),
-        "E_LAYOUT one to four connector banks",
+        layout.banks.len() <= 4 && (!layout.banks.is_empty() || has_extra),
+        "E_LAYOUT one to four connector banks or explicit mechanical/layer directives",
+    )?;
+    if let Some(mh) = &layout.mounting_holes {
+        require(
+            (1000..=8000).contains(&mh.diameter_um)
+                && mh.diameter_um % 2 == 0
+                && mh.inset_um.is_none_or(|x| (1500..=25000).contains(&x))
+                && mh.positions_um.len() <= 16
+                && mh
+                    .positions_um
+                    .iter()
+                    .all(|&[x, y]| (1000..=199000).contains(&x) && (1000..=199000).contains(&y)),
+            "E_LAYOUT invalid mounting_holes diameter (even 1000..=8000 um) or coordinates",
+        )?;
+    }
+    require(
+        layout.bottom_parts.len() <= 256
+            && layout.bottom_parts.iter().all(|id| ident(id))
+            && layout.planes.len() <= 6
+            && layout
+                .planes
+                .iter()
+                .all(|(&l, net)| (2..=7).contains(&l) && ident(net))
+            && layout.power_zones.len() <= 32
+            && layout.power_zones.iter().all(|z| {
+                (2..=7).contains(&z.layer)
+                    && ident(&z.net)
+                    && z.rect_mm.iter().all(|x| x.is_finite())
+                    && z.rect_mm[0] < z.rect_mm[2]
+                    && z.rect_mm[1] < z.rect_mm[3]
+            })
+            && layout.rail_widths_um.len() <= 32
+            && layout
+                .rail_widths_um
+                .iter()
+                .all(|(net, &w)| ident(net) && (150..=3000).contains(&w) && w % 2 == 0),
+        "E_LAYOUT invalid bottom_parts, planes, power_zones or rail_widths_um",
     )?;
     require(
         layout.connector_sha256.as_ref().is_none_or(|digest| {
@@ -335,16 +406,32 @@ pub(in crate::hdi) fn span(spec: &Value, d: &Deck) -> Res<[i32; 2]> {
     let Some(v) = spec.get("layout") else {
         return Ok([0; 2]);
     };
-    let mut floor = [0; 2];
+    let parsed = read_layout(v)?;
+    let hole_corner = parsed
+        .mounting_holes
+        .as_ref()
+        .filter(|mh| mh.positions_um.is_empty())
+        .map_or(0, |mh| {
+            let inset = mh
+                .inset_um
+                .unwrap_or(((mh.diameter_um / 2 + 2000 + 99) / 100) * 100);
+            inset + mh.diameter_um / 2 + 600
+        });
+    let mut floor = if hole_corner > 0 {
+        [2 * hole_corner + 4000; 2]
+    } else {
+        [0; 2]
+    };
     let primary = if spec["op"] == "mixed_capture" {
         Some(carrier::compose::primary_window(d)?)
     } else {
         None
     };
-    for row in read_layout(v)?.banks {
+    for row in parsed.banks {
         let axis = usize::from(matches!(row.side, Side::West | Side::East));
         let total = row.side.axes(d.size).0;
-        let mut length = (row.signals.len() as i32 - 1) * row.gap_um.unwrap_or(2000);
+        let mut length =
+            (row.signals.len() as i32 - 1) * row.gap_um.unwrap_or(2000) + 2 * hole_corner;
         let mut all_primary = primary.is_some();
         for signal in &row.signals {
             let p = find(spec, &d.parts, signal)?;
@@ -451,13 +538,150 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
         }
         plan["placement"]["near"] = json!(near);
     }
+    if !layout.planes.is_empty() {
+        let layers = d.copper.len();
+        let mut map = serde_json::Map::new();
+        for (l, net) in &layout.planes {
+            require(
+                *l > 1 && *l < layers,
+                &format!("E_LAYOUT plane layer {l} must be inner layer 2..{}", layers - 1),
+            )?;
+            map.insert(l.to_string(), json!(net));
+        }
+        plan["board"]["planes"] = Value::Object(map);
+    }
+    if !layout.rail_widths_um.is_empty() {
+        let mut paths = Vec::with_capacity(layout.rail_widths_um.len());
+        for (net, w) in &layout.rail_widths_um {
+            let mut terms = vec![];
+            for part in &d.parts {
+                for (pin, bound) in &part.bind {
+                    if bound == net {
+                        terms.push(format!("{}.{pin}", part.id));
+                    }
+                }
+            }
+            terms.sort();
+            require(
+                terms.len() >= 2,
+                &format!("E_LAYOUT rail_widths_um {net} needs at least 2 terminals"),
+            )?;
+            plan["board"]["rules"]["width_um"][net] = json!(w);
+            paths.push(json!({"net": net, "terminals": terms, "vias": 1}));
+        }
+        plan["board"]["rules"]["power"] = json!({"paths": paths, "neck_max_um": 1200});
+    }
+    if !layout.power_zones.is_empty() {
+        let layers = d.copper.len();
+        let mut zones = Vec::with_capacity(layout.power_zones.len());
+        for z in &layout.power_zones {
+            require(
+                z.layer > 1 && z.layer < layers,
+                &format!("E_LAYOUT power_zone layer {} must be inner 2..{}", z.layer, layers - 1),
+            )?;
+            if layout.planes.is_empty()
+                && let Some(planes) = plan["board"]["planes"].as_object_mut()
+            {
+                planes.remove(&z.layer.to_string());
+            }
+            let snap = |mm: f64| -> Res<i32> {
+                let u = units::exact(mm * 1000.0, "power_zone um")? as i32;
+                Ok((u / 2) * 2)
+            };
+            let lo = Pt(snap(z.rect_mm[0])?, snap(z.rect_mm[1])?);
+            let hi = Pt(snap(z.rect_mm[2])?, snap(z.rect_mm[3])?);
+            zones.push(board::PowerZone {
+                layer: z.layer,
+                net: z.net.clone(),
+                lo,
+                hi,
+            });
+        }
+        plan["board"]["zones"] = json!(zones);
+    }
+    let mut corner_keepout = 0i32;
+    if let Some(mh) = &layout.mounting_holes {
+        let dia = mh.diameter_um;
+        let holes: Vec<(Pt, i32)> = if mh.positions_um.is_empty() {
+            let inset = mh
+                .inset_um
+                .unwrap_or(((dia / 2 + 2000 + 99) / 100) * 100);
+            let Pt(w, h) = d.size;
+            require(
+                2 * (inset + dia / 2 + 300) < w && 2 * (inset + dia / 2 + 300) < h,
+                "E_LAYOUT mounting_holes do not fit inside board outline",
+            )?;
+            corner_keepout = inset + dia / 2 + 600;
+            vec![
+                (Pt(inset, inset), dia),
+                (Pt(w - inset, inset), dia),
+                (Pt(inset, h - inset), dia),
+                (Pt(w - inset, h - inset), dia),
+            ]
+        } else {
+            mh.positions_um
+                .iter()
+                .map(|&[x, y]| (Pt(x, y), dia))
+                .collect()
+        };
+        plan["board"]["npth"] = json!(holes);
+    }
     let mut used = Set::new();
     let rows = layout
         .banks
         .into_iter()
         .map(|row| corners::Row::new(spec, &d, row, &mut used))
         .collect::<Res<Vec<_>>>()?;
-    corners::place(plan, &rows)
+    if !rows.is_empty() {
+        corners::place(plan, &rows, corner_keepout)?;
+    }
+    if layout.auto_bottom || !layout.bottom_parts.is_empty() {
+        let explicit: Set<&str> = layout.bottom_parts.iter().map(String::as_str).collect();
+        let bypass_caps: Set<String> = spec["composition"]["instances"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|inst| inst.get("bypass").is_some())
+            .filter_map(|inst| inst["id"].as_str().map(String::from))
+            .collect();
+        let mut matched = Set::new();
+        if let Some(parts) = plan["board"]["parts"].as_array_mut() {
+            for p in parts.iter_mut() {
+                let id = p["id"].as_str().unwrap_or("").to_string();
+                let pkg = &p["package"];
+                let has_pth = pkg["lands"]
+                    .as_object()
+                    .is_some_and(|m| m.values().any(|l| l.get("pth_um").is_some()));
+                let is_conn = pkg["source"]["connector"] == true
+                    || pkg["source"].get("termination_sha256").is_some()
+                    || pkg["kind"].as_str().is_some_and(eligible)
+                    || used.contains(&id);
+                if explicit.contains(id.as_str()) {
+                    require(
+                        !has_pth && !is_conn && !bypass_caps.contains(&id),
+                        &format!("E_LAYOUT bottom_parts {id} must be a non-connector, non-bypass SMD part"),
+                    )?;
+                    p["bottom"] = json!(true);
+                    matched.insert(id);
+                } else if layout.auto_bottom && !has_pth && !is_conn && !bypass_caps.contains(&id) {
+                    let two_pin = pkg["sites"].as_array().is_some_and(|s| s.len() == 2);
+                    let small = pkg["body"].as_array().is_some_and(|b| {
+                        b.len() == 2
+                            && b[0].as_i64().is_some_and(|x| x <= 3500)
+                            && b[1].as_i64().is_some_and(|y| y <= 3500)
+                    });
+                    if two_pin && small {
+                        p["bottom"] = json!(true);
+                    }
+                }
+            }
+        }
+        require(
+            matched.len() == explicit.len(),
+            "E_LAYOUT unknown part id in bottom_parts",
+        )?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

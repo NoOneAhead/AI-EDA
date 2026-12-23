@@ -25,8 +25,10 @@ def body(p):
     package = p["package"]
     x, y = p["at"]
     dx, dy = package.get("body_offset", [0, 0])
+    if p.get("bottom"):
+        dx = -dx
     w, h = package["body"]
-    assert not p["bottom"] and p["rot"] in (0, 90, 180, 270)
+    assert p["rot"] in (0, 90, 180, 270)
     for _ in range(p["rot"] // 90):
         dx, dy = -dy, dx
         w, h = h, w
@@ -39,7 +41,7 @@ def rectangle_gap(a, b):
 
 
 def mounting_clearance(board):
-    """Front-side cases versus every other solder opening, including NC.
+    """Component cases versus every other solder opening on the same face (plus PTH), including NC.
 
     Rectangles use a signed separation on intersection and Euclidean
     clearance when disjoint. Check after body tolerance and, for a side
@@ -47,21 +49,24 @@ def mounting_clearance(board):
     """
     pads = []
     for part in board["parts"]:
-        assert not part["bottom"]
+        face = bool(part.get("bottom"))
         package = part["package"]
         for key, _, _, (u, v), code in package["sites"]:
             land = package["lands"][code]
             dx, dy = land["mask"]
             if dx == 0 or dy == 0:
                 continue
+            if face:
+                u = -u
             for _ in range(part["rot"] // 90):
                 u, v, dx, dy = -v, u, dy, dx
             a, b = part["at"]
-            pads.append((part["id"], key, a + u, b + v, dx / 2, dy / 2, land["rect"]))
+            pads.append((part["id"], key, a + u, b + v, dx / 2, dy / 2, land["rect"], face, bool(land.get("pth_um"))))
     count = 0
     worst = None
     issues = []
     for part in board["parts"]:
+        pface = bool(part.get("bottom"))
         package = part["package"]
         tol = package.get("tolerance", 0)
         x, y, u, v = body(part)
@@ -70,8 +75,8 @@ def mounting_clearance(board):
             edge = {0: 1, 90: 2, 180: 3, 270: 0}[part["rot"]]
             limits[edge] = [0, 0, *board["size"]][edge]
         left, low, right, high = limits
-        for owner, key, a, b, r, s, rect in pads:
-            if owner == part["id"]:
+        for owner, key, a, b, r, s, rect, face, pth in pads:
+            if owner == part["id"] or (face != pface and not pth):
                 continue
             count += 1
             dx, dy = max(left - a, a - right), max(low - b, b - high)
@@ -163,14 +168,17 @@ def normalized_sites(parts):
     """Use projected numbered pads; unassigned pins cannot define a link."""
     for p in parts:
         pins = []
+        bot = bool(p.get("bottom"))
         for key, _, _, (u, v), _ in p["package"]["sites"]:
             if key not in p["bind"]:
                 continue
+            if bot:
+                u = -u
             for _ in range(p["rot"] // 90):
                 u, v = -v, u
             x, y = p["at"]
             pins.append((key, p["bind"][key], ((x + u) / 1000, (y + v) / 1000)))
-        yield p["id"], p["mpn"], pins, "F.Cu"
+        yield p["id"], p["mpn"], pins, ("B.Cu" if bot else "F.Cu")
 
 
 def repeated_near(board):
@@ -218,11 +226,13 @@ def repeated_near(board):
 
 
 def placement(board):
-    assert all(not p["bottom"] and p.get("package") for p in board["parts"])
+    assert all(p.get("package") for p in board["parts"])
     boxes = {p["id"]: body(p) for p in board["parts"]}
+    front_boxes = {p["id"]: boxes[p["id"]] for p in board["parts"] if not p.get("bottom")}
     size = board["size"]
     w, h = size
-    area = mx = my = 0
+    area = back_area = mx = my = 0
+    bottom_count = 0
     centroids = []
     ports = []
     passive = []
@@ -231,6 +241,14 @@ def placement(board):
         x0, y0, x1, y1 = box = boxes[ref]
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
         a = (x1 - x0) * (y1 - y0)
+        if p.get("bottom"):
+            back_area += a
+            bottom_count += 1
+            pkg = p["package"]
+            kind = pkg["kind"]
+            if len(pkg["sites"]) == 2 and re.fullmatch("[CR]?[0-9]{4}", kind):
+                passive.append((x / 1000, y / 1000, p["rot"], "back"))
+            continue
         area += a
         mx += x * a
         my += y * a
@@ -241,7 +259,7 @@ def placement(board):
             depth = min(x, y, w - x, h - y)
             clearance = min(x0, y0, w - x1, h - y1)
             gap = min(
-                (rectangle_gap(box, other) for k, other in boxes.items() if k != ref),
+                (rectangle_gap(box, other) for k, other in front_boxes.items() if k != ref),
                 default=None,
             )
             ports.append(
@@ -272,13 +290,17 @@ def placement(board):
         span = round((max(x) - min(x)) * (max(y) - min(y)) / (w * h) * 100, 2)
     return dict(
         parts=len(boxes),
+        bottom_parts=bottom_count,
+        mounting_holes=len(board.get("npth") or []),
+        power_zones=len(board.get("zones") or []),
         mounting_clearance=mounting_clearance(board),
         board_mm=[w / 1000, h / 1000],
         area_mm2=w * h / 1e6,
         front_body_pct=round(100 * area / (w * h), 2),
-        body_centroid_mm=[round(mx / area / 1000, 3), round(my / area / 1000, 3)],
+        back_body_pct=round(100 * back_area / (w * h), 2),
+        body_centroid_mm=[round(mx / area / 1000, 3), round(my / area / 1000, 3)] if area else [0.0, 0.0],
         nonport_centers_bbox_pct=span,
-        biggest_empty=empty_rectangle(size, boxes.values()),
+        biggest_empty=empty_rectangle(size, front_boxes.values()),
         passives=passive_rows(passive),
         port_count=len(ports),
         centers_within_6mm=sum(0 <= v <= 6 for v in pitch),

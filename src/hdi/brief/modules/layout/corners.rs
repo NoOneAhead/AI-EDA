@@ -88,7 +88,7 @@ impl Row {
     }
 }
 
-pub(super) fn place(plan: &mut Value, rows: &[Row]) -> Res<()> {
+pub(super) fn place(plan: &mut Value, rows: &[Row], corner_keepout: i32) -> Res<()> {
     let mut reach = [0; 4];
     for row in rows {
         reach[row.bank.side as usize] =
@@ -114,7 +114,10 @@ pub(super) fn place(plan: &mut Value, rows: &[Row]) -> Res<()> {
                     0
                 }
             };
-            let Some(pos) = row.positions(reserve(low), reserve(high)) else {
+            let Some(pos) = row.positions(
+                reserve(low).max(corner_keepout),
+                reserve(high).max(corner_keepout),
+            ) else {
                 break;
             };
             for (&x, &preferred) in pos.iter().zip(&row.ideal) {

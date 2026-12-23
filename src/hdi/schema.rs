@@ -113,9 +113,9 @@ fn detail(target: &str) -> Option<Value> {
                 "diagnostic": "object (compact failure diagnostic view)"
             },
             "capability_envelope": {
-                "layers": [2, 4],
+                "layers": [2, 4, 6, 8],
                 "size_mm": [12, 200],
-                "instances": "2..128 total, <=16 modules",
+                "instances": "2..512 total, <=16 modules",
                 "engines": ["module_assembly", "mixed_capture", "analog_capture", "mcu_brief", "can485_design", "usb_uart", "buck_layout", "bga_controller", "ddr_controller", "phase_bridge", "ether_controller"],
                 "outputs": ["receipt.json", "design.json", "source.json", "review.json", "schematic.json", "assembly.svg", "cam/BOM.csv", "cam/placement.csv", "cam/Silk1.gbr", "cam/*.gbr", "cam/manifest.json"]
             },
@@ -151,7 +151,7 @@ fn detail(target: &str) -> Option<Value> {
             "required_fields": {
                 "op": "\"hardware_brief\"",
                 "stage": "\"compile\" | \"review\"",
-                "layers": "2 | 4",
+                "layers": "2 | 4 | 6 | 8",
                 "instances": "array of {id,module,requires,bind,params?,mux?} or {id,mpn,bind,roles?,bypass?,mux?}"
             },
             "optional_fields": {
@@ -165,9 +165,9 @@ fn detail(target: &str) -> Option<Value> {
                 "coupled": "array (coupled differential pairs)"
             },
             "capability_envelope": {
-                "layers": [2, 4],
+                "layers": [2, 4, 6, 8],
                 "size_mm": [12, 200],
-                "leaf_parts": "Accepts both sealed catalog parts and verified workspace provisional cards via AIEDA_PROVISIONAL_DIR"
+                "leaf_parts": "Accepts both sealed catalog parts and verified workspace provisional cards via AIEDA_PROVISIONAL_DIR (up to 512 instances)"
             }
         }),
         "module_catalog" => json!({
@@ -320,7 +320,13 @@ fn detail(target: &str) -> Option<Value> {
                 "row_weight": "integer >=0 (collinear passive/row alignment weight, e.g. 32..64)",
                 "repeat_weight": "integer >=0 (repeated channel alignment weight, e.g. 48..80)",
                 "labels": "map<signal_net, string> silkscreen legend overrides",
-                "pinout": "array of string[] signal-net groups for top silkscreen pinout tables"
+                "pinout": "array of string[] signal-net groups for top silkscreen pinout tables",
+                "mounting_holes": "{\"diameter_um\":1000..=8000 (even),\"inset_um\"?:1500..=25000,\"positions_um\"?:[[x,y],...]} (auto 4 corners when positions_um omitted)",
+                "auto_bottom": "bool (auto-place eligible <=3.5mm 2-pin SMD passives on bottom layer)",
+                "bottom_parts": "string[] explicit non-connector SMD instance IDs to place on bottom layer",
+                "planes": "map<inner_layer, net> explicit full inner plane overrides (e.g. {\"2\":\"GND\",\"5\":\"GND\",\"7\":\"V33\"})",
+                "power_zones": "[{\"layer\":2..7,\"net\":\"V33\",\"rect_mm\":[x0,y0,x1,y1]}] split copper power islands on non-plane inner layers",
+                "rail_widths_um": "map<net, even_um_150_to_3000> custom trace widths for high-current rails"
             },
             "live_catalog_query": {"op": "module_catalog", "layout": true}
         }),
@@ -692,6 +698,150 @@ mod tests {
             area_mm2 <= 500,
             "compact sizing should eliminate bloated board area, got {sz:?} ({area_mm2} mm2)"
         );
+
+        // 5. 6-layer board with 4x M2.5 corner mounting holes + dual-side auto_bottom passives!
+        let six_layer = query_hdi(&json!({
+            "op": "hardware_project",
+            "detail": true,
+            "brief": {
+                "op": "hardware_brief",
+                "stage": "review",
+                "layers": 6,
+                "size_mm": [32, 28],
+                "instances": [
+                    {
+                        "id": "JPWR",
+                        "mpn": pwr_pad,
+                        "bind": {"1": "BUS48", "2": "GND", "3": "PHASE_U"},
+                        "roles": {"1": "source(48V)", "2": "ground"}
+                    },
+                    {
+                        "id": "JCTRL",
+                        "mpn": jst_gh,
+                        "bind": {"1": "GATE_H", "2": "GATE_L", "3": "PHASE_U", "4": "GND"}
+                    },
+                    {
+                        "id": "qh",
+                        "mpn": mpn,
+                        "bind": {"S1": "PHASE_U", "S2": "PHASE_U", "S3": "PHASE_U", "G": "GATE_H", "D": "BUS48"}
+                    },
+                    {
+                        "id": "ql",
+                        "mpn": mpn,
+                        "bind": {"S1": "GND", "S2": "GND", "S3": "GND", "G": "GATE_L", "D": "PHASE_U"}
+                    },
+                    {
+                        "id": "rh",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_H", "2": "PHASE_U"}
+                    },
+                    {
+                        "id": "rl",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_L", "2": "GND"}
+                    }
+                ],
+                "layout": {
+                    "mounting_holes": {"diameter_um": 2700, "inset_um": 3000},
+                    "auto_bottom": true,
+                    "rail_widths_um": {"BUS48": 600, "PHASE_U": 600},
+                    "banks": [
+                        {"side": "west", "signals": ["BUS48"], "inset_um": 2100},
+                        {"side": "east", "signals": ["GATE_H"], "inset_um": 1850}
+                    ],
+                    "labels": {"BUS48": "48V", "GATE_H": "CTRL"}
+                }
+            },
+            "common": {
+                "ambient_c": [0, 45],
+                "outline": "rect",
+                "solder_mask": "both",
+                "finish": "ENIG",
+                "max_temperature_rise_c": 30,
+                "minimum_trace_gap_mm": [0.15, 0.15],
+                "min_finished_via_mm": 0.25,
+                "dc_path_drop_fraction_max": 0.05,
+                "interface": "6L-m25-dual-side",
+                "manufacture": "6L-2oz-provisional",
+                "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+            }
+        }))
+        .unwrap();
+        assert_eq!(six_layer["ok"], true, "{six_layer}");
+        assert_eq!(six_layer["receipt"]["design_spec"]["layers"], 6);
+
+        // 6. 8-layer board with two distinct split power zones on Layer 4 + negative overlap control!
+        let eight_req = |overlap: bool| {
+            json!({
+                "op": "hardware_project",
+                "detail": true,
+                "brief": {
+                    "op": "hardware_brief",
+                    "stage": "review",
+                    "layers": 8,
+                    "size_mm": [36, 30],
+                    "instances": [
+                        {
+                            "id": "J1",
+                            "mpn": jst_gh,
+                            "bind": {"1": "V33", "2": "GND", "3": "VDD_1V8", "4": "SIG"},
+                            "roles": {"1": "source(3.3V)", "2": "ground", "3": "source(1.8V)"}
+                        },
+                        {
+                            "id": "r1",
+                            "mpn": "CRCW080510K0FKEA",
+                            "bind": {"1": "V33", "2": "SIG"}
+                        },
+                        {
+                            "id": "r2",
+                            "mpn": "CRCW080510K0FKEA",
+                            "bind": {"1": "VDD_1V8", "2": "SIG"}
+                        },
+                        {
+                            "id": "c1",
+                            "mpn": "C2012X7R2A104K125AA",
+                            "bind": {"1": "V33", "2": "GND"}
+                        },
+                        {
+                            "id": "c2",
+                            "mpn": "C2012X7R2A104K125AA",
+                            "bind": {"1": "VDD_1V8", "2": "GND"}
+                        }
+                    ],
+                    "layout": {
+                        "mounting_holes": {"diameter_um": 2200, "inset_um": 2600},
+                        "auto_bottom": true,
+                        "planes": {"2": "GND", "5": "GND", "7": "GND"},
+                        "power_zones": [
+                            {"layer": 4, "net": "V33", "rect_mm": [4.0, 4.0, 16.0, 26.0]},
+                            {"layer": 4, "net": "VDD_1V8", "rect_mm": [if overlap { 15.0 } else { 18.0 }, 4.0, 32.0, 26.0]}
+                        ],
+                        "banks": [{"side": "west", "signals": ["V33"], "inset_um": 1850}]
+                    }
+                },
+                "common": {
+                    "ambient_c": [0, 45],
+                    "outline": "rect",
+                    "solder_mask": "both",
+                    "finish": "ENIG",
+                    "max_temperature_rise_c": 30,
+                    "minimum_trace_gap_mm": [0.15, 0.15],
+                    "min_finished_via_mm": 0.25,
+                    "dc_path_drop_fraction_max": 0.05,
+                    "interface": "8L-split-zones",
+                    "manufacture": "8L-nextpcb-provisional",
+                    "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+                }
+            })
+        };
+        let eight_ok = query_hdi(&eight_req(false)).unwrap();
+        assert_eq!(eight_ok["ok"], true, "{eight_ok}");
+        assert_eq!(eight_ok["receipt"]["design_spec"]["layers"], 8);
+        assert!(eight_ok["receipt"]["entries"]["cam/L8.gbr"].is_string());
+        assert!(eight_ok["receipt"]["entries"]["assembly-bottom.svg"].is_string());
+
+        let eight_bad = query_hdi(&eight_req(true)).unwrap_err();
+        assert!(eight_bad.contains("overlapping split power zones"), "{eight_bad}");
     }
 
     fn query_hdi(v: &Value) -> V {

@@ -134,3 +134,43 @@ pub(in crate::hdi) fn stocks() -> Res<Vec<(i32, u64)>> {
     options.sort();
     Ok(options)
 }
+
+pub(in crate::hdi) fn six_layer() -> V {
+    let raw = include_str!("../../../library/laminate/heavy.json");
+    let expected = include_str!("../../../library/laminate/heavy.sha256").trim();
+    let digest = hash(raw);
+    require(digest == expected, "six-layer laminate digest")?;
+    let book: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    let d = book["choices"]
+        .as_array()
+        .and_then(|rows| rows.iter().find(|r| r["entry"] == 29))
+        .ok_or("E_PROJECT missing 6-layer stock entry 29")?
+        .clone();
+    let drill = carrier::project::drill::plan(&d, 15)?;
+    Ok(json!({
+        "laminate": d,
+        "drill_design": drill,
+        "stock_provenance": {"source": book["source"], "scope": book["scope"], "sha256": digest},
+        "line_gap_um": book["screen"]["line_gap_um"]
+    }))
+}
+
+pub(in crate::hdi) fn eight_layer() -> V {
+    let raw = include_str!("../../../library/laminate/eight_layer.json");
+    let expected = include_str!("../../../library/laminate/eight_layer.sha256").trim();
+    let digest = hash(raw);
+    require(digest == expected, "eight-layer laminate digest")?;
+    let book: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    let mut d = book["choices"]
+        .as_array()
+        .and_then(|rows| rows.iter().find(|r| r["entry"] == "8-1.2-1-2313"))
+        .ok_or("E_PROJECT missing 8-layer stock entry 8-1.2-1-2313")?
+        .clone();
+    d["through_um"] = json!([320, 280, 500]);
+    let drill = carrier::project::drill::plan(&d, 15)?;
+    Ok(json!({
+        "laminate": d,
+        "drill_design": drill,
+        "stock_provenance": {"source": book["sources"]["next"]["url"], "scope": book["scope"], "sha256": digest}
+    }))
+}
