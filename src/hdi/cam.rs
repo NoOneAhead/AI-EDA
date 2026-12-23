@@ -150,7 +150,16 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     }
     let mut edge = Film::new();
     let Pt(x, y) = d.size;
-    for v in [Pt(0, 0), Pt(x, 0), d.size, Pt(0, y), Pt(0, 0)].windows(2) {
+    let ring: Vec<Pt> = if d.outline.is_empty() {
+        vec![Pt(0, 0), Pt(x, 0), d.size, Pt(0, y), Pt(0, 0)]
+    } else {
+        let mut pts = d.outline.clone();
+        if pts.last() != pts.first() {
+            pts.push(pts[0]);
+        }
+        pts
+    };
+    for v in ring.windows(2) {
         edge.plot(false, Pt(100, 100), v[0], Some(v[1]))
     }
     files.insert("Outline.gbr".into(), edge.done());
@@ -216,6 +225,18 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             }
             for &(at, dia) in &b.holes {
                 copper.disc(at, d.rules.npth_antipad(dia))
+            }
+            let margin = d.rules.copper_edge();
+            for &(lo, hi) in &d.cutouts {
+                let x0 = (lo.0 - margin).max(0);
+                let y0 = (lo.1 - margin).max(0);
+                let x1 = (hi.0 + margin).min(x);
+                let y1 = (hi.1 + margin).min(y);
+                let w = ((x1 - x0) / 2) * 2;
+                let h = ((y1 - y0) / 2) * 2;
+                if w >= 2 && h >= 2 {
+                    copper.plot(true, Pt(w, h), Pt((x0 + x1) / 2, (y0 + y1) / 2), None);
+                }
             }
             copper.commands.push_str("%LPD*%\n");
         } else if !layer_zones.is_empty() {

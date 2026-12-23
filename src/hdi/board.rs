@@ -372,6 +372,10 @@ pub struct Deck {
     pub planes: Map<usize, String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub zones: Vec<PowerZone>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<Pt>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cutouts: Vec<(Pt, Pt)>,
     pub ground: String,
     pub parts: Vec<Part>,
     #[serde(default)]
@@ -524,7 +528,21 @@ impl Board {
                 && d.size.1 >= 2000
                 && !d.parts.is_empty()
                 && d.parts.len() <= 2000
-                && d.planes.keys().all(|&l| 1 < l && l < n),
+                && d.planes.keys().all(|&l| 1 < l && l < n)
+                && (d.outline.is_empty()
+                    || ((4..=64).contains(&d.outline.len())
+                        && d.outline.iter().all(|p| {
+                            (0..=d.size.0).contains(&p.0) && (0..=d.size.1).contains(&p.1)
+                        })))
+                && d.cutouts.len() <= 32
+                && d.cutouts.iter().all(|&(lo, hi)| {
+                    lo.0 >= 0
+                        && lo.1 >= 0
+                        && hi.0 <= d.size.0
+                        && hi.1 <= d.size.1
+                        && lo.0 < hi.0
+                        && lo.1 < hi.1
+                }),
             "board or planes",
         )?;
         let mut nets: Map<String, Vec<usize>> = Map::new();

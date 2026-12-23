@@ -231,6 +231,19 @@ def placement(board):
     front_boxes = {p["id"]: boxes[p["id"]] for p in board["parts"] if not p.get("bottom")}
     size = board["size"]
     w, h = size
+    poly = board.get("outline") or []
+    board_area = (
+        abs(
+            sum(
+                poly[i][0] * poly[(i + 1) % len(poly)][1]
+                - poly[(i + 1) % len(poly)][0] * poly[i][1]
+                for i in range(len(poly))
+            )
+        )
+        / 2
+        if len(poly) >= 3
+        else w * h
+    )
     area = back_area = mx = my = 0
     bottom_count = 0
     centroids = []
@@ -295,9 +308,9 @@ def placement(board):
         power_zones=len(board.get("zones") or []),
         mounting_clearance=mounting_clearance(board),
         board_mm=[w / 1000, h / 1000],
-        area_mm2=w * h / 1e6,
-        front_body_pct=round(100 * area / (w * h), 2),
-        back_body_pct=round(100 * back_area / (w * h), 2),
+        area_mm2=round(board_area / 1e6, 2),
+        front_body_pct=round(100 * area / board_area, 2),
+        back_body_pct=round(100 * back_area / board_area, 2),
         body_centroid_mm=[round(mx / area / 1000, 3), round(my / area / 1000, 3)] if area else [0.0, 0.0],
         nonport_centers_bbox_pct=span,
         biggest_empty=empty_rectangle(size, front_boxes.values()),
@@ -376,13 +389,23 @@ def fabrication(board, folder):
         through += int(n > 0)
         count += n
     w, h = board["size"]
+    poly = board.get("outline") or []
+    outline_len = (
+        round(
+            sum(dist(poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly)))
+            / 1000,
+            3,
+        )
+        if len(poly) >= 3
+        else 2 * (w + h) / 1000
+    )
     return dict(
         drill_hits=sum(drill.values()),
         tools_um=dict(sorted(drill.items())),
         through_parts=through,
         through_pins=count,
         aspect=round(w / h, 4),
-        outline_length_mm=2 * (w + h) / 1000,
+        outline_length_mm=outline_len,
         panel_models=[panel_count([w, h], s) for s in ([326, 426], [250, 350])],
         quote=None,
         tool_clearance=None,

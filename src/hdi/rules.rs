@@ -541,8 +541,8 @@ impl Board {
             "unknown pair, pitch or width",
         )?;
         let valid = |p: Pt, size: Pt| {
-            between(size.0)
-                && between(size.1)
+            body_dim(size.0)
+                && body_dim(size.1)
                 && p.0 >= 0
                 && p.0 <= d.size.0
                 && p.1 >= 0

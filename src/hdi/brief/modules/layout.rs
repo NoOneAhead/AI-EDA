@@ -27,6 +27,15 @@ struct PowerZoneSpec {
     rect_mm: [f64; 4],
 }
 
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+struct PlacementZoneSpec {
+    rect_mm: [f64; 4],
+    parts: Vec<String>,
+    #[serde(default)]
+    rotations: Vec<i32>,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layout {
@@ -54,6 +63,12 @@ struct Layout {
     power_zones: Vec<PowerZoneSpec>,
     #[serde(default)]
     rail_widths_um: Map<String, i32>,
+    #[serde(default)]
+    zones: Vec<PlacementZoneSpec>,
+    #[serde(default)]
+    cutouts_mm: Vec<[f64; 4]>,
+    #[serde(default)]
+    outline_mm: Vec<[f64; 2]>,
 }
 
 #[derive(Deserialize)]
@@ -158,7 +173,10 @@ fn read_layout(v: &Value) -> Res<Layout> {
         || layout.auto_bottom
         || !layout.planes.is_empty()
         || !layout.power_zones.is_empty()
-        || !layout.rail_widths_um.is_empty();
+        || !layout.rail_widths_um.is_empty()
+        || !layout.zones.is_empty()
+        || !layout.cutouts_mm.is_empty()
+        || !layout.outline_mm.is_empty();
     require(
         layout.banks.len() <= 8 && (!layout.banks.is_empty() || has_extra),
         "E_LAYOUT one to eight connector banks (max one top and one bottom per edge) or explicit mechanical/layer directives",
@@ -196,8 +214,29 @@ fn read_layout(v: &Value) -> Res<Layout> {
             && layout
                 .rail_widths_um
                 .iter()
-                .all(|(net, &w)| ident(net) && (150..=3000).contains(&w) && w % 2 == 0),
-        "E_LAYOUT invalid bottom_parts, planes, power_zones or rail_widths_um",
+                .all(|(net, &w)| ident(net) && (150..=3000).contains(&w) && w % 2 == 0)
+            && layout.zones.len() <= 32
+            && layout.zones.iter().all(|z| {
+                !z.parts.is_empty()
+                    && z.parts.len() <= 128
+                    && z.parts.iter().all(|id| ident(id))
+                    && z.rotations.len() <= 4
+                    && z.rotations.iter().all(|r| matches!(r, 0 | 90 | 180 | 270))
+                    && z.rect_mm.iter().all(|x| x.is_finite())
+                    && z.rect_mm[0] < z.rect_mm[2]
+                    && z.rect_mm[1] < z.rect_mm[3]
+            })
+            && layout.cutouts_mm.len() <= 16
+            && layout.cutouts_mm.iter().all(|r| {
+                r.iter().all(|x| x.is_finite()) && r[0] < r[2] && r[1] < r[3]
+            })
+            && (layout.outline_mm.is_empty()
+                || ((4..=64).contains(&layout.outline_mm.len())
+                    && layout
+                        .outline_mm
+                        .iter()
+                        .all(|p| p[0].is_finite() && p[1].is_finite()))),
+        "E_LAYOUT invalid bottom_parts, planes, power_zones, zones, cutouts, outline or rail_widths_um",
     )?;
     require(
         layout.connector_sha256.as_ref().is_none_or(|digest| {
@@ -629,6 +668,97 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
                 .collect()
         };
         plan["board"]["npth"] = json!(holes);
+    }
+    let snap_even = |mm: f64| -> Res<i32> {
+        require(
+            mm.is_finite() && (0.0..=200.0).contains(&mm),
+            "E_LAYOUT coordinate out of range",
+        )?;
+        let scaled = mm * 1000.0;
+        let rounded = scaled.round();
+        require(
+            (scaled - rounded).abs() <= 1e-4,
+            "E_LAYOUT coordinate must be whole micrometers",
+        )?;
+        Ok(((rounded as i32) / 2) * 2)
+    };
+    if !layout.zones.is_empty() {
+        let known: Set<&str> = d.parts.iter().map(|p| p.id.as_str()).collect();
+        for z in &layout.zones {
+            let lo = Pt(snap_even(z.rect_mm[0])?, snap_even(z.rect_mm[1])?);
+            let hi = Pt(snap_even(z.rect_mm[2])?, snap_even(z.rect_mm[3])?);
+            require(
+                lo.0 >= 0 && lo.1 >= 0 && hi.0 <= d.size.0 && hi.1 <= d.size.1 && lo.0 < hi.0 && lo.1 < hi.1,
+                "E_LAYOUT zone rect outside board outline",
+            )?;
+            for id in &z.parts {
+                require(known.contains(id.as_str()), &format!("E_LAYOUT unknown part {id} in zone"))?;
+                let (wlo, whi) = if let Some(&(elo, ehi)) = d.rules.window.get(id) {
+                    (Pt(elo.0.max(lo.0), elo.1.max(lo.1)), Pt(ehi.0.min(hi.0), ehi.1.min(hi.1)))
+                } else {
+                    (lo, hi)
+                };
+                require(wlo.0 < whi.0 && wlo.1 < whi.1, &format!("E_LAYOUT empty window intersection for {id}"))?;
+                d.rules.window.insert(id.clone(), (wlo, whi));
+                plan["board"]["rules"]["window"][id] = json!([wlo, whi]);
+                if !z.rotations.is_empty() {
+                    plan["board"]["rules"]["rotation"][id] = json!(z.rotations);
+                }
+            }
+        }
+    }
+    if !layout.cutouts_mm.is_empty() {
+        let layers = d.copper.len();
+        let edge_pad = d.rules.copper_edge();
+        let active_planes: Set<usize> = plan["board"]["planes"]
+            .as_object()
+            .into_iter()
+            .flat_map(|m| m.keys().filter_map(|k| k.parse::<usize>().ok()))
+            .collect();
+        let mut cutouts = Vec::with_capacity(layout.cutouts_mm.len());
+        let mut no_body: Vec<(usize, Pt, Pt, i32)> =
+            parse(&plan["board"]["rules"].get("no_body").cloned().unwrap_or(json!([])))?;
+        let mut excl: Vec<(usize, Pt, Pt)> =
+            parse(&plan["board"]["rules"].get("exclusion").cloned().unwrap_or(json!([])))?;
+        for r in &layout.cutouts_mm {
+            let lo = Pt(snap_even(r[0])?, snap_even(r[1])?);
+            let hi = Pt(snap_even(r[2])?, snap_even(r[3])?);
+            require(
+                lo.0 >= 0 && lo.1 >= 0 && hi.0 <= d.size.0 && hi.1 <= d.size.1 && lo.0 < hi.0 && lo.1 < hi.1,
+                "E_LAYOUT cutout outside board outline",
+            )?;
+            cutouts.push((lo, hi));
+            let center = Pt((lo.0 + hi.0) / 2, (lo.1 + hi.1) / 2);
+            let bsize = Pt(((hi.0 - lo.0) / 2) * 2, ((hi.1 - lo.1) / 2) * 2);
+            no_body.push((1, center, bsize, 0));
+            no_body.push((layers, center, bsize, 0));
+            let ex0 = (lo.0 - edge_pad).max(0);
+            let ey0 = (lo.1 - edge_pad).max(0);
+            let ex1 = (hi.0 + edge_pad).min(d.size.0);
+            let ey1 = (hi.1 + edge_pad).min(d.size.1);
+            let ecenter = Pt((ex0 + ex1) / 2, (ey0 + ey1) / 2);
+            let esize = Pt((((ex1 - ex0) / 2) * 2).max(2), (((ey1 - ey0) / 2) * 2).max(2));
+            for l in 1..=layers {
+                if !active_planes.contains(&l) {
+                    excl.push((l, ecenter, esize));
+                }
+            }
+        }
+        plan["board"]["cutouts"] = json!(cutouts);
+        plan["board"]["rules"]["no_body"] = json!(no_body);
+        plan["board"]["rules"]["exclusion"] = json!(excl);
+    }
+    if !layout.outline_mm.is_empty() {
+        let mut pts = Vec::with_capacity(layout.outline_mm.len());
+        for p in &layout.outline_mm {
+            let pt = Pt(snap_even(p[0])?, snap_even(p[1])?);
+            require(
+                (0..=d.size.0).contains(&pt.0) && (0..=d.size.1).contains(&pt.1),
+                "E_LAYOUT outline vertex outside board bounds",
+            )?;
+            pts.push(pt);
+        }
+        plan["board"]["outline"] = json!(pts);
     }
     let mut used = Set::new();
     let rows = layout

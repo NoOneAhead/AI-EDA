@@ -326,7 +326,10 @@ fn detail(target: &str) -> Option<Value> {
                 "bottom_parts": "string[] explicit non-connector SMD instance IDs to place on bottom layer",
                 "planes": "map<inner_layer, net> explicit full inner plane overrides (e.g. {\"2\":\"GND\",\"5\":\"GND\",\"7\":\"V33\"})",
                 "power_zones": "[{\"layer\":2..7,\"net\":\"V33\",\"rect_mm\":[x0,y0,x1,y1]}] split copper power islands on non-plane inner layers",
-                "rail_widths_um": "map<net, even_um_150_to_3000> custom trace widths for high-current rails"
+                "rail_widths_um": "map<net, even_um_150_to_3000> custom trace widths for high-current rails",
+                "zones": "[{\"rect_mm\":[x0,y0,x1,y1],\"parts\":[\"U1\",...],\"rotations\"?:[0|90|180|270]}] functional placement windows & uniform orientations",
+                "cutouts_mm": "[[x0,y0,x1,y1],...] milled board cutouts enforced as dual-face no_body, non-plane copper exclusions, and inner-plane %LPC*% clearances",
+                "outline_mm": "[[x,y],...] closed stepped board outline polygon (4..=64 vertices) plotted to Outline.gbr and assembly SVGs"
             },
             "live_catalog_query": {"op": "module_catalog", "layout": true}
         }),
@@ -815,12 +818,27 @@ mod tests {
                         }
                     ],
                     "layout": {
-                        "mounting_holes": {"diameter_um": 2200, "inset_um": 2600},
+                        "mounting_holes": {
+                            "diameter_um": 2200,
+                            "positions_um": [[3000, 9000], [33000, 9000], [3000, 27000], [33000, 27000]]
+                        },
                         "auto_bottom": true,
                         "planes": {"2": "GND", "5": "GND", "7": "GND"},
                         "power_zones": [
                             {"layer": 4, "net": "V33", "rect_mm": [4.0, 8.0, 16.0, 26.0]},
                             {"layer": 4, "net": "VDD_1V8", "rect_mm": [if overlap { 15.0 } else { 18.0 }, 8.0, 32.0, 26.0]}
+                        ],
+                        "zones": [
+                            {"rect_mm": [10.0, 0.0, 26.0, 10.0], "parts": ["J1", "J1_BOT"]},
+                            {"rect_mm": [6.0, 12.0, 30.0, 26.0], "parts": ["r1", "r2"], "rotations": [0]}
+                        ],
+                        "cutouts_mm": [
+                            [0.0, 0.0, 8.0, 6.0],
+                            [28.0, 0.0, 36.0, 6.0]
+                        ],
+                        "outline_mm": [
+                            [0.0, 6.0], [8.0, 6.0], [8.0, 0.0], [28.0, 0.0],
+                            [28.0, 6.0], [36.0, 6.0], [36.0, 30.0], [0.0, 30.0]
                         ],
                         "banks": [
                             {"side": "south", "signals": ["SIG"], "inset_um": 800, "compact": true},
@@ -858,6 +876,20 @@ mod tests {
         assert_eq!(jtop["bottom"], false);
         assert_eq!(jbot["bottom"], true);
         assert_eq!(jtop["at"], jbot["at"], "dual-face south edge connectors must align");
+        let r1 = parts.iter().find(|p| p["id"] == "r1").unwrap();
+        let r2 = parts.iter().find(|p| p["id"] == "r2").unwrap();
+        assert_eq!(r1["rot"], 0);
+        assert_eq!(r2["rot"], 0);
+        assert!(r1["at"][1].as_i64().unwrap() >= 12000 && r2["at"][1].as_i64().unwrap() >= 12000);
+        assert_eq!(design["board"]["outline"].as_array().unwrap().len(), 8);
+        assert_eq!(design["board"]["cutouts"].as_array().unwrap().len(), 2);
+        let outline_gbr = fs::read_to_string(eight_out.join("cam/Outline.gbr")).unwrap();
+        assert!(outline_gbr.contains("X8000000Y6000000D01*"), "{outline_gbr}");
+        assert!(outline_gbr.contains("X28000000Y0D01*"), "{outline_gbr}");
+        let l2_gbr = fs::read_to_string(eight_out.join("cam/L2.gbr")).unwrap();
+        assert!(l2_gbr.contains("%LPC*%"), "L2 plane must clear cutouts via %LPC*%");
+        let svg = fs::read_to_string(eight_out.join("assembly.svg")).unwrap();
+        assert!(svg.contains("<polygon "), "assembly.svg must render stepped polygon");
 
         let eight_bad = query_hdi(&eight_req(true)).unwrap_err();
         assert!(eight_bad.contains("overlapping split power zones"), "{eight_bad}");

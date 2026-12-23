@@ -165,7 +165,7 @@ impl<'a> Scene<'a> {
                     .iter()
                     .map(|a| (a.1, a.2))
                     .chain(d.rules.exclusion.iter().map(|a| (a.1, a.2)))
-                    .all(|(p, size)| bounded(p) && between(size.0) && between(size.1)),
+                    .all(|(p, size)| bounded(p) && body_dim(size.0) && body_dim(size.1)),
             "placement geometry",
         )?;
         let mut poses = vec![];

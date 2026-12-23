@@ -263,12 +263,28 @@ fn draw(b: &Board, files: &mut Files, mating: &Value, bottom: bool) -> Res<()> {
     }
     let h = height.max((keys.len() as i32) * 1330 + 2700) + 5800;
     let title = if bottom { "BOTTOM" } else { "TOP" };
+    let board_shape = if b.d.outline.is_empty() {
+        format!(r##"<rect width="{width}" height="{height}" fill="#f2f8f7" stroke="#143340" stroke-width="78"/>"##)
+    } else {
+        let pts: String = b
+            .d
+            .outline
+            .iter()
+            .map(|p| {
+                let px = if bottom { width - p.0 } else { p.0 };
+                let py = height - p.1;
+                format!("{px},{py}")
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        format!(r##"<polygon points="{pts}" fill="#f2f8f7" stroke="#143340" stroke-width="78"/>"##)
+    };
     let mut svg = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1600 -4300 {} {h}" font-family="Consolas,monospace">
 <rect x="-1600" y="-4300" width="{}" height="{h}" fill="#ffffff"/>
 <text y="-2450" font-size="1110" fill="#153443">{title} ASSEMBLY / PIN MAP</text>
 <text y="-920" font-size="650" fill="#3d5962">{title} VIEW   +Y UP   CCW     1 PIN ONE     A ANODE     K CATHODE     GND RETURN</text>
-<rect width="{width}" height="{height}" fill="#f2f8f7" stroke="#143340" stroke-width="78"/>
+{board_shape}
 <g transform="translate(0 {height}) scale(1 -1)">{body}</g>{names}"##,
         width + 32100,
         width + 32100

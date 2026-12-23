@@ -8,11 +8,19 @@ pub(in crate::hdi) mod joint;
 fn through(p: &Pin) -> bool {
     p.land.as_ref().is_some_and(|a| a.pth_um.is_some())
 }
-fn tails(p: Pt, z: Pt) -> [Pt; 4] {
+fn tails(p: Pt, z: Pt, bottom: usize, l: usize) -> [Pt; 4] {
     let d = z.minus(p);
     let size = d.0.abs().min(d.1.abs());
     let mid = Pt(size * d.0.signum(), size * d.1.signum());
-    [z.minus(mid), p.plus(mid), Pt(p.0, z.1), Pt(z.0, p.1)]
+    if bottom >= 6 {
+        if l % 2 == 1 {
+            [Pt(z.0, p.1), Pt(p.0, z.1), z.minus(mid), p.plus(mid)]
+        } else {
+            [Pt(p.0, z.1), Pt(z.0, p.1), z.minus(mid), p.plus(mid)]
+        }
+    } else {
+        [z.minus(mid), p.plus(mid), Pt(p.0, z.1), Pt(z.0, p.1)]
+    }
 }
 fn metric(p: Pt, z: Pt) -> i32 {
     let d = z.minus(p);
@@ -134,7 +142,7 @@ fn traverse(
                 if l != face || p.taxicab(at) > step * 10 {
                     continue;
                 }
-                for u in tails(p, at) {
+                for u in tails(p, at, bottom, l) {
                     // A long unpriced tail could cut straight through several
                     // neighboring nets. Keep that shortcut for clear copper.
                     if clear(p, u)
@@ -210,7 +218,21 @@ fn traverse(
             } else {
                 0
             };
-            push(p.plus(d), l, metric(Pt(0, 0), d) + bend);
+            let pref = if bottom >= 6 {
+                let diag = d.0 != 0 && d.1 != 0;
+                if l == 1 || l == bottom {
+                    if diag { step / 6 } else { 0 }
+                } else if l % 2 == 1 {
+                    if d.1 != 0 { step / 5 } else { 0 }
+                } else if d.0 != 0 {
+                    step / 5
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
+            push(p.plus(d), l, metric(Pt(0, 0), d) + bend + pref);
         }
         if !top && !goals.is_empty() && prior.1 == l {
             for &k in &signal_layers {
@@ -270,7 +292,7 @@ impl Router<'_> {
         let k = &a.net;
         let b = self.w.b;
         let entry = self.counts.entry(k.clone()).or_default();
-        for mid in tails(a.at, z.at).into_iter().take(2) {
+        for mid in tails(a.at, z.at, b.n(), 1).into_iter().take(2) {
             require(*entry < b.d.budget && self.remain > 0, "ground bond budget")?;
             *entry += 1;
             self.remain -= 1;
