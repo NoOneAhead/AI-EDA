@@ -25,6 +25,7 @@ mod portfolio;
 mod preview;
 mod revision;
 mod rules;
+mod schema;
 mod session;
 mod sheet;
 mod spread;
@@ -153,6 +154,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         )?;
     }
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "schema" {
+        require(out.is_none(), "read-only schema")?;
+        return schema::query(q);
+    }
     if op == "module_catalog" {
         require(out.is_none(), "read-only module catalog")?;
         return brief::modules::catalog::query(q);

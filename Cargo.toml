@@ -20,3 +20,9 @@ lto = "thin"
 strip = true
 codegen-units = 1
 panic = "abort"
+
+[profile.dev-opt]
+inherits = "dev"
+opt-level = 2
+debug = false
+incremental = true

@@ -226,6 +226,11 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         ] {
             project[k] = d[k].clone();
         }
+        for k in ["library_tier", "provisional_parts"] {
+            if let Some(v) = d.get(k) {
+                project[k] = v.clone();
+            }
+        }
         // Keep the budget and provenance for regenerated connector edges.
         // The ordinary placement has no alternative drawing to certify.
         if brief::modules::physical::fitted(d) {
@@ -463,10 +468,15 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         "power":full["power"],"access":full["access"],"holds":full["holds"],
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
-    if full["design"]["source"]["op"] == "module_assembly"
-        && full["design"]["source"].get("access").is_some()
-    {
-        receipt["test_access"] = brief::modules::access::summary(full);
+    if full["design"]["source"]["op"] == "module_assembly" {
+        if let Some(prov) = live.get("provisional_parts") {
+            receipt["library_tier"] = json!("provisional");
+            receipt["provisional_parts"] = prov.clone();
+            receipt["evidence_gaps"] = live["evidence_gaps"].clone();
+        }
+        if full["design"]["source"].get("access").is_some() {
+            receipt["test_access"] = brief::modules::access::summary(full);
+        }
     }
     if hold {
         receipt["engineering_hold"] = json!({"status":"structure_only","holds":review["holds"],
@@ -927,6 +937,51 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         slot.is_none() || (out.is_none() && q["op"] == "hardware_project"),
         "in-memory project only",
     )?;
+    if q["op"] == "hardware_project" {
+        schema::check_fields(
+            q,
+            "hardware_project",
+            &["op", "brief", "common"],
+            &["op", "brief", "common", "books", "detail", "diagnostic"],
+        )?;
+        schema::check_fields(
+            &q["common"],
+            "hardware_project",
+            &[
+                "ambient_c",
+                "outline",
+                "solder_mask",
+                "finish",
+                "max_temperature_rise_c",
+                "minimum_trace_gap_mm",
+                "min_finished_via_mm",
+                "dc_path_drop_fraction_max",
+                "interface",
+                "manufacture",
+                "budget",
+            ],
+            &[
+                "ambient_c",
+                "outline",
+                "solder_mask",
+                "finish",
+                "max_temperature_rise_c",
+                "minimum_trace_gap_mm",
+                "min_finished_via_mm",
+                "dc_path_drop_fraction_max",
+                "interface",
+                "manufacture",
+                "budget",
+            ],
+        )?;
+    } else if q["op"] == "review_package" {
+        schema::check_fields(
+            q,
+            "review_package",
+            &["op", "brief"],
+            &["op", "brief", "common", "books", "detail", "diagnostic"],
+        )?;
+    }
     let req: Request = parse(q)?;
     if let Some(folder) = out {
         require(!folder.exists(), "new package directory required")?;
@@ -1071,6 +1126,14 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         if full["engine"] == "module_assembly" {
             answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
+            if let Some(prov) = receipt.get("provisional_parts") {
+                answer["library_tier"] = json!("provisional");
+                answer["provisional_parts"] = json!(
+                    prov.as_object()
+                        .map(|m| m.keys().cloned().collect::<Vec<_>>())
+                        .unwrap_or_default()
+                );
+            }
             if let Some(summary) = receipt.get("test_access") {
                 answer["access"] = summary.clone();
             }

@@ -37,10 +37,12 @@ footer{border-top:1px solid #324350;border-bottom:0}#counter{font:13px Consolas,
 <label><input id="tags" type="checkbox" checked>位号</label>
 <label><input id="changes" type="checkbox" checked>高亮变化</label>
 <label><input id="xray" type="checkbox">透视背面走线</label>
+<label id="heatRow" hidden><input id="heat" type="checkbox">热场/热点叠加</label>
 <label>层间距<input id="spread" type="range" min="0" max="10" value="0"></label>
 <label><select id="layer"><option value="0">所有层</option></select></label>
 <select id="net"><option value="">所有网络</option></select></section>
 <section><h2>修订差异</h2><div id="diff">—</div></section>
+<section id="thermalBox" hidden><h2>热分析摘要</h2><div id="thermalInfo" class="muted"></div></section>
 <section id="access" hidden><h2>板上接点</h2><button id="socket" hidden></button> <button id="contact" hidden></button></section>
 <section><h2>器件资料</h2><div id="info" class="muted">点击板上器件</div></section>
 <section class="muted">封装按外形尺寸绘制，未建模的平面铜、机械细节和器件外观不作制造依据。</section></aside></main>
@@ -66,11 +68,11 @@ function normalize(raw){
   const w=(pair&&b.rules?.pair_width_um?.[pair.nets[0]])||b.rules?.width_um?.[r.net]||b.line||150;
   (r.lines||[]).forEach(([a,z,l],i)=>{
    const width=r.width_um?.[i]||w;
-   lines.push({a,z,l,w:width,net:r.net,key:JSON.stringify([r.net,l,width,...[a,z].sort()])});
+   lines.push({a,z,l,w:width,net:r.net,edge:i,key:JSON.stringify([r.net,l,width,...[a,z].sort()])});
   });
   for(const v of r.vias||[])vias.push({...v,net:r.net,key:JSON.stringify([r.net,v.at,v.first,v.last,v.land,v.finished])});
  }
- return {b,parts,lines,vias,silk:raw.silk||[],probes:raw.probes||[],debug:raw.debug,phase:raw.phase||'file',rev:raw.revision||raw.key||'',time:raw.time};
+ return {b,parts,lines,vias,silk:raw.silk||[],probes:raw.probes||[],debug:raw.debug,thermal:raw.thermal||null,phase:raw.phase||'file',rev:raw.revision||raw.key||'',time:raw.time};
 }
 function stats(f,old){
  const prev=new Map((old?.parts||[]).map(p=>[p.id,p])),ids=new Set(f.parts.map(p=>p.id));
@@ -105,6 +107,17 @@ function show(n){
  $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿')+(f.silk.length?'\n含制造丝印':b.rules?.port_labels?'\n当前帧未载入制造丝印':'');
  $('stats').innerHTML=[['器件',f.parts.length],['布线网络',new Set([...f.lines,...f.vias].map(x=>x.net)).size],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
  $('diff').textContent=diff.text;
+ const th=f.thermal,hasHeat=!!(th&&th.hotspots?.length);
+ $('heatRow').hidden=!hasHeat;$('thermalBox').hidden=!hasHeat;
+ if(hasHeat){
+  const peak=th.hotspots[0];
+  const lines=['最差网格  +'+peak.rise_k+' K ('+peak.temp_c+'°C @ '+peak.pitch_um+' µm)'];
+  if(th.nominal_k!=null)lines.push('标称温升  +'+th.nominal_k+' K / 限值 '+th.limit_k+' K');
+  if(th.initial_rise_k!=null)lines.push('热修复前  +'+th.initial_rise_k+' K → 已采纳');
+  lines.push('热点坐标  '+peak.at.map(mm).join(', ')+' mm · L'+peak.layer);
+  lines.push(th.mesh_qualified?'网格已认证':'未实测 · 非认证热签核');
+  $('thermalInfo').textContent=lines.join('\n');
+ }else $('heat').checked=false;
  list('layer',b.copper.map((v,i)=>[i+1,'L'+(i+1)+' · '+v+' µm '+(b.planes?.[i+1]||'')]));
  list('net',[...new Set([...f.lines,...f.vias].map(p=>p.net))].sort().map(n=>[n,n]));
  detail(); redraw();
@@ -168,8 +181,8 @@ function draw(){
  function dot(x,y,r,color){
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
  }
- const hot=$('changes').checked;
- const assembled=!layer&&!space&&!net&&!$('xray').checked&&!$('changes').checked&&!$('tags').checked;
+ const hot=$('changes').checked,showHeat=$('heat').checked&&!!f.thermal?.hotspots?.length;
+ const assembled=!layer&&!space&&!net&&!$('xray').checked&&!$('changes').checked&&!$('tags').checked&&!showHeat;
  const parts=f.parts.map(p=>{
   const a=p.rot*Math.PI/180,body=p.package?.body||[1200,900],side=p.bottom?-1:1;
   const [ax,ay]=p.at.map(mm),[dx,dy]=(p.rot%180?[body[1],body[0]]:body).map(mm);
@@ -229,8 +242,9 @@ function draw(){
    const a=r.a.map(mm),b=r.z.map(mm),width=mm(r.w);
    if(film&&playing&&diff.wire.has(r.key))for(let i=0;i<2;i++)b[i]=a[i]+anim*(b[i]-a[i]);
    if(assembled){segment(a,b,'#28725f',width);continue}
+   const widened=showHeat&&f.thermal.widened?.[r.net]?.includes(r.edge);
    segment(a,b,'#062d2b',width+.08);
-   segment(a,b,hot&&diff.wire.has(r.key)?'#ff9349':net===r.net?'#ffff80':colors[(l-1)%colors.length],width);
+   segment(a,b,widened?'#ff5252':hot&&diff.wire.has(r.key)?'#ff9349':net===r.net?'#ffff80':colors[(l-1)%colors.length],width);
   }
   for(const v of f.vias)if(l>=(v.first||1)&&l<=(v.last||L)){
    const [x,y]=v.at.map(mm);ctx.globalAlpha=net&&v.net!==net?.2:1;
@@ -253,6 +267,21 @@ function draw(){
     else dot(x,y,first ? .3 : .09,'#fffceb');
    }
   }
+  if(showHeat){
+   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+   for(const hs of f.thermal.hotspots){
+    if(hs.layer!==l)continue;
+    const [hx,hy]=hs.at.map(mm),ratio=Math.min(1.25,Math.max(.35,hs.rise_k/(f.thermal.limit_k||30)));
+    const rad=Math.max(6,Math.min(w,h)*.24*ratio);
+    const g=ctx.createRadialGradient(hx,hy,.3,hx,hy,rad);
+    g.addColorStop(0,'rgba(255,60,40,0.68)');
+    g.addColorStop(.38,'rgba(255,148,40,0.42)');
+    g.addColorStop(.72,'rgba(255,215,70,0.18)');
+    g.addColorStop(1,'rgba(255,215,70,0)');
+    ctx.fillStyle=g;ctx.fillRect(hx-rad,hy-rad,rad*2,rad*2);
+   }
+   ctx.restore();
+  }
   reset();
  }
  if(space&&!layer)for(const v of f.vias){
@@ -268,6 +297,17 @@ function draw(){
    const [a,b]=proj(x,y,z),move=b>H*.42?-24:24;
    segment([a,b+Math.sign(move)*4],[a,b+move],'#fbdb87',1);
    labels.push([probe.net,a,b+move,!!net]);
+  }
+ }
+ if(showHeat){
+  for(const hs of f.thermal.hotspots){
+   if(layer&&layer!==hs.layer)continue;
+   const [hx,hy]=hs.at.map(mm),hz=Z(hs.layer);
+   const [sx,sy]=proj(hx,hy,hz);
+   dot(sx,sy,4.5,'#ff3b30');dot(sx,sy,2,'#fff3c4');
+   const move=sy>H*.45?-28:28;
+   segment([sx,sy+Math.sign(move)*5],[sx,sy+move],'#ff7a59',1.2);
+   labels.push([hs.temp_c+'°C (+'+hs.rise_k+'K @'+hs.pitch_um+'µm)',sx,sy+move,true]);
   }
  }
  if($('parts').checked){
@@ -438,7 +478,7 @@ $('timeline').oninput=e=>{pause();show(+e.target.value)};
 function orient(yaw,pitch){angle=yaw;tilt=pitch;zoom=1;pan=[0,0];redraw()}
 function seeAssembly(){
  pause();show(records.length-1);
- for(const id of ['changes','tags','xray'])$(id).checked=false;
+ for(const id of ['changes','tags','xray','heat'])$(id).checked=false;
  $('parts').checked=true;$('layer').value='0';$('spread').value=0;$('net').value='';
  pick='';detail();orient(-.19,.67);
 }
@@ -457,7 +497,7 @@ $('assembly').onclick=()=>{if(records.length)seeAssembly()};
 $('top').onclick=()=>orient(0,0);$('back').onclick=()=>orient(0,Math.PI);$('iso').onclick=()=>orient(-.33,.85);
 $('reset').onclick=()=>orient(angle,tilt);
 $('explode').onclick=()=>{$('spread').value=+$('spread').value?0:5;$('layer').value='0';orient(-.33,.96)};
-for(const id of ['spread','layer','net','tags','parts','changes','xray'])$(id).oninput=redraw;
+for(const id of ['spread','layer','net','tags','parts','changes','xray','heat'])$(id).oninput=redraw;
 let drag=null;
 cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointerdown=e=>{

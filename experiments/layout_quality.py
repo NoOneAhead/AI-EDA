@@ -461,16 +461,68 @@ def visible_gap(board, checked_layout):
     )
 
 
+def aesthetics(board, place, routing, checked_layout=None):
+    """Descriptive alignment & layout regularity metrics compatible with StylePrior/1."""
+    ports = place["ports"]
+    edge_ratio = (
+        round(sum(0 <= p["body_inset_mm"] <= 3.5 for p in ports) / len(ports), 3)
+        if ports
+        else None
+    )
+    passives = place["passives"]
+    collinear = (
+        round(passives["aligned"] / passives["total"], 3)
+        if passives["total"]
+        else None
+    )
+    segs = routing["segments"]
+    axis_ratio = round(routing["axis"] / segs, 3) if segs else None
+    rots = Counter(p["rot"] % 180 for p in board["parts"])
+    dominant_axis = (
+        round(max(rots.values()) / len(board["parts"]), 3)
+        if board["parts"]
+        else None
+    )
+    silk = (checked_layout or {}).get("silk")
+    silk_pad_overlaps = None
+    silk_edge_overlaps = None
+    silk_clearance_um = None
+    if isinstance(silk, dict):
+        if isinstance(silk.get("clearance_um"), (int, float)):
+            silk_clearance_um = round(float(silk["clearance_um"]), 1)
+            if silk_clearance_um > 0:
+                silk_pad_overlaps = 0
+                silk_edge_overlaps = 0
+        if "pad_overlaps" in silk:
+            silk_pad_overlaps = silk["pad_overlaps"]
+        if "edge_overlaps" in silk:
+            silk_edge_overlaps = silk["edge_overlaps"]
+    return dict(
+        aesthetic_only=True,
+        edge_connector_ratio=edge_ratio,
+        collinear_passive_ratio=collinear,
+        bus_routing_axis_ratio=axis_ratio,
+        dominant_part_axis_ratio=dominant_axis,
+        silk_clearance_um=silk_clearance_um,
+        silk_pad_overlaps=silk_pad_overlaps,
+        silk_edge_overlaps=silk_edge_overlaps,
+        scope="Descriptive alignment & readability metrics for style comparison; never a DRC, electrical, or thermal pass.",
+    )
+
+
 def measure(folder, checked_layout=None):
     receipt = checked(folder)
     d = load(folder / "design.json")
     source = load(folder / "source.json")
+    place = placement(d["board"])
+    routing = copper(d["routes"])
     out = dict(
         revision=receipt["revision"],
-        nominal_board_um=d["laminate"]["nominal_board_um"],
+        nominal_board_um=d["laminate"].get("nominal_board_um")
+        or sum(d["board"]["copper"]) + sum(d["board"]["dielectric"]),
         copper_um=d["board"]["copper"],
-        placement=placement(d["board"]),
-        routing=copper(d["routes"]),
+        placement=place,
+        routing=routing,
         thermal=None,
         fabrication=fabrication(d["board"], folder),
     )
@@ -492,6 +544,7 @@ def measure(folder, checked_layout=None):
         out["reading_space"] = visible_gap(d["board"], checked_layout)
         if checked_layout.get("silk"):
             out["sightlines"] = sightlines(d["board"], folder, checked_layout["silk"])
+    out["aesthetics"] = aesthetics(d["board"], place, routing, checked_layout)
     s = source.get("thermal_sensitivity")
     if s:
         out["thermal"] = dict(

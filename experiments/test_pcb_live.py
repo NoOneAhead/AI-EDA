@@ -38,6 +38,75 @@ class Preview(unittest.TestCase):
                 r"\u003c/script>", (root / "replay.html").read_text(encoding="utf8")
             )
 
+    def test_thermal_overlay_verifies_receipt_and_revision(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            design = {
+                "key": "rev_abc",
+                "board": {"size": [40000, 30000], "copper": [35, 35], "dielectric": [1500], "parts": [], "rules": {}},
+                "routes": [],
+            }
+            source = {
+                "thermal_sensitivity": {
+                    "after_access": "rev_abc",
+                    "status": "screened",
+                    "limit_k": 30.0,
+                    "nominal_k": 24.5,
+                    "mesh_qualified": False,
+                    "rows": [
+                        {
+                            "pitch_um": 300,
+                            "max_rise_k": 26.8,
+                            "ok": True,
+                            "hotspot": [[20000, 15000], 1, 71.8],
+                        }
+                    ],
+                },
+                "thermal_search": {
+                    "adopted": True,
+                    "initial_max_rise_k": 35.2,
+                    "trials": [
+                        {
+                            "after_access": "rev_abc",
+                            "widths": [{"net": "VIN", "edge": 0, "from_um": 250, "to_um": 700}],
+                        }
+                    ],
+                },
+            }
+            d_bytes = json.dumps(design).encode()
+            s_bytes = json.dumps(source).encode()
+            (root / "design.json").write_bytes(d_bytes)
+            (root / "source.json").write_bytes(s_bytes)
+            receipt = {
+                "entries": {
+                    "design.json": hashlib.sha256(d_bytes).hexdigest(),
+                    "source.json": hashlib.sha256(s_bytes).hexdigest(),
+                }
+            }
+            (root / "receipt.json").write_text(json.dumps(receipt), encoding="utf8")
+
+            pts = pcb_live.service_points(root / "design.json")
+            self.assertIn("thermal", pts)
+            self.assertEqual(pts["thermal"]["hotspots"][0]["temp_c"], 71.8)
+            self.assertEqual(pts["thermal"]["widened"], {"VIN": [0]})
+            self.assertFalse(pts["thermal"]["mesh_qualified"])
+
+            # Stale thermal revision must not be attached.
+            stale = dict(source)
+            stale["thermal_sensitivity"] = dict(source["thermal_sensitivity"], after_access="other_rev")
+            sb = json.dumps(stale).encode()
+            (root / "source.json").write_bytes(sb)
+            receipt["entries"]["source.json"] = hashlib.sha256(sb).hexdigest()
+            (root / "receipt.json").write_text(json.dumps(receipt), encoding="utf8")
+            self.assertNotIn("thermal", pcb_live.service_points(root / "design.json"))
+
+            # Tampered source.json without updated receipt must raise.
+            (root / "source.json").write_bytes(b"{}")
+            with self.assertRaises(ValueError):
+                pcb_live.service_points(root / "design.json")
+
 
 def run_observer(exe, design, root):
     env = dict(os.environ, AIEDA_PREVIEW_DIR=str(root.resolve()))

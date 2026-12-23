@@ -161,16 +161,80 @@ def module_swd(design):
     return found[0] if len(found) == 1 else None
 
 
+def thermal_overlay(design, d, entries):
+    """Extract real computed thermal hotspots and widened traces from verified source.json."""
+    src_path = design.with_name("source.json")
+    expected = entries.get("source.json")
+    if not expected or not src_path.is_file():
+        return None
+    raw = src_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("Preview receipt mismatch for source.json")
+    source = json.loads(raw)
+    sens = source.get("thermal_sensitivity")
+    if not isinstance(sens, dict) or sens.get("after_access") != d.get("key"):
+        return None
+    hotspots = []
+    for row in sens.get("rows") or []:
+        hs = row.get("hotspot")
+        if (
+            isinstance(hs, list)
+            and len(hs) == 3
+            and isinstance(hs[0], list)
+            and len(hs[0]) == 2
+            and all(isinstance(v, (int, float)) for v in hs[0])
+            and isinstance(hs[1], int)
+            and isinstance(hs[2], (int, float))
+            and isinstance(row.get("max_rise_k"), (int, float))
+            and isinstance(row.get("pitch_um"), int)
+        ):
+            hotspots.append(
+                {
+                    "at": [int(hs[0][0]), int(hs[0][1])],
+                    "layer": hs[1],
+                    "temp_c": round(float(hs[2]), 2),
+                    "rise_k": round(float(row["max_rise_k"]), 2),
+                    "pitch_um": row["pitch_um"],
+                    "ok": bool(row.get("ok")),
+                }
+            )
+    if not hotspots:
+        return None
+    out = {
+        "status": sens.get("status"),
+        "limit_k": round(float(sens["limit_k"]), 2)
+        if isinstance(sens.get("limit_k"), (int, float))
+        else None,
+        "nominal_k": round(float(sens["nominal_k"]), 2)
+        if isinstance(sens.get("nominal_k"), (int, float))
+        else None,
+        "mesh_qualified": bool(sens.get("mesh_qualified", False)),
+        "hotspots": sorted(hotspots, key=lambda h: -h["rise_k"]),
+    }
+    search = source.get("thermal_search")
+    if isinstance(search, dict) and search.get("adopted") is True:
+        trials = search.get("trials") or []
+        last = trials[-1] if trials and isinstance(trials[-1], dict) else {}
+        if last.get("after_access") == d.get("key"):
+            widened = {}
+            for item in last.get("widths") or []:
+                if isinstance(item, dict) and isinstance(item.get("net"), str) and isinstance(item.get("edge"), int):
+                    widened.setdefault(item["net"], []).append(item["edge"])
+            if widened:
+                out["widened"] = widened
+            if isinstance(search.get("initial_max_rise_k"), (int, float)):
+                out["initial_rise_k"] = round(float(search["initial_max_rise_k"]), 2)
+    return out
+
+
 def service_points(design):
     """Load a compact view from the same immutable design as the artwork."""
     index = design.with_name("receipt.json")
     if design.name != "design.json" or not index.is_file():
         return {}
+    entries = json.loads(index.read_bytes())["entries"]
     raw = design.read_bytes()
-    if (
-        hashlib.sha256(raw).hexdigest()
-        != json.loads(index.read_bytes())["entries"]["design.json"]
-    ):
+    if hashlib.sha256(raw).hexdigest() != entries["design.json"]:
         raise ValueError("Preview receipt mismatch for design.json")
     d = json.loads(raw)
     points = [
@@ -197,6 +261,9 @@ def service_points(design):
         voltage = (d["source"].get("digital") or {}).get("rail_v")
         if voltage is not None:
             result["debug"]["voltage"] = voltage
+    thermal = thermal_overlay(design, d, entries)
+    if thermal:
+        result["thermal"] = thermal
     return result
 
 

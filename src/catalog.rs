@@ -22,6 +22,12 @@ pub struct Device {
     pub raw: Value,
     pub digest: String,
     pub indexed: bool,
+    pub provisional: bool,
+}
+fn provisional_root() -> Option<PathBuf> {
+    env::var_os("AIEDA_PROVISIONAL_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
 }
 pub(crate) fn root() -> Res<PathBuf> {
     if let Some(p) = env::var_os("AIEDA_LIBRARY") {
@@ -81,6 +87,7 @@ fn path(mpn: &str) -> Res<PathBuf> {
 pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     let mut file = path(mpn)?;
     let mut projection = None;
+    let mut provisional = false;
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
         let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
         let system = root()?.join("system/devices").join(format!("{mpn}.json"));
@@ -96,8 +103,22 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
                 projection = Some(s);
                 file
             } else {
-                crate::knowledge::projection(mpn, "devices")
-                    .map_err(|e| format!("E_DEVICE {mpn} {e}"))?
+                match crate::knowledge::projection(mpn, "devices") {
+                    Ok(p) => p,
+                    Err(k_err) => {
+                        if let Some(pdir) = provisional_root() {
+                            let cand = pdir.join(format!("{mpn}.json"));
+                            if cand.is_file() {
+                                provisional = true;
+                                cand
+                            } else {
+                                return Err(format!("E_DEVICE {mpn} {k_err}"));
+                            }
+                        } else {
+                            return Err(format!("E_DEVICE {mpn} {k_err}"));
+                        }
+                    }
+                }
             }
         };
     }
@@ -112,8 +133,21 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     };
     let hash = crate::fab::hash(&data);
     let sum = file.with_extension("sha256");
-    if !seal && !projected && fs::read_to_string(&sum).map_err(err)?.trim() != hash {
-        return Err(format!("E_DIGEST device {mpn} changed, review and reseal"));
+    if !seal && !projected {
+        let expected = fs::read_to_string(&sum).map_err(|e| {
+            if provisional {
+                format!("E_DIGEST provisional device {mpn} requires matching .sha256 sidecar ({e})")
+            } else {
+                err(e)
+            }
+        })?;
+        if expected.trim() != hash {
+            return Err(if provisional {
+                format!("E_DIGEST provisional device {mpn} digest mismatch, reseal .sha256")
+            } else {
+                format!("E_DIGEST device {mpn} changed, review and reseal")
+            });
+        }
     }
     let raw: Value = serde_json::from_str(&data).map_err(|e| format!("E_DEVICE {mpn} {e}"))?;
     if raw["format"] != 1
@@ -127,6 +161,31 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         return Err(format!(
             "E_DEVICE format, source or identity mismatch {mpn}"
         ));
+    }
+    if provisional {
+        if raw["provisional"] != true {
+            return Err(format!(
+                "E_DEVICE provisional card {mpn} must set \"provisional\": true"
+            ));
+        }
+        let body = raw["body_um"]
+            .as_array()
+            .filter(|a| a.len() == 2)
+            .ok_or_else(|| format!("E_DEVICE provisional card {mpn} requires body_um [w,h]"))?;
+        for dim in body {
+            let v = uint(dim, 100_000)?;
+            if v < 200 {
+                return Err(format!(
+                    "E_DEVICE provisional card {mpn} body_um must be 200..=100000"
+                ));
+            }
+        }
+        let h = uint(&raw["height_um"], 50_000)?;
+        if h < 100 {
+            return Err(format!(
+                "E_DEVICE provisional card {mpn} height_um must be 100..=50000"
+            ));
+        }
     }
     field(&raw, "manufacturer")?;
     field(&raw, "revision")?;
@@ -238,6 +297,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         raw,
         digest: hash,
         indexed: projected,
+        provisional,
     }))
 }
 pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {
@@ -260,5 +320,9 @@ pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {
     answer["mpn"] = json!(mpn);
     answer["revision"] = d.raw["revision"].clone();
     answer["sha256"] = json!(d.digest);
+    if d.provisional {
+        answer["provisional"] = json!(true);
+        answer["library_tier"] = json!("provisional");
+    }
     Ok(answer)
 }

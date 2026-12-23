@@ -1,0 +1,573 @@
+//! Machine-readable schema self-discovery and multi-field input diagnostics for AI callers.
+//! Read-only metadata only; never relaxes electrical, thermal, DRC, or seal checks.
+use super::*;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    #[serde(default)]
+    target: Option<String>,
+}
+
+/// Validate required and allowed top-level object keys in one pass, returning every
+/// missing and unexpected field together instead of stopping at the first serde error.
+pub(in crate::hdi) fn check_fields(
+    q: &Value,
+    target: &str,
+    required: &[&str],
+    allowed: &[&str],
+) -> Res<()> {
+    let obj = q
+        .as_object()
+        .ok_or_else(|| format!("E_HDI_INPUT {target}: expected JSON object"))?;
+    let missing: Vec<&str> = required
+        .iter()
+        .copied()
+        .filter(|k| obj.get(*k).is_none_or(Value::is_null))
+        .collect();
+    let unknown: Vec<&str> = obj
+        .keys()
+        .map(String::as_str)
+        .filter(|k| !allowed.contains(k))
+        .collect();
+    if missing.is_empty() && unknown.is_empty() {
+        return Ok(());
+    }
+    let mut parts = vec![];
+    if !missing.is_empty() {
+        parts.push(format!("missing required fields [{}]", missing.join(", ")));
+    }
+    if !unknown.is_empty() {
+        parts.push(format!("unknown fields [{}]", unknown.join(", ")));
+    }
+    Err(format!(
+        "E_HDI_INPUT {target}: {}; inspect contract with {{\"op\":\"schema\",\"target\":\"{target}\"}}",
+        parts.join("; ")
+    ))
+}
+
+const TARGETS: &[(&str, &str)] = &[
+    (
+        "hardware_project",
+        "One-shot autonomous placement, routing, schematic, assembly SVG, and CAM package",
+    ),
+    (
+        "hardware_brief",
+        "Declarative hardware intent (instances, layers, size_mm/sizing, layout, electrical, access)",
+    ),
+    (
+        "module_catalog",
+        "Discover sealed module versions, discrete parts, layout banks, and mixed_capture stock grids",
+    ),
+    (
+        "phase_bridge",
+        "Offline 6-layer 3-phase inverter reference screen (15..32V, <=6A RMS, 6x 3.3V PWM)",
+    ),
+    (
+        "provisional_device",
+        "Workspace-scoped external device card overlay (AIEDA_PROVISIONAL_DIR + .sha256, taints receipt)",
+    ),
+    (
+        "review_open",
+        "Open an existing hardware_project package into an interactive review session",
+    ),
+    (
+        "review_move",
+        "Apply preview/commit atomic changes to an opened review package",
+    ),
+    (
+        "project_read",
+        "Read selected parts, nets, or artifact summaries from the latest in-memory hardware_project",
+    ),
+    (
+        "layout",
+        "Board-edge connector banks, mating hardware, labels, and alignment weights for hardware_brief.layout",
+    ),
+];
+
+fn detail(target: &str) -> Option<Value> {
+    let body = match target {
+        "hardware_project" => json!({
+            "op": "hardware_project",
+            "required_fields": {
+                "op": "\"hardware_project\"",
+                "brief": "object (hardware_brief with stage=\"review\")",
+                "common": {
+                    "ambient_c": "[min_c, max_c]",
+                    "outline": "\"rect\"",
+                    "solder_mask": "\"both\"",
+                    "finish": "\"ENIG\"",
+                    "max_temperature_rise_c": "number > 0",
+                    "minimum_trace_gap_mm": "[line_mm, gap_mm]",
+                    "min_finished_via_mm": "number > 0",
+                    "dc_path_drop_fraction_max": "number in (0, 1)",
+                    "interface": "nonempty string",
+                    "manufacture": "nonempty string",
+                    "budget": {"time_s": ">0", "rss_mib": ">0", "logical_cpus": ">0", "manual_edits": 0}
+                }
+            },
+            "optional_fields": {
+                "books": "string[] (<=16)",
+                "detail": "bool (default false; keep false for concise receipts)",
+                "diagnostic": "object (compact failure diagnostic view)"
+            },
+            "capability_envelope": {
+                "layers": [2, 4],
+                "size_mm": [12, 200],
+                "instances": "2..128 total, <=16 modules",
+                "engines": ["module_assembly", "mixed_capture", "analog_capture", "mcu_brief", "can485_design", "usb_uart", "buck_layout", "bga_controller", "ddr_controller", "phase_bridge", "ether_controller"],
+                "outputs": ["receipt.json", "design.json", "source.json", "review.json", "schematic.json", "assembly.svg", "cam/BOM.csv", "cam/placement.csv", "cam/Silk1.gbr", "cam/*.gbr", "cam/manifest.json"]
+            },
+            "minimal_example": {
+                "op": "hardware_project",
+                "brief": {
+                    "op": "hardware_brief",
+                    "stage": "review",
+                    "layers": 2,
+                    "sizing": {"min_mm": [30, 20], "max_mm": [60, 40], "trials": 3},
+                    "instances": [
+                        {"id": "j1", "mpn": "TSW-104-07-G-S", "bind": {"1": "VCC", "2": "GND", "3": "SIG_A", "4": "SIG_B"}, "roles": {"1": "source(3.3V)", "2": "ground"}},
+                        {"id": "r1", "mpn": "CRCW08053K40FKEA", "bind": {"1": "SIG_A", "2": "SIG_B"}}
+                    ]
+                },
+                "common": {
+                    "ambient_c": [0, 45],
+                    "outline": "rect",
+                    "solder_mask": "both",
+                    "finish": "ENIG",
+                    "max_temperature_rise_c": 30,
+                    "minimum_trace_gap_mm": [0.15, 0.15],
+                    "min_finished_via_mm": 0.25,
+                    "dc_path_drop_fraction_max": 0.05,
+                    "interface": "header",
+                    "manufacture": "standard-2L",
+                    "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+                }
+            }
+        }),
+        "hardware_brief" => json!({
+            "op": "hardware_brief",
+            "required_fields": {
+                "op": "\"hardware_brief\"",
+                "stage": "\"compile\" | \"review\"",
+                "layers": "2 | 4",
+                "instances": "array of {id,module,requires,bind,params?,mux?} or {id,mpn,bind,roles?,bypass?,mux?}"
+            },
+            "optional_fields": {
+                "size_mm": "[width_mm, height_mm] in 12..=200 (omit to enable automatic sizing)",
+                "sizing": "{\"min_mm\"?:[w,h],\"max_mm\"?:[w,h],\"trials\"?:1..8} (only when size_mm omitted)",
+                "copper_um": "number[] matching layers (e.g. [70, 70, 70, 70] for 4L 2oz)",
+                "laminate_entry": "integer catalog laminate entry",
+                "layout": "object (see target=\"layout\" or module_catalog layout:true)",
+                "electrical": "object (signal/rail_load_ma screens for module_assembly)",
+                "access": "object (test-probe / fixture access requirements)",
+                "coupled": "array (coupled differential pairs)"
+            },
+            "capability_envelope": {
+                "layers": [2, 4],
+                "size_mm": [12, 200],
+                "leaf_parts": "Accepts both sealed catalog parts and verified workspace provisional cards via AIEDA_PROVISIONAL_DIR"
+            }
+        }),
+        "module_catalog" => json!({
+            "op": "module_catalog",
+            "required_fields": {"op": "\"module_catalog\""},
+            "optional_fields": {
+                "modules": "map<module_id, semver_req> (<=8)",
+                "parts": "string[] of MPNs (<=8, includes provisional cards when AIEDA_PROVISIONAL_DIR is set)",
+                "process": "array of {layers,size_mm,copper_um?,laminate_entry?} (<=8)",
+                "layout": "bool",
+                "guide": "bool"
+            },
+            "minimal_example": {"op": "module_catalog", "parts": ["CRCW08053K40FKEA"], "layout": true}
+        }),
+        "phase_bridge" => json!({
+            "op": "phase_bridge",
+            "required_fields": {
+                "op": "\"phase_bridge\"",
+                "stage": "\"netlist\" | \"place\" | \"route\"",
+                "size_mm": "[width_mm, height_mm] in 40..=200",
+                "layers": "6 (fixed)",
+                "vin_v": "[min_v, max_v] within 15..=32 V",
+                "phase_rms_a": "number in (0, 6] A",
+                "pwm_hz": "integer in 5000..=50000 Hz",
+                "pwm_v": "3.3 V (fixed)",
+                "pwm_inputs": "6 (fixed)",
+                "range_a": "number >= phase_rms_a * sqrt(2) and < trip_a",
+                "error_a": "number in (0, range_a)",
+                "trip_a": "number in (range_a, 15]",
+                "shutdown_us": "number in (0, 10]",
+                "ambient_c": "[min_c, max_c] with min_c >= -30 and max_c + max_rise_k <= 85",
+                "max_rise_k": "number > 0"
+            },
+            "optional_fields": {
+                "policy": "\"initial\" | \"search\"",
+                "external_dead_ns": "number in 0..=5000 (default 1000)",
+                "duty_max": "number in 0.05..=0.99 (default 0.90)",
+                "delay_logic": "bool (default false)",
+                "detail": "bool (default false)"
+            },
+            "capability_envelope": {
+                "layers": 6,
+                "vin_v": [15.0, 32.0],
+                "phase_rms_a_max": 6.0,
+                "trip_a_max": 15.0,
+                "pwm_inputs": 6,
+                "pwm_v": 3.3,
+                "note": "For >32V or >6A RMS (e.g. 48V 10A discrete half-bridge), use hardware_project (module_assembly) with verified provisional or catalog parts instead of phase_bridge."
+            },
+            "minimal_example": {
+                "op": "phase_bridge",
+                "stage": "netlist",
+                "size_mm": [80, 60],
+                "layers": 6,
+                "vin_v": [18, 28],
+                "phase_rms_a": 5.0,
+                "pwm_hz": 20000,
+                "pwm_v": 3.3,
+                "pwm_inputs": 6,
+                "range_a": 8.0,
+                "error_a": 0.25,
+                "trip_a": 12.0,
+                "shutdown_us": 2.0,
+                "ambient_c": [0, 50],
+                "max_rise_k": 30.0
+            }
+        }),
+        "provisional_device" => json!({
+            "schema": "ProvisionalDevice/1",
+            "activation": {
+                "env": "AIEDA_PROVISIONAL_DIR=<path to workspace folder containing <MPN>.json and <MPN>.sha256>",
+                "precedence": "Sealed core library always takes precedence; provisional cards can NEVER shadow or override core parts.",
+                "integrity": "Each <MPN>.json MUST have a matching <MPN>.sha256 file and \"provisional\": true.",
+                "receipt_tainting": "Any design using >=1 provisional card sets library_tier=\"provisional\", records provisional_parts digests/sources in design.json and receipt.json, appends \"provisional_device_unqualified\" to evidence_gaps, and enforces qualified=false, production=false."
+            },
+            "required_fields": {
+                "format": "1",
+                "provisional": "true",
+                "mpn": "string (matches filename <MPN>.json, <=40 ASCII chars)",
+                "manufacturer": "nonempty string",
+                "revision": "nonempty string",
+                "package": "identifier (e.g. PG_TDSON_8, WSON10, SOIC8, C1206)",
+                "geometry": "Pattern::parse string: dual(...), soic(...), qfn(...), sot(...), chip(...), header(...), or lands(x y w h, ...)",
+                "body_um": "[width_um, height_um] integers in 200..=100000",
+                "height_um": "integer in 100..=50000",
+                "pins": "[{\"number\":1..N,\"name\":ident,\"role\":\"power_in|ground_in|input|output|io|passive|gpio|nc|cap_out|source(3.3V)\"}]",
+                "constraints": "{\"bypass\":[{\"pin\":\"VDD\",\"return\":\"GND\",\"value\":\"100nF\",\"center_um\":8000,\"trace_um\":15000}],\"tie\":[]}",
+                "sources": "nonempty string[] (datasheet URL / OpenHardwareAtlas URI)"
+            },
+            "optional_fields": {
+                "supply_mv": "[min_mv, max_mv] (REQUIRED if any pin has role=\"power_in\"; max 60000 mV)",
+                "parameters": "object (e.g. {\"value\":\"10mR\"} or {\"type\":\"connector\"})",
+                "functions": "map<pin_name, description>"
+            },
+            "minimal_example": {
+                "format": 1,
+                "provisional": true,
+                "mpn": "DEMO-FET-100V",
+                "manufacturer": "ExampleSemi",
+                "revision": "provisional-1",
+                "package": "TDSON8",
+                "geometry": "lands(-2000 1900 1000 700, -2000 630 1000 700, -2000 -630 1000 700, -2000 -1900 1000 700, 1200 0 3200 4200)",
+                "body_um": [5150, 6150],
+                "height_um": 1100,
+                "pins": [
+                    {"number": 1, "name": "S1", "role": "passive"},
+                    {"number": 2, "name": "S2", "role": "passive"},
+                    {"number": 3, "name": "S3", "role": "passive"},
+                    {"number": 4, "name": "G", "role": "passive"},
+                    {"number": 5, "name": "D", "role": "passive"}
+                ],
+                "parameters": {"vds_max_v": 100, "rds_on_mohm": 6.0},
+                "constraints": {"bypass": [], "tie": []},
+                "sources": ["https://example.invalid/datasheet/DEMO-FET-100V.pdf"]
+            }
+        }),
+        "review_open" => json!({
+            "op": "review_open",
+            "required_fields": {"op": "\"review_open\"", "package": "hardware_project request object"},
+            "optional_fields": {"detail": "bool"}
+        }),
+        "review_move" => json!({
+            "op": "review_move",
+            "required_fields": {
+                "op": "\"review_move\"",
+                "step": {"from": "current revision sha256", "changes": "1..16 atomic operations"}
+            },
+            "optional_fields": {
+                "preview": "bool (true before committing)",
+                "expected": "candidate revision sha256 (required when preview=false)",
+                "step.keep_placement": "bool",
+                "step.release_placement": "string[] (1..32 surviving refs, only with keep_placement=true)"
+            }
+        }),
+        "project_read" => json!({
+            "op": "project_read",
+            "required_fields": {"op": "\"project_read\"", "revision": "string", "receipt_sha256": "string"},
+            "optional_fields": {
+                "file": "artifact filename (e.g. receipt.json, design.json, cam/BOM.csv)",
+                "select": "{\"parts\"?:string[],\"nets\"?:string[],\"files\"?:string[]} (<=8 each)"
+            }
+        }),
+        "layout" => json!({
+            "op": "hardware_brief.layout",
+            "notes": "Soft geometric & aesthetic constraints consumed by module_assembly; never relaxes DRC, clearance, or electrical checks.",
+            "fields": {
+                "banks": "[{\"side\":\"north|south|east|west\",\"signals\":[\"NET_A\",...],\"gap_um\"?:int,\"inset_um\"?:int,\"reverse\"?:bool,\"compact\"?:bool}]",
+                "connectors": "map<signal_net, connector_mpn> (paired with connector_sha256)",
+                "near_um": "map<signal_net, max_distance_um> (for nets with 2..=8 pins)",
+                "row_weight": "integer >=0 (collinear passive/row alignment weight, e.g. 32..64)",
+                "repeat_weight": "integer >=0 (repeated channel alignment weight, e.g. 48..80)",
+                "labels": "map<signal_net, string> silkscreen legend overrides",
+                "pinout": "array of string[] signal-net groups for top silkscreen pinout tables"
+            },
+            "live_catalog_query": {"op": "module_catalog", "layout": true}
+        }),
+        _ => return None,
+    };
+    Some(json!({
+        "schema": "SchemaDetail/1",
+        "target": target,
+        "contract": body
+    }))
+}
+
+pub(in crate::hdi) fn query(q: &Value) -> V {
+    let req: Request = parse(q)?;
+    require(req.op == "schema", "expected op=schema")?;
+    let target = req.target.as_deref().map(str::trim).unwrap_or("");
+    if target.is_empty() {
+        return Ok(json!({
+            "schema": "SchemaIndex/1",
+            "usage": "Query {\"op\":\"schema\",\"target\":\"<name>\"} for required/optional fields, capability limits, and a minimal JSON example.",
+            "targets": TARGETS.iter().map(|(k, d)| json!({"target": k, "summary": d})).collect::<Vec<_>>()
+        }));
+    }
+    detail(target).ok_or_else(|| {
+        let names = TARGETS
+            .iter()
+            .map(|(k, _)| *k)
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("E_HDI_INPUT unknown schema target '{target}'; available: {names}")
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schema_index_and_targets_are_complete() {
+        let index = query(&json!({"op": "schema"})).unwrap();
+        assert_eq!(index["schema"], "SchemaIndex/1");
+        let rows = index["targets"].as_array().unwrap();
+        assert!(rows.len() >= 8);
+        for row in rows {
+            let name = row["target"].as_str().unwrap();
+            let one = query(&json!({"op": "schema", "target": name})).unwrap();
+            assert_eq!(one["schema"], "SchemaDetail/1");
+            assert_eq!(one["target"], name);
+        }
+        let err = query(&json!({"op": "schema", "target": "nonexistent"})).unwrap_err();
+        assert!(err.starts_with("E_HDI_INPUT"), "{err}");
+        assert!(err.contains("phase_bridge"), "{err}");
+    }
+
+    #[test]
+    fn check_fields_reports_all_missing_and_unknown_in_one_turn() {
+        let err = check_fields(
+            &json!({"op": "phase_bridge", "bogus_a": 1, "bogus_b": 2}),
+            "phase_bridge",
+            &["op", "stage", "vin_v", "phase_rms_a"],
+            &["op", "stage", "vin_v", "phase_rms_a", "detail"],
+        )
+        .unwrap_err();
+        assert!(err.starts_with("E_HDI_INPUT"), "{err}");
+        assert!(err.contains("stage"), "{err}");
+        assert!(err.contains("vin_v"), "{err}");
+        assert!(err.contains("phase_rms_a"), "{err}");
+        assert!(err.contains("bogus_a"), "{err}");
+        assert!(err.contains("bogus_b"), "{err}");
+        assert!(err.contains("\"op\":\"schema\""), "{err}");
+    }
+
+    #[test]
+    fn phase_bridge_reports_all_missing_fields_and_all_envelope_violations() {
+        let missing = query_hdi(&json!({"op": "phase_bridge", "stage": "netlist"})).unwrap_err();
+        assert!(missing.starts_with("E_HDI_INPUT"), "{missing}");
+        assert!(missing.contains("vin_v"), "{missing}");
+        assert!(missing.contains("phase_rms_a"), "{missing}");
+        assert!(missing.contains("pwm_hz"), "{missing}");
+
+        let envelope = query_hdi(&json!({
+            "op": "phase_bridge",
+            "stage": "netlist",
+            "size_mm": [80, 60],
+            "layers": 4,
+            "vin_v": [36.0, 60.0],
+            "phase_rms_a": 10.0,
+            "pwm_hz": 20000,
+            "pwm_v": 3.3,
+            "pwm_inputs": 6,
+            "range_a": 20.0,
+            "error_a": 0.5,
+            "trip_a": 25.0,
+            "shutdown_us": 2.0,
+            "ambient_c": [0, 45],
+            "max_rise_k": 30.0
+        }))
+        .unwrap_err();
+        assert!(envelope.contains("layers=4"), "{envelope}");
+        assert!(envelope.contains("DC envelope"), "{envelope}");
+        assert!(envelope.contains("rating or sense target"), "{envelope}");
+    }
+
+    #[test]
+    fn provisional_device_overlay_enforces_precedence_digests_and_receipt_tainting() {
+        struct EnvGuard {
+            prev: Option<std::ffi::OsString>,
+            dir: std::path::PathBuf,
+        }
+        impl Drop for EnvGuard {
+            fn drop(&mut self) {
+                unsafe {
+                    match &self.prev {
+                        Some(v) => std::env::set_var("AIEDA_PROVISIONAL_DIR", v),
+                        None => std::env::remove_var("AIEDA_PROVISIONAL_DIR"),
+                    }
+                }
+                let _ = fs::remove_dir_all(&self.dir);
+            }
+        }
+        let dir = std::env::temp_dir().join(format!(
+            "aieda-provisional-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let prev = std::env::var_os("AIEDA_PROVISIONAL_DIR");
+        let _guard = EnvGuard {
+            prev,
+            dir: dir.clone(),
+        };
+        unsafe {
+            std::env::set_var("AIEDA_PROVISIONAL_DIR", &dir);
+        }
+
+        // 1. Sealed core library always wins — provisional dir can never shadow a core part.
+        let fake_core = json!({"format": 1, "provisional": true, "mpn": "CRCW08053K40FKEA"}).to_string();
+        fs::write(dir.join("CRCW08053K40FKEA.json"), &fake_core).unwrap();
+        fs::write(dir.join("CRCW08053K40FKEA.sha256"), format!("{}\n", hash(&fake_core))).unwrap();
+        let core = crate::catalog::load("CRCW08053K40FKEA", false).unwrap();
+        assert!(!core.provisional);
+
+        // 2. Provisional card missing .sha256 or wrong digest is rejected.
+        let mpn = "PROV-FET-100V";
+        let card = json!({
+            "format": 1,
+            "provisional": true,
+            "mpn": mpn,
+            "manufacturer": "TestSemi",
+            "revision": "provisional-1",
+            "package": "TDSON8",
+            "geometry": "lands(-2000 1800 900 600, -2000 600 900 600, -2000 -600 900 600, -2000 -1800 900 600, 1200 0 2800 3800)",
+            "body_um": [5150, 6150],
+            "height_um": 1100,
+            "pins": [
+                {"number": 1, "name": "S1", "role": "passive"},
+                {"number": 2, "name": "S2", "role": "passive"},
+                {"number": 3, "name": "S3", "role": "passive"},
+                {"number": 4, "name": "G", "role": "passive"},
+                {"number": 5, "name": "D", "role": "passive"}
+            ],
+            "parameters": {"vds_max_v": 100, "rds_on_mohm": 6.0},
+            "constraints": {"bypass": [], "tie": []},
+            "sources": ["openhardwareatlas://test/halfbridge#Q1"]
+        })
+        .to_string();
+        fs::write(dir.join(format!("{mpn}.json")), &card).unwrap();
+        let no_sum = crate::catalog::load(mpn, false).unwrap_err();
+        assert!(no_sum.starts_with("E_DIGEST"), "{no_sum}");
+
+        fs::write(dir.join(format!("{mpn}.sha256")), "0".repeat(64)).unwrap();
+        let bad_sum = crate::catalog::load(mpn, false).unwrap_err();
+        assert!(bad_sum.starts_with("E_DIGEST"), "{bad_sum}");
+
+        // 3. Sealed sidecar enables module_catalog preflight & full hardware_project with receipt tainting.
+        fs::write(dir.join(format!("{mpn}.sha256")), format!("{}\n", hash(&card))).unwrap();
+        let cat = query_hdi(&json!({"op": "module_catalog", "parts": [mpn]})).unwrap();
+        assert_eq!(cat["parts"][0]["available"], true, "{cat}");
+        assert_eq!(cat["parts"][0]["provisional"], true, "{cat}");
+        assert_eq!(cat["parts"][0]["library_tier"], "provisional", "{cat}");
+
+        let project = query_hdi(&json!({
+            "op": "hardware_project",
+            "detail": true,
+            "brief": {
+                "op": "hardware_brief",
+                "stage": "review",
+                "layers": 2,
+                "size_mm": [36, 26],
+                "instances": [
+                    {
+                        "id": "j1",
+                        "mpn": "TSW-104-07-G-S",
+                        "bind": {"1": "BUS48", "2": "GND", "3": "GATE_H", "4": "GATE_L"},
+                        "roles": {"1": "source(48V)", "2": "ground"}
+                    },
+                    {
+                        "id": "qh",
+                        "mpn": mpn,
+                        "bind": {"S1": "PHASE_U", "S2": "PHASE_U", "S3": "PHASE_U", "G": "GATE_H", "D": "BUS48"}
+                    },
+                    {
+                        "id": "ql",
+                        "mpn": mpn,
+                        "bind": {"S1": "GND", "S2": "GND", "S3": "GND", "G": "GATE_L", "D": "PHASE_U"}
+                    },
+                    {
+                        "id": "rh",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_H", "2": "PHASE_U"}
+                    },
+                    {
+                        "id": "rl",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_L", "2": "GND"}
+                    }
+                ]
+            },
+            "common": {
+                "ambient_c": [0, 45],
+                "outline": "rect",
+                "solder_mask": "both",
+                "finish": "ENIG",
+                "max_temperature_rise_c": 30,
+                "minimum_trace_gap_mm": [0.15, 0.15],
+                "min_finished_via_mm": 0.25,
+                "dc_path_drop_fraction_max": 0.05,
+                "interface": "half_bridge_test",
+                "manufacture": "2L-provisional",
+                "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+            }
+        }))
+        .unwrap();
+        assert_eq!(project["ok"], true, "{project}");
+        assert_eq!(project["library_tier"], "provisional", "{project}");
+        assert_eq!(project["provisional_parts"], json!([mpn]), "{project}");
+        assert_eq!(project["qualified"], false);
+        assert_eq!(project["production"], false);
+        assert!(project["evidence_gaps"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("provisional_device_unqualified")));
+        assert_eq!(project["receipt"]["library_tier"], "provisional");
+        assert!(project["receipt"]["provisional_parts"][mpn]["sha256"].is_string());
+    }
+
+    fn query_hdi(v: &Value) -> V {
+        crate::hdi::query(v, None)
+    }
+}

@@ -310,12 +310,18 @@ impl Cards {
             book.parts.insert(mpn.into(), card);
         }
         if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
-            let size = match dimensions(&d, models, &book.interfaces["pth_um"])? {
-                Some(size) => size,
-                None => {
-                    let (bounds, record) = orders.dimensions(&d)?;
-                    evidence.insert(mpn.to_owned(), record);
-                    bounds
+            let size = if device.provisional {
+                let body: [i32; 2] = parse(&d["body_um"])?;
+                let height: i32 = parse(&d["height_um"])?;
+                [body[0], body[1], height]
+            } else {
+                match dimensions(&d, models, &book.interfaces["pth_um"])? {
+                    Some(size) => size,
+                    None => {
+                        let (bounds, record) = orders.dimensions(&d)?;
+                        evidence.insert(mpn.to_owned(), record);
+                        bounds
+                    }
                 }
             };
             book.interfaces["envelope_um"][mpn] = json!(size);
@@ -347,6 +353,10 @@ impl Cards {
         if let Some(info) = self.evidence.get(mpn) {
             v["indexed"] = json!({"revision":info["revision"],"layout":info["layout"],
                 "manufacturing":info["manufacturing"]});
+        }
+        if device.provisional {
+            v["provisional"] = json!(true);
+            v["library_tier"] = json!("provisional");
         }
         Ok(v)
     }
@@ -790,13 +800,50 @@ fn logic(a: &Assembly) -> Value {
     json!({"bom":a.bom,"nets":a.nets,"nc":a.nc})
 }
 
-fn gaps() -> Value {
-    json!([
-        "application_function",
-        "source_and_load",
-        "power_and_temperature",
-        "component_ratings"
-    ])
+fn gaps_for(has_provisional: bool) -> Value {
+    if has_provisional {
+        json!([
+            "application_function",
+            "source_and_load",
+            "power_and_temperature",
+            "component_ratings",
+            "provisional_device_unqualified"
+        ])
+    } else {
+        json!([
+            "application_function",
+            "source_and_load",
+            "power_and_temperature",
+            "component_ratings"
+        ])
+    }
+}
+
+pub(in crate::hdi) fn provisional_parts(spec: &Value) -> Res<Map<String, Value>> {
+    let mut used = Map::new();
+    let Some(bom) = spec["composition"]["ir"]["bom"].as_object() else {
+        return Ok(used);
+    };
+    for row in bom.values() {
+        let mpn = text(row, "mpn")?;
+        if used.contains_key(mpn) {
+            continue;
+        }
+        let dev = crate::catalog::load(mpn, false)?;
+        if dev.provisional {
+            used.insert(
+                mpn.to_owned(),
+                json!({
+                    "sha256": dev.digest,
+                    "revision": dev.raw["revision"],
+                    "manufacturer": dev.raw["manufacturer"],
+                    "package": dev.package,
+                    "sources": dev.raw["sources"]
+                }),
+            );
+        }
+    }
+    Ok(used)
 }
 
 pub(in crate::hdi) fn fitted(d: &Value) -> bool {
@@ -807,12 +854,19 @@ pub(in crate::hdi) fn fitted(d: &Value) -> bool {
 
 pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     let spec = &d["source"];
+    let prov = provisional_parts(spec)?;
+    let prov_ok = if prov.is_empty() {
+        d.get("provisional_parts").is_none() && d.get("library_tier").is_none()
+    } else {
+        d["library_tier"] == "provisional" && d["provisional_parts"] == json!(prov)
+    };
     require(
         rebuild(spec)? == *spec
             && d["qualified"] == false
             && d["production"] == false
             && d["measured"] == false
-            && d["evidence_gaps"] == gaps(),
+            && d["evidence_gaps"] == gaps_for(!prov.is_empty())
+            && prov_ok,
         "module source or evidence mismatch",
     )?;
     let (a, links) = assemble(spec)?;
@@ -1456,11 +1510,16 @@ fn bind_solution(
     cleanup: Value,
     history: Vec<Value>,
 ) -> V {
+    let prov = provisional_parts(spec)?;
     let mut d = json!({"schematic":logic(a),"ok":s["ok"],"key":s["key"],
         "status":if s["ok"]==true {"review_only"}else{"routing_failed"},
         "board":s["board"],"routes":s["routes"],"open":s["open"],"connected":s["connected"],
         "parts":a.parts.len(),"nets":a.nets.len(),"expanded":s["expanded"],"cleanup":cleanup,
-        "qualified":false,"production":false,"measured":false,"evidence_gaps":gaps()});
+        "qualified":false,"production":false,"measured":false,"evidence_gaps":gaps_for(!prov.is_empty())});
+    if !prov.is_empty() {
+        d["library_tier"] = json!("provisional");
+        d["provisional_parts"] = json!(prov);
+    }
     for key in ["stock_provenance", "laminate", "drill_design"] {
         d[key] = spec["material"][key].clone();
     }

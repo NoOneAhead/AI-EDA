@@ -250,6 +250,7 @@ impl Session {
     pub fn request(&mut self, q: &Value) -> V {
         let detail = q["detail"] == true;
         let mut candidate = match q["op"].as_str() {
+            Some("schema") => return schema::query(q),
             Some("hardware_project") => return bundle::dispatch(q, None, Some(&mut self.project)),
             Some("project_read") => return self.project.read(q),
             Some("pulse_read" | "pulse_open" | "study_open") => return self.pulse.request(q),

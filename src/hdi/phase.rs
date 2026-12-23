@@ -38,49 +38,71 @@ struct Request {
 }
 impl Request {
     fn check(&self) -> Res<()> {
-        require(
-            self.op == "phase_bridge"
-                && matches!(self.stage.as_str(), "netlist" | "place" | "route")
-                && matches!(self.policy.as_deref(), None | Some("initial" | "search")),
-            "offline phase options",
-        )?;
-        require(
-            self.layers == 6
-                && self.size_mm.iter().all(|v| {
-                    (40.0..=200.).contains(v) && (*v * 1000. - (*v * 1000.).round()).abs() < 1e-7
-                }),
-            "board or integer micrometre precision",
-        )?;
-        require(
-            self.ambient_c[0] >= -30.
-                && self.ambient_c[0] <= self.ambient_c[1]
-                && self.max_rise_k > 0.
-                && self.ambient_c[1] + self.max_rise_k <= 85.
-                && self.vin_v[0] >= 15.
-                && self.vin_v[0] <= self.vin_v[1]
-                && self.vin_v[1] <= 32.,
-            "DC envelope",
-        )?;
-        require(
-            self.phase_rms_a > 0.
-                && self.phase_rms_a <= 6.
-                && self.range_a >= self.peak()
-                && self.range_a < self.trip_a
-                && self.trip_a <= 15.
-                && self.error_a > 0.
-                && self.error_a < self.range_a
-                && self.shutdown_us > 0.
-                && self.shutdown_us <= 10.,
-            "rating or sense target",
-        )?;
-        require(
-            self.pwm_inputs == 6
-                && self.pwm_v == 3.3
-                && (5000..=50000).contains(&self.pwm_hz)
-                && (0.05..=0.99).contains(&self.duty())
-                && (0.0..=5000.).contains(&self.dead()),
-            "PWM envelope",
-        )
+        let mut issues = vec![];
+        if self.op != "phase_bridge"
+            || !matches!(self.stage.as_str(), "netlist" | "place" | "route")
+            || !matches!(self.policy.as_deref(), None | Some("initial" | "search"))
+        {
+            issues.push("offline phase options (stage=netlist|place|route, policy=initial|search)".into());
+        }
+        if self.layers != 6
+            || !self.size_mm.iter().all(|v| {
+                (40.0..=200.).contains(v) && (*v * 1000. - (*v * 1000.).round()).abs() < 1e-7
+            })
+        {
+            issues.push(format!(
+                "board or integer micrometre precision (layers={} expected 6; size_mm={:?} expected 40..=200)",
+                self.layers, self.size_mm
+            ));
+        }
+        if !(self.ambient_c[0] >= -30.
+            && self.ambient_c[0] <= self.ambient_c[1]
+            && self.max_rise_k > 0.
+            && self.ambient_c[1] + self.max_rise_k <= 85.
+            && self.vin_v[0] >= 15.
+            && self.vin_v[0] <= self.vin_v[1]
+            && self.vin_v[1] <= 32.)
+        {
+            issues.push(format!(
+                "DC envelope (vin_v={:?} expected 15..=32V; ambient_c={:?} + max_rise_k={} expected <=85C)",
+                self.vin_v, self.ambient_c, self.max_rise_k
+            ));
+        }
+        if !(self.phase_rms_a > 0.
+            && self.phase_rms_a <= 6.
+            && self.range_a >= self.peak()
+            && self.range_a < self.trip_a
+            && self.trip_a <= 15.
+            && self.error_a > 0.
+            && self.error_a < self.range_a
+            && self.shutdown_us > 0.
+            && self.shutdown_us <= 10.)
+        {
+            issues.push(format!(
+                "rating or sense target (phase_rms_a={} expected 0<I<=6A; range_a={} >= peak {:.2}A < trip_a={} <=15A; shutdown_us={} <=10)",
+                self.phase_rms_a,
+                self.range_a,
+                self.peak(),
+                self.trip_a,
+                self.shutdown_us
+            ));
+        }
+        if !(self.pwm_inputs == 6
+            && self.pwm_v == 3.3
+            && (5000..=50000).contains(&self.pwm_hz)
+            && (0.05..=0.99).contains(&self.duty())
+            && (0.0..=5000.).contains(&self.dead()))
+        {
+            issues.push(format!(
+                "PWM envelope (pwm_inputs={} expected 6; pwm_v={} expected 3.3V; pwm_hz={} expected 5000..=50000)",
+                self.pwm_inputs, self.pwm_v, self.pwm_hz
+            ));
+        }
+        if issues.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("E_HDI {}", issues.join("; ")))
+        }
     }
     fn peak(&self) -> f64 {
         self.phase_rms_a * std::f64::consts::SQRT_2
@@ -314,6 +336,49 @@ pub(super) fn run(input: &Value) -> V {
 }
 
 fn synthesize(input: &Value, project: bool) -> V {
+    schema::check_fields(
+        input,
+        "phase_bridge",
+        &[
+            "op",
+            "stage",
+            "size_mm",
+            "layers",
+            "vin_v",
+            "phase_rms_a",
+            "pwm_hz",
+            "pwm_v",
+            "pwm_inputs",
+            "range_a",
+            "error_a",
+            "trip_a",
+            "shutdown_us",
+            "ambient_c",
+            "max_rise_k",
+        ],
+        &[
+            "op",
+            "stage",
+            "size_mm",
+            "layers",
+            "vin_v",
+            "phase_rms_a",
+            "pwm_hz",
+            "pwm_v",
+            "pwm_inputs",
+            "range_a",
+            "error_a",
+            "trip_a",
+            "shutdown_us",
+            "ambient_c",
+            "max_rise_k",
+            "policy",
+            "external_dead_ns",
+            "duty_max",
+            "delay_logic",
+            "detail",
+        ],
+    )?;
     let q: Request = parse(input)?;
     q.check()?;
     let mut b = load()?;
