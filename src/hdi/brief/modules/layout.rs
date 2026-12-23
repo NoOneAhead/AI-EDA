@@ -36,6 +36,18 @@ struct PlacementZoneSpec {
     rotations: Vec<i32>,
 }
 
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+struct DiffPairSpec {
+    nets: [String; 2],
+    target_ohm: f64,
+    width_um: Option<i32>,
+    gap_um: Option<i32>,
+    max_skew_um: Option<i32>,
+    group: Option<String>,
+    group_skew_um: Option<i32>,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Layout {
@@ -69,6 +81,8 @@ struct Layout {
     cutouts_mm: Vec<[f64; 4]>,
     #[serde(default)]
     outline_mm: Vec<[f64; 2]>,
+    #[serde(default)]
+    diff_pairs: Vec<DiffPairSpec>,
 }
 
 #[derive(Deserialize)]
@@ -176,7 +190,8 @@ fn read_layout(v: &Value) -> Res<Layout> {
         || !layout.rail_widths_um.is_empty()
         || !layout.zones.is_empty()
         || !layout.cutouts_mm.is_empty()
-        || !layout.outline_mm.is_empty();
+        || !layout.outline_mm.is_empty()
+        || !layout.diff_pairs.is_empty();
     require(
         layout.banks.len() <= 8 && (!layout.banks.is_empty() || has_extra),
         "E_LAYOUT one to eight connector banks (max one top and one bottom per edge) or explicit mechanical/layer directives",
@@ -235,8 +250,30 @@ fn read_layout(v: &Value) -> Res<Layout> {
                     && layout
                         .outline_mm
                         .iter()
-                        .all(|p| p[0].is_finite() && p[1].is_finite()))),
-        "E_LAYOUT invalid bottom_parts, planes, power_zones, zones, cutouts, outline or rail_widths_um",
+                        .all(|p| p[0].is_finite() && p[1].is_finite())))
+            && layout.diff_pairs.len() <= 64
+            && {
+                let mut used_dp = Set::new();
+                layout.diff_pairs.iter().all(|dp| {
+                    dp.nets[0] != dp.nets[1]
+                        && ident(&dp.nets[0])
+                        && ident(&dp.nets[1])
+                        && used_dp.insert(dp.nets[0].as_str())
+                        && used_dp.insert(dp.nets[1].as_str())
+                        && dp.target_ohm.is_finite()
+                        && (50.0..=150.0).contains(&dp.target_ohm)
+                        && dp
+                            .width_um
+                            .is_none_or(|w| (100..=1000).contains(&w) && w % 2 == 0)
+                        && dp
+                            .gap_um
+                            .is_none_or(|g| (100..=1000).contains(&g) && g % 2 == 0)
+                        && dp.max_skew_um.is_none_or(|s| (0..=50_000).contains(&s))
+                        && dp.group.as_ref().is_none_or(|g| ident(g))
+                        && dp.group_skew_um.is_none_or(|s| (0..=50_000).contains(&s))
+                })
+            },
+        "E_LAYOUT invalid bottom_parts, planes, power_zones, zones, cutouts, outline, diff_pairs or rail_widths_um",
     )?;
     require(
         layout.connector_sha256.as_ref().is_none_or(|digest| {
@@ -759,6 +796,63 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
             pts.push(pt);
         }
         plan["board"]["outline"] = json!(pts);
+    }
+    if !layout.diff_pairs.is_empty() {
+        let h_outer = d.dielectric.first().copied().unwrap_or(120);
+        let snap2 = |v: i32, lo: i32| ((v.max(lo) + 1) / 2) * 2;
+        let mut pairs = Vec::with_capacity(layout.diff_pairs.len());
+        for dp in &layout.diff_pairs {
+            let (def_w, def_g) = if h_outer <= 105 {
+                // Thin outer prepreg (~80-100 um)
+                if dp.target_ohm <= 87.5 {
+                    (110, 120)
+                } else if dp.target_ohm <= 95.0 {
+                    (104, 130)
+                } else {
+                    (100, 160)
+                }
+            } else if h_outer <= 145 {
+                // Standard 1.60 mm 8L PCI-SIG CEM (h = 120 um, t = 35 um, er = 4.2)
+                if dp.target_ohm <= 87.5 {
+                    (140, 120)
+                } else if dp.target_ohm <= 95.0 {
+                    (130, 126)
+                } else {
+                    (114, 166)
+                }
+            } else {
+                // Thicker 4L/6L outer prepreg (~180-210 um)
+                if dp.target_ohm <= 87.5 {
+                    (220, 150)
+                } else if dp.target_ohm <= 95.0 {
+                    (200, 160)
+                } else {
+                    (180, 200)
+                }
+            };
+            let width_um = snap2(dp.width_um.unwrap_or(def_w), d.line);
+            let gap_um = snap2(dp.gap_um.unwrap_or(def_g), d.gap);
+            let max_skew_um = dp.max_skew_um.unwrap_or(500);
+            for net in &dp.nets {
+                let cur = plan["board"]["rules"]["priority"]
+                    .get(net)
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0);
+                if cur < 20 {
+                    plan["board"]["rules"]["priority"][net] = json!(20);
+                }
+            }
+            pairs.push(board::DiffPair {
+                nets: dp.nets.clone(),
+                target_ohm: dp.target_ohm,
+                width_um,
+                gap_um,
+                max_skew_um,
+                group: dp.group.clone(),
+                group_skew_um: dp.group_skew_um,
+            });
+        }
+        plan["board"]["diff_pairs"] = json!(pairs);
     }
     let mut used = Set::new();
     let rows = layout

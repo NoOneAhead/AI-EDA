@@ -671,16 +671,22 @@ function uploadTexture(tex,canvas){
 function classifyPart(p,pins){
  const id=p.id.split('_').pop(), kind=(p.package?.kind||'').toUpperCase(), mpn=(p.mpn||'').toUpperCase();
  const cstyle=(p.package?.source?.connector_style||'').toLowerCase();
- if(cstyle==='edge_finger'||/PCIE.?EDGE|EDGE.?FINGER|M2.?EDGE/.test(kind))return 'edge';
+ if(cstyle==='edge_finger'||/PCIE.?EDGE|EDGE.?FINGER/.test(kind))return 'edge';
+ if(/M2.?KEY|M2.?NVME|NGFF/.test(kind)||/M2.?NVME|NGFF/.test(mpn))return 'm2_slot';
+ if(/CR2032|COIN|BATT/.test(kind)||/CR2032|BS-7/.test(mpn)||/^BT_/.test(p.id))return 'coin_batt';
+ if(/HDMI/.test(kind)||/HDMI/.test(mpn))return 'hdmi';
  if(/RJ45|MAGJACK/.test(kind)||/RJ45/.test(mpn))return 'rj45';
  if(/USB.?C|USBC/.test(kind)||/USB4105|USBC/.test(mpn))return 'usbc';
- if(cstyle==='shielded_io'||/HDMI|DP.?CONN|SFP/.test(kind))return 'shield_io';
+ if(/ATX|MOLEX.?4|PWR.?4P/.test(kind)||/ATX.?4P|MOLEX-39/.test(mpn))return 'atx4';
+ if(/FAN.?4P|PWM.?FAN|KK.?254/.test(kind)||/FAN-4P|47053/.test(mpn))return 'fan4';
+ if(cstyle==='shielded_io'||/DP.?CONN|SFP/.test(kind))return 'shield_io';
  if(cstyle==='tag_connect'||/TC2030|SWD.?PAD/.test(kind))return 'tag';
  if(cstyle==='smd_jst'||/JST.?GH|JST.?SH|PICOBLADE/.test(kind))return 'jst';
  if(cstyle==='power_pad'||/PWR.?PAD|LUG|XT30|XT60/.test(kind))return 'pwr_pad';
  if(/^TS[WM]/.test(kind))return 'header';
  if(kind==='PHOENIX-PT'||kind==='PHOENIX-MCV'||kind==='JST-XH')return 'terminal';
- if(pins.length>=100||/BGA|FTG\d+|FBGA/.test(kind))return 'bga';
+ if(pins.length>=100||/BGA|FTG\d+/.test(kind))return 'bga';
+ if(/FBGA|DDR3|DDR4|LPDDR/.test(kind)||/MT41K|W632G|DDR/.test(mpn))return 'dram';
  if(/IND|NR40|SRR|XAL|XEL|CDRH|SHIELD/.test(kind)||/^L[_0-9]/.test(p.id)||/NR4018/.test(mpn))return 'inductor';
  if(/OSC|XO|XTAL|DSC1001/.test(kind)||/^Y[_0-9]/.test(p.id))return 'osc';
  if(/LQFP|TQFP|QFP/.test(kind))return 'lqfp';
@@ -781,9 +787,10 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   // Beveled matte charcoal molded silicon package
   const dw=bw*0.86,dh=bh*0.86,zTop=ballZ+subZ+dieZ;
   mesh.bevelBody(xf,dw,dh,ballZ+subZ,zTop,C_IC,M_IC,0.34,0.28,null,C_IC_S);
-  // Crisp laser-etched FPGA top decal
+  // Crisp laser-etched BGA SoC / FPGA top decal
   const mpnParts=p.mpn.split('-');
-  const uv=atlas.tile('bga:'+p.mpn,c=>drawLaserLabel(c,mpnParts[0]||p.mpn,mpnParts.slice(1).join('-')||'FTG256',{logo:true,f1:'700 18px Consolas,monospace',f2:'600 14px Consolas,monospace',line3:'ARTIX-7 · TAIWAN'}));
+  const subTxt=/XC7A/.test(p.mpn)?'ARTIX-7 · TAIWAN':/IMX|RK35|SOC|AM6/.test(p.mpn)?'INDUSTRIAL SOC':'BGA · ENIG';
+  const uv=atlas.tile('bga:'+p.mpn,c=>drawLaserLabel(c,mpnParts[0]||p.mpn,mpnParts.slice(1).join('-')||'BGA256',{logo:true,f1:'700 18px Consolas,monospace',f2:'600 14px Consolas,monospace',line3:subTxt}));
   addDecalQuad(decalMesh,xf,dw*0.88,dh*0.88,zTop+0.025,uv,[1,1,1,aMul],[0.48,0.06,0]);
 
   // Toggleable Extruded Black-Anodized Aluminum Finned Heatsink!
@@ -875,6 +882,116 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
    mesh.gullLead(xfp,u,v-0.8,0.50,u,v+0.4,0.30,C_TIN,M_TIN);
   }
+  return;
+ }
+
+ // --- 4B. Shielded HDMI Receptacle (Brushed Stainless Trapezoid Shell + Dark Mouth + Gold Contacts) ---
+ if(cls==='hdmi'){
+  const H=Math.max(5.6,ht), shellW=Math.min(bw,15.0), z0=0.16;
+  const vf=-bh*0.48, vr=bh*0.46;
+  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0,H,C_STEEL,M_STEEL,0.22);
+  // Flanged front bezel collar
+  mesh.prism(xf,-shellW/2-0.25,vf-0.22,shellW/2+0.25,vf+0.50,z0-0.05,H+0.12,C_TIN,M_STEEL,0.16);
+  // Deep dark HDMI mouth cavity
+  mesh.prism(xf,-shellW*0.43,vf-0.26,shellW*0.43,vf+2.0,z0+0.62,H-0.65,tint([0.03,0.035,0.045]),[0.88,0,0]);
+  // Central contact tongue + 10 gleaming gold contact pins
+  mesh.prism(xf,-shellW*0.36,vf-0.12,shellW*0.36,vf+1.9,z0+(H-z0)*0.42,z0+(H-z0)*0.58,tint([0.10,0.11,0.13]),[0.48,0.04,0]);
+  for(let k=0;k<10;k++){
+   const ku=-shellW*0.30+k*(shellW*0.60/9);
+   mesh.prism(xf,ku-0.14,vf-0.10,ku+0.14,vf+1.4,z0+(H-z0)*0.56,z0+(H-z0)*0.64,C_GOLD,M_GOLD);
+  }
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   mesh.gullLead(xfp,u,v-0.9,0.52,u,v+0.4,0.30,C_TIN,M_TIN);
+  }
+  return;
+ }
+
+ // --- 4C. M.2 NVMe M-Key Horizontal Slot Connector ---
+ if(cls==='m2_slot'){
+  const H=Math.max(4.2,ht);
+  const cBlk=tint([0.09,0.10,0.12]), cCav=tint([0.03,0.035,0.045]);
+  // Slotted matte-black LCP connector body
+  mesh.bevelBody(xf,bw*0.98,bh*0.96,0.06,H,cBlk,M_PLASTIC,0.18,0.12);
+  // Front card-edge insertion slot opening along local -Y face
+  mesh.prism(xf,-bw*0.44,-bh*0.50,bw*0.44,-bh*0.18,H*0.34,H*0.72,cCav,[0.86,0,0]);
+  // Polarization Key-M solid bridge barrier inside right-third of slot
+  mesh.prism(xf,bw*0.18,-bh*0.50,bw*0.26,-bh*0.16,H*0.30,H*0.76,cBlk,M_PLASTIC);
+  // Gleaming gold spring contact teeth along slot edge
+  for(let k=0;k<18;k++){
+   const ku=-bw*0.40+k*(bw*0.80/17);
+   if(ku>bw*0.16&&ku<bw*0.28)continue;
+   mesh.prism(xf,ku-0.14,-bh*0.46,ku+0.14,-bh*0.22,H*0.36,H*0.48,C_GOLD,M_GOLD);
+   mesh.prism(xf,ku-0.14,-bh*0.46,ku+0.14,-bh*0.22,H*0.62,H*0.70,C_GOLD,M_GOLD);
+  }
+  // Dual stainless hold-down side clips + rear gull-wing SMT pins
+  for(const sx of [-1,1]){
+   mesh.prism(xf,sx*bw*0.47-0.45,-bh*0.35,sx*bw*0.47+0.45,bh*0.35,0.0,H*0.55,C_STEEL,M_STEEL,0.06);
+  }
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   mesh.gullLead(xfp,u,v-0.6,0.48,u,v+0.35,0.28,C_TIN,M_TIN);
+  }
+  const uv=atlas.tile('m2:nvme',c=>drawLaserLabel(c,'M.2 NVMe','KEY-M · PCIe',{f1:'700 18px Consolas,monospace',f2:'600 13px Consolas,monospace',fg:'#d5dde5'}));
+  addDecalQuad(decalMesh,xf,bw*0.58,bh*0.60,H+0.025,uv,[1,1,1,aMul],[0.52,0.04,0]);
+  return;
+ }
+
+ // --- 4D. CR2032 CMOS RTC Coin Cell Battery Holder (Silver Lithium Cell + Black Retainer + Steel Clip) ---
+ if(cls==='coin_batt'){
+  const rCell=Math.min(bw,bh)*0.43, H=Math.max(4.8,ht);
+  const cBlk=tint([0.09,0.10,0.12]);
+  // Molded black circular-walled holder tray
+  mesh.cyl(xf,0,0,0.04,1.1,rCell+1.15,rCell+1.05,24,cBlk,M_PLASTIC);
+  mesh.prism(xf,-bw*0.48,-bh*0.26,bw*0.48,bh*0.26,0.04,1.35,cBlk,M_PLASTIC,0.12);
+  // Gleaming brushed-silver CR2032 lithium coin cell!
+  mesh.cyl(xf,0,0,1.1,H-0.55,rCell,rCell*0.97,28,[0.84,0.87,0.90,aMul],[0.18,0.92,0]);
+  // Spring-steel positive retainer clip spanning across the top
+  mesh.prism(xf,-bw*0.14,-rCell-1.0,bw*0.14,rCell+1.0,H-0.55,H,C_STEEL,M_STEEL,0.08);
+  mesh.prism(xf,-bw*0.14,-rCell-1.25,bw*0.14,-rCell-0.55,0.0,H,C_TIN,M_TIN,0.04);
+  mesh.prism(xf,-bw*0.14,rCell+0.55,bw*0.14,rCell+1.25,0.0,H,C_TIN,M_TIN,0.04);
+  // Crisp etched CR2032 3V marking on the silver coin top
+  const uv=atlas.tile('batt:cr2032',c=>drawLaserLabel(c,'+ CR2032','3V LITHIUM',{fg:'#252b32',f1:'700 22px Consolas,monospace',f2:'600 14px Consolas,monospace'}));
+  addDecalQuad(decalMesh,xf,rCell*1.35,rCell*1.35,H-0.52,uv,[1,1,1,aMul],[0.24,0.75,0]);
+  return;
+ }
+
+ // --- 4E. 4-Pin ATX 12V Power Input (Cream Mini-Fit Jr. 2x2 Shrouded Cells + Latch + Brass Pins) ---
+ if(cls==='atx4'){
+  const H=Math.max(8.8,ht), cCrm=tint([0.93,0.91,0.85]), cCav=tint([0.16,0.16,0.17]);
+  mesh.bevelBody(xf,bw*0.96,bh*0.96,0.08,H,cCrm,M_PLASTIC,0.22,0.14);
+  // 2x2 recessed cell cavities + heavy gold square power posts
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   mesh.prism(xfp,u-1.35,v-1.35,u+1.35,v+1.35,H-3.6,H+0.03,cCav,[0.75,0.02,0]);
+   mesh.prism(xfp,u-0.46,v-0.46,u+0.46,v+0.46,0.3,H-0.55,C_GOLD,M_GOLD,0.06);
+  }
+  // Locking latch lug on back face
+  mesh.prism(xf,-2.2,bh*0.44,2.2,bh*0.54,H*0.45,H*0.88,cCrm,M_PLASTIC,0.08);
+  return;
+ }
+
+ // --- 4F. 4-Pin Shrouded PWM CPU Fan Header ---
+ if(cls==='fan4'){
+  const H=Math.max(8.5,ht), cBlk=tint([0.11,0.12,0.14]);
+  mesh.prism(xf,-bw*0.48,-bh*0.46,bw*0.48,bh*0.46,0.05,2.4,cBlk,M_PLASTIC,0.08);
+  // Tall rear polarization shroud blade (classic 4-pin PWM fan guide wall)
+  mesh.prism(xf,-bw*0.46,bh*0.18,bw*0.46,bh*0.46,2.4,H,cBlk,M_PLASTIC,0.08);
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   mesh.prism(xfp,u-0.31,v-0.31,u+0.31,v+0.31,2.0,H-0.4,C_GOLD,M_GOLD,0.05);
+  }
+  return;
+ }
+
+ // --- 4G. DDR3L / LPDDR SDRAM FBGA Memory Package ---
+ if(cls==='dram'){
+  const H=Math.max(1.2,ht);
+  mesh.bevelBody(xf,bw*0.95,bh*0.95,0.16,0.40,tint([0.08,0.28,0.20]),M_SUB,0.08,0.05);
+  mesh.bevelBody(xf,bw*0.90,bh*0.90,0.40,H,C_IC,M_IC,0.20,0.18,null,C_IC_S);
+  const tag=p.mpn.replace(/-.*/,'').slice(0,11);
+  const uv=atlas.tile('dram:'+tag,c=>drawLaserLabel(c,tag,'DDR3L-1600',{dot:true,f1:'700 18px Consolas,monospace',f2:'600 13px Consolas,monospace'}));
+  addDecalQuad(decalMesh,xf,bw*0.84,bh*0.82,H+0.025,uv,[1,1,1,aMul],[0.48,0.06,0]);
   return;
  }
 
@@ -1393,7 +1510,8 @@ function draw(){
  const key=JSON.stringify([pos,film?Math.round(anim*20):1,pick,opts]);
  if(key!==sceneKey||!sceneCache){sceneCache=buildScene(f,opts);sceneKey=key}
  const sc=sceneCache;
- $('badge').textContent='WebGL PBR · '+({black:'MATTE BLACK',green:'EMERALD GREEN',blue:'ROYAL BLUE',red:'CRIMSON RED'}[opts.theme]||'ENIG')+' · '+sc.L+'L';
+ const dpCount=(f.b.diff_pairs||[]).length;
+ $('badge').textContent='WebGL PBR · '+({black:'MATTE BLACK',green:'EMERALD GREEN',blue:'ROYAL BLUE',red:'CRIMSON RED'}[opts.theme]||'ENIG')+' · '+sc.L+'L '+sc.thick.toFixed(2)+'mm'+(dpCount?' · '+dpCount+' Diff Pairs':'');
 
  // Compute Perspective Camera (Smooth Orbit + Pan + Zoom)
  const radius=Math.hypot(sc.w,sc.h,sc.thick+opts.spread*(sc.L-1))*0.56;

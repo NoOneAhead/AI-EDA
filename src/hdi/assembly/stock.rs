@@ -174,3 +174,32 @@ pub(in crate::hdi) fn eight_layer() -> V {
         "stock_provenance": {"source": book["sources"]["next"]["url"], "scope": book["scope"], "sha256": digest}
     }))
 }
+
+/// Standard 1.60 mm symmetric 8-layer PCI-SIG CEM stackup (1 oz outer / 0.5 oz inner,
+/// dielectrics [120, 230, 230, 262, 230, 230, 120] um -> 178 + 1422 = 1600 um).
+/// Supports 85/90/100 ohm controlled-impedance microstrip (L1/L8) and stripline (L3/L6).
+pub(in crate::hdi) fn eight_layer_1600() -> V {
+    let d = json!({
+        "entry": 8160,
+        "name": "PCI-SIG-CEM-8L-1.6mm",
+        "copper_um": [35, 18, 18, 18, 18, 18, 18, 35],
+        "dielectric_um": [120, 230, 230, 262, 230, 230, 120],
+        "nominal_board_um": 1600,
+        "board_tolerance_pct": 10,
+        "er": 4.2,
+        "cover_um": 20,
+        "cover_er": 3.5,
+        "edge_bevel_deg": 30,
+        "through_um": [320, 280, 500]
+    });
+    let drill = carrier::project::drill::plan(&d, 15)?;
+    Ok(json!({
+        "laminate": d,
+        "drill_design": drill,
+        "stock_provenance": {
+            "source": "standard-8L-1.60mm-pci-sig-cem-symmetric",
+            "scope": "Nominal 1.60 mm symmetric 8-layer PCI-SIG CEM stackup (1 oz outer / 0.5 oz inner, er=4.2); requires fabricator impedance coupon verification",
+            "sha256": hash(&d.to_string())
+        }
+    }))
+}

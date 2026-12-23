@@ -443,6 +443,12 @@ fn select_material(spec: &Value) -> V {
     let m = if spec["layers"] == 2 {
         require(entry.is_none(), "two-face stock selected by copper pair")?;
         board::two_layer::with_copper(spec.get("copper_um"))?.clone()
+    } else if spec["layers"] == 8 {
+        match entry {
+            Some(8160) => assembly::stock::eight_layer_1600()?,
+            None => assembly::stock::eight_layer()?,
+            Some(_) => return Err("E_PROJECT unknown 8-layer laminate entry (supported: 8160)".into()),
+        }
     } else if let Some(layers) = spec.get("copper_um")
         && *layers != json!([35, 35, 35, 35])
     {
@@ -485,10 +491,12 @@ fn process_rules(spec: &Value, material: &Value) -> V {
 pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
     if spec["op"] == "module_assembly" {
         carrier::project::check_conditions(common, spec)?;
-        if spec.get("copper_um").is_some() {
+        if spec.get("copper_um").is_some() || spec.get("laminate_entry").is_some() {
             require(
-                spec["layers"] == 2 || (spec["layers"] == 4 && spec["plane_policy"] == "bypass"),
-                "copper schedule requires two faces or four-layer plane selection",
+                spec["layers"] == 2
+                    || (spec["layers"] == 4 && spec["plane_policy"] == "bypass")
+                    || (spec["layers"] == 8 && spec.get("laminate_entry") == Some(&json!(8160))),
+                "copper schedule requires two faces, four-layer plane selection, or eight-layer laminate_entry 8160",
             )?;
             spec["material"] = material(spec)?;
         }

@@ -226,7 +226,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         ] {
             project[k] = d[k].clone();
         }
-        for k in ["library_tier", "provisional_parts"] {
+        for k in ["library_tier", "provisional_parts", "diff_pairs"] {
             if let Some(v) = d.get(k) {
                 project[k] = v.clone();
             }
@@ -473,6 +473,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             receipt["library_tier"] = json!("provisional");
             receipt["provisional_parts"] = prov.clone();
             receipt["evidence_gaps"] = live["evidence_gaps"].clone();
+        }
+        if let Some(dp) = live.get("diff_pairs") {
+            receipt["diff_pairs"] = dp["summary"].clone();
         }
         if full["design"]["source"].get("access").is_some() {
             receipt["test_access"] = brief::modules::access::summary(full);
@@ -1092,6 +1095,9 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         if let Some(bus) = full["design"]["port"].get("can") {
             answer["can"] = json!({"mpn":bus["mpn"],"bps":bus["timing"]["nominal_bps"],"termination":bus["termination"],"verified":false});
+        }
+        if let Some(dp) = full["design"].get("diff_pairs") {
+            answer["diff_pairs"] = dp["summary"].clone();
         }
         cooling_summary(&full["design"], &mut answer);
         if let Some(p) = full["design"]["solution"].get("process_search") {

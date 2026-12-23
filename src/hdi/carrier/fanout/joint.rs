@@ -15,14 +15,18 @@ fn groups(b: &Board, r: &Run) -> Vec<Vec<Key>> {
         let p = &b.pins[i];
         terminals.insert((p.at, p.l));
         if through(p) {
-            join((p.at, 1), (p.at, b.n()));
+            for l in 2..=b.n() {
+                join((p.at, 1), (p.at, l));
+            }
         }
     }
     for &(x, y, l) in &r.lines {
         join((x, l), (y, l));
     }
     for v in &r.vias {
-        join((v.at, 1), (v.at, b.n()));
+        for l in 2..=b.n() {
+            join((v.at, 1), (v.at, l));
+        }
     }
     let mut seen = Set::new();
     let mut out = vec![];

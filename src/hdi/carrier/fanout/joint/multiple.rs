@@ -37,7 +37,12 @@ impl Scope<'_> {
     }
     fn frozen(self, b: &Board, k: &str, rails: bool) -> bool {
         if let Self::Modules(_, protected) = self
-            && (protected.contains(k) || b.plane(k).is_some())
+            && (protected.contains(k)
+                || b.plane(k).is_some()
+                || b.d
+                    .diff_pairs
+                    .iter()
+                    .any(|dp| dp.nets[0] == k || dp.nets[1] == k))
         {
             return true;
         }
@@ -162,6 +167,7 @@ fn attempt(
         let lattice = Lattice {
             step,
             occupied: Some((&full, policy.price)),
+            partner: None,
         };
         let result = reconnect(b, &mut w, &mut next, &mut left, lattice);
         let after = groups(b, &next).len();
@@ -314,7 +320,7 @@ pub(in crate::hdi) fn modules(
     deep: bool,
 ) -> Res<()> {
     if *left == 0
-        || !matches!(b.n(), 2 | 4)
+        || !matches!(b.n(), 2 | 4 | 6 | 8)
         || v["ok"] == true
         || !b.d.coupled.is_empty()
         || !b.d.pairs.is_empty()
@@ -329,13 +335,16 @@ pub(in crate::hdi) fn modules(
         return Ok(());
     }
     let keys: Vec<String> = parse(&v["open"])?;
-    if keys.iter().any(|k| b.plane(k).is_some()) || !(1..=6).contains(&keys.len()) {
+    let max_open = if b.n() >= 6 { 8 } else { 6 };
+    if keys.iter().any(|k| b.plane(k).is_some()) || !(1..=max_open).contains(&keys.len()) {
         return Ok(());
     }
     let source: Vec<Run> = parse(&v["routes"])?;
     if source.len() != b.nets.len()
         || source.iter().any(|r| {
-            !r.width_um.is_empty() || r.lines.len() + r.vias.len() > 384 || r.probe.is_some()
+            !r.width_um.is_empty()
+                || (b.plane(&r.net).is_none() && r.lines.len() + r.vias.len() > 384)
+                || r.probe.is_some()
         })
         || b.verify(&source)? != keys
         || check_bypass(b, &source, links).is_err()
@@ -376,10 +385,11 @@ pub(in crate::hdi) fn modules(
         }
         let mut trial = source.clone();
         let mut work = Work::default();
+        let pass_cap = if b.n() >= 6 { 160000 } else { 60000 };
         let limit = (*left).min(if repeat {
-            b.d.budget.min(*left / 2).min(60000)
+            b.d.budget.min(*left / 2).min(pass_cap)
         } else if deep {
-            60000
+            pass_cap
         } else {
             25000.min(50000 - spent)
         });

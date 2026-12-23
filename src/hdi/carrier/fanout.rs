@@ -97,13 +97,68 @@ fn seek(
 struct Lattice<'a> {
     step: i32,
     occupied: Option<(&'a World<'a>, i32)>,
+    partner: Option<(&'a [(Pt, Pt, usize)], i32)>,
 }
 impl From<i32> for Lattice<'_> {
     fn from(step: i32) -> Self {
         Self {
             step,
             occupied: None,
+            partner: None,
         }
+    }
+}
+
+fn partner_corridor_penalty(
+    partner: (&[(Pt, Pt, usize)], i32),
+    p: Pt,
+    z: Pt,
+    l: usize,
+    step: i32,
+) -> i32 {
+    let (lines, pitch) = partner;
+    if lines.is_empty() {
+        return 0;
+    }
+    let mid = Pt((p.0 + z.0) / 2, (p.1 + z.1) / 2);
+    let mut best_same = i32::MAX;
+    let mut best_any = i32::MAX;
+    for &(a, b, pl) in lines {
+        let minx = a.0.min(b.0);
+        let maxx = a.0.max(b.0);
+        let miny = a.1.min(b.1);
+        let maxy = a.1.max(b.1);
+        let dx = if mid.0 < minx {
+            minx - mid.0
+        } else if mid.0 > maxx {
+            mid.0 - maxx
+        } else {
+            0
+        };
+        let dy = if mid.1 < miny {
+            miny - mid.1
+        } else if mid.1 > maxy {
+            mid.1 - maxy
+        } else {
+            0
+        };
+        let d = dx + dy;
+        if d < best_any {
+            best_any = d;
+        }
+        if pl == l && d < best_same {
+            best_same = d;
+        }
+    }
+    // Keep total step overhead (pref + pair_pen) strictly below A* 1.25x slack.
+    if best_same <= pitch + 3 * step {
+        0
+    } else if best_same <= pitch + 7 * step {
+        step / 20
+    } else if best_any <= pitch + 7 * step {
+        step / 10
+    } else {
+        step / 12
     }
 }
 
@@ -118,7 +173,11 @@ fn traverse(
     left: &mut usize,
     lattice: Lattice<'_>,
 ) -> Option<Run> {
-    let Lattice { step, occupied } = lattice;
+    let Lattice {
+        step,
+        occupied,
+        partner,
+    } = lattice;
     let b = w.b;
     let width = b.width(key);
     let mut q = BinaryHeap::new();
@@ -232,7 +291,16 @@ fn traverse(
             } else {
                 0
             };
-            push(p.plus(d), l, metric(Pt(0, 0), d) + bend + pref);
+            let pair_pen = partner
+                .map_or(0, |guide| partner_corridor_penalty(guide, p, p.plus(d), l, step));
+            let pref = if pair_pen == 0 && partner.is_some() {
+                0
+            } else if partner.is_some() {
+                pref / 2
+            } else {
+                pref
+            };
+            push(p.plus(d), l, metric(Pt(0, 0), d) + bend + pref + pair_pen);
         }
         if !top && !goals.is_empty() && prior.1 == l {
             for &k in &signal_layers {
@@ -271,7 +339,38 @@ impl Router<'_> {
         let count = self.counts.entry(a.net.clone()).or_insert(0);
         let budget = self.remain.min(b.d.budget.saturating_sub(*count));
         let mut limit = budget;
-        let picked = seek(&self.w, a, z, top, &mut limit, extra);
+        let partner = b
+            .d
+            .diff_pairs
+            .iter()
+            .find(|dp| dp.nets[1] == a.net)
+            .and_then(|dp| {
+                self.copper
+                    .get(&dp.nets[0])
+                    .filter(|r| !r.lines.is_empty())
+                    .map(|r| (r.lines.as_slice(), dp.width_um + dp.gap_um))
+            });
+        let picked = if partner.is_some() {
+            let bottom = b.n();
+            let roots = ends(a, bottom, top);
+            let mut goals = z.map(|pin| ends(pin, bottom, false)).unwrap_or_default();
+            goals.extend_from_slice(extra);
+            traverse(
+                &self.w,
+                &a.net,
+                &roots,
+                &goals,
+                top,
+                &mut limit,
+                Lattice {
+                    step: b.d.grid,
+                    occupied: None,
+                    partner,
+                },
+            )
+        } else {
+            seek(&self.w, a, z, top, &mut limit, extra)
+        };
         *count += budget - limit;
         self.remain -= budget - limit;
         let Some(r) = picked else {
@@ -654,9 +753,23 @@ pub(in crate::hdi) fn budgeted<'b>(
         .keys()
         .filter(|n| b.plane(n).is_none() && !preserved.contains(n))
         .collect();
+    let mut pair_rank: Map<&str, (usize, usize)> = Map::new();
+    let mut pair_first: Set<&str> = Set::new();
+    for (idx, dp) in b.d.diff_pairs.iter().enumerate() {
+        pair_rank.insert(dp.nets[0].as_str(), (idx, 0));
+        pair_rank.insert(dp.nets[1].as_str(), (idx, 1));
+        if first.contains(&dp.nets[0]) || first.contains(&dp.nets[1]) {
+            pair_first.insert(dp.nets[0].as_str());
+            pair_first.insert(dp.nets[1].as_str());
+        }
+    }
     order.sort_by_key(|&n| {
+        let pr = pair_rank.get(n.as_str()).copied();
+        let promoted = first.contains(n) || pair_first.contains(n.as_str());
         (
-            !first.contains(n),
+            !promoted,
+            pr.is_none(),
+            pr.unwrap_or((usize::MAX, 0)),
             Reverse(b.d.rules.priority.get(n).copied().unwrap_or_default()),
             Reverse(b.nets[n].len()),
             n.as_str(),

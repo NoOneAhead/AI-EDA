@@ -1,0 +1,1363 @@
+"""Export verified AI-EDA hardware_project designs to ISO 10303-21 STEP AP214 (.step)
+and Khronos glTF 2.0 Binary (.glb) 3D mechanical models.
+
+Standard-library only (zero third-party CAD dependencies). Reads verified
+design.json (+ optional receipt.json SHA-256 check) and generates:
+  - STEP AP214 B-Rep assembly with exact stepped PCB outline extrusion,
+    real cylindrical NPTH mounting hole voids, and colored MANIFOLD_SOLID_BREP
+    component & mechanical solids (heatsink, rear PCIe I/O bracket).
+  - glTF 2.0 binary (.glb) PBR scene (metallic-roughness, Y-up meters) with
+    stepped PCB, copper pads/traces, multi-part components, and named nodes.
+
+Scope disclosure: Procedural mechanical envelopes derived from AI-EDA package
+dimensions and board geometry. Intended for enclosure/clearance screening and
+3D visualization; not a substitute for manufacturer-certified STEP models.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import struct
+import sys
+from pathlib import Path
+from typing import Iterable
+
+
+THEMES = {
+    "black": (0.06, 0.08, 0.09),
+    "green": (0.04, 0.25, 0.14),
+    "blue": (0.05, 0.16, 0.34),
+    "red": (0.34, 0.05, 0.06),
+}
+
+
+def _mm(v: float) -> float:
+    return float(v) * 1e-3
+
+
+def _load_design(source: Path) -> tuple[dict, str]:
+    """Load design.json from a project directory or direct file path; verify receipt if present."""
+    if source.is_dir():
+        design_path = source / "design.json"
+        receipt_path = source / "receipt.json"
+    else:
+        design_path = source
+        receipt_path = source.parent / "receipt.json"
+    if not design_path.is_file():
+        raise FileNotFoundError(f"Missing design.json at {design_path}")
+    raw = design_path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if receipt_path.is_file():
+        receipt = json.loads(receipt_path.read_bytes())
+        expected = (receipt.get("entries") or {}).get("design.json")
+        if expected and expected != digest:
+            raise ValueError(
+                f"Receipt SHA-256 mismatch for design.json (expected {expected[:12]}, got {digest[:12]})"
+            )
+    return json.loads(raw), digest
+
+
+def _board_thickness_mm(design: dict) -> float:
+    lam = design.get("laminate") or {}
+    if isinstance(lam.get("nominal_board_um"), (int, float)) and lam["nominal_board_um"] > 0:
+        return float(lam["nominal_board_um"]) * 1e-3
+    board = design["board"]
+    total_um = sum(board.get("copper") or []) + sum(board.get("dielectric") or [])
+    return max(0.4, total_um * 1e-3) if total_um > 0 else 1.6
+
+
+def _board_outline_ccw_mm(board: dict) -> list[tuple[float, float]]:
+    w_mm, h_mm = _mm(board["size"][0]), _mm(board["size"][1])
+    raw = board.get("outline") or []
+    if len(raw) >= 3:
+        pts = [(_mm(p[0]), _mm(p[1])) for p in raw]
+    else:
+        pts = [(0.0, 0.0), (w_mm, 0.0), (w_mm, h_mm), (0.0, h_mm)]
+    # Remove consecutive duplicates
+    clean: list[tuple[float, float]] = []
+    for p in pts:
+        if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-6:
+            clean.append(p)
+    if len(clean) >= 2 and math.hypot(clean[0][0] - clean[-1][0], clean[0][1] - clean[-1][1]) < 1e-6:
+        clean.pop()
+    # Ensure counter-clockwise winding
+    area2 = 0.0
+    n = len(clean)
+    for i in range(n):
+        x0, y0 = clean[i]
+        x1, y1 = clean[(i + 1) % n]
+        area2 += x0 * y1 - x1 * y0
+    if area2 < 0.0:
+        clean.reverse()
+    return clean
+
+
+def _classify_part(part: dict) -> str:
+    pid = str(part.get("id") or "")
+    pkg = part.get("package") or {}
+    kind = str(pkg.get("kind") or "").upper()
+    mpn = str(part.get("mpn") or "").upper()
+    cstyle = str(((pkg.get("source") or {}).get("connector_style")) or "").lower()
+    pins = pkg.get("sites") or []
+    if cstyle == "edge_finger" or re.search(r"PCIE.?EDGE|EDGE.?FINGER", kind):
+        return "edge"
+    if re.search(r"M2.?KEY|M2.?NVME|NGFF", kind) or re.search(r"M2.?NVME|NGFF", mpn):
+        return "m2_slot"
+    if re.search(r"CR2032|COIN|BATT", kind) or re.search(r"CR2032|BS-7", mpn) or pid.startswith("BT_"):
+        return "coin_batt"
+    if re.search(r"HDMI", kind) or re.search(r"HDMI", mpn):
+        return "hdmi"
+    if re.search(r"RJ45|MAGJACK", kind) or re.search(r"RJ45", mpn):
+        return "rj45"
+    if re.search(r"USB.?C|USBC", kind) or re.search(r"USB4105|USBC", mpn):
+        return "usbc"
+    if re.search(r"ATX|MOLEX.?4|PWR.?4P", kind) or re.search(r"ATX.?4P|MOLEX-39", mpn):
+        return "atx4"
+    if re.search(r"FAN.?4P|PWM.?FAN|KK.?254", kind) or re.search(r"FAN-4P|47053", mpn):
+        return "fan4"
+    if cstyle == "shielded_io" or re.search(r"DP.?CONN|SFP", kind):
+        return "shield_io"
+    if cstyle == "tag_connect" or re.search(r"TC2030|SWD.?PAD", kind):
+        return "tag"
+    if cstyle == "smd_jst" or re.search(r"JST.?GH|JST.?SH|PICOBLADE", kind):
+        return "jst"
+    if cstyle == "power_pad" or re.search(r"PWR.?PAD|LUG|XT30|XT60", kind):
+        return "pwr_pad"
+    if re.match(r"^TS[WM]", kind):
+        return "header"
+    if kind in ("PHOENIX-PT", "PHOENIX-MCV", "JST-XH"):
+        return "terminal"
+    if len(pins) >= 100 or re.search(r"BGA|FTG\d+", kind):
+        return "bga"
+    if re.search(r"FBGA|DDR3|DDR4|LPDDR", kind) or re.search(r"MT41K|W632G|DDR", mpn):
+        return "dram"
+    if re.search(r"IND|NR40|SRR|XAL|XEL|CDRH|SHIELD", kind) or re.match(r"^L[_0-9]", pid) or "NR4018" in mpn:
+        return "inductor"
+    if re.search(r"OSC|XO|XTAL|DSC1001", kind) or re.match(r"^Y[_0-9]", pid):
+        return "osc"
+    if re.search(r"LQFP|TQFP|QFP", kind):
+        return "lqfp"
+    if re.search(r"SOIC|SOP|TSSOP|MSOP", kind):
+        return "soic"
+    if re.search(r"QFN|DFN|WSON|TDSON|VQFN", kind):
+        return "qfn"
+    if "LED" in kind or re.match(r"^D[_0-9]", pid) or "LTST" in mpn:
+        return "led"
+    tail = pid.split("_")[-1]
+    if len(pins) == 2 and (tail.startswith("C") or re.match(r"^C0\d|^C1\d|^C2\d", kind)):
+        return "mlcc"
+    if len(pins) == 2 and (tail.startswith("R") or re.match(r"^R0\d|^R1\d|^R2\d", kind)):
+        return "res"
+    if len(pins) == 2:
+        return "mlcc"
+    return "ic"
+
+
+def _part_transform(part: dict, board_thick_mm: float):
+    """Return local->board-mm transform (u, v, z_above_face) -> (x_mm, y_mm, z_mm)."""
+    ax, ay = _mm(part["at"][0]), _mm(part["at"][1])
+    pkg = part.get("package") or {}
+    bo = pkg.get("body_offset") or [0, 0]
+    ox, oy = _mm(bo[0]), _mm(bo[1])
+    bottom = bool(part.get("bottom", False))
+    side = -1.0 if bottom else 1.0
+    z_face = 0.0 if bottom else board_thick_mm
+    rad = math.radians(float(part.get("rot", 0)))
+    ca, sa = math.cos(rad), math.sin(rad)
+
+    def xf(u: float, v: float, zl: float) -> tuple[float, float, float]:
+        ux = (u + ox) * side
+        vy = v + oy
+        return (ax + ux * ca - vy * sa, ay + vy * ca + ux * sa, z_face + side * zl)
+
+    def xfp(u: float, v: float, zl: float) -> tuple[float, float, float]:
+        ux = u * side
+        return (ax + ux * ca - v * sa, ay + v * ca + ux * sa, z_face + side * zl)
+
+    return xf, xfp, side, z_face
+
+
+def _normalize(v: tuple[float, float, float]) -> tuple[float, float, float]:
+    n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+    if n < 1e-12:
+        return (0.0, 0.0, 1.0)
+    return (v[0] / n, v[1] / n, v[2] / n)
+
+
+def _cross(a: tuple[float, float, float], b: tuple[float, float, float]) -> tuple[float, float, float]:
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def _sub(a: tuple[float, float, float], b: tuple[float, float, float]) -> tuple[float, float, float]:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _dot(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+# ---------------------------------------------------------------------------
+# Ear-clipping polygon triangulation (for glTF 2.0 stepped PCB faces)
+# ---------------------------------------------------------------------------
+def _point_in_tri_2d(
+    p: tuple[float, float],
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+) -> bool:
+    def sign(p1, p2, p3):
+        return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
+
+    d1, d2, d3 = sign(p, a, b), sign(p, b, c), sign(p, c, a)
+    has_neg = (d1 < -1e-9) or (d2 < -1e-9) or (d3 < -1e-9)
+    has_pos = (d1 > 1e-9) or (d2 > 1e-9) or (d3 > 1e-9)
+    return not (has_neg and has_pos)
+
+
+def _earcut_ccw(poly: list[tuple[float, float]]) -> list[tuple[int, int, int]]:
+    idxs = list(range(len(poly)))
+    tris: list[tuple[int, int, int]] = []
+    guard = 0
+    while len(idxs) > 3 and guard < 4096:
+        guard += 1
+        clipped = False
+        n = len(idxs)
+        for i in range(n):
+            ia, ib, ic = idxs[(i - 1) % n], idxs[i], idxs[(i + 1) % n]
+            a, b, c = poly[ia], poly[ib], poly[ic]
+            cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+            if cross <= 1e-9:
+                continue
+            if any(
+                _point_in_tri_2d(poly[k], a, b, c)
+                for k in idxs
+                if k not in (ia, ib, ic)
+            ):
+                continue
+            tris.append((ia, ib, ic))
+            idxs.pop(i)
+            clipped = True
+            break
+        if not clipped:
+            break
+    if len(idxs) == 3:
+        tris.append((idxs[0], idxs[1], idxs[2]))
+    return tris
+
+
+# ---------------------------------------------------------------------------
+# ISO 10303-21 STEP AP214 B-Rep Builder
+# ---------------------------------------------------------------------------
+def _step_str(s: str) -> str:
+    clean = re.sub(r"[^\x20-\x7e]", "_", s).replace("'", "''")
+    return f"'{clean}'"
+
+
+def _fmt(v: float) -> str:
+    if abs(v) < 1e-9:
+        v = 0.0
+    s = f"{v:.6f}".rstrip("0").rstrip(".")
+    return s if "." in s else s + "."
+
+
+class StepAP214Builder:
+    """Standards-compliant ISO 10303-21 STEP AP214 solid B-Rep writer."""
+
+    def __init__(self, product_name: str):
+        self.entities: list[str] = []
+        self.product_name = product_name
+        self.solids: list[int] = []
+        self.styles: list[int] = []
+        self._color_cache: dict[tuple[float, float, float], int] = {}
+
+        # Global AP214 header entities & millimeter unit context
+        self.app_ctx = self._add("APPLICATION_CONTEXT('automotive design')")
+        self._add(
+            f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#{self.app_ctx})"
+        )
+        self.prod_ctx = self._add(f"PRODUCT_CONTEXT('',#{self.app_ctx},'mechanical')")
+        self.prod = self._add(
+            f"PRODUCT({_step_str(product_name)},{_step_str(product_name)},'AI-EDA 3D PCB Assembly',(#{self.prod_ctx}))"
+        )
+        self.pdf = self._add(f"PRODUCT_DEFINITION_FORMATION('1','',#{self.prod})")
+        self.pdc = self._add(f"PRODUCT_DEFINITION_CONTEXT('part definition',#{self.app_ctx},'design')")
+        self.pd = self._add(f"PRODUCT_DEFINITION('design','',#{self.pdf},#{self.pdc})")
+        self.pds = self._add(f"PRODUCT_DEFINITION_SHAPE('','',#{self.pd})")
+
+        self.len_unit = self._add("( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) )")
+        self.ang_unit = self._add("( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) )")
+        self.sa_unit = self._add("( NAMED_UNIT(*) SOLID_ANGLE_UNIT() SI_UNIT($,.STERADIAN.) )")
+        self.unc = self._add(
+            f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-05),#{self.len_unit},"
+            f"'distance_accuracy_value','confusion accuracy')"
+        )
+        self.geom_ctx = self._add(
+            f"( GEOMETRIC_REPRESENTATION_CONTEXT(3) "
+            f"GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{self.unc})) "
+            f"GLOBAL_UNIT_ASSIGNED_CONTEXT((#{self.len_unit},#{self.ang_unit},#{self.sa_unit})) "
+            f"REPRESENTATION_CONTEXT('Context3D','3D Context with UNIT and UNCERTAINTY') )"
+        )
+        self.origin = self._point((0.0, 0.0, 0.0))
+        self.z_dir = self._dir((0.0, 0.0, 1.0))
+        self.x_dir = self._dir((1.0, 0.0, 0.0))
+        self.root_axis = self._add(f"AXIS2_PLACEMENT_3D('Origin',#{self.origin},#{self.z_dir},#{self.x_dir})")
+
+    def _add(self, expr: str) -> int:
+        eid = len(self.entities) + 1
+        self.entities.append(f"#{eid}={expr};")
+        return eid
+
+    def _point(self, p: tuple[float, float, float]) -> int:
+        return self._add(f"CARTESIAN_POINT('',({_fmt(p[0])},{_fmt(p[1])},{_fmt(p[2])}))")
+
+    def _dir(self, d: tuple[float, float, float]) -> int:
+        nx, ny, nz = _normalize(d)
+        return self._add(f"DIRECTION('',({_fmt(nx)},{_fmt(ny)},{_fmt(nz)}))")
+
+    def _axis2(
+        self,
+        origin: tuple[float, float, float],
+        axis: tuple[float, float, float],
+        ref_dir: tuple[float, float, float],
+    ) -> int:
+        # Ensure ref_dir is orthogonal to axis
+        a = _normalize(axis)
+        dot_ar = _dot(ref_dir, a)
+        r = (ref_dir[0] - dot_ar * a[0], ref_dir[1] - dot_ar * a[1], ref_dir[2] - dot_ar * a[2])
+        if math.sqrt(_dot(r, r)) < 1e-6:
+            cand = (1.0, 0.0, 0.0) if abs(a[0]) < 0.9 else (0.0, 1.0, 0.0)
+            r = _cross(a, cand)
+        return self._add(f"AXIS2_PLACEMENT_3D('',#{self._point(origin)},#{self._dir(a)},#{self._dir(r)})")
+
+    def _vertex(self, p: tuple[float, float, float]) -> int:
+        return self._add(f"VERTEX_POINT('',#{self._point(p)})")
+
+    def _line_edge(
+        self,
+        v0: int,
+        v1: int,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+    ) -> int:
+        d = _sub(p1, p0)
+        length = math.sqrt(_dot(d, d))
+        vec = self._add(f"VECTOR('',#{self._dir(d)},{_fmt(max(length, 1e-6))})")
+        line = self._add(f"LINE('',#{self._point(p0)},#{vec})")
+        return self._add(f"EDGE_CURVE('',#{v0},#{v1},#{line},.T.)")
+
+    def _circle_edge(
+        self,
+        v0: int,
+        v1: int,
+        center: tuple[float, float, float],
+        axis: tuple[float, float, float],
+        ref_dir: tuple[float, float, float],
+        radius: float,
+    ) -> int:
+        ax2 = self._axis2(center, axis, ref_dir)
+        circ = self._add(f"CIRCLE('',#{ax2},{_fmt(radius)})")
+        return self._add(f"EDGE_CURVE('',#{v0},#{v1},#{circ},.T.)")
+
+    def _style_solid(self, solid_id: int, rgb: tuple[float, float, float]) -> None:
+        key = (round(rgb[0], 3), round(rgb[1], 3), round(rgb[2], 3))
+        psa = self._color_cache.get(key)
+        if psa is None:
+            col = self._add(f"COLOUR_RGB('',{_fmt(key[0])},{_fmt(key[1])},{_fmt(key[2])})")
+            fac = self._add(f"FILL_AREA_STYLE_COLOUR('',#{col})")
+            fas = self._add(f"FILL_AREA_STYLE('',(#{fac}))")
+            ssfa = self._add(f"SURFACE_STYLE_FILL_AREA(#{fas})")
+            sss = self._add(f"SURFACE_SIDE_STYLE('',(#{ssfa}))")
+            ssu = self._add(f"SURFACE_STYLE_USAGE(.BOTH.,#{sss})")
+            psa = self._add(f"PRESENTATION_STYLE_ASSIGNMENT((#{ssu}))")
+            self._color_cache[key] = psa
+        self.styles.append(self._add(f"STYLED_ITEM('',(#{psa}),#{solid_id})"))
+
+    def _plane_face(
+        self,
+        outer_oedges: list[int],
+        origin: tuple[float, float, float],
+        normal: tuple[float, float, float],
+        ref_dir: tuple[float, float, float],
+        inner_loops: list[list[int]] | None = None,
+    ) -> int:
+        plane = self._add(f"PLANE('',#{self._axis2(origin, normal, ref_dir)})")
+        el = self._add(f"EDGE_LOOP('',({','.join(f'#{e}' for e in outer_oedges)}))")
+        bounds = [self._add(f"FACE_OUTER_BOUND('',#{el},.T.)")]
+        for loop in inner_loops or []:
+            iel = self._add(f"EDGE_LOOP('',({','.join(f'#{e}' for e in loop)}))")
+            bounds.append(self._add(f"FACE_BOUND('',#{iel},.T.)"))
+        return self._add(f"ADVANCED_FACE('',({','.join(f'#{b}' for b in bounds)}),#{plane},.T.)")
+
+    def _finish_solid(self, name: str, faces: list[int], rgb: tuple[float, float, float]) -> int:
+        shell = self._add(f"CLOSED_SHELL('',({','.join(f'#{f}' for f in faces)}))")
+        solid = self._add(f"MANIFOLD_SOLID_BREP({_step_str(name)},#{shell})")
+        self.solids.append(solid)
+        self._style_solid(solid, rgb)
+        return solid
+
+    def add_extruded_polygon(
+        self,
+        name: str,
+        poly_ccw: list[tuple[float, float]],
+        z0: float,
+        z1: float,
+        holes: list[tuple[float, float, float]],
+        rgb: tuple[float, float, float],
+    ) -> int:
+        """Watertight MANIFOLD_SOLID_BREP extruded along +Z with cylindrical through-holes."""
+        n = len(poly_ccw)
+        pts_bot = [(x, y, z0) for x, y in poly_ccw]
+        pts_top = [(x, y, z1) for x, y in poly_ccw]
+        v_bot = [self._vertex(p) for p in pts_bot]
+        v_top = [self._vertex(p) for p in pts_top]
+
+        e_bot = [self._line_edge(v_bot[i], v_bot[(i + 1) % n], pts_bot[i], pts_bot[(i + 1) % n]) for i in range(n)]
+        e_top = [self._line_edge(v_top[i], v_top[(i + 1) % n], pts_top[i], pts_top[(i + 1) % n]) for i in range(n)]
+        e_vert = [self._line_edge(v_bot[i], v_top[i], pts_bot[i], pts_top[i]) for i in range(n)]
+
+        faces: list[int] = []
+        # Outer side walls (outward normals)
+        for i in range(n):
+            j = (i + 1) % n
+            edge_vec = _sub(pts_bot[j], pts_bot[i])
+            out_norm = _normalize((edge_vec[1], -edge_vec[0], 0.0))
+            oe = [
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_bot[i]},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_vert[j]},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_top[i]},.F.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_vert[i]},.F.)"),
+            ]
+            faces.append(self._plane_face(oe, pts_bot[i], out_norm, edge_vec))
+
+        # Cylindrical through-holes (each split cleanly into two 180-deg half-cylinders)
+        top_inner: list[list[int]] = []
+        bot_inner: list[list[int]] = []
+        for hx, hy, rad in holes:
+            if rad <= 0.05:
+                continue
+            p_b0, p_b1 = (hx + rad, hy, z0), (hx - rad, hy, z0)
+            p_t0, p_t1 = (hx + rad, hy, z1), (hx - rad, hy, z1)
+            vb0, vb1 = self._vertex(p_b0), self._vertex(p_b1)
+            vt0, vt1 = self._vertex(p_t0), self._vertex(p_t1)
+            # Semicircle curves defined CCW around +Z: arc0 (b0->b1 via +Y), arc1 (b1->b0 via -Y)
+            cb0 = self._circle_edge(vb0, vb1, (hx, hy, z0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), rad)
+            cb1 = self._circle_edge(vb1, vb0, (hx, hy, z0), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0), rad)
+            ct0 = self._circle_edge(vt0, vt1, (hx, hy, z1), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), rad)
+            ct1 = self._circle_edge(vt1, vt0, (hx, hy, z1), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0), rad)
+            sv0 = self._line_edge(vb0, vt0, p_b0, p_t0)
+            sv1 = self._line_edge(vb1, vt1, p_b1, p_t1)
+
+            # Top plane (+Z): inner hole loop runs CW (.F.)
+            top_inner.append([
+                self._add(f"ORIENTED_EDGE('',*,*,#{ct1},.F.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{ct0},.F.)"),
+            ])
+            # Bottom plane (-Z): inner hole loop runs CCW around +Z = CW around -Z (.T.)
+            bot_inner.append([
+                self._add(f"ORIENTED_EDGE('',*,*,#{cb0},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{cb1},.T.)"),
+            ])
+            # Two half-cylindrical hole wall faces (normal points INWARD into hole -> same_sense=.F.)
+            cyl = self._add(
+                f"CYLINDRICAL_SURFACE('',#{self._axis2((hx, hy, z0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0))},{_fmt(rad)})"
+            )
+            for cb, ct, va, vb in [(cb0, ct0, sv0, sv1), (cb1, ct1, sv1, sv0)]:
+                # Viewed from inside the hole (normal inward), loop is b_end -> b_start -> t_start -> t_end
+                oe_cyl = [
+                    self._add(f"ORIENTED_EDGE('',*,*,#{cb},.F.)"),
+                    self._add(f"ORIENTED_EDGE('',*,*,#{va},.T.)"),
+                    self._add(f"ORIENTED_EDGE('',*,*,#{ct},.T.)"),
+                    self._add(f"ORIENTED_EDGE('',*,*,#{vb},.F.)"),
+                ]
+                el_c = self._add(f"EDGE_LOOP('',({','.join(f'#{e}' for e in oe_cyl)}))")
+                fb_c = self._add(f"FACE_OUTER_BOUND('',#{el_c},.T.)")
+                faces.append(self._add(f"ADVANCED_FACE('',(#{fb_c}),#{cyl},.F.)"))
+
+        # Top face (+Z, CCW outer loop)
+        oe_top = [self._add(f"ORIENTED_EDGE('',*,*,#{e_top[i]},.T.)") for i in range(n)]
+        faces.append(self._plane_face(oe_top, pts_top[0], (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), top_inner))
+        # Bottom face (-Z, reverse outer loop)
+        oe_bot = [self._add(f"ORIENTED_EDGE('',*,*,#{e_bot[i]},.F.)") for i in reversed(range(n))]
+        faces.append(self._plane_face(oe_bot, pts_bot[0], (0.0, 0.0, -1.0), (1.0, 0.0, 0.0), bot_inner))
+
+        return self._finish_solid(name, faces, rgb)
+
+    def add_box(
+        self,
+        name: str,
+        xf,
+        u0: float,
+        v0: float,
+        u1: float,
+        v1: float,
+        z0: float,
+        z1: float,
+        rgb: tuple[float, float, float],
+    ) -> int:
+        """Watertight 8-vertex, 12-edge, 6-face MANIFOLD_SOLID_BREP box in arbitrary right-handed transform."""
+        if u0 > u1:
+            u0, u1 = u1, u0
+        if v0 > v1:
+            v0, v1 = v1, v0
+        if z0 > z1:
+            z0, z1 = z1, z0
+        if (u1 - u0) < 1e-4 or (v1 - v0) < 1e-4 or (z1 - z0) < 1e-4:
+            return -1
+        # Map 8 corners; verify Jacobian determinant sign to keep outward winding for bottom-mirrored parts!
+        o = xf(u0, v0, z0)
+        ex = _sub(xf(u1, v0, z0), o)
+        ey = _sub(xf(u0, v1, z0), o)
+        ez = _sub(xf(u0, v0, z1), o)
+        det = _dot(_cross(ex, ey), ez)
+        if det < 0.0:
+            # Flip local U so mapped frame stays right-handed
+            u0, u1 = u1, u0
+        pts = [
+            xf(u0, v0, z0),  # 0
+            xf(u1, v0, z0),  # 1
+            xf(u1, v1, z0),  # 2
+            xf(u0, v1, z0),  # 3
+            xf(u0, v0, z1),  # 4
+            xf(u1, v0, z1),  # 5
+            xf(u1, v1, z1),  # 6
+            xf(u0, v1, z1),  # 7
+        ]
+        verts = [self._vertex(p) for p in pts]
+        edge_pairs = [
+            (0, 1), (1, 2), (2, 3), (3, 0),  # bottom 0..3
+            (4, 5), (5, 6), (6, 7), (7, 4),  # top 4..7
+            (0, 4), (1, 5), (2, 6), (3, 7),  # vertical 8..11
+        ]
+        edges = [self._line_edge(verts[a], verts[b], pts[a], pts[b]) for a, b in edge_pairs]
+        # 6 faces with guaranteed outward-pointing normals (CCW viewed from outside)
+        face_defs = [
+            # (list of (edge_idx, forward), origin_idx, u_to_idx, v_to_idx)
+            ([(0, False), (3, False), (2, False), (1, False)], 0, 3, 1),  # bottom (-Z)
+            ([(4, True), (5, True), (6, True), (7, True)], 4, 5, 7),      # top (+Z)
+            ([(0, True), (9, True), (4, False), (8, False)], 0, 1, 4),    # front (-Y)
+            ([(1, True), (10, True), (5, False), (9, False)], 1, 2, 5),   # right (+X)
+            ([(2, True), (11, True), (6, False), (10, False)], 2, 3, 6),  # back (+Y)
+            ([(3, True), (8, True), (7, False), (11, False)], 3, 0, 7),   # left (-X)
+        ]
+        faces = []
+        for elist, oi, ui, vi in face_defs:
+            oe = [
+                self._add(f"ORIENTED_EDGE('',*,*,#{edges[ei]},{'.T.' if fwd else '.F.'})")
+                for ei, fwd in elist
+            ]
+            du = _sub(pts[ui], pts[oi])
+            dv = _sub(pts[vi], pts[oi])
+            norm = _normalize(_cross(du, dv))
+            faces.append(self._plane_face(oe, pts[oi], norm, du))
+        return self._finish_solid(name, faces, rgb)
+
+    def add_cylinder(
+        self,
+        name: str,
+        xf,
+        cu: float,
+        cv: float,
+        z0: float,
+        z1: float,
+        radius: float,
+        rgb: tuple[float, float, float],
+    ) -> int:
+        """Watertight MANIFOLD_SOLID_BREP cylinder (2 half-cylindrical walls + 2 circular caps)."""
+        if radius <= 0.05 or abs(z1 - z0) < 1e-4:
+            return -1
+        c0 = xf(cu, cv, z0)
+        c1 = xf(cu, cv, z1)
+        ax = _normalize(_sub(c1, c0))
+        rx = _normalize(_sub(xf(cu + radius, cv, z0), c0))
+        ry = _cross(ax, rx)
+        p_b0 = (c0[0] + rx[0] * radius, c0[1] + rx[1] * radius, c0[2] + rx[2] * radius)
+        p_b1 = (c0[0] - rx[0] * radius, c0[1] - rx[1] * radius, c0[2] - rx[2] * radius)
+        p_t0 = (c1[0] + rx[0] * radius, c1[1] + rx[1] * radius, c1[2] + rx[2] * radius)
+        p_t1 = (c1[0] - rx[0] * radius, c1[1] - rx[1] * radius, c1[2] - rx[2] * radius)
+        vb0, vb1 = self._vertex(p_b0), self._vertex(p_b1)
+        vt0, vt1 = self._vertex(p_t0), self._vertex(p_t1)
+        neg_rx = (-rx[0], -rx[1], -rx[2])
+        cb0 = self._circle_edge(vb0, vb1, c0, ax, rx, radius)
+        cb1 = self._circle_edge(vb1, vb0, c0, ax, neg_rx, radius)
+        ct0 = self._circle_edge(vt0, vt1, c1, ax, rx, radius)
+        ct1 = self._circle_edge(vt1, vt0, c1, ax, neg_rx, radius)
+        sv0 = self._line_edge(vb0, vt0, p_b0, p_t0)
+        sv1 = self._line_edge(vb1, vt1, p_b1, p_t1)
+        cyl = self._add(f"CYLINDRICAL_SURFACE('',#{self._axis2(c0, ax, rx)},{_fmt(radius)})")
+        faces = []
+        for cb, ct, va, vb in [(cb0, ct0, sv0, sv1), (cb1, ct1, sv1, sv0)]:
+            oe = [
+                self._add(f"ORIENTED_EDGE('',*,*,#{cb},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{vb},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{ct},.F.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{va},.F.)"),
+            ]
+            el = self._add(f"EDGE_LOOP('',({','.join(f'#{e}' for e in oe)}))")
+            fb = self._add(f"FACE_OUTER_BOUND('',#{el},.T.)")
+            faces.append(self._add(f"ADVANCED_FACE('',(#{fb}),#{cyl},.T.)"))
+        # Top cap (+ax)
+        oe_top = [
+            self._add(f"ORIENTED_EDGE('',*,*,#{ct0},.T.)"),
+            self._add(f"ORIENTED_EDGE('',*,*,#{ct1},.T.)"),
+        ]
+        faces.append(self._plane_face(oe_top, c1, ax, rx))
+        # Bottom cap (-ax)
+        oe_bot = [
+            self._add(f"ORIENTED_EDGE('',*,*,#{cb1},.F.)"),
+            self._add(f"ORIENTED_EDGE('',*,*,#{cb0},.F.)"),
+        ]
+        faces.append(self._plane_face(oe_bot, c0, (-ax[0], -ax[1], -ax[2]), rx))
+        return self._finish_solid(name, faces, rgb)
+
+    def build(self) -> str:
+        items = ",".join([f"#{self.root_axis}"] + [f"#{s}" for s in self.solids])
+        rep = self._add(
+            f"ADVANCED_BREP_SHAPE_REPRESENTATION({_step_str(self.product_name)},({items}),#{self.geom_ctx})"
+        )
+        self._add(f"SHAPE_DEFINITION_REPRESENTATION(#{self.pds},#{rep})")
+        if self.styles:
+            style_refs = ",".join(f"#{s}" for s in self.styles)
+            self._add(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({style_refs}),#{self.geom_ctx})")
+        header = [
+            "ISO-10303-21;",
+            "HEADER;",
+            "FILE_DESCRIPTION(('AI-EDA Mechanical 3D PCB Assembly (provisional procedural solids)'),'2;1');",
+            f"FILE_NAME({_step_str(self.product_name + '.step')},'2026-12-23T00:00:00',('AI-EDA'),('AI-EDA'),'AI-EDA STEP AP214','AI-EDA','');",
+            "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",
+            "ENDSEC;",
+            "DATA;",
+        ]
+        footer = ["ENDSEC;", "END-ISO-10303-21;"]
+        return "\n".join(header + self.entities + footer) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Khronos glTF 2.0 Binary (.glb) PBR Mesh Builder
+# ---------------------------------------------------------------------------
+class GlbBuilder:
+    """Zero-dependency Khronos glTF 2.0 binary (.glb) PBR scene exporter (Y-up meters)."""
+
+    def __init__(self, name: str, cx_mm: float, cy_mm: float, theme: str = "black"):
+        self.name = name
+        self.cx = cx_mm
+        self.cy = cy_mm
+        mask = THEMES.get(theme, THEMES["black"])
+        self.materials: list[dict] = [
+            {"name": "PCB_Soldermask", "pbrMetallicRoughness": {"baseColorFactor": [*mask, 1.0], "metallicFactor": 0.06, "roughnessFactor": 0.62}},
+            {"name": "FR4_Core_Edge", "pbrMetallicRoughness": {"baseColorFactor": [0.36, 0.34, 0.23, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.78}},
+            {"name": "ENIG_Gold", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.74, 0.30, 1.0], "metallicFactor": 0.94, "roughnessFactor": 0.16}},
+            {"name": "Tin_Silver", "pbrMetallicRoughness": {"baseColorFactor": [0.82, 0.85, 0.88, 1.0], "metallicFactor": 0.92, "roughnessFactor": 0.20}},
+            {"name": "Brushed_Steel", "pbrMetallicRoughness": {"baseColorFactor": [0.74, 0.78, 0.82, 1.0], "metallicFactor": 0.88, "roughnessFactor": 0.26}},
+            {"name": "Anodized_Aluminum", "pbrMetallicRoughness": {"baseColorFactor": [0.14, 0.16, 0.19, 1.0], "metallicFactor": 0.82, "roughnessFactor": 0.34}},
+            {"name": "IC_Charcoal", "pbrMetallicRoughness": {"baseColorFactor": [0.12, 0.135, 0.155, 1.0], "metallicFactor": 0.06, "roughnessFactor": 0.54}},
+            {"name": "BT_Substrate", "pbrMetallicRoughness": {"baseColorFactor": [0.08, 0.28, 0.20, 1.0], "metallicFactor": 0.08, "roughnessFactor": 0.42}},
+            {"name": "MLCC_Tan", "pbrMetallicRoughness": {"baseColorFactor": [0.69, 0.49, 0.29, 1.0], "metallicFactor": 0.08, "roughnessFactor": 0.22}},
+            {"name": "Plastic_Black", "pbrMetallicRoughness": {"baseColorFactor": [0.06, 0.07, 0.08, 1.0], "metallicFactor": 0.04, "roughnessFactor": 0.48}},
+            {"name": "Plastic_Cream", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.90, 0.84, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.46}},
+            {"name": "LED_Emerald", "pbrMetallicRoughness": {"baseColorFactor": [0.14, 0.96, 0.44, 1.0], "metallicFactor": 0.05, "roughnessFactor": 0.14}, "emissiveFactor": [0.10, 0.72, 0.28]},
+            {"name": "LED_Amber", "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.64, 0.10, 1.0], "metallicFactor": 0.05, "roughnessFactor": 0.14}, "emissiveFactor": [0.78, 0.45, 0.06]},
+            {"name": "Copper_Trace", "pbrMetallicRoughness": {"baseColorFactor": [0.78, 0.48, 0.24, 1.0], "metallicFactor": 0.84, "roughnessFactor": 0.28}},
+            {"name": "Ferrite_Dark", "pbrMetallicRoughness": {"baseColorFactor": [0.19, 0.20, 0.22, 1.0], "metallicFactor": 0.10, "roughnessFactor": 0.62}},
+            {"name": "Thermal_Pad", "pbrMetallicRoughness": {"baseColorFactor": [0.48, 0.52, 0.56, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.78}},
+        ]
+        self.mat_idx = {m["name"]: i for i, m in enumerate(self.materials)}
+        # Group geometry into named nodes -> dict[mat_name, (positions, normals, indices)]
+        self.nodes: list[tuple[str, dict[str, tuple[list[float], list[float], list[int]]]]] = []
+        self._node_map: dict[str, dict[str, tuple[list[float], list[float], list[int]]]] = {}
+
+    def _bucket(self, node_name: str, mat_name: str):
+        mats = self._node_map.get(node_name)
+        if mats is None:
+            mats = {}
+            self._node_map[node_name] = mats
+            self.nodes.append((node_name, mats))
+        buf = mats.get(mat_name)
+        if buf is None:
+            buf = ([], [], [])
+            mats[mat_name] = buf
+        return buf
+
+    def _to_gltf(self, p_mm: tuple[float, float, float]) -> tuple[float, float, float]:
+        # Right-handed Y-up meters: X=East, Y=Up (Z_pcb), Z=South (-Y_pcb)
+        return ((p_mm[0] - self.cx) * 1e-3, p_mm[2] * 1e-3, -(p_mm[1] - self.cy) * 1e-3)
+
+    def add_tri(
+        self,
+        node: str,
+        mat: str,
+        a_mm: tuple[float, float, float],
+        b_mm: tuple[float, float, float],
+        c_mm: tuple[float, float, float],
+    ) -> None:
+        a, b, c = self._to_gltf(a_mm), self._to_gltf(b_mm), self._to_gltf(c_mm)
+        n = _normalize(_cross(_sub(b, a), _sub(c, a)))
+        pos, nrm, idx = self._bucket(node, mat)
+        base = len(pos) // 3
+        pos.extend((*a, *b, *c))
+        nrm.extend((*n, *n, *n))
+        idx.extend((base, base + 1, base + 2))
+
+    def add_quad(
+        self,
+        node: str,
+        mat: str,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        p2: tuple[float, float, float],
+        p3: tuple[float, float, float],
+    ) -> None:
+        self.add_tri(node, mat, p0, p1, p2)
+        self.add_tri(node, mat, p0, p2, p3)
+
+    def add_box(
+        self,
+        node: str,
+        mat: str,
+        xf,
+        u0: float,
+        v0: float,
+        u1: float,
+        v1: float,
+        z0: float,
+        z1: float,
+    ) -> None:
+        if u0 > u1:
+            u0, u1 = u1, u0
+        if v0 > v1:
+            v0, v1 = v1, v0
+        if z0 > z1:
+            z0, z1 = z1, z0
+        o = xf(u0, v0, z0)
+        ex = _sub(xf(u1, v0, z0), o)
+        ey = _sub(xf(u0, v1, z0), o)
+        ez = _sub(xf(u0, v0, z1), o)
+        if _dot(_cross(ex, ey), ez) < 0.0:
+            u0, u1 = u1, u0
+        p = [
+            xf(u0, v0, z0), xf(u1, v0, z0), xf(u1, v1, z0), xf(u0, v1, z0),
+            xf(u0, v0, z1), xf(u1, v0, z1), xf(u1, v1, z1), xf(u0, v1, z1),
+        ]
+        # Outward CCW faces in board right-handed coordinates (preserved by _to_gltf det=+1)
+        self.add_quad(node, mat, p[4], p[5], p[6], p[7])  # top
+        self.add_quad(node, mat, p[0], p[3], p[2], p[1])  # bottom
+        self.add_quad(node, mat, p[0], p[1], p[5], p[4])  # front
+        self.add_quad(node, mat, p[1], p[2], p[6], p[5])  # right
+        self.add_quad(node, mat, p[2], p[3], p[7], p[6])  # back
+        self.add_quad(node, mat, p[3], p[0], p[4], p[7])  # left
+
+    def add_cylinder(
+        self,
+        node: str,
+        mat: str,
+        xf,
+        cu: float,
+        cv: float,
+        z0: float,
+        z1: float,
+        r: float,
+        segs: int = 20,
+    ) -> None:
+        o = xf(cu, cv, z0)
+        ex = _sub(xf(cu + r, cv, z0), o)
+        ey = _sub(xf(cu, cv + r, z0), o)
+        ez = _sub(xf(cu, cv, z1), o)
+        flip = _dot(_cross(ex, ey), ez) < 0.0
+        c0, c1 = xf(cu, cv, z0), xf(cu, cv, z1)
+        for i in range(segs):
+            a0 = 2.0 * math.pi * i / segs
+            a1 = 2.0 * math.pi * (i + 1) / segs
+            if flip:
+                a0, a1 = -a0, -a1
+            b0 = xf(cu + math.cos(a0) * r, cv + math.sin(a0) * r, z0)
+            b1 = xf(cu + math.cos(a1) * r, cv + math.sin(a1) * r, z0)
+            t0 = xf(cu + math.cos(a0) * r, cv + math.sin(a0) * r, z1)
+            t1 = xf(cu + math.cos(a1) * r, cv + math.sin(a1) * r, z1)
+            self.add_quad(node, mat, b0, b1, t1, t0)
+            self.add_tri(node, mat, c1, t0, t1)
+            self.add_tri(node, mat, c0, b1, b0)
+
+    def add_extruded_polygon(
+        self,
+        node: str,
+        mat_face: str,
+        mat_edge: str,
+        poly_ccw: list[tuple[float, float]],
+        z0: float,
+        z1: float,
+    ) -> None:
+        tris = _earcut_ccw(poly_ccw)
+        for ia, ib, ic in tris:
+            a, b, c = poly_ccw[ia], poly_ccw[ib], poly_ccw[ic]
+            self.add_tri(node, mat_face, (a[0], a[1], z1), (b[0], b[1], z1), (c[0], c[1], z1))
+            self.add_tri(node, mat_face, (a[0], a[1], z0), (c[0], c[1], z0), (b[0], b[1], z0))
+        n = len(poly_ccw)
+        for i in range(n):
+            a, b = poly_ccw[i], poly_ccw[(i + 1) % n]
+            self.add_quad(
+                node,
+                mat_edge,
+                (a[0], a[1], z0),
+                (b[0], b[1], z0),
+                (b[0], b[1], z1),
+                (a[0], a[1], z1),
+            )
+
+    def build_bytes(self) -> bytes:
+        bin_chunks = bytearray()
+        buffer_views: list[dict] = []
+        accessors: list[dict] = []
+        meshes: list[dict] = []
+        gltf_nodes: list[dict] = []
+
+        def push_bytes(raw: bytes, target: int) -> int:
+            while len(bin_chunks) % 4 != 0:
+                bin_chunks.append(0)
+            offset = len(bin_chunks)
+            bin_chunks.extend(raw)
+            bv_id = len(buffer_views)
+            buffer_views.append(
+                {"buffer": 0, "byteOffset": offset, "byteLength": len(raw), "target": target}
+            )
+            return bv_id
+
+        for node_name, mats in self.nodes:
+            primitives = []
+            for mat_name, (pos, nrm, idx) in mats.items():
+                if not idx:
+                    continue
+                n_verts = len(pos) // 3
+                xs, ys, zs = pos[0::3], pos[1::3], pos[2::3]
+                p_min = [min(xs), min(ys), min(zs)]
+                p_max = [max(xs), max(ys), max(zs)]
+
+                bv_pos = push_bytes(struct.pack(f"<{len(pos)}f", *pos), 34962)
+                acc_pos = len(accessors)
+                accessors.append(
+                    {
+                        "bufferView": bv_pos,
+                        "componentType": 5126,
+                        "count": n_verts,
+                        "type": "VEC3",
+                        "min": p_min,
+                        "max": p_max,
+                    }
+                )
+                bv_nrm = push_bytes(struct.pack(f"<{len(nrm)}f", *nrm), 34962)
+                acc_nrm = len(accessors)
+                accessors.append(
+                    {"bufferView": bv_nrm, "componentType": 5126, "count": n_verts, "type": "VEC3"}
+                )
+                bv_idx = push_bytes(struct.pack(f"<{len(idx)}I", *idx), 34963)
+                acc_idx = len(accessors)
+                accessors.append(
+                    {"bufferView": bv_idx, "componentType": 5125, "count": len(idx), "type": "SCALAR"}
+                )
+                primitives.append(
+                    {
+                        "attributes": {"POSITION": acc_pos, "NORMAL": acc_nrm},
+                        "indices": acc_idx,
+                        "material": self.mat_idx[mat_name],
+                    }
+                )
+            if primitives:
+                mesh_id = len(meshes)
+                meshes.append({"name": node_name, "primitives": primitives})
+                gltf_nodes.append({"name": node_name, "mesh": mesh_id})
+
+        while len(bin_chunks) % 4 != 0:
+            bin_chunks.append(0)
+
+        doc = {
+            "asset": {
+                "version": "2.0",
+                "generator": "AI-EDA Mechanical 3D Exporter (provisional procedural solids)",
+            },
+            "scene": 0,
+            "scenes": [{"name": self.name, "nodes": list(range(len(gltf_nodes)))}],
+            "nodes": gltf_nodes,
+            "meshes": meshes,
+            "materials": self.materials,
+            "accessors": accessors,
+            "bufferViews": buffer_views,
+            "buffers": [{"byteLength": len(bin_chunks)}],
+        }
+        json_bytes = bytearray(json.dumps(doc, separators=(",", ":")).encode("utf-8"))
+        while len(json_bytes) % 4 != 0:
+            json_bytes.append(0x20)
+
+        total_len = 12 + 8 + len(json_bytes) + 8 + len(bin_chunks)
+        out = bytearray()
+        out.extend(struct.pack("<4sII", b"glTF", 2, total_len))
+        out.extend(struct.pack("<II", len(json_bytes), 0x4E4F534A))
+        out.extend(json_bytes)
+        out.extend(struct.pack("<II", len(bin_chunks), 0x004E4942))
+        out.extend(bin_chunks)
+        return bytes(out)
+
+
+# ---------------------------------------------------------------------------
+# Unified Component & Assembly Emitter (drives BOTH STEP AP214 & glTF 2.0)
+# ---------------------------------------------------------------------------
+def _emit_component(
+    step: StepAP214Builder | None,
+    glb: GlbBuilder | None,
+    part: dict,
+    board_thick_mm: float,
+    heatsink: bool,
+    bracket: bool,
+) -> None:
+    cls = _classify_part(part)
+    pid = str(part["id"])
+    mpn = str(part.get("mpn") or "")
+    label = f"{pid} ({mpn})"
+    pkg = part.get("package") or {}
+    bw = _mm((pkg.get("body") or [1200, 900])[0])
+    bh = _mm((pkg.get("body") or [1200, 900])[1])
+    ht = _mm(pkg.get("height") or 900)
+    xf, xfp, side, _ = _part_transform(part, board_thick_mm)
+    ax, ay = _mm(part["at"][0]), _mm(part["at"][1])
+    sites = pkg.get("sites") or []
+    lands = pkg.get("lands") or {}
+
+    def box(sub: str, mat: str, rgb: tuple[float, float, float], u0, v0, u1, v1, z0, z1, use_pin_xf=False):
+        fn = xfp if use_pin_xf else xf
+        if step is not None:
+            step.add_box(f"{label}_{sub}" if sub else label, fn, u0, v0, u1, v1, z0, z1, rgb)
+        if glb is not None:
+            glb.add_box(pid, mat, fn, u0, v0, u1, v1, z0, z1)
+
+    def cyl(sub: str, mat: str, rgb: tuple[float, float, float], cu, cv, z0, z1, r, use_pin_xf=False):
+        fn = xfp if use_pin_xf else xf
+        if step is not None:
+            step.add_cylinder(f"{label}_{sub}" if sub else label, fn, cu, cv, z0, z1, r, rgb)
+        if glb is not None:
+            glb.add_cylinder(pid, mat, fn, cu, cv, z0, z1, r)
+
+    C_IC = (0.12, 0.135, 0.155)
+    C_BT = (0.08, 0.28, 0.20)
+    C_GOLD = (0.92, 0.74, 0.30)
+    C_TIN = (0.82, 0.85, 0.88)
+    C_STEEL = (0.74, 0.78, 0.82)
+    C_ALU = (0.15, 0.17, 0.20)
+    C_TAN = (0.69, 0.49, 0.29)
+    C_FER = (0.19, 0.20, 0.22)
+    C_BLK = (0.06, 0.07, 0.08)
+    C_CRM = (0.92, 0.90, 0.84)
+    C_GRN = (0.14, 0.96, 0.44)
+    C_AMB = (1.0, 0.64, 0.10)
+
+    if cls == "edge":
+        # Export gleaming ENIG gold fingers in glTF; keep STEP concise with one finger bar per group
+        for s in sites:
+            u, v = _mm(s[3][0]), _mm(s[3][1])
+            ld = lands.get(s[4]) or {}
+            pw = _mm((ld.get("size") or [600, 3800])[0]) * 0.94
+            ph = _mm((ld.get("size") or [600, 3800])[1]) * 0.98
+            if glb is not None:
+                glb.add_box(pid, "ENIG_Gold", xfp, u - pw / 2, v - ph / 2, u + pw / 2, v + ph / 2, 0.0, 0.08)
+        if step is not None:
+            step.add_box(f"{label}_FINGERS", xf, -bw / 2, -bh / 2, bw / 2, bh / 2, 0.0, 0.08, C_GOLD)
+        return
+
+    if cls == "bga":
+        ball_z, sub_z = 0.34, 0.42
+        die_z = max(0.95, ht - ball_z - sub_z)
+        z_top = ball_z + sub_z + die_z
+        box("SUBSTRATE", "BT_Substrate", C_BT, -bw * 0.485, -bh * 0.485, bw * 0.485, bh * 0.485, ball_z, ball_z + sub_z)
+        box("DIE", "IC_Charcoal", C_IC, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, ball_z + sub_z, z_top)
+        if glb is not None:
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                if abs(u) > bw * 0.36 or abs(v) > bh * 0.36:
+                    glb.add_cylinder(pid, "Tin_Silver", xfp, u, v, 0.0, ball_z, 0.21, segs=8)
+        if heatsink and bw >= 12.0:
+            pad_h, base_h, fin_h = 0.35, 1.75, 5.8
+            hw, hh = bw * 0.96, bh * 0.96
+            z0, z1, z2, z3 = z_top, z_top + pad_h, z_top + pad_h + base_h, z_top + pad_h + base_h + fin_h
+            box("TIM", "Thermal_Pad", (0.48, 0.52, 0.56), -bw * 0.40, -bh * 0.40, bw * 0.40, bh * 0.40, z0, z1)
+            box("HS_BASE", "Anodized_Aluminum", C_ALU, -hw / 2, -hh / 2, hw / 2, hh / 2, z1, z2)
+            n_fins, fin_t, span = 10, 0.58, hh * 0.90
+            for k in range(n_fins):
+                fv = -span / 2 + k * (span / (n_fins - 1))
+                box(f"HS_FIN{k}", "Anodized_Aluminum", C_ALU, -hw * 0.48, fv - fin_t / 2, hw * 0.48, fv + fin_t / 2, z2, z3)
+        return
+
+    if cls == "dram":
+        box("SUB", "BT_Substrate", C_BT, -bw * 0.47, -bh * 0.47, bw * 0.47, bh * 0.47, 0.16, 0.38)
+        box("BODY", "IC_Charcoal", C_IC, -bw * 0.45, -bh * 0.45, bw * 0.45, bh * 0.45, 0.38, max(1.1, ht))
+        return
+
+    if cls == "rj45":
+        H = max(9.5, ht)
+        overhang = (ax - bh / 2 + 0.25) if (bracket and int(part.get("rot", 0)) == 270 and 0 < ax - bh / 2 < 4.5) else 0.0
+        vf, vr = -bh / 2 - overhang, bh / 2
+        wall = 0.72
+        box("CORE", "Plastic_Black", C_BLK, -bw / 2 + 0.35, vf + 0.4, bw / 2 - 0.35, vr - 0.35, 0.1, H - 0.35)
+        box("SHIELD_L", "Brushed_Steel", C_STEEL, -bw / 2, vf, -bw / 2 + wall, vr, 0.05, H)
+        box("SHIELD_R", "Brushed_Steel", C_STEEL, bw / 2 - wall, vf, bw / 2, vr, 0.05, H)
+        box("SHIELD_B", "Brushed_Steel", C_STEEL, -bw / 2, vr - wall, bw / 2, vr, 0.05, H)
+        box("SHIELD_T", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H - wall, H)
+        box("LED_LNK", "LED_Emerald", C_GRN, -bw / 2 + 1.2, vf - 0.12, -bw / 2 + 3.2, vf + 0.55, H - 2.8, H - 1.1)
+        box("LED_ACT", "LED_Amber", C_AMB, bw / 2 - 3.2, vf - 0.12, bw / 2 - 1.2, vf + 0.55, H - 2.8, H - 1.1)
+        if glb is not None:
+            for k in range(8):
+                ku = -3.5 + k * 1.0
+                glb.add_box(pid, "ENIG_Gold", xf, ku - 0.18, vf + 0.25, ku + 0.18, vf + 2.4, 1.35, 2.75)
+        return
+
+    if cls == "usbc":
+        H = max(3.15, ht)
+        shell_h, shell_w, z0 = 2.85, min(bw, 8.94), 0.20
+        overhang = (ax - bh / 2 + 0.25) if (bracket and int(part.get("rot", 0)) == 270 and 0 < ax - bh / 2 < 5.0) else 0.0
+        vf, vr = -bh * 0.46 - overhang, bh * 0.40
+        box("SHELL", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + shell_h)
+        box("TONGUE", "Plastic_Black", C_BLK, -shell_w * 0.34, vf - 0.12, shell_w * 0.34, vf + 1.6, z0 + shell_h * 0.38, z0 + shell_h * 0.62)
+        return
+
+    if cls == "hdmi":
+        H = max(5.6, ht)
+        shell_w = min(bw, 15.0)
+        vf, vr = -bh * 0.48, bh * 0.46
+        box("SHELL", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, 0.15, H)
+        box("MOUTH", "Plastic_Black", C_BLK, -shell_w * 0.42, vf - 0.10, shell_w * 0.42, vf + 1.8, 0.75, H - 0.75)
+        box("TONGUE", "ENIG_Gold", C_GOLD, -shell_w * 0.36, vf + 0.05, shell_w * 0.36, vf + 2.2, H * 0.46, H * 0.56)
+        return
+
+    if cls == "m2_slot":
+        H = max(4.2, ht)
+        box("BASE", "Plastic_Black", C_BLK, -bw / 2, -bh / 2, bw / 2, bh / 2, 0.05, H)
+        box("SLOT", "ENIG_Gold", C_GOLD, -bw * 0.44, -bh * 0.20, bw * 0.44, bh * 0.20, H * 0.42, H * 0.74)
+        return
+
+    if cls == "coin_batt":
+        r_cell = min(bw, bh) * 0.44
+        box("HOLDER", "Plastic_Black", C_BLK, -bw * 0.48, -bh * 0.48, bw * 0.48, bh * 0.48, 0.05, 1.4)
+        cyl("CR2032", "Brushed_Steel", C_STEEL, 0.0, 0.0, 1.2, max(4.4, ht), r_cell)
+        box("CLIP", "Tin_Silver", C_TIN, -bw * 0.18, -bh * 0.46, bw * 0.18, bh * 0.46, max(4.4, ht), max(4.8, ht + 0.4))
+        return
+
+    if cls in ("atx4", "fan4"):
+        H = max(7.5 if cls == "atx4" else 8.5, ht)
+        mat, rgb = ("Plastic_Cream", C_CRM) if cls == "atx4" else ("Plastic_Black", C_BLK)
+        box("HOUSING", mat, rgb, -bw * 0.48, -bh * 0.48, bw * 0.48, bh * 0.48, 0.05, H)
+        for s in sites:
+            u, v = _mm(s[3][0]), _mm(s[3][1])
+            box("PIN", "ENIG_Gold", C_GOLD, u - 0.32, v - 0.32, u + 0.32, v + 0.32, 0.2, H * 0.82, use_pin_xf=True)
+        return
+
+    if cls == "inductor":
+        H = max(1.6, ht)
+        cw, ch = bw * 0.86, bh * 0.88
+        box("CORE", "Ferrite_Dark", C_FER, -cw / 2, -ch / 2, cw / 2, ch / 2, 0.12, H)
+        box("TERM_L", "Tin_Silver", C_TIN, -bw * 0.48, -ch * 0.44, -cw * 0.32, ch * 0.44, 0.0, 0.52)
+        box("TERM_R", "Tin_Silver", C_TIN, cw * 0.32, -ch * 0.44, bw * 0.48, ch * 0.44, 0.0, 0.52)
+        return
+
+    if cls in ("lqfp", "soic", "qfn", "ic"):
+        H = max(0.85, ht)
+        scale = 0.70 if cls == "lqfp" else (0.58 if cls == "soic" else 0.82)
+        scale_h = 0.70 if cls == "lqfp" else (0.88 if cls == "soic" else 0.82)
+        box("BODY", "IC_Charcoal", C_IC, -bw * scale / 2, -bh * scale_h / 2, bw * scale / 2, bh * scale_h / 2, 0.08, H)
+        if glb is not None:
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                ld = lands.get(s[4]) or {}
+                pw = _mm((ld.get("size") or [240, 650])[0]) * 0.76
+                ph = _mm((ld.get("size") or [240, 650])[1]) * 0.76
+                glb.add_box(pid, "Tin_Silver", xfp, u - pw / 2, v - ph / 2, u + pw / 2, v + ph / 2, 0.0, 0.32)
+        return
+
+    if cls == "osc":
+        H = max(0.85, ht)
+        box("BASE", "IC_Charcoal", C_IC, -bw * 0.44, -bh * 0.44, bw * 0.44, bh * 0.44, 0.02, H * 0.48)
+        box("LID", "Brushed_Steel", C_STEEL, -bw * 0.42, -bh * 0.42, bw * 0.42, bh * 0.42, H * 0.48, H)
+        return
+
+    if cls == "led":
+        along = bw >= bh
+        L, W, H = max(bw, bh) * 0.78, min(bw, bh) * 0.72, max(0.60, ht)
+        w0, h0 = (L, W) if along else (W, L)
+        amber = bool(re.search(r"ACT|ERR|WARN", pid, re.I))
+        box("BASE", "Plastic_Cream", C_CRM, -w0 / 2, -h0 / 2, w0 / 2, h0 / 2, 0.02, 0.22)
+        box("DOME", "LED_Amber" if amber else "LED_Emerald", C_AMB if amber else C_GRN, -w0 * 0.28, -h0 * 0.33, w0 * 0.28, h0 * 0.33, 0.22, H)
+        return
+
+    if cls == "mlcc":
+        along = bw >= bh
+        L, W, H = max(bw, bh) * 0.78, min(bw, bh) * 0.74, max(0.55, ht)
+        w0, h0 = (L, W) if along else (W, L)
+        if along:
+            box("BODY", "MLCC_Tan", C_TAN, -w0 * 0.28, -h0 * 0.46, w0 * 0.28, h0 * 0.46, 0.04, H)
+            box("CAP_L", "Tin_Silver", C_TIN, -w0 * 0.52, -h0 * 0.48, -w0 * 0.26, h0 * 0.48, 0.0, H + 0.03)
+            box("CAP_R", "Tin_Silver", C_TIN, w0 * 0.26, -h0 * 0.48, w0 * 0.52, h0 * 0.48, 0.0, H + 0.03)
+        else:
+            box("BODY", "MLCC_Tan", C_TAN, -w0 * 0.46, -h0 * 0.28, w0 * 0.46, h0 * 0.28, 0.04, H)
+            box("CAP_B", "Tin_Silver", C_TIN, -w0 * 0.48, -h0 * 0.52, w0 * 0.48, -h0 * 0.26, 0.0, H + 0.03)
+            box("CAP_T", "Tin_Silver", C_TIN, -w0 * 0.48, h0 * 0.26, w0 * 0.48, h0 * 0.52, 0.0, H + 0.03)
+        return
+
+    if cls == "res":
+        along = bw >= bh
+        L, W, H = max(bw, bh) * 0.76, min(bw, bh) * 0.72, max(0.42, ht * 0.75)
+        w0, h0 = (L, W) if along else (W, L)
+        box("BODY", "Plastic_Black", C_BLK, -w0 * 0.34, -h0 * 0.44, w0 * 0.34, h0 * 0.44, 0.02, H)
+        if along:
+            box("CAP_L", "Tin_Silver", C_TIN, -w0 * 0.52, -h0 * 0.48, -w0 * 0.30, h0 * 0.48, 0.0, H + 0.02)
+            box("CAP_R", "Tin_Silver", C_TIN, w0 * 0.30, -h0 * 0.48, w0 * 0.52, h0 * 0.48, 0.0, H + 0.02)
+        else:
+            box("CAP_B", "Tin_Silver", C_TIN, -w0 * 0.48, -h0 * 0.52, w0 * 0.48, -h0 * 0.30, 0.0, H + 0.02)
+            box("CAP_T", "Tin_Silver", C_TIN, -w0 * 0.48, h0 * 0.30, w0 * 0.48, h0 * 0.52, 0.0, H + 0.02)
+        return
+
+    if cls in ("tag", "pwr_pad"):
+        for i, s in enumerate(sites):
+            u, v = _mm(s[3][0]), _mm(s[3][1])
+            ld = lands.get(s[4]) or {}
+            pw = _mm((ld.get("size") or [780, 780])[0])
+            if cls == "tag":
+                cyl(f"P{i}", "ENIG_Gold", C_GOLD, u, v, 0.0, 0.08, pw * 0.46, use_pin_xf=True)
+            else:
+                ph = _mm((ld.get("size") or [780, 780])[1])
+                box(f"P{i}", "ENIG_Gold", C_GOLD, u - pw / 2, v - ph / 2, u + pw / 2, v + ph / 2, 0.0, 0.22, use_pin_xf=True)
+        return
+
+    if cls in ("jst", "terminal", "header"):
+        H = max(4.2, ht)
+        mat, rgb = ("Plastic_Cream", C_CRM) if cls == "jst" else ("Plastic_Black", C_BLK)
+        box("HOUSING", mat, rgb, -bw / 2, -bh / 2, bw / 2, bh / 2, 0.05, H if cls != "header" else 2.5)
+        if glb is not None:
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                glb.add_box(pid, "ENIG_Gold", xfp, u - 0.25, v - 0.25, u + 0.25, v + 0.25, 0.2, H)
+        return
+
+    box("BODY", "IC_Charcoal", C_IC, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, 0.06, max(0.8, ht))
+
+
+def _emit_pcie_bracket(
+    step: StepAP214Builder | None,
+    glb: GlbBuilder | None,
+    board: dict,
+    board_thick_mm: float,
+) -> None:
+    parts = board.get("parts") or []
+    has_edge = any(_classify_part(p) == "edge" for p in parts)
+    west_io = [
+        p
+        for p in parts
+        if _classify_part(p) in ("rj45", "usbc", "hdmi", "shield_io") and _mm(p["at"][0]) < 16.0
+    ]
+    if not has_edge or not west_io:
+        return
+    h_mm = _mm(board["size"][1])
+    bx0, bx1 = -1.15, -0.15
+    z_lo, z_hi = -3.2, board_thick_mm + 14.8
+    y_bot, y_top = 2.0, h_mm + 6.5
+    id_xf = lambda u, v, z: (u, v, z)
+    C_BRK = (0.76, 0.80, 0.84)
+
+    def emit_strip(tag, x0, y0, x1, y1, za, zb):
+        if step is not None:
+            step.add_box(f"PCIe_BRACKET_{tag}", id_xf, x0, y0, x1, y1, za, zb, C_BRK)
+        if glb is not None:
+            glb.add_box("PCIe_Bracket", "Brushed_Steel", id_xf, x0, y0, x1, y1, za, zb)
+
+    # Compute sorted Y cutout windows for West I/O ports
+    holes = []
+    for p in west_io:
+        pkg = p.get("package") or {}
+        bw, bh = _mm(pkg["body"][0]), _mm(pkg["body"][1])
+        dy = bw if int(p.get("rot", 0)) % 180 != 0 else bh
+        py = _mm(p["at"][1])
+        pht = _mm(pkg.get("height") or 4000)
+        holes.append((py - dy / 2 - 0.4, py + dy / 2 + 0.4, board_thick_mm + 0.15, board_thick_mm + pht + 0.45))
+    holes.sort()
+
+    cur_y = y_bot
+    for i, (hy0, hy1, hz0, hz1) in enumerate(holes):
+        if hy0 > cur_y + 0.2:
+            emit_strip(f"SOLID_{i}", bx0, cur_y, bx1, hy0, z_lo, z_hi)
+        if hz0 > z_lo + 0.2:
+            emit_strip(f"BELOW_{i}", bx0, hy0, bx1, hy1, z_lo, hz0)
+        if z_hi > hz1 + 0.2:
+            emit_strip(f"ABOVE_{i}", bx0, hy0, bx1, hy1, hz1, z_hi)
+        cur_y = max(cur_y, hy1)
+    if y_top > cur_y + 0.2:
+        emit_strip("TOP_TAIL", bx0, cur_y, bx1, y_top, z_lo, z_hi)
+    # Top 90-degree chassis screw mounting flange
+    emit_strip("FLANGE", bx0, y_top - 1.2, bx0 + 11.5, y_top, z_lo, z_hi)
+
+
+def _emit_glb_copper(glb: GlbBuilder, design: dict, board_thick_mm: float) -> None:
+    """Add crisp top/bottom copper traces & ENIG pads onto the glTF 2.0 scene."""
+    board = design["board"]
+    layers = len(board.get("copper") or [35, 35])
+    default_w = _mm(board.get("line") or 150)
+    diff_w = {}
+    for dp in board.get("diff_pairs") or []:
+        for net in dp.get("nets") or []:
+            diff_w[net] = _mm(dp.get("width_um") or 140)
+    rule_w = {k: _mm(v) for k, v in ((board.get("rules") or {}).get("width_um") or {}).items()}
+    id_xf = lambda u, v, z: (u, v, z)
+
+    for run in design.get("routes") or []:
+        net = run.get("net") or ""
+        w_base = diff_w.get(net, rule_w.get(net, default_w))
+        for seg in run.get("lines") or []:
+            a, b, layer = seg[0], seg[1], int(seg[2])
+            if layer not in (1, layers):
+                continue
+            ax, ay, bx, by = _mm(a[0]), _mm(a[1]), _mm(b[0]), _mm(b[1])
+            dx, dy = bx - ax, by - ay
+            length = math.hypot(dx, dy)
+            if length < 1e-4:
+                continue
+            nx, ny = -dy / length * (w_base * 0.5), dx / length * (w_base * 0.5)
+            z0 = board_thick_mm if layer == 1 else -0.04
+            z1 = board_thick_mm + 0.04 if layer == 1 else 0.0
+            p0, p1, p2, p3 = (ax - nx, ay - ny, z1), (bx - nx, by - ny, z1), (bx + nx, by + ny, z1), (ax + nx, ay + ny, z1)
+            if layer == 1:
+                glb.add_quad("Copper_Top", "Copper_Trace", p0, p1, p2, p3)
+            else:
+                glb.add_quad("Copper_Bottom", "Copper_Trace", p0, p3, p2, p1)
+
+    # NPTH mounting hole ENIG ground collars
+    for at, dia in board.get("npth") or []:
+        mx, my, r = _mm(at[0]), _mm(at[1]), _mm(dia) * 0.5
+        glb.add_cylinder("Mounting_Holes", "ENIG_Gold", id_xf, mx, my, -0.04, 0.02, r + 0.9, segs=18)
+        glb.add_cylinder("Mounting_Holes", "ENIG_Gold", id_xf, mx, my, board_thick_mm - 0.02, board_thick_mm + 0.04, r + 0.9, segs=18)
+        glb.add_cylinder("Mounting_Holes", "Plastic_Black", id_xf, mx, my, -0.06, board_thick_mm + 0.06, r, segs=18)
+
+
+def export_mechanical(
+    source: Path,
+    step_out: Path | None = None,
+    glb_out: Path | None = None,
+    *,
+    name: str | None = None,
+    theme: str = "black",
+    heatsink: bool = True,
+    bracket: bool = True,
+) -> dict:
+    """Export design to STEP AP214 (.step) and/or binary glTF 2.0 (.glb). Returns summary metrics."""
+    design, digest = _load_design(source)
+    board = design["board"]
+    prod_name = name or (source.name if source.is_dir() else source.stem)
+    thick_mm = _board_thickness_mm(design)
+    poly_ccw = _board_outline_ccw_mm(board)
+    w_mm, h_mm = _mm(board["size"][0]), _mm(board["size"][1])
+    holes = [(_mm(at[0]), _mm(at[1]), _mm(dia) * 0.5) for at, dia in (board.get("npth") or [])]
+
+    step = StepAP214Builder(prod_name) if step_out else None
+    glb = GlbBuilder(prod_name, w_mm * 0.5, h_mm * 0.5, theme=theme) if glb_out else None
+
+    if step is not None:
+        step.add_extruded_polygon(
+            "PCB_SUBSTRATE",
+            poly_ccw,
+            0.0,
+            thick_mm,
+            holes,
+            THEMES.get(theme, THEMES["black"]),
+        )
+    if glb is not None:
+        glb.add_extruded_polygon("PCB_Substrate", "PCB_Soldermask", "FR4_Core_Edge", poly_ccw, 0.0, thick_mm)
+        _emit_glb_copper(glb, design, thick_mm)
+
+    parts = board.get("parts") or []
+    for part in parts:
+        _emit_component(step, glb, part, thick_mm, heatsink=heatsink, bracket=bracket)
+
+    if bracket:
+        _emit_pcie_bracket(step, glb, board, thick_mm)
+
+    summary = {
+        "schema": "MechanicalExport3D/1",
+        "name": prod_name,
+        "design_sha256": digest,
+        "board_mm": [round(w_mm, 3), round(h_mm, 3), round(thick_mm, 3)],
+        "outline_vertices": len(poly_ccw),
+        "npth_holes": len(holes),
+        "parts_exported": len(parts),
+        "heatsink": heatsink,
+        "bracket": bracket,
+        "qualified": False,
+        "measured": False,
+        "scope": "Procedural 3D mechanical solids derived from AI-EDA package geometry; for enclosure screening & visualization only",
+    }
+
+    if step_out is not None and step is not None:
+        step_out.parent.mkdir(parents=True, exist_ok=True)
+        text = step.build()
+        step_out.write_text(text, encoding="ascii")
+        summary["step"] = {
+            "path": str(step_out),
+            "bytes": step_out.stat().st_size,
+            "entities": len(step.entities),
+            "solids": len(step.solids),
+            "sha256": hashlib.sha256(text.encode("ascii")).hexdigest(),
+        }
+
+    if glb_out is not None and glb is not None:
+        glb_out.parent.mkdir(parents=True, exist_ok=True)
+        blob = glb.build_bytes()
+        glb_out.write_bytes(blob)
+        tri_count = sum(
+            len(idx) // 3
+            for _, mats in glb.nodes
+            for _, _, idx in mats.values()
+        )
+        summary["glb"] = {
+            "path": str(glb_out),
+            "bytes": len(blob),
+            "nodes": len(glb.nodes),
+            "triangles": tri_count,
+            "sha256": hashlib.sha256(blob).hexdigest(),
+        }
+
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Export AI-EDA PCB design to STEP AP214 (.step) and glTF 2.0 (.glb).")
+    parser.add_argument("source", type=Path, help="Project output directory or path to design.json")
+    parser.add_argument("--step", type=Path, default=None, help="Output STEP AP214 (.step) file path")
+    parser.add_argument("--glb", type=Path, default=None, help="Output glTF 2.0 binary (.glb) file path")
+    parser.add_argument("--name", type=str, default=None, help="Assembly name")
+    parser.add_argument("--theme", choices=sorted(THEMES.keys()), default="black", help="Soldermask color theme")
+    parser.add_argument("--no-heatsink", action="store_true", help="Omit extruded aluminum BGA heatsink")
+    parser.add_argument("--no-bracket", action="store_true", help="Omit PCIe rear I/O stainless bracket")
+    args = parser.parse_args(argv)
+
+    step_out = args.step
+    glb_out = args.glb
+    if step_out is None and glb_out is None:
+        base = args.source if args.source.is_dir() else args.source.parent
+        mech = base / "mechanical"
+        stem = args.name or base.name
+        step_out = mech / f"{stem}.step"
+        glb_out = mech / f"{stem}.glb"
+
+    report = export_mechanical(
+        args.source,
+        step_out=step_out,
+        glb_out=glb_out,
+        name=args.name,
+        theme=args.theme,
+        heatsink=not args.no_heatsink,
+        bracket=not args.no_bracket,
+    )
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

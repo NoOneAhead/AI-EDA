@@ -382,6 +382,14 @@ impl Board {
         {
             return width;
         }
+        if let Some(pair) = self
+            .d
+            .diff_pairs
+            .iter()
+            .find(|p| p.nets.iter().any(|n| n == k))
+        {
+            return pair.width_um;
+        }
         rules.width_um.get(k).copied().unwrap_or(self.d.line)
     }
     pub fn trace_width(&self, r: &Run, i: usize) -> i32 {

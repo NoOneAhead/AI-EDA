@@ -355,6 +355,19 @@ impl PowerZone {
         )
     }
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DiffPair {
+    pub nets: [String; 2],
+    pub target_ohm: f64,
+    pub width_um: i32,
+    pub gap_um: i32,
+    pub max_skew_um: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group_skew_um: Option<i32>,
+}
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Deck {
@@ -398,6 +411,8 @@ pub struct Deck {
     pub max_height: Option<i32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub coupled: Vec<pair::Pair>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub diff_pairs: Vec<DiffPair>,
     #[serde(default, skip_serializing_if = "rules::Rules::empty")]
     pub rules: rules::Rules,
 }
@@ -721,6 +736,30 @@ impl Board {
             "unknown net or pair",
         )?;
         require(d.zones.len() <= 32, "too many power zones")?;
+        require(d.diff_pairs.len() <= 64, "too many diff_pairs")?;
+        let mut diff_nets = Set::new();
+        for dp in &d.diff_pairs {
+            require(
+                dp.nets[0] != dp.nets[1]
+                    && diff_nets.insert(&dp.nets[0])
+                    && diff_nets.insert(&dp.nets[1])
+                    && nets.contains_key(&dp.nets[0])
+                    && nets.contains_key(&dp.nets[1])
+                    && !d.planes.values().any(|k| k == &dp.nets[0] || k == &dp.nets[1])
+                    && dp.target_ohm.is_finite()
+                    && (50.0..=150.0).contains(&dp.target_ohm)
+                    && dp.width_um >= d.line
+                    && dp.width_um <= 1000
+                    && dp.width_um % 2 == 0
+                    && dp.gap_um >= d.gap
+                    && dp.gap_um <= 1000
+                    && dp.gap_um % 2 == 0
+                    && (0..=50_000).contains(&dp.max_skew_um)
+                    && dp.group.as_ref().is_none_or(|g| ident(g))
+                    && dp.group_skew_um.is_none_or(|s| (0..=50_000).contains(&s)),
+                "invalid diff_pair specification",
+            )?;
+        }
         for (i, z) in d.zones.iter().enumerate() {
             let s = z.shape();
             let w = z.hi.0 - z.lo.0;

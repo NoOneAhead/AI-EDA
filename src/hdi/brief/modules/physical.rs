@@ -966,7 +966,7 @@ pub(super) const ROUTE_LIMIT: usize = 350000;
 
 fn route_budget(a: &Assembly, layers: usize) -> usize {
     if a.parts.len() > 24 || layers >= 6 {
-        ROUTE_LIMIT.max(a.nets.len() * 45_000).min(4_000_000)
+        ROUTE_LIMIT.max(a.nets.len() * 55_000).min(8_000_000)
     } else {
         ROUTE_LIMIT
     }
@@ -1078,7 +1078,10 @@ fn resume(
             )?;
             return Ok((initial, log));
         }
-        if signals.is_empty() && (links.is_empty() || (links.len() == 1 && log.is_empty())) {
+        if signals.is_empty()
+            && b.d.diff_pairs.is_empty()
+            && (links.is_empty() || (links.len() == 1 && log.is_empty()))
+        {
             // With a mandatory surface path we have two independent routing
             // strategies. Bound the general solver's head start, then allow
             // the bypass-first solver to use everything left, including any
@@ -1173,7 +1176,7 @@ fn resume(
             // earlier on a constrained pose, or when we risk running out.
             let future = 2 * todo.len() + usize::from(3 - growth) + usize::from(first.is_empty());
             let congested =
-                blocked.is_some() || guide.is_some() || b.n() == 4 || remaining < initial * future;
+                blocked.is_some() || guide.is_some() || b.n() >= 4 || remaining < initial * future;
             let open_before = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
             // Prefer growing a lone missing tree. A split final placement
             // has no later pose to try if reordering displaced a single peer.
@@ -1181,7 +1184,7 @@ fn resume(
                 !first.is_empty() && (open_before > 2 || (meter.perimeter && first.len() > 1));
             let early = growth == 0
                 && remaining >= 2 * initial
-                && (b.n() == 4 || open_before == 2 || displaced);
+                && (b.n() >= 4 || open_before == 2 || displaced);
             // When the final pass fitted the connectors, prefer growing
             // a large missing return as a tree before displacing signals.
             // Keep negotiation for the smaller nets displaced by that tree.
@@ -1192,7 +1195,7 @@ fn resume(
                 && open_before == 1
                 && v["open"][0] == b.d.ground;
             let displaced_one = fitted && growth >= 2 && open_before == 1;
-            if narrow
+            if (narrow || b.n() >= 6)
                 && congested
                 && !grow_return
                 && !seed
@@ -1204,7 +1207,7 @@ fn resume(
                     &json!(links),
                     &mut remaining,
                     &mut repairs,
-                    growth > 0 || b.n() == 4,
+                    growth > 0 || b.n() >= 4,
                 )?;
             }
             let open = v["open"].as_array().ok_or("E_MODULE open nets")?.len();
@@ -1581,7 +1584,26 @@ fn complete(
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
     }
-    bind_solution(spec, a, links, s, cleanup, history)
+    let mut diff_audit = Value::Null;
+    if s["ok"] == true
+        && s["board"]["diff_pairs"]
+            .as_array()
+            .is_some_and(|rows| !rows.is_empty())
+    {
+        let board = Board::compile(parse(&s["board"])?, &lib)?;
+        let mut routes: Vec<Run> = parse(&s["routes"])?;
+        diff_audit = carrier::diff_match::equalize_and_audit(&board, &mut routes)?;
+        require(
+            board.verify(&routes)?.is_empty(),
+            "E_DIFF post-meander verification failed",
+        )?;
+        s["routes"] = json!(routes);
+    }
+    let mut bound = bind_solution(spec, a, links, s, cleanup, history)?;
+    if diff_audit.is_object() {
+        bound["diff_pairs"] = diff_audit;
+    }
+    Ok(bound)
 }
 
 fn bind_solution(

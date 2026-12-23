@@ -27,7 +27,8 @@ impl TryFrom<Vec<u16>> for CopperSchedule {
         match layers.as_slice() {
             [a, b] if a == b => Ok(Self(layers)),
             [_, _, _, _] => Ok(Self(layers)),
-            _ => Err("expected a symmetric pair or four copper thicknesses in um"),
+            [a, b, c, d, e, f, g, h] if a == h && b == g && c == f && d == e => Ok(Self(layers)),
+            _ => Err("expected a symmetric pair, four, or symmetric eight copper thicknesses in um"),
         }
     }
 }
@@ -472,20 +473,30 @@ fn execute(
                 ),
             "copper schedule requires a structured project",
         )?;
-        if req
-            .copper_um
-            .as_ref()
-            .is_none_or(|x| x.0.len() != req.layers)
-            || (req.layers == 4
-                && spec["op"] == "module_assembly"
-                && spec["plane_policy"] != "bypass")
+        let eight_standard = req.layers == 8
+            && spec["op"] == "module_assembly"
+            && req.laminate_entry == Some(8160)
+            && req
+                .copper_um
+                .as_ref()
+                .is_none_or(|x| x.0 == [35, 18, 18, 18, 18, 18, 18, 35]);
+        if !eight_standard
+            && (req
+                .copper_um
+                .as_ref()
+                .is_none_or(|x| x.0.len() != req.layers)
+                || (req.layers == 4
+                    && spec["op"] == "module_assembly"
+                    && spec["plane_policy"] != "bypass"))
         {
             return Err(
-                "E_MODULE_BOARD copper_um must match two faces or four layers with a bypass plane"
+                "E_MODULE_BOARD copper_um must match two faces, four layers with a bypass plane, or eight-layer laminate_entry 8160"
                     .into(),
             );
         }
-        spec["copper_um"] = json!(req.copper_um);
+        if req.copper_um.is_some() {
+            spec["copper_um"] = json!(req.copper_um);
+        }
         if q.get("laminate_entry").is_some() {
             spec["laminate_entry"] = json!(req.laminate_entry.ok_or("E_PROJECT laminate entry")?);
         }

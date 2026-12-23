@@ -158,7 +158,7 @@ fn detail(target: &str) -> Option<Value> {
                 "size_mm": "[width_mm, height_mm] in 12..=200 (omit to enable automatic sizing)",
                 "sizing": "{\"min_mm\"?:[w,h],\"max_mm\"?:[w,h],\"trials\"?:1..8,\"compact\"?:bool} (only when size_mm omitted; compact=true shrinks board density target from 9mm2/pin to 2.5mm2/pin)",
                 "copper_um": "number[] matching layers (e.g. [70, 70, 70, 70] for 4L 2oz)",
-                "laminate_entry": "integer catalog laminate entry",
+                "laminate_entry": "integer catalog laminate entry (use 8160 for standard 1.60 mm 8-layer PCI-SIG CEM controlled-impedance stackup)",
                 "layout": "object (see target=\"layout\" or module_catalog layout:true)",
                 "electrical": "object (signal/rail_load_ma screens for module_assembly)",
                 "access": "object (test-probe / fixture access requirements)",
@@ -329,7 +329,8 @@ fn detail(target: &str) -> Option<Value> {
                 "rail_widths_um": "map<net, even_um_150_to_3000> custom trace widths for high-current rails",
                 "zones": "[{\"rect_mm\":[x0,y0,x1,y1],\"parts\":[\"U1\",...],\"rotations\"?:[0|90|180|270]}] functional placement windows & uniform orientations",
                 "cutouts_mm": "[[x0,y0,x1,y1],...] milled board cutouts enforced as dual-face no_body, non-plane copper exclusions, and inner-plane %LPC*% clearances",
-                "outline_mm": "[[x,y],...] closed stepped board outline polygon (4..=64 vertices) plotted to Outline.gbr and assembly SVGs"
+                "outline_mm": "[[x,y],...] closed stepped board outline polygon (4..=64 vertices) plotted to Outline.gbr and assembly SVGs",
+                "diff_pairs": "[{\"nets\":[\"P\",\"N\"],\"target_ohm\":85|90|100,\"width_um\"?:even,\"gap_um\"?:even,\"max_skew_um\"?:int,\"group\"?:str,\"group_skew_um\"?:int}] coupled differential-pair routing, DRC-checked orthogonal meander length matching, and 2D Laplace impedance audit"
             },
             "live_catalog_query": {"op": "module_catalog", "layout": true}
         }),
