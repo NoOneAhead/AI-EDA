@@ -267,7 +267,7 @@ def service_points(design):
     return result
 
 
-def export(target, directory, design=None):
+def export(target, directory, design=None, theme="black"):
     if design:
         rows = [json.loads(design.read_bytes())]
     else:
@@ -298,6 +298,11 @@ def export(target, directory, design=None):
     html = PAGE.read_text(encoding="utf-8").replace(
         'type="application/json">[]', 'type="application/json">' + literal, 1
     )
+    if theme in ("green", "blue", "red"):
+        html = html.replace('<option value="black" selected>', '<option value="black">', 1)
+        html = html.replace(
+            f'<option value="{theme}">', f'<option value="{theme}" selected>', 1
+        )
     with target.open("x", encoding="utf-8") as file:
         file.write(html)
 
@@ -313,9 +318,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--design", type=Path, help="With --export, animate a completed design.json"
     )
+    parser.add_argument(
+        "--theme", choices=("black", "green", "blue", "red"), default="black"
+    )
     args = parser.parse_args()
     if args.export:
-        export(args.export, args.dir, args.design)
+        export(args.export, args.dir, args.design, theme=args.theme)
         raise SystemExit
     if args.design:
         parser.error("--design requires --export")

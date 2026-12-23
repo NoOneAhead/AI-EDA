@@ -113,8 +113,20 @@ def _classify_part(part: dict) -> str:
         return "hdmi"
     if re.search(r"RJ45|MAGJACK", kind) or re.search(r"RJ45", mpn):
         return "rj45"
+    if re.search(r"USBA.?DUAL|USB3.?DUAL|USB2.?DUAL", kind) or re.search(r"USBA.?DUAL|USB3.?STACK|USB2.?STACK", mpn):
+        return "usba_dual"
     if re.search(r"USB.?C|USBC", kind) or re.search(r"USB4105|USBC", mpn):
         return "usbc"
+    if re.search(r"FPC.?ZIF|MIPI.?CSI|MIPI.?DSI|PCIE.?FPC", kind) or re.search(r"FPC.?ZIF|MIPI.?FPC|PCIE.?FPC", mpn):
+        return "fpc_zif"
+    if re.search(r"RF.?SHIELD|WIFI.?BT|RF.?CAN", kind) or re.search(r"CYW43|WIFI.?RF", mpn):
+        return "rf_can"
+    if re.search(r"MICROSD|TF.?CARD|SD.?SLOT", kind) or re.search(r"DM3D|MICROSD", mpn):
+        return "microsd"
+    if re.search(r"RPI.?GPIO|GPIO.?40|HAT.?40", kind) or re.search(r"RPI.?GPIO|GPIO-40P", mpn):
+        return "hat_40p"
+    if re.search(r"TACT.?BTN|PWR.?BTN", kind) or re.search(r"TACT.?SW|PWR-BTN", mpn):
+        return "tact_btn"
     if re.search(r"ATX|MOLEX.?4|PWR.?4P", kind) or re.search(r"ATX.?4P|MOLEX-39", mpn):
         return "atx4"
     if re.search(r"FAN.?4P|PWM.?FAN|KK.?254", kind) or re.search(r"FAN-4P|47053", mpn):
@@ -131,10 +143,10 @@ def _classify_part(part: dict) -> str:
         return "header"
     if kind in ("PHOENIX-PT", "PHOENIX-MCV", "JST-XH"):
         return "terminal"
+    if re.search(r"FBGA|DDR3|DDR4|LPDDR", kind) or re.search(r"MT41K|MT53E|W632G|DDR", mpn):
+        return "dram"
     if len(pins) >= 100 or re.search(r"BGA|FTG\d+", kind):
         return "bga"
-    if re.search(r"FBGA|DDR3|DDR4|LPDDR", kind) or re.search(r"MT41K|W632G|DDR", mpn):
-        return "dram"
     if re.search(r"IND|NR40|SRR|XAL|XEL|CDRH|SHIELD", kind) or re.match(r"^L[_0-9]", pid) or "NR4018" in mpn:
         return "inductor"
     if re.search(r"OSC|XO|XTAL|DSC1001", kind) or re.match(r"^Y[_0-9]", pid):
@@ -667,6 +679,7 @@ class GlbBuilder:
             {"name": "Copper_Trace", "pbrMetallicRoughness": {"baseColorFactor": [0.78, 0.48, 0.24, 1.0], "metallicFactor": 0.84, "roughnessFactor": 0.28}},
             {"name": "Ferrite_Dark", "pbrMetallicRoughness": {"baseColorFactor": [0.19, 0.20, 0.22, 1.0], "metallicFactor": 0.10, "roughnessFactor": 0.62}},
             {"name": "Thermal_Pad", "pbrMetallicRoughness": {"baseColorFactor": [0.48, 0.52, 0.56, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.78}},
+            {"name": "USB_Blue", "pbrMetallicRoughness": {"baseColorFactor": [0.06, 0.36, 0.88, 1.0], "metallicFactor": 0.04, "roughnessFactor": 0.44}},
         ]
         self.mat_idx = {m["name"]: i for i, m in enumerate(self.materials)}
         # Group geometry into named nodes -> dict[mat_name, (positions, normals, indices)]
@@ -971,14 +984,19 @@ def _emit_component(
         ball_z, sub_z = 0.34, 0.42
         die_z = max(0.95, ht - ball_z - sub_z)
         z_top = ball_z + sub_z + die_z
+        is_ihs = bool(re.search(r"BCM27|SOC_IHS", mpn + " " + str(pkg.get("kind") or ""), re.I))
         box("SUBSTRATE", "BT_Substrate", C_BT, -bw * 0.485, -bh * 0.485, bw * 0.485, bh * 0.485, ball_z, ball_z + sub_z)
-        box("DIE", "IC_Charcoal", C_IC, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, ball_z + sub_z, z_top)
+        if is_ihs:
+            box("IHS_BASE", "Brushed_Steel", C_STEEL, -bw * 0.45, -bh * 0.45, bw * 0.45, bh * 0.45, ball_z + sub_z, ball_z + sub_z + 0.42)
+            box("IHS_LID", "Tin_Silver", C_TIN, -bw * 0.40, -bh * 0.40, bw * 0.40, bh * 0.40, ball_z + sub_z + 0.42, z_top + 0.45)
+        else:
+            box("DIE", "IC_Charcoal", C_IC, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, ball_z + sub_z, z_top)
         if glb is not None:
             for s in sites:
                 u, v = _mm(s[3][0]), _mm(s[3][1])
                 if abs(u) > bw * 0.36 or abs(v) > bh * 0.36:
                     glb.add_cylinder(pid, "Tin_Silver", xfp, u, v, 0.0, ball_z, 0.21, segs=8)
-        if heatsink and bw >= 12.0:
+        if heatsink and not is_ihs and bw >= 12.0:
             pad_h, base_h, fin_h = 0.35, 1.75, 5.8
             hw, hh = bw * 0.96, bh * 0.96
             z0, z1, z2, z3 = z_top, z_top + pad_h, z_top + pad_h + base_h, z_top + pad_h + base_h + fin_h
@@ -993,6 +1011,48 @@ def _emit_component(
     if cls == "dram":
         box("SUB", "BT_Substrate", C_BT, -bw * 0.47, -bh * 0.47, bw * 0.47, bh * 0.47, 0.16, 0.38)
         box("BODY", "IC_Charcoal", C_IC, -bw * 0.45, -bh * 0.45, bw * 0.45, bh * 0.45, 0.38, max(1.1, ht))
+        return
+
+    if cls == "usba_dual":
+        H = max(14.5, ht)
+        vf, vr = -bh / 2, bh / 2
+        is_usb3 = bool(re.search(r"USB3", mpn + " " + pid + " " + str(pkg.get("kind") or ""), re.I))
+        t_mat, t_rgb = ("USB_Blue", (0.06, 0.36, 0.88)) if is_usb3 else ("Plastic_Black", C_BLK)
+        box("SHELL", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, H)
+        box("TONGUE_LO", t_mat, t_rgb, -bw * 0.40, vf - 0.08, bw * 0.40, vf + 2.6, H * 0.28, H * 0.40)
+        box("TONGUE_HI", t_mat, t_rgb, -bw * 0.40, vf - 0.08, bw * 0.40, vf + 2.6, H * 0.72, H * 0.84)
+        return
+
+    if cls == "fpc_zif":
+        H = max(2.6, ht)
+        box("BODY", "Plastic_Cream", C_CRM, -bw * 0.49, -bh * 0.47, bw * 0.49, bh * 0.47, 0.05, H * 0.76)
+        box("LATCH", "Plastic_Black", C_BLK, -bw * 0.43, -bh * 0.20, bw * 0.43, bh * 0.20, H * 0.74, H)
+        return
+
+    if cls == "rf_can":
+        H = max(2.0, ht)
+        box("CAN_BASE", "Brushed_Steel", C_STEEL, -bw * 0.48, -bh * 0.48, bw * 0.48, bh * 0.48, 0.06, H * 0.78)
+        box("CAN_LID", "Tin_Silver", C_TIN, -bw * 0.44, -bh * 0.44, bw * 0.44, bh * 0.44, H * 0.78, H)
+        return
+
+    if cls == "microsd":
+        H = max(1.8, ht)
+        box("SHELL", "Brushed_Steel", C_STEEL, -bw * 0.48, -bh * 0.48, bw * 0.48, bh * 0.48, 0.05, H)
+        return
+
+    if cls == "hat_40p":
+        H = max(7.2, ht)
+        box("SHROUD", "Plastic_Black", C_BLK, -bw * 0.49, -bh * 0.49, bw * 0.49, bh * 0.49, 0.05, H * 0.82)
+        if glb is not None:
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                glb.add_box(pid, "ENIG_Gold", xfp, u - 0.30, v - 0.30, u + 0.30, v + 0.30, 1.8, H)
+        return
+
+    if cls == "tact_btn":
+        H = max(2.6, ht)
+        box("BODY", "Brushed_Steel", C_STEEL, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, 0.05, H * 0.72)
+        cyl("CAP", "Plastic_Black", C_BLK, 0.0, 0.0, H * 0.72, H, min(bw, bh) * 0.26)
         return
 
     if cls == "rj45":
