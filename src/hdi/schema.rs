@@ -156,7 +156,7 @@ fn detail(target: &str) -> Option<Value> {
             },
             "optional_fields": {
                 "size_mm": "[width_mm, height_mm] in 12..=200 (omit to enable automatic sizing)",
-                "sizing": "{\"min_mm\"?:[w,h],\"max_mm\"?:[w,h],\"trials\"?:1..8} (only when size_mm omitted)",
+                "sizing": "{\"min_mm\"?:[w,h],\"max_mm\"?:[w,h],\"trials\"?:1..8,\"compact\"?:bool} (only when size_mm omitted; compact=true shrinks board density target from 9mm2/pin to 2.5mm2/pin)",
                 "copper_um": "number[] matching layers (e.g. [70, 70, 70, 70] for 4L 2oz)",
                 "laminate_entry": "integer catalog laminate entry",
                 "layout": "object (see target=\"layout\" or module_catalog layout:true)",
@@ -259,7 +259,7 @@ fn detail(target: &str) -> Option<Value> {
             },
             "optional_fields": {
                 "supply_mv": "[min_mv, max_mv] (REQUIRED if any pin has role=\"power_in\"; max 60000 mV)",
-                "parameters": "object (e.g. {\"value\":\"10mR\"} or {\"type\":\"connector\"})",
+                "parameters": "object (e.g. {\"value\":\"10mR\"} or {\"type\":\"connector\",\"style\":\"smd_jst|power_pad|tag_connect\"} for SMD/pad external ports)",
                 "functions": "map<pin_name, description>"
             },
             "minimal_example": {
@@ -565,6 +565,133 @@ mod tests {
             .contains(&json!("provisional_device_unqualified")));
         assert_eq!(project["receipt"]["library_tier"], "provisional");
         assert!(project["receipt"]["provisional_parts"][mpn]["sha256"].is_string());
+
+        // 4. SMD commercial connectors (JST-GH 1.25mm + high-current solder pads) work without
+        //    through-hole pin headers, participate in layout.banks, and shrink via sizing.compact.
+        let pwr_pad = "SMD-PWR-LUG3";
+        let pwr_doc = json!({
+            "format": 1,
+            "provisional": true,
+            "mpn": pwr_pad,
+            "manufacturer": "CommercialLug",
+            "revision": "provisional-1",
+            "package": "PWR_PAD_3",
+            "geometry": "lands(-4500 0 3200 3200, 0 0 3200 3200, 4500 0 3200 3200)",
+            "body_um": [12600, 3600],
+            "height_um": 300,
+            "pins": [
+                {"number": 1, "name": "P1", "role": "passive"},
+                {"number": 2, "name": "P2", "role": "passive"},
+                {"number": 3, "name": "P3", "role": "passive"}
+            ],
+            "parameters": {"type": "connector", "style": "power_pad"},
+            "constraints": {"bypass": [], "tie": []},
+            "sources": ["https://example.invalid/power-lug-3p"]
+        })
+        .to_string();
+        fs::write(dir.join(format!("{pwr_pad}.json")), &pwr_doc).unwrap();
+        fs::write(dir.join(format!("{pwr_pad}.sha256")), format!("{}\n", hash(&pwr_doc))).unwrap();
+
+        let jst_gh = "SM04B-GHS-TB";
+        let jst_doc = json!({
+            "format": 1,
+            "provisional": true,
+            "mpn": jst_gh,
+            "manufacturer": "JST",
+            "revision": "provisional-1",
+            "package": "JST_GH_4",
+            "geometry": "lands(-1875 1600 600 1800, -625 1600 600 1800, 625 1600 600 1800, 1875 1600 600 1800)",
+            "body_um": [6250, 4250],
+            "height_um": 4050,
+            "pins": [
+                {"number": 1, "name": "P1", "role": "passive"},
+                {"number": 2, "name": "P2", "role": "passive"},
+                {"number": 3, "name": "P3", "role": "passive"},
+                {"number": 4, "name": "P4", "role": "passive"}
+            ],
+            "parameters": {"type": "connector", "style": "smd_jst", "pitch_um": 1250},
+            "constraints": {"bypass": [], "tie": []},
+            "sources": ["https://www.jst.com/products/crimp-style-connectors-wire-to-board-type/gh-connector/"]
+        })
+        .to_string();
+        fs::write(dir.join(format!("{jst_gh}.json")), &jst_doc).unwrap();
+        fs::write(dir.join(format!("{jst_gh}.sha256")), format!("{}\n", hash(&jst_doc))).unwrap();
+
+        let compact = query_hdi(&json!({
+            "op": "hardware_project",
+            "detail": true,
+            "brief": {
+                "op": "hardware_brief",
+                "stage": "review",
+                "layers": 2,
+                "sizing": {"compact": true, "trials": 4},
+                "instances": [
+                    {
+                        "id": "JPWR",
+                        "mpn": pwr_pad,
+                        "bind": {"1": "BUS48", "2": "GND", "3": "PHASE_U"},
+                        "roles": {"1": "source(48V)", "2": "ground"}
+                    },
+                    {
+                        "id": "JCTRL",
+                        "mpn": jst_gh,
+                        "bind": {"1": "GATE_H", "2": "GATE_L", "3": "PHASE_U", "4": "GND"}
+                    },
+                    {
+                        "id": "qh",
+                        "mpn": mpn,
+                        "bind": {"S1": "PHASE_U", "S2": "PHASE_U", "S3": "PHASE_U", "G": "GATE_H", "D": "BUS48"}
+                    },
+                    {
+                        "id": "ql",
+                        "mpn": mpn,
+                        "bind": {"S1": "GND", "S2": "GND", "S3": "GND", "G": "GATE_L", "D": "PHASE_U"}
+                    },
+                    {
+                        "id": "rh",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_H", "2": "PHASE_U"}
+                    },
+                    {
+                        "id": "rl",
+                        "mpn": "CRCW080510K0FKEA",
+                        "bind": {"1": "GATE_L", "2": "GND"}
+                    }
+                ],
+                "layout": {
+                    "banks": [
+                        {"side": "west", "signals": ["BUS48"], "inset_um": 1850},
+                        {"side": "east", "signals": ["GATE_H"], "inset_um": 1850}
+                    ],
+                    "labels": {"BUS48": "48V", "GATE_H": "CTRL"}
+                }
+            },
+            "common": {
+                "ambient_c": [0, 45],
+                "outline": "rect",
+                "solder_mask": "both",
+                "finish": "ENIG",
+                "max_temperature_rise_c": 30,
+                "minimum_trace_gap_mm": [0.15, 0.15],
+                "min_finished_via_mm": 0.25,
+                "dc_path_drop_fraction_max": 0.05,
+                "interface": "smd_jst_gh_and_power_pads",
+                "manufacture": "2L-compact-smd",
+                "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+            }
+        }))
+        .unwrap();
+        assert_eq!(compact["ok"], true, "{compact}");
+        assert_eq!(compact["library_tier"], "provisional");
+        assert_eq!(compact["sizing"]["compact"], true, "{compact}");
+        let sz = compact["receipt"]["design_spec"]["size_um"]
+            .as_array()
+            .unwrap();
+        let area_mm2 = (sz[0].as_i64().unwrap() * sz[1].as_i64().unwrap()) / 1_000_000;
+        assert!(
+            area_mm2 <= 500,
+            "compact sizing should eliminate bloated board area, got {sz:?} ({area_mm2} mm2)"
+        );
     }
 
     fn query_hdi(v: &Value) -> V {

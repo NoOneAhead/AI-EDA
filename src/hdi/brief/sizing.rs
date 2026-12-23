@@ -10,6 +10,8 @@ struct Options {
     min_mm: Option<[f64; 2]>,
     max_mm: Option<[f64; 2]>,
     trials: Option<usize>,
+    #[serde(default)]
+    compact: bool,
 }
 
 pub(in crate::hdi) fn requested(q: &Value) -> bool {
@@ -28,6 +30,7 @@ struct Range {
     hi: [i32; 2],
     count: usize,
     bounded: bool,
+    compact: bool,
 }
 
 impl Range {
@@ -68,6 +71,7 @@ impl Range {
             hi,
             count,
             bounded: o.min_mm.is_some() || o.max_mm.is_some(),
+            compact: o.compact,
         })
     }
 
@@ -191,10 +195,15 @@ impl Demand {
             pins += sites.len() as i64;
         }
         let span = modules::layout::span(&plan["spec"], &d)?;
-        // Starting density heuristic: two courtyard areas and a 3 mm
-        // routing square per contact. This is not a manufacturability test.
+        // Starting density heuristic: legacy mode reserves 2x courtyard + 9 mm2/pin;
+        // compact commercial mode targets 1.35x courtyard + 2.5 mm2/pin to eliminate empty space.
+        let target_area = if r.compact {
+            (area * 135 / 100) + 2_500_000 * pins
+        } else {
+            2 * area + 9_000_000 * pins
+        };
         Ok(Self {
-            area: 2 * area + 9_000_000 * pins,
+            area: target_area,
             span,
             layers,
             mixed: plan["engine"] == "mixed_capture",
@@ -207,20 +216,34 @@ impl Demand {
         // Vary area and aspect independently. When one bank dictates the
         // long side, expand the other side only to meet the target area.
         let mut result = Vec::new();
-        for (pct, ratio) in [
-            (100, 145),
-            (83, 185),
-            (116, 160),
-            (92, 110),
-            (125, 205),
-            (77, 125),
-            (135, 95),
-            (107, 75),
-            (145, 180),
-            (67, 170),
-            (180, 140),
-            (240, 180),
-        ] {
+        let schedule: &[(i64, i64)] = if r.compact {
+            &[
+                (85, 130),
+                (100, 140),
+                (118, 135),
+                (72, 120),
+                (138, 150),
+                (92, 110),
+                (160, 140),
+                (190, 150),
+            ]
+        } else {
+            &[
+                (100, 145),
+                (83, 185),
+                (116, 160),
+                (92, 110),
+                (125, 205),
+                (77, 125),
+                (135, 95),
+                (107, 75),
+                (145, 180),
+                (67, 170),
+                (180, 140),
+                (240, 180),
+            ]
+        };
+        for &(pct, ratio) in schedule {
             let area = self.area * pct / 100;
             let vertical = self.span[1] > self.span[0];
             let long = usize::from(vertical);
@@ -278,10 +301,13 @@ pub(in crate::hdi) fn plan(q: &Value, common: Option<&Value>) -> Res<Plan> {
     let needs = Demand::estimate(q, common, &r)?;
     let sizes = needs.proposals(&r);
     require(!sizes.is_empty(), "E_SIZING no admissible dimensions")?;
-    let record = json!({"schema":"OutlineSearch/1","policy":if r.bounded{"bounded"}else{"free"},
+    let mut record = json!({"schema":"OutlineSearch/1","policy":if r.bounded{"bounded"}else{"free"},
         "min_um":r.lo,"max_um":r.hi,"requested_trials":r.count,"candidates_um":sizes,
         "basis":needs.basis,"target_area_um2":needs.area,
         "selection":"Eligible candidates in best thermal band (at least 10%, 5%, below 5% reserve, unknown). Within 10% of minimum area prefer fewer vias, then shorter tracks, smaller area and earlier index. No optimality or vendor quote."});
+    if r.compact {
+        record["compact"] = json!(true);
+    }
     Ok(Plan { sizes, record })
 }
 

@@ -105,7 +105,9 @@ function show(n){
  $('mode').textContent=film?'演示 · 按最终板图展开':following?'实时 · 最近 160 帧':f.phase==='file'?'载入的板图':'记录回放';
  $('phase').textContent=phaseName[f.phase]||f.phase;
  $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿')+(f.silk.length?'\n含制造丝印':b.rules?.port_labels?'\n当前帧未载入制造丝印':'');
- $('stats').innerHTML=[['器件',f.parts.length],['布线网络',new Set([...f.lines,...f.vias].map(x=>x.net)).size],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
+ const bodyMm2=f.parts.reduce((s,p)=>{const bd=p.package?.body||[0,0];return s+(bd[0]*bd[1])/1e6},0);
+ const densityPct=Math.round(1000*bodyMm2/(mm(b.size[0])*mm(b.size[1])))/10;
+ $('stats').innerHTML=[['器件',f.parts.length],['占板率',densityPct+'%'],['线段',f.lines.length],['过孔',f.vias.length]].map(([k,v])=>'<small>'+k+'<b>'+v+'</b></small>').join('');
  $('diff').textContent=diff.text;
  const th=f.thermal,hasHeat=!!(th&&th.hotspots?.length);
  $('heatRow').hidden=!hasHeat;$('thermalBox').hidden=!hasHeat;
@@ -316,17 +318,31 @@ function draw(){
    if(layer?layer!==item.layer:side!==up)continue;
    const z=Z(item.layer)+(film&&playing&&high?up*3*(1-anim)**2:0),ht=mm(p.package?.height||850),sel=pick===p.id;
    const id=p.id.split('_').pop(),kind=p.package?.kind||'',head=/^TS[WM]/.test(kind);
-   const fixed=kind==='Phoenix-PT',green=fixed||kind==='Phoenix-MCV',plug=green||kind==='JST-XH',pass=!head&&!plug&&pins.length===2;
-   const dz=(fixed?ht:plug?1.6:head?Math.min(ht,2.5):ht)*up;
+   const cstyle=p.package?.source?.connector_style||'';
+   const smdJst=cstyle==='smd_jst'||/JST.?GH|JST.?SH|PICOBLADE/i.test(kind);
+   const pwrPad=cstyle==='power_pad'||/PWR.?PAD|LUG|XT30|XT60/i.test(kind);
+   const tagPad=cstyle==='tag_connect'||/TC2030|SWD.?PAD/i.test(kind);
+   const fixed=kind==='Phoenix-PT',green=fixed||kind==='Phoenix-MCV',plug=green||kind==='JST-XH',pass=!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&pins.length===2;
+   const dz=(pwrPad||tagPad?.25:smdJst?1.4:fixed?ht:plug?1.6:head?Math.min(ht,2.5):ht)*up;
    const onNet=net&&pins.some(q=>q.net===net);
    const edge=sel||onNet?'#f8ff65':high?'#ff984b':'#849b9b88';
    if(net&&!onNet)ctx.globalAlpha=.36;
-   if(!pass&&!head&&!plug&&pins.length<100)for(const pin of pins){
+   if(!pass&&!head&&!plug&&!smdJst&&!pwrPad&&!tagPad&&pins.length<100)for(const pin of pins){
     box(pin.x,pin.y,z,pin.sx*.7,pin.sy*.7,up*.18,'#c7d2d3','#879297',null)
    }
-   const face=high?'#bc582d':plug?(green?'#17785b':'#cabfa6'):pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
-   const hull=box(x,y,z,dx,dy,dz,face,plug?(green?'#106349':'#aa9f86'):pass&&/^C/.test(id)?'#7e5139':'#10191e',edge);
-   if(fixed){
+   const face=high?'#bc582d':pwrPad?'#d4a24c':tagPad?'#215c4a':smdJst?'#ebe6d8':plug?(green?'#17785b':'#cabfa6'):pass&&/^C/.test(id)?'#bc8755':/^J/.test(id)&&!head?'#c9c7b8':'#27343d';
+   const hull=box(x,y,z,dx,dy,dz,face,pwrPad?'#9c7129':smdJst?'#bfb8a4':plug?(green?'#106349':'#aa9f86'):pass&&/^C/.test(id)?'#7e5139':'#10191e',edge);
+   if(smdJst){
+    const wall=.42,inner=pins.map(p=>[p.x,p.y,.28,.28,Math.max(1.2,ht-.7),'#f4d88c','#9e8238']);
+    for(const sign of [-1,1]){
+     inner.push([x+sign*(dx-wall)/2,y,wall,dy,ht,'#f5f2e6','#c4bda8']);
+     inner.push([x,y+sign*(dy-wall)/2,dx-wall*2,wall,ht,'#f5f2e6','#c4bda8']);
+    }
+    for(const [u,v,w,h,t,c,s] of inner.sort((a,b)=>depth(a[0],a[1],0)-depth(b[0],b[1],0)))
+     hull.push(...box(u,v,z+dz,w,h,up*t-dz,c,s,sel||onNet?edge:null));
+   }else if(pwrPad||tagPad){
+    for(const pin of pins)box(pin.x,pin.y,z+dz,pin.sx*.88,pin.sy*.88,up*.16,'#f6d67a','#a88332',null);
+   }else if(fixed){
     // The harness enters along local -Y. Show schematic openings only
     // on the visible face. The catalog controls the body and post centers.
     const a=p.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);

@@ -507,7 +507,9 @@ pub(in crate::hdi) fn assemble_with_ports(
                 overrides.push((i, mode));
             } else if let Some(declared) = roles.remove(&term) {
                 require(
-                    role == Role::Passive && card.pth_um.get(i).is_some_and(|v| v[1] > 0),
+                    role == Role::Passive
+                        && (card.pth_um.get(i).is_some_and(|v| v[1] > 0)
+                            || d["parameters"]["type"] == "connector"),
                     "external supply terminal",
                 )?;
                 if declared == Role::Output {
@@ -613,6 +615,13 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
         require(power.is_empty(), "power pin without bypass contract")?;
         a.add(&cards.book, id, mpn, pins)?;
+        if d["parameters"]["type"] == "connector" && !card.pth_um.iter().any(|v| v[1] > 0) {
+            let src = &mut a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["source"];
+            src["connector"] = json!(true);
+            if let Some(style) = d["parameters"].get("style").filter(|v| v.is_string()) {
+                src["connector_style"] = style.clone();
+            }
+        }
         if let Some(record) = cards.evidence.get(mpn) {
             a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["source"]["component"] =
                 record.clone();
@@ -726,9 +735,10 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
         .parts
         .iter()
         .filter(|p| {
-            p["package"]["lands"]
-                .as_object()
-                .is_some_and(|lands| lands.values().any(|land| land.get("pth_um").is_some()))
+            p["package"]["source"]["connector"] == true
+                || p["package"]["lands"]
+                    .as_object()
+                    .is_some_and(|lands| lands.values().any(|land| land.get("pth_um").is_some()))
         })
         .collect();
     access::orient(spec, size, &mut sides, connectors.len())?;

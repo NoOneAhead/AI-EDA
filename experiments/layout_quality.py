@@ -237,7 +237,7 @@ def placement(board):
         pkg = p["package"]
         kind = pkg["kind"]
         mating = pkg["source"].get("mating")
-        if kind.startswith("TSW") or kind == "TSM-SV" or mating:
+        if kind.startswith("TSW") or kind == "TSM-SV" or mating or pkg["source"].get("connector") is True:
             depth = min(x, y, w - x, h - y)
             clearance = min(x0, y0, w - x1, h - y1)
             gap = min(
@@ -499,6 +499,7 @@ def aesthetics(board, place, routing, checked_layout=None):
             silk_edge_overlaps = silk["edge_overlaps"]
     return dict(
         aesthetic_only=True,
+        front_body_pct=place["front_body_pct"],
         edge_connector_ratio=edge_ratio,
         collinear_passive_ratio=collinear,
         bus_routing_axis_ratio=axis_ratio,

@@ -32,7 +32,9 @@ def limits(brief, size):
         return None
     policy = brief.get("sizing", {})
     check(
-        isinstance(policy, dict) and set(policy) <= {"min_mm", "max_mm", "trials"},
+        isinstance(policy, dict)
+        and set(policy) <= {"min_mm", "max_mm", "trials", "compact"}
+        and type(policy.get("compact", False)) is bool,
         "E_SIZE_OPTIONS",
     )
     count = policy.get("trials", 5)
@@ -70,6 +72,7 @@ def verify(folder, brief, live, receipt):
     check(
         h["schema"] == "OutlineSearch/1"
         and (h["min_um"], h["max_um"], h["requested_trials"], h["policy"]) == bound
+        and bool(h.get("compact", False)) == bool(brief.get("sizing", {}).get("compact", False))
         and 1 <= len(rows) <= cap
         and len(rows) == len(h["candidates_um"])
         and len({tuple(v) for v in h["candidates_um"]}) == len(rows)

@@ -248,7 +248,9 @@ fn find<'a>(spec: &Value, parts: &'a [Part], net: &str) -> Res<&'a Part> {
         key.includes(spec, &p.id)
             && p.bind.values().any(|n| n == key.net)
             && p.package.as_ref().is_some_and(|pkg| {
-                eligible(&pkg.kind) || pkg.source.get("termination_sha256").is_some()
+                eligible(&pkg.kind)
+                    || pkg.source.get("termination_sha256").is_some()
+                    || pkg.source.get("connector") == Some(&json!(true))
             })
     });
     let p = candidates

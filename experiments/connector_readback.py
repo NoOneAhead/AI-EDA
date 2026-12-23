@@ -137,6 +137,7 @@ def headers(layout, parts, debug=None, spec=None):
             pkg["kind"].startswith("TSW")
             or pkg["kind"] == "TSM-SV"
             or "mating" in pkg["source"]
+            or pkg["source"].get("connector") is True
         ):
             assert p["id"] not in ports
             ports[p["id"]] = p
