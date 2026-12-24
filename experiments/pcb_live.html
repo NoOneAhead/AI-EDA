@@ -697,6 +697,7 @@ function classifyPart(p,pins){
  if(/OSC|XO|XTAL|DSC1001/.test(kind)||/^Y[_0-9]/.test(p.id))return 'osc';
  if(/LQFP|TQFP|QFP/.test(kind))return 'lqfp';
  if(/SOIC|SOP|TSSOP|MSOP/.test(kind))return 'soic';
+ if(/SOT23|SOT-23|SOT223|SC70/.test(kind))return 'sot';
  if(/QFN|DFN|WSON|TDSON|VQFN/.test(kind))return 'qfn';
  if(/LED/.test(kind)||/^D[_0-9]/.test(p.id)||/LTST/.test(mpn))return 'led';
  if(pins.length===2&&(/^C/.test(id)||/^C0\d|^C1\d|^C2\d/.test(kind)))return 'mlcc';
@@ -852,73 +853,123 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   for(const u of [-4.2,0,4.2]){
    mesh.prism(xf,u-1.0,vf+0.8,u+1.0,vf+3.6,H,H+0.42,C_TIN,M_STEEL,0.12);
   }
-  // Stepped dark modular plug mouth frame on local -Y front (recessed behind gold springs)
+  // Stepped dark modular plug cavity recessed deeply inside the hollow cage
   const mw=bw*0.72, mh=H*0.64;
-  mesh.prism(xf,-mw/2,vf+0.12,mw/2,vf+0.70,1.25,1.25+mh,cCav,[0.85,0.0,0]);
-  // Latch keyway slot at top center of cavity
-  mesh.prism(xf,-2.3,vf+0.10,2.3,vf+0.70,1.25+mh-0.2,H-1.2,cCav,[0.85,0.0,0]);
-  // 8 gleaming angled gold spring contact pins inside lower cavity!
+  mesh.prism(xf,-mw/2,vf+2.1,mw/2,vr-wall,1.15,H-wall,cCav,[0.88,0.0,0]);
+  // Inner side step shoulders framing the RJ45 plug keyway
+  mesh.prism(xf,-bw/2+wall,vf+0.25,-mw/2,vr-wall,1.15,H-wall,cCav,[0.75,0.02,0]);
+  mesh.prism(xf,mw/2,vf+0.25,bw/2-wall,vr-wall,1.15,H-wall,cCav,[0.75,0.02,0]);
+  // Top keyway shoulders leaving the central latch notch open
+  mesh.prism(xf,-mw/2,vf+0.25,-2.3,vf+1.4,1.25+mh,H-wall,cCav,[0.75,0.02,0]);
+  mesh.prism(xf,2.3,vf+0.25,mw/2,vf+1.4,1.25+mh,H-wall,cCav,[0.75,0.02,0]);
+  // 8 gleaming angled gold spring contact pins recessed cleanly inside lower cavity!
   for(let k=0;k<8;k++){
    const ku=-3.5+k*1.0;
-   mesh.prism(xf,ku-0.18,vf-0.02,ku+0.18,vf+2.4,1.35,2.75,C_GOLD,M_GOLD,0.04);
+   mesh.prism(xf,ku-0.18,vf+0.30,ku+0.18,vf+2.5,1.28,2.65,C_GOLD,M_GOLD,0.04);
   }
-  // Twin glowing RJ45 Link (emerald green) & Activity (amber) LED light pipes!
-  mesh.prism(xf,-bw/2+1.2,vf-0.14,-bw/2+3.3,vf+0.6,H-2.8,H-1.1,[0.18,0.95,0.42,aMul],[0.14,0.05,0.75]);
-  mesh.prism(xf,bw/2-3.3,vf-0.14,bw/2-1.2,vf+0.6,H-2.8,H-1.1,[1.0,0.68,0.12,aMul],[0.14,0.05,0.65]);
-  // Rear SMT solder pins
+  // Twin glowing RJ45 Link (emerald green) & Activity (amber) LED light pipes flush with front bezel!
+  mesh.prism(xf,-bw/2+1.2,vf-0.06,-bw/2+3.3,vf+0.6,H-2.8,H-1.1,[0.18,0.95,0.42,aMul],[0.14,0.05,0.75]);
+  mesh.prism(xf,bw/2-3.3,vf-0.06,bw/2-1.2,vf+0.6,H-2.8,H-1.1,[1.0,0.68,0.12,aMul],[0.14,0.05,0.65]);
+  // Under-body / rear solder tails
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.gullLead(xfp,u,v-1.2,0.55,u,v+0.45,0.48,C_TIN,M_TIN);
+   mesh.prism(xfp,u-0.24,v-0.24,u+0.24,v+0.24,0.0,0.42,C_TIN,M_TIN);
   }
   return;
  }
 
- // --- 4. Shielded USB-C Receptacle (Brushed Stainless Oval Shell + Recessed Mouth + Gold Contact Tongue) ---
+ // --- 4. Shielded USB-C Receptacle (True Hollow 5-Wall Brushed-Steel Oval Shell + Suspended Gold-Contact Tongue) ---
  if(cls==='usbc'){
-  const H=Math.max(3.15,ht), shellH=2.85, shellW=Math.min(bw,8.94), z0=0.20;
+  const shellH=Math.min(Math.max(2.85,ht-0.16),3.18), shellW=Math.min(bw,8.94), z0=0.16, wall=0.36;
   const overhang=(opts.bracket&&!opts.exploded&&p.rot===270&&ax-bh/2>0&&ax-bh/2<5.0)?(ax-bh/2+0.25):0;
-  const vf=-bh*0.46-overhang, vr=bh*0.40;
-  // Stainless outer shell housing (chamfered pill-like top/bottom + rounded sides)
-  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0,z0+shellH,C_STEEL,M_STEEL,0.34);
-  // Flanged mouth collar at local -Y front edge
-  mesh.prism(xf,-shellW/2-0.15,vf-0.25,shellW/2+0.15,vf+0.55,z0-0.06,z0+shellH+0.06,C_TIN,M_STEEL,0.22);
-  // Deep dark oval interior cavity recessed behind tongue at front -Y
-  mesh.prism(xf,-shellW*0.42,vf-0.10,shellW*0.42,vf+2.0,z0+0.42,z0+shellH-0.42,tint([0.03,0.035,0.045]),[0.88,0,0]);
-  // Central horizontal black LCP tongue with gleaming gold contacts cleanly visible in front!
-  mesh.prism(xf,-shellW*0.33,vf-0.24,shellW*0.33,vf+1.8,z0+shellH*0.40,z0+shellH*0.60,tint([0.14,0.16,0.19]),[0.42,0.08,0]);
-  for(let k=0;k<8;k++){
-   const ku=-shellW*0.26+k*(shellW*0.52/7);
-   mesh.prism(xf,ku-0.12,vf-0.26,ku+0.12,vf+1.2,z0+shellH*0.58,z0+shellH*0.66,C_GOLD,M_GOLD);
+  const vf=-bh*0.48-overhang;
+  // Stop shell cleanly ahead of rear SMT signal pads so gull-wing leads are cleanly visible!
+  const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):bh*0.35;
+  const vr=Math.min(bh*0.36,maxPinV-0.65);
+  const cSh=C_STEEL, cShD=tint([0.52,0.56,0.60]), cCav=tint([0.03,0.035,0.045]);
+  // 5-wall hollow stainless steel shell (completely OPEN at front -Y mouth!)
+  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0,z0+wall,cShD,M_STEEL,0.06);                       // bottom floor
+  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0+shellH-wall,z0+shellH,cSh,M_STEEL,0.08);          // top roof
+  mesh.prism(xf,-shellW/2,vf,-shellW/2+wall,vr,z0+wall,z0+shellH-wall,cSh,M_STEEL,0.06);      // left wall
+  mesh.prism(xf,shellW/2-wall,vf,shellW/2,vr,z0+wall,z0+shellH-wall,cSh,M_STEEL,0.06);        // right wall
+  mesh.prism(xf,-shellW/2+wall,vr-0.48,shellW/2-wall,vr,z0+wall,z0+shellH-wall,cShD,M_STEEL); // closed rear wall
+  // 4-piece hollow front flared bezel rim (never blocks the open mouth!)
+  const rim=0.14, vf0=vf-0.20, vf1=vf+0.12;
+  mesh.prism(xf,-shellW/2-rim,vf0,shellW/2+rim,vf1,z0-0.06,z0+wall,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-shellW/2-rim,vf0,shellW/2+rim,vf1,z0+shellH-wall,z0+shellH+0.06,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-shellW/2-rim,vf0,-shellW/2+wall,vf1,z0+wall,z0+shellH-wall,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,shellW/2-wall,vf0,shellW/2+rim,vf1,z0+wall,z0+shellH-wall,C_TIN,M_STEEL,0.04);
+  // 4 inner corner oval fillets framing the iconic rounded USB-C pill aperture
+  const cr=0.42;
+  for(const sx of [-1,1])for(const sz of [0,1]){
+   const cx0=sx<0?-shellW/2+wall:shellW/2-wall-cr, cz0=sz===0?z0+wall:z0+shellH-wall-cr;
+   mesh.prism(xf,cx0,vf-0.02,cx0+cr,vf+1.4,cz0,cz0+cr,cShD,M_STEEL,0.06);
   }
-  // 4 stainless shield hold-down legs + rear SMT signal pins
-  for(const sx of [-1,1])for(const sy of [-0.28,0.22]){
-   mesh.prism(xf,sx*shellW*0.48-0.22,sy*bh-0.55,sx*shellW*0.48+0.22,sy*bh+0.55,0,z0+0.7,C_TIN,M_TIN);
+  // Deep dark recessed interior backplate inside the hollow stainless tube
+  mesh.prism(xf,-shellW/2+wall,vr-1.3,shellW/2-wall,vr-0.48,z0+wall,z0+shellH-wall,cCav,[0.90,0,0]);
+  // Central matte-black LCP mid-plate tongue suspended cleanly INSIDE the hollow mouth + gleaming gold contacts!
+  const tz0=z0+shellH*0.42, tz1=z0+shellH*0.58;
+  mesh.prism(xf,-shellW*0.35,vf+0.35,shellW*0.35,vr-0.48,tz0,tz1,tint([0.11,0.12,0.14]),M_PLASTIC,0.03);
+  for(let k=0;k<10;k++){
+   const ku=-shellW*0.28+k*(shellW*0.56/9);
+   mesh.prism(xf,ku-0.11,vf+0.45,ku+0.11,vf+2.2,tz1,tz1+0.06,C_GOLD,M_GOLD);
+   mesh.prism(xf,ku-0.11,vf+0.45,ku+0.11,vf+2.2,tz0-0.06,tz0,C_GOLD,M_GOLD);
+  }
+  // 4 stainless shield hold-down legs + clean rear SMT gull-wing leads onto pads
+  for(const sx of [-1,1])for(const vy of [vf+1.4,vr-0.9]){
+   mesh.prism(xf,sx*shellW*0.49-0.22,vy-0.48,sx*shellW*0.49+0.22,vy+0.48,0,z0+0.65,C_TIN,M_TIN);
   }
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.gullLead(xfp,u,v-0.8,0.50,u,v+0.4,0.30,C_TIN,M_TIN);
+   mesh.gullLead(xfp,u,vr-0.08,0.52,u,v+0.25,0.28,C_TIN,M_TIN);
   }
   return;
  }
 
- // --- 4B. Shielded HDMI Receptacle (Brushed Stainless Trapezoid Shell + Dark Mouth + Gold Contacts) ---
+ // --- 4B. Shielded HDMI / Micro-HDMI Type-D Receptacle (True Hollow 5-Wall Trapezoidal Shell + Accurate Height!) ---
  if(cls==='hdmi'){
-  const H=Math.max(5.6,ht), shellW=Math.min(bw,15.0), z0=0.16;
-  const vf=-bh*0.48, vr=bh*0.46;
-  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0,H,C_STEEL,M_STEEL,0.22);
-  // Flanged front bezel collar
-  mesh.prism(xf,-shellW/2-0.25,vf-0.22,shellW/2+0.25,vf+0.50,z0-0.05,H+0.12,C_TIN,M_STEEL,0.16);
-  // Deep dark HDMI mouth cavity recessed behind tongue
-  mesh.prism(xf,-shellW*0.43,vf-0.08,shellW*0.43,vf+2.0,z0+0.62,H-0.65,tint([0.03,0.035,0.045]),[0.88,0,0]);
-  // Central contact tongue + 10 gleaming gold contact pins cleanly visible!
-  mesh.prism(xf,-shellW*0.36,vf-0.22,shellW*0.36,vf+1.9,z0+(H-z0)*0.42,z0+(H-z0)*0.58,tint([0.14,0.16,0.19]),[0.45,0.06,0]);
-  for(let k=0;k<10;k++){
-   const ku=-shellW*0.30+k*(shellW*0.60/9);
-   mesh.prism(xf,ku-0.14,vf-0.24,ku+0.14,vf+1.4,z0+(H-z0)*0.56,z0+(H-z0)*0.64,C_GOLD,M_GOLD);
+  const isMicro=/MICRO.?HDMI|HDMI.?D/i.test(p.mpn+' '+(p.package?.kind||''))||bw<10.0;
+  const shellW=isMicro?Math.min(bw,6.65):Math.min(bw,15.0);
+  const shellH=isMicro?Math.max(2.75,Math.min(ht,3.15)):Math.max(5.5,ht);
+  const z0=0.14, wall=isMicro?0.34:0.52;
+  const vf=-bh*0.48;
+  const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):bh*0.35;
+  const vr=Math.min(bh*0.36,maxPinV-0.65);
+  const cSh=C_STEEL, cShD=tint([0.52,0.56,0.60]), cCav=tint([0.03,0.035,0.045]);
+  // 5-wall hollow brushed stainless shell (completely OPEN at front -Y face!)
+  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0,z0+wall,cShD,M_STEEL,0.04);                       // bottom floor
+  mesh.prism(xf,-shellW/2,vf,shellW/2,vr,z0+shellH-wall,z0+shellH,cSh,M_STEEL,0.06);          // top roof
+  mesh.prism(xf,-shellW/2,vf,-shellW/2+wall,vr,z0+wall,z0+shellH-wall,cSh,M_STEEL,0.04);      // left wall
+  mesh.prism(xf,shellW/2-wall,vf,shellW/2,vr,z0+wall,z0+shellH-wall,cSh,M_STEEL,0.04);        // right wall
+  mesh.prism(xf,-shellW/2+wall,vr-0.48,shellW/2-wall,vr,z0+wall,z0+shellH-wall,cShD,M_STEEL); // closed rear wall
+  // 4-piece hollow front flared bezel flange around mouth
+  const rim=isMicro?0.14:0.22, vf0=vf-0.18, vf1=vf+0.12;
+  mesh.prism(xf,-shellW/2-rim,vf0,shellW/2+rim,vf1,z0-0.05,z0+wall,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-shellW/2-rim,vf0,shellW/2+rim,vf1,z0+shellH-wall,z0+shellH+0.06,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-shellW/2-rim,vf0,-shellW/2+wall,vf1,z0+wall,z0+shellH-wall,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,shellW/2-wall,vf0,shellW/2+rim,vf1,z0+wall,z0+shellH-wall,C_TIN,M_STEEL,0.04);
+  // Signature HDMI inward bottom-corner trapezoidal shoulders (clearly distinguishes HDMI from USB-C!)
+  const stepW=shellW*0.12, stepH=shellH*0.24;
+  mesh.prism(xf,-shellW/2+wall,vf-0.02,-shellW/2+wall+stepW,vf+1.6,z0+wall,z0+wall+stepH,cShD,M_STEEL,0.04);
+  mesh.prism(xf,shellW/2-wall-stepW,vf-0.02,shellW/2-wall,vf+1.6,z0+wall,z0+wall+stepH,cShD,M_STEEL,0.04);
+  // Deep dark recessed interior backplate inside hollow shell
+  mesh.prism(xf,-shellW/2+wall,vr-1.2,shellW/2-wall,vr-0.48,z0+wall,z0+shellH-wall,cCav,[0.90,0,0]);
+  // Central matte-black LCP contact wafer suspended INSIDE hollow mouth + gleaming gold contacts!
+  const tz0=z0+shellH*0.44, tz1=z0+shellH*0.58;
+  mesh.prism(xf,-shellW*0.33,vf+0.34,shellW*0.33,vr-0.48,tz0,tz1,tint([0.11,0.12,0.14]),M_PLASTIC,0.02);
+  const nPins=isMicro?9:10;
+  for(let k=0;k<nPins;k++){
+   const ku=-shellW*0.27+k*(shellW*0.54/(nPins-1));
+   mesh.prism(xf,ku-0.10,vf+0.44,ku+0.10,vf+2.0,tz1,tz1+0.06,C_GOLD,M_GOLD);
+   mesh.prism(xf,ku-0.10,vf+0.44,ku+0.10,vf+2.0,tz0-0.06,tz0,C_GOLD,M_GOLD);
+  }
+  // 4 hold-down tabs + clean rear SMT gull-wing signal leads onto pads
+  for(const sx of [-1,1])for(const vy of [vf+1.2,vr-0.7]){
+   mesh.prism(xf,sx*shellW*0.49-0.20,vy-0.42,sx*shellW*0.49+0.20,vy+0.42,0,z0+0.60,C_TIN,M_TIN);
   }
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.gullLead(xfp,u,v-0.9,0.52,u,v+0.4,0.30,C_TIN,M_TIN);
+   mesh.gullLead(xfp,u,vr-0.08,0.48,u,v+0.25,0.26,C_TIN,M_TIN);
   }
   return;
  }
@@ -1028,34 +1079,45 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   mesh.prism(xf,-bw/2,vf,bw/2,vr,H*0.48,H*0.54,cSh,M_STEEL);
   // Stamped top EMI grounding springs
   for(const u of [-3.6,0,3.6])mesh.prism(xf,u-0.8,vf+0.9,u+0.8,vf+3.4,H,H+0.36,C_TIN,M_STEEL,0.10);
-  // Lower & Upper USB-A dark bays (recessed) + Cobalt Blue USB 3.0 / Black USB 2.0 tongues cleanly visible in front + 4 gold contacts each!
-  for(const [zLo,zHi] of [[1.0,H*0.46],[H*0.56,H-0.9]]){
-   mesh.prism(xf,-bw*0.44,vf+0.14,bw*0.44,vf+2.8,zLo,zHi,cCav,[0.86,0,0]);
-   const tz0=zLo+(zHi-zLo)*0.52, tz1=zHi-0.50;
-   mesh.prism(xf,-bw*0.40,vf-0.05,bw*0.40,vf+2.6,tz0,tz1,tongueCol,M_PLASTIC,0.05);
+  // Lower & Upper USB-A deep hollow bays + Cobalt Blue USB 3.0 / Black USB 2.0 tongues recessed cleanly inside cage!
+  for(const [zLo,zHi] of [[0.92,H*0.47],[H*0.55,H-0.80]]){
+   mesh.prism(xf,-bw/2+wall,vf+2.8,bw/2-wall,vr-wall,zLo,zHi,cCav,[0.88,0,0]);
+   const tz0=zLo+(zHi-zLo)*0.54, tz1=zHi-0.52;
+   mesh.prism(xf,-bw*0.40,vf+0.25,bw*0.40,vf+4.2,tz0,tz1,tongueCol,M_PLASTIC,0.05);
    for(let k=0;k<4;k++){
     const ku=-3.2+k*2.13;
-    mesh.prism(xf,ku-0.36,vf-0.07,ku+0.36,vf+2.0,tz0-0.16,tz0+0.04,C_GOLD,M_GOLD);
+    mesh.prism(xf,ku-0.36,vf+0.35,ku+0.36,vf+3.2,tz0-0.16,tz0+0.02,C_GOLD,M_GOLD);
    }
   }
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.gullLead(xfp,u,v-1.0,0.50,u,v+0.4,0.34,C_TIN,M_TIN);
+   mesh.prism(xfp,u-0.24,v-0.24,u+0.24,v+0.24,0.0,0.40,C_TIN,M_TIN);
   }
   return;
  }
 
- // --- 4I. Commercial Low-Profile FPC ZIF Ribbon Connector (MIPI CSI/DSI & PCIe Gen3 FPC) ---
+ // --- 4I. Commercial Low-Profile FPC ZIF Ribbon Connector (Open Ribbon Slot + Rear Flip-Lock + Exposed SMT Leads) ---
  if(cls==='fpc_zif'){
-  const H=Math.max(2.6,ht), cCrm=tint([0.92,0.90,0.84]), cBlk=tint([0.09,0.10,0.12]);
-  mesh.bevelBody(xf,bw*0.98,bh*0.94,0.05,H*0.76,cCrm,M_PLASTIC,0.12,0.08);
-  // Contrasting matte-black flip-lock actuator bail along rear +Y
-  mesh.bevelBody(xf,bw*0.86,bh*0.40,H*0.74,H,cBlk,M_PLASTIC,0.10,0.08);
-  // Ribbon mouth opening along local -Y + gleaming gold contact comb
-  mesh.prism(xf,-bw*0.42,-bh*0.49,bw*0.42,-bh*0.20,H*0.26,H*0.62,tint([0.04,0.045,0.055]),[0.85,0,0]);
+  const H=Math.max(2.6,ht), cCrm=tint([0.92,0.90,0.84]), cBlk=tint([0.09,0.10,0.12]), cCav=tint([0.04,0.045,0.055]);
+  const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):bh*0.32;
+  const vf=-bh*0.47, vr=Math.min(bh*0.26,maxPinV-0.42);
+  // Hollow-mouth cream LCP housing (bottom floor, upper hood, left/right end towers, rear spine)
+  mesh.prism(xf,-bw*0.49,vf,bw*0.49,vr,0.05,H*0.26,cCrm,M_PLASTIC,0.04);
+  mesh.prism(xf,-bw*0.49,vf,-bw*0.42,vr,H*0.26,H*0.76,cCrm,M_PLASTIC,0.04);
+  mesh.prism(xf,bw*0.42,vf,bw*0.49,vr,H*0.26,H*0.76,cCrm,M_PLASTIC,0.04);
+  mesh.prism(xf,-bw*0.49,vf+0.95,bw*0.49,vr,H*0.26,H*0.76,cCrm,M_PLASTIC,0.04);
+  mesh.prism(xf,-bw*0.44,vf,bw*0.44,vf+0.95,H*0.58,H*0.76,cCrm,M_PLASTIC,0.04);
+  // Dark recessed ribbon slot inside open front -Y mouth
+  mesh.prism(xf,-bw*0.42,vf+0.55,bw*0.42,vf+1.05,H*0.26,H*0.58,cCav,[0.88,0,0]);
+  // Contrasting matte-black flip-lock actuator bail seated cleanly along rear upper hinge
+  mesh.prism(xf,-bw*0.43,vf+1.35,bw*0.43,vr+0.12,H*0.74,H,cBlk,M_PLASTIC,0.06);
+  // Dual silver end hold-down ears + exposed gleaming gold SMT leads onto rear pads!
+  for(const sx of [-1,1]){
+   mesh.prism(xf,sx*bw*0.49-0.30,-0.55,sx*bw*0.49+0.30,0.55,0.0,0.45,C_TIN,M_TIN);
+  }
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.prism(xfp,u-0.16,v-0.55,u+0.16,v+0.55,0.0,0.30,C_GOLD,M_GOLD);
+   mesh.gullLead(xfp,u,vr-0.06,0.42,u,v+0.30,0.28,C_GOLD,M_GOLD);
   }
   return;
  }
@@ -1071,50 +1133,70 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   return;
  }
 
- // --- 4K. Push-Push Stainless-Steel MicroSD Card Slot ---
+ // --- 4K. Push-Push Stainless-Steel MicroSD Card Slot (Hollow Front Mouth + Rear SMT Inspection Window) ---
  if(cls==='microsd'){
-  const H=Math.max(1.8,ht);
-  mesh.bevelBody(xf,bw*0.96,bh*0.96,0.05,H,C_STEEL,M_STEEL,0.12,0.10);
-  // Stamped top reinforcement ribs + card-ejection window slot
-  mesh.prism(xf,-bw*0.36,-bh*0.26,bw*0.36,bh*0.26,H,H+0.14,tint([0.82,0.86,0.90]),[0.20,0.94,0],0.04);
-  mesh.prism(xf,-bw*0.18,-bh*0.48,bw*0.18,-bh*0.32,H-0.15,H+0.16,tint([0.10,0.12,0.14]),[0.75,0.05,0]);
-  // Dark card-insertion mouth along local -Y with visible brass contact fingers
-  mesh.prism(xf,-bw*0.42,-bh*0.49,bw*0.42,-bh*0.30,0.32,H-0.30,tint([0.04,0.045,0.055]),[0.86,0,0]);
+  const H=Math.max(1.8,ht), wall=0.45;
+  const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):bh*0.36;
+  const vf=-bh*0.48, vr=Math.min(bh*0.34,maxPinV-0.55);
+  const cSh=C_STEEL, cShD=tint([0.55,0.59,0.63]), cCav=tint([0.04,0.045,0.055]);
+  // Hollow stainless cover shell (open front card slot + stopped cleanly ahead of rear SMT pads)
+  mesh.prism(xf,-bw*0.48,vf,bw*0.48,vr,H-0.28,H,cSh,M_STEEL,0.06);
+  mesh.prism(xf,-bw*0.48,vf,-bw*0.48+wall,vr,0.05,H-0.28,cShD,M_STEEL,0.04);
+  mesh.prism(xf,bw*0.48-wall,vf,bw*0.48,vr,0.05,H-0.28,cShD,M_STEEL,0.04);
+  mesh.prism(xf,-bw*0.48,vr-wall,bw*0.48,vr,0.05,H-0.28,cShD,M_STEEL,0.04);
+  // Stamped top reinforcement plate + rear card-spring inspection window
+  mesh.prism(xf,-bw*0.34,-bh*0.26,bw*0.34,vr-1.1,H,H+0.12,tint([0.82,0.86,0.90]),[0.20,0.94,0],0.04);
+  // Deep recessed card bay inside front -Y mouth + recessed brass contact springs
+  mesh.prism(xf,-bw*0.44,vf+1.4,bw*0.44,vr-wall,0.18,H-0.30,cCav,[0.86,0,0]);
   for(let k=0;k<8;k++){
    const ku=-bw*0.32+k*(bw*0.64/7);
-   mesh.prism(xf,ku-0.18,-bh*0.50,ku+0.18,-bh*0.36,0.40,0.68,C_GOLD,M_GOLD);
+   mesh.prism(xf,ku-0.16,vf+0.40,ku+0.16,vf+1.8,0.22,0.52,C_GOLD,M_GOLD);
   }
+  // Exposed rear gold SMT solder leads reaching cleanly onto the rear pads!
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.prism(xfp,u-0.25,v-0.55,u+0.25,v+0.55,0.0,0.28,C_GOLD,M_GOLD);
+   mesh.gullLead(xfp,u,vr-0.06,0.40,u,v+0.35,0.34,C_GOLD,M_GOLD);
   }
   return;
  }
 
- // --- 4L. Commercial Shrouded 2x20 (40-Pin) Raspberry Pi HAT Connector ---
+ // --- 4L. Commercial Shrouded 2x20 (40-Pin) Raspberry Pi HAT Connector (Pin-Envelope-Safe Zero Clipping!) ---
  if(cls==='hat_40p'){
-  const H=Math.max(7.2,ht), wall=0.72, cBlk=tint([0.10,0.11,0.13]);
-  // Solid matte-black base + 4-wall low-profile perimeter shroud with Pin-1 keyway notch
-  mesh.prism(xf,-bw*0.49,-bh*0.49,bw*0.49,bh*0.49,0.05,2.2,cBlk,M_PLASTIC,0.08);
-  mesh.prism(xf,-bw*0.49,-bh*0.49,-bw*0.49+wall,bh*0.49,2.2,H*0.86,cBlk,M_PLASTIC,0.04);
-  mesh.prism(xf,bw*0.49-wall,-bh*0.49,bw*0.49,bh*0.49,2.2,H*0.86,cBlk,M_PLASTIC,0.04);
-  mesh.prism(xf,-bw*0.49,bh*0.49-wall,bw*0.49,bh*0.49,2.2,H*0.86,cBlk,M_PLASTIC,0.04);
-  mesh.prism(xf,-bw*0.49,-bh*0.49,-2.4,-bh*0.49+wall,2.2,H*0.86,cBlk,M_PLASTIC,0.04);
-  mesh.prism(xf,2.4,-bh*0.49,bw*0.49,-bh*0.49+wall,2.2,H*0.86,cBlk,M_PLASTIC,0.04);
-  // Gold Pin-1 marker dot on left end
-  mesh.cyl(xf,-bw*0.46,-bh*0.36,H*0.86,H*0.88,0.45,0.45,10,C_GOLD,M_GOLD);
+  const H=Math.max(7.2,ht), wall=0.60, pinHalf=0.30, clear=0.48, cBlk=tint([0.10,0.11,0.13]);
+  let maxU=bw*0.42, maxV=bh*0.28;
+  for(const pin of pins){
+   maxU=Math.max(maxU,Math.abs(mm(pin.raw[0])));
+   maxV=Math.max(maxV,Math.abs(mm(pin.raw[1])));
+  }
+  const inX=maxU+pinHalf+clear, inY=maxV+pinHalf+clear;
+  const outX=Math.max(bw*0.49,inX+wall), outY=Math.max(bh*0.49,inY+wall);
+  // Solid matte-black insulator base + 4 perimeter shroud walls enclosing ALL pins with guaranteed air gap!
+  mesh.prism(xf,-outX,-outY,outX,outY,0.05,2.2,cBlk,M_PLASTIC,0.06);
+  mesh.prism(xf,-outX,-outY,-inX,outY,2.2,H*0.86,cBlk,M_PLASTIC,0.04);        // left wall
+  mesh.prism(xf,inX,-outY,outX,outY,2.2,H*0.86,cBlk,M_PLASTIC,0.04);          // right wall
+  mesh.prism(xf,-outX,inY,outX,outY,2.2,H*0.86,cBlk,M_PLASTIC,0.04);          // rear (+Y) wall
+  mesh.prism(xf,-outX,-outY,-2.4,-inY,2.2,H*0.86,cBlk,M_PLASTIC,0.04);        // front (-Y) wall left of notch
+  mesh.prism(xf,2.4,-outY,outX,-inY,2.2,H*0.86,cBlk,M_PLASTIC,0.04);          // front (-Y) wall right of notch
+  // Crisp gold Pin-1 indicator neatly on the top rim of the South-West shroud corner (zero pin interference!)
+  mesh.cyl(xf,-outX+wall*0.55,-outY+wall*0.55,H*0.86,H*0.89,0.26,0.26,10,C_GOLD,M_GOLD);
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
-   mesh.prism(xfp,u-0.30,v-0.30,u+0.30,v+0.30,2.0,H,C_GOLD,M_GOLD,0.05);
+   mesh.prism(xfp,u-pinHalf,v-pinHalf,u+pinHalf,v+pinHalf,2.0,H,C_GOLD,M_GOLD,0.05);
   }
   return;
  }
 
- // --- 4M. Commercial SMD Tactile Power Switch ---
+ // --- 4M. Commercial SMD Tactile Power Switch (Stainless Frame + Plunger + 4 Silver Gull-Wing Leads) ---
  if(cls==='tact_btn'){
-  const H=Math.max(2.6,ht);
-  mesh.bevelBody(xf,bw*0.86,bh*0.86,0.05,H*0.72,C_STEEL,M_STEEL,0.12,0.08);
-  mesh.cyl(xf,0,0,H*0.72,H,Math.min(bw,bh)*0.28,Math.min(bw,bh)*0.24,14,tint([0.12,0.13,0.15]),M_PLASTIC);
+  const H=Math.max(2.6,ht), cw=bw*0.72, ch=bh*0.84;
+  mesh.bevelBody(xf,cw,ch,0.06,H*0.54,tint([0.11,0.12,0.14]),M_PLASTIC,0.08,0.06);
+  mesh.bevelBody(xf,cw*0.96,ch*0.96,H*0.54,H*0.72,C_STEEL,M_STEEL,0.08,0.06);
+  mesh.cyl(xf,0,0,H*0.72,H,Math.min(cw,ch)*0.30,Math.min(cw,ch)*0.26,14,tint([0.12,0.13,0.15]),M_PLASTIC);
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   const bu=Math.sign(u)*cw*0.48;
+   mesh.gullLead(xfp,bu,v,0.45,u,v,0.42,C_TIN,M_TIN);
+  }
   return;
  }
 
@@ -1152,6 +1234,22 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   const tag=p.mpn.replace(/-.*/,'').slice(0,10);
   const uv=atlas.tile('ic:'+tag,c=>drawLaserLabel(c,tag,p.id,{dot:true,f1:'700 18px Consolas,monospace',f2:'600 14px Consolas,monospace'}));
   addDecalQuad(decalMesh,xf,bodyW*0.82,bodyH*0.82,H+0.025,uv,[1,1,1,aMul],[0.48,0.06,0]);
+  return;
+ }
+
+ // --- 6B. SOT-23 / SC-70 Small-Outline Molded Regulators (Crisp Body + Real S-Curve Gull-Wing Leads) ---
+ if(cls==='sot'){
+  const H=Math.max(0.95,ht), standOff=0.10, bodyW=bw*0.84, bodyH=bh*0.46;
+  mesh.bevelBody(xf,bodyW,bodyH,standOff,H,C_IC,M_IC,0.12,0.14,null,C_IC_S);
+  const zMid=(standOff+H)*0.46;
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   const bv=Math.sign(v)*bodyH*0.48;
+   mesh.gullLead(xfp,u,bv,zMid,u,v,0.34,C_TIN,M_TIN);
+  }
+  const tag=p.mpn.replace(/-.*/,'').slice(0,8);
+  const uv=atlas.tile('sot:'+tag,c=>drawLaserLabel(c,tag,p.id,{f1:'700 24px Consolas,monospace',f2:'600 14px Consolas,monospace'}));
+  addDecalQuad(decalMesh,xf,bodyW*0.80,bodyH*0.80,H+0.025,uv,[1,1,1,aMul],[0.48,0.06,0]);
   return;
  }
 
@@ -1250,15 +1348,21 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   return;
  }
 
- // --- 13. SMD JST-GH / Shrouded Connectors / Pin Headers / Phoenix Terminals ---
+ // --- 13. SMD JST-GH / JST-SH / Shrouded Connectors / Pin Headers / Phoenix Terminals ---
  if(cls==='jst'||cls==='terminal'){
   const isGreen=/PHOENIX/.test((p.package?.kind||'').toUpperCase());
   const housing=isGreen?tint([0.09,0.46,0.34]):tint([0.92,0.90,0.84]);
-  const H=Math.max(3.6,ht), wall=0.45;
-  mesh.prism(xf,-bw/2,-bh/2,bw/2,bh/2,0.05,1.0,housing,M_PLASTIC);
-  mesh.prism(xf,-bw/2,-bh/2,-bw/2+wall,bh/2,1.0,H,housing,M_PLASTIC);
-  mesh.prism(xf,bw/2-wall,-bh/2,bw/2,bh/2,1.0,H,housing,M_PLASTIC);
-  mesh.prism(xf,-bw/2,bh/2-wall,bw/2,bh/2,1.0,H,housing,M_PLASTIC);
+  const H=Math.max(2.8,ht), wall=0.45;
+  let maxU=bw*0.35;
+  for(const pin of pins)maxU=Math.max(maxU,Math.abs(mm(pin.raw[0])));
+  const outX=Math.max(bw/2,maxU+0.72), outY=bh/2;
+  mesh.prism(xf,-outX,-outY,outX,outY,0.05,0.85,housing,M_PLASTIC);
+  mesh.prism(xf,-outX,-outY,-outX+wall,outY,0.85,H,housing,M_PLASTIC);
+  mesh.prism(xf,outX-wall,-outY,outX,outY,0.85,H,housing,M_PLASTIC);
+  mesh.prism(xf,-outX,outY-wall,outX,outY,0.85,H,housing,M_PLASTIC);
+  // Front corner retention lips framing the open mating slot
+  mesh.prism(xf,-outX,-outY,-outX+wall*2.2,-outY+wall,0.85,H,housing,M_PLASTIC);
+  mesh.prism(xf,outX-wall*2.2,-outY,outX,-outY+wall,0.85,H,housing,M_PLASTIC);
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
    mesh.prism(xfp,u-0.18,v-0.18,u+0.18,v+0.18,0.1,H*0.78,C_GOLD,M_GOLD);

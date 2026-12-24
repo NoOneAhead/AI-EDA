@@ -155,6 +155,8 @@ def _classify_part(part: dict) -> str:
         return "lqfp"
     if re.search(r"SOIC|SOP|TSSOP|MSOP", kind):
         return "soic"
+    if re.search(r"SOT23|SOT-23|SOT223|SC70", kind):
+        return "sot"
     if re.search(r"QFN|DFN|WSON|TDSON|VQFN", kind):
         return "qfn"
     if "LED" in kind or re.match(r"^D[_0-9]", pid) or "LTST" in mpn:
@@ -1015,18 +1017,27 @@ def _emit_component(
 
     if cls == "usba_dual":
         H = max(14.5, ht)
+        wall = 0.62
         vf, vr = -bh / 2, bh / 2
         is_usb3 = bool(re.search(r"USB3", mpn + " " + pid + " " + str(pkg.get("kind") or ""), re.I))
-        t_mat, t_rgb = ("USB_Blue", (0.06, 0.36, 0.88)) if is_usb3 else ("Plastic_Black", C_BLK)
-        box("SHELL", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, H)
-        box("TONGUE_LO", t_mat, t_rgb, -bw * 0.40, vf - 0.08, bw * 0.40, vf + 2.6, H * 0.28, H * 0.40)
-        box("TONGUE_HI", t_mat, t_rgb, -bw * 0.40, vf - 0.08, bw * 0.40, vf + 2.6, H * 0.72, H * 0.84)
+        t_mat, t_rgb = ("USB_Blue", (0.06, 0.44, 0.96)) if is_usb3 else ("Plastic_Black", C_BLK)
+        # True 5-wall hollow stainless cage + center divider bar
+        box("SHIELD_L", "Brushed_Steel", C_STEEL, -bw / 2, vf, -bw / 2 + wall, vr, 0.05, H)
+        box("SHIELD_R", "Brushed_Steel", C_STEEL, bw / 2 - wall, vf, bw / 2, vr, 0.05, H)
+        box("SHIELD_B", "Brushed_Steel", C_STEEL, -bw / 2, vr - wall, bw / 2, vr, 0.05, H)
+        box("SHIELD_T", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H - wall, H)
+        box("SHIELD_BOT", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, 0.85)
+        box("DIVIDER", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H * 0.48, H * 0.54)
+        box("TONGUE_LO", t_mat, t_rgb, -bw * 0.40, vf + 0.25, bw * 0.40, vf + 4.2, H * 0.28, H * 0.40)
+        box("TONGUE_HI", t_mat, t_rgb, -bw * 0.40, vf + 0.25, bw * 0.40, vf + 4.2, H * 0.72, H * 0.84)
         return
 
     if cls == "fpc_zif":
         H = max(2.6, ht)
-        box("BODY", "Plastic_Cream", C_CRM, -bw * 0.49, -bh * 0.47, bw * 0.49, bh * 0.47, 0.05, H * 0.76)
-        box("LATCH", "Plastic_Black", C_BLK, -bw * 0.43, -bh * 0.20, bw * 0.43, bh * 0.20, H * 0.74, H)
+        max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.32)
+        vf, vr = -bh * 0.47, min(bh * 0.26, max_pin_v - 0.42)
+        box("BODY", "Plastic_Cream", C_CRM, -bw * 0.49, vf, bw * 0.49, vr, 0.05, H * 0.76)
+        box("LATCH", "Plastic_Black", C_BLK, -bw * 0.43, vf + 1.35, bw * 0.43, vr + 0.12, H * 0.74, H)
         return
 
     if cls == "rf_can":
@@ -1037,22 +1048,36 @@ def _emit_component(
 
     if cls == "microsd":
         H = max(1.8, ht)
-        box("SHELL", "Brushed_Steel", C_STEEL, -bw * 0.48, -bh * 0.48, bw * 0.48, bh * 0.48, 0.05, H)
+        max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.36)
+        vf, vr = -bh * 0.48, min(bh * 0.34, max_pin_v - 0.55)
+        box("SHELL", "Brushed_Steel", C_STEEL, -bw * 0.48, vf, bw * 0.48, vr, 0.05, H)
         return
 
     if cls == "hat_40p":
         H = max(7.2, ht)
-        box("SHROUD", "Plastic_Black", C_BLK, -bw * 0.49, -bh * 0.49, bw * 0.49, bh * 0.49, 0.05, H * 0.82)
+        wall, pin_half, clear = 0.60, 0.30, 0.48
+        max_u = max((abs(_mm(s[3][0])) for s in sites), default=bw * 0.42)
+        max_v = max((abs(_mm(s[3][1])) for s in sites), default=bh * 0.28)
+        in_x, in_y = max_u + pin_half + clear, max_v + pin_half + clear
+        out_x, out_y = max(bw * 0.49, in_x + wall), max(bh * 0.49, in_y + wall)
+        # Base + 4-wall hollow perimeter shroud enclosing ALL pins with guaranteed clearance!
+        box("BASE", "Plastic_Black", C_BLK, -out_x, -out_y, out_x, out_y, 0.05, 2.2)
+        box("WALL_L", "Plastic_Black", C_BLK, -out_x, -out_y, -in_x, out_y, 2.2, H * 0.86)
+        box("WALL_R", "Plastic_Black", C_BLK, in_x, -out_y, out_x, out_y, 2.2, H * 0.86)
+        box("WALL_B", "Plastic_Black", C_BLK, -out_x, in_y, out_x, out_y, 2.2, H * 0.86)
+        box("WALL_FL", "Plastic_Black", C_BLK, -out_x, -out_y, -2.4, -in_y, 2.2, H * 0.86)
+        box("WALL_FR", "Plastic_Black", C_BLK, 2.4, -out_y, out_x, -in_y, 2.2, H * 0.86)
         if glb is not None:
             for s in sites:
                 u, v = _mm(s[3][0]), _mm(s[3][1])
-                glb.add_box(pid, "ENIG_Gold", xfp, u - 0.30, v - 0.30, u + 0.30, v + 0.30, 1.8, H)
+                glb.add_box(pid, "ENIG_Gold", xfp, u - pin_half, v - pin_half, u + pin_half, v + pin_half, 2.0, H)
         return
 
     if cls == "tact_btn":
         H = max(2.6, ht)
-        box("BODY", "Brushed_Steel", C_STEEL, -bw * 0.43, -bh * 0.43, bw * 0.43, bh * 0.43, 0.05, H * 0.72)
-        cyl("CAP", "Plastic_Black", C_BLK, 0.0, 0.0, H * 0.72, H, min(bw, bh) * 0.26)
+        cw, ch = bw * 0.72, bh * 0.84
+        box("BODY", "Brushed_Steel", C_STEEL, -cw / 2, -ch / 2, cw / 2, ch / 2, 0.05, H * 0.72)
+        cyl("CAP", "Plastic_Black", C_BLK, 0.0, 0.0, H * 0.72, H, min(cw, ch) * 0.28)
         return
 
     if cls == "rj45":
@@ -1074,21 +1099,34 @@ def _emit_component(
         return
 
     if cls == "usbc":
-        H = max(3.15, ht)
-        shell_h, shell_w, z0 = 2.85, min(bw, 8.94), 0.20
+        shell_h = min(max(2.85, ht - 0.16), 3.18)
+        shell_w, z0, wall = min(bw, 8.94), 0.16, 0.36
         overhang = (ax - bh / 2 + 0.25) if (bracket and int(part.get("rot", 0)) == 270 and 0 < ax - bh / 2 < 5.0) else 0.0
-        vf, vr = -bh * 0.46 - overhang, bh * 0.40
-        box("SHELL", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + shell_h)
-        box("TONGUE", "Plastic_Black", C_BLK, -shell_w * 0.34, vf - 0.12, shell_w * 0.34, vf + 1.6, z0 + shell_h * 0.38, z0 + shell_h * 0.62)
+        max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.35)
+        vf, vr = -bh * 0.48 - overhang, min(bh * 0.36, max_pin_v - 0.65)
+        # True 5-wall hollow stainless USB-C shell + suspended central LCP tongue
+        box("SHELL_BOT", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + wall)
+        box("SHELL_TOP", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0 + shell_h - wall, z0 + shell_h)
+        box("SHELL_L", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, -shell_w / 2 + wall, vr, z0 + wall, z0 + shell_h - wall)
+        box("SHELL_R", "Brushed_Steel", C_STEEL, shell_w / 2 - wall, vf, shell_w / 2, vr, z0 + wall, z0 + shell_h - wall)
+        box("SHELL_B", "Brushed_Steel", C_STEEL, -shell_w / 2 + wall, vr - 0.48, shell_w / 2 - wall, vr, z0 + wall, z0 + shell_h - wall)
+        box("TONGUE", "Plastic_Black", C_BLK, -shell_w * 0.35, vf + 0.35, shell_w * 0.35, vr - 0.48, z0 + shell_h * 0.42, z0 + shell_h * 0.58)
         return
 
     if cls == "hdmi":
-        H = max(5.6, ht)
-        shell_w = min(bw, 15.0)
-        vf, vr = -bh * 0.48, bh * 0.46
-        box("SHELL", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, 0.15, H)
-        box("MOUTH", "Plastic_Black", C_BLK, -shell_w * 0.42, vf - 0.10, shell_w * 0.42, vf + 1.8, 0.75, H - 0.75)
-        box("TONGUE", "ENIG_Gold", C_GOLD, -shell_w * 0.36, vf + 0.05, shell_w * 0.36, vf + 2.2, H * 0.46, H * 0.56)
+        is_micro = bool(re.search(r"MICRO.?HDMI|HDMI.?D", mpn + " " + str(pkg.get("kind") or ""), re.I)) or bw < 10.0
+        shell_w = min(bw, 6.65) if is_micro else min(bw, 15.0)
+        shell_h = max(2.75, min(ht, 3.15)) if is_micro else max(5.5, ht)
+        z0, wall = 0.14, (0.34 if is_micro else 0.52)
+        max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.35)
+        vf, vr = -bh * 0.48, min(bh * 0.36, max_pin_v - 0.65)
+        # True 5-wall hollow stainless HDMI / Micro-HDMI shell + recessed tongue
+        box("SHELL_BOT", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + wall)
+        box("SHELL_TOP", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0 + shell_h - wall, z0 + shell_h)
+        box("SHELL_L", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, -shell_w / 2 + wall, vr, z0 + wall, z0 + shell_h - wall)
+        box("SHELL_R", "Brushed_Steel", C_STEEL, shell_w / 2 - wall, vf, shell_w / 2, vr, z0 + wall, z0 + shell_h - wall)
+        box("SHELL_B", "Brushed_Steel", C_STEEL, -shell_w / 2 + wall, vr - 0.48, shell_w / 2 - wall, vr, z0 + wall, z0 + shell_h - wall)
+        box("TONGUE", "ENIG_Gold", C_GOLD, -shell_w * 0.33, vf + 0.34, shell_w * 0.33, vr - 0.48, z0 + shell_h * 0.44, z0 + shell_h * 0.58)
         return
 
     if cls == "m2_slot":
@@ -1121,10 +1159,10 @@ def _emit_component(
         box("TERM_R", "Tin_Silver", C_TIN, cw * 0.32, -ch * 0.44, bw * 0.48, ch * 0.44, 0.0, 0.52)
         return
 
-    if cls in ("lqfp", "soic", "qfn", "ic"):
+    if cls in ("lqfp", "soic", "sot", "qfn", "ic"):
         H = max(0.85, ht)
-        scale = 0.70 if cls == "lqfp" else (0.58 if cls == "soic" else 0.82)
-        scale_h = 0.70 if cls == "lqfp" else (0.88 if cls == "soic" else 0.82)
+        scale = 0.70 if cls == "lqfp" else (0.58 if cls == "soic" else (0.84 if cls == "sot" else 0.82))
+        scale_h = 0.70 if cls == "lqfp" else (0.88 if cls == "soic" else (0.46 if cls == "sot" else 0.82))
         box("BODY", "IC_Charcoal", C_IC, -bw * scale / 2, -bh * scale_h / 2, bw * scale / 2, bh * scale_h / 2, 0.08, H)
         if glb is not None:
             for s in sites:
@@ -1190,9 +1228,11 @@ def _emit_component(
         return
 
     if cls in ("jst", "terminal", "header"):
-        H = max(4.2, ht)
+        H = max(2.8 if cls == "jst" else 4.2, ht)
         mat, rgb = ("Plastic_Cream", C_CRM) if cls == "jst" else ("Plastic_Black", C_BLK)
-        box("HOUSING", mat, rgb, -bw / 2, -bh / 2, bw / 2, bh / 2, 0.05, H if cls != "header" else 2.5)
+        max_u = max((abs(_mm(s[3][0])) for s in sites), default=bw * 0.35)
+        out_x = max(bw / 2, max_u + 0.72) if cls == "jst" else bw / 2
+        box("HOUSING", mat, rgb, -out_x, -bh / 2, out_x, bh / 2, 0.05, H if cls != "header" else 2.5)
         if glb is not None:
             for s in sites:
                 u, v = _mm(s[3][0]), _mm(s[3][1])
