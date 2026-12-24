@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "CP2102N-A02-GQFN24",
+  "manufacturer": "Silicon Labs",
+  "revision": "1.0.0",
+  "package": "QFN24_EP",
+  "geometry": "qfn(24,0.5mm,3.9mm,0.822mm,0.206mm,2.56mm)",
+  "body_um": [
+    4822,
+    4822
+  ],
+  "height_um": 850,
+  "pins": [
+    {
+      "number": 1,
+      "name": "RI_CLK",
+      "role": "io"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "D_P",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "D_N",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "VIO",
+      "role": "power_in"
+    },
+    {
+      "number": 6,
+      "name": "VDD",
+      "role": "power_in"
+    },
+    {
+      "number": 7,
+      "name": "VREGIN",
+      "role": "power_in"
+    },
+    {
+      "number": 8,
+      "name": "VBUS",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "RSTB",
+      "role": "input"
+    },
+    {
+      "number": 10,
+      "name": "NC10",
+      "role": "nc"
+    },
+    {
+      "number": 11,
+      "name": "GPIO3",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "GPIO2",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "GPIO1",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "GPIO0",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "SUSPENDB",
+      "role": "output"
+    },
+    {
+      "number": 16,
+      "name": "NC16",
+      "role": "nc"
+    },
+    {
+      "number": 17,
+      "name": "SUSPEND",
+      "role": "output"
+    },
+    {
+      "number": 18,
+      "name": "CTS",
+      "role": "input"
+    },
+    {
+      "number": 19,
+      "name": "RTS",
+      "role": "output"
+    },
+    {
+      "number": 20,
+      "name": "RXD",
+      "role": "input"
+    },
+    {
+      "number": 21,
+      "name": "TXD",
+      "role": "output"
+    },
+    {
+      "number": 22,
+      "name": "DSR",
+      "role": "input"
+    },
+    {
+      "number": 23,
+      "name": "DTR",
+      "role": "output"
+    },
+    {
+      "number": 24,
+      "name": "DCD",
+      "role": "input"
+    },
+    {
+      "number": 25,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
+        "pin": "VREGIN",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf Table 4.2",
+    "AI-EDA library/usb_parts/parts.json CP2102N-A02-GQFN24"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+    "package_source": "IPC-7351B-Density-B QFN24 4x4mm 0.5mm pitch (Silabs CP2102N DS Rev 1.4)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 25,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    5250
+  ],
+  "parameters": {
+    "interface": "USB_UART",
+    "max_baud": 3000000
+  }
+}

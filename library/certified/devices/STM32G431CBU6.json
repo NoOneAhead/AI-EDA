@@ -1,0 +1,330 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "STM32G431CBU6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "UFQFPN48",
+  "geometry": "qfn(48,0.5mm,6.9mm,0.822mm,0.206mm,5.4mm)",
+  "body_um": [
+    7822,
+    7822
+  ],
+  "height_um": 600,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VBAT",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "PC13",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "PC14",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "PC15",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "PF0_OSC_IN",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "PF1_OSC_OUT",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "PG10_NRST",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "PA0",
+      "role": "io"
+    },
+    {
+      "number": 9,
+      "name": "PA1",
+      "role": "io"
+    },
+    {
+      "number": 10,
+      "name": "PA2",
+      "role": "io"
+    },
+    {
+      "number": 11,
+      "name": "PA3",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "PA4",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "PA5",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "PA6",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "PA7",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "PB0",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "PB1",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "PB2",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "VSSA",
+      "role": "ground_in"
+    },
+    {
+      "number": 20,
+      "name": "VREF_P",
+      "role": "power_in"
+    },
+    {
+      "number": 21,
+      "name": "VDDA",
+      "role": "power_in"
+    },
+    {
+      "number": 22,
+      "name": "PB10",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "VSS1",
+      "role": "ground_in"
+    },
+    {
+      "number": 24,
+      "name": "VDD1",
+      "role": "power_in"
+    },
+    {
+      "number": 25,
+      "name": "PB11",
+      "role": "io"
+    },
+    {
+      "number": 26,
+      "name": "PB12",
+      "role": "io"
+    },
+    {
+      "number": 27,
+      "name": "PB13",
+      "role": "io"
+    },
+    {
+      "number": 28,
+      "name": "PB14",
+      "role": "io"
+    },
+    {
+      "number": 29,
+      "name": "PB15",
+      "role": "io"
+    },
+    {
+      "number": 30,
+      "name": "PA8",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "PA9",
+      "role": "io"
+    },
+    {
+      "number": 32,
+      "name": "PA10",
+      "role": "io"
+    },
+    {
+      "number": 33,
+      "name": "PA11",
+      "role": "io"
+    },
+    {
+      "number": 34,
+      "name": "PA12",
+      "role": "io"
+    },
+    {
+      "number": 35,
+      "name": "VSS2",
+      "role": "ground_in"
+    },
+    {
+      "number": 36,
+      "name": "VDD2",
+      "role": "power_in"
+    },
+    {
+      "number": 37,
+      "name": "PA13_SWDIO",
+      "role": "io"
+    },
+    {
+      "number": 38,
+      "name": "PA14_SWCLK",
+      "role": "io"
+    },
+    {
+      "number": 39,
+      "name": "PA15",
+      "role": "io"
+    },
+    {
+      "number": 40,
+      "name": "PB3",
+      "role": "io"
+    },
+    {
+      "number": 41,
+      "name": "PB4",
+      "role": "io"
+    },
+    {
+      "number": 42,
+      "name": "PB5",
+      "role": "io"
+    },
+    {
+      "number": 43,
+      "name": "PB6",
+      "role": "io"
+    },
+    {
+      "number": 44,
+      "name": "PB7",
+      "role": "io"
+    },
+    {
+      "number": 45,
+      "name": "PB8_BOOT0",
+      "role": "io"
+    },
+    {
+      "number": 46,
+      "name": "PB9",
+      "role": "io"
+    },
+    {
+      "number": 47,
+      "name": "VSS3",
+      "role": "ground_in"
+    },
+    {
+      "number": 48,
+      "name": "VDD3",
+      "role": "power_in"
+    },
+    {
+      "number": 49,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD1",
+        "return": "VSS1",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDD2",
+        "return": "VSS2",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDD3",
+        "return": "VSS3",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VBAT",
+        "return": "VSS1",
+        "value": "100nF",
+        "center_um": 10000,
+        "trace_um": 20000
+      },
+      {
+        "pin": "VREF_P",
+        "return": "VSSA",
+        "value": "100nF",
+        "center_um": 10000,
+        "trace_um": 20000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/stm32g431cb.pdf DS12589 Rev 6 Table 13",
+    "openhardwareatlas://board/226753429ee1eaf94dc01ee4 (mikehoyer/gpuroute, STM32G431CBU6 + CAN)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32g431cb.pdf",
+    "package_source": "IPC-7351B-Density-B UFQFPN48 7x7mm 0.5mm pitch (ST DS12589 Table 13 & Fig 55)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 49,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1710,
+    3600
+  ],
+  "parameters": {
+    "core": "Cortex-M4F",
+    "freq_mhz": 170,
+    "can_fd": 1,
+    "usb_fs": 1
+  }
+}

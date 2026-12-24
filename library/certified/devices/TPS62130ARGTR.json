@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TPS62130ARGTR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "VQFN16_EP",
+  "geometry": "qfn(16,0.5mm,2.9mm,0.822mm,0.2mm,1.6mm)",
+  "body_um": [
+    3822,
+    3822
+  ],
+  "height_um": 1000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "SW1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "SW2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "SW3",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "PG",
+      "role": "output"
+    },
+    {
+      "number": 5,
+      "name": "FB",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "AGND",
+      "role": "ground_in"
+    },
+    {
+      "number": 7,
+      "name": "FSW",
+      "role": "input"
+    },
+    {
+      "number": 8,
+      "name": "DEF",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "SS_TR",
+      "role": "passive"
+    },
+    {
+      "number": 10,
+      "name": "AVIN",
+      "role": "passive"
+    },
+    {
+      "number": 11,
+      "name": "PVIN1",
+      "role": "power_in"
+    },
+    {
+      "number": 12,
+      "name": "PVIN2",
+      "role": "passive"
+    },
+    {
+      "number": 13,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 14,
+      "name": "VOS",
+      "role": "passive"
+    },
+    {
+      "number": 15,
+      "name": "PGND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 16,
+      "name": "PGND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 17,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "PVIN1",
+        "return": "PGND1",
+        "value": "10uF",
+        "center_um": 6000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tps62130a.pdf SLVSAG7G Section 5",
+    "openhardwareatlas://board/da19727877be8d5dd39c826d (TPS62130ARGTR)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps62130a.pdf",
+    "package_source": "IPC-7351B-Density-B TI RGT0016C VQFN-16 3x3mm (SLVSAG7G)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 17,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    17000
+  ],
+  "parameters": {
+    "iout_max_a": 3.0,
+    "fsw_khz": 2500
+  }
+}

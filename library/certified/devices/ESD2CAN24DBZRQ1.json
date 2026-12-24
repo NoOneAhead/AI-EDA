@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ESD2CAN24DBZRQ1",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOT23_3",
+  "geometry": "sot(3,1.9mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "IO1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "IO2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "GND",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/esd2can24-q1.pdf SLVSF16B",
+    "AI-EDA library/ether/parts.json ESD2CAN24DBZRQ1"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/esd2can24-q1.pdf",
+    "package_source": "IPC-7351B-Density-B TI DBZ0003A SOT-23-3 (SLVSF16B)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "vwm_v": 24,
+    "interface": "CAN_ESD"
+  }
+}

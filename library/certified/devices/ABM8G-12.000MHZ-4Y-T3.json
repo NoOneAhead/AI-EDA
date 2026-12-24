@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ABM8G-12.000MHZ-4Y-T3",
+  "manufacturer": "Abracon",
+  "revision": "1.0.0",
+  "package": "XTAL3225",
+  "geometry": "lands(-1100 -800 1000 800, 1100 -800 1000 800, 1100 800 1000 800, -1100 800 1000 800)",
+  "body_um": [
+    3400,
+    2700
+  ],
+  "height_um": 900,
+  "pins": [
+    {
+      "number": 1,
+      "name": "X1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "X2",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "GND2",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://abracon.com/Resonators/ABM8G.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://abracon.com/Resonators/ABM8G.pdf",
+    "package_source": "Abracon ABM8G 3.2x2.5mm 4-pad SMD crystal recommended land pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "freq_mhz": 12,
+    "load_pf": 18
+  }
+}

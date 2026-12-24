@@ -11,6 +11,26 @@ pub struct Decoupling {
     pub center: i32,
     pub trace: i32,
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LibraryTier {
+    Core,
+    Verified,
+    ThirdPartyKicad,
+    Provisional,
+}
+impl LibraryTier {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Core => "core",
+            Self::Verified => "verified",
+            Self::ThirdPartyKicad => "third_party_kicad",
+            Self::Provisional => "provisional",
+        }
+    }
+    pub fn has_inline_envelope(self) -> bool {
+        !matches!(self, Self::Core)
+    }
+}
 #[derive(Debug, Eq, PartialEq)]
 pub struct Device {
     pub mpn: String,
@@ -23,6 +43,7 @@ pub struct Device {
     pub digest: String,
     pub indexed: bool,
     pub provisional: bool,
+    pub tier: LibraryTier,
 }
 fn provisional_root() -> Option<PathBuf> {
     env::var_os("AIEDA_PROVISIONAL_DIR")
@@ -87,17 +108,27 @@ fn path(mpn: &str) -> Res<PathBuf> {
 pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     let mut file = path(mpn)?;
     let mut projection = None;
-    let mut provisional = false;
+    let mut tier = LibraryTier::Core;
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
         let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
         let system = root()?.join("system/devices").join(format!("{mpn}.json"));
         let power = root()?.join("power/devices").join(format!("{mpn}.json"));
+        let certified = root()?.join("certified/devices").join(format!("{mpn}.json"));
+        let kicad = root()?
+            .join("third_party_kicad/devices")
+            .join(format!("{mpn}.json"));
         file = if power.is_file() {
             power
         } else if system.is_file() {
             system
         } else if opt.is_file() {
             opt
+        } else if certified.is_file() {
+            tier = LibraryTier::Verified;
+            certified
+        } else if kicad.is_file() {
+            tier = LibraryTier::ThirdPartyKicad;
+            kicad
         } else {
             if let Some(s) = crate::components::projection(mpn, "devices")? {
                 projection = Some(s);
@@ -109,7 +140,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
                         if let Some(pdir) = provisional_root() {
                             let cand = pdir.join(format!("{mpn}.json"));
                             if cand.is_file() {
-                                provisional = true;
+                                tier = LibraryTier::Provisional;
                                 cand
                             } else {
                                 return Err(format!("E_DEVICE {mpn} {k_err}"));
@@ -122,6 +153,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
             }
         };
     }
+    let provisional = tier == LibraryTier::Provisional;
     let err = |e| format!("E_DEVICE {mpn} {e}");
     if projection.is_none() && fs::metadata(&file).map_err(err)?.len() > 131072 {
         return Err("E_DEVICE model exceeds 128 KiB".into());
@@ -137,6 +169,11 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         let expected = fs::read_to_string(&sum).map_err(|e| {
             if provisional {
                 format!("E_DIGEST provisional device {mpn} requires matching .sha256 sidecar ({e})")
+            } else if tier != LibraryTier::Core {
+                format!(
+                    "E_DIGEST {} device {mpn} requires matching .sha256 sidecar ({e})",
+                    tier.as_str()
+                )
             } else {
                 err(e)
             }
@@ -144,6 +181,11 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         if expected.trim() != hash {
             return Err(if provisional {
                 format!("E_DIGEST provisional device {mpn} digest mismatch, reseal .sha256")
+            } else if tier != LibraryTier::Core {
+                format!(
+                    "E_DIGEST {} device {mpn} digest mismatch, review and reseal .sha256",
+                    tier.as_str()
+                )
             } else {
                 format!("E_DIGEST device {mpn} changed, review and reseal")
             });
@@ -162,30 +204,103 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
             "E_DEVICE format, source or identity mismatch {mpn}"
         ));
     }
-    if provisional {
-        if raw["provisional"] != true {
-            return Err(format!(
-                "E_DEVICE provisional card {mpn} must set \"provisional\": true"
-            ));
-        }
+    let check_envelope = |label: &str| -> Res<()> {
         let body = raw["body_um"]
             .as_array()
             .filter(|a| a.len() == 2)
-            .ok_or_else(|| format!("E_DEVICE provisional card {mpn} requires body_um [w,h]"))?;
+            .ok_or_else(|| format!("E_DEVICE {label} card {mpn} requires body_um [w,h]"))?;
         for dim in body {
             let v = uint(dim, 100_000)?;
             if v < 200 {
                 return Err(format!(
-                    "E_DEVICE provisional card {mpn} body_um must be 200..=100000"
+                    "E_DEVICE {label} card {mpn} body_um must be 200..=100000"
                 ));
             }
         }
         let h = uint(&raw["height_um"], 50_000)?;
         if h < 100 {
             return Err(format!(
-                "E_DEVICE provisional card {mpn} height_um must be 100..=50000"
+                "E_DEVICE {label} card {mpn} height_um must be 100..=50000"
             ));
         }
+        Ok(())
+    };
+    match tier {
+        LibraryTier::Provisional => {
+            if raw["provisional"] != true {
+                return Err(format!(
+                    "E_DEVICE provisional card {mpn} must set \"provisional\": true"
+                ));
+            }
+            check_envelope("provisional")?;
+        }
+        LibraryTier::Verified => {
+            if raw["library_tier"] != "verified" || raw.get("provisional") == Some(&json!(true)) {
+                return Err(format!(
+                    "E_DEVICE certified card {mpn} must set \"library_tier\": \"verified\" and not provisional"
+                ));
+            }
+            check_envelope("certified")?;
+            let ver = raw["verification"].as_object().ok_or_else(|| {
+                format!("E_DEVICE certified card {mpn} requires verification metadata")
+            })?;
+            let ds = ver
+                .get("datasheet_url")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
+            if !ds.starts_with("https://") {
+                return Err(format!(
+                    "E_DEVICE certified card {mpn} requires https:// verification.datasheet_url"
+                ));
+            }
+            let psrc = ver
+                .get("package_source")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
+            if psrc.is_empty() {
+                return Err(format!(
+                    "E_DEVICE certified card {mpn} requires verification.package_source"
+                ));
+            }
+            let lic = ver
+                .get("license")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
+            if lic.is_empty() || lic.to_ascii_uppercase().contains("CC-BY-SA") {
+                return Err(format!(
+                    "E_DEVICE certified card {mpn} requires clean non-CC-BY-SA verification.license (isolate KiCad CC-BY-SA in third_party_kicad)"
+                ));
+            }
+            if ver.get("pinout_verified") != Some(&json!(true))
+                || ver.get("dimensions_verified") != Some(&json!(true))
+                || ver.get("simplified_pins") == Some(&json!(true))
+            {
+                return Err(format!(
+                    "E_DEVICE certified card {mpn} must confirm pinout_verified=true, dimensions_verified=true and no simplified_pins"
+                ));
+            }
+        }
+        LibraryTier::ThirdPartyKicad => {
+            if raw["library_tier"] != "third_party_kicad"
+                || raw.get("provisional") == Some(&json!(true))
+            {
+                return Err(format!(
+                    "E_DEVICE third_party_kicad card {mpn} must set \"library_tier\": \"third_party_kicad\""
+                ));
+            }
+            check_envelope("third_party_kicad")?;
+            let lic = raw["license"].as_str().unwrap_or("");
+            let attr = raw["attribution"].as_str().map(str::trim).unwrap_or("");
+            if !lic.contains("CC-BY-SA-4.0") || !lic.contains("KiCad") || attr.is_empty() {
+                return Err(format!(
+                    "E_DEVICE third_party_kicad card {mpn} requires CC-BY-SA-4.0 KiCad license and attribution"
+                ));
+            }
+        }
+        LibraryTier::Core => {}
     }
     field(&raw, "manufacturer")?;
     field(&raw, "revision")?;
@@ -218,6 +333,14 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     }
     if pins.len() != pattern.count() {
         return Err(format!("E_DEVICE {mpn} pin/footprint count mismatch"));
+    }
+    if tier == LibraryTier::Verified
+        && raw["verification"]["verified_pin_count"].as_u64() != Some(pins.len() as u64)
+    {
+        return Err(format!(
+            "E_DEVICE certified card {mpn} verification.verified_pin_count must match actual pin count {}",
+            pins.len()
+        ));
     }
     let range_mv = if let Some(r) = raw.get("supply_mv") {
         let lo = uint(&r[0], 60000)?;
@@ -298,6 +421,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         digest: hash,
         indexed: projected,
         provisional,
+        tier,
     }))
 }
 pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {
@@ -320,9 +444,143 @@ pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {
     answer["mpn"] = json!(mpn);
     answer["revision"] = d.raw["revision"].clone();
     answer["sha256"] = json!(d.digest);
-    if d.provisional {
-        answer["provisional"] = json!(true);
-        answer["library_tier"] = json!("provisional");
+    match d.tier {
+        LibraryTier::Provisional => {
+            answer["provisional"] = json!(true);
+            answer["library_tier"] = json!("provisional");
+        }
+        LibraryTier::Verified => {
+            answer["library_tier"] = json!("verified");
+        }
+        LibraryTier::ThirdPartyKicad => {
+            answer["library_tier"] = json!("third_party_kicad");
+        }
+        LibraryTier::Core => {}
     }
     Ok(answer)
+}
+
+#[cfg(test)]
+mod tier_tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    fn write_card(dir: &std::path::Path, mpn: &str, card: &Value, bad_sha: bool) {
+        fs::create_dir_all(dir).unwrap();
+        let raw = serde_json::to_string_pretty(card).unwrap();
+        let file = dir.join(format!("{mpn}.json"));
+        fs::write(&file, &raw).unwrap();
+        let digest = if bad_sha {
+            "0".repeat(64)
+        } else {
+            crate::fab::hash(&raw)
+        };
+        fs::write(file.with_extension("sha256"), format!("{digest}\n")).unwrap();
+    }
+
+    fn base_card(mpn: &str) -> Value {
+        json!({
+            "format": 1,
+            "mpn": mpn,
+            "manufacturer": "TestSemi",
+            "revision": "1.0.0",
+            "package": "SOIC8",
+            "geometry": "soic(8,1.27mm,5.40mm,1.55mm,0.60mm)",
+            "body_um": [6000, 4900],
+            "height_um": 1750,
+            "supply_mv": [3000, 5500],
+            "pins": [
+                {"number":1,"name":"P1","role":"io"},
+                {"number":2,"name":"P2","role":"io"},
+                {"number":3,"name":"P3","role":"io"},
+                {"number":4,"name":"GND","role":"ground_in"},
+                {"number":5,"name":"P5","role":"io"},
+                {"number":6,"name":"P6","role":"io"},
+                {"number":7,"name":"P7","role":"io"},
+                {"number":8,"name":"VCC","role":"power_in"}
+            ],
+            "constraints": {"bypass": [], "tie": []},
+            "sources": ["https://example.com/ds.pdf Section 8"]
+        })
+    }
+
+    #[test]
+    fn certified_and_kicad_tiers_enforce_verification_and_license_isolation() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let tmp = env::temp_dir().join(format!("aieda_tier_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let cert_dir = tmp.join("certified/devices");
+        let kicad_dir = tmp.join("third_party_kicad/devices");
+
+        // Positive certified card
+        let mut ok_cert = base_card("CERT-OK-8");
+        ok_cert["library_tier"] = json!("verified");
+        ok_cert["verification"] = json!({
+            "datasheet_url": "https://example.com/cert-ok.pdf",
+            "package_source": "IPC-7351B SOIC127P600X175-8N",
+            "pinout_verified": true,
+            "dimensions_verified": true,
+            "verified_pin_count": 8,
+            "license": "CC0-1.0 / Manufacturer Datasheet"
+        });
+        write_card(&cert_dir, "CERT-OK-8", &ok_cert, false);
+
+        // Negative 1: certified card contaminated with CC-BY-SA
+        let mut bad_lic = ok_cert.clone();
+        bad_lic["mpn"] = json!("CERT-BAD-LIC");
+        bad_lic["verification"]["license"] = json!("CC-BY-SA-4.0");
+        write_card(&cert_dir, "CERT-BAD-LIC", &bad_lic, false);
+
+        // Negative 2: certified card claiming simplified pins / wrong verified_pin_count
+        let mut bad_pins = ok_cert.clone();
+        bad_pins["mpn"] = json!("CERT-BAD-PINS");
+        bad_pins["verification"]["verified_pin_count"] = json!(16);
+        write_card(&cert_dir, "CERT-BAD-PINS", &bad_pins, false);
+
+        // Negative 3: certified card tampered sha256
+        let mut bad_sha = ok_cert.clone();
+        bad_sha["mpn"] = json!("CERT-BAD-SHA");
+        write_card(&cert_dir, "CERT-BAD-SHA", &bad_sha, true);
+
+        // Positive KiCad isolated card
+        let mut ok_kc = base_card("KICAD-OK-8");
+        ok_kc["library_tier"] = json!("third_party_kicad");
+        ok_kc["license"] = json!("CC-BY-SA-4.0 WITH KiCad-Library-Exception");
+        ok_kc["attribution"] = json!("KiCad Official Libraries (kicad-symbols / kicad-footprints)");
+        write_card(&kicad_dir, "KICAD-OK-8", &ok_kc, false);
+
+        // Negative 4: KiCad card missing license attribution
+        let mut bad_kc = ok_kc.clone();
+        bad_kc["mpn"] = json!("KICAD-NO-LIC");
+        bad_kc["license"] = json!("MIT");
+        write_card(&kicad_dir, "KICAD-NO-LIC", &bad_kc, false);
+
+        let prev = env::var_os("AIEDA_LIBRARY");
+        unsafe { env::set_var("AIEDA_LIBRARY", &tmp) };
+        let res = std::panic::catch_unwind(|| {
+            let d = load("CERT-OK-8", false).unwrap();
+            assert_eq!(d.tier, LibraryTier::Verified);
+            assert!(!d.provisional);
+            assert_eq!(query("CERT-OK-8", None).unwrap()["library_tier"], "verified");
+
+            assert!(load("CERT-BAD-LIC", false).unwrap_err().contains("CC-BY-SA"));
+            assert!(load("CERT-BAD-PINS", false).unwrap_err().contains("verified_pin_count"));
+            assert!(load("CERT-BAD-SHA", false).unwrap_err().contains("E_DIGEST"));
+
+            let k = load("KICAD-OK-8", false).unwrap();
+            assert_eq!(k.tier, LibraryTier::ThirdPartyKicad);
+            assert!(!k.provisional);
+            assert_eq!(query("KICAD-OK-8", None).unwrap()["library_tier"], "third_party_kicad");
+
+            assert!(load("KICAD-NO-LIC", false).unwrap_err().contains("CC-BY-SA-4.0"));
+        });
+        match prev {
+            Some(v) => unsafe { env::set_var("AIEDA_LIBRARY", v) },
+            None => unsafe { env::remove_var("AIEDA_LIBRARY") },
+        }
+        let _ = fs::remove_dir_all(&tmp);
+        res.unwrap();
+    }
 }

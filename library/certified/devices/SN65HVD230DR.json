@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "SN65HVD230DR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "D",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "VCC",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "R",
+      "role": "output"
+    },
+    {
+      "number": 5,
+      "name": "VREF",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "CANL",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "CANH",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "RS",
+      "role": "input"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf SLOS346P"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+    "package_source": "IPC-7351B-Density-B TI D0008A SOIC-8 (SLOS346P)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "interface": "CAN",
+    "rate_mbps": 1
+  }
+}

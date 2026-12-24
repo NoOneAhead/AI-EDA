@@ -54,13 +54,20 @@ pub(in crate::hdi) fn adapt(b: &mut Book, d: &Value) -> Res<()> {
         });
         pads.push(&p["copper"][0]);
         let drill: i32 = parse(&p["drill"])?;
+        let inline_tier = d["provisional"] == true
+            || matches!(
+                d["library_tier"].as_str(),
+                Some("verified" | "third_party_kicad")
+            );
         let hole = if drill > 0 {
             let v: [i32; 3] = parse(&b.interfaces["pth_um"])?;
-            require(
-                v[1] == drill && v[0] - 2 * v[2] == drill,
-                "header drill revision",
-            )?;
-            v
+            if v[1] == drill && v[0] - 2 * v[2] == drill {
+                v
+            } else if inline_tier && (400..=3200).contains(&drill) && drill % 2 == 0 {
+                [drill + 100, drill, 50]
+            } else {
+                return Err("header drill revision".into());
+            }
         } else {
             [0; 3]
         };
@@ -70,7 +77,12 @@ pub(in crate::hdi) fn adapt(b: &mut Book, d: &Value) -> Res<()> {
         "roles":roles,"source":format!("catalog:{} SHA256 {}",id,text(d,"sha256")?),
         "body_um":[w,h],"height_um":z,"pads_um":pads,"npth_um":[],"pth_um":drills,
         "mask_clearance_min_um":50,"parameters":d["parameters"],"limits":{}});
-    if d["provisional"] == true
+    let inline_ep = d["provisional"] == true
+        || matches!(
+            d["library_tier"].as_str(),
+            Some("verified" | "third_party_kicad")
+        );
+    if inline_ep
         && let Some(last) = pads.last().and_then(|v| v.as_array())
         && last.len() == 4
         && let (Some(0), Some(0), Some(pw), Some(ph)) = (

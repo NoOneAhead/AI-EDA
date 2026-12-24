@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TCAN332DR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TXD",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "VCC",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "RXD",
+      "role": "output"
+    },
+    {
+      "number": 5,
+      "name": "NC5",
+      "role": "nc"
+    },
+    {
+      "number": 6,
+      "name": "CANL",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "CANH",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "NC8",
+      "role": "nc"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tcan332.pdf SLLSEQ7F Section 5",
+    "AI-EDA library/can485/parts.json TCAN332DR"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tcan332.pdf",
+    "package_source": "IPC-7351B-Density-B TI D0008A SOIC-8 (SLLSEQ7F)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "interface": "CAN_FD",
+    "rate_mbps": 5
+  }
+}

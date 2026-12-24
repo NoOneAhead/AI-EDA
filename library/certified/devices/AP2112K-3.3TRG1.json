@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "AP2112K-3.3TRG1",
+  "manufacturer": "Diodes Incorporated",
+  "revision": "1.0.0",
+  "package": "SOT23_5",
+  "geometry": "sot(5,0.95mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VIN",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "NC",
+      "role": "nc"
+    },
+    {
+      "number": 5,
+      "name": "VOUT",
+      "role": "source(3.3V)"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 15000
+      },
+      {
+        "pin": "VOUT",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 7000,
+        "trace_um": 15000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.diodes.com/assets/Datasheets/AP2112.pdf DS39724",
+    "openhardwareatlas://board/86e542077d171fbeaa056457 (alheir/gatebench, AP2112K)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "package_source": "IPC-7351B-Density-B SOT-25 / SOT-23-5 (Diodes DS39724)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 5,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2500,
+    6000
+  ],
+  "parameters": {
+    "vout_mv": 3300,
+    "iout_max_ma": 600
+  }
+}

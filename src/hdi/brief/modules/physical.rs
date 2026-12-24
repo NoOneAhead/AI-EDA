@@ -314,7 +314,7 @@ impl Cards {
             book.parts.insert(mpn.into(), card);
         }
         if book.interfaces["envelope_um"].get(mpn).is_none() && !book.parts.contains_key(mpn) {
-            let size = if device.provisional {
+            let size = if device.tier.has_inline_envelope() {
                 let body: [i32; 2] = parse(&d["body_um"])?;
                 let height: i32 = parse(&d["height_um"])?;
                 [body[0], body[1], height]
@@ -358,9 +358,21 @@ impl Cards {
             v["indexed"] = json!({"revision":info["revision"],"layout":info["layout"],
                 "manufacturing":info["manufacturing"]});
         }
-        if device.provisional {
-            v["provisional"] = json!(true);
-            v["library_tier"] = json!("provisional");
+        match device.tier {
+            crate::catalog::LibraryTier::Provisional => {
+                v["provisional"] = json!(true);
+                v["library_tier"] = json!("provisional");
+            }
+            crate::catalog::LibraryTier::Verified => {
+                v["library_tier"] = json!("verified");
+                v["verification"] = d["verification"].clone();
+            }
+            crate::catalog::LibraryTier::ThirdPartyKicad => {
+                v["library_tier"] = json!("third_party_kicad");
+                v["license"] = d["license"].clone();
+                v["attribution"] = d["attribution"].clone();
+            }
+            crate::catalog::LibraryTier::Core => {}
         }
         Ok(v)
     }
@@ -817,7 +829,8 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
                 let [line, gap]: [i32; 2] = parse(pair)?;
                 q["board"]["line"] = json!(line);
                 q["board"]["gap"] = json!(gap);
-            } else if layers == 8
+            } else if (layers == 8
+                || (layers == 4 && spec["material"]["laminate"]["entry"] == 4160))
                 && let Some(req_mm) = spec
                     .get("common")
                     .and_then(|c| c.get("minimum_trace_gap_mm"))
@@ -867,31 +880,78 @@ fn gaps_for(has_provisional: bool) -> Value {
     }
 }
 
-pub(in crate::hdi) fn provisional_parts(spec: &Value) -> Res<Map<String, Value>> {
-    let mut used = Map::new();
+pub(in crate::hdi) struct TierSummary {
+    pub provisional: Map<String, Value>,
+    pub verified: Map<String, Value>,
+    pub kicad: Map<String, Value>,
+}
+
+pub(in crate::hdi) fn tier_parts(spec: &Value) -> Res<TierSummary> {
+    let mut provisional = Map::new();
+    let mut verified = Map::new();
+    let mut kicad = Map::new();
     let Some(bom) = spec["composition"]["ir"]["bom"].as_object() else {
-        return Ok(used);
+        return Ok(TierSummary {
+            provisional,
+            verified,
+            kicad,
+        });
     };
+    let mut seen = Set::new();
     for row in bom.values() {
         let mpn = text(row, "mpn")?;
-        if used.contains_key(mpn) {
+        if !seen.insert(mpn.to_owned()) {
             continue;
         }
         let dev = crate::catalog::load(mpn, false)?;
-        if dev.provisional {
-            used.insert(
-                mpn.to_owned(),
-                json!({
-                    "sha256": dev.digest,
-                    "revision": dev.raw["revision"],
-                    "manufacturer": dev.raw["manufacturer"],
-                    "package": dev.package,
-                    "sources": dev.raw["sources"]
-                }),
-            );
+        match dev.tier {
+            crate::catalog::LibraryTier::Provisional => {
+                provisional.insert(
+                    mpn.to_owned(),
+                    json!({
+                        "sha256": dev.digest,
+                        "revision": dev.raw["revision"],
+                        "manufacturer": dev.raw["manufacturer"],
+                        "package": dev.package,
+                        "sources": dev.raw["sources"]
+                    }),
+                );
+            }
+            crate::catalog::LibraryTier::Verified => {
+                verified.insert(
+                    mpn.to_owned(),
+                    json!({
+                        "sha256": dev.digest,
+                        "revision": dev.raw["revision"],
+                        "manufacturer": dev.raw["manufacturer"],
+                        "package": dev.package,
+                        "verification": dev.raw["verification"],
+                        "sources": dev.raw["sources"]
+                    }),
+                );
+            }
+            crate::catalog::LibraryTier::ThirdPartyKicad => {
+                kicad.insert(
+                    mpn.to_owned(),
+                    json!({
+                        "sha256": dev.digest,
+                        "revision": dev.raw["revision"],
+                        "manufacturer": dev.raw["manufacturer"],
+                        "package": dev.package,
+                        "license": dev.raw["license"],
+                        "attribution": dev.raw["attribution"],
+                        "sources": dev.raw["sources"]
+                    }),
+                );
+            }
+            crate::catalog::LibraryTier::Core => {}
         }
     }
-    Ok(used)
+    Ok(TierSummary {
+        provisional,
+        verified,
+        kicad,
+    })
 }
 
 pub(in crate::hdi) fn fitted(d: &Value) -> bool {
@@ -902,19 +962,30 @@ pub(in crate::hdi) fn fitted(d: &Value) -> bool {
 
 pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     let spec = &d["source"];
-    let prov = provisional_parts(spec)?;
-    let prov_ok = if prov.is_empty() {
-        d.get("provisional_parts").is_none() && d.get("library_tier").is_none()
+    let tiers = tier_parts(spec)?;
+    let tier_ok = if !tiers.provisional.is_empty() {
+        d["library_tier"] == "provisional" && d["provisional_parts"] == json!(tiers.provisional)
+    } else if !tiers.kicad.is_empty() {
+        d.get("provisional_parts").is_none()
+            && d["library_tier"] == "third_party_kicad"
+            && d["third_party_kicad_parts"] == json!(tiers.kicad)
+    } else if !tiers.verified.is_empty() {
+        d.get("provisional_parts").is_none()
+            && d["library_tier"] == "verified"
+            && d["verified_parts"] == json!(tiers.verified)
     } else {
-        d["library_tier"] == "provisional" && d["provisional_parts"] == json!(prov)
+        d.get("provisional_parts").is_none()
+            && d.get("verified_parts").is_none()
+            && d.get("third_party_kicad_parts").is_none()
+            && d.get("library_tier").is_none()
     };
     require(
         rebuild(spec)? == *spec
             && d["qualified"] == false
             && d["production"] == false
             && d["measured"] == false
-            && d["evidence_gaps"] == gaps_for(!prov.is_empty())
-            && prov_ok,
+            && d["evidence_gaps"] == gaps_for(!tiers.provisional.is_empty())
+            && tier_ok,
         "module source or evidence mismatch",
     )?;
     let (a, links) = assemble(spec)?;
@@ -1614,15 +1685,25 @@ fn bind_solution(
     cleanup: Value,
     history: Vec<Value>,
 ) -> V {
-    let prov = provisional_parts(spec)?;
+    let tiers = tier_parts(spec)?;
     let mut d = json!({"schematic":logic(a),"ok":s["ok"],"key":s["key"],
         "status":if s["ok"]==true {"review_only"}else{"routing_failed"},
         "board":s["board"],"routes":s["routes"],"open":s["open"],"connected":s["connected"],
         "parts":a.parts.len(),"nets":a.nets.len(),"expanded":s["expanded"],"cleanup":cleanup,
-        "qualified":false,"production":false,"measured":false,"evidence_gaps":gaps_for(!prov.is_empty())});
-    if !prov.is_empty() {
+        "qualified":false,"production":false,"measured":false,"evidence_gaps":gaps_for(!tiers.provisional.is_empty())});
+    if !tiers.verified.is_empty() {
+        d["verified_parts"] = json!(tiers.verified);
+    }
+    if !tiers.kicad.is_empty() {
+        d["third_party_kicad_parts"] = json!(tiers.kicad);
+    }
+    if !tiers.provisional.is_empty() {
         d["library_tier"] = json!("provisional");
-        d["provisional_parts"] = json!(prov);
+        d["provisional_parts"] = json!(tiers.provisional);
+    } else if !tiers.kicad.is_empty() {
+        d["library_tier"] = json!("third_party_kicad");
+    } else if !tiers.verified.is_empty() {
+        d["library_tier"] = json!("verified");
     }
     for key in ["stock_provenance", "laminate", "drill_design"] {
         d[key] = spec["material"][key].clone();

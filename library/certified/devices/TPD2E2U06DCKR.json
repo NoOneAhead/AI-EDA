@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TPD2E2U06DCKR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SC70_3",
+  "geometry": "sot(3,1.3mm,1.862mm,1.062mm,0.358mm)",
+  "body_um": [
+    2924,
+    2200
+  ],
+  "height_um": 1000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "IO1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "IO2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "GND",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf SLVSC28E",
+    "AI-EDA library/usb_parts/parts.json TPD2E2U06DCKR"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf",
+    "package_source": "IPC-7351B-Density-B TI DCK0003A SC70-3 (SLVSC28E)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "esd_kv": 15,
+    "cap_pf": 1.5
+  }
+}

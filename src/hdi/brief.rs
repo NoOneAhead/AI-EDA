@@ -473,6 +473,13 @@ fn execute(
                 ),
             "copper schedule requires a structured project",
         )?;
+        let four_standard = req.layers == 4
+            && spec["op"] == "module_assembly"
+            && req.laminate_entry == Some(4160)
+            && req
+                .copper_um
+                .as_ref()
+                .is_none_or(|x| x.0 == [35, 18, 18, 35]);
         let eight_standard = req.layers == 8
             && spec["op"] == "module_assembly"
             && req.laminate_entry == Some(8160)
@@ -480,7 +487,8 @@ fn execute(
                 .copper_um
                 .as_ref()
                 .is_none_or(|x| x.0 == [35, 18, 18, 18, 18, 18, 18, 35]);
-        if !eight_standard
+        if !four_standard
+            && !eight_standard
             && (req
                 .copper_um
                 .as_ref()
@@ -490,7 +498,7 @@ fn execute(
                     && spec["plane_policy"] != "bypass"))
         {
             return Err(
-                "E_MODULE_BOARD copper_um must match two faces, four layers with a bypass plane, or eight-layer laminate_entry 8160"
+                "E_MODULE_BOARD copper_um must match two faces, four layers with a bypass plane or laminate_entry 4160, or eight-layer laminate_entry 8160"
                     .into(),
             );
         }

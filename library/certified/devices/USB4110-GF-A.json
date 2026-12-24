@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "USB4110-GF-A",
+  "manufacturer": "GCT",
+  "revision": "1.0.0",
+  "package": "USBC_16P_SMD",
+  "geometry": "lands(-3200 3654 600 1150, -2400 3654 600 1150, -1750 3654 300 1150, -1250 3654 300 1150, -750 3654 300 1150, -250 3654 300 1150, 250 3654 300 1150, 750 3654 300 1150, 1250 3654 300 1150, 1750 3654 300 1150, 2400 3654 600 1150, 3200 3654 600 1150, -4320 2980 1100 2100, 4320 2980 1100 2100, -4320 -1420 1100 2100, 4320 -1420 1100 2100)",
+  "body_um": [
+    9800,
+    8600
+  ],
+  "height_um": 3260,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "VBUS1",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "SBU2",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "CC1",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "DN2",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "DP1",
+      "role": "passive"
+    },
+    {
+      "number": 7,
+      "name": "DN1",
+      "role": "passive"
+    },
+    {
+      "number": 8,
+      "name": "DP2",
+      "role": "passive"
+    },
+    {
+      "number": 9,
+      "name": "SBU1",
+      "role": "passive"
+    },
+    {
+      "number": 10,
+      "name": "CC2",
+      "role": "passive"
+    },
+    {
+      "number": 11,
+      "name": "VBUS2",
+      "role": "passive"
+    },
+    {
+      "number": 12,
+      "name": "GND2",
+      "role": "passive"
+    },
+    {
+      "number": 13,
+      "name": "SH1",
+      "role": "passive"
+    },
+    {
+      "number": 14,
+      "name": "SH2",
+      "role": "passive"
+    },
+    {
+      "number": 15,
+      "name": "SH3",
+      "role": "passive"
+    },
+    {
+      "number": 16,
+      "name": "SH4",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://gct.co/files/drawings/usb4110.pdf",
+    "AI-EDA library/usb_parts/parts.json USB4110-GF-A"
+  ],
+  "verification": {
+    "datasheet_url": "https://gct.co/files/drawings/usb4110.pdf",
+    "package_source": "GCT USB4110-GF-A Rev A3 Recommended PCB Layout (12 SMT signal/power + 4 shell tabs)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 16,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "style": "shielded_io",
+    "usb_c_pins": 16
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "AMS1117-3.3",
+  "manufacturer": "Advanced Monolithic Systems",
+  "revision": "1.0.0",
+  "package": "SOT223",
+  "geometry": "tab(2.3mm,6.2mm,1.6mm,0.9mm,1.8mm,3.3mm)",
+  "body_um": [
+    8000,
+    6700
+  ],
+  "height_um": 1800,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "VOUT",
+      "role": "source(3.3V)"
+    },
+    {
+      "number": 3,
+      "name": "VIN",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 8000,
+        "trace_um": 16000
+      },
+      {
+        "pin": "VOUT",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.advanced-monolithic.com/pdf/ds1117.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "package_source": "IPC-7351B-Density-B SOT-223 3-lead + thermal tab pin 2 (AMS DS1117)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    4500,
+    15000
+  ],
+  "parameters": {
+    "vout_mv": 3300,
+    "iout_max_ma": 1000
+  }
+}

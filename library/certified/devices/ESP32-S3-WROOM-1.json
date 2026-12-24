@@ -1,0 +1,253 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ESP32-S3-WROOM-1",
+  "manufacturer": "Espressif Systems",
+  "revision": "1.0.0",
+  "package": "ESP32_S3_WROOM_1",
+  "geometry": "lands(-8600 4960 1500 840, -8600 3690 1500 840, -8600 2420 1500 840, -8600 1150 1500 840, -8600 -120 1500 840, -8600 -1390 1500 840, -8600 -2660 1500 840, -8600 -3930 1500 840, -8600 -5200 1500 840, -8600 -6470 1500 840, -8600 -7740 1500 840, -8600 -9010 1500 840, -8600 -10280 1500 840, -8600 -11550 1500 840, -6986 -12450 840 1500, -5716 -12450 840 1500, -4446 -12450 840 1500, -3176 -12450 840 1500, -1906 -12450 840 1500, -636 -12450 840 1500, 634 -12450 840 1500, 1904 -12450 840 1500, 3174 -12450 840 1500, 4444 -12450 840 1500, 5714 -12450 840 1500, 6984 -12450 840 1500, 8600 -11550 1500 840, 8600 -10280 1500 840, 8600 -9010 1500 840, 8600 -7740 1500 840, 8600 -6470 1500 840, 8600 -5200 1500 840, 8600 -3930 1500 840, 8600 -2660 1500 840, 8600 -1390 1500 840, 8600 -120 1500 840, 8600 1150 1500 840, 8600 2420 1500 840, 8600 3690 1500 840, 8600 4960 1500 840, 0 -3200 3900 3900)",
+  "body_um": [
+    18000,
+    25500
+  ],
+  "height_um": 3100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "VDD3V3",
+      "role": "power_in"
+    },
+    {
+      "number": 3,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "IO4",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "IO5",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "IO6",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "IO7",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "IO15",
+      "role": "io"
+    },
+    {
+      "number": 9,
+      "name": "IO16",
+      "role": "io"
+    },
+    {
+      "number": 10,
+      "name": "IO17",
+      "role": "io"
+    },
+    {
+      "number": 11,
+      "name": "IO18",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "IO8",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "IO19_DM",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "IO20_DP",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "IO3",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "IO46",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "IO9",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "IO10",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "IO11",
+      "role": "io"
+    },
+    {
+      "number": 20,
+      "name": "IO12",
+      "role": "io"
+    },
+    {
+      "number": 21,
+      "name": "IO13",
+      "role": "io"
+    },
+    {
+      "number": 22,
+      "name": "IO14",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "IO21",
+      "role": "io"
+    },
+    {
+      "number": 24,
+      "name": "IO47",
+      "role": "io"
+    },
+    {
+      "number": 25,
+      "name": "IO48",
+      "role": "io"
+    },
+    {
+      "number": 26,
+      "name": "IO45",
+      "role": "io"
+    },
+    {
+      "number": 27,
+      "name": "IO0",
+      "role": "io"
+    },
+    {
+      "number": 28,
+      "name": "IO35",
+      "role": "io"
+    },
+    {
+      "number": 29,
+      "name": "IO36",
+      "role": "io"
+    },
+    {
+      "number": 30,
+      "name": "IO37",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "IO38",
+      "role": "io"
+    },
+    {
+      "number": 32,
+      "name": "IO39",
+      "role": "io"
+    },
+    {
+      "number": 33,
+      "name": "IO40",
+      "role": "io"
+    },
+    {
+      "number": 34,
+      "name": "IO41",
+      "role": "io"
+    },
+    {
+      "number": 35,
+      "name": "IO42",
+      "role": "io"
+    },
+    {
+      "number": 36,
+      "name": "RXD0",
+      "role": "io"
+    },
+    {
+      "number": 37,
+      "name": "TXD0",
+      "role": "io"
+    },
+    {
+      "number": 38,
+      "name": "IO2",
+      "role": "io"
+    },
+    {
+      "number": 39,
+      "name": "IO1",
+      "role": "io"
+    },
+    {
+      "number": 40,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 41,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD3V3",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf Section 2.2 & 7.2",
+    "openhardwareatlas://board/d992d1655f41890f97765a1d (emirezio/Industrial-ESP32-S3-IoT-Controller)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+    "package_source": "Espressif ESP32-S3-WROOM-1 Datasheet v1.5 Section 7.2 Recommended PCB Land Pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 41,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "wireless": "WiFi_2.4G_BLE5",
+    "usb_otg": true
+  }
+}

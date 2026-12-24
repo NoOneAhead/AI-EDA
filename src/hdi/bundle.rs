@@ -226,7 +226,13 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         ] {
             project[k] = d[k].clone();
         }
-        for k in ["library_tier", "provisional_parts", "diff_pairs"] {
+        for k in [
+            "library_tier",
+            "provisional_parts",
+            "verified_parts",
+            "third_party_kicad_parts",
+            "diff_pairs",
+        ] {
             if let Some(v) = d.get(k) {
                 project[k] = v.clone();
             }
@@ -469,6 +475,15 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
     if full["design"]["source"]["op"] == "module_assembly" {
+        if let Some(tier) = live.get("library_tier") {
+            receipt["library_tier"] = tier.clone();
+        }
+        if let Some(ver) = live.get("verified_parts") {
+            receipt["verified_parts"] = ver.clone();
+        }
+        if let Some(kc) = live.get("third_party_kicad_parts") {
+            receipt["third_party_kicad_parts"] = kc.clone();
+        }
         if let Some(prov) = live.get("provisional_parts") {
             receipt["library_tier"] = json!("provisional");
             receipt["provisional_parts"] = prov.clone();
@@ -1132,6 +1147,23 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         }
         if full["engine"] == "module_assembly" {
             answer["evidence_gaps"] = full["design"]["evidence_gaps"].clone();
+            if let Some(tier) = receipt.get("library_tier") {
+                answer["library_tier"] = tier.clone();
+            }
+            if let Some(ver) = receipt.get("verified_parts") {
+                answer["verified_parts"] = json!(
+                    ver.as_object()
+                        .map(|m| m.keys().cloned().collect::<Vec<_>>())
+                        .unwrap_or_default()
+                );
+            }
+            if let Some(kc) = receipt.get("third_party_kicad_parts") {
+                answer["third_party_kicad_parts"] = json!(
+                    kc.as_object()
+                        .map(|m| m.keys().cloned().collect::<Vec<_>>())
+                        .unwrap_or_default()
+                );
+            }
             if let Some(prov) = receipt.get("provisional_parts") {
                 answer["library_tier"] = json!("provisional");
                 answer["provisional_parts"] = json!(

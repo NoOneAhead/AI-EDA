@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "SN65HVD75DR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "R",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "RE_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "DE",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "D",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "A",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "B",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/sn65hvd75.pdf SLLSE11H",
+    "AI-EDA library/can485/parts.json SN65HVD75DR"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/sn65hvd75.pdf",
+    "package_source": "IPC-7351B-Density-B TI D0008A SOIC-8 (SLLSE11H)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "interface": "RS485",
+    "rate_mbps": 20
+  }
+}

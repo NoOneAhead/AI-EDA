@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "W25Q128JVSIQ",
+  "manufacturer": "Winbond Electronics",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "CS_N",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "DO_IO1",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "WP_IO2",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "DI_IO0",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "CLK",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "HOLD_IO3",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.winbond.com/resource-files/W25Q128JV%20RevI%2008232021%20Plus.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.winbond.com/resource-files/W25Q128JV%20RevI%2008232021%20Plus.pdf",
+    "package_source": "IPC-7351B-Density-B Winbond 208mil SOIC-8",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2700,
+    3600
+  ],
+  "parameters": {
+    "capacity_mbit": 128,
+    "interface": "QSPI_FLASH"
+  }
+}

@@ -203,3 +203,31 @@ pub(in crate::hdi) fn eight_layer_1600() -> V {
         }
     }))
 }
+
+/// Standard 1.60 mm symmetric 4-layer commercial stackup (JLC04161H-3313 class:
+/// 1 oz outer / 0.5 oz inner, dielectrics [110, 1274, 110] um -> 106 + 1494 = 1600 um).
+/// Supports 90 ohm USB / 120 ohm CAN/RS-485 microstrip (L1/L4) and 4-mil (100/100 um) routing.
+pub(in crate::hdi) fn four_layer_1600() -> V {
+    let d = json!({
+        "entry": 4160,
+        "name": "JLC04161H-3313-4L-1.6mm",
+        "copper_um": [35, 18, 18, 35],
+        "dielectric_um": [110, 1274, 110],
+        "nominal_board_um": 1600,
+        "board_tolerance_pct": 10,
+        "er": 4.2,
+        "cover_um": 20,
+        "cover_er": 3.5,
+        "through_um": [300, 250, 500]
+    });
+    let drill = carrier::project::drill::plan(&d, 15)?;
+    Ok(json!({
+        "laminate": d,
+        "drill_design": drill,
+        "stock_provenance": {
+            "source": "standard-4L-1.60mm-3313-symmetric",
+            "scope": "Nominal 1.60 mm symmetric 4-layer commercial stackup (1 oz outer / 0.5 oz inner, 110 um prepreg, er=4.2); requires fabricator impedance coupon verification",
+            "sha256": hash(&d.to_string())
+        }
+    }))
+}

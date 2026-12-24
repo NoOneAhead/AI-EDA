@@ -443,6 +443,8 @@ fn select_material(spec: &Value) -> V {
     let m = if spec["layers"] == 2 {
         require(entry.is_none(), "two-face stock selected by copper pair")?;
         board::two_layer::with_copper(spec.get("copper_um"))?.clone()
+    } else if spec["layers"] == 4 && entry == Some(4160) {
+        assembly::stock::four_layer_1600()?
     } else if spec["layers"] == 8 {
         match entry {
             Some(8160) => assembly::stock::eight_layer_1600()?,
@@ -494,9 +496,11 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
         if spec.get("copper_um").is_some() || spec.get("laminate_entry").is_some() {
             require(
                 spec["layers"] == 2
-                    || (spec["layers"] == 4 && spec["plane_policy"] == "bypass")
+                    || (spec["layers"] == 4
+                        && (spec["plane_policy"] == "bypass"
+                            || spec.get("laminate_entry") == Some(&json!(4160))))
                     || (spec["layers"] == 8 && spec.get("laminate_entry") == Some(&json!(8160))),
-                "copper schedule requires two faces, four-layer plane selection, or eight-layer laminate_entry 8160",
+                "copper schedule requires two faces, four-layer plane selection or laminate_entry 4160, or eight-layer laminate_entry 8160",
             )?;
             spec["material"] = material(spec)?;
         }

@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "USBLC6-2SC6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "SOT23_6",
+  "geometry": "sot(6,0.95mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "IO1_A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "IO2_A",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "IO2_B",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "VBUS",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "IO1_B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/usblc6-2.pdf DS5100",
+    "openhardwareatlas://board/fed9905fc7cea170f546ee74 (atuzlak/bass-interface, USBLC6-2SC6, 1002 Atlas refs)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+    "package_source": "IPC-7351B-Density-B ST SOT-23-6L (DS5100)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 6,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "esd_kv": 15,
+    "interface": "USB_ESD"
+  }
+}

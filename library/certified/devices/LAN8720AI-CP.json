@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "LAN8720AI-CP",
+  "manufacturer": "Microchip Technology",
+  "revision": "1.0.0",
+  "package": "QFN24_EP",
+  "geometry": "qfn(24,0.5mm,3.9mm,0.822mm,0.206mm,2.56mm)",
+  "body_um": [
+    4822,
+    4822
+  ],
+  "height_um": 850,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VDD2A",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "LED2_NINTSEL",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "LED1_REGOFF",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "XTAL2",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "XTAL1_CLKIN",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "VDDCR",
+      "role": "cap_out"
+    },
+    {
+      "number": 7,
+      "name": "RXD1_MODE1",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "RXD0_MODE0",
+      "role": "io"
+    },
+    {
+      "number": 9,
+      "name": "VDDIO",
+      "role": "power_in"
+    },
+    {
+      "number": 10,
+      "name": "RXER_PHYAD0",
+      "role": "io"
+    },
+    {
+      "number": 11,
+      "name": "CRS_DV_MODE2",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "MDIO",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "MDC",
+      "role": "input"
+    },
+    {
+      "number": 14,
+      "name": "NINT_REFCLKO",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "NRST",
+      "role": "input"
+    },
+    {
+      "number": 16,
+      "name": "TXEN",
+      "role": "input"
+    },
+    {
+      "number": 17,
+      "name": "TXD0",
+      "role": "input"
+    },
+    {
+      "number": 18,
+      "name": "TXD1",
+      "role": "input"
+    },
+    {
+      "number": 19,
+      "name": "VDD1A",
+      "role": "power_in"
+    },
+    {
+      "number": 20,
+      "name": "TXN",
+      "role": "io"
+    },
+    {
+      "number": 21,
+      "name": "TXP",
+      "role": "io"
+    },
+    {
+      "number": 22,
+      "name": "RXN",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "RXP",
+      "role": "io"
+    },
+    {
+      "number": 24,
+      "name": "RBIAS",
+      "role": "passive"
+    },
+    {
+      "number": 25,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD1A",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 15000
+      },
+      {
+        "pin": "VDD2A",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 15000
+      },
+      {
+        "pin": "VDDIO",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 15000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf Table 2-1"
+  ],
+  "verification": {
+    "datasheet_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/00002165B.pdf",
+    "package_source": "IPC-7351B-Density-B SQFN-24 4x4mm 0.5mm pitch (Microchip DS00002165B)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 25,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "interface": "RMII_100M"
+  }
+}

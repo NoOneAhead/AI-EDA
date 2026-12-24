@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "CH340C",
+  "manufacturer": "WCH",
+  "revision": "1.0.0",
+  "package": "SOIC16",
+  "geometry": "soic(16,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    10048
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "TXD",
+      "role": "output"
+    },
+    {
+      "number": 3,
+      "name": "RXD",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "V3",
+      "role": "cap_out"
+    },
+    {
+      "number": 5,
+      "name": "UD_P",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "UD_N",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "NC7",
+      "role": "nc"
+    },
+    {
+      "number": 8,
+      "name": "NC8",
+      "role": "nc"
+    },
+    {
+      "number": 9,
+      "name": "CTS_N",
+      "role": "input"
+    },
+    {
+      "number": 10,
+      "name": "DSR_N",
+      "role": "input"
+    },
+    {
+      "number": 11,
+      "name": "RI_N",
+      "role": "input"
+    },
+    {
+      "number": 12,
+      "name": "DCD_N",
+      "role": "input"
+    },
+    {
+      "number": 13,
+      "name": "DTR_N",
+      "role": "output"
+    },
+    {
+      "number": 14,
+      "name": "RTS_N",
+      "role": "output"
+    },
+    {
+      "number": 15,
+      "name": "R232",
+      "role": "input"
+    },
+    {
+      "number": 16,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.wch-ic.com/downloads/file/79.html CH340DS1"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.wch-ic.com/downloads/file/79.html",
+    "package_source": "IPC-7351B-Density-B SOP-16 / SOIC-16 narrow 3.9mm body",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 16,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    5500
+  ],
+  "parameters": {
+    "interface": "USB_UART",
+    "crystal_less": true
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "USB4105-GF-A",
+  "manufacturer": "GCT",
+  "revision": "1.0.0",
+  "package": "USBC_24P_SMD",
+  "geometry": "lands(-2750 3800 300 1100, -2250 3800 300 1100, -1750 3800 300 1100, -1250 3800 300 1100, -750 3800 300 1100, -250 3800 300 1100, 250 3800 300 1100, 750 3800 300 1100, 1250 3800 300 1100, 1750 3800 300 1100, 2250 3800 300 1100, 2750 3800 300 1100, -2750 2300 300 1100, -2250 2300 300 1100, -1750 2300 300 1100, -1250 2300 300 1100, -750 2300 300 1100, -250 2300 300 1100, 250 2300 300 1100, 750 2300 300 1100, 1250 2300 300 1100, 1750 2300 300 1100, 2250 2300 300 1100, 2750 2300 300 1100, -4320 2900 1000 1900, 4320 2900 1000 1900, -4320 -1400 1000 1900, 4320 -1400 1000 1900)",
+  "body_um": [
+    9800,
+    8800
+  ],
+  "height_um": 3260,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A1_GND",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "A2_TX1P",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "A3_TX1N",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "A4_VBUS",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "A5_CC1",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "A6_DP1",
+      "role": "passive"
+    },
+    {
+      "number": 7,
+      "name": "A7_DN1",
+      "role": "passive"
+    },
+    {
+      "number": 8,
+      "name": "A8_SBU1",
+      "role": "passive"
+    },
+    {
+      "number": 9,
+      "name": "A9_VBUS",
+      "role": "passive"
+    },
+    {
+      "number": 10,
+      "name": "A10_RX2N",
+      "role": "passive"
+    },
+    {
+      "number": 11,
+      "name": "A11_RX2P",
+      "role": "passive"
+    },
+    {
+      "number": 12,
+      "name": "A12_GND",
+      "role": "passive"
+    },
+    {
+      "number": 13,
+      "name": "B12_GND",
+      "role": "passive"
+    },
+    {
+      "number": 14,
+      "name": "B11_RX1P",
+      "role": "passive"
+    },
+    {
+      "number": 15,
+      "name": "B10_RX1N",
+      "role": "passive"
+    },
+    {
+      "number": 16,
+      "name": "B9_VBUS",
+      "role": "passive"
+    },
+    {
+      "number": 17,
+      "name": "B8_SBU2",
+      "role": "passive"
+    },
+    {
+      "number": 18,
+      "name": "B7_DN2",
+      "role": "passive"
+    },
+    {
+      "number": 19,
+      "name": "B6_DP2",
+      "role": "passive"
+    },
+    {
+      "number": 20,
+      "name": "B5_CC2",
+      "role": "passive"
+    },
+    {
+      "number": 21,
+      "name": "B4_VBUS",
+      "role": "passive"
+    },
+    {
+      "number": 22,
+      "name": "B3_TX2N",
+      "role": "passive"
+    },
+    {
+      "number": 23,
+      "name": "B2_TX2P",
+      "role": "passive"
+    },
+    {
+      "number": 24,
+      "name": "B1_GND",
+      "role": "passive"
+    },
+    {
+      "number": 25,
+      "name": "SH1",
+      "role": "passive"
+    },
+    {
+      "number": 26,
+      "name": "SH2",
+      "role": "passive"
+    },
+    {
+      "number": 27,
+      "name": "SH3",
+      "role": "passive"
+    },
+    {
+      "number": 28,
+      "name": "SH4",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://gct.co/files/drawings/usb4105.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://gct.co/files/drawings/usb4105.pdf",
+    "package_source": "GCT USB4105-GF-A Rev A4 24-pin dual-row SMT + 4 shell tabs",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 28,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "style": "shielded_io",
+    "usb_c_pins": 24
+  }
+}

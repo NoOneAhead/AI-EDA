@@ -65,6 +65,14 @@ const TARGETS: &[(&str, &str)] = &[
         "Offline 6-layer 3-phase inverter reference screen (15..32V, <=6A RMS, 6x 3.3V PWM)",
     ),
     (
+        "certified_device",
+        "Datasheet-verified commercial device card tier (library/certified/devices + .sha256, zero provisional taint)",
+    ),
+    (
+        "third_party_kicad",
+        "License-isolated KiCad official library conversion tier (library/third_party_kicad/devices, CC-BY-SA-4.0 + KiCad Library Exception)",
+    ),
+    (
         "provisional_device",
         "Workspace-scoped external device card overlay (AIEDA_PROVISIONAL_DIR + .sha256, taints receipt)",
     ),
@@ -158,7 +166,7 @@ fn detail(target: &str) -> Option<Value> {
                 "size_mm": "[width_mm, height_mm] in 12..=200 (omit to enable automatic sizing)",
                 "sizing": "{\"min_mm\"?:[w,h],\"max_mm\"?:[w,h],\"trials\"?:1..8,\"compact\"?:bool} (only when size_mm omitted; compact=true shrinks board density target from 9mm2/pin to 2.5mm2/pin)",
                 "copper_um": "number[] matching layers (e.g. [70, 70, 70, 70] for 4L 2oz)",
-                "laminate_entry": "integer catalog laminate entry (use 8160 for standard 1.60 mm 8-layer PCI-SIG CEM controlled-impedance stackup)",
+                "laminate_entry": "integer catalog laminate entry (use 4160 for standard 1.60 mm 4-layer 3313 controlled-impedance stackup, or 8160 for 1.60 mm 8-layer PCI-SIG CEM stackup)",
                 "layout": "object (see target=\"layout\" or module_catalog layout:true)",
                 "electrical": "object (signal/rail_load_ma screens for module_assembly)",
                 "access": "object (test-probe / fixture access requirements)",
@@ -234,6 +242,17 @@ fn detail(target: &str) -> Option<Value> {
                 "ambient_c": [0, 50],
                 "max_rise_k": 30.0
             }
+        }),
+        "certified_device" => json!({
+            "schema": "CertifiedDevice/1",
+            "location": "library/certified/devices/<MPN>.json + <MPN>.sha256",
+            "integrity": "Requires library_tier=\"verified\", non-provisional, body_um/height_um, verification.{datasheet_url(https://),package_source,pinout_verified:true,dimensions_verified:true,verified_pin_count==pins.len(),license(non-CC-BY-SA)}, and matching .sha256 sidecar.",
+            "receipt_behavior": "Zero provisional taint; records library_tier=\"verified\" and verified_parts metadata in design.json and receipt.json."
+        }),
+        "third_party_kicad" => json!({
+            "schema": "ThirdPartyKiCadDevice/1",
+            "location": "library/third_party_kicad/devices/<MPN>.json + <MPN>.sha256",
+            "license_isolation": "Strictly isolated from core/certified library; requires library_tier=\"third_party_kicad\", license containing CC-BY-SA-4.0 and KiCad Library Exception, non-empty attribution, and matching .sha256 sidecar."
         }),
         "provisional_device" => json!({
             "schema": "ProvisionalDevice/1",
