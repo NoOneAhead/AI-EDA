@@ -1019,17 +1019,20 @@ def _emit_component(
         H = max(14.5, ht)
         wall = 0.62
         vf, vr = -bh / 2, bh / 2
+        z_div0, z_div1 = H * 0.44, H * 0.56
         is_usb3 = bool(re.search(r"USB3", mpn + " " + pid + " " + str(pkg.get("kind") or ""), re.I))
-        t_mat, t_rgb = ("USB_Blue", (0.06, 0.44, 0.96)) if is_usb3 else ("Plastic_Black", C_BLK)
-        # True 5-wall hollow stainless cage + center divider bar
+        t_mat, t_rgb = ("USB_Blue", (0.05, 0.42, 0.92)) if is_usb3 else ("Plastic_Black", C_BLK)
+        # True 5-wall hollow stainless cage + center septum + slim recessed tongues
         box("SHIELD_L", "Brushed_Steel", C_STEEL, -bw / 2, vf, -bw / 2 + wall, vr, 0.05, H)
         box("SHIELD_R", "Brushed_Steel", C_STEEL, bw / 2 - wall, vf, bw / 2, vr, 0.05, H)
         box("SHIELD_B", "Brushed_Steel", C_STEEL, -bw / 2, vr - wall, bw / 2, vr, 0.05, H)
         box("SHIELD_T", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H - wall, H)
-        box("SHIELD_BOT", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, 0.85)
-        box("DIVIDER", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H * 0.48, H * 0.54)
-        box("TONGUE_LO", t_mat, t_rgb, -bw * 0.40, vf + 0.25, bw * 0.40, vf + 4.2, H * 0.28, H * 0.40)
-        box("TONGUE_HI", t_mat, t_rgb, -bw * 0.40, vf + 0.25, bw * 0.40, vf + 4.2, H * 0.72, H * 0.84)
+        box("SHIELD_BOT", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, 0.95)
+        box("DIVIDER", "Brushed_Steel", C_STEEL, -bw / 2 + wall, vf, bw / 2 - wall, vr, z_div0, z_div1)
+        for tag, z_hi in [("LO", z_div0), ("HI", H - wall)]:
+            tz1 = z_hi - 0.55
+            tz0 = tz1 - 1.45
+            box(f"TONGUE_{tag}", t_mat, t_rgb, -bw * 0.41, vf + 1.15, bw * 0.41, vr - 2.0, tz0, tz1)
         return
 
     if cls == "fpc_zif":
@@ -1084,18 +1087,28 @@ def _emit_component(
         H = max(9.5, ht)
         overhang = (ax - bh / 2 + 0.25) if (bracket and int(part.get("rot", 0)) == 270 and 0 < ax - bh / 2 < 4.5) else 0.0
         vf, vr = -bh / 2 - overhang, bh / 2
-        wall = 0.72
-        box("CORE", "Plastic_Black", C_BLK, -bw / 2 + 0.35, vf + 0.4, bw / 2 - 0.35, vr - 0.35, 0.1, H - 0.35)
+        wall, f_thick = 0.68, 0.52
+        mw, kw, lw = min(bw * 0.76, 11.8), 6.4, 3.6
+        z_floor, z_top = 0.80, H - wall
+        z_main = z_floor + (z_top - z_floor) * 0.66
+        z_mid = z_main + (z_top - z_main) * 0.48
+        # True 5-wall hollow stainless MagJack + stepped 8P8C faceplate + deep rear backplate
         box("SHIELD_L", "Brushed_Steel", C_STEEL, -bw / 2, vf, -bw / 2 + wall, vr, 0.05, H)
         box("SHIELD_R", "Brushed_Steel", C_STEEL, bw / 2 - wall, vf, bw / 2, vr, 0.05, H)
         box("SHIELD_B", "Brushed_Steel", C_STEEL, -bw / 2, vr - wall, bw / 2, vr, 0.05, H)
         box("SHIELD_T", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, H - wall, H)
-        box("LED_LNK", "LED_Emerald", C_GRN, -bw / 2 + 1.2, vf - 0.12, -bw / 2 + 3.2, vf + 0.55, H - 2.8, H - 1.1)
-        box("LED_ACT", "LED_Amber", C_AMB, bw / 2 - 3.2, vf - 0.12, bw / 2 - 1.2, vf + 0.55, H - 2.8, H - 1.1)
+        box("SHIELD_BOT", "Brushed_Steel", C_STEEL, -bw / 2, vf, bw / 2, vr, 0.05, z_floor)
+        box("FACE_L", "Brushed_Steel", C_STEEL, -bw / 2 + wall, vf, -mw / 2, vf + f_thick, z_floor, H - 2.85)
+        box("FACE_R", "Brushed_Steel", C_STEEL, mw / 2, vf, bw / 2 - wall, vf + f_thick, z_floor, H - 2.85)
+        box("STEP_TL", "Brushed_Steel", C_STEEL, -kw / 2, vf, -lw / 2, vf + f_thick, z_mid, z_top)
+        box("STEP_TR", "Brushed_Steel", C_STEEL, lw / 2, vf, kw / 2, vf + f_thick, z_mid, z_top)
+        box("BACK_CAV", "Plastic_Black", C_BLK, -mw / 2, vr - 2.2, mw / 2, vr - wall, z_floor, z_top)
+        box("LED_LNK", "LED_Emerald", C_GRN, -bw / 2 + 1.3, vf + 0.04, -bw / 2 + 3.5, vf + 0.90, H - 2.80, H - 1.15)
+        box("LED_ACT", "LED_Amber", C_AMB, bw / 2 - 3.5, vf + 0.04, bw / 2 - 1.3, vf + 0.90, H - 2.80, H - 1.15)
         if glb is not None:
             for k in range(8):
-                ku = -3.5 + k * 1.0
-                glb.add_box(pid, "ENIG_Gold", xf, ku - 0.18, vf + 0.25, ku + 0.18, vf + 2.4, 1.35, 2.75)
+                ku = -3.57 + k * 1.02
+                glb.add_box(pid, "ENIG_Gold", xf, ku - 0.16, vf + 1.8, ku + 0.16, vf + 4.8, z_floor + 0.15, z_floor + 1.75)
         return
 
     if cls == "usbc":

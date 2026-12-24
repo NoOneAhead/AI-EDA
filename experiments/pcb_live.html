@@ -835,41 +835,59 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   return;
  }
 
- // --- 3. Shielded RJ45 MagJack (Brushed Nickel EMI Cage + Deep Cavity + 8 Gold Springs + Twin Glowing LEDs) ---
+ // --- 3. Shielded RJ45 MagJack (True Hollow Stepped 8P8C Faceplate + Deep Cavity + Slotted Gold Spring Comb + Recessed LEDs) ---
  if(cls==='rj45'){
-  const H=Math.max(9.5,ht), wall=0.72;
+  const H=Math.max(9.5,ht), wall=0.68, fThick=0.52;
   const overhang=(opts.bracket&&!opts.exploded&&p.rot===270&&ax-bh/2>0&&ax-bh/2<4.5)?(ax-bh/2+0.25):0;
   const vf=-bh/2-overhang, vr=bh/2;
-  const cSh=tint([0.75,0.79,0.83]), cShDark=tint([0.52,0.56,0.60]), cCav=tint([0.04,0.045,0.055]);
-  // Inner black PBT plastic core
-  mesh.prism(xf,-bw/2+0.35,vf+0.4,bw/2-0.35,vr-0.35,0.1,H-0.35,cCav,[0.72,0.02,0]);
-  // Outer 5-wall brushed nickel-silver stainless shield cage (open at local -Y front face!)
-  mesh.prism(xf,-bw/2,vf,-bw/2+wall,vr,0.05,H,cSh,M_STEEL,0.04); // left wall
-  mesh.prism(xf,bw/2-wall,vf,bw/2,vr,0.05,H,cSh,M_STEEL,0.04);   // right wall
-  mesh.prism(xf,-bw/2,vr-wall,bw/2,vr,0.05,H,cShDark,M_STEEL,0.04); // rear wall
-  mesh.prism(xf,-bw/2,vf,bw/2,vr,H-wall,H,cSh,M_STEEL,0.08);       // top roof
-  mesh.prism(xf,-bw/2,vf,bw/2,vf+wall*1.2,0.05,1.15,cShDark,M_STEEL); // front bottom lip
-  // Top & side stamped EMI grounding spring fingers
-  for(const u of [-4.2,0,4.2]){
-   mesh.prism(xf,u-1.0,vf+0.8,u+1.0,vf+3.6,H,H+0.42,C_TIN,M_STEEL,0.12);
+  const cSh=tint([0.76,0.80,0.84]), cShD=tint([0.52,0.56,0.60]), cCav=tint([0.035,0.04,0.05]), cPbt=tint([0.09,0.10,0.12]);
+  // Outer 5-wall brushed nickel-silver stainless EMI cage (completely hollow inside!)
+  mesh.prism(xf,-bw/2,vf,-bw/2+wall,vr,0.05,H,cSh,M_STEEL,0.04);        // left outer wall
+  mesh.prism(xf,bw/2-wall,vf,bw/2,vr,0.05,H,cSh,M_STEEL,0.04);          // right outer wall
+  mesh.prism(xf,-bw/2,vr-wall,bw/2,vr,0.05,H,cShD,M_STEEL,0.04);        // closed rear wall
+  mesh.prism(xf,-bw/2,vf,bw/2,vr,H-wall,H,cSh,M_STEEL,0.06);            // top roof
+  mesh.prism(xf,-bw/2,vf,bw/2,vr,0.05,0.80,cShD,M_STEEL);               // bottom floor
+  // Subtle slim stamped top EMI grounding leaf tabs (0.14mm thin, not chunky blocks!)
+  for(const u of [-4.0,0,4.0]){
+   mesh.prism(xf,u-0.85,vf+1.4,u+0.85,vf+4.0,H,H+0.14,C_TIN,M_STEEL,0.04);
   }
-  // Stepped dark modular plug cavity recessed deeply inside the hollow cage
-  const mw=bw*0.72, mh=H*0.64;
-  mesh.prism(xf,-mw/2,vf+2.1,mw/2,vr-wall,1.15,H-wall,cCav,[0.88,0.0,0]);
-  // Inner side step shoulders framing the RJ45 plug keyway
-  mesh.prism(xf,-bw/2+wall,vf+0.25,-mw/2,vr-wall,1.15,H-wall,cCav,[0.75,0.02,0]);
-  mesh.prism(xf,mw/2,vf+0.25,bw/2-wall,vr-wall,1.15,H-wall,cCav,[0.75,0.02,0]);
-  // Top keyway shoulders leaving the central latch notch open
-  mesh.prism(xf,-mw/2,vf+0.25,-2.3,vf+1.4,1.25+mh,H-wall,cCav,[0.75,0.02,0]);
-  mesh.prism(xf,2.3,vf+0.25,mw/2,vf+1.4,1.25+mh,H-wall,cCav,[0.75,0.02,0]);
-  // 8 gleaming angled gold spring contact pins recessed cleanly inside lower cavity!
+  // True Stepped 8P8C Modular Jack Front Faceplate with real 4-sided steel LED window cutouts!
+  const mw=Math.min(bw*0.76,11.8), kw=6.4, lw=3.6;
+  const zFloor=0.80, zTop=H-wall;
+  const zMainTop=zFloor+(zTop-zFloor)*0.64, zMidTop=zMainTop+(zTop-zMainTop)*0.48;
+  const ledX0=-bw/2+1.25, ledX1=-bw/2+3.55, ledZ0=Math.max(zMainTop+0.25,H-2.85), ledZ1=H-1.10;
+  // Left & Right front stainless faceplate panels with crisp rectangular LED cutouts (zero occlusion!)
+  for(const s of [-1,1]){
+   const xOut=s<0?-bw/2+wall:bw/2-wall, xM=s*mw/2, xK=s*kw/2, xL=s*lw/2;
+   const xLa=s<0?ledX0:-ledX1, xLb=s<0?ledX1:-ledX0;
+   const span=(a,b,za,zb)=>{if(Math.abs(b-a)>0.02&&zb>za+0.02)mesh.prism(xf,Math.min(a,b),vf,Math.max(a,b),vf+fThick,za,zb,cSh,M_STEEL,0.02)};
+   span(xOut,xM,zFloor,ledZ0);          // lower cheek below LED
+   span(xOut,s<0?xLa:xLb,ledZ0,zTop);   // outer frame strip beside LED
+   span(xLa,xLb,ledZ1,zTop);            // thin top bridge above LED
+   span(xM,xK,zMainTop,ledZ0);          // middle 8P8C step shoulder below LED
+   span(s<0?xLb:xLa,xK,ledZ0,zTop);     // inner frame between LED and step shoulder
+   span(xK,xL,zMidTop,zTop);            // upper latch keyway shoulder
+  }
+  // Molded black PBT inner cavity liners framing the deep hollow stepped 8P8C tunnel (vf+fThick .. vr-wall)
+  const pbtD=vr-wall-1.2;
+  mesh.prism(xf,-bw/2+wall,vf+fThick,-mw/2,vr-wall,zFloor,zTop,cPbt,M_PLASTIC);
+  mesh.prism(xf,mw/2,vf+fThick,bw/2-wall,vr-wall,zFloor,zTop,cPbt,M_PLASTIC);
+  mesh.prism(xf,-mw/2,vf+fThick,-kw/2,pbtD,zMainTop,zTop,cPbt,M_PLASTIC);
+  mesh.prism(xf,kw/2,vf+fThick,mw/2,pbtD,zMainTop,zTop,cPbt,M_PLASTIC);
+  mesh.prism(xf,-kw/2,vf+fThick,-lw/2,pbtD,zMidTop,zTop,cPbt,M_PLASTIC);
+  mesh.prism(xf,lw/2,vf+fThick,kw/2,pbtD,zMidTop,zTop,cPbt,M_PLASTIC);
+  // Deep dark rear backplate INSIDE the hollow jack (8+ mm deep behind front face!)
+  mesh.prism(xf,-mw/2,vr-2.2,mw/2,vr-wall,zFloor,zTop,cCav,[0.92,0,0]);
+  // Inner slotted matte-black contact comb block + 8 gleaming 3D gold spring contact fingers rising inside deep cavity!
+  mesh.prism(xf,-4.6,vf+3.6,4.6,vr-2.0,zFloor,zFloor+1.55,cPbt,M_PLASTIC,0.06);
   for(let k=0;k<8;k++){
-   const ku=-3.5+k*1.0;
-   mesh.prism(xf,ku-0.18,vf+0.30,ku+0.18,vf+2.5,1.28,2.65,C_GOLD,M_GOLD,0.04);
+   const ku=-3.57+k*1.02;
+   mesh.prism(xf,ku-0.16,vf+1.8,ku+0.16,vf+4.6,zFloor+0.15,zFloor+1.65,C_GOLD,M_GOLD,0.03);
+   mesh.prism(xf,ku-0.16,vf+4.0,ku+0.16,vf+6.4,zFloor+1.35,zFloor+2.85,C_GOLD,M_GOLD,0.03);
   }
-  // Twin glowing RJ45 Link (emerald green) & Activity (amber) LED light pipes flush with front bezel!
-  mesh.prism(xf,-bw/2+1.2,vf-0.06,-bw/2+3.3,vf+0.6,H-2.8,H-1.1,[0.18,0.95,0.42,aMul],[0.14,0.05,0.75]);
-  mesh.prism(xf,bw/2-3.3,vf-0.06,bw/2-1.2,vf+0.6,H-2.8,H-1.1,[1.0,0.68,0.12,aMul],[0.14,0.05,0.65]);
+  // Twin recessed glowing RJ45 Link (emerald green) & Activity (amber) LED light pipes seated cleanly inside steel cutouts!
+  mesh.prism(xf,ledX0+0.06,vf+0.06,ledX1-0.06,vf+0.90,ledZ0+0.06,ledZ1-0.06,[0.16,0.96,0.42,aMul],[0.14,0.05,0.78]);
+  mesh.prism(xf,-ledX1+0.06,vf+0.06,-ledX0-0.06,vf+0.90,ledZ0+0.06,ledZ1-0.06,[1.0,0.68,0.12,aMul],[0.14,0.05,0.72]);
   // Under-body / rear solder tails
   for(const pin of pins){
    const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
@@ -1063,30 +1081,51 @@ function addComponentMesh(solid,alpha,decalMesh,atlas,item,zFace,opts){
   return;
  }
 
- // --- 4H. Stacked Dual-Port Shielded USB-A Cage (Blue USB 3.0 or Black USB 2.0) ---
+ // --- 4H. Stacked Dual-Port Shielded USB-A Cage (Deep Hollow Bays + Realistic Slim Recessed Blue/Black Tongues + Gold Contacts) ---
  if(cls==='usba_dual'){
   const H=Math.max(14.5,ht), wall=0.62;
   const vf=-bh/2, vr=bh/2;
   const isUSB3=/USB3/i.test(p.mpn+' '+p.id+' '+(p.package?.kind||''));
-  const tongueCol=isUSB3?tint([0.06,0.44,0.96]):tint([0.11,0.12,0.14]);
-  const cSh=tint([0.77,0.81,0.85]), cShD=tint([0.55,0.59,0.63]), cCav=tint([0.035,0.04,0.05]);
-  // Outer 5-wall brushed nickel cage + center divider bar
-  mesh.prism(xf,-bw/2,vf,-bw/2+wall,vr,0.05,H,cSh,M_STEEL,0.04);
-  mesh.prism(xf,bw/2-wall,vf,bw/2,vr,0.05,H,cSh,M_STEEL,0.04);
-  mesh.prism(xf,-bw/2,vr-wall,bw/2,vr,0.05,H,cShD,M_STEEL,0.04);
-  mesh.prism(xf,-bw/2,vf,bw/2,vr,H-wall,H,cSh,M_STEEL,0.06);
-  mesh.prism(xf,-bw/2,vf,bw/2,vr,0.05,0.85,cShD,M_STEEL);
-  mesh.prism(xf,-bw/2,vf,bw/2,vr,H*0.48,H*0.54,cSh,M_STEEL);
-  // Stamped top EMI grounding springs
-  for(const u of [-3.6,0,3.6])mesh.prism(xf,u-0.8,vf+0.9,u+0.8,vf+3.4,H,H+0.36,C_TIN,M_STEEL,0.10);
-  // Lower & Upper USB-A deep hollow bays + Cobalt Blue USB 3.0 / Black USB 2.0 tongues recessed cleanly inside cage!
-  for(const [zLo,zHi] of [[0.92,H*0.47],[H*0.55,H-0.80]]){
-   mesh.prism(xf,-bw/2+wall,vf+2.8,bw/2-wall,vr-wall,zLo,zHi,cCav,[0.88,0,0]);
-   const tz0=zLo+(zHi-zLo)*0.54, tz1=zHi-0.52;
-   mesh.prism(xf,-bw*0.40,vf+0.25,bw*0.40,vf+4.2,tz0,tz1,tongueCol,M_PLASTIC,0.05);
+  const tongueCol=isUSB3?tint([0.05,0.42,0.92]):tint([0.11,0.12,0.14]);
+  const cSh=tint([0.77,0.81,0.85]), cShD=tint([0.55,0.59,0.63]), cCav=tint([0.03,0.035,0.045]);
+  // Outer 5-wall brushed nickel cage + solid center septum dividing lower & upper 5.2mm USB-A bays
+  const zDiv0=H*0.44, zDiv1=H*0.56;
+  mesh.prism(xf,-bw/2,vf,-bw/2+wall,vr,0.05,H,cSh,M_STEEL,0.04);        // left wall
+  mesh.prism(xf,bw/2-wall,vf,bw/2,vr,0.05,H,cSh,M_STEEL,0.04);          // right wall
+  mesh.prism(xf,-bw/2,vr-wall,bw/2,vr,0.05,H,cShD,M_STEEL,0.04);        // rear wall
+  mesh.prism(xf,-bw/2,vf,bw/2,vr,H-wall,H,cSh,M_STEEL,0.06);            // top roof
+  mesh.prism(xf,-bw/2,vf,bw/2,vr,0.05,0.95,cShD,M_STEEL);               // bottom floor
+  mesh.prism(xf,-bw/2+wall,vf,bw/2-wall,vr,zDiv0,zDiv1,cSh,M_STEEL);    // sturdy center septum between ports
+  // 4-piece folded front steel flange collar around open dual-bay face
+  const rim=0.16, vf0=vf-0.14, vf1=vf+0.12;
+  mesh.prism(xf,-bw/2-rim,vf0,bw/2+rim,vf1,0.05,0.95,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-bw/2-rim,vf0,bw/2+rim,vf1,H-wall,H+0.10,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,-bw/2-rim,vf0,-bw/2+wall,vf1,0.95,H-wall,C_TIN,M_STEEL,0.04);
+  mesh.prism(xf,bw/2-wall,vf0,bw/2+rim,vf1,0.95,H-wall,C_TIN,M_STEEL,0.04);
+  // Subtle slim stamped top EMI leaf tabs (0.14mm thin)
+  for(const u of [-3.6,0,3.6])mesh.prism(xf,u-0.75,vf+1.4,u+0.75,vf+3.8,H,H+0.14,C_TIN,M_STEEL,0.04);
+  // Lower & Upper USB-A 10mm deep hollow bays + SLIM 1.45mm recessed wafer tongue near upper half + gold contact strips!
+  for(const [zLo,zHi] of [[0.95,zDiv0],[zDiv1,H-wall]]){
+   // Deep dark rear backplate inside bay (9+ mm deep behind front edge!)
+   mesh.prism(xf,-bw/2+wall,vr-2.2,bw/2-wall,vr-wall,zLo,zHi,cCav,[0.92,0,0]);
+   // Subtle stamped floor retention spring ribs inside each bay
+   for(const su of [-3.4,3.4]){
+    mesh.prism(xf,su-0.55,vf+1.4,su+0.55,vf+4.6,zLo,zLo+0.24,C_TIN,M_STEEL,0.04);
+   }
+   // Slim authentic ~1.45mm thick plastic tongue recessed 1.15mm inside the steel hood, leaving ample dark plug gap below!
+   const tz1=zHi-0.55, tz0=tz1-1.45;
+   mesh.prism(xf,-bw*0.41,vf+1.15,bw*0.41,vr-2.0,tz0,tz1,tongueCol,M_PLASTIC,0.06);
+   // 4 gleaming flat gold USB 2.0 contact strips along underside of tongue
    for(let k=0;k<4;k++){
-    const ku=-3.2+k*2.13;
-    mesh.prism(xf,ku-0.36,vf+0.35,ku+0.36,vf+3.2,tz0-0.16,tz0+0.02,C_GOLD,M_GOLD);
+    const ku=-3.3+k*2.20;
+    mesh.prism(xf,ku-0.36,vf+2.0,ku+0.36,vf+5.4,tz0-0.12,tz0+0.02,C_GOLD,M_GOLD);
+   }
+   // Additional 5 front-row recessed gold SuperSpeed contacts on USB 3.0 tongues!
+   if(isUSB3){
+    for(let k=0;k<5;k++){
+     const ku=-3.6+k*1.80;
+     mesh.prism(xf,ku-0.22,vf+1.25,ku+0.22,vf+1.85,tz0-0.10,tz0+0.02,C_GOLD,M_GOLD);
+    }
    }
   }
   for(const pin of pins){
