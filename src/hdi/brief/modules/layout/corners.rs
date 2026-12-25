@@ -10,19 +10,34 @@ pub(super) struct Row {
     ideal: Vec<i32>,
     setback: i32,
     length: i32,
+    extent: i32,
 }
 
 impl Row {
+    fn item_setback(&self, item: &Member) -> i32 {
+        match self.bank.overhang_um {
+            Some(oh) => item.depth - oh,
+            None => self.setback,
+        }
+    }
+
+    fn effective_y_bounds(&self, item: &Member) -> (i32, i32) {
+        match self.bank.overhang_um {
+            Some(oh) if self.bank.side.low() => (item.min_y.min(-oh), item.max_y),
+            Some(oh) => (item.min_y, item.max_y.max(self.extent + oh)),
+            None => (item.min_y, item.max_y),
+        }
+    }
+
     pub(super) fn new(spec: &Value, d: &Deck, bank: Bank, used: &mut Set<String>) -> Res<Self> {
         let Pt(length, extent) = bank.side.axes(d.size);
         let items = seats(spec, d, &bank, used)?;
         let first = items.first().ok_or("E_LAYOUT empty bank")?;
         let last = items.last().unwrap();
-        let setback = items.iter().map(|m| m.depth).max().unwrap() + bank.inset_um.unwrap_or(1200);
-        let y = if bank.side.low() {
-            setback
+        let setback = if bank.overhang_um.is_some() {
+            0
         } else {
-            extent - setback
+            items.iter().map(|m| m.depth).max().unwrap() + bank.inset_um.unwrap_or(1200)
         };
         let gap = bank.gap_um.unwrap_or(2000);
         let count = items.len() as i32;
@@ -31,8 +46,26 @@ impl Row {
         let free = last.hi + last.radius - left - width;
         let mut ideal = Vec::new();
         for (i, item) in items.iter().enumerate() {
+            let item_sb = match bank.overhang_um {
+                Some(oh) => item.depth - oh,
+                None => setback,
+            };
             require(
-                y - item.depth >= item.min_y && y + item.depth <= item.max_y,
+                item_sb >= 0 && item_sb <= extent,
+                &format!("E_LAYOUT {} overhang exceeds body depth", item.name),
+            )?;
+            let y = if bank.side.low() {
+                item_sb
+            } else {
+                extent - item_sb
+            };
+            let (eff_min_y, eff_max_y) = match bank.overhang_um {
+                Some(oh) if bank.side.low() => (item.min_y.min(-oh), item.max_y),
+                Some(oh) => (item.min_y, item.max_y.max(extent + oh)),
+                None => (item.min_y, item.max_y),
+            };
+            require(
+                y - item.depth >= eff_min_y && y + item.depth <= eff_max_y,
                 &format!("E_LAYOUT {} outside side window", item.name),
             )?;
             let pad = if bank.compact {
@@ -49,6 +82,7 @@ impl Row {
             ideal,
             setback,
             length,
+            extent,
         })
     }
 
@@ -78,12 +112,17 @@ impl Row {
         let side = self.bank.side;
         let rot = (side.turn() + if self.bank.reverse { 180 } else { 0 }) % 360;
         for (item, &x) in self.items.iter().zip(positions) {
+            let (min_y, max_y) = self.effective_y_bounds(item);
             let window = [
-                side.axes(Pt(x - item.radius, item.min_y)),
-                side.axes(Pt(x + item.radius, item.max_y)),
+                side.axes(Pt(x - item.radius, min_y)),
+                side.axes(Pt(x + item.radius, max_y)),
             ];
             plan["board"]["rules"]["window"][&item.name] = json!(window);
-            plan["placement"]["edge"][&item.name] = json!([[side.edge(), self.setback, rot]]);
+            plan["placement"]["edge"][&item.name] =
+                json!([[side.edge(), self.item_setback(item), rot]]);
+            if let Some(oh) = self.bank.overhang_um {
+                plan["board"]["overhang"][&item.name] = json!([side.edge(), oh]);
+            }
             if self.bank.bottom
                 && let Some(parts) = plan["board"]["parts"].as_array_mut()
                 && let Some(p) = parts.iter_mut().find(|p| p["id"] == item.name)
@@ -100,8 +139,13 @@ fn place_face(plan: &mut Value, rows: &[&Row], corner_keepout: i32) -> Res<()> {
     }
     let mut reach = [0; 4];
     for row in rows {
-        reach[row.bank.side as usize] =
-            row.setback + row.items.iter().map(|m| m.depth).max().unwrap() + arrange::BODY_EDGE_UM;
+        reach[row.bank.side as usize] = row
+            .items
+            .iter()
+            .map(|m| row.item_setback(m) + m.depth)
+            .max()
+            .unwrap()
+            + arrange::BODY_EDGE_UM;
     }
     let mut best = None;
     for mask in 0..16u8 {

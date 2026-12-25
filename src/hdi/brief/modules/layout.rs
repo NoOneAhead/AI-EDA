@@ -83,6 +83,8 @@ struct Layout {
     outline_mm: Vec<[f64; 2]>,
     #[serde(default)]
     diff_pairs: Vec<DiffPairSpec>,
+    #[serde(default)]
+    overhang: Map<String, (Side, i32)>,
 }
 
 #[derive(Deserialize)]
@@ -92,6 +94,7 @@ struct Bank {
     signals: Vec<String>,
     gap_um: Option<i32>,
     inset_um: Option<i32>,
+    overhang_um: Option<i32>,
     #[serde(default)]
     reverse: bool,
     #[serde(default)]
@@ -191,7 +194,8 @@ fn read_layout(v: &Value) -> Res<Layout> {
         || !layout.zones.is_empty()
         || !layout.cutouts_mm.is_empty()
         || !layout.outline_mm.is_empty()
-        || !layout.diff_pairs.is_empty();
+        || !layout.diff_pairs.is_empty()
+        || !layout.overhang.is_empty();
     require(
         layout.banks.len() <= 8 && (!layout.banks.is_empty() || has_extra),
         "E_LAYOUT one to eight connector banks (max one top and one bottom per edge) or explicit mechanical/layer directives",
@@ -290,10 +294,20 @@ fn read_layout(v: &Value) -> Res<Layout> {
                 && (1..=24).contains(&row.signals.len())
                 && row.signals.iter().all(|s| Selector::parse(s).is_some())
                 && (300..=20000).contains(&row.gap_um.unwrap_or(2000))
-                && (500..=20000).contains(&row.inset_um.unwrap_or(1200)),
+                && (500..=20000).contains(&row.inset_um.unwrap_or(1200))
+                && row.overhang_um.is_none_or(|oh| (0..=5000).contains(&oh))
+                && !(row.overhang_um.is_some() && row.inset_um.is_some()),
             "E_LAYOUT duplicate edge or invalid bank range",
         )?;
     }
+    require(
+        layout.overhang.len() <= 32
+            && layout
+                .overhang
+                .iter()
+                .all(|(id, &(_, extra))| ident(id) && !id.contains('/') && (0..=5000).contains(&extra)),
+        "E_LAYOUT invalid overhang part id or range (0..=5000 um)",
+    )?;
     require(
         layout.row_weight.is_none_or(|w| (1..=100).contains(&w))
             && layout.repeat_weight.is_none_or(|w| (1..=100).contains(&w))
@@ -315,6 +329,10 @@ fn read_layout(v: &Value) -> Res<Layout> {
             .iter_mut()
             .find(|b| !b.bottom && b.signals.contains(net))
             .ok_or_else(|| format!("E_LAYOUT no top-side bank for label {net}"))?;
+        require(
+            bank.overhang_um.is_none(),
+            &format!("E_LAYOUT {net} label cannot be used on an overhanging bank"),
+        )?;
         let inset = *bank.inset_um.get_or_insert(1850);
         require(
             inset >= 1750 && cam::ports::valid(tag),
@@ -452,8 +470,11 @@ fn seats(spec: &Value, d: &Deck, row: &Bank, used: &mut Set<String>) -> Res<Vec<
         let Pt(end, max_y) = side.axes(b);
         let lo = least.max(start) + radius;
         let hi = (limit - 1000).min(end) - radius;
+        let oh = row.overhang_um.unwrap_or(0);
+        let ok_lo = min_y >= if side.low() { -oh } else { 0 };
+        let ok_hi = max_y <= if side.low() { extent } else { extent + oh };
         require(
-            min_y >= 0 && max_y <= extent && lo <= hi,
+            ok_lo && ok_hi && lo <= hi,
             &format!("E_LAYOUT no room on {} for {signal}", side.edge()),
         )?;
         out.push(Member {
@@ -868,6 +889,56 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
     if !rows.is_empty() {
         corners::place(plan, &rows, corner_keepout)?;
     }
+    if !layout.overhang.is_empty() {
+        let parts_by_id: Map<&str, &Part> = d.parts.iter().map(|p| (p.id.as_str(), p)).collect();
+        for (id, (side, extra)) in layout.overhang {
+            let part = parts_by_id
+                .get(id.as_str())
+                .ok_or_else(|| format!("E_LAYOUT unknown part {id} in overhang"))?;
+            require(
+                !used.contains(&id),
+                &format!("E_LAYOUT {id} overhang is controlled by its bank; use bank.overhang_um"),
+            )?;
+            let pkg = part
+                .package
+                .as_ref()
+                .ok_or_else(|| format!("E_LAYOUT missing body for overhang part {id}"))?;
+            require(
+                pkg.body_offset.is_none()
+                    && pkg.body.0 > 0
+                    && pkg.body.1 > 0
+                    && pkg.body.0 <= 200000
+                    && pkg.body.1 <= 200000,
+                &format!("E_LAYOUT unsupported footprint for overhang part {id}"),
+            )?;
+            let extent = side.axes(d.size).1;
+            let depth = pkg.body.1 / 2 + pkg.court + pkg.tolerance;
+            let setback = depth - extra;
+            require(
+                setback >= 0 && setback <= extent,
+                &format!("E_LAYOUT {id} overhang {extra} um exceeds body depth {depth} um"),
+            )?;
+            let rot = side.turn();
+            require(
+                d.rules.rotation.get(&id).is_none_or(|r| r.contains(&rot)),
+                &format!("E_LAYOUT {id} overhang side conflicts with rotation constraint"),
+            )?;
+            if let Some(&(lo, hi)) = d.rules.window.get(&id) {
+                let (wlo, whi) = expand_overhang_window(lo, hi, d.size, side, extra);
+                let Pt(_, min_y) = side.axes(wlo);
+                let Pt(_, max_y) = side.axes(whi);
+                let y = if side.low() { setback } else { extent - setback };
+                require(
+                    y - depth >= min_y && y + depth <= max_y,
+                    &format!("E_LAYOUT {id} overhang outside zone window"),
+                )?;
+                d.rules.window.insert(id.clone(), (wlo, whi));
+                plan["board"]["rules"]["window"][&id] = json!([wlo, whi]);
+            }
+            plan["board"]["overhang"][&id] = json!([side.edge(), extra]);
+            plan["placement"]["edge"][&id] = json!([[side.edge(), setback, rot]]);
+        }
+    }
     if layout.auto_bottom || !layout.bottom_parts.is_empty() {
         let explicit: Set<&str> = layout.bottom_parts.iter().map(String::as_str).collect();
         let bypass_caps: Set<String> = spec["composition"]["instances"]
@@ -915,6 +986,15 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
         )?;
     }
     Ok(())
+}
+
+fn expand_overhang_window(lo: Pt, hi: Pt, size: Pt, side: Side, extra: i32) -> (Pt, Pt) {
+    match side {
+        Side::West => (Pt(lo.0.min(-extra), lo.1), hi),
+        Side::East => (lo, Pt(hi.0.max(size.0 + extra), hi.1)),
+        Side::South => (Pt(lo.0, lo.1.min(-extra)), hi),
+        Side::North => (lo, Pt(hi.0, hi.1.max(size.1 + extra))),
+    }
 }
 
 #[cfg(test)]
@@ -1015,5 +1095,149 @@ mod tests {
             assert!(!exit.touches(Shape::circle(back, 400)));
             assert!(!exit.touches(Shape::circle(Pt(2000, 2000), 400)));
         }
+    }
+
+    #[test]
+    fn overhang_validation_rejects_invalid_ranges_and_conflicts() {
+        for bad in [
+            json!({"banks":[{"side":"east","signals":["TX"],"overhang_um":5001}]}),
+            json!({"banks":[{"side":"east","signals":["TX"],"overhang_um":-1}]}),
+            json!({"banks":[{"side":"east","signals":["TX"],"overhang_um":1000,"inset_um":800}]}),
+            json!({"banks":[{"side":"east","signals":["TX"],"overhang_um":1000}],"labels":{"TX":"A"}}),
+            json!({"overhang":{"J_SD":["west",5001]}}),
+            json!({"overhang":{"J_SD":["west",-100]}}),
+            json!({"overhang":{"bad/id":["west",1000]}}),
+        ] {
+            assert!(read_layout(&bad).is_err(), "{bad}");
+        }
+        let ok = read_layout(&json!({
+            "banks":[{"side":"south","signals":["CC1"],"overhang_um":1300}],
+            "overhang":{"J_WEST":["west",1300]}
+        }))
+        .unwrap();
+        assert_eq!(ok.banks[0].overhang_um, Some(1300));
+        assert_eq!(ok.overhang["J_WEST"].1, 1300);
+    }
+
+    #[test]
+    fn overhang_bank_and_standalone_align_front_faces_and_verify() {
+        // South bank pairs two certified connectors with very different depths:
+        // USB4110-GF-A (body_y=8.6 mm) and HR911105A (body_y=21.4 mm).
+        // West standalone USB4110-GF-A uses layout.overhang + an on-board zone.
+        let req = json!({
+            "op": "hardware_project",
+            "brief": {
+                "op": "hardware_brief",
+                "stage": "review",
+                "layers": 4,
+                "size_mm": [56, 44],
+                "instances": [
+                    {
+                        "id": "j_usbc",
+                        "mpn": "USB4110-GF-A",
+                        "bind": {
+                            "GND1": "GND", "VBUS1": "V5V0", "SBU2": "-", "CC1": "CC_A",
+                            "DN2": "-", "DP1": "-", "DN1": "-", "DP2": "-",
+                            "SBU1": "-", "CC2": "-", "VBUS2": "V5V0", "GND2": "GND",
+                            "SH1": "GND", "SH2": "GND", "SH3": "GND", "SH4": "GND"
+                        },
+                        "roles": {"VBUS1": "source(5V)", "GND1": "ground"}
+                    },
+                    {
+                        "id": "j_rj45",
+                        "mpn": "HR911105A",
+                        "bind": {
+                            "TD_P": "ETH_TDP", "TD_N": "-", "RD_P": "-", "TCT": "V5V0",
+                            "RCT": "-", "RD_N": "-", "NC7": "-", "CHS_GND": "GND",
+                            "LED_Y_A": "-", "LED_Y_K": "-", "LED_G_A": "-", "LED_G_K": "-",
+                            "SH1": "GND", "SH2": "GND"
+                        }
+                    },
+                    {
+                        "id": "j_west",
+                        "mpn": "USB4110-GF-A",
+                        "bind": {
+                            "GND1": "GND", "VBUS1": "V5V0", "SBU2": "-", "CC1": "CC_W",
+                            "DN2": "-", "DP1": "-", "DN1": "-", "DP2": "-",
+                            "SBU1": "-", "CC2": "-", "VBUS2": "V5V0", "GND2": "GND",
+                            "SH1": "GND", "SH2": "GND", "SH3": "GND", "SH4": "GND"
+                        }
+                    },
+                    {
+                        "id": "r_cc",
+                        "mpn": "RC0603FR-075K1L",
+                        "bind": {"A": "CC_A", "B": "GND"}
+                    },
+                    {
+                        "id": "r_cc_w",
+                        "mpn": "RC0603FR-075K1L",
+                        "bind": {"A": "CC_W", "B": "GND"}
+                    },
+                    {
+                        "id": "r_eth",
+                        "mpn": "RC0603FR-075K1L",
+                        "bind": {"A": "ETH_TDP", "B": "GND"}
+                    }
+                ],
+                "layout": {
+                    "banks": [
+                        {"side": "south", "signals": ["CC_A", "ETH_TDP"], "overhang_um": 1300, "gap_um": 2000, "compact": true}
+                    ],
+                    "overhang": {
+                        "j_west": ["west", 1300]
+                    },
+                    "zones": [
+                        {"rect_mm": [10.0, 0.0, 54.0, 26.0], "parts": ["j_usbc", "j_rj45"]},
+                        {"rect_mm": [0.0, 14.0, 14.0, 34.0], "parts": ["j_west"], "rotations": [270]}
+                    ],
+                    "planes": {"2": "GND"}
+                }
+            },
+            "common": {
+                "ambient_c": [0, 45],
+                "outline": "rect",
+                "solder_mask": "both",
+                "finish": "ENIG",
+                "max_temperature_rise_c": 30,
+                "minimum_trace_gap_mm": [0.15, 0.15],
+                "min_finished_via_mm": 0.25,
+                "dc_path_drop_fraction_max": 0.05,
+                "interface": "overhang-test",
+                "manufacture": "4L-1.6mm",
+                "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+            },
+            "detail": true
+        });
+        let out = std::env::temp_dir().join(format!("aieda-overhang-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&out);
+        let ans = crate::hdi::query(&req, Some(&out)).unwrap();
+        assert_eq!(ans["ok"], true, "{ans}");
+
+        let design: Value =
+            serde_json::from_str(&std::fs::read_to_string(out.join("design.json")).unwrap())
+                .unwrap();
+        let _ = std::fs::remove_dir_all(&out);
+
+        let deck: Deck = parse(&design["board"]).unwrap();
+        let routes: Vec<Run> = parse(&design["routes"]).unwrap();
+        assert_eq!(deck.overhang.get("j_usbc"), Some(&("top".into(), 1300)));
+        assert_eq!(deck.overhang.get("j_rj45"), Some(&("top".into(), 1300)));
+        assert_eq!(deck.overhang.get("j_west"), Some(&("left".into(), 1300)));
+
+        let by_id: Map<&str, &Part> = deck.parts.iter().map(|p| (p.id.as_str(), p)).collect();
+        let usbc = by_id["j_usbc"];
+        let rj45 = by_id["j_rj45"];
+        let west = by_id["j_west"];
+        let usbc_ymin = usbc.at.1 - usbc.package.as_ref().unwrap().body.1 / 2;
+        let rj45_ymin = rj45.at.1 - rj45.package.as_ref().unwrap().body.1 / 2;
+        let west_xmin = west.at.0 - west.package.as_ref().unwrap().body.1 / 2;
+        // Both heterogeneous-depth connectors share the exact same nominal front face (-1050 um).
+        assert_eq!(usbc_ymin, -1050, "j_usbc ymin={usbc_ymin}");
+        assert_eq!(rj45_ymin, -1050, "j_rj45 ymin={rj45_ymin}");
+        assert_eq!(west_xmin, -1050, "j_west xmin={west_xmin}");
+
+        let lib = library().unwrap();
+        let board = Board::compile(deck, &lib).unwrap();
+        assert!(board.verify(&routes).unwrap().is_empty());
     }
 }

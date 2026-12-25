@@ -904,7 +904,7 @@ def build_rpi5_request() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]
                     {"rect_mm": [58.5, 31.0, 69.5, 44.0], "parts": ["U_USB_HUB"], "rotations": [180]},
                     {"rect_mm": [56.5, 28.5, 70.5, 48.0], "parts": ["C_HUB", "R_HUB_B"]},
                     {"rect_mm": [55.0, 12.0, 68.8, 25.4], "parts": ["U_PHY"], "rotations": [90]},
-                    {"rect_mm": [52.0, 9.0, 70.5, 31.2], "parts": ["J_UART", "C_PHY_A", "C_PHY_IO", "R_PHY_B", "R_PHY_L", "R_PHY_A", "Y_50M", "C_Y50"]},
+                    {"rect_mm": [52.0, 9.0, 73.2, 31.2], "parts": ["J_UART", "C_PHY_A", "C_PHY_IO", "R_PHY_B", "R_PHY_L", "R_PHY_A", "Y_50M", "C_Y50"]},
                     {"rect_mm": [6.5, 0.0, 38.5, 10.8], "parts": ["J_USBC", "J_HDMI0", "J_HDMI1"]},
                     {"rect_mm": [7.5, 9.8, 21.5, 14.0], "parts": ["R_CC1", "R_CC2"]},
                     {"rect_mm": [45.0, 1.2, 58.2, 6.4], "parts": ["J_CSI0"], "rotations": [0]},
@@ -929,12 +929,15 @@ def build_rpi5_request() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]
                     {"rect_mm": [21.8, 41.4, 59.5, 49.2], "parts": ["U_EEPROM", "U_RTC", "C_EEPROM", "C_RTC"]},
                     {"rect_mm": [21.8, 42.5, 34.0, 49.2], "parts": ["R_I2C1_SDA", "R_I2C1_SCL"]},
                     {"rect_mm": [57.5, 42.0, 69.8, 49.2], "parts": ["J_FAN", "Y_54M", "C_Y54"]},
-                    {"rect_mm": [0.8, 35.0, 15.0, 48.0], "parts": ["J_SD"], "rotations": [270]},
+                    {"rect_mm": [0.0, 35.0, 12.0, 48.0], "parts": ["J_SD"], "rotations": [270]},
                     {"rect_mm": [76.5, 6.0, 83.5, 50.0], "parts": ["C_BOT_1V1_1", "C_BOT_1V1_2", "C_BOT_1V8_1", "C_BOT_1V8_2", "C_BOT_3V3_1", "C_BOT_3V3_2", "C_BOT_5V0_1", "C_BOT_5V0_2"], "rotations": [0]},
                 ],
+                "overhang": {
+                    "J_SD": ["west", 1300],
+                },
                 "banks": [
-                    {"side": "east", "signals": ["ETH_TD_P", "USB1_DP", "USB3_DP"], "inset_um": 600, "gap_um": 2400, "compact": True},
-                    {"side": "south", "signals": ["USBC_CC1", "HDMI0_CLK_P", "HDMI1_CLK_P"], "inset_um": 600, "gap_um": 2200, "compact": True},
+                    {"side": "east", "signals": ["ETH_TD_P", "USB1_DP", "USB3_DP"], "overhang_um": 2500, "gap_um": 2400, "compact": True},
+                    {"side": "south", "signals": ["USBC_CC1", "HDMI0_CLK_P", "HDMI1_CLK_P"], "overhang_um": 1300, "gap_um": 2200, "compact": True},
                 ],
                 "near_um": {
                     "SW_3V3": 12000, "SW_1V1": 12000,
