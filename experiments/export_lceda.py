@@ -145,8 +145,9 @@ def build_easyeda_std_pcb_json(design: dict[str, Any], name: str = "aieda_board"
 
     shapes: list[str] = []
 
-    # 1. Board Outline (layer 10 = BoardOutLine) + cutouts
+    # 1. Board Outline (layer 10 = BoardOutLine) + interior cutouts only
     raw_outline = board.get("outline") or [[0, 0], [bw_um, 0], [bw_um, bh_um], [0, bh_um]]
+    has_custom_outline = bool(board.get("outline")) and len(board.get("outline") or []) > 4
     out_pts = [_ee_xy(pt[0], pt[1], bh_um) for pt in raw_outline]
     if out_pts and out_pts[0] != out_pts[-1]:
         out_pts.append(out_pts[0])
@@ -155,6 +156,13 @@ def build_easyeda_std_pcb_json(design: dict[str, Any], name: str = "aieda_board"
 
     for cutout in board.get("cutouts") or []:
         lo, hi = cutout
+        if has_custom_outline and (
+            float(lo[0]) <= 1.0
+            or float(lo[1]) <= 1.0
+            or float(hi[0]) >= bw_um - 1.0
+            or float(hi[1]) >= bh_um - 1.0
+        ):
+            continue
         cpts = [
             _ee_xy(lo[0], lo[1], bh_um),
             _ee_xy(hi[0], lo[1], bh_um),
@@ -275,6 +283,17 @@ def build_easyeda_std_pcb_json(design: dict[str, Any], name: str = "aieda_board"
             group_items.append(
                 f"PAD~{pad_shape}~{_fe(px_ee)}~{_fe(py_ee)}~{_fe(pw_ee)}~{_fe(ph_ee)}~{pad_layer}~{net_clean}~{_clean_attr(pnum)}~{_fe(hole_r_ee)}~~0~{next_id()}~0~~Y~0"
             )
+            for vip in land.get("vip_um") or []:
+                vu = -(float(site[3][0]) + float(vip[0])) if bottom else (float(site[3][0]) + float(vip[0]))
+                vv = float(site[3][1]) + float(vip[1])
+                for _ in range(rot_deg // 90):
+                    vu, vv = -vv, vu
+                vx_ee, vy_ee = _ee_xy(ax_um + vu, ay_um + vv, bh_um)
+                v_dia_ee = float(vip[4] if len(vip) > 4 else 500) / UM_PER_EE_UNIT
+                v_hr_ee = (float(vip[3] if len(vip) > 3 else vip[2]) * 0.5) / UM_PER_EE_UNIT
+                shapes.append(
+                    f"VIA~{_fe(vx_ee)}~{_fe(vy_ee)}~{_fe(v_dia_ee)}~{net_clean}~{_fe(v_hr_ee)}~{next_id()}~0"
+                )
 
         shapes.append("#@$".join(group_items))
 
@@ -325,16 +344,32 @@ def build_easyeda_std_pcb_json(design: dict[str, Any], name: str = "aieda_board"
         300.0,
         float((board.get("rules") or {}).get("edge_um") or (board.get("rules") or {}).get("copper_edge_um") or 400.0),
     )
+    plane_ee_pts: list[tuple[float, float]] = [
+        _ee_xy(edge_clr_um, bh_um - edge_clr_um, bh_um),
+        _ee_xy(bw_um - edge_clr_um, bh_um - edge_clr_um, bh_um),
+        _ee_xy(bw_um - edge_clr_um, edge_clr_um, bh_um),
+        _ee_xy(edge_clr_um, edge_clr_um, bh_um),
+    ]
+    if has_custom_outline:
+        try:
+            from shapely.geometry import Polygon as _ShPoly
+
+            opoly = _ShPoly(out_pts[:-1] if len(out_pts) > 3 and out_pts[0] == out_pts[-1] else out_pts)
+            if not opoly.is_valid:
+                opoly = opoly.buffer(0)
+            inset = opoly.buffer(-(edge_clr_um / UM_PER_EE_UNIT), join_style=2)
+            if inset.geom_type == "MultiPolygon":
+                inset = max(inset.geoms, key=lambda g: g.area)
+            if not inset.is_empty and inset.geom_type == "Polygon":
+                coords = list(inset.exterior.coords)[:-1]
+                if len(coords) >= 3:
+                    plane_ee_pts = [(float(x), float(y)) for x, y in coords]
+        except Exception:
+            pass
     for l_idx, nname in sorted(planes_map.items()):
         ee_lid = _ee_layer_id(l_idx, n_layers)
-        ppts = [
-            _ee_xy(edge_clr_um, bh_um - edge_clr_um, bh_um),
-            _ee_xy(bw_um - edge_clr_um, bh_um - edge_clr_um, bh_um),
-            _ee_xy(bw_um - edge_clr_um, edge_clr_um, bh_um),
-            _ee_xy(edge_clr_um, edge_clr_um, bh_um),
-        ]
-        pts_flat = " ".join(f"{_fe(x)} {_fe(y)}" for x, y in ppts)
-        svg_path = "M" + " ".join(f"{_fe(x)},{_fe(y)}" for x, y in ppts) + "z"
+        pts_flat = " ".join(f"{_fe(x)} {_fe(y)}" for x, y in plane_ee_pts)
+        svg_path = "M" + " ".join(f"{_fe(x)},{_fe(y)}" for x, y in plane_ee_pts) + "z"
         shapes.append(
             f'COPPERAREA~1~{ee_lid}~{_clean_attr(nname)}~{pts_flat}~1~solid~{next_id()}~spoke~none~[["{svg_path}"]]'
         )
@@ -425,7 +460,12 @@ def verify_easyeda_std_json(design: dict[str, Any], ee_json_path: Path) -> dict[
     exp_parts = {str(p["id"]): p for p in (board.get("parts") or [])}
     exp_pads = sum(len((p.get("package") or {}).get("sites") or []) for p in exp_parts.values())
     exp_segs = sum(len(r.get("lines") or []) for r in routes)
-    exp_vias = sum(len(r.get("vias") or []) for r in routes)
+    exp_vip_vias = sum(
+        len(((p.get("package") or {}).get("lands") or {}).get(s[4], {}).get("vip_um") or [])
+        for p in exp_parts.values()
+        for s in ((p.get("package") or {}).get("sites") or [])
+    )
+    exp_vias = sum(len(r.get("vias") or []) for r in routes) + exp_vip_vias
     exp_holes = len(board.get("npth") or [])
     exp_zones = len(board.get("planes") or {}) + len(board.get("zones") or {})
 

@@ -135,6 +135,10 @@ _TACT_NEW = """ // --- 4M. Commercial Tactile Push-Button Switch (Dark Housing +
  }"""
 
 
+_DRAM_OLD = "const subLbl=/LPDDR4|MT53E/i.test(p.mpn+' '+(p.package?.kind||''))?'LPDDR4X-4267':'DDR3L-1600';"
+_DRAM_NEW = "const _dm=p.mpn+' '+(p.package?.kind||'');const subLbl=/DDR5|MT60B|H5CG|K4RAH/i.test(_dm)?'DDR5-5600':/LPDDR4|MT53E/i.test(_dm)?'LPDDR4X-4267':'DDR3L-1600';"
+
+
 def _upgrade_viewer_html(html: str) -> str:
     """Inject upgraded industrial connector 3D procedural models into pcb_live HTML."""
     if _CLASSIFY_OLD in html:
@@ -143,6 +147,8 @@ def _upgrade_viewer_html(html: str) -> str:
         html = html.replace(_MICROSD_OLD, _MICROSD_NEW, 1)
     if _TACT_OLD in html:
         html = html.replace(_TACT_OLD, _TACT_NEW, 1)
+    if _DRAM_OLD in html:
+        html = html.replace(_DRAM_OLD, _DRAM_NEW, 1)
     return html
 
 

@@ -1171,12 +1171,11 @@ fn resume(
         let mut b = Board::compile(parse(&placed["board"])?, lib)?;
         assembly::verify_ports(&b, a)?;
         if b.d.rules.power.is_some() {
-            let initial = route::execute(
-                &json!({"op":"solve","solver":"power","board_limit":remaining,"detail":true}),
-                b,
-                lib,
-                None,
-            )?;
+            let mut req = json!({"op":"solve","solver":"power","board_limit":remaining,"detail":true});
+            if !links.is_empty() {
+                req["bypass"] = json!(links);
+            }
+            let initial = route::execute(&req, b, lib, None)?;
             return Ok((initial, log));
         }
         if signals.is_empty()

@@ -212,6 +212,7 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
 
     # Board outline polygon (Edge.Cuts)
     raw_outline = board.get("outline") or [[0, 0], [bw_um, 0], [bw_um, bh_um], [0, bh_um]]
+    has_custom_outline = bool(board.get("outline")) and len(board.get("outline") or []) > 4
     pts = [_to_kicad_xy(pt[0], pt[1], bh_um) for pt in raw_outline]
     if pts and pts[0] != pts[-1]:
         pts.append(pts[0])
@@ -220,9 +221,16 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
             f'  (gr_line (start {_f(a[0])} {_f(a[1])}) (end {_f(z[0])} {_f(z[1])}) '
             f'(stroke (width 0.1) (type solid)) (layer "Edge.Cuts") (uuid "{_uid(f"edge.{i}")}"))'
         )
-    # Board cutouts (e.g. PCIe edge notch)
+    # Interior board cutouts only (skip border-touching cutouts already carved by custom outline polygon)
     for ci, cutout in enumerate(board.get("cutouts") or []):
         lo, hi = cutout
+        if has_custom_outline and (
+            float(lo[0]) <= 1.0
+            or float(lo[1]) <= 1.0
+            or float(hi[0]) >= bw_um - 1.0
+            or float(hi[1]) >= bh_um - 1.0
+        ):
+            continue
         cpts = [
             _to_kicad_xy(lo[0], lo[1], bh_um),
             _to_kicad_xy(hi[0], lo[1], bh_um),
@@ -255,6 +263,7 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
         )
 
     # Component footprints
+    vip_vias: list[tuple[float, float, float, float, int, str, str]] = []
     for p in board.get("parts") or []:
         ref = str(p["id"])
         mpn = str(p["mpn"])
@@ -347,6 +356,15 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
                 f'(size {_f(pw_mm)} {_f(ph_mm)}){drill_str} (layers {layers_str}){net_str} '
                 f'(pinfunction {_q(pfunc)}) (uuid "{_uid(f"fp.{ref}.pad.{pnum}")}"))'
             )
+            for vi_idx, vip in enumerate(land.get("vip_um") or []):
+                vu = (float(raw_xy[0]) + float(vip[0])) * side
+                vv = float(raw_xy[1]) + float(vip[1])
+                for _ in range((rot_deg % 360) // 90):
+                    vu, vv = -vv, vu
+                vx, vy = _to_kicad_xy(p["at"][0] + vu, p["at"][1] + vv, bh_um)
+                v_drill = float(vip[3] if len(vip) > 3 else vip[2]) / 1000.0
+                v_size = float(vip[4] if len(vip) > 4 else 500) / 1000.0
+                vip_vias.append((vx, vy, v_size, v_drill, nid, net_name, f"vip.{ref}.{pnum}.{vi_idx}"))
         out.append("  )")
 
     # Copper tracks & vias
@@ -394,6 +412,11 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
                 f'  (via (at {_f(vx)} {_f(vy)}) (size {_f(size_mm)}) (drill {_f(drill_mm)}) '
                 f'(layers "{l1}" "{l2}") (net {nid}) (uuid "{_uid(f"via.{nname}.{vi}")}"))'
             )
+    for vx, vy, v_size, v_drill, vnid, _vnname, vkey in vip_vias:
+        out.append(
+            f'  (via (at {_f(vx)} {_f(vy)}) (size {_f(v_size)}) (drill {_f(v_drill)}) '
+            f'(layers "F.Cu" "B.Cu") (net {vnid}) (uuid "{_uid(vkey)}"))'
+        )
 
     # Full planes & split copper zones (refilled dynamically by KiCad with true antipads & thermals)
     gap_mm = float(board.get("gap", 150)) / 1000.0
@@ -401,18 +424,35 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
         0.30,
         float((board.get("rules") or {}).get("edge_um") or (board.get("rules") or {}).get("copper_edge_um") or 400) / 1000.0,
     )
+    plane_zpts: list[tuple[float, float]] = [
+        (edge_clr_mm, edge_clr_mm),
+        (bw_mm - edge_clr_mm, edge_clr_mm),
+        (bw_mm - edge_clr_mm, bh_mm - edge_clr_mm),
+        (edge_clr_mm, bh_mm - edge_clr_mm),
+    ]
+    if has_custom_outline:
+        try:
+            from shapely.geometry import Polygon as _ShPoly
+
+            opoly = _ShPoly(pts[:-1] if len(pts) > 3 and pts[0] == pts[-1] else pts)
+            if not opoly.is_valid:
+                opoly = opoly.buffer(0)
+            inset = opoly.buffer(-edge_clr_mm, join_style=2)
+            if inset.geom_type == "MultiPolygon":
+                inset = max(inset.geoms, key=lambda g: g.area)
+            if not inset.is_empty and inset.geom_type == "Polygon":
+                coords = list(inset.exterior.coords)[:-1]
+                if len(coords) >= 3:
+                    plane_zpts = [(float(x), float(y)) for x, y in coords]
+        except Exception:
+            pass
+
     zone_idx = 0
     for l_str, nname in sorted((board.get("planes") or {}).items(), key=lambda kv: int(kv[0])):
         layer = int(l_str)
         lname = _layer_name(layer, n_layers)
         nid = net_id.get(str(nname), 0)
-        zpts = [
-            (edge_clr_mm, edge_clr_mm),
-            (bw_mm - edge_clr_mm, edge_clr_mm),
-            (bw_mm - edge_clr_mm, bh_mm - edge_clr_mm),
-            (edge_clr_mm, bh_mm - edge_clr_mm),
-        ]
-        pts_s = " ".join(f"(xy {_f(x)} {_f(y)})" for x, y in zpts)
+        pts_s = " ".join(f"(xy {_f(x)} {_f(y)})" for x, y in plane_zpts)
         out.extend(
             [
                 f'  (zone (net {nid}) (net_name {_q(nname)}) (layer "{lname}") (uuid "{_uid(f"plane.{zone_idx}")}")',
@@ -1131,7 +1171,12 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
     vias = _children(root, "via")
     zones = _children(root, "zone")
     expected_segs = sum(len(r.get("lines") or []) for r in routes)
-    expected_vias = sum(len(r.get("vias") or []) for r in routes)
+    expected_vip_vias = sum(
+        len(((p.get("package") or {}).get("lands") or {}).get(s[4], {}).get("vip_um") or [])
+        for p in (board.get("parts") or [])
+        for s in ((p.get("package") or {}).get("sites") or [])
+    )
+    expected_vias = sum(len(r.get("vias") or []) for r in routes) + expected_vip_vias
     expected_zones = len(board.get("planes") or {}) + len(board.get("zones") or [])
     if len(segs) != expected_segs or len(vias) != expected_vias or len(zones) != expected_zones:
         raise ValueError(

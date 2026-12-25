@@ -201,17 +201,77 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             failed = failures;
         }
     }
+    let bypass_links: Vec<(String, String, i32, i32)> = q
+        .get("bypass")
+        .map(parse)
+        .transpose()?
+        .unwrap_or_default();
+    let mut bypass_seeds: Vec<(usize, Run)> = vec![];
+    if !bypass_links.is_empty() {
+        let mut w = replay(b, &fixed)?;
+        for row @ (cap_id, lead_id, _radius, limit) in &bypass_links {
+            let Some(cap_i) = b.pins.iter().position(|p| p.id == *cap_id) else {
+                continue;
+            };
+            let Some(lead_i) = b.pins.iter().position(|p| p.id == *lead_id) else {
+                continue;
+            };
+            let (cap, lead) = (&b.pins[cap_i], &b.pins[lead_i]);
+            if cap.net.is_empty() || cap.net != lead.net || cap.l != 1 || lead.l != 1 {
+                continue;
+            }
+            if reserved.contains(&cap.net) {
+                if crate::hdi::carrier::fanout::check_bypass(b, &fixed, &json!([row])).is_ok() {
+                    continue;
+                }
+            }
+            let avail = m.left(&cap.net);
+            if avail == 0 {
+                continue;
+            }
+            let mut fuel = avail;
+            let found = crate::hdi::carrier::fanout::path(&w, lead, Some(cap), true, &mut fuel);
+            m.spend(&cap.net, avail - fuel);
+            if let Some(seg) = found
+                && seg.length() <= i64::from(*limit)
+                && w.insert(&seg).is_ok()
+            {
+                if reserved.contains(&cap.net) {
+                    if let Some(run) = fixed.iter_mut().find(|r| r.net == cap.net) {
+                        merge(run, seg);
+                    }
+                } else {
+                    bypass_seeds.push((lead_i, seg));
+                }
+            }
+        }
+    }
+    let mut fixed_with_bypass = fixed.clone();
+    for (_, seg) in &bypass_seeds {
+        fixed_with_bypass.push(seg.clone());
+    }
     let capture = m.work;
-    let seeds = comb::plan(b, &fixed, &reserved, &mut m)?;
+    let seeds = comb::plan(b, &fixed_with_bypass, &reserved, &mut m)?;
     let row_count = seeds.len();
     let row_work = m.work - capture;
     path::branches(b, &mut fixed, &cfg, &mut m, &mut failed, &seeds)?;
     let branch = m.work - capture;
-    let fans = if m.cap == m.work {
+    let mut reserve_fixed = fixed.clone();
+    for (_, seg) in &bypass_seeds {
+        reserve_fixed.push(seg.clone());
+    }
+    let mut fans = if m.cap == m.work {
         Map::new()
     } else {
-        reserve_seeded(b, &mut m, &mut failed, &fixed, &reserved, seeds)?
+        reserve_seeded(b, &mut m, &mut failed, &reserve_fixed, &reserved, seeds)?
     };
+    for (lead_i, seg) in bypass_seeds {
+        if let Some(fan) = fans.get_mut(&lead_i) {
+            fan.lines.extend(seg.lines);
+        } else {
+            fans.insert(lead_i, seg);
+        }
+    }
     let access = m.work - capture - branch;
     let mut promoted: Vec<String> = vec![];
     let mut rounds = vec![];

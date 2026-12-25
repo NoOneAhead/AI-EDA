@@ -147,7 +147,7 @@ def _classify_part(part: dict) -> str:
         return "header"
     if kind in ("PHOENIX-PT", "PHOENIX-MCV", "JST-XH"):
         return "terminal"
-    if re.search(r"FBGA|DDR3|DDR4|LPDDR", kind) or re.search(r"MT41K|MT53E|W632G|DDR", mpn):
+    if re.search(r"FBGA|DDR3|DDR4|DDR5|LPDDR", kind) or re.search(r"MT41K|MT53E|MT60B|W632G|DDR", mpn):
         return "dram"
     if len(pins) >= 100 or re.search(r"BGA|FTG\d+", kind):
         return "bga"
