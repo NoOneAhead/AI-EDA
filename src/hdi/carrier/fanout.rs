@@ -66,6 +66,15 @@ pub(in crate::hdi) fn path(
     seek(w, start, end, top, left, &[])
 }
 
+pub(in crate::hdi) fn link_to(
+    w: &World,
+    start: &Pin,
+    goal: (Pt, usize),
+    left: &mut usize,
+) -> Option<Run> {
+    seek(w, start, None, false, left, &[goal])
+}
+
 fn ends(p: &Pin, bottom: usize, top: bool) -> Vec<Key> {
     if through(p) && !top {
         vec![(p.at, 1), (p.at, bottom)]

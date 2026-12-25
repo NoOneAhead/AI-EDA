@@ -124,6 +124,7 @@ pub(super) fn compile(
         }
         6 => assembly::stock::six_layer()?,
         8 => assembly::stock::eight_layer()?,
+        10 => assembly::stock::ten_layer_1270()?,
         _ => return Err(format!("E_MODULE_BOARD unsupported layer count {layers}")),
     };
     let mut spec = json!({"op":"module_assembly","size_um":size,"layers":layers,
@@ -800,8 +801,12 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
     } else {
         30_000
     };
+    let min_finished_um = spec["material"]["drill_design"]["through_um"][1]
+        .as_i64()
+        .map(|v| (v as i32).min(250))
+        .unwrap_or(250);
     let mut q = json!({"op":"arrange","board":{"size":size,"process":"ML23","grid":100,"line":150,"gap":150,
-        "min_finished_um":250,"ground":"GND","planes":{},"parts":a.parts,"strategy":"center","budget":net_budget,
+        "min_finished_um":min_finished_um,"ground":"GND","planes":{},"parts":a.parts,"strategy":"center","budget":net_budget,
         "rules":{"edge_um":400,"probe_opening_um":600,
         "drill_reserve_um":carrier::project::drill::pair_reserve(&spec["material"]["drill_design"])?}},
         "placement":{"step":300,"budget":place_budget,"beam":4,"edge":edges}});
@@ -859,7 +864,7 @@ fn plan(spec: &Value, a: &Assembly, links: &[Link]) -> V {
                 let [line, gap]: [i32; 2] = parse(pair)?;
                 q["board"]["line"] = json!(line);
                 q["board"]["gap"] = json!(gap);
-            } else if (layers == 8
+            } else if (layers >= 8
                 || (layers == 4 && spec["material"]["laminate"]["entry"] == 4160))
                 && let Some(req_mm) = spec
                     .get("common")

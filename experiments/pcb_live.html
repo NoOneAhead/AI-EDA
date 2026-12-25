@@ -57,7 +57,7 @@ footer{border-top:1px solid #273746;border-bottom:0}
 <button id="iso">立体</button>
 <button id="top">正面</button>
 <button id="back">背面</button>
-<button id="explode">8层展开</button>
+<button id="explode">分层展开</button>
 <button id="reset">适配</button>
 </nav>
 <div id="badge">WebGL PBR · ENIG</div>
@@ -1687,6 +1687,7 @@ function show(n){
  $('mode').textContent=film?'演示 · 按最终板图展开':following?'实时 · 最近 160 帧':f.phase==='file'?'载入的板图':'记录回放';
  $('phase').textContent=phaseName[f.phase]||f.phase;
  const stepped=b.outline?.length>4?' · 异形阶梯板框':'';
+ $('explode').textContent=b.copper.length+'层展开';
  $('hint').textContent=b.size.map(mm).join(' × ')+' mm  ·  '+b.copper.length+' 层'+stepped+'\n'+(f.rev?String(f.rev).slice(0,12):'候选尚未定稿')+(f.silk.length?'\n含制造丝印':b.rules?.port_labels?'\n当前帧未载入制造丝印':'');
  const topMm2=f.parts.filter(p=>!p.bottom).reduce((s,p)=>{const bd=p.package?.body||[0,0];return s+(bd[0]*bd[1])/1e6},0);
  const botCount=f.parts.filter(p=>p.bottom).length;

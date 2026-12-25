@@ -212,14 +212,14 @@ fn read_layout(v: &Value) -> Res<Layout> {
     require(
         layout.bottom_parts.len() <= 256
             && layout.bottom_parts.iter().all(|id| ident(id))
-            && layout.planes.len() <= 6
+            && layout.planes.len() <= 10
             && layout
                 .planes
                 .iter()
-                .all(|(&l, net)| (2..=7).contains(&l) && ident(net))
+                .all(|(&l, net)| (2..=11).contains(&l) && ident(net))
             && layout.power_zones.len() <= 32
             && layout.power_zones.iter().all(|z| {
-                (2..=7).contains(&z.layer)
+                (2..=11).contains(&z.layer)
                     && ident(&z.net)
                     && z.rect_mm.iter().all(|x| x.is_finite())
                     && z.rect_mm[0] < z.rect_mm[2]

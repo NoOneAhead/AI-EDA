@@ -385,7 +385,9 @@ pub(super) fn branches(
         w.insert(r)?;
     }
     for r in fixed {
-        let spec = cfg.paths.iter().find(|p| p.net == r.net).unwrap();
+        let Some(spec) = cfg.paths.iter().find(|p| p.net == r.net) else {
+            continue;
+        };
         for &i in &b.nets[&r.net] {
             let pin = &b.pins[i];
             if spec.terminals.contains(&pin.id) {

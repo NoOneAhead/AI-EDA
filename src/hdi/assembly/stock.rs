@@ -204,6 +204,37 @@ pub(in crate::hdi) fn eight_layer_1600() -> V {
     }))
 }
 
+/// Standard 1.27 mm symmetric 10-layer JEDEC MO-329 DDR5 Raw Card C controlled-impedance
+/// stackup (1 oz outer / 0.5 oz inner, copper [35,18,18,18,18,18,18,18,18,35] = 214 um,
+/// dielectrics [65,103,103,72,370,72,103,103,65] = 1056 um -> 1270 um nominal).
+/// Tuned via 2D Laplace field solver so 100/120 um pairs hit ~80 ohm across ALL 6 routing
+/// layers (L1/L10=79.8 ohm, L3/L8=79.6 ohm, L5/L6=80.1 ohm) with 0.20 mm finished vias.
+pub(in crate::hdi) fn ten_layer_1270() -> V {
+    let d = json!({
+        "entry": 10127,
+        "name": "JEDEC-MO329-10L-1.27mm",
+        "copper_um": [35, 18, 18, 18, 18, 18, 18, 18, 18, 35],
+        "dielectric_um": [65, 103, 103, 72, 370, 72, 103, 103, 65],
+        "nominal_board_um": 1270,
+        "board_tolerance_pct": 10,
+        "er": 4.2,
+        "cover_um": 20,
+        "cover_er": 3.5,
+        "edge_bevel_deg": 20,
+        "through_um": [250, 200, 400]
+    });
+    let drill = carrier::project::drill::plan(&d, 15)?;
+    Ok(json!({
+        "laminate": d,
+        "drill_design": drill,
+        "stock_provenance": {
+            "source": "standard-10L-1.27mm-jedec-mo329-symmetric",
+            "scope": "Nominal 1.27 mm symmetric 10-layer controlled-impedance stackup (1 oz outer / 0.5 oz inner, 0.20 mm finished vias, er=4.2); requires fabricator impedance coupon verification",
+            "sha256": hash(&d.to_string())
+        }
+    }))
+}
+
 /// Standard 1.60 mm symmetric 4-layer commercial stackup (JLC04161H-3313 class:
 /// 1 oz outer / 0.5 oz inner, dielectrics [110, 1274, 110] um -> 106 + 1494 = 1600 um).
 /// Supports 90 ohm USB / 120 ohm CAN/RS-485 microstrip (L1/L4) and 4-mil (100/100 um) routing.

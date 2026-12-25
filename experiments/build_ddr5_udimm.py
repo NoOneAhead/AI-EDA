@@ -1,21 +1,24 @@
-"""JEDEC MO-329 DDR5-5600 16GB (1Rx8) 288-Pin 8-Layer UDIMM PCB Builder & End-to-End Verifier.
+"""JEDEC MO-329 DDR5-5600 16GB (1Rx8) 288-Pin 10-Layer Full 64-Bit UDIMM Builder & End-to-End Verifier.
 
 Generates workspace provisional cards (strictly isolated in `AIEDA_PROVISIONAL_DIR` with `.sha256`
 sidecars; never modifying the sealed core or 130-part verified catalog) for DDR5 active ICs and
-288-pin gold edge fingers, combines them with certified passives/inductors, synthesizes & routes
-an 8-layer 1.20 mm (`8-1.2-1-2313`) controlled-impedance DDR5 UDIMM through `aieda.exe hdi -`,
+288-pin gold edge fingers, combines them with certified passives, synthesizes & routes a
+10-layer 1.270 mm (`JEDEC-MO329-10L-1.27mm`, 4 solid planes `L2:GND / L4:VDDQ / L7:VDD / L9:GND`,
+6 controlled-impedance 80-ohm routing layers) FULL 64-BIT DDR5-5600 UDIMM (64 DQ + 8 DM_N +
+16 coupled DQS + 14 CA + 4 CK + 2 CS_N + PMIC5100 + SPD5118) through `aieda.exe hdi -`,
 and runs the complete commercial verification toolchain:
   - `commercial_export` (Gerber ZIP w/ pad-aware silkscreen, SMT BOM/CPL, KiCad 8/9 + live `kicad-cli`
     PCB DRC & Sch ERC, EasyEDA Pro + EasyEDA Standard `docType: "3"` export, L4 electrical audit)
   - `export_3d` (STEP AP214 + glTF 2.0 GLB matte-black ENIG)
-  - Standalone WebGL PBR 3D HTML viewer (`ddr5-udimm-16gb-8L-3d.html`)
+  - Standalone WebGL PBR 3D HTML viewer (`ddr5-udimm-16gb-10L-3d.html`)
 
 Engineering honesty contract:
-  - Because `MT60B2G8HB-48B`, `P8911-Y0Z`, `SPD5118-Y1B`, and the 288-pin edge-finger banks are
-    provisional cards (and true DDR5-5600 mass production additionally requires 10L ultra-low-loss
-    laminate, microvias/VIPPO, full 3D IBIS-AMI/S-parameter SI/PDN simulation, and ±2 ps intra-byte
-    flight-time tuning), `library_tier="provisional"`, `measured=false`, `qualified=false`, and
-    `production=false` are strictly preserved.
+  - Because `MT60B2G8HB-48B`, `P8911-Y0Z`, `SPD5118-Y1B`, `XAL4020-102ME`, `RC0402FR-07240RL`,
+    and the 288-pin edge-finger banks are provisional workspace cards (and true DDR5-5600 mass
+    production additionally requires ultra-low-loss laminate, full 3D IBIS-AMI/S-parameter SI/PDN
+    simulation, fabricator impedance coupon verification, and lab VNA/eye signoff),
+    `library_tier="provisional"`, `measured=false`, `qualified=false`, and `production=false`
+    are strictly preserved.
 """
 
 from __future__ import annotations
@@ -69,53 +72,55 @@ def _make_dram_fbga82() -> dict[str, Any]:
     coords.extend([(-1200, -4800), (1200, -4800), (-1200, 4800), (1200, 4800)])
     assert len(coords) == 82
 
-    # Pin mapping strictly on 1.60 mm vertically-staggered EVEN rows (r=0,2,4,6,8,10,12)
-    # across the 4 outer/spine columns (u=-3600,-2000,+2000,+3600 um) so EVERY active ball
-    # has >=1600 um vertical clearance for 500 um through-vias (>805 um minimum hole_different_net).
-    # All 82 physical FBGA-82 balls remain on the exact 9.0 x 11.0 mm 0.80 mm-pitch matrix.
+    # Full 64-bit x8 pin mapping across the 4 outer/center-channel escape columns
+    # (u=-3600,-2000,+2000,+3600 um) + bottom center-mouth DQS_T/C anchor balls (±1200,-4800),
+    # keeping middle columns (u=±2800 um) as physical RFU balls so ALL 34 active balls escape
+    # cleanly outward or into the 4.0 mm center channel on 10L 0.20mm/0.60mm IPC vias.
     pin_spec: dict[int, tuple[str, str]] = {
-        # Row 0 (v=-4800, bottom edge facing gold fingers): DQ0, VDDQ_1 (straight down to C_VDDQ on L1!), DQS_T/C, DQ1
-        0: ("DQ0", "io"),
-        1: ("VDDQ_1", "power_in"),
-        2: ("DQS_T", "io"),
-        3: ("DQS_C", "io"),
-        5: ("DQ1", "io"),
-        # Row 2 (v=-3200, 1.6 mm above Row 0): DQ2, VSS_1, ZQ, DQ3
-        12: ("DQ2", "io"),
+        # Row 0 (v=-4800, bottom edge facing gold fingers): wide-open center mouth for coupled DQS_T/C!
+        0: ("VDDQ_1", "power_in"),
+        5: ("DQ0", "io"),
+        78: ("DQS_T", "io"),
+        79: ("DQS_C", "io"),
+        # Row 1 (v=-4000): DQ1..DQ4
+        6: ("DQ1", "io"),
+        8: ("DQ2", "io"),
+        9: ("DQ3", "io"),
+        11: ("DQ4", "io"),
+        # Row 2 (v=-3200): DQ5, VSS_1, DM_N, DQ6
+        12: ("DQ5", "io"),
         14: ("VSS_1", "ground_in"),
-        15: ("ZQ", "passive"),
-        17: ("DQ3", "io"),
-        # Row 4 (v=-1600): VDDQ_2, VSS_2, VDDQ_3, VSS_3
-        24: ("VDDQ_2", "passive"),
-        26: ("VSS_2", "ground_in"),
-        27: ("VDDQ_3", "passive"),
-        29: ("VSS_3", "ground_in"),
-        # Row 6 (v=0): CA0, CA1, CA2, CA3
-        36: ("CA0", "input"),
-        38: ("CA1", "input"),
-        39: ("CA2", "input"),
-        41: ("CA3", "input"),
-        # Row 8 (v=+1600): CA4, CA5, CA6, CS_N
-        48: ("CA4", "input"),
-        50: ("CA5", "input"),
-        51: ("CA6", "input"),
-        53: ("CS_N", "input"),
-        # Row 10 (v=+3200): RESET_N, VDD_2, VSS_4, ALERT_N
-        60: ("RESET_N", "input"),
-        62: ("VDD_2", "passive"),
-        63: ("VSS_4", "ground_in"),
-        65: ("ALERT_N", "io"),
-        # Row 12 (v=+4800, top edge facing upper bypass & clock spine): VDD_1, CK_T/C, VPP_1
+        15: ("DM_N", "io"),
+        17: ("DQ6", "io"),
+        # Row 3 (v=-2400): DQ7, VDDQ_2, VSS_2
+        18: ("DQ7", "io"),
+        20: ("VDDQ_2", "passive"),
+        23: ("VSS_2", "ground_in"),
+        # Row 5 (v=-800): VDDQ_3, VSS_3, CA0, CA1
+        30: ("VDDQ_3", "passive"),
+        32: ("VSS_3", "ground_in"),
+        33: ("CA0", "input"),
+        35: ("CA1", "input"),
+        # Row 7 (v=+800): CA2, CA3, CA4, CA5
+        42: ("CA2", "input"),
+        44: ("CA3", "input"),
+        45: ("CA4", "input"),
+        47: ("CA5", "input"),
+        # Row 9 (v=+2400): CA6, CS_N, VSS_4, RESET_N
+        54: ("CA6", "input"),
+        56: ("CS_N", "input"),
+        57: ("VSS_4", "ground_in"),
+        59: ("RESET_N", "input"),
+        # Row 10 (v=+3200): ZQ on upper-right edge so R_ZQ sits above DRAM, keeping lower DQS corridor wide open!
+        65: ("ZQ", "passive"),
+        # Row 11 (v=+4000): ALERT_N, VDD_2, VPP_1
+        66: ("ALERT_N", "io"),
+        68: ("VDD_2", "passive"),
+        71: ("VPP_1", "power_in"),
+        # Row 12 (v=+4800, top edge facing upper bypass & clock spine): VDD_1, CK_T/C
         72: ("VDD_1", "power_in"),
         74: ("CK_T", "input"),
         75: ("CK_C", "input"),
-        77: ("VPP_1", "power_in"),
-        # Remaining standard x8 signals on odd rows (kept as unbound io for physical ball completeness)
-        6: ("DQ4", "io"),
-        11: ("DQ5", "io"),
-        18: ("DQ6", "io"),
-        23: ("DQ7", "io"),
-        32: ("DM_N", "io"),
     }
 
     pins = []
@@ -123,15 +128,15 @@ def _make_dram_fbga82() -> dict[str, Any]:
     for idx, (u, v) in enumerate(coords):
         pname, prole = pin_spec.get(idx, (f"RFU_{idx + 1}", "nc"))
         pins.append({"number": idx + 1, "name": pname, "role": prole})
-        # 360 um SMD ball pad on 800 um pitch
-        land_tokens.append(f"{u} {v} 360 360")
+        # 320 um JEDEC MO-210 NSMD ball pad on 800 um pitch (105.7 um diagonal dogbone gap to 600 um via)
+        land_tokens.append(f"{u} {v} 320 320")
 
     return {
         "format": 1,
         "provisional": True,
         "mpn": "MT60B2G8HB-48B",
         "manufacturer": "Micron Technology",
-        "revision": "provisional-ddr5-fbga82-2",
+        "revision": "provisional-ddr5-fbga82-3",
         "package": "FBGA82_DDR5",
         "geometry": f"lands({', '.join(land_tokens)})",
         "body_um": [9000, 11000],
@@ -377,101 +382,99 @@ def generate_provisional_cards(prov_dir: Path) -> None:
 
 
 def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
-    """Construct the complete 8-layer 1.20 mm JEDEC MO-329 DDR5-5600 16GB UDIMM request."""
+    """Construct the complete 10-layer 1.27 mm JEDEC MO-329 DDR5-5600 16GB Full 64-Bit UDIMM request."""
     # Exact pin maps on the 4 edge-finger banks (all 288 physical gold fingers present!).
-    # Pins aligned directly beneath their corresponding DRAM byte lanes & center PMIC/SPD
-    # to minimize crosstalk, length skew, and routing detours.
+    # ALL 64 DQ + 8 DM_N + 16 coupled DQS + 14 CA + 4 CK + 2 CS_N + PMIC/SPD/power aligned directly
+    # beneath their corresponding DRAM byte lanes to minimize crosstalk, length skew, and detours.
     fa_bind = {f"P{p}": "-" for p in range(1, 76)}
     ba_bind = {f"P{p}": "-" for p in range(145, 220)}
     fb_bind = {f"P{p}": "-" for p in range(76, 145)}
     bb_bind = {f"P{p}": "-" for p in range(220, 289)}
 
-    # --- Power & Sideband Management on Left Bank (Pins 1-6 / 145-150 & near PMIC Pins 62-75) ---
-    # 5V Bulk VIN_5V + GND return distributed near PMIC + edge ends, plus Host I3C HSCL/HSDA
-    # Space active sideband fingers >= 1.70 mm (2 pitches) apart so 500 um vias fan out effortlessly!
-    for p in (1, 70, 72):
-        fa_bind[f"P{p}"] = "VIN_5V"
-    for p in (145, 214, 216):
-        ba_bind[f"P{p}"] = "VIN_5V"
-    fa_bind["P62"] = "RESET_N"
-    fa_bind["P64"] = "ALERT_N"
-    fa_bind["P66"] = "HSCL"
-    fa_bind["P68"] = "HSDA"
-    ba_bind["P212"] = "VR_EN"
-    fb_bind["P78"] = "PWR_GOOD"
+    # --- Power & Sideband Management ---
+    # CRITICAL: Front pin s (1..144) and Back pin s+144 share the EXACT same X coordinate!
+    # Every active signal slot uses EITHER front OR back (never two different nets at the same X),
+    # while shared power/GND slots tie front+back to the SAME net for dual-sided current sharing.
+    for s in (1, 71, 73):
+        fa_bind[f"P{s}"] = "VIN_5V"
+        ba_bind[f"P{s + 144}"] = "VIN_5V"
+    for s in (2, 16, 30, 44, 75):
+        fa_bind[f"P{s}"] = "GND"
+        ba_bind[f"P{s + 144}"] = "GND"
+    for s in (76, 98, 112, 126, 143):
+        fb_bind[f"P{s}"] = "GND"
+        bb_bind[f"P{s + 144}"] = "GND"
 
-    # Regular GND shield fingers interleaved cleanly across both faces (>=1.70 mm from adjacent active pads)
-    for p in (4, 15, 31, 45, 74):
-        fa_bind[f"P{p}"] = "GND"
-    for p in (148, 160, 175, 190, 218):
-        ba_bind[f"P{p}"] = "GND"
-    for p in (76, 95, 111, 127, 143):
-        fb_bind[f"P{p}"] = "GND"
-    for p in (221, 240, 256, 272, 287):
-        bb_bind[f"P{p}"] = "GND"
+    fa_bind["P69"] = "RESET_N"
+    fa_bind["P70"] = "ALERT_N"
+    fa_bind["P72"] = "HSCL"
+    fa_bind["P74"] = "HSDA"
+    ba_bind["P202"] = "VR_EN"  # slot 58 (back)
+    fb_bind["P77"] = "PWR_GOOD"
 
-    # --- Subchannel A (Left 4 DRAMs: U_DRAM0..U_DRAM3, 32-bit Channel A) ---
-    # Signal fingers spaced >= 1.70 mm (2 pitches) apart except tightly coupled differential DQS/CK pairs!
+    # --- Subchannel A (Left 4 DRAMs: U_DRAM0..U_DRAM3, FULL 32-bit DQ + 4 DM_N + 4 Coupled DQS) ---
+    # Each lane occupies 13 strictly disjoint X slots (even/odd interleaved front vs back; DQS adjacent front pair!)
     ch_a_lanes = [
-        # (dram_idx, front_dqs_p, front_dqs_n, front_dq0, front_dq1, back_dq2, back_dq3)
-        (0, 9, 10, 6, 13, 151, 156),
-        (1, 23, 24, 19, 27, 165, 170),
-        (2, 39, 40, 35, 43, 180, 185),
-        (3, 53, 54, 49, 57, 194, 198),
+        # (lane, dqs_t_s, dqs_c_s, front_dq0..3_s, front_dm_s, back_dq4..7_s)
+        (0, 9, 10, (3, 5, 7, 12), 14, (4, 6, 8, 13)),
+        (1, 23, 24, (17, 19, 21, 26), 28, (18, 20, 22, 27)),
+        (2, 37, 38, (31, 33, 35, 40), 42, (32, 34, 36, 41)),
+        (3, 51, 52, (45, 47, 49, 54), 56, (46, 48, 50, 55)),
     ]
-    for lane, p_dp, p_dn, p_d0, p_d1, p_d2, p_d3 in ch_a_lanes:
-        fa_bind[f"P{p_dp}"] = f"DQS{lane}_A_T"
-        fa_bind[f"P{p_dn}"] = f"DQS{lane}_A_C"
-        fa_bind[f"P{p_d0}"] = f"DQ{lane}_A0"
-        fa_bind[f"P{p_d1}"] = f"DQ{lane}_A1"
-        ba_bind[f"P{p_d2}"] = f"DQ{lane}_A2"
-        ba_bind[f"P{p_d3}"] = f"DQ{lane}_A3"
+    for lane, s_dp, s_dn, f_slots, s_dm, b_slots in ch_a_lanes:
+        fa_bind[f"P{s_dp}"] = f"DQS{lane}_A_T"
+        fa_bind[f"P{s_dn}"] = f"DQS{lane}_A_C"
+        for bit, s in enumerate(f_slots):
+            fa_bind[f"P{s}"] = f"DQ{lane}_A{bit}"
+        fa_bind[f"P{s_dm}"] = f"DM{lane}_A"
+        for bit, s in enumerate(b_slots, start=4):
+            ba_bind[f"P{s + 144}"] = f"DQ{lane}_A{bit}"
 
-    # Subchannel A Command/Address (full 7-bit DDR5 CA[6:0], 2-pitch staggered!) & Differential Clock
+    # Subchannel A Clock (front slots 59,60) & Command/Address CA[6:0]+CS (back slots 61..68)
     fa_bind["P59"] = "CK0_A_T"
     fa_bind["P60"] = "CK0_A_C"
-    ba_bind["P200"] = "CS0_A_N"
-    ba_bind["P202"] = "CA0_A"
-    ba_bind["P204"] = "CA1_A"
-    ba_bind["P206"] = "CA2_A"
-    ba_bind["P208"] = "CA3_A"
-    ba_bind["P192"] = "CA4_A"
-    ba_bind["P188"] = "CA5_A"
-    ba_bind["P178"] = "CA6_A"
+    ba_bind["P205"] = "CS0_A_N"  # slot 61
+    for bit, s in enumerate((62, 63, 64, 65, 66, 67, 68)):
+        ba_bind[f"P{s + 144}"] = f"CA{bit}_A"
 
-    # --- Subchannel B (Right 4 DRAMs: U_DRAM4..U_DRAM7, 32-bit Channel B) ---
+    # --- Subchannel B (Right 4 DRAMs: U_DRAM4..U_DRAM7, FULL 32-bit DQ + 4 DM_N + 4 Coupled DQS) ---
+    # Clock (front slots 78,79), CS + CA[6:0] (back slots 80..85, 97, 144) — 100% disjoint from every DQ/DQS slot!
+    fb_bind["P78"] = "CK0_B_T"
+    fb_bind["P79"] = "CK0_B_C"
+    bb_bind["P224"] = "CS0_B_N"  # slot 80
+    for bit, s in enumerate((81, 82, 83, 84, 85, 97, 144)):
+        bb_bind[f"P{s + 144}"] = f"CA{bit}_B"
+
     ch_b_lanes = [
-        (0, 89, 90, 85, 93, 236, 243),
-        (1, 105, 106, 101, 109, 249, 254),
-        (2, 119, 120, 115, 123, 262, 267),
-        (3, 135, 136, 131, 139, 277, 282),
+        # (lane, dqs_t_s, dqs_c_s, front_dq0..3_s, front_dm_s, back_dq4..7_s)
+        (0, 91, 92, (86, 88, 90, 94), 96, (87, 89, 93, 95)),
+        (1, 105, 106, (99, 101, 103, 108), 110, (100, 102, 104, 109)),
+        (2, 119, 120, (113, 115, 117, 122), 124, (114, 116, 118, 123)),
+        (3, 134, 135, (127, 129, 131, 137), 139, (128, 130, 132, 138)),
     ]
-    for lane, p_dp, p_dn, p_d0, p_d1, p_d2, p_d3 in ch_b_lanes:
-        fb_bind[f"P{p_dp}"] = f"DQS{lane}_B_T"
-        fb_bind[f"P{p_dn}"] = f"DQS{lane}_B_C"
-        fb_bind[f"P{p_d0}"] = f"DQ{lane}_B0"
-        fb_bind[f"P{p_d1}"] = f"DQ{lane}_B1"
-        bb_bind[f"P{p_d2}"] = f"DQ{lane}_B2"
-        bb_bind[f"P{p_d3}"] = f"DQ{lane}_B3"
+    for lane, s_dp, s_dn, f_slots, s_dm, b_slots in ch_b_lanes:
+        fb_bind[f"P{s_dp}"] = f"DQS{lane}_B_T"
+        fb_bind[f"P{s_dn}"] = f"DQS{lane}_B_C"
+        for bit, s in enumerate(f_slots):
+            fb_bind[f"P{s}"] = f"DQ{lane}_B{bit}"
+        fb_bind[f"P{s_dm}"] = f"DM{lane}_B"
+        for bit, s in enumerate(b_slots, start=4):
+            bb_bind[f"P{s + 144}"] = f"DQ{lane}_B{bit}"
 
-    # Subchannel B Command/Address (full 7-bit DDR5 CA[6:0], 2-pitch staggered!) & Differential Clock
-    fb_bind["P80"] = "CK0_B_T"
-    fb_bind["P81"] = "CK0_B_C"
-    bb_bind["P223"] = "CS0_B_N"
-    bb_bind["P225"] = "CA0_B"
-    bb_bind["P227"] = "CA1_B"
-    bb_bind["P229"] = "CA2_B"
-    bb_bind["P231"] = "CA3_B"
-    bb_bind["P233"] = "CA4_B"
-    bb_bind["P245"] = "CA5_B"
-    bb_bind["P247"] = "CA6_B"
+    # Guarantee ZERO opposing front/back different-net X-slot collisions across all 288 edge fingers!
+    for s in range(1, 76):
+        fn, bn = fa_bind[f"P{s}"], ba_bind[f"P{s + 144}"]
+        assert fn == "-" or bn == "-" or fn == bn, f"Left slot {s} collision: front={fn} vs back={bn}"
+    for s in range(76, 145):
+        fn, bn = fb_bind[f"P{s}"], bb_bind[f"P{s + 144}"]
+        assert fn == "-" or bn == "-" or fn == bn, f"Right slot {s} collision: front={fn} vs back={bn}"
 
     instances: list[dict[str, Any]] = [
         {
             "id": "J_DIMM_FA",
             "mpn": "DDR5-EDGE-FA75",
             "bind": fa_bind,
-            "roles": {"P1": "source(5V)", "P4": "ground"},
+            "roles": {"P1": "source(5V)", "P2": "ground"},
         },
         {"id": "J_DIMM_BA", "mpn": "DDR5-EDGE-BA75", "bind": ba_bind},
         {"id": "J_DIMM_FB", "mpn": "DDR5-EDGE-FB69", "bind": fb_bind},
@@ -552,11 +555,11 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
             "DQ1": f"DQ{lane}_{ch}1",
             "DQ2": f"DQ{lane}_{ch}2",
             "DQ3": f"DQ{lane}_{ch}3",
-            "DQ4": "-",
-            "DQ5": "-",
-            "DQ6": "-",
-            "DQ7": "-",
-            "DM_N": "-",
+            "DQ4": f"DQ{lane}_{ch}4",
+            "DQ5": f"DQ{lane}_{ch}5",
+            "DQ6": f"DQ{lane}_{ch}6",
+            "DQ7": f"DQ{lane}_{ch}7",
+            "DM_N": f"DM{lane}_{ch}",
             "DQS_T": f"DQS{lane}_{ch}_T",
             "DQS_C": f"DQS{lane}_{ch}_C",
             "ZQ": f"ZQ_{i}",
@@ -608,10 +611,10 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
             }
         )
 
-    # 10 Controlled-Impedance 80-Ohm Differential Pairs (8x DQS byte-lane strobes + 2x Subchannel Clocks)
+    # 10 Controlled-Impedance 80-Ohm Differential Pairs (8x coupled DQS strobes + 2x Subchannel Clocks)
     diff_pairs: list[dict[str, Any]] = [
-        {"nets": ["CK0_A_T", "CK0_A_C"], "target_ohm": 80.0, "width_um": 100, "gap_um": 120, "max_skew_um": 2400},
-        {"nets": ["CK0_B_T", "CK0_B_C"], "target_ohm": 80.0, "width_um": 100, "gap_um": 120, "max_skew_um": 2400},
+        {"nets": ["CK0_A_T", "CK0_A_C"], "target_ohm": 80.0, "width_um": 100, "gap_um": 120, "max_skew_um": 600},
+        {"nets": ["CK0_B_T", "CK0_B_C"], "target_ohm": 80.0, "width_um": 100, "gap_um": 120, "max_skew_um": 600},
     ]
     for ch in ("A", "B"):
         for lane in range(4):
@@ -621,7 +624,7 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
                     "target_ohm": 80.0,
                     "width_um": 100,
                     "gap_um": 120,
-                    "max_skew_um": 600,
+                    "max_skew_um": 500,
                     "group": f"DQS_CH_{ch}",
                     "group_skew_um": 3000,
                 }
@@ -668,7 +671,7 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
         "brief": {
             "op": "hardware_brief",
             "stage": "review",
-            "layers": 8,
+            "layers": 10,
             "size_mm": [133.35, 31.25],
             "instances": instances,
             "layout": {
@@ -678,8 +681,9 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
                 "planes": {
                     "2": "GND",
                     "4": "VDDQ_1V1",
-                    "5": "VDD_1V1",
-                    "7": "GND",
+                    "6": "VPP_1V8",
+                    "7": "VDD_1V1",
+                    "9": "GND",
                 },
                 "rail_widths_um": {
                     "VIN_5V": 200,
@@ -695,7 +699,7 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
                     },
                     {
                         "side": "south",
-                        "signals": ["DQ0_A2", "DQ0_B2"],
+                        "signals": ["DQ0_A4", "DQ0_B4"],
                         "inset_um": 700,
                         "gap_um": 4760,
                         "compact": True,
@@ -714,10 +718,10 @@ def build_ddr5_request() -> tuple[dict[str, Any], dict[str, Any]]:
             "finish": "ENIG",
             "max_temperature_rise_c": 30,
             "minimum_trace_gap_mm": [0.10, 0.10],
-            "min_finished_via_mm": 0.25,
+            "min_finished_via_mm": 0.20,
             "dc_path_drop_fraction_max": 0.05,
-            "interface": "jedec-mo329-ddr5-udimm-16gb-1rx8",
-            "manufacture": "8L-1.20mm-controlled-impedance-2313",
+            "interface": "jedec-mo329-ddr5-udimm-16gb-1rx8-64bit",
+            "manufacture": "10L-1.27mm-jedec-raw-card-c-80ohm",
             "budget": {"time_s": 180, "rss_mib": 2048, "logical_cpus": 4, "manual_edits": 0},
         },
     }
@@ -773,6 +777,7 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
     if not resp.get("ok"):
         raise RuntimeError(f"DDR5 synthesis blocked/open: {json.dumps(resp, indent=2)[:1500]}")
 
+    proj_name = out_dir.name
     # Run first-class `commercial_export` (silk_copper_cam + fab_pack + KiCad + EasyEDA Pro/Std + L4)
     ce_proc = subprocess.run(
         [exe, "hdi", "-"],
@@ -780,7 +785,7 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
             {
                 "op": "commercial_export",
                 "package": str(out_dir),
-                "name": "ddr5-udimm-16gb-8L",
+                "name": proj_name,
                 "l4_conditions": l4_cond,
             }
         ),
@@ -796,16 +801,16 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
     mech_dir = out_dir / "mechanical"
     mech = export_3d.export_mechanical(
         out_dir,
-        step_out=mech_dir / "ddr5-udimm-16gb-8L.step",
-        glb_out=mech_dir / "ddr5-udimm-16gb-8L.glb",
-        name="ddr5-udimm-16gb-8L",
+        step_out=mech_dir / f"{proj_name}.step",
+        glb_out=mech_dir / f"{proj_name}.glb",
+        name=proj_name,
         theme="black",
         heatsink=False,
         bracket=False,
     )
 
     # Export interactive standalone 3D WebGL PBR HTML viewer
-    html_out = REPO_ROOT / "build" / "ddr5-udimm-16gb-8L-3d.html"
+    html_out = REPO_ROOT / "build" / f"{proj_name}-3d.html"
     if html_out.exists():
         html_out.unlink()
     pcb_live.export(html_out, pcb_live.SPOOL, design=out_dir / "design.json", theme="black")
@@ -831,7 +836,7 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", type=Path, default=REPO_ROOT / "build" / "ddr5-udimm-16gb-8L")
+    ap.add_argument("--out", type=Path, default=REPO_ROOT / "build" / "ddr5-udimm-16gb-10L")
     ap.add_argument("--prov", type=Path, default=REPO_ROOT / "build" / "provisional-ddr5-udimm")
     args = ap.parse_args()
     res = build_and_verify(args.out, args.prov)

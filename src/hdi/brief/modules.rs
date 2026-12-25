@@ -195,9 +195,9 @@ fn parameters(v: &Value) -> V {
 }
 
 fn check_size(size: [u64; 2], layers: usize) -> Res<()> {
-    if !matches!(layers, 2 | 4 | 6 | 8) || !size.iter().all(|x| (12000..=200000).contains(x)) {
+    if !matches!(layers, 2 | 4 | 6 | 8 | 10) || !size.iter().all(|x| (12000..=200000).contains(x)) {
         return Err(format!(
-            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2, 4, 6 or 8 layers and 12000..200000 um per side"
+            "E_MODULE_BOARD layers={layers} size_um={size:?} expected 2, 4, 6, 8 or 10 layers and 12000..200000 um per side"
         ));
     }
     Ok(())
@@ -451,6 +451,11 @@ fn select_material(spec: &Value) -> V {
             None => assembly::stock::eight_layer()?,
             Some(_) => return Err("E_PROJECT unknown 8-layer laminate entry (supported: 8160)".into()),
         }
+    } else if spec["layers"] == 10 {
+        match entry {
+            Some(10127) | None => assembly::stock::ten_layer_1270()?,
+            Some(_) => return Err("E_PROJECT unknown 10-layer laminate entry (supported: 10127)".into()),
+        }
     } else if let Some(layers) = spec.get("copper_um")
         && *layers != json!([35, 35, 35, 35])
     {
@@ -485,8 +490,12 @@ fn process_rules(spec: &Value, material: &Value) -> V {
     } else {
         [150, 150]
     };
+    let min_finished_um = material["drill_design"]["through_um"][1]
+        .as_i64()
+        .map(|v| (v as i32).min(250))
+        .unwrap_or(250);
     Ok(
-        json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":250,"copper":material["laminate"]["copper_um"]}),
+        json!({"size":spec["size_um"],"line":line,"gap":gap,"min_finished_um":min_finished_um,"copper":material["laminate"]["copper_um"]}),
     )
 }
 
@@ -499,8 +508,9 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
                     || (spec["layers"] == 4
                         && (spec["plane_policy"] == "bypass"
                             || spec.get("laminate_entry") == Some(&json!(4160))))
-                    || (spec["layers"] == 8 && spec.get("laminate_entry") == Some(&json!(8160))),
-                "copper schedule requires two faces, four-layer plane selection or laminate_entry 4160, or eight-layer laminate_entry 8160",
+                    || (spec["layers"] == 8 && spec.get("laminate_entry") == Some(&json!(8160)))
+                    || (spec["layers"] == 10 && spec.get("laminate_entry") == Some(&json!(10127))),
+                "copper schedule requires two faces, four-layer plane selection or laminate_entry 4160, eight-layer laminate_entry 8160, or ten-layer laminate_entry 10127",
             )?;
             spec["material"] = material(spec)?;
         }
