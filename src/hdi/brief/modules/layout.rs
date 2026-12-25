@@ -234,7 +234,7 @@ fn read_layout(v: &Value) -> Res<Layout> {
                 .rail_widths_um
                 .iter()
                 .all(|(net, &w)| ident(net) && (150..=3000).contains(&w) && w % 2 == 0)
-            && layout.zones.len() <= 32
+            && layout.zones.len() <= 64
             && layout.zones.iter().all(|z| {
                 !z.parts.is_empty()
                     && z.parts.len() <= 128

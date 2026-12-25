@@ -253,6 +253,101 @@ class Export3DTests(unittest.TestCase):
             self.assertGreater(span_x_m, 0.095)
             self.assertLess(span_x_m, 0.105)
 
+    def test_right_angle_tact_btn_horizontal_axes_and_vertical_compat(self):
+        parts = [
+            {
+                "id": "SW_MX", "mpn": "PWR-BTN-TACT-SW", "at": [10000, 10000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_RA_SMD", "body": [4400, 3400], "height": 2600,
+                    "source": {"actuation_axis": "-x"},
+                    "lands": {"p": {"size": [900, 900]}},
+                    "sites": [["1", "A", "passive", [1400, -1150], "p"], ["2", "B", "passive", [1400, 1150], "p"]],
+                },
+            },
+            {
+                "id": "SW_PX", "mpn": "PWR-BTN-TACT-SW", "at": [20000, 10000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_RA_SMD", "body": [4400, 3400], "height": 2600,
+                    "source": {"actuation_axis": "+x"},
+                    "lands": {"p": {"size": [900, 900]}},
+                    "sites": [["1", "A", "passive", [-1400, -1150], "p"], ["2", "B", "passive", [-1400, 1150], "p"]],
+                },
+            },
+            {
+                "id": "SW_MY", "mpn": "PWR-BTN-TACT-SW", "at": [30000, 10000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_SIDE_SMD", "body": [3400, 4400], "height": 2600,
+                    "source": {"actuation_axis": "-y"},
+                    "lands": {"p": {"size": [900, 900]}},
+                    "sites": [["1", "A", "passive", [-1150, 1400], "p"], ["2", "B", "passive", [1150, 1400], "p"]],
+                },
+            },
+            {
+                "id": "SW_PY", "mpn": "PWR-BTN-TACT-SW", "at": [40000, 10000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_SIDE_SMD", "body": [3400, 4400], "height": 2600,
+                    "source": {"actuation_axis": "+y"},
+                    "lands": {"p": {"size": [900, 900]}},
+                    "sites": [["1", "A", "passive", [-1150, -1400], "p"], ["2", "B", "passive", [1150, -1400], "p"]],
+                },
+            },
+            {
+                "id": "SW_FALLBACK_RA", "mpn": "SW-RA", "at": [10000, 20000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_RA_SMD", "body": [4400, 3400], "height": 2600,
+                    "source": {},
+                    "lands": {"p": {"size": [900, 900]}},
+                    "sites": [["1", "A", "passive", [1400, -1150], "p"], ["2", "B", "passive", [1400, 1150], "p"]],
+                },
+            },
+            {
+                "id": "SW_VERT", "mpn": "PTS645", "at": [20000, 20000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "TACT_BTN_SMD", "body": [4400, 3200], "height": 2600,
+                    "source": {"actuation_axis": "+z"},
+                    "lands": {"p": {"size": [900, 1200]}},
+                    "sites": [["1", "A", "passive", [-1800, 0], "p"], ["2", "B", "passive", [1800, 0], "p"]],
+                },
+            },
+        ]
+        design = {
+            "laminate": {"nominal_board_um": 1600, "entry": 8160},
+            "board": {
+                "size": [50000, 30000],
+                "line": 120,
+                "gap": 120,
+                "copper": [35, 35],
+                "dielectric": [1530],
+                "npth": [],
+                "parts": parts,
+            },
+            "routes": [],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dp = root / "design.json"
+            dp.write_text(json.dumps(design), encoding="utf-8")
+            sp = root / "tact.step"
+            gp = root / "tact.glb"
+            summary = export_3d.export_mechanical(
+                dp, step_out=sp, glb_out=gp, name="tact_axes", heatsink=False, bracket=False
+            )
+            self.assertTrue(summary["envelope_check"]["ok"], summary["envelope_check"])
+            self.assertEqual(summary["envelope_check"]["max_overhang_mm"], 0.0)
+            step_text = sp.read_text(encoding="ascii")
+            info = _verify_step_integrity(step_text)
+            # Only SW_VERT (4 corner bosses + 1 top cylindrical cap = 5 cylinders); zero on RA switches
+            self.assertEqual(info["cylinders"], 5)
+            for pid in ("SW_MX", "SW_PX", "SW_MY", "SW_PY", "SW_FALLBACK_RA"):
+                for sub in ("HOUSING", "SHIELD_TOP", "SHIELD_L", "SHIELD_R", "CAP_SIDE"):
+                    self.assertIn(f"{pid} (", step_text)
+                    self.assertRegex(step_text, rf"{pid} \([^)]+\)_{sub}")
+                self.assertNotRegex(step_text, rf"{pid} \([^)]+\)_CAP'")
+            self.assertRegex(step_text, r"SW_VERT \([^)]+\)_CAP'")
+            glb_info = _verify_glb_integrity(gp.read_bytes())
+            for pid in ("SW_MX", "SW_PX", "SW_MY", "SW_PY", "SW_FALLBACK_RA", "SW_VERT"):
+                self.assertIn(pid, glb_info["nodes"])
+
 
 if __name__ == "__main__":
     unittest.main()

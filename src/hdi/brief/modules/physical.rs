@@ -214,6 +214,22 @@ fn dimensions(device: &Value, models: &Value, through: &Value) -> Res<Option<[i3
 
 type Link = (String, String, i32, i32);
 
+fn propagate_actuation_axis(parameters: &Value, id: &str, mpn: &str, src: &mut Value) -> Res<()> {
+    let Some(raw) = parameters.get("actuation_axis") else {
+        return Ok(());
+    };
+    let axis = raw
+        .as_str()
+        .filter(|s| matches!(*s, "+z" | "-z" | "+x" | "-x" | "+y" | "-y"))
+        .ok_or_else(|| {
+            format!(
+                "E_MODULE invalid actuation_axis {raw} on {id} ({mpn}): expected one of +z, -z, +x, -x, +y, -y"
+            )
+        })?;
+    src["actuation_axis"] = json!(axis);
+    Ok(())
+}
+
 fn ordinal(ir: &Value, pin: &str) -> Res<String> {
     let (id, label) = pin.split_once('.').ok_or("E_MODULE terminal")?;
     let pins = &ir["bom"][id]["pins"];
@@ -649,12 +665,15 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
         require(power.is_empty(), "power pin without bypass contract")?;
         a.add(&cards.book, id, mpn, pins)?;
-        if d["parameters"]["type"] == "connector" && !card.pth_um.iter().any(|v| v[1] > 0) {
+        {
             let src = &mut a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["source"];
-            src["connector"] = json!(true);
-            if let Some(style) = d["parameters"].get("style").filter(|v| v.is_string()) {
-                src["connector_style"] = style.clone();
+            if d["parameters"]["type"] == "connector" && !card.pth_um.iter().any(|v| v[1] > 0) {
+                src["connector"] = json!(true);
+                if let Some(style) = d["parameters"].get("style").filter(|v| v.is_string()) {
+                    src["connector_style"] = style.clone();
+                }
             }
+            propagate_actuation_axis(&d["parameters"], id, mpn, src)?;
         }
         if let Some(record) = cards.evidence.get(mpn) {
             a.parts.last_mut().ok_or("E_MODULE source part")?["package"]["source"]["component"] =
@@ -2418,5 +2437,70 @@ mod tests {
         i[1]["params"] = json!({});
         i[0]["bind"]["P"] = json!("BIN");
         assert!(compile(i, [40000, 28000], 2, resolve(i).unwrap()).is_err());
+    }
+
+    #[test]
+    fn actuation_axis_propagates_valid_axes_into_design_package_source() {
+        let raw = include_str!("../../../../examples/composition/cascade.json");
+        let good = spec(raw);
+        let (mut a, links) = assemble(&good).unwrap();
+        let part_src = &mut a.parts[0]["package"]["source"];
+        propagate_actuation_axis(&json!({}), "SW_NONE", "DEMO", part_src).unwrap();
+        assert!(part_src.get("actuation_axis").is_none());
+        for axis in ["+z", "-z", "+x", "-x", "+y", "-y"] {
+            propagate_actuation_axis(
+                &json!({"actuation_axis": axis}),
+                "SW_TEST",
+                "DEMO",
+                part_src,
+            )
+            .unwrap();
+            assert_eq!(part_src["actuation_axis"], json!(axis));
+        }
+        propagate_actuation_axis(
+            &json!({"actuation_axis": "-x"}),
+            "SW_PWR",
+            "PWR-BTN-TACT-SW",
+            part_src,
+        )
+        .unwrap();
+        let design = carrier::compose::source(&plan(&good, &a, &links).unwrap()).unwrap();
+        let exported = json!(design);
+        let part_id = a.parts[0]["id"].as_str().unwrap();
+        let out_part = exported["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == part_id)
+            .unwrap();
+        assert_eq!(out_part["package"]["source"]["actuation_axis"], json!("-x"));
+    }
+
+    #[test]
+    fn actuation_axis_rejects_invalid_values() {
+        for bad in [
+            json!("diagonal"),
+            json!("+Z"),
+            json!("-X"),
+            json!(""),
+            json!("x"),
+            json!(0),
+            json!(true),
+            json!(null),
+        ] {
+            let mut src = json!({});
+            let err = propagate_actuation_axis(
+                &json!({"actuation_axis": bad}),
+                "SW_BAD",
+                "BAD-SW",
+                &mut src,
+            )
+            .unwrap_err();
+            assert!(
+                err.contains("E_MODULE invalid actuation_axis"),
+                "unexpected error for {bad}: {err}"
+            );
+            assert!(src.get("actuation_axis").is_none());
+        }
     }
 }

@@ -1225,13 +1225,98 @@ def _emit_component(
         return
 
     if cls == "tact_btn":
+        kind_u = str(pkg.get("kind") or "").upper()
+        raw_axis = (pkg.get("source") or {}).get("actuation_axis")
+        if isinstance(raw_axis, str) and raw_axis.lower() in ("+z", "-z", "+x", "-x", "+y", "-y"):
+            axis = raw_axis.lower()
+        elif re.search(r"(?:^|[_-])(?:RA|SIDE)(?:$|[_-])|RIGHT[_-]?ANGLE", kind_u):
+            axis = "-x"
+        else:
+            axis = "+z"
+        white_cap = bool(re.search(r"WHITE|IVORY|WHT", mpn + " " + pid, re.I))
+        cap_mat, cap_rgb = ("Plastic_Ivory", C_IVORY) if white_cap else ("Plastic_Black", C_BLK)
+        if axis in ("-x", "+x", "-y", "+y"):
+            H = max(0.8, ht)
+            if axis in ("-x", "+x"):
+                depth, width = bw, bh
+            else:
+                depth, width = bh, bw
+
+            def _map_st(s: float, t: float) -> tuple[float, float]:
+                if axis == "-x":
+                    return (s, t)
+                if axis == "+x":
+                    return (-s, -t)
+                if axis == "-y":
+                    return (-t, s)
+                return (t, -s)
+
+            def _inv_st(u: float, v: float) -> tuple[float, float]:
+                if axis == "-x":
+                    return (u, v)
+                if axis == "+x":
+                    return (-u, -v)
+                if axis == "-y":
+                    return (v, -u)
+                return (-v, u)
+
+            def box_st(sub: str, mat: str, rgb: tuple[float, float, float], s0, t0, s1, t1, z0, z1):
+                p0 = _map_st(s0, t0)
+                p1 = _map_st(s1, t1)
+                box(sub, mat, rgb, min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]), z0, z1)
+
+            recess = min(0.95, depth * 0.30)
+            rear_trim = min(0.10, depth * 0.05)
+            s_body0 = -depth / 2.0 + recess
+            s_body1 = depth / 2.0 - rear_trim
+            t_body = width * 0.46
+            t_outer = width * 0.50
+            z_body0 = min(0.06, H * 0.08)
+            z_body1 = H * 0.78
+            # 1. Rear molded plastic housing recessed along actuation axis for the side actuator
+            box_st("HOUSING", "Plastic_Black", C_BLK, s_body0, -t_body, s_body1, t_body, z_body0, z_body1)
+            # 2. Stamped stainless steel top cover + folded side bracket flanges (strictly within envelope)
+            box_st("SHIELD_TOP", "Brushed_Steel", C_STEEL, s_body0, -t_outer, s_body1, t_outer, z_body1, H)
+            box_st("SHIELD_L", "Brushed_Steel", C_STEEL, s_body0, -t_outer, s_body1, -t_body, 0.02, z_body1)
+            box_st("SHIELD_R", "Brushed_Steel", C_STEEL, s_body0, t_body, s_body1, t_outer, 0.02, z_body1)
+            # 3. Horizontal side-actuated plunger cap extending flush to the declared actuation face
+            cap_len = min(1.05, depth * 0.35)
+            cap_half_t = min(width * 0.26, 0.85)
+            cap_z0 = max(0.55, H * 0.24)
+            cap_z1 = min(H - 0.45, H * 0.80)
+            if cap_z1 <= cap_z0 + 0.10:
+                cap_z0, cap_z1 = H * 0.20, H * 0.82
+            box_st("CAP_SIDE", cap_mat, cap_rgb, -depth / 2.0, -cap_half_t, -depth / 2.0 + cap_len, cap_half_t, cap_z0, cap_z1)
+            # 4. GLB gull-wing tinned solder leads connecting pad sites into the switch body
+            if glb is not None:
+                half_u, half_v = bw / 2.0, bh / 2.0
+                for s in sites:
+                    u, v = _mm(s[3][0]), _mm(s[3][1])
+                    sc, tc = _inv_st(u, v)
+                    if abs(tc) >= t_body * 0.6:
+                        sa = max(s_body0 + 0.15, min(s_body1 - 0.15, sc))
+                        ta = -t_body if tc < 0.0 else t_body
+                    else:
+                        sa = s_body1 - 0.10 if sc >= s_body0 else s_body0
+                        ta = max(-t_body * 0.8, min(t_body * 0.8, tc))
+                    ua, va = _map_st(sa, ta)
+                    fu0 = max(-half_u, min(u, ua) - 0.20)
+                    fu1 = min(half_u, max(u, ua) + 0.20)
+                    fv0 = max(-half_v, min(v, va) - 0.20)
+                    fv1 = min(half_v, max(v, va) + 0.20)
+                    glb.add_box(pid, "Tin_Silver", xfp, fu0, fv0, fu1, fv1, 0.0, min(0.24, H * 0.20))
+                    ru0 = max(-half_u, ua - 0.18)
+                    ru1 = min(half_u, ua + 0.18)
+                    rv0 = max(-half_v, va - 0.18)
+                    rv1 = min(half_v, va + 0.18)
+                    glb.add_box(pid, "Tin_Silver", xfp, ru0, rv0, ru1, rv1, 0.0, min(0.42, z_body1 * 0.45))
+            return
+
         H = max(2.6, ht)
         cw = min(bw * 0.82, max(bw - 1.2, bw * 0.72))
         ch = min(bh * 0.86, max(bh - 0.8, bh * 0.76))
         z_base = min(H * 0.50, 2.2)
         z_bezel = min(H * 0.66, z_base + 0.62)
-        white_cap = bool(re.search(r"WHITE|IVORY|WHT", mpn + " " + pid, re.I))
-        cap_mat, cap_rgb = ("Plastic_Ivory", C_IVORY) if white_cap else ("Plastic_Black", C_BLK)
         # Dark molded base housing + silver metallic stamped bezel frame + 4 corner bosses + cylindrical actuator
         box("HOUSING", "Plastic_Black", C_BLK, -cw / 2.0, -ch / 2.0, cw / 2.0, ch / 2.0, 0.06, z_base)
         box("BEZEL", "Brushed_Steel", C_STEEL, -cw * 0.49, -ch * 0.49, cw * 0.49, ch * 0.49, z_base, z_bezel)
