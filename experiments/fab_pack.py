@@ -78,7 +78,7 @@ def _is_tht_part(part: dict[str, Any]) -> bool:
     pkg = part.get("package") or {}
     lands = pkg.get("lands") or {}
     for ld in lands.values():
-        if ld.get("drill") or ld.get("hole_um") or ld.get("pth"):
+        if ld.get("pth_um") or ld.get("drill") or ld.get("hole_um") or ld.get("pth"):
             return True
     kind = str(pkg.get("kind") or "").upper()
     return bool(re.search(r"TSW|PHOENIX|JST_XH|HEADER|HDR|PINHEADER", kind))

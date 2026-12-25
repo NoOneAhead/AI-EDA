@@ -303,14 +303,34 @@ class Stage1To3Tests(unittest.TestCase):
                                 "lands": {"p": {"size": [900, 960], "rect": True}},
                             },
                         },
+                        {
+                            "id": "J1",
+                            "mpn": "TSW-104-07-G-S",
+                            "at": [34000, 15000],
+                            "rot": 0,
+                            "bottom": False,
+                            "bind": {"1": "GND"},
+                            "package": {
+                                "kind": "TSW1x4",
+                                "body": [2540, 2540],
+                                "height": 5840,
+                                "parameters": {},
+                                "sites": [["1", "GND", "passive", [0, 0], "1"]],
+                                "lands": {"1": {"size": [1800, 1800], "rect": False, "pth_um": [1060, 1020, 20]}},
+                            },
+                        },
                     ],
                 },
                 "routes": [
                     {
                         "net": "SW",
-                        "lines": [[[15000, 13700], [24200, 15000], 1], [[24200, 15000], [24200, 15600], 1]],
+                        "lines": [
+                            [[15000, 13700], [15000, 11500], 1],
+                            [[15000, 11500], [25800, 11500], 1],
+                            [[25800, 11500], [25800, 15000], 4],
+                        ],
                         "width_um": {"1": 400},
-                        "vias": [{"at": [24200, 15000], "first": 1, "last": 4, "land": 550, "finished": 250}],
+                        "vias": [{"at": [25800, 11500], "first": 1, "last": 4, "land": 550, "finished": 250}],
                     }
                 ],
             }
@@ -323,7 +343,8 @@ class Stage1To3Tests(unittest.TestCase):
 
             # Stage 2.2: Fab release packager
             manifest = fab_pack.build_fab_release(proj)
-            self.assertEqual(manifest["parts_total"], 2)
+            self.assertEqual(manifest["parts_total"], 3)
+            self.assertEqual(manifest["tht_parts"], 1)
             self.assertEqual(manifest["lcsc_mapped_parts"], 2)
             # TPS54302DDCR has 180 deg JLCPCB rotation calibration: (90 + 180) % 360 == 270
             with (proj / "fab_release" / "CPL_SMT.csv").open(encoding="utf-8") as fh:
@@ -340,18 +361,25 @@ class Stage1To3Tests(unittest.TestCase):
             krep = export_kicad.export_kicad_project(proj, name="demo_4l")
             self.assertTrue(krep["ok"])
             self.assertEqual(krep["layers"], 4)
-            self.assertEqual(krep["footprints"], 2)
+            self.assertEqual(krep["footprints"], 3)
             self.assertEqual(krep["npth_holes"], 2)
-            self.assertEqual(krep["segments"], 2)
+            self.assertEqual(krep["segments"], 3)
             self.assertEqual(krep["vias"], 1)
             self.assertEqual(krep["zones"], 3)
             self.assertTrue(krep["schematic_symbols_ok"])
             if krep["atlas_kicad_readback"]["available"]:
                 self.assertTrue(krep["atlas_kicad_readback"]["parity_ok"])
 
-            # Negative counterexample: corrupt a pad net binding in .kicad_pcb -> verifier MUST catch & reject!
+            # Verify PTH list [tool, finished, ...] decoded to real thru_hole pad with drill
             pcb_file = proj / "kicad" / "demo_4l.kicad_pcb"
             raw_pcb = pcb_file.read_text(encoding="utf-8")
+            self.assertIn('thru_hole circle', raw_pcb)
+            self.assertIn('(drill 1.02)', raw_pcb)
+            if krep["kicad_cli"]["status"] == "ran":
+                self.assertEqual(krep["kicad_cli"]["returncode"], 0)
+                self.assertEqual(krep["kicad_cli"]["errors"], 0)
+
+            # Negative counterexample: corrupt a pad net binding in .kicad_pcb -> verifier MUST catch & reject!
             corrupted = raw_pcb.replace('"SW") (pinfunction "SW")', '"FB") (pinfunction "SW")', 1)
             self.assertNotEqual(corrupted, raw_pcb)
             pcb_file.write_text(corrupted, encoding="utf-8")

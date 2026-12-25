@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,33 @@ from pathlib import Path
 from typing import Any
 
 from device_library import parse_sexpr, _atom, _child, _children
+
+
+def find_kicad_cli() -> str | None:
+    """Locate kicad-cli on PATH or standard KiCad install directories."""
+    found = shutil.which("kicad-cli")
+    if found:
+        return found
+    candidates: list[Path] = []
+    if sys.platform == "win32":
+        roots = [
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "KiCad",
+            Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad",
+        ]
+        for r in roots:
+            if r.is_dir():
+                candidates.extend(sorted(r.glob("*/bin/kicad-cli.exe"), reverse=True))
+                direct = r / "bin" / "kicad-cli.exe"
+                if direct.is_file():
+                    candidates.append(direct)
+    elif sys.platform == "darwin":
+        candidates.append(Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"))
+    else:
+        candidates.extend([Path("/usr/bin/kicad-cli"), Path("/usr/local/bin/kicad-cli")])
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return None
 
 
 def _uid(seed: str) -> str:
@@ -50,6 +78,14 @@ def _to_kicad_xy(x_um: float, y_um: float, board_h_um: float) -> tuple[float, fl
 
 
 def _pad_is_pth(land: dict[str, Any]) -> tuple[bool, float]:
+    pth = land.get("pth_um")
+    if isinstance(pth, (list, tuple)) and pth:
+        # AI-EDA encodes PTH as [tool_um, finished_um, ...]
+        dia = float(pth[1]) if len(pth) >= 2 and isinstance(pth[1], (int, float)) and pth[1] > 0 else float(pth[0])
+        if dia > 0:
+            return True, dia / 1000.0
+    elif isinstance(pth, (int, float)) and pth > 0:
+        return True, float(pth) / 1000.0
     for key in ("drill", "hole_um", "drill_um", "finished"):
         val = land.get(key)
         if isinstance(val, (int, float)) and val > 0:
@@ -233,18 +269,18 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
         ox, oy = (float(bo[0]) / 1000.0) * side, -(float(bo[1]) / 1000.0)
         val = str((pkg.get("parameters") or {}).get("value") or mpn)
 
+        txt_just = " (justify mirror)" if bottom else ""
         out.extend(
             [
                 f'  (footprint {_q(f"AIEDA:{pkg_kind}")}',
                 f'    (layer "{flayer}")',
                 f'    (uuid "{_uid(f"fp.{ref}")}")',
                 f"    (at {_f(fx)} {_f(fy)} {rot_deg})",
-                f'    (property "Reference" {_q(ref)} (at {_f(ox)} {_f(oy - hh - 0.8)} 0) (layer "{silk_l}") (uuid "{_uid(f"fp.{ref}.ref")}"))',
-                f'    (property "Value" {_q(val)} (at {_f(ox)} {_f(oy + hh + 0.8)} 0) (layer "{fab_l}") (uuid "{_uid(f"fp.{ref}.val")}"))',
-                f'    (property "MPN" {_q(mpn)} (at 0 0 0) (layer "{fab_l}") (hide yes) (uuid "{_uid(f"fp.{ref}.mpn")}"))',
+                f'    (property "Reference" {_q(ref)} (at {_f(ox)} {_f(oy - hh - 0.7)} 0) (layer "{fab_l}") (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.ref")}"))',
+                f'    (property "Value" {_q(val)} (at {_f(ox)} {_f(oy + hh + 0.7)} 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.val")}"))',
+                f'    (property "MPN" {_q(mpn)} (at 0 0 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.mpn")}"))',
                 f'    (fp_rect (start {_f(ox - hw)} {_f(oy - hh)}) (end {_f(ox + hw)} {_f(oy + hh)}) (stroke (width 0.12) (type solid)) (fill none) (layer "{fab_l}") (uuid "{_uid(f"fp.{ref}.fab")}"))',
                 f'    (fp_rect (start {_f(ox - hw - 0.2)} {_f(oy - hh - 0.2)}) (end {_f(ox + hw + 0.2)} {_f(oy + hh + 0.2)}) (stroke (width 0.05) (type solid)) (fill none) (layer "{crt_l}") (uuid "{_uid(f"fp.{ref}.crt")}"))',
-                f'    (fp_rect (start {_f(ox - hw - 0.1)} {_f(oy - hh - 0.1)}) (end {_f(ox + hw + 0.1)} {_f(oy + hh + 0.1)}) (stroke (width 0.12) (type solid)) (fill none) (layer "{silk_l}") (uuid "{_uid(f"fp.{ref}.silk")}"))',
             ]
         )
 
@@ -329,8 +365,12 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
                 f'(layers "{l1}" "{l2}") (net {nid}) (uuid "{_uid(f"via.{nname}.{vi}")}"))'
             )
 
-    # Full planes & split copper zones
-    edge_clr_mm = float((board.get("rules") or {}).get("copper_edge_um") or 300) / 1000.0
+    # Full planes & split copper zones (refilled dynamically by KiCad with true antipads & thermals)
+    gap_mm = float(board.get("gap", 150)) / 1000.0
+    edge_clr_mm = max(
+        0.30,
+        float((board.get("rules") or {}).get("edge_um") or (board.get("rules") or {}).get("copper_edge_um") or 400) / 1000.0,
+    )
     zone_idx = 0
     for l_str, nname in sorted((board.get("planes") or {}).items(), key=lambda kv: int(kv[0])):
         layer = int(l_str)
@@ -347,11 +387,11 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
             [
                 f'  (zone (net {nid}) (net_name {_q(nname)}) (layer "{lname}") (uuid "{_uid(f"plane.{zone_idx}")}")',
                 '    (hatch edge 0.5)',
-                '    (connect_pads (clearance 0.2))',
-                '    (min_thickness 0.2)',
-                '    (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3))',
+                f'    (connect_pads (clearance {_f(gap_mm)}))',
+                '    (min_thickness 0.15)',
+                '    (filled_areas_thickness no)',
+                '    (fill (thermal_gap 0.2) (thermal_bridge_width 0.25))',
                 f'    (polygon (pts {pts_s}))',
-                f'    (filled_polygon (layer "{lname}") (pts {pts_s}))',
                 "  )",
             ]
         )
@@ -372,11 +412,11 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
             [
                 f'  (zone (net {nid}) (net_name {_q(nname)}) (layer "{lname}") (uuid "{_uid(f"zone.{zone_idx}")}")',
                 '    (hatch edge 0.5)',
-                '    (connect_pads (clearance 0.2))',
-                '    (min_thickness 0.2)',
-                '    (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3))',
+                f'    (connect_pads (clearance {_f(gap_mm)}))',
+                '    (min_thickness 0.15)',
+                '    (filled_areas_thickness no)',
+                '    (fill (thermal_gap 0.2) (thermal_bridge_width 0.25))',
                 f'    (polygon (pts {pts_s}))',
-                f'    (filled_polygon (layer "{lname}") (pts {pts_s}))',
                 "  )",
             ]
         )
@@ -659,16 +699,44 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
         if not atlas_check["parity_ok"]:
             raise ValueError(f"OpenHardwareAtlas KiCad parser parity mismatch: {atlas_check}")
 
-    # 3. Optional real kicad-cli DRC check (honestly report not_installed when absent!)
-    kicad_cli = shutil.which("kicad-cli")
+    # 3. Real kicad-cli DRC check with zone refill (honestly report not_installed when absent!)
+    kicad_cli = find_kicad_cli()
     if kicad_cli:
+        ver_proc = subprocess.run([kicad_cli, "--version"], capture_output=True, text=True)
         drc_out = pcb_path.with_suffix(".drc.json")
         proc = subprocess.run(
-            [kicad_cli, "pcb", "drc", "--format", "json", "--output", str(drc_out), str(pcb_path)],
+            [kicad_cli, "pcb", "drc", "--refill-zones", "--format", "json", "--output", str(drc_out), str(pcb_path)],
             capture_output=True,
             text=True,
         )
-        cli_status: dict[str, Any] = {"status": "ran", "returncode": proc.returncode, "report": str(drc_out)}
+        cli_status: dict[str, Any] = {
+            "status": "ran",
+            "version": ver_proc.stdout.strip() or None,
+            "returncode": proc.returncode,
+            "report": str(drc_out),
+        }
+        if drc_out.is_file():
+            drc_data = json.loads(drc_out.read_text(encoding="utf-8"))
+            viols = drc_data.get("violations") or []
+            unconn = drc_data.get("unconnected_items") or []
+            by_type: dict[str, int] = {}
+            err_count = 0
+            warn_count = 0
+            for v in viols:
+                k = f"{v.get('type')}:{v.get('severity')}"
+                by_type[k] = by_type.get(k, 0) + 1
+                if v.get("severity") == "error":
+                    err_count += 1
+                elif v.get("severity") == "warning":
+                    warn_count += 1
+            cli_status.update(
+                {
+                    "errors": err_count,
+                    "warnings": warn_count,
+                    "unconnected": len(unconn),
+                    "violations_by_type": by_type,
+                }
+            )
     else:
         cli_status = {"status": "not_installed", "note": "kicad-cli not found on host; verified via standalone S-expr + OpenHardwareAtlas KiCad parser"}
 
@@ -710,10 +778,46 @@ def export_kicad_project(project_dir: Path, *, name: str | None = None, out_dir:
 
     pcb_text = build_kicad_pcb(design, name=proj_name)
     sch_text, net_text = build_kicad_sch_and_netlist(design, name=proj_name)
+    board = design["board"]
+    line_mm = round(float(board.get("line", 150)) / 1000.0, 4)
+    gap_mm = round(float(board.get("gap", 150)) / 1000.0, 4)
+    through = board.get("through_um") or [300, 250, 500]
+    via_drill_mm = round(float(through[1] if len(through) >= 2 else 250) / 1000.0, 4)
+    via_dia_mm = round(float(through[2] if len(through) >= 3 else 500) / 1000.0, 4)
+    min_fin_mm = round(float(board.get("min_finished_um", 250)) / 1000.0, 4)
+    edge_clr_mm = round(
+        max(0.25, float((board.get("rules") or {}).get("edge_um") or (board.get("rules") or {}).get("copper_edge_um") or 400) / 1000.0),
+        4,
+    )
     pro_text = json.dumps(
         {
             "meta": {"filename": f"{proj_name}.kicad_pro", "version": 1},
-            "board": {"design_settings": {"rules": {"min_track_width": design["board"].get("line", 150) / 1000.0}}},
+            "board": {
+                "design_settings": {
+                    "rules": {
+                        "min_clearance": gap_mm,
+                        "min_track_width": line_mm,
+                        "min_via_diameter": min(via_dia_mm, 0.5),
+                        "min_via_annular_width": 0.05,
+                        "min_through_hole_diameter": min(min_fin_mm, via_drill_mm),
+                        "min_hole_clearance": gap_mm,
+                        "min_copper_edge_clearance": min(edge_clr_mm, 0.3),
+                        "solder_mask_clearance": 0.05,
+                        "solder_mask_min_width": 0.08,
+                    }
+                }
+            },
+            "net_settings": {
+                "classes": [
+                    {
+                        "name": "Default",
+                        "clearance": gap_mm,
+                        "track_width": line_mm,
+                        "via_diameter": via_dia_mm,
+                        "via_drill": via_drill_mm,
+                    }
+                ]
+            },
             "sheets": [[_uid(f"sch.{proj_name}"), "Root"]],
         },
         indent=2,
