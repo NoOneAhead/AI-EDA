@@ -523,13 +523,15 @@ impl Board {
             "invalid ground fill width",
         )?;
         require(
-            c.power.is_none() == c.width_um.is_empty()
+            (c.power.is_none() == c.width_um.is_empty()
+                || (!d.diff_pairs.is_empty() && c.power.is_none()))
                 && c.power.as_ref().is_none_or(Value::is_object)
                 && c.width_um.iter().all(|(k, &n)| {
                     self.nets.contains_key(k)
                         && between(n)
                         && (d.line..=6000).contains(&n)
                         && !d.coupled.iter().any(|pair| pair.nets.contains(k))
+                        && !d.diff_pairs.iter().any(|pair| pair.nets.contains(k))
                 }),
             "power declaration, width or pair conflict",
         )?;

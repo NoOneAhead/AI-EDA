@@ -1329,8 +1329,7 @@ impl<'a> World<'a> {
                     && (b.d.line..=600).contains(&width);
                 ground
                     || power_pour
-                    || (b.d.rules.power.is_some()
-                        && b.d.rules.width_um.contains_key(k)
+                    || (b.d.rules.width_um.contains_key(k)
                         && between(width)
                         && (b.d.line..=b.width(k).max(ceiling)).contains(&width))
             }),

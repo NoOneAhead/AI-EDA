@@ -876,5 +876,71 @@ mod tests {
             "meandered copper must remain 100% DRC-clean"
         );
     }
+
+    #[test]
+    fn diff_pairs_coexist_with_rail_widths_um() {
+        let req = json!({
+            "op": "hardware_project",
+            "brief": {
+                "op": "hardware_brief",
+                "stage": "review",
+                "layers": 8,
+                "size_mm": [42, 30],
+                "laminate_entry": 8160,
+                "instances": [
+                    {"id": "j1", "mpn": "TSW-104-07-G-S", "bind": {"1": "V5V0", "2": "GND", "3": "DP_P", "4": "DP_N"}, "roles": {"1": "source(5V)", "2": "ground"}},
+                    {"id": "j2", "mpn": "TSW-104-07-G-S", "bind": {"1": "V5V0", "2": "GND", "3": "DP_P", "4": "DP_N"}}
+                ],
+                "layout": {
+                    "zones": [
+                        {"rect_mm": [2.0, 6.0, 12.0, 24.0], "parts": ["j1"], "rotations": [90]},
+                        {"rect_mm": [30.0, 6.0, 40.0, 24.0], "parts": ["j2"], "rotations": [270]}
+                    ],
+                    "planes": {"2": "GND", "7": "GND"},
+                    "rail_widths_um": {"V5V0": 360},
+                    "diff_pairs": [
+                        {"nets": ["DP_P", "DP_N"], "target_ohm": 85.0, "width_um": 140, "gap_um": 120, "max_skew_um": 400}
+                    ]
+                }
+            },
+            "common": {
+                "ambient_c": [0, 45],
+                "outline": "rect",
+                "solder_mask": "both",
+                "finish": "ENIG",
+                "max_temperature_rise_c": 30,
+                "minimum_trace_gap_mm": [0.10, 0.10],
+                "min_finished_via_mm": 0.25,
+                "dc_path_drop_fraction_max": 0.05,
+                "interface": "diff-rail-coexist",
+                "manufacture": "8L-1.6mm",
+                "budget": {"time_s": 60, "rss_mib": 1024, "logical_cpus": 4, "manual_edits": 0}
+            },
+            "detail": true
+        });
+        let out = std::env::temp_dir().join(format!(
+            "aieda-diff-rail-coexist-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&out);
+        let ans = crate::hdi::query(&req, Some(&out)).unwrap();
+        assert_eq!(ans["ok"], true, "{ans}");
+        assert_eq!(ans["diff_pairs"]["count"], 1, "{ans}");
+        assert_eq!(ans["diff_pairs"]["all_impedance_ok"], true, "{ans}");
+        assert_eq!(ans["diff_pairs"]["all_skew_ok"], true, "{ans}");
+
+        let design: Value =
+            serde_json::from_str(&std::fs::read_to_string(out.join("design.json")).unwrap())
+                .unwrap();
+        assert_eq!(design["board"]["rules"]["width_um"]["V5V0"], 360);
+        assert!(
+            design["board"]["rules"]["power"].is_null(),
+            "legacy power solver must not hijack diff_pairs boards"
+        );
+        let routes: Vec<Run> = parse(&design["routes"]).unwrap();
+        let v5 = routes.iter().find(|r| r.net == "V5V0").expect("V5V0 routed");
+        assert!(!v5.lines.is_empty(), "V5V0 should have copper trace segments");
+        let _ = std::fs::remove_dir_all(&out);
+    }
 }
 

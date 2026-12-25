@@ -934,6 +934,7 @@ def _emit_component(
     board_thick_mm: float,
     heatsink: bool,
     bracket: bool,
+    bounds_out: list[float] | None = None,
 ) -> None:
     cls = _classify_part(part)
     pid = str(part["id"])
@@ -948,8 +949,24 @@ def _emit_component(
     sites = pkg.get("sites") or []
     lands = pkg.get("lands") or {}
 
+    def _track_xy(fn, u0: float, v0: float, u1: float, v1: float) -> None:
+        if bounds_out is None:
+            return
+        for u in (u0, u1):
+            for v in (v0, v1):
+                wx, wy, _ = fn(u, v, 0.0)
+                if wx < bounds_out[0]:
+                    bounds_out[0] = wx
+                if wy < bounds_out[1]:
+                    bounds_out[1] = wy
+                if wx > bounds_out[2]:
+                    bounds_out[2] = wx
+                if wy > bounds_out[3]:
+                    bounds_out[3] = wy
+
     def box(sub: str, mat: str, rgb: tuple[float, float, float], u0, v0, u1, v1, z0, z1, use_pin_xf=False):
         fn = xfp if use_pin_xf else xf
+        _track_xy(fn, u0, v0, u1, v1)
         if step is not None:
             step.add_box(f"{label}_{sub}" if sub else label, fn, u0, v0, u1, v1, z0, z1, rgb)
         if glb is not None:
@@ -957,6 +974,7 @@ def _emit_component(
 
     def cyl(sub: str, mat: str, rgb: tuple[float, float, float], cu, cv, z0, z1, r, use_pin_xf=False):
         fn = xfp if use_pin_xf else xf
+        _track_xy(fn, cu - r, cv - r, cu + r, cv + r)
         if step is not None:
             step.add_cylinder(f"{label}_{sub}" if sub else label, fn, cu, cv, z0, z1, r, rgb)
         if glb is not None:
@@ -988,6 +1006,7 @@ def _emit_component(
                 glb.add_box(pid, "ENIG_Gold", xfp, u - pw / 2, v - ph / 2, u + pw / 2, v + ph / 2, 0.0, 0.08)
         if step is not None:
             step.add_box(f"{label}_FINGERS", xf, -bw / 2, -bh / 2, bw / 2, bh / 2, 0.0, 0.08, C_GOLD)
+        _track_xy(xf, -bw / 2, -bh / 2, bw / 2, bh / 2)
         return
 
     if cls == "bga":
@@ -1531,8 +1550,57 @@ def export_mechanical(
         _emit_glb_copper(glb, design, thick_mm)
 
     parts = board.get("parts") or []
+    envelope_tol_mm = 0.15
+    envelope_violations: list[dict] = []
+    max_overhang_mm = 0.0
     for part in parts:
-        _emit_component(step, glb, part, thick_mm, heatsink=heatsink, bracket=bracket)
+        emitted_xy = [float("inf"), float("inf"), float("-inf"), float("-inf")]
+        _emit_component(
+            step,
+            glb,
+            part,
+            thick_mm,
+            heatsink=heatsink,
+            bracket=bracket,
+            bounds_out=emitted_xy,
+        )
+        if emitted_xy[0] <= emitted_xy[2] and emitted_xy[1] <= emitted_xy[3]:
+            pkg = part.get("package") or {}
+            bw = _mm((pkg.get("body") or [1200, 900])[0])
+            bh = _mm((pkg.get("body") or [1200, 900])[1])
+            xf, _, _, _ = _part_transform(part, thick_mm)
+            decl_pts = [
+                xf(u, v, 0.0)
+                for u in (-bw / 2.0, bw / 2.0)
+                for v in (-bh / 2.0, bh / 2.0)
+            ]
+            dx0 = min(p[0] for p in decl_pts)
+            dy0 = min(p[1] for p in decl_pts)
+            dx1 = max(p[0] for p in decl_pts)
+            dy1 = max(p[1] for p in decl_pts)
+            # Intentional West-edge PCIe bracket overhang when bracket=True is excluded
+            cls = _classify_part(part)
+            allow_west_overhang = (
+                bracket and cls in ("rj45", "usbc") and int(part.get("rot", 0)) == 270
+            )
+            over_xmin = 0.0 if allow_west_overhang else max(0.0, dx0 - emitted_xy[0])
+            over_xmax = max(0.0, emitted_xy[2] - dx1)
+            over_ymin = max(0.0, dy0 - emitted_xy[1])
+            over_ymax = max(0.0, emitted_xy[3] - dy1)
+            over = max(over_xmin, over_xmax, over_ymin, over_ymax)
+            if over > max_overhang_mm:
+                max_overhang_mm = over
+            if over > envelope_tol_mm:
+                envelope_violations.append(
+                    {
+                        "id": str(part["id"]),
+                        "mpn": str(part.get("mpn") or ""),
+                        "class": cls,
+                        "overhang_mm": round(over, 4),
+                        "declared_xy_mm": [round(dx0, 3), round(dy0, 3), round(dx1, 3), round(dy1, 3)],
+                        "emitted_xy_mm": [round(v, 3) for v in emitted_xy],
+                    }
+                )
 
     if bracket:
         _emit_pcie_bracket(step, glb, board, thick_mm)
@@ -1547,6 +1615,13 @@ def export_mechanical(
         "parts_exported": len(parts),
         "heatsink": heatsink,
         "bracket": bracket,
+        "envelope_check": {
+            "ok": len(envelope_violations) == 0,
+            "tolerance_mm": envelope_tol_mm,
+            "max_overhang_mm": round(max_overhang_mm, 4),
+            "violation_count": len(envelope_violations),
+            "violations": envelope_violations,
+        },
         "qualified": False,
         "measured": False,
         "scope": "Procedural 3D mechanical solids derived from AI-EDA package geometry; for enclosure screening & visualization only",

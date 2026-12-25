@@ -649,7 +649,12 @@ pub(in crate::hdi) fn constrain(spec: &Value, plan: &mut Value) -> Res<()> {
             plan["board"]["rules"]["width_um"][net] = json!(w);
             paths.push(json!({"net": net, "terminals": terms, "vias": 1}));
         }
-        plan["board"]["rules"]["power"] = json!({"paths": paths, "neck_max_um": 1200});
+        // Only activate the dedicated legacy power-path solver when no differential pairs
+        // are declared; when diff_pairs are present, carrier::fanout natively routes each
+        // rail at `rules.width_um[net]` while preserving coupled diff-pair routing & audit.
+        if layout.diff_pairs.is_empty() {
+            plan["board"]["rules"]["power"] = json!({"paths": paths, "neck_max_um": 1200});
+        }
     }
     if !layout.power_zones.is_empty() {
         let layers = d.copper.len();

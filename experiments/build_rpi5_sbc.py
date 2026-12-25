@@ -1112,6 +1112,10 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
         heatsink=False,
         bracket=False,
     )
+    if not mech["envelope_check"]["ok"]:
+        raise RuntimeError(
+            f"3D STEP envelope fidelity check failed: {mech['envelope_check']['violations']}"
+        )
 
     # Export interactive standalone 3D WebGL PBR HTML viewer
     html_out = REPO_ROOT / "build" / f"{proj_name}-3d.html"
@@ -1169,6 +1173,7 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
             "step_solids": mech["step"]["solids"],
             "glb_bytes": mech["glb"]["bytes"],
             "glb_triangles": mech["glb"]["triangles"],
+            "envelope_check": mech["envelope_check"],
         },
         "html_3d_viewer": str(html_out),
     }
