@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "DP83848IVV",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "LQFP48",
+  "geometry": "lqfp(48,0.5mm,8.4mm,1.422mm,0.22mm)",
+  "body_um": [
+    9822,
+    9822
+  ],
+  "height_um": 1600,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TX_CLK",
+      "role": "io"
+    },
+    {
+      "number": 2,
+      "name": "TX_EN",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "TXD_0",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "TXD_1",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "TXD_2",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "TXD_3",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "PWR_DOWN",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "NC8",
+      "role": "nc"
+    },
+    {
+      "number": 9,
+      "name": "NC9",
+      "role": "nc"
+    },
+    {
+      "number": 10,
+      "name": "NC10",
+      "role": "nc"
+    },
+    {
+      "number": 11,
+      "name": "NC11",
+      "role": "nc"
+    },
+    {
+      "number": 12,
+      "name": "NC12",
+      "role": "nc"
+    },
+    {
+      "number": 13,
+      "name": "RD_M",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "RD_P",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "AGND15",
+      "role": "ground_in"
+    },
+    {
+      "number": 16,
+      "name": "TD_M",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "TD_P",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "PFBIN1",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "AGND19",
+      "role": "ground_in"
+    },
+    {
+      "number": 20,
+      "name": "NC20",
+      "role": "nc"
+    },
+    {
+      "number": 21,
+      "name": "NC21",
+      "role": "nc"
+    },
+    {
+      "number": 22,
+      "name": "AVDD33",
+      "role": "power_in"
+    },
+    {
+      "number": 23,
+      "name": "PFBOUT",
+      "role": "io"
+    },
+    {
+      "number": 24,
+      "name": "RBIAS",
+      "role": "passive"
+    },
+    {
+      "number": 25,
+      "name": "CLK25_OUT",
+      "role": "io"
+    },
+    {
+      "number": 26,
+      "name": "AN_EN",
+      "role": "io"
+    },
+    {
+      "number": 27,
+      "name": "LED_ACT",
+      "role": "output"
+    },
+    {
+      "number": 28,
+      "name": "LED_LINK",
+      "role": "output"
+    },
+    {
+      "number": 29,
+      "name": "RESET_N",
+      "role": "input"
+    },
+    {
+      "number": 30,
+      "name": "MDIO",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "MDC",
+      "role": "input"
+    },
+    {
+      "number": 32,
+      "name": "IOVDD33",
+      "role": "power_in"
+    },
+    {
+      "number": 33,
+      "name": "IOGND33",
+      "role": "ground_in"
+    },
+    {
+      "number": 34,
+      "name": "X1",
+      "role": "input"
+    },
+    {
+      "number": 35,
+      "name": "X2",
+      "role": "io"
+    },
+    {
+      "number": 36,
+      "name": "DGND36",
+      "role": "ground_in"
+    },
+    {
+      "number": 37,
+      "name": "PFBIN2",
+      "role": "io"
+    },
+    {
+      "number": 38,
+      "name": "RX_CLK",
+      "role": "io"
+    },
+    {
+      "number": 39,
+      "name": "RX_DV",
+      "role": "io"
+    },
+    {
+      "number": 40,
+      "name": "CRS_DV",
+      "role": "output"
+    },
+    {
+      "number": 41,
+      "name": "RX_ER",
+      "role": "io"
+    },
+    {
+      "number": 42,
+      "name": "COL",
+      "role": "io"
+    },
+    {
+      "number": 43,
+      "name": "RXD_0",
+      "role": "output"
+    },
+    {
+      "number": 44,
+      "name": "RXD_1",
+      "role": "output"
+    },
+    {
+      "number": 45,
+      "name": "RXD_2",
+      "role": "io"
+    },
+    {
+      "number": 46,
+      "name": "RXD_3",
+      "role": "io"
+    },
+    {
+      "number": 47,
+      "name": "NC47",
+      "role": "nc"
+    },
+    {
+      "number": 48,
+      "name": "IOVDD33_2",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "AVDD33",
+        "return": "AGND15",
+        "value": "100nF",
+        "center_um": 10000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "IOVDD33",
+        "return": "IOGND33",
+        "value": "100nF",
+        "center_um": 10000,
+        "trace_um": 18000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/dp83848i.pdf SNLS266E",
+    "openhardwareatlas://board/185893d2bdd784bd2afd8fae (DanielMartensson/STM32-Ethernet-Camera, DP83848I)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/dp83848i.pdf",
+    "package_source": "IPC-7351B-Density-B TI PHP0048D LQFP-48 7x7mm 0.5mm pitch (SNLS266E)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 48,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "interface": "RMII_100M"
+  }
+}

@@ -228,16 +228,16 @@ fn coupled_fraction(a: &Run, b: &Run, pitch_um: i32) -> f64 {
     (coupled / total).clamp(0.0, 1.0)
 }
 
-/// Pick preferred meander direction (+1 or -1) away from the partner net so
-/// serpentine bumps expand into open space instead of crowding the sibling trace.
+/// Pick preferred meander direction (+1 or -1) along `perp` away from the partner
+/// net so serpentine bumps expand into open space instead of crowding the sibling trace.
 fn preferred_side(
-    horiz: bool,
+    perp: (i32, i32),
     mid: Pt,
     layer: usize,
     partner: &Run,
 ) -> [i32; 2] {
     let mut best_d = f64::INFINITY;
-    let mut partner_sign = 0i32;
+    let mut partner_sign = 0i64;
     for &(pa, pz, pl) in &partner.lines {
         if pl != layer {
             continue;
@@ -246,11 +246,8 @@ fn preferred_side(
         if d < best_d {
             best_d = d;
             let pc = Pt((pa.0 + pz.0) / 2, (pa.1 + pz.1) / 2);
-            partner_sign = if horiz {
-                (pc.1 - mid.1).signum()
-            } else {
-                (pc.0 - mid.0).signum()
-            };
+            partner_sign = i64::from(pc.0 - mid.0) * i64::from(perp.0)
+                + i64::from(pc.1 - mid.1) * i64::from(perp.1);
         }
     }
     if partner_sign > 0 {
@@ -260,8 +257,8 @@ fn preferred_side(
     }
 }
 
-/// Add DRC-checked orthogonal U-shaped serpentine meanders onto straight H/V
-/// segments of `short_idx` until `deficit_um <= stop_um`.
+/// Add DRC-checked octilinear (H/V and 45-degree diagonal) U-shaped serpentine
+/// meanders onto straight segments of `short_idx` until `deficit_um <= stop_um`.
 fn add_meanders(
     b: &Board,
     runs: &mut [Run],
@@ -288,57 +285,67 @@ fn add_meanders(
     let snap = |v: i32| ((v + grid - 1) / grid) * grid;
     let pitch = snap((width_um + gap_um.max(width_um)).max(300)).max(300);
     let self_gap = b.spacing(&net_name).max(gap_um).max(width_um);
-    let end_margin = snap(400).max(400);
-    let min_amp = snap(200).max(200);
-    let max_amp_cap = snap(1400).max(600);
+    let end_margin_hv = snap(300).max(300);
+    let min_amp_hv = snap(200).max(200);
+    let max_amp_hv = snap(1800).max(600);
+    let sqrt2 = std::f64::consts::SQRT_2;
+    let pitch_diag = snap((f64::from(pitch) / sqrt2).ceil() as i32).max(grid);
+    let end_margin_diag = snap((f64::from(end_margin_hv) / sqrt2).ceil() as i32).max(200);
+    let min_amp_diag = snap((f64::from(min_amp_hv) / sqrt2).ceil() as i32).max(200);
+    let max_amp_diag = snap((f64::from(max_amp_hv) / sqrt2).ceil() as i32).max(400);
 
-    let mut seg_order: Vec<(usize, i32)> = runs[short_idx]
+    // Prefer clean orthogonal (H/V) segments first, then 45-degree diagonal segments
+    // when orthogonal segments alone cannot close the skew deficit.
+    let mut seg_order: Vec<(usize, bool, i32)> = runs[short_idx]
         .lines
         .iter()
         .enumerate()
         .filter_map(|(i, &(a, z, _))| {
-            let horiz = a.1 == z.1;
-            let vert = a.0 == z.0;
-            if !horiz && !vert {
-                return None;
-            }
-            let len = if horiz {
-                (z.0 - a.0).abs()
+            let dx = z.0 - a.0;
+            let dy = z.1 - a.1;
+            let horiz = dy == 0 && dx != 0;
+            let vert = dx == 0 && dy != 0;
+            let diag = dx != 0 && dx.abs() == dy.abs();
+            if horiz || vert {
+                let len = dx.abs().max(dy.abs());
+                (len >= 2 * end_margin_hv + pitch).then_some((i, false, len))
+            } else if diag {
+                let len = dx.abs();
+                (len >= 2 * end_margin_diag + pitch_diag).then_some((i, true, len))
             } else {
-                (z.1 - a.1).abs()
-            };
-            (len >= 2 * end_margin + pitch).then_some((i, len))
+                None
+            }
         })
         .collect();
-    seg_order.sort_by_key(|&(_, len)| std::cmp::Reverse(len));
+    seg_order.sort_by_key(|&(_, is_diag, len)| (is_diag, std::cmp::Reverse(len)));
 
     let mut total_bumps = 0usize;
     let mut replacements: Map<usize, Vec<(Pt, Pt, usize)>> = Map::new();
 
-    for (seg_idx, seg_len_i) in seg_order {
+    for (seg_idx, is_diag, seg_len_i) in seg_order {
         if deficit_um <= stop_um {
             break;
         }
         let (a, z, layer) = runs[short_idx].lines[seg_idx];
-        let horiz = a.1 == z.1;
-        let step_sign = if horiz {
-            (z.0 - a.0).signum()
+        let step_vec = ((z.0 - a.0).signum(), (z.1 - a.1).signum());
+        let perp_vec = if is_diag {
+            (-step_vec.1, step_vec.0)
+        } else if step_vec.1 == 0 {
+            (0, 1)
         } else {
-            (z.1 - a.1).signum()
+            (1, 0)
         };
+        let scale = if is_diag { sqrt2 } else { 1.0 };
+        let seg_pitch = if is_diag { pitch_diag } else { pitch };
+        let seg_end_margin = if is_diag { end_margin_diag } else { end_margin_hv };
+        let seg_min_amp = if is_diag { min_amp_diag } else { min_amp_hv };
+        let seg_max_amp = if is_diag { max_amp_diag } else { max_amp_hv };
+
         let point_at = |offset: i32| -> Pt {
-            if horiz {
-                Pt(a.0 + step_sign * offset, a.1)
-            } else {
-                Pt(a.0, a.1 + step_sign * offset)
-            }
+            Pt(a.0 + step_vec.0 * offset, a.1 + step_vec.1 * offset)
         };
         let shift_perp = |pt: Pt, delta: i32| -> Pt {
-            if horiz {
-                Pt(pt.0, pt.1 + delta)
-            } else {
-                Pt(pt.0 + delta, pt.1)
-            }
+            Pt(pt.0 + perp_vec.0 * delta, pt.1 + perp_vec.1 * delta)
         };
 
         // Snapshot all other existing segments of this same net on `layer`
@@ -367,23 +374,24 @@ fn add_meanders(
 
         let mut new_chain: Vec<(Pt, Pt, usize)> = Vec::new();
         let mut prev_pt = a;
-        let mut cursor = end_margin;
+        let mut cursor = seg_end_margin;
         let mut seg_bumps = 0usize;
         let mut local_bump_segs: Vec<(Pt, Pt)> = Vec::new();
 
-        while cursor + pitch <= seg_len_i - end_margin && deficit_um > stop_um {
+        while cursor + seg_pitch <= seg_len_i - seg_end_margin && deficit_um > stop_um {
             let s0 = point_at(cursor);
-            let s1 = point_at(cursor + pitch);
+            let s1 = point_at(cursor + seg_pitch);
             let mid = Pt((s0.0 + s1.0) / 2, (s0.1 + s1.1) / 2);
-            let sides = preferred_side(horiz, mid, layer, &partner);
-            let desired_amp = ((deficit_um / 2.0).floor() as i32 / grid) * grid;
-            let top_amp = desired_amp.min(max_amp_cap).max(min_amp);
+            let sides = preferred_side(perp_vec, mid, layer, &partner);
+            let desired_amp = ((deficit_um / (2.0 * scale)).floor() as i32 / grid) * grid;
+            let top_amp = desired_amp.min(seg_max_amp).max(seg_min_amp);
 
             let mut placed = None;
             'side_loop: for dir in sides {
                 let mut amp = top_amp;
-                while amp >= min_amp {
-                    if f64::from(2 * amp) > deficit_um + stop_um.max(200.0) && amp > min_amp {
+                while amp >= seg_min_amp {
+                    let gain_um = 2.0 * scale * f64::from(amp);
+                    if gain_um > deficit_um + stop_um.max(200.0) && amp > seg_min_amp {
                         amp -= grid;
                         continue;
                     }
@@ -423,14 +431,14 @@ fn add_meanders(
                         bump_shapes.iter().all(|&bs| !bs.too_close(vs, self_gap))
                     });
                     if clear_own_segs && clear_local && clear_own_vias {
-                        placed = Some((b0, b1, amp));
+                        placed = Some((b0, b1, gain_um));
                         break 'side_loop;
                     }
                     amp -= grid;
                 }
             }
 
-            if let Some((b0, b1, amp)) = placed {
+            if let Some((b0, b1, gain_um)) = placed {
                 if prev_pt != s0 {
                     new_chain.push((prev_pt, s0, layer));
                 }
@@ -441,8 +449,8 @@ fn add_meanders(
                 local_bump_segs.push((b0, b1));
                 local_bump_segs.push((b1, s1));
                 prev_pt = s1;
-                cursor += 2 * pitch;
-                deficit_um -= f64::from(2 * amp);
+                cursor += 2 * seg_pitch;
+                deficit_um -= gain_um;
                 seg_bumps += 1;
                 total_bumps += 1;
             } else {

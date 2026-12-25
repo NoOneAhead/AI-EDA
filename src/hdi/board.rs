@@ -1323,7 +1323,12 @@ impl<'a> World<'a> {
                                     .ground_pour_pitch_um
                                     .is_some_and(|p| width >= p.max(b.d.line))
                     });
+                let power_pour = (b.plane(k).is_some()
+                    || b.d.zones.iter().any(|zn| zn.net == *k))
+                    && width % 2 == 0
+                    && (b.d.line..=600).contains(&width);
                 ground
+                    || power_pour
                     || (b.d.rules.power.is_some()
                         && b.d.rules.width_um.contains_key(k)
                         && between(width)

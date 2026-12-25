@@ -331,7 +331,7 @@ def build_cards() -> list[dict[str, Any]]:
             body_um=ind4018_fp["body_um"],
             height_um=ind4018_fp["height_um"],
             pins=[("A", "passive"), ("B", "passive")],
-            parameters={"value": "4.7uH", "isat_a": 2.0},
+            parameters={"type": "inductor", "value": "4.7uH", "isat_a": 2.0},
             datasheet_url="https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T4R7M",
             package_source=f"{ind4018_fp['standard']} NR4018 4.0x4.0x1.8mm shielded power inductor",
             sources=["https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T4R7M"],
@@ -1993,7 +1993,7 @@ def build_cards() -> list[dict[str, Any]]:
             body_um=ind4018_fp["body_um"],
             height_um=ind4018_fp["height_um"],
             pins=[("A", "passive"), ("B", "passive")],
-            parameters={"value": "2.2uH", "isat_a": 2.7},
+            parameters={"type": "inductor", "value": "2.2uH", "isat_a": 2.7},
             datasheet_url="https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T2R2M",
             package_source=f"{ind4018_fp['standard']} NR4018 4.0x4.0x1.8mm shielded power inductor",
             sources=["https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T2R2M"],
@@ -2010,12 +2010,155 @@ def build_cards() -> list[dict[str, Any]]:
             body_um=ind5040_fp["body_um"],
             height_um=ind5040_fp["height_um"],
             pins=[("A", "passive"), ("B", "passive")],
-            parameters={"value": "10uH", "isat_a": 2.35},
+            parameters={"type": "inductor", "value": "10uH", "isat_a": 2.35},
             datasheet_url="https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR5040T100M",
             package_source=f"{ind5040_fp['standard']} NR5040 5.0x5.0x4.0mm shielded power inductor",
             sources=["https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR5040T100M"],
         )
     )
+
+    # ==================================================================
+    # PART C: SBC / LINUX COMPUTE COTS VERIFIED PACK (+6 PARTS -> 136 TOTAL)
+    # Every part below has full real datasheet pinout + OpenHardwareAtlas evidence.
+    # ==================================================================
+
+    # 1. AP2112K-1.8TRG1 (1.8V/600mA Low-Dropout Regulator, SOT-23-5, Diodes Inc. DS39724)
+    cards.append(
+        _verified_card(
+            mpn="AP2112K-1.8TRG1",
+            manufacturer="Diodes Incorporated",
+            package="SOT23_5",
+            geometry=sot23_5_fp["geometry"],
+            body_um=sot23_5_fp["body_um"],
+            height_um=sot23_5_fp["height_um"],
+            pins=[
+                ("VIN", "power_in"), ("GND", "ground_in"), ("EN", "input"),
+                ("NC", "nc"), ("VOUT", "source(1.8V)"),
+            ],
+            supply_mv=[2500, 6000],
+            bypass=[
+                {"pin": "VIN", "return": "GND", "value": "100nF", "center_um": 7000, "trace_um": 15000},
+                {"pin": "VOUT", "return": "GND", "value": "10uF", "center_um": 7000, "trace_um": 15000},
+            ],
+            parameters={"vout_mv": 1800, "iout_max_ma": 600},
+            datasheet_url="https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+            package_source=f"{sot23_5_fp['standard']} SOT-25 / SOT-23-5 (Diodes DS39724)",
+            sources=[
+                "https://www.diodes.com/assets/Datasheets/AP2112.pdf DS39724",
+                "openhardwareatlas://board/86e542077d171fbeaa056457 (alheir/gatebench, AP2112K)",
+                "openhardwareatlas://board/6efc7549c7fd78267389b9de (Protocentral/protocentral_max30001, AP2112K-1.8)",
+            ],
+        )
+    )
+
+    # 2. RC0603FR-0712K1L (YAGEO 12.1k 1% 0603 Thick-Film Precision Bias Resistor)
+    cards.append(
+        _verified_card(
+            mpn="RC0603FR-0712K1L",
+            manufacturer="YAGEO",
+            package="R0603",
+            geometry=fp0603["geometry"],
+            body_um=fp0603["body_um"],
+            height_um=fp0603["height_um"],
+            pins=[("A", "passive"), ("B", "passive")],
+            parameters={"value": "12.1k"},
+            datasheet_url="https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf",
+            package_source=f"{fp0603['standard']} R0603 passive chip land pattern",
+            sources=["https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf"],
+        )
+    )
+
+    # 3. PCF85063AT (NXP I2C Real-Time Clock / Calendar, SOIC-8)
+    cards.append(
+        _verified_card(
+            mpn="PCF85063AT",
+            manufacturer="NXP",
+            package="SOIC8",
+            geometry=soic8_fp["geometry"],
+            body_um=soic8_fp["body_um"],
+            height_um=soic8_fp["height_um"],
+            pins=[
+                ("OSCI", "passive"), ("OSCO", "passive"), ("INT_N", "output"), ("VSS", "ground_in"),
+                ("SDA", "io"), ("SCL", "input"), ("CLKOUT", "io"), ("VDD", "power_in"),
+            ],
+            supply_mv=[1800, 5500],
+            bypass=[
+                {"pin": "VDD", "return": "VSS", "value": "100nF", "center_um": 8000, "trace_um": 16000},
+            ],
+            parameters={"interface": "I2C_RTC", "i2c_addr_7bit": "0x51"},
+            datasheet_url="https://www.nxp.com/docs/en/data-sheet/PCF85063A.pdf",
+            package_source=f"{soic8_fp['standard']} SOIC-8 150mil (NXP SOT96-1)",
+            sources=[
+                "https://www.nxp.com/docs/en/data-sheet/PCF85063A.pdf",
+                "openhardwareatlas://board/07d80a4ffaf31c1f84270aed (lwolf/srvant-board, PCF85063AT/AAZ)",
+            ],
+        )
+    )
+
+    # 4. DP83848IVV (TI 10/100 Mbps Single-Port RMII/MII Ethernet PHY, LQFP-48)
+    cards.append(
+        _verified_card(
+            mpn="DP83848IVV",
+            manufacturer="Texas Instruments",
+            package="LQFP48",
+            geometry=lqfp48_fp["geometry"],
+            body_um=lqfp48_fp["body_um"],
+            height_um=lqfp48_fp["height_um"],
+            pins=[
+                ("TX_CLK", "io"), ("TX_EN", "input"), ("TXD_0", "input"), ("TXD_1", "input"),
+                ("TXD_2", "io"), ("TXD_3", "io"), ("PWR_DOWN", "io"), ("NC8", "nc"),
+                ("NC9", "nc"), ("NC10", "nc"), ("NC11", "nc"), ("NC12", "nc"),
+                ("RD_M", "io"), ("RD_P", "io"), ("AGND15", "ground_in"), ("TD_M", "io"),
+                ("TD_P", "io"), ("PFBIN1", "io"), ("AGND19", "ground_in"), ("NC20", "nc"),
+                ("NC21", "nc"), ("AVDD33", "power_in"), ("PFBOUT", "io"), ("RBIAS", "passive"),
+                ("CLK25_OUT", "io"), ("AN_EN", "io"), ("LED_ACT", "output"), ("LED_LINK", "output"),
+                ("RESET_N", "input"), ("MDIO", "io"), ("MDC", "input"), ("IOVDD33", "power_in"),
+                ("IOGND33", "ground_in"), ("X1", "input"), ("X2", "io"), ("DGND36", "ground_in"),
+                ("PFBIN2", "io"), ("RX_CLK", "io"), ("RX_DV", "io"), ("CRS_DV", "output"),
+                ("RX_ER", "io"), ("COL", "io"), ("RXD_0", "output"), ("RXD_1", "output"),
+                ("RXD_2", "io"), ("RXD_3", "io"), ("NC47", "nc"), ("IOVDD33_2", "passive"),
+            ],
+            supply_mv=[3000, 3600],
+            bypass=[
+                {"pin": "AVDD33", "return": "AGND15", "value": "100nF", "center_um": 10000, "trace_um": 18000},
+                {"pin": "IOVDD33", "return": "IOGND33", "value": "100nF", "center_um": 10000, "trace_um": 18000},
+            ],
+            parameters={"interface": "RMII_100M"},
+            datasheet_url="https://www.ti.com/lit/ds/symlink/dp83848i.pdf",
+            package_source=f"{lqfp48_fp['standard']} TI PHP0048D LQFP-48 7x7mm 0.5mm pitch (SNLS266E)",
+            sources=[
+                "https://www.ti.com/lit/ds/symlink/dp83848i.pdf SNLS266E",
+                "openhardwareatlas://board/185893d2bdd784bd2afd8fae (DanielMartensson/STM32-Ethernet-Camera, DP83848I)",
+            ],
+        )
+    )
+
+    # 5-6. Microchip DSC1001 3225 MEMS Oscillators (50 MHz RMII refclk & 54 MHz SoC main clock)
+    osc3225_geom = "lands(-1100 -800 900 700, 1100 -800 900 700, 1100 800 900 700, -1100 800 900 700)"
+    for osc_mpn, freq_mhz in (("DSC1001-50M", 50), ("DSC1001-54M", 54)):
+        cards.append(
+            _verified_card(
+                mpn=osc_mpn,
+                manufacturer="Microchip Technology",
+                package="OSC3225",
+                geometry=osc3225_geom,
+                body_um=[3600, 2800],
+                height_um=900,
+                pins=[
+                    ("EN", "input"), ("GND", "ground_in"), ("OUT", "output"), ("VDD", "power_in"),
+                ],
+                supply_mv=[1800, 3600],
+                bypass=[
+                    {"pin": "VDD", "return": "GND", "value": "100nF", "center_um": 8000, "trace_um": 16000},
+                ],
+                parameters={"freq_mhz": freq_mhz, "type": "mems_oscillator"},
+                datasheet_url="https://ww1.microchip.com/downloads/en/DeviceDoc/DSC1001-3-4-Low-Power-Precision-CMOS-Oscillator-DS20005529B.pdf",
+                package_source="Microchip DSC1001 3.2x2.5mm 4-pin CDFN/VFLGA recommended land pattern (DS20005529B)",
+                sources=[
+                    "https://ww1.microchip.com/downloads/en/DeviceDoc/DSC1001-3-4-Low-Power-Precision-CMOS-Oscillator-DS20005529B.pdf",
+                ],
+            )
+        )
 
     return cards
 

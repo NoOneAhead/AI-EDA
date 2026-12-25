@@ -1197,7 +1197,73 @@ COMPONENT_RATINGS: dict[str, dict[str, Any]] = {
     "RC0603FR-0747KL": {"category": "resistor", "package": "R0603", "resistance_ohm": 47000.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (47k 1% 0.1W)"},
     "RC0603FR-0747RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 47.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (47R 1% 0.1W)"},
     "RC0603FR-074K7L": {"category": "resistor", "package": "R0603", "resistance_ohm": 4700.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (4.7k 1% 0.1W)"},
+    "RC0603FR-0712K1L": {"category": "resistor", "package": "R0603", "resistance_ohm": 12100.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (12.1k 1% 0.1W)"},
     "RC0603JR-070RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 0.05, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 0R Jumper (<=50mR, 1A max)"},
+    # --- SBC / Linux Compute Certified COTS ICs & Oscillators ---
+    "AP2112K-1.8TRG1": {
+        "category": "ldo",
+        "package": "SOT23_5",
+        "vin_min_v": 2.5,
+        "vin_max_v": 6.0,
+        "vin_abs_max_v": 6.5,
+        "vout_v": 1.8,
+        "v_dropout_v": 0.4,
+        "iout_max_a": 0.6,
+        "iq_ma": 0.055,
+        "theta_ja_c_per_w": 180.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Diodes Inc. DS39724 (AP2112K-1.8)",
+    },
+    "PCF85063AT": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.5,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "NXP PCF85063A Rev 7 (SOIC-8 I2C RTC)",
+    },
+    "DP83848IVV": {
+        "category": "ic",
+        "package": "LQFP48",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 55.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SNLS266E (DP83848I LQFP-48 RMII PHY)",
+    },
+    "USB2514BI-AEZG-TR": {
+        "category": "ic",
+        "package": "QFN36_EP",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 36.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip DS00001692C (USB2514B 4-Port USB 2.0 Hub)",
+    },
+    "DSC1001-50M": {
+        "category": "ic",
+        "package": "OSC3225",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 120.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip DS20005529B (DSC1001 50MHz MEMS Oscillator)",
+    },
+    "DSC1001-54M": {
+        "category": "ic",
+        "package": "OSC3225",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 120.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip DS20005529B (DSC1001 54MHz MEMS Oscillator)",
+    },
 }
 
 
@@ -1402,14 +1468,18 @@ def _effective_two_terminal_resistance(
     edges: list[tuple[int, int, float]],
     src_nodes: list[int],
     dst_nodes: list[int],
-) -> float | None:
-    """Exact Kirchhoff nodal DC resistance between grounded src_nodes and unit-current dst_nodes."""
+    *,
+    load_groups: list[list[int]] | None = None,
+    seg_edge_count: int = 0,
+) -> tuple[float | None, list[float]]:
+    """Exact Kirchhoff nodal DC resistance & per-segment branch current fractions."""
+    seg_fracs = [0.0] * seg_edge_count
     if n_nodes < 2 or not edges or not src_nodes or not dst_nodes:
-        return None
+        return None, seg_fracs
     src_set = set(src_nodes)
     dst_set = [d for d in dst_nodes if d not in src_set]
     if not dst_set:
-        return 0.0
+        return 0.0, seg_fracs
 
     # Restrict to connected component reachable from src_set
     adj: dict[int, list[tuple[int, float]]] = defaultdict(list)
@@ -1432,7 +1502,7 @@ def _effective_two_terminal_resistance(
     free_nodes = sorted(u for u in visited if u not in src_set)
     active_dst = [d for d in dst_set if d in visited]
     if not free_nodes or not active_dst:
-        return None
+        return None, seg_fracs
     idx = {u: i for i, u in enumerate(free_nodes)}
     nf = len(free_nodes)
     gmat = [[0.0] * nf for _ in range(nf)]
@@ -1445,15 +1515,46 @@ def _effective_two_terminal_resistance(
                 gmat[iu][idx[v]] -= g
         gmat[iu][iu] += diag
 
-    # Worst-case single-load-node resistance (inject 1 A into each load node individually)
+    # Build physically realistic injection scenarios:
+    # When multiple active IC load pins share a rail (e.g. SoC + DRAM + PHY + RTC on GND/3V3),
+    # distribute total rail current across active load pins (proportional to parallel pins per IC),
+    # so tiny auxiliary ICs like an RTC are not injected with the entire board's SoC current, while
+    # any shared trunk or single-pin source/load bottleneck still carries 100% of total rail current.
+    scenarios: list[list[int]] = []
+    if load_groups:
+        combined: list[int] = []
+        for grp in load_groups:
+            for d in grp:
+                if d in idx:
+                    combined.append(d)
+        if combined:
+            scenarios.append(combined)
+    if not scenarios:
+        scenarios = [[d] for d in active_dst]
+
     worst_r = 0.0
-    for d in active_dst:
+    solved_any = False
+    for grp in scenarios:
         rhs = [0.0] * nf
-        rhs[idx[d]] = 1.0
+        share = 1.0 / len(grp)
+        for d in grp:
+            rhs[idx[d]] += share
         sol = _solve_linear_system(gmat, rhs)
-        if sol is not None:
-            worst_r = max(worst_r, sol[idx[d]])
-    return worst_r
+        if sol is None:
+            continue
+        solved_any = True
+        v_avg = sum(sol[idx[d]] for d in grp) / len(grp)
+        worst_r = max(worst_r, v_avg)
+        for ei in range(seg_edge_count):
+            u, v, r_seg = edges[ei]
+            if r_seg <= 0 or (u not in visited and v not in visited):
+                continue
+            vu = 0.0 if u in src_set else (sol[idx[u]] if u in idx else 0.0)
+            vv = 0.0 if v in src_set else (sol[idx[v]] if v in idx else 0.0)
+            frac = abs(vu - vv) / r_seg
+            if frac > seg_fracs[ei]:
+                seg_fracs[ei] = min(frac, 1.0)
+    return (worst_r if solved_any else None), seg_fracs
 
 
 def _compute_net_dc_network(
@@ -1475,6 +1576,24 @@ def _compute_net_dc_network(
     if plane_layers:
         inv_r_sq = sum((cu[pl - 1] * 1e-6) / rho for pl in plane_layers)
         plane_sheet_r = 1.0 / inv_r_sq if inv_r_sq > 0 else None
+
+    # Inner-layer solid copper PowerZones assigned to this net (e.g. L4 multi-rail zones)
+    net_zones: list[dict[str, Any]] = []
+    for z in board.get("zones") or []:
+        if str(z.get("net") or "") == net:
+            zl = int(z.get("layer", 0))
+            lo = z.get("lo") or [0, 0]
+            hi = z.get("hi") or [0, 0]
+            if 1 <= zl <= n_layers and hi[0] > lo[0] and hi[1] > lo[1]:
+                net_zones.append(
+                    {
+                        "layer": zl,
+                        "lo": (float(lo[0]), float(lo[1])),
+                        "hi": (float(hi[0]), float(hi[1])),
+                        "sheet_r": rho / (float(cu[zl - 1]) * 1e-6),
+                    }
+                )
+    zone_taps: list[list[tuple[int, float, float, float]]] = [[] for _ in net_zones]
 
     lines = (route or {}).get("lines") or []
     vias = (route or {}).get("vias") or []
@@ -1525,6 +1644,7 @@ def _compute_net_dc_network(
         )
 
     # Via barrel resistances
+    seg_edge_count = len(edges)
     via_r_list: list[float] = []
     plane_taps: list[tuple[int, float, float, float]] = []  # (plane_node, x_um, y_um, r_contact_um)
     for via in vias:
@@ -1538,7 +1658,21 @@ def _compute_net_dc_network(
         via_r_list.append(r_via)
 
         # Connect outer/signal endpoints present at (vx, vy) through via span
-        span_layers = sorted(set([first, last] + [pl for pl in plane_layers if first <= pl <= last]))
+        hit_zone_layers: list[int] = []
+        r_contact = max(d_fin / 2.0 + plate, 150.0)
+        for zi, zn in enumerate(net_zones):
+            zl = zn["layer"]
+            if (
+                first <= zl <= last
+                and zn["lo"][0] - r_contact <= vx <= zn["hi"][0] + r_contact
+                and zn["lo"][1] - r_contact <= vy <= zn["hi"][1] + r_contact
+            ):
+                hit_zone_layers.append(zl)
+                zone_taps[zi].append((get_node(vx, vy, zl), vx, vy, r_contact))
+
+        span_layers = sorted(
+            set([first, last] + [pl for pl in plane_layers if first <= pl <= last] + hit_zone_layers)
+        )
         total_span = max(1, last - first)
         for la, lb in zip(span_layers, span_layers[1:]):
             frac = max(0.1, (lb - la) / total_span)
@@ -1547,20 +1681,27 @@ def _compute_net_dc_network(
             edges.append((na, nb, r_via * frac))
         for pl in plane_layers:
             if first <= pl <= last:
-                plane_taps.append((get_node(vx, vy, pl), vx, vy, max(d_fin / 2.0 + plate, 150.0)))
+                plane_taps.append((get_node(vx, vy, pl), vx, vy, r_contact))
 
-    # Connect PTH component pads on this net to plane layers too
+    # Connect PTH component pads on this net to plane & zone layers too
     src_nodes: list[int] = []
     dst_nodes: list[int] = []
+    active_load_groups: dict[str, list[int]] = defaultdict(list)
     all_pad_nodes: list[int] = []
     for part in board.get("parts") or []:
+        ref = str(part["id"])
         bind = part.get("bind") or {}
         mpn = str(part.get("mpn") or "")
         spec = ratings.get(mpn) or {}
+        cat = str(spec.get("category") or "")
         pad_map = _part_pad_coords(part, n_layers)
         lands = (part.get("package") or {}).get("lands") or {}
         sites = (part.get("package") or {}).get("sites") or []
         site_land_code = {str(s[0]): str(s[4]) for s in sites}
+        is_major_load_part = (
+            cat in ("ic", "ldo", "buck")
+            or (cat == "" and (ref.startswith("U_") or len(sites) >= 8))
+        )
         for pin_id, bound_net in bind.items():
             if str(bound_net) != net or str(pin_id) not in pad_map:
                 continue
@@ -1578,30 +1719,42 @@ def _compute_net_dc_network(
                 best_nid = get_node(px, py, pl)
             all_pad_nodes.append(best_nid)
 
-            # PTH pads also tap internal planes
+            # PTH pads also tap internal planes & power zones
             land = lands.get(site_land_code.get(str(pin_id), "")) or {}
             pth = land.get("pth_um")
-            if pth and plane_layers:
+            if pth and (plane_layers or net_zones):
                 d_fin = float(pth[1]) if len(pth) > 1 else 900.0
                 plate = float(pth[2]) if len(pth) > 2 else 25.0
                 h_um = _board_thickness_um(design, 1, n_layers)
                 r_pth = rho * (h_um * 1e-6) / via_barrel_area_m2(d_fin, plate)
+                r_c = max(d_fin / 2.0 + plate, 400.0)
                 for pl_idx in plane_layers:
                     pnode = get_node(px, py, pl_idx)
                     edges.append((best_nid, pnode, r_pth * 0.5))
-                    plane_taps.append((pnode, px, py, max(d_fin / 2.0 + plate, 400.0)))
+                    plane_taps.append((pnode, px, py, r_c))
+                for zi, zn in enumerate(net_zones):
+                    if zn["lo"][0] - r_c <= px <= zn["hi"][0] + r_c and zn["lo"][1] - r_c <= py <= zn["hi"][1] + r_c:
+                        znode = get_node(px, py, zn["layer"])
+                        edges.append((best_nid, znode, r_pth * 0.5))
+                        zone_taps[zi].append((znode, px, py, r_c))
 
             # Classify source vs load terminal
             pn_up = pname.upper()
             is_src = (
                 prole == "source"
-                or (spec.get("category") in ("ldo", "buck") and pn_up in ("VOUT", "OUT", "SW"))
-                or (str(part["id"]).startswith("J_") and ("VBUS" in pn_up or "VIN" in pn_up or "GND" in pn_up))
+                or (cat in ("ldo", "buck") and pn_up in ("VOUT", "OUT", "SW"))
+                or (
+                    ref.startswith("J_")
+                    and ("VBUS" in pn_up or "VIN" in pn_up or "GND" in pn_up or pn_up.startswith("SH"))
+                )
             )
             if is_src:
                 src_nodes.append(best_nid)
             else:
                 dst_nodes.append(best_nid)
+                is_sense_pin = pn_up in ("VOS", "FB", "EN", "PG", "SS_TR", "SS", "RESET_N", "WP_IO2", "HOLD_IO3")
+                if is_major_load_part and not is_sense_pin:
+                    active_load_groups[ref].append(best_nid)
 
     # Add solid inner plane spreading-resistance mesh connecting plane taps (star to centroid + pairwise)
     if plane_sheet_r is not None and len(plane_taps) >= 2:
@@ -1617,12 +1770,49 @@ def _compute_net_dc_network(
             r_spread = (plane_sheet_r / (2.0 * math.pi)) * math.log(max(d_hub / r_tap, 1.5))
             edges.append((pnode, hub, max(r_spread, 1e-6)))
 
-    # Evaluate worst-case effective path resistance
+    # Add solid inner-layer PowerZone spreading-resistance meshes for zones with >=2 taps
+    active_zone_layers: list[int] = []
+    zone_tap_total = 0
+    for zi, taps in enumerate(zone_taps):
+        zone_tap_total += len(taps)
+        if len(taps) < 2:
+            continue
+        zn = net_zones[zi]
+        active_zone_layers.append(zn["layer"])
+        cx = sum(t[1] for t in taps) / len(taps)
+        cy = sum(t[2] for t in taps) / len(taps)
+        hub = len(coords)
+        coords.append((round(cx), round(cy), zn["layer"]))
+        for znode, tx, ty, r_tap in taps:
+            d_hub = max(math.hypot(tx - cx, ty - cy), r_tap * 2.0)
+            r_spread = (zn["sheet_r"] / (2.0 * math.pi)) * math.log(max(d_hub / r_tap, 1.5))
+            edges.append((znode, hub, max(r_spread, 1e-6)))
+
+    # Evaluate worst-case effective path resistance & per-segment branch current fractions
     path_r_ohm: float | None = None
+    seg_fracs = [1.0] * seg_edge_count
+    load_group_list = list(active_load_groups.values())
     if src_nodes and dst_nodes:
-        path_r_ohm = _effective_two_terminal_resistance(len(coords), edges, src_nodes, dst_nodes)
+        path_r_ohm, solved_fracs = _effective_two_terminal_resistance(
+            len(coords),
+            edges,
+            src_nodes,
+            dst_nodes,
+            load_groups=load_group_list or None,
+            seg_edge_count=seg_edge_count,
+        )
+        if path_r_ohm is not None and any(f > 1e-6 for f in solved_fracs):
+            seg_fracs = solved_fracs
     elif len(all_pad_nodes) >= 2:
-        path_r_ohm = _effective_two_terminal_resistance(len(coords), edges, [all_pad_nodes[0]], all_pad_nodes[1:])
+        path_r_ohm, solved_fracs = _effective_two_terminal_resistance(
+            len(coords),
+            edges,
+            [all_pad_nodes[0]],
+            all_pad_nodes[1:],
+            seg_edge_count=seg_edge_count,
+        )
+        if path_r_ohm is not None and any(f > 1e-6 for f in solved_fracs):
+            seg_fracs = solved_fracs
     if path_r_ohm is None:
         # Fallback for synthetic single-trace nets without pad declarations
         if plane_sheet_r is not None and via_r_list:
@@ -1630,11 +1820,17 @@ def _compute_net_dc_network(
         else:
             path_r_ohm = total_seg_r_ohm + sum(via_r_list)
 
+    for s, frac in zip(seg_details, seg_fracs):
+        s["current_frac"] = round(frac, 4)
+
     return {
         "net": net,
         "has_plane": bool(plane_layers),
         "plane_layers": plane_layers,
         "plane_sheet_r_mohm_per_sq": round(plane_sheet_r * 1e3, 4) if plane_sheet_r is not None else None,
+        "has_zone": bool(active_zone_layers),
+        "zone_layers": sorted(set(active_zone_layers)),
+        "zone_tap_count": zone_tap_total,
         "segment_count": len(seg_details),
         "via_count": len(via_r_list),
         "total_length_mm": round(total_len_mm, 3),
@@ -1779,12 +1975,27 @@ def audit_design(
         segs = net_geom["segments"]
         vias_raw = net_geom["vias_raw"]
         worst_seg: dict[str, Any] | None = None
+        worst_seg_dt = -1.0
+        worst_seg_i_a: float | None = None
         min_i_25c = math.inf
         min_i_10c = math.inf
-        for s in segs:
+        # Use Kirchhoff nodal branch current sharing when planes/zones/parallel pins exist;
+        # fallback to full rail current when no nodal current split is active.
+        active_segs = [s for s in segs if float(s.get("current_frac", 1.0)) > 1e-4] or segs
+        for s in active_segs:
             i10 = ipc2152_i_max(s["width_um"], s["copper_um"], 10.0, outer=s["outer"])
             i25 = ipc2152_i_max(s["width_um"], s["copper_um"], max_temp_rise_c, outer=s["outer"])
-            if i25 < min_i_25c:
+            frac = float(s.get("current_frac", 1.0))
+            if i_a is not None:
+                i_branch = i_a * frac
+                dt_s = ipc2152_delta_t(s["width_um"], s["copper_um"], i_branch, outer=s["outer"])
+                if dt_s > worst_seg_dt:
+                    worst_seg_dt = dt_s
+                    worst_seg = s
+                    worst_seg_i_a = i_branch
+                    min_i_10c = i10
+                    min_i_25c = i25
+            elif i25 < min_i_25c:
                 min_i_25c = i25
                 min_i_10c = i10
                 worst_seg = s
@@ -1806,15 +2017,10 @@ def audit_design(
         if worst_seg is not None:
             i_max_10c_a = min_i_10c
             i_max_25c_a = min_i_25c
-            if i_a is not None:
-                dt_trace = ipc2152_delta_t(
-                    worst_seg["width_um"], worst_seg["copper_um"], i_a, outer=worst_seg["outer"]
-                )
-            else:
-                dt_trace = None
-        elif net_geom["has_plane"]:
-            # Purely plane-connected net (no routed trace segments)
-            pl = net_geom["plane_layers"][0]
+            dt_trace = worst_seg_dt if (i_a is not None and worst_seg_dt >= 0.0) else None
+        elif net_geom["has_plane"] or net_geom["has_zone"]:
+            # Purely plane/zone-connected net (no active trace segments)
+            pl = (net_geom["plane_layers"] or net_geom["zone_layers"])[0]
             bw_um = float(board["size"][0])
             i_max_10c_a = ipc2152_i_max(bw_um * 0.25, float(cu[pl - 1]), 10.0, outer=False)
             i_max_25c_a = ipc2152_i_max(bw_um * 0.25, float(cu[pl - 1]), max_temp_rise_c, outer=False)
@@ -1840,7 +2046,8 @@ def audit_design(
             {
                 "net": net,
                 "current_ma": round(i_ma, 3) if i_ma is not None else None,
-                "bottleneck_layer": worst_seg["layer"] if worst_seg else (net_geom["plane_layers"][0] if net_geom["has_plane"] else None),
+                "bottleneck_current_ma": round(worst_seg_i_a * 1e3, 3) if worst_seg_i_a is not None else None,
+                "bottleneck_layer": worst_seg["layer"] if worst_seg else ((net_geom["plane_layers"] or net_geom["zone_layers"])[0] if (net_geom["has_plane"] or net_geom["has_zone"]) else None),
                 "bottleneck_width_um": round(worst_seg["width_um"], 1) if worst_seg else None,
                 "bottleneck_copper_um": round(worst_seg["copper_um"], 1) if worst_seg else None,
                 "bottleneck_is_outer": worst_seg["outer"] if worst_seg else None,
@@ -1878,6 +2085,9 @@ def audit_design(
                 "has_plane": net_hot["has_plane"],
                 "plane_layers": net_hot["plane_layers"],
                 "plane_sheet_r_mohm_per_sq": net_hot["plane_sheet_r_mohm_per_sq"],
+                "has_zone": net_hot["has_zone"],
+                "zone_layers": net_hot["zone_layers"],
+                "zone_tap_count": net_hot["zone_tap_count"],
                 "segment_count": net_hot["segment_count"],
                 "via_count": net_hot["via_count"],
                 "total_length_mm": net_hot["total_length_mm"],

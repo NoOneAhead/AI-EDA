@@ -168,6 +168,7 @@ fn attempt(
             step,
             occupied: Some((&full, policy.price)),
             partner: None,
+            zone: None,
         };
         let result = reconnect(b, &mut w, &mut next, &mut left, lattice);
         let after = groups(b, &next).len();

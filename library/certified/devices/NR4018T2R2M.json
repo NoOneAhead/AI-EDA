@@ -39,6 +39,7 @@
     "license": "CC0-1.0 / Manufacturer Datasheet Facts"
   },
   "parameters": {
+    "type": "inductor",
     "value": "2.2uH",
     "isat_a": 2.7
   }

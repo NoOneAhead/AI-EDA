@@ -1,6 +1,6 @@
 # AI-EDA Certified Commercial Device Library (`library/certified/devices`)
 
-Total verified parts: **130**.
+Total verified parts: **136**.
 
 All parts in this directory are sealed with `.sha256` integrity digests, generated from
 IPC-7351B/C parametric land-pattern formulas or official manufacturer datasheet land drawings,
@@ -14,7 +14,7 @@ with full real pinouts (zero simplified pins) and clean non-CC-BY-SA licensing.
 | `TPS62130ARGTR` | `VQFN16_EP` | 17 | `225424792c38` |
 | `AP2112K-3.3TRG1` | `SOT23_5` | 5 | `a92e534f51e5` |
 | `AMS1117-3.3` | `SOT223` | 3 | `08aeb5dcdabf` |
-| `NR4018T4R7M` | `IND4040` | 2 | `f278cd94d385` |
+| `NR4018T4R7M` | `IND4040` | 2 | `fabca093d596` |
 | `NR6045T100M` | `IND6060` | 2 | `7e3ce9dc17c6` |
 | `USB4110-GF-A` | `USBC_16P_SMD` | 16 | `7cfc172d3052` |
 | `USB4105-GF-A` | `USBC_24P_SMD` | 28 | `22db044ed0ac` |
@@ -136,5 +136,11 @@ with full real pinouts (zero simplified pins) and clean non-CC-BY-SA licensing.
 | `LTST-C191KRKT` | `LED0603` | 2 | `04ef278895a2` |
 | `LTST-C191TBKT` | `LED0603` | 2 | `581bea2310e2` |
 | `LTST-C191KSKT` | `LED0603` | 2 | `09a1a43c803a` |
-| `NR4018T2R2M` | `IND4040` | 2 | `6fc5f411b4e3` |
-| `NR5040T100M` | `IND5050` | 2 | `153bd1945ca2` |
+| `NR4018T2R2M` | `IND4040` | 2 | `2b1ade0c6a77` |
+| `NR5040T100M` | `IND5050` | 2 | `39a6ebbad028` |
+| `AP2112K-1.8TRG1` | `SOT23_5` | 5 | `d6f0212615ae` |
+| `RC0603FR-0712K1L` | `R0603` | 2 | `1d66a53153b7` |
+| `PCF85063AT` | `SOIC8` | 8 | `6595a1ab6d32` |
+| `DP83848IVV` | `LQFP48` | 48 | `c3809964faf4` |
+| `DSC1001-50M` | `OSC3225` | 4 | `5114fc80db91` |
+| `DSC1001-54M` | `OSC3225` | 4 | `fc0af76a7ac4` |

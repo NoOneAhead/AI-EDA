@@ -107,6 +107,7 @@ struct Lattice<'a> {
     step: i32,
     occupied: Option<(&'a World<'a>, i32)>,
     partner: Option<(&'a [(Pt, Pt, usize)], i32)>,
+    zone: Option<&'a board::PowerZone>,
 }
 impl From<i32> for Lattice<'_> {
     fn from(step: i32) -> Self {
@@ -114,6 +115,7 @@ impl From<i32> for Lattice<'_> {
             step,
             occupied: None,
             partner: None,
+            zone: None,
         }
     }
 }
@@ -182,6 +184,7 @@ fn traverse(
         step,
         occupied,
         partner,
+        zone,
     } = lattice;
     let b = w.b;
     let width = b.width(key);
@@ -228,6 +231,19 @@ fn traverse(
                     }
                 }
             }
+        } else if let Some(zn) = zone {
+            let hole = b.via(p, None);
+            let margin = hole.pad(zn.layer) / 2;
+            if p.0 >= zn.lo.0 + margin
+                && p.0 <= zn.hi.0 - margin
+                && p.1 >= zn.lo.1 + margin
+                && p.1 <= zn.hi.1 - margin
+                && w.drill(key, &hole)
+            {
+                let mut r = Run::default();
+                r.vias.push(hole);
+                return Some(unwind(b, key, (p, l), &seen, r));
+            }
         } else if w.drill(key, &b.via(p, None)) {
             let mut r = Run::default();
             r.vias.push(b.via(p, None));
@@ -259,11 +275,17 @@ fn traverse(
                     }
                 }
             }
-            let estimate = goals
-                .iter()
-                .map(|&(pt, face)| metric(z, pt) + if k == face { 0 } else { step * 7 })
-                .min()
-                .unwrap_or(0);
+            let estimate = if let Some(zn) = zone {
+                let tx = z.0.clamp(zn.lo.0, zn.hi.0);
+                let ty = z.1.clamp(zn.lo.1, zn.hi.1);
+                metric(z, Pt(tx, ty))
+            } else {
+                goals
+                    .iter()
+                    .map(|&(pt, face)| metric(z, pt) + if k == face { 0 } else { step * 7 })
+                    .min()
+                    .unwrap_or(0)
+            };
             let h = if partner.is_some() {
                 estimate
             } else {
@@ -616,6 +638,7 @@ impl Router<'_> {
                     step: b.d.grid,
                     occupied: None,
                     partner,
+                    zone: None,
                 },
             )
         } else {
@@ -672,6 +695,45 @@ impl Router<'_> {
     fn tree(&mut self, net: &str, top: bool) -> Res<()> {
         self.branch(net, top, false, false, None)
     }
+    fn tap_zone(&mut self, start: usize, zn: &board::PowerZone) -> Res<bool> {
+        let b = self.w.b;
+        let a = &b.pins[start];
+        let count = self.counts.entry(a.net.clone()).or_insert(0);
+        let budget = self
+            .remain
+            .min(b.d.budget.saturating_sub(*count))
+            .min(4_000);
+        if budget == 0 {
+            return Ok(false);
+        }
+        let mut limit = budget;
+        let roots = ends(a, b.n(), false);
+        let picked = traverse(
+            &self.w,
+            &a.net,
+            &roots,
+            &[],
+            false,
+            &mut limit,
+            Lattice {
+                step: b.d.grid,
+                occupied: None,
+                partner: None,
+                zone: Some(zn),
+            },
+        );
+        *count += budget - limit;
+        self.remain -= budget - limit;
+        let Some(r) = picked else {
+            return Ok(false);
+        };
+        self.w.insert(&r)?;
+        let dest = self.copper.get_mut(&a.net).ok_or("E_CARRIER missing net")?;
+        dest.lines.extend(r.lines);
+        dest.vias.extend(r.vias);
+        Ok(true)
+    }
+
     fn branch(
         &mut self,
         net: &str,
@@ -681,6 +743,65 @@ impl Router<'_> {
         root: Option<usize>,
     ) -> Res<()> {
         let b = self.w.b;
+        // On multilayer boards with inner-layer PowerZones for this net, tap nearby
+        // pads directly into their copper zone via short vias and prelink all pads
+        // sharing the same zone so the MST only bridges out-of-zone terminals.
+        if !top {
+            let net_zones: Vec<usize> = b
+                .d
+                .zones
+                .iter()
+                .enumerate()
+                .filter_map(|(zi, z)| (z.net == net).then_some(zi))
+                .collect();
+            if !net_zones.is_empty() {
+                let mut tapped: Map<usize, Vec<usize>> = Map::new();
+                let mut candidates: Vec<(i32, usize, usize)> = Vec::new();
+                for &pi in &b.nets[net] {
+                    let p = &b.pins[pi];
+                    let best = net_zones
+                        .iter()
+                        .map(|&zi| {
+                            let zn = &b.d.zones[zi];
+                            let cx = p.at.0.clamp(zn.lo.0, zn.hi.0);
+                            let cy = p.at.1.clamp(zn.lo.1, zn.hi.1);
+                            (metric(p.at, Pt(cx, cy)), zi)
+                        })
+                        .min();
+                    if let Some((dist, zi)) = best {
+                        let wide_pad = p
+                            .land
+                            .as_ref()
+                            .is_some_and(|r| r.size.0.min(r.size.1) > 400);
+                        if through(p) && dist == 0 {
+                            tapped.entry(zi).or_default().push(pi);
+                        } else if !through(p) && wide_pad && dist <= 600 {
+                            candidates.push((dist, pi, zi));
+                        }
+                    }
+                }
+                candidates.sort_by_key(|&(dist, pi, _)| {
+                    (
+                        dist,
+                        Reverse(b.pins[pi].land.as_ref().map(|r| r.size.0.min(r.size.1))),
+                    )
+                });
+                for (_, pi, zi) in candidates {
+                    if self.tap_zone(pi, &b.d.zones[zi])? {
+                        tapped.entry(zi).or_default().push(pi);
+                    }
+                }
+                for group in tapped.values() {
+                    for &u in group {
+                        for &v in group {
+                            if u != v {
+                                self.prelinked.insert((u, v));
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let mut pins = b.nets[net].clone();
         pins.sort_by_key(|&i| (pad_order(&b.pins[i]), root != Some(i)));
         // On a two-face stack there is no internal plane. Grow a tree
@@ -698,8 +819,9 @@ impl Router<'_> {
                 }
             }
             let (_, u, v, i) = edges.into_iter().min().ok_or("E_CARRIER empty tree")?;
+            let already_linked = done.iter().any(|&j| self.prelinked.contains(&(j, v)));
             if tree && connected {
-                if !done.iter().any(|&j| self.prelinked.contains(&(j, v))) {
+                if !already_linked {
                     let p = b.pins[v].at;
                     let mut goals = Set::new();
                     for &j in &done {
@@ -719,7 +841,7 @@ impl Router<'_> {
                     // A missed leg cannot provide a target for later leaves.
                     connected = self.attach(v, Some(u), top, &extra)?.is_some();
                 }
-            } else if !self.prelinked.contains(&(u, v)) {
+            } else if !already_linked {
                 let width = |i: usize| {
                     b.pins[i]
                         .land
@@ -1069,73 +1191,89 @@ pub(in crate::hdi) fn budgeted<'b>(
             }
         }
     }
-    for phase in [false, true] {
-        if phase == rear {
-            let mut plane: Vec<_> = b
-                .pins
-                .iter()
-                .enumerate()
-                .filter(|(i, p)| !linked.contains(i) && !through(p) && b.plane(&p.net).is_some())
-                .map(|(i, _)| i)
-                .collect();
-            plane.sort_by_key(|&i| b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1)));
-            for i in plane {
-                router.join(i, None, false)?;
-            }
-        } else {
-            // Snapshot router before synchronous coupled trunk routing so crowded boards
-            // never suffer a routing regression if a rigid trunk blocks an adjacent pin.
-            let pre_coupled = if !b.d.diff_pairs.is_empty() {
-                Some(router.clone())
-            } else {
-                None
-            };
-            let mut coupled_done: Set<String> = Set::new();
-            for dp in &b.d.diff_pairs {
-                if !preserved.contains(&dp.nets[0])
-                    && !preserved.contains(&dp.nets[1])
-                    && router.route_coupled_pair(dp)?
-                {
-                    coupled_done.insert(dp.nets[0].clone());
-                    coupled_done.insert(dp.nets[1].clone());
-                }
-            }
-            for &net in &order {
-                if !matches!(net.as_str(), "OSCIN" | "OSCOUT") && !coupled_done.contains(net) {
-                    router.branch(
-                        net,
-                        false,
-                        narrow_first && !b.d.rules.width_um.contains_key(net),
-                        grow,
-                        roots.and_then(|r| r.get(net)).copied(),
-                    )?;
-                    crate::hdi::preview::candidate(
-                        "routing",
-                        false,
-                        || json!({"board":b.d,"routes":router.copper.values().collect::<Vec<_>>()}),
-                    );
-                }
-            }
-            if !router.missed.is_empty()
-                && let Some(mut fallback) = pre_coupled
-            {
-                fallback.disable_pair_guide = true;
-                for &net in &order {
-                    if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
-                        fallback.branch(
-                            net,
-                            false,
-                            narrow_first && !b.d.rules.width_um.contains_key(net),
-                            grow,
-                            roots.and_then(|r| r.get(net)).copied(),
-                        )?;
-                    }
-                }
-                if fallback.missed.len() < router.missed.len() {
-                    router = fallback;
-                }
+    // On 6L/8L boards (`rear == true`), 0.5 mm-pitch QFN/LQFP plane vias (<= 320 um
+    // pad width) must wait until after signals so adjacent pins can escape. However,
+    // if a prior pass left a plane net open (e.g. a BGA ground ball or discrete pad
+    // boxed in by passing traces) and promoted it into `first`, fan out coarser
+    // plane pads (> 320 um) before signals while keeping 0.5 mm QFN/LQFP pads after.
+    let split_planes = rear && first.iter().any(|n| b.plane(n).is_some());
+    let mut plane_all: Vec<_> = b
+        .pins
+        .iter()
+        .enumerate()
+        .filter(|(i, p)| !linked.contains(i) && !through(p) && b.plane(&p.net).is_some())
+        .map(|(i, _)| i)
+        .collect();
+    plane_all.sort_by_key(|&i| b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1)));
+    let (pre_plane, post_plane): (Vec<usize>, Vec<usize>) = if !rear {
+        (plane_all, vec![])
+    } else if split_planes {
+        plane_all.into_iter().partition(|&i| {
+            b.pins[i]
+                .land
+                .as_ref()
+                .is_some_and(|r| r.size.0.min(r.size.1) > 320)
+        })
+    } else {
+        (vec![], plane_all)
+    };
+    for i in pre_plane {
+        router.join(i, None, false)?;
+    }
+    // Snapshot router before synchronous coupled trunk routing so crowded boards
+    // never suffer a routing regression if a rigid trunk blocks an adjacent pin.
+    let pre_coupled = if !b.d.diff_pairs.is_empty() {
+        Some(router.clone())
+    } else {
+        None
+    };
+    let mut coupled_done: Set<String> = Set::new();
+    for dp in &b.d.diff_pairs {
+        if !preserved.contains(&dp.nets[0])
+            && !preserved.contains(&dp.nets[1])
+            && router.route_coupled_pair(dp)?
+        {
+            coupled_done.insert(dp.nets[0].clone());
+            coupled_done.insert(dp.nets[1].clone());
+        }
+    }
+    for &net in &order {
+        if !matches!(net.as_str(), "OSCIN" | "OSCOUT") && !coupled_done.contains(net) {
+            router.branch(
+                net,
+                false,
+                narrow_first && !b.d.rules.width_um.contains_key(net),
+                grow,
+                roots.and_then(|r| r.get(net)).copied(),
+            )?;
+            crate::hdi::preview::candidate(
+                "routing",
+                false,
+                || json!({"board":b.d,"routes":router.copper.values().collect::<Vec<_>>()}),
+            );
+        }
+    }
+    if !router.missed.is_empty()
+        && let Some(mut fallback) = pre_coupled
+    {
+        fallback.disable_pair_guide = true;
+        for &net in &order {
+            if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
+                fallback.branch(
+                    net,
+                    false,
+                    narrow_first && !b.d.rules.width_um.contains_key(net),
+                    grow,
+                    roots.and_then(|r| r.get(net)).copied(),
+                )?;
             }
         }
+        if fallback.missed.len() < router.missed.len() {
+            router = fallback;
+        }
+    }
+    for i in post_plane {
+        router.join(i, None, false)?;
     }
     let runs = router.copper.into_values().collect::<Vec<Run>>();
     let open = b.verify(&runs)?;
@@ -1146,6 +1284,67 @@ pub(in crate::hdi) fn budgeted<'b>(
         json!({"ok":ok,"connected":b.nets.len()-open.len(),"open":open,"missed":router.missed,
         "expanded":limit-router.remain,"counts":router.counts,"reserved":reserved,"routes":runs,"bypass":rows,"clock":clocks}),
     )
+}
+
+/// DRC-checked post-route copper widening for power/ground nets backed by
+/// internal planes or PowerZones. Widens clear segments up to 600 um (in
+/// descending steps) to reduce DC IR drop and IPC-2152 temperature rise on
+/// high-current feed stubs without disturbing routed topology or diff pairs.
+pub(in crate::hdi) fn widen_power_rails(b: &Board, runs: &mut Vec<Run>) -> Res<usize> {
+    if b.d.planes.is_empty() && b.d.zones.is_empty() {
+        return Ok(0);
+    }
+    let backup = runs.clone();
+    let mut widened = 0usize;
+    let is_diff = |net: &str| {
+        b.d.diff_pairs
+            .iter()
+            .any(|dp| dp.nets[0] == net || dp.nets[1] == net)
+    };
+    let is_power_pour = |net: &str| {
+        !is_diff(net) && (b.plane(net).is_some() || b.d.zones.iter().any(|zn| zn.net == net))
+    };
+    let target_idx: Vec<usize> = runs
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| !r.lines.is_empty() && is_power_pour(&r.net))
+        .map(|(i, _)| i)
+        .collect();
+    if target_idx.is_empty() {
+        return Ok(0);
+    }
+    for idx in target_idx {
+        let net = runs[idx].net.clone();
+        let base_w = b.width(&net);
+        let others: Vec<Run> = runs
+            .iter()
+            .enumerate()
+            .filter(|&(j, _)| j != idx)
+            .map(|(_, r)| r.clone())
+            .collect();
+        let world_others = route::replay(b, &others)?;
+        let lines = runs[idx].lines.clone();
+        for (si, &(a, z, l)) in lines.iter().enumerate() {
+            if runs[idx].width_um.contains_key(&si) {
+                continue;
+            }
+            for &cand_w in &[600_i32, 500, 400, 300, 240, 200, 180, 160, 140, 120] {
+                if cand_w <= base_w {
+                    break;
+                }
+                if world_others.clear(&net, Shape::stroke(a, z, cand_w), l) {
+                    runs[idx].width_um.insert(si, cand_w);
+                    widened += 1;
+                    break;
+                }
+            }
+        }
+    }
+    if widened > 0 && !b.verify(runs)?.is_empty() {
+        *runs = backup;
+        return Ok(0);
+    }
+    Ok(widened)
 }
 
 // Verify the released copper, without reusing the router's path lengths.

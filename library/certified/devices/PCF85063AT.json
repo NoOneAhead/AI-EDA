@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PCF85063AT",
+  "manufacturer": "NXP",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "OSCI",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "OSCO",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "INT_N",
+      "role": "output"
+    },
+    {
+      "number": 4,
+      "name": "VSS",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "SDA",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "SCL",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "CLKOUT",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "VSS",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.nxp.com/docs/en/data-sheet/PCF85063A.pdf",
+    "openhardwareatlas://board/07d80a4ffaf31c1f84270aed (lwolf/srvant-board, PCF85063AT/AAZ)"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.nxp.com/docs/en/data-sheet/PCF85063A.pdf",
+    "package_source": "IPC-7351B-Density-B SOIC-8 150mil (NXP SOT96-1)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1800,
+    5500
+  ],
+  "parameters": {
+    "interface": "I2C_RTC",
+    "i2c_addr_7bit": "0x51"
+  }
+}

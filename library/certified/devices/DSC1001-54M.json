@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "DSC1001-54M",
+  "manufacturer": "Microchip Technology",
+  "revision": "1.0.0",
+  "package": "OSC3225",
+  "geometry": "lands(-1100 -800 900 700, 1100 -800 900 700, 1100 800 900 700, -1100 800 900 700)",
+  "body_um": [
+    3600,
+    2800
+  ],
+  "height_um": 900,
+  "pins": [
+    {
+      "number": 1,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "OUT",
+      "role": "output"
+    },
+    {
+      "number": 4,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://ww1.microchip.com/downloads/en/DeviceDoc/DSC1001-3-4-Low-Power-Precision-CMOS-Oscillator-DS20005529B.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/DSC1001-3-4-Low-Power-Precision-CMOS-Oscillator-DS20005529B.pdf",
+    "package_source": "Microchip DSC1001 3.2x2.5mm 4-pin CDFN/VFLGA recommended land pattern (DS20005529B)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1800,
+    3600
+  ],
+  "parameters": {
+    "freq_mhz": 54,
+    "type": "mems_oscillator"
+  }
+}

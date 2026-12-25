@@ -1689,6 +1689,29 @@ fn complete(
         s["routes"] = json!(routes);
         cleanup = json!({"simplify":cleanup,"surface":surface});
     }
+    if s["ok"] == true
+        && s["board"]["rules"].get("power").is_none()
+        && s["board"]["rules"].get("ground_fill_width_um").is_none()
+        && (s["board"]["planes"]
+            .as_object()
+            .is_some_and(|m| !m.is_empty())
+            || s["board"]["zones"]
+                .as_array()
+                .is_some_and(|v| !v.is_empty()))
+    {
+        let board = Board::compile(parse(&s["board"])?, &lib)?;
+        if board.n() >= 4 {
+            let mut routes: Vec<Run> = parse(&s["routes"])?;
+            let widened = carrier::fanout::widen_power_rails(&board, &mut routes)?;
+            if widened > 0 {
+                require(
+                    board.verify(&routes)?.is_empty(),
+                    "E_MODULE post-widen verification failed",
+                )?;
+                s["routes"] = json!(routes);
+            }
+        }
+    }
     let mut diff_audit = Value::Null;
     if s["ok"] == true
         && s["board"]["diff_pairs"]
