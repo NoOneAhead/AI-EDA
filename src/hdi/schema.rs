@@ -274,6 +274,7 @@ fn detail(target: &str) -> Option<Value> {
                 "l4_conditions": "object with ambient_max_c, rail_voltages_v, rail_currents_ma",
                 "skip_fab": "bool",
                 "skip_kicad": "bool",
+                "skip_lceda": "bool",
                 "skip_silk": "bool",
                 "skip_l4": "bool"
             },

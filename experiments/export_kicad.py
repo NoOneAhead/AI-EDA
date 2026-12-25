@@ -21,6 +21,23 @@ from typing import Any
 
 from device_library import parse_sexpr, _atom, _child, _children
 
+try:
+    from fab_pack import DEFAULT_SMT_MAP as _PUBLIC_LCSC_MAP
+except Exception:
+    _PUBLIC_LCSC_MAP = {}
+
+
+def _part_lcsc_and_mfg(design: dict[str, Any], mpn: str) -> tuple[str, str]:
+    """Return public (lcsc_order_code, manufacturer) metadata without scraping proprietary libraries."""
+    lcsc = str((_PUBLIC_LCSC_MAP.get(mpn) or {}).get("lcsc") or "")
+    mfg = ""
+    for bucket in ("verified_parts", "provisional_parts", "third_party_kicad_parts"):
+        entry = (design.get(bucket) or {}).get(mpn)
+        if isinstance(entry, dict) and entry.get("manufacturer"):
+            mfg = str(entry["manufacturer"])
+            break
+    return lcsc, mfg
+
 
 def find_kicad_cli() -> str | None:
     """Locate kicad-cli on PATH or standard KiCad install directories."""
@@ -270,6 +287,7 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
         val = str((pkg.get("parameters") or {}).get("value") or mpn)
 
         txt_just = " (justify mirror)" if bottom else ""
+        lcsc_code, mfg_name = _part_lcsc_and_mfg(design, mpn)
         out.extend(
             [
                 f'  (footprint {_q(f"AIEDA:{pkg_kind}")}',
@@ -279,6 +297,18 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
                 f'    (property "Reference" {_q(ref)} (at {_f(ox)} {_f(oy - hh - 0.7)} 0) (layer "{fab_l}") (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.ref")}"))',
                 f'    (property "Value" {_q(val)} (at {_f(ox)} {_f(oy + hh + 0.7)} 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.val")}"))',
                 f'    (property "MPN" {_q(mpn)} (at 0 0 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.mpn")}"))',
+            ]
+        )
+        if lcsc_code:
+            out.append(
+                f'    (property "LCSC" {_q(lcsc_code)} (at 0 0 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.lcsc")}"))'
+            )
+        if mfg_name:
+            out.append(
+                f'    (property "Manufacturer" {_q(mfg_name)} (at 0 0 0) (layer "{fab_l}") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1)){txt_just}) (uuid "{_uid(f"fp.{ref}.mfg")}"))'
+            )
+        out.extend(
+            [
                 f'    (fp_rect (start {_f(ox - hw)} {_f(oy - hh)}) (end {_f(ox + hw)} {_f(oy + hh)}) (stroke (width 0.12) (type solid)) (fill none) (layer "{fab_l}") (uuid "{_uid(f"fp.{ref}.fab")}"))',
                 f'    (fp_rect (start {_f(ox - hw - 0.2)} {_f(oy - hh - 0.2)}) (end {_f(ox + hw + 0.2)} {_f(oy + hh + 0.2)}) (stroke (width 0.05) (type solid)) (fill none) (layer "{crt_l}") (uuid "{_uid(f"fp.{ref}.crt")}"))',
             ]
@@ -915,6 +945,7 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
             lr, rr, tr, br = cell_metrics[ref]
             placed_boxes.append((ref, sx - lr, sy - tr, sx + rr, sy + br))
 
+            lcsc_code, mfg_name = _part_lcsc_and_mfg(design, mpn)
             sch.extend(
                 [
                     f'  (symbol (lib_id {_q(f"AIEDA:{mpn}")}) (at {_f(sx)} {_f(sy)} 0) (unit 1) (in_bom yes) (on_board yes)',
@@ -925,6 +956,14 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
                     f'    (property "MPN" {_q(mpn)} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))',
                 ]
             )
+            if lcsc_code:
+                sch.append(
+                    f'    (property "LCSC" {_q(lcsc_code)} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))'
+                )
+            if mfg_name:
+                sch.append(
+                    f'    (property "Manufacturer" {_q(mfg_name)} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))'
+                )
             for pnum, _, _, _, _ in offsets:
                 sch.append(f'    (pin {_q(pnum)} (uuid "{_uid(f"sym.{ref}.pin.{pnum}")}"))')
             sch.extend(
@@ -1003,15 +1042,20 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
         mpn = str(p["mpn"])
         pkg = p.get("package") or {}
         val = str((pkg.get("parameters") or {}).get("value") or mpn)
+        lcsc_code, mfg_name = _part_lcsc_and_mfg(design, mpn)
         netl.extend(
             [
                 f'    (comp (ref {_q(ref)})',
                 f'      (value {_q(val)})',
                 f'      (footprint {_q(f"AIEDA:{pkg.get("kind", "PART")}")})',
                 f'      (property (name "MPN") (value {_q(mpn)}))',
-                "    )",
             ]
         )
+        if lcsc_code:
+            netl.append(f'      (property (name "LCSC") (value {_q(lcsc_code)}))')
+        if mfg_name:
+            netl.append(f'      (property (name "Manufacturer") (value {_q(mfg_name)}))')
+        netl.append("    )")
     netl.append("  )")
     netl.append("  (nets")
     for code, (nname, nodes) in enumerate(sorted(net_nodes.items()), start=1):
@@ -1042,6 +1086,7 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
     ]
     fps = _children(root, "footprint")
     part_fps: dict[str, list[Any]] = {}
+    lcsc_tagged_count = 0
     npth_count = 0
     for fp in fps:
         props = {_atom(pr, 1): _atom(pr, 2) for pr in _children(fp, "property")}
@@ -1049,6 +1094,8 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
             npth_count += 1
         else:
             part_fps[props.get("Reference", "")] = fp
+            if props.get("LCSC"):
+                lcsc_tagged_count += 1
 
     expected_parts = {str(p["id"]): p for p in board.get("parts") or []}
     if set(part_fps.keys()) != set(expected_parts.keys()):
@@ -1277,6 +1324,7 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
         "layers": len(cu_layers),
         "board_mm": [bw_got, bh_got],
         "footprints": len(part_fps),
+        "lcsc_tagged_footprints": lcsc_tagged_count,
         "npth_holes": npth_count,
         "pads": pad_total,
         "segments": len(segs),

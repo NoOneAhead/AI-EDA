@@ -504,6 +504,700 @@ COMPONENT_RATINGS: dict[str, dict[str, Any]] = {
         "max_working_v": 50.0,
         "datasheet": "YAGEO RC0603 (5.1k 1% 0.1W)",
     },
+    # --- Additional Certified LDOs & Buck Regulators ---
+    "LM1117IMPX-3.3": {
+        "category": "ldo",
+        "package": "SOT223",
+        "vin_min_v": 4.75,
+        "vin_max_v": 15.0,
+        "vin_abs_max_v": 20.0,
+        "vout_v": 3.3,
+        "v_dropout_v": 1.2,
+        "iout_max_a": 0.8,
+        "iq_ma": 5.0,
+        "theta_ja_c_per_w": 65.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SNOS412N (LM1117-3.3)",
+    },
+    "XC6206P332MR": {
+        "category": "ldo",
+        "package": "SOT23_3",
+        "vin_min_v": 3.5,
+        "vin_max_v": 6.0,
+        "vin_abs_max_v": 6.5,
+        "vout_v": 3.3,
+        "v_dropout_v": 0.25,
+        "iout_max_a": 0.2,
+        "iq_ma": 0.001,
+        "theta_ja_c_per_w": 200.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Torex XC6206P332MR",
+    },
+    "MP2315GJ-Z": {
+        "category": "buck",
+        "package": "TSOT23_8",
+        "vin_min_v": 4.5,
+        "vin_max_v": 24.0,
+        "vin_abs_max_v": 26.0,
+        "iout_max_a": 3.0,
+        "eta_typ": 0.90,
+        "theta_ja_c_per_w": 105.0,
+        "tj_max_c": 125.0,
+        "datasheet": "MPS MP2315 Rev 1.0",
+    },
+    "TPS563201DDCR": {
+        "category": "buck",
+        "package": "SOT23_6",
+        "vin_min_v": 4.5,
+        "vin_max_v": 17.0,
+        "vin_abs_max_v": 19.0,
+        "iout_max_a": 3.0,
+        "eta_typ": 0.90,
+        "theta_ja_c_per_w": 120.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLVSCY5 (TPS563201)",
+    },
+    # --- Additional Certified MCUs, Active ICs, Isolators, Sensors & Drivers ---
+    "STM32F103C8T6TR": {
+        "category": "ic",
+        "package": "LQFP48",
+        "vdd_min_v": 2.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 55.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS5319 (STM32F103C8T6TR)",
+    },
+    "STM32F103CBT6": {
+        "category": "ic",
+        "package": "LQFP48",
+        "vdd_min_v": 2.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 55.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS5319 (STM32F103CBT6)",
+    },
+    "STM32F405RGT6": {
+        "category": "ic",
+        "package": "LQFP64",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 48.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS8626 (STM32F405RGT6)",
+    },
+    "STM32G030F6P6": {
+        "category": "ic",
+        "package": "TSSOP20",
+        "vdd_min_v": 2.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 95.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS12991 (STM32G030F6P6)",
+    },
+    "RP2040": {
+        "category": "ic",
+        "package": "QFN56_EP",
+        "vdd_min_v": 1.05,
+        "vdd_max_v": 3.63,
+        "vdd_abs_max_v": 3.63,
+        "theta_ja_c_per_w": 35.0,
+        "tj_max_c": 105.0,
+        "datasheet": "Raspberry Pi RP2040 Datasheet",
+    },
+    "ESP32-C3-MINI-1": {
+        "category": "ic",
+        "package": "ESP32_C3_MINI_1",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 3.6,
+        "theta_ja_c_per_w": 40.0,
+        "tj_max_c": 105.0,
+        "datasheet": "Espressif ESP32-C3-MINI-1",
+    },
+    "ADS1115IDGSR": {
+        "category": "ic",
+        "package": "VSSOP10",
+        "vdd_min_v": 2.0,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 5.5,
+        "theta_ja_c_per_w": 165.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SBAS444D (ADS1115)",
+    },
+    "ADUM1201ARZ": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 2.7,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "ADI ADuM1201 Rev K",
+    },
+    "AT24C256C-SSHL-T": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 1.7,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.25,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip AT24C256C",
+    },
+    "B0505S-1WR3": {
+        "category": "ic",
+        "package": "SIP4_ISO",
+        "vdd_min_v": 4.5,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 9.0,
+        "theta_ja_c_per_w": 90.0,
+        "tj_max_c": 105.0,
+        "datasheet": "Mornsun B0505S-1WR3",
+    },
+    "BME280": {
+        "category": "ic",
+        "package": "LGA8_2525",
+        "vdd_min_v": 1.71,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.25,
+        "theta_ja_c_per_w": 150.0,
+        "tj_max_c": 85.0,
+        "datasheet": "Bosch BST-BME280-DS002",
+    },
+    "BQ24074RGTR": {
+        "category": "ic",
+        "package": "VQFN16_EP",
+        "vdd_min_v": 4.35,
+        "vdd_max_v": 10.2,
+        "vdd_abs_max_v": 28.0,
+        "theta_ja_c_per_w": 44.5,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLUS810L (BQ24074)",
+    },
+    "DS3231SN": {
+        "category": "ic",
+        "package": "SOIC16_WIDE",
+        "vdd_min_v": 2.3,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.5,
+        "theta_ja_c_per_w": 73.0,
+        "tj_max_c": 125.0,
+        "datasheet": "ADI DS3231 Rev 10",
+    },
+    "FT232RL": {
+        "category": "ic",
+        "package": "SSOP28",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 5.25,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 90.0,
+        "tj_max_c": 125.0,
+        "datasheet": "FTDI DS_FT232R",
+    },
+    "INA219AIDCNR": {
+        "category": "ic",
+        "package": "SOT23_8",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 180.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SBOS448G (INA219)",
+    },
+    "ISO1042DWVR": {
+        "category": "ic",
+        "package": "SOIC8_WIDE",
+        "vdd_min_v": 1.71,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 112.0,
+        "tj_max_c": 150.0,
+        "datasheet": "TI SLLSF20 (ISO1042)",
+    },
+    "LM358DR": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 32.0,
+        "vdd_abs_max_v": 36.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLOS068 (LM358)",
+    },
+    "MAX3232ESE": {
+        "category": "ic",
+        "package": "SOIC16",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 90.0,
+        "tj_max_c": 125.0,
+        "datasheet": "ADI MAX3232",
+    },
+    "MCP2515-I_SO": {
+        "category": "ic",
+        "package": "SOIC18_WIDE",
+        "vdd_min_v": 2.7,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 85.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip DS20001801 (MCP2515)",
+    },
+    "MCP6002T-I_SN": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 6.0,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip DS21733 (MCP6002)",
+    },
+    "OPA2333AIDR": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SBOS351 (OPA2333)",
+    },
+    "REF3030AIDBZR": {
+        "category": "ic",
+        "package": "SOT23_3",
+        "vdd_min_v": 3.05,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 200.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SBVS032 (REF3030)",
+    },
+    "TMP117AIDRVR": {
+        "category": "ic",
+        "package": "WSON6_EP",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 118.0,
+        "tj_max_c": 150.0,
+        "datasheet": "TI SNOSDA8 (TMP117)",
+    },
+    "TP4056": {
+        "category": "ic",
+        "package": "ESOP8_EP",
+        "vdd_min_v": 4.0,
+        "vdd_max_v": 8.0,
+        "vdd_abs_max_v": 10.0,
+        "theta_ja_c_per_w": 55.0,
+        "tj_max_c": 125.0,
+        "datasheet": "NanJing Top Power TP4056",
+    },
+    "UCC27517DBVR": {
+        "category": "ic",
+        "package": "SOT23_5",
+        "vdd_min_v": 4.5,
+        "vdd_max_v": 18.0,
+        "vdd_abs_max_v": 20.0,
+        "theta_ja_c_per_w": 180.0,
+        "tj_max_c": 150.0,
+        "datasheet": "TI SLUSAY4 (UCC27517)",
+    },
+    "W25Q64JVSSIQ": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 2.7,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Winbond W25Q64JV",
+    },
+    "TL431AIDBZR": {
+        "category": "shunt_ref",
+        "package": "SOT23_3",
+        "vka_max_v": 36.0,
+        "ika_max_ma": 100.0,
+        "theta_ja_c_per_w": 200.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLVS543 (TL431A)",
+    },
+    "PC817X1NSZ0F": {
+        "category": "optocoupler",
+        "package": "OPTO4_300MIL",
+        "vceo_max_v": 80.0,
+        "if_max_ma": 50.0,
+        "isolation_vrms": 5000.0,
+        "datasheet": "Sharp PC817X Series",
+    },
+    # --- Additional Certified Diodes, ESD, MOSFETs, Inductors & Ferrite Beads ---
+    "1N4148WS": {
+        "category": "diode",
+        "package": "SOD323",
+        "vrrm_v": 75.0,
+        "if_max_a": 0.15,
+        "vf_typ_v": 0.85,
+        "datasheet": "Diodes Inc. DS30097 (1N4148WS)",
+    },
+    "BAT54S": {
+        "category": "diode",
+        "package": "SOT23_3",
+        "vrrm_v": 30.0,
+        "if_max_a": 0.20,
+        "vf_typ_v": 0.40,
+        "datasheet": "Nexperia BAT54S",
+    },
+    "SS14": {
+        "category": "diode",
+        "package": "SMA_DO214AC",
+        "vrrm_v": 40.0,
+        "if_max_a": 1.0,
+        "vf_typ_v": 0.50,
+        "datasheet": "Vishay SS14",
+    },
+    "SS34": {
+        "category": "diode",
+        "package": "SMA_DO214AC",
+        "vrrm_v": 40.0,
+        "if_max_a": 3.0,
+        "vf_typ_v": 0.50,
+        "datasheet": "Vishay SS34",
+    },
+    "PESD5V0S1UL": {
+        "category": "esd",
+        "package": "SOD882",
+        "vrwm_v": 5.0,
+        "v_abs_max_v": 5.0,
+        "datasheet": "Nexperia PESD5V0S1UL",
+    },
+    "PRTR5V0U2X": {
+        "category": "esd",
+        "package": "SOT143B",
+        "vdd_min_v": 0.0,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 5.5,
+        "vrwm_v": 5.5,
+        "datasheet": "Nexperia PRTR5V0U2X",
+    },
+    "AO3400A": {
+        "category": "mosfet",
+        "package": "SOT23_3",
+        "vds_max_v": 30.0,
+        "vgs_max_v": 12.0,
+        "id_max_a": 5.7,
+        "rds_on_ohm": 0.032,
+        "theta_ja_c_per_w": 125.0,
+        "tj_max_c": 150.0,
+        "datasheet": "Alpha & Omega AO3400A",
+    },
+    "AO3401A": {
+        "category": "mosfet",
+        "package": "SOT23_3",
+        "vds_max_v": 30.0,
+        "vgs_max_v": 12.0,
+        "id_max_a": 4.0,
+        "rds_on_ohm": 0.050,
+        "theta_ja_c_per_w": 125.0,
+        "tj_max_c": 150.0,
+        "datasheet": "Alpha & Omega AO3401A",
+    },
+    "SI2302CDS": {
+        "category": "mosfet",
+        "package": "SOT23_3",
+        "vds_max_v": 20.0,
+        "vgs_max_v": 8.0,
+        "id_max_a": 2.9,
+        "rds_on_ohm": 0.060,
+        "theta_ja_c_per_w": 175.0,
+        "tj_max_c": 150.0,
+        "datasheet": "Vishay Si2302CDS",
+    },
+    "NR4018T2R2M": {
+        "category": "inductor",
+        "package": "IND4040",
+        "inductance_uh": 2.2,
+        "i_sat_a": 2.7,
+        "i_rms_a": 2.2,
+        "dcr_ohm": 0.060,
+        "datasheet": "Taiyo Yuden NR4018T2R2M",
+    },
+    "NR4018T4R7M": {
+        "category": "inductor",
+        "package": "IND4040",
+        "inductance_uh": 4.7,
+        "i_sat_a": 2.0,
+        "i_rms_a": 1.7,
+        "dcr_ohm": 0.090,
+        "datasheet": "Taiyo Yuden NR4018T4R7M",
+    },
+    "NR5040T100M": {
+        "category": "inductor",
+        "package": "IND5050",
+        "inductance_uh": 10.0,
+        "i_sat_a": 2.35,
+        "i_rms_a": 2.1,
+        "dcr_ohm": 0.064,
+        "datasheet": "Taiyo Yuden NR5040T100M",
+    },
+    "NR6045T100M": {
+        "category": "inductor",
+        "package": "IND6060",
+        "inductance_uh": 10.0,
+        "i_sat_a": 2.5,
+        "i_rms_a": 2.4,
+        "dcr_ohm": 0.062,
+        "datasheet": "Taiyo Yuden NR6045T100M",
+    },
+    "BLM18PG121SN1D": {
+        "category": "ferrite_bead",
+        "package": "FB0603",
+        "i_rated_a": 2.0,
+        "dcr_ohm": 0.050,
+        "datasheet": "Murata BLM18PG121SN1D (120R@100MHz 2A)",
+    },
+    # --- Additional Certified LEDs, Crystals, Switches & Connectors ---
+    "LTST-C191KRKT": {
+        "category": "led",
+        "package": "LED0603",
+        "vf_min_v": 1.8,
+        "vf_typ_v": 2.0,
+        "if_max_ma": 20.0,
+        "vr_max_v": 5.0,
+        "datasheet": "Lite-On LTST-C191KRKT (Red)",
+    },
+    "LTST-C191KSKT": {
+        "category": "led",
+        "package": "LED0603",
+        "vf_min_v": 1.8,
+        "vf_typ_v": 2.0,
+        "if_max_ma": 20.0,
+        "vr_max_v": 5.0,
+        "datasheet": "Lite-On LTST-C191KSKT (Yellow)",
+    },
+    "LTST-C191TBKT": {
+        "category": "led",
+        "package": "LED0603",
+        "vf_min_v": 2.8,
+        "vf_typ_v": 3.2,
+        "if_max_ma": 20.0,
+        "vr_max_v": 5.0,
+        "datasheet": "Lite-On LTST-C191TBKT (Blue)",
+    },
+    "ABM8G-16.000MHZ-4Y-T3": {
+        "category": "crystal",
+        "package": "XTAL3225",
+        "drive_level_max_uw": 100.0,
+        "datasheet": "Abracon ABM8G 16 MHz",
+    },
+    "ABM8G-8.000MHZ-4Y-T3": {
+        "category": "crystal",
+        "package": "XTAL3225",
+        "drive_level_max_uw": 100.0,
+        "datasheet": "Abracon ABM8G 8 MHz",
+    },
+    "ABS07-32.768KHZ-T": {
+        "category": "crystal",
+        "package": "XTAL3215",
+        "drive_level_max_uw": 0.5,
+        "datasheet": "Abracon ABS07 32.768 kHz",
+    },
+    "PTS645SM43SMTR92LFS": {
+        "category": "switch",
+        "package": "TACT_6X6_SMD",
+        "v_rated_v": 12.0,
+        "i_rated_a": 0.05,
+        "datasheet": "C&K PTS645 Series (12VDC 50mA)",
+    },
+    "1984617": {
+        "category": "connector",
+        "package": "PHOENIX_PT_2P",
+        "v_rated_v": 200.0,
+        "i_rated_a": 17.5,
+        "datasheet": "Phoenix Contact PT 1,5/2-3,5-H (1984617)",
+    },
+    "1984620": {
+        "category": "connector",
+        "package": "PHOENIX_PT_3P",
+        "v_rated_v": 200.0,
+        "i_rated_a": 17.5,
+        "datasheet": "Phoenix Contact PT 1,5/3-3,5-H (1984620)",
+    },
+    "1984646": {
+        "category": "connector",
+        "package": "PHOENIX_PT_5P",
+        "v_rated_v": 200.0,
+        "i_rated_a": 17.5,
+        "datasheet": "Phoenix Contact PT 1,5/5-3,5-H (1984646)",
+    },
+    "1984659": {
+        "category": "connector",
+        "package": "PHOENIX_PT_6P",
+        "v_rated_v": 200.0,
+        "i_rated_a": 17.5,
+        "datasheet": "Phoenix Contact PT 1,5/6-3,5-H (1984659)",
+    },
+    "B2B-XH-A": {
+        "category": "connector",
+        "package": "JST_XH_2P",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "JST XH Series (B2B-XH-A)",
+    },
+    "B3B-XH-A": {
+        "category": "connector",
+        "package": "JST_XH_3P",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "JST XH Series (B3B-XH-A)",
+    },
+    "B6B-XH-A": {
+        "category": "connector",
+        "package": "JST_XH_6P",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "JST XH Series (B6B-XH-A)",
+    },
+    "TSW-102-07-G-S": {
+        "category": "connector",
+        "package": "TSW1x2",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "Samtec TSW-102-07-G-S",
+    },
+    "TSW-103-07-G-S": {
+        "category": "connector",
+        "package": "TSW1x3",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "Samtec TSW-103-07-G-S",
+    },
+    "TSW-106-07-G-S": {
+        "category": "connector",
+        "package": "TSW1x6",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "Samtec TSW-106-07-G-S",
+    },
+    "DM3AT-SF-PEJM5": {
+        "category": "connector",
+        "package": "MICROSD_DM3AT",
+        "v_rated_v": 125.0,
+        "i_rated_a": 0.5,
+        "datasheet": "Hirose DM3AT-SF-PEJM5",
+    },
+    "HR911105A": {
+        "category": "connector",
+        "package": "RJ45_MAG_14P",
+        "v_rated_v": 125.0,
+        "i_rated_a": 0.35,
+        "isolation_vrms": 1500.0,
+        "datasheet": "HanRun HR911105A",
+    },
+    "PJ-002A": {
+        "category": "connector",
+        "package": "DC_JACK_PJ002A",
+        "v_rated_v": 24.0,
+        "i_rated_a": 2.5,
+        "datasheet": "CUI Devices PJ-002A",
+    },
+    # --- Additional Certified MLCC Capacitors ---
+    "C0402C104K4RACTU": {
+        "category": "capacitor",
+        "package": "C0402",
+        "capacitance": "100nF",
+        "rated_v": 16.0,
+        "dielectric": "X7R",
+        "datasheet": "KEMET C0402C104K4RACTU (0402 100nF 16V X7R)",
+    },
+    "C0402C105K8PACTU": {
+        "category": "capacitor",
+        "package": "C0402",
+        "capacitance": "1uF",
+        "rated_v": 10.0,
+        "dielectric": "X5R",
+        "datasheet": "KEMET C0402C105K8PACTU (0402 1uF 10V X5R)",
+    },
+    "C0603C100J5GACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "10pF",
+        "rated_v": 50.0,
+        "dielectric": "C0G",
+        "datasheet": "KEMET C0603C100J5GACTU (0603 10pF 50V C0G)",
+    },
+    "C0603C101J5GACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "100pF",
+        "rated_v": 50.0,
+        "dielectric": "C0G",
+        "datasheet": "KEMET C0603C101J5GACTU (0603 100pF 50V C0G)",
+    },
+    "C0603C102K5RACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "1nF",
+        "rated_v": 50.0,
+        "dielectric": "X7R",
+        "datasheet": "KEMET C0603C102K5RACTU (0603 1nF 50V X7R)",
+    },
+    "C0603C103K5RACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "10nF",
+        "rated_v": 50.0,
+        "dielectric": "X7R",
+        "datasheet": "KEMET C0603C103K5RACTU (0603 10nF 50V X7R)",
+    },
+    "C0603C180J5GACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "18pF",
+        "rated_v": 50.0,
+        "dielectric": "C0G",
+        "datasheet": "KEMET C0603C180J5GACTU (0603 18pF 50V C0G)",
+    },
+    "CL05A106MQ5NUNC": {
+        "category": "capacitor",
+        "package": "C0402",
+        "capacitance": "10uF",
+        "rated_v": 6.3,
+        "dielectric": "X5R",
+        "datasheet": "Samsung CL05A106MQ5NUNC (0402 10uF 6.3V X5R)",
+    },
+    "CL31A226KAHNNNE": {
+        "category": "capacitor",
+        "package": "C1206",
+        "capacitance": "22uF",
+        "rated_v": 25.0,
+        "dielectric": "X5R",
+        "datasheet": "Samsung CL31A226KAHNNNE (1206 22uF 25V X5R)",
+    },
+    # --- Additional Certified Thick-Film Resistors (YAGEO RC0402 & RC0603) ---
+    "RC0402FR-07100KL": {"category": "resistor", "package": "R0402", "resistance_ohm": 100000.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (100k 1% 0.0625W)"},
+    "RC0402FR-0710KL": {"category": "resistor", "package": "R0402", "resistance_ohm": 10000.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (10k 1% 0.0625W)"},
+    "RC0402FR-071KL": {"category": "resistor", "package": "R0402", "resistance_ohm": 1000.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (1k 1% 0.0625W)"},
+    "RC0402FR-0722RL": {"category": "resistor", "package": "R0402", "resistance_ohm": 22.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (22R 1% 0.0625W)"},
+    "RC0402FR-074K7L": {"category": "resistor", "package": "R0402", "resistance_ohm": 4700.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (4.7k 1% 0.0625W)"},
+    "RC0402FR-075K1L": {"category": "resistor", "package": "R0402", "resistance_ohm": 5100.0, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 (5.1k 1% 0.0625W)"},
+    "RC0402JR-070RL": {"category": "resistor", "package": "R0402", "resistance_ohm": 0.05, "rated_w": 0.0625, "max_working_v": 50.0, "datasheet": "YAGEO RC0402 0R Jumper (<=50mR, 1A max)"},
+    "RC0603FR-07100KL": {"category": "resistor", "package": "R0603", "resistance_ohm": 100000.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (100k 1% 0.1W)"},
+    "RC0603FR-07100RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 100.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (100R 1% 0.1W)"},
+    "RC0603FR-0710RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 10.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (10R 1% 0.1W)"},
+    "RC0603FR-071ML": {"category": "resistor", "package": "R0603", "resistance_ohm": 1000000.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (1M 1% 0.1W)"},
+    "RC0603FR-0722KL": {"category": "resistor", "package": "R0603", "resistance_ohm": 22000.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (22k 1% 0.1W)"},
+    "RC0603FR-072K2L": {"category": "resistor", "package": "R0603", "resistance_ohm": 2200.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (2.2k 1% 0.1W)"},
+    "RC0603FR-07330RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 330.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (330R 1% 0.1W)"},
+    "RC0603FR-07470RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 470.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (470R 1% 0.1W)"},
+    "RC0603FR-0747KL": {"category": "resistor", "package": "R0603", "resistance_ohm": 47000.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (47k 1% 0.1W)"},
+    "RC0603FR-0747RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 47.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (47R 1% 0.1W)"},
+    "RC0603FR-074K7L": {"category": "resistor", "package": "R0603", "resistance_ohm": 4700.0, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 (4.7k 1% 0.1W)"},
+    "RC0603JR-070RL": {"category": "resistor", "package": "R0603", "resistance_ohm": 0.05, "rated_w": 0.10, "max_working_v": 75.0, "datasheet": "YAGEO RC0603 0R Jumper (<=50mR, 1A max)"},
 }
 
 
@@ -1317,6 +2011,24 @@ def audit_design(
             vout_net = op.get("buck_output_net", {}).get(ref) if isinstance(op.get("buck_output_net"), dict) else None
             if not vout_net:
                 vout_net = pin_to_net.get("VOUT") or pin_to_net.get("VOS")
+            if not vout_net:
+                # Topologically trace SW/LX pin through series buck inductor to regulated output rail
+                sw_net = pin_to_net.get("SW") or pin_to_net.get("LX") or pin_to_net.get("PH")
+                if sw_net:
+                    for peer_ref, _, _ in net_members.get(sw_net, []):
+                        if peer_ref == ref:
+                            continue
+                        peer_part = parts_by_id.get(peer_ref)
+                        if not peer_part:
+                            continue
+                        peer_spec = ratings.get(str(peer_part.get("mpn") or ""))
+                        if peer_spec and peer_spec.get("category") == "inductor":
+                            other_nets = [
+                                str(n) for n in (peer_part.get("bind") or {}).values() if str(n) != sw_net
+                            ]
+                            if len(other_nets) == 1:
+                                vout_net = other_nets[0]
+                                break
             v_in = rail_voltages.get(vin_net) if vin_net else None
             v_out = rail_voltages.get(vout_net) if vout_net else None
             i_out_ma = ic_currents_ma.get(ref)
@@ -1602,7 +2314,13 @@ def audit_design(
                     continue
                 is_supply_in = (
                     (cat in ("ldo", "buck") and pname in ("VIN", "PVIN", "IN"))
-                    or (cat == "ic" and (prole in ("power", "power_in") or re.fullmatch(r"VCC|VDD\d*|VDDA|VBAT|VREF_P|VIN", pname)))
+                    or (
+                        cat == "ic"
+                        and (
+                            prole in ("power", "power_in")
+                            or re.fullmatch(r"VCC\d*|VDD\d*|VDDA|VDDIO|VBAT|VREF_P|VIN|VS|VP|IN", pname)
+                        )
+                    )
                     or (cat == "esd" and pname in ("VBUS", "VCC", "VDD"))
                 )
                 if not is_supply_in:
@@ -1723,6 +2441,132 @@ def audit_design(
                     "status": cn_status,
                 }
             )
+        elif cat in ("inductor", "ferrite_bead"):
+            part_nets = sorted(set(str(v) for v in bind.values()))
+            i_lim = float(spec.get("i_rms_a", spec.get("i_sat_a", spec.get("i_rated_a", 0.0))))
+            obs_i = max((rail_currents_ma[n] * 1e-3 for n in part_nets if n in rail_currents_ma), default=None)
+            if obs_i is None:
+                m_status, reason = "UNKNOWN", "no_series_current_supplied"
+            elif obs_i > i_lim:
+                m_status, reason = "FAIL", f"current_{obs_i:.3f}A_exceeds_rated_{i_lim:.2f}A"
+            else:
+                m_status, reason = "PASS", "within_current_rating"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": cat,
+                    "i_rated_a": i_lim,
+                    "observed_max_i_a": round(obs_i, 4) if obs_i is not None else None,
+                    "reason": reason,
+                    "status": m_status,
+                }
+            )
+
+        elif cat == "diode":
+            part_nets = sorted(set(str(v) for v in bind.values()))
+            vrrm = float(spec["vrrm_v"])
+            if_max = float(spec["if_max_a"])
+            obs_v = max((rail_voltages[n] for n in part_nets if n in rail_voltages), default=None)
+            obs_i = max((rail_currents_ma[n] * 1e-3 for n in part_nets if n in rail_currents_ma), default=None)
+            if (obs_v is not None and obs_v > vrrm) or (obs_i is not None and obs_i > if_max):
+                d_status, reason = "FAIL", "diode_voltage_or_current_exceeded"
+            elif obs_v is None and obs_i is None:
+                d_status, reason = "UNKNOWN", "no_diode_voltage_or_current_supplied"
+            else:
+                d_status, reason = "PASS", "within_diode_ratings"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "diode",
+                    "vrrm_v": vrrm,
+                    "if_max_a": if_max,
+                    "observed_max_v": obs_v,
+                    "observed_max_i_a": round(obs_i, 4) if obs_i is not None else None,
+                    "reason": reason,
+                    "status": d_status,
+                }
+            )
+
+        elif cat == "mosfet":
+            part_nets = sorted(set(str(v) for v in bind.values()))
+            vds_max = float(spec["vds_max_v"])
+            obs_v = max((rail_voltages[n] for n in part_nets if n in rail_voltages), default=None)
+            if obs_v is None:
+                q_status, reason = "UNKNOWN", "no_mosfet_voltage_supplied"
+            elif obs_v > vds_max:
+                q_status, reason = "FAIL", f"vds_{obs_v:.2f}V_exceeds_{vds_max:.1f}V"
+            else:
+                q_status, reason = "PASS", "within_vds_rating"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "mosfet",
+                    "vds_max_v": vds_max,
+                    "id_max_a": spec.get("id_max_a"),
+                    "observed_max_v": obs_v,
+                    "reason": reason,
+                    "status": q_status,
+                }
+            )
+
+        elif cat == "switch":
+            part_nets = sorted(set(str(v) for v in bind.values()))
+            v_rated = float(spec["v_rated_v"])
+            obs_vs = [
+                rail_voltages[n] if n in rail_voltages else inferred_signal_v[n][0]
+                for n in part_nets
+                if n in rail_voltages or n in inferred_signal_v
+            ]
+            obs_v = max(obs_vs, default=None)
+            if obs_v is None:
+                sw_status, reason = "UNKNOWN", "no_switch_voltage_supplied"
+            elif obs_v > v_rated:
+                sw_status, reason = "FAIL", f"switch_v_{obs_v:.2f}V_exceeds_{v_rated:.1f}V"
+            else:
+                sw_status, reason = "PASS", "within_switch_ratings"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "switch",
+                    "v_rated_v": v_rated,
+                    "i_rated_a": spec.get("i_rated_a"),
+                    "observed_max_v": obs_v,
+                    "reason": reason,
+                    "status": sw_status,
+                }
+            )
+
+        elif cat in ("optocoupler", "shunt_ref"):
+            part_nets = sorted(set(str(v) for v in bind.values()))
+            v_lim = float(spec.get("vceo_max_v", spec.get("vka_max_v", 36.0)))
+            obs_v = max((rail_voltages[n] for n in part_nets if n in rail_voltages), default=None)
+            if obs_v is None:
+                o_status, reason = "UNKNOWN", "no_operating_voltage_supplied"
+            elif obs_v > v_lim:
+                o_status, reason = "FAIL", f"voltage_{obs_v:.2f}V_exceeds_{v_lim:.1f}V"
+            else:
+                o_status, reason = "PASS", "within_voltage_rating"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": cat,
+                    "v_max_v": v_lim,
+                    "observed_max_v": obs_v,
+                    "reason": reason,
+                    "status": o_status,
+                }
+            )
+
         else:
             derating_rows.append(
                 {

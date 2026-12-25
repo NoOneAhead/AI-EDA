@@ -350,19 +350,48 @@ def build_fab_release(
         gerber_files[std_name] = raw_bytes
         (gerber_dir / std_name).write_bytes(raw_bytes)
 
-    # Synthesize top/bottom silkscreen if CAM omitted legend
+    has_bottom_parts = any(p.get("bottom") for p in board.get("parts") or [])
+    silkscreen_source = "cam_native" if "F_SilkS.gto" in gerber_files else None
+
+    # Prefer gerbonara-verified, 0-pad-overlap silkscreen from silk_cam/ when present
+    silk_cam_dir = project_dir / "silk_cam"
+    pad_aware_top = silk_cam_dir / "Silk1.gbr"
+    if pad_aware_top.is_file():
+        txt_top = pad_aware_top.read_text(encoding="utf-8")
+        _validate_gerber("F_SilkS.gto", txt_top)
+        b_top = txt_top.encode("utf-8")
+        gerber_files["F_SilkS.gto"] = b_top
+        (gerber_dir / "F_SilkS.gto").write_bytes(b_top)
+        silkscreen_source = "gerbonara_pad_aware"
+
+    if has_bottom_parts:
+        pad_aware_bot = next(
+            (p for p in (silk_cam_dir / "Silk2.gbr", silk_cam_dir / f"Silk{layers}.gbr") if p.is_file()),
+            None,
+        )
+        if pad_aware_bot is not None:
+            txt_bot = pad_aware_bot.read_text(encoding="utf-8")
+            _validate_gerber("B_SilkS.gbo", txt_bot)
+            b_bot = txt_bot.encode("utf-8")
+            gerber_files["B_SilkS.gbo"] = b_bot
+            (gerber_dir / "B_SilkS.gbo").write_bytes(b_bot)
+
+    # Synthesize top/bottom silkscreen only if neither CAM nor silk_cam provided legend
     if "F_SilkS.gto" not in gerber_files:
         silk_top = _synthesize_silkscreen_gbr(design, face_bottom=False)
         _validate_gerber("F_SilkS.gto", silk_top)
         b_top = silk_top.encode("utf-8")
         gerber_files["F_SilkS.gto"] = b_top
         (gerber_dir / "F_SilkS.gto").write_bytes(b_top)
-    if any(p.get("bottom") for p in board.get("parts") or []) and "B_SilkS.gbo" not in gerber_files:
+        silkscreen_source = "synthesized_outline"
+    if has_bottom_parts and "B_SilkS.gbo" not in gerber_files:
         silk_bot = _synthesize_silkscreen_gbr(design, face_bottom=True)
         _validate_gerber("B_SilkS.gbo", silk_bot)
         b_bot = silk_bot.encode("utf-8")
         gerber_files["B_SilkS.gbo"] = b_bot
         (gerber_dir / "B_SilkS.gbo").write_bytes(b_bot)
+        if silkscreen_source == "gerbonara_pad_aware":
+            silkscreen_source = "gerbonara_pad_aware_top_only"
 
     required_fab = ["F_Cu.gtl", "B_Cu.gbl", "F_Mask.gts", "B_Mask.gbs", "Edge_Cuts.gko"]
     missing_fab = [k for k in required_fab if k not in gerber_files]
@@ -527,6 +556,7 @@ def build_fab_release(
         "lcsc_extended_parts": lcsc_extended_count,
         "rotation_calibration_applied": apply_jlc_rotation_calibration,
         "rotation_calibrated_parts": calibrated_count,
+        "silkscreen_source": silkscreen_source,
         "compliance_notice": "Public MPN/LCSC order-code and SMT rotation-offset mapping only; no third-party proprietary symbol/footprint files scraped or bundled.",
         "files": {
             "gerbers.zip": {"bytes": zip_path.stat().st_size, "sha256": _sha256_bytes(zip_path.read_bytes()), "members": sorted(gerber_files.keys())},
@@ -538,6 +568,7 @@ def build_fab_release(
             "drill_headers_ok": True,
             "bom_cpl_design_parity_ok": True,
             "cpl_bounds_ok": True,
+            "pad_aware_silkscreen": silkscreen_source == "gerbonara_pad_aware",
         },
     }
     (rel_dir / "fab_manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))

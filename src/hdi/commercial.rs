@@ -140,6 +140,111 @@ pub(in crate::hdi) fn certified_catalog(q: &Value) -> V {
     }))
 }
 
+fn clean_path_string(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    #[cfg(windows)]
+    if let Some(stripped) = s.strip_prefix(r"\\?\")
+        && !stripped.starts_with("UNC\\")
+    {
+        return stripped.to_string();
+    }
+    s.into_owned()
+}
+
+/// Validate and canonicalize a user-supplied filesystem path.
+/// Rejects empty strings, NUL bytes, any `..` traversal segment, wrong file/dir type,
+/// and (when `AIEDA_WORKSPACE_ROOT` is set) any path escaping the configured root.
+fn validate_safe_path(
+    raw: &str,
+    expect_existing: bool,
+    must_be_dir: bool,
+) -> Res<std::path::PathBuf> {
+    if raw.trim().is_empty() {
+        return Err("E_HDI_SECURITY empty path is not allowed".to_string());
+    }
+    if raw.contains('\0') {
+        return Err("E_HDI_SECURITY NUL byte in path is not allowed".to_string());
+    }
+    let path = Path::new(raw);
+    for comp in path.components() {
+        if matches!(comp, std::path::Component::ParentDir) {
+            return Err(format!(
+                "E_HDI_SECURITY path traversal '..' is not allowed: {raw}"
+            ));
+        }
+    }
+    let resolved = if expect_existing {
+        if !path.exists() {
+            return Err(format!("E_HDI_INPUT path does not exist: {raw}"));
+        }
+        if must_be_dir && !path.is_dir() {
+            return Err(format!("E_HDI_INPUT path is not a directory: {raw}"));
+        }
+        if !must_be_dir && !path.is_file() {
+            return Err(format!("E_HDI_INPUT path is not a file: {raw}"));
+        }
+        fs::canonicalize(path)
+            .map_err(|e| format!("E_HDI_SECURITY failed to canonicalize path {raw}: {e}"))?
+    } else {
+        let abs = if path.is_absolute() {
+            path.to_path_buf()
+        } else {
+            std::env::current_dir()
+                .map_err(|e| format!("E_HDI_SECURITY cwd failed: {e}"))?
+                .join(path)
+        };
+        let mut cur = abs.as_path();
+        let mut tail: Vec<std::ffi::OsString> = Vec::new();
+        while !cur.exists() {
+            let Some(name) = cur.file_name() else {
+                return Err(format!("E_HDI_SECURITY invalid destination path: {raw}"));
+            };
+            tail.push(name.to_os_string());
+            cur = cur
+                .parent()
+                .ok_or_else(|| format!("E_HDI_SECURITY invalid destination root: {raw}"))?;
+        }
+        let mut base = fs::canonicalize(cur)
+            .map_err(|e| format!("E_HDI_SECURITY failed to canonicalize ancestor for {raw}: {e}"))?;
+        for seg in tail.into_iter().rev() {
+            base.push(seg);
+        }
+        base
+    };
+
+    if let Ok(root_env) = std::env::var("AIEDA_WORKSPACE_ROOT") {
+        let trimmed = root_env.trim();
+        if !trimmed.is_empty() {
+            let allowed_root = fs::canonicalize(trimmed).map_err(|e| {
+                format!("E_HDI_SECURITY invalid AIEDA_WORKSPACE_ROOT ({trimmed}): {e}")
+            })?;
+            if !resolved.starts_with(&allowed_root) {
+                return Err(format!(
+                    "E_HDI_SECURITY path escapes AIEDA_WORKSPACE_ROOT: {raw}"
+                ));
+            }
+        }
+    }
+    Ok(resolved)
+}
+
+fn validate_safe_identifier(raw: &str, field: &str) -> Res<()> {
+    if raw.trim().is_empty() || raw.len() > 64 {
+        return Err(format!("E_HDI_SECURITY invalid {field}: must be 1..=64 chars"));
+    }
+    if raw.contains('\0')
+        || raw.contains('/')
+        || raw.contains('\\')
+        || raw.contains("..")
+        || raw.starts_with('.')
+    {
+        return Err(format!(
+            "E_HDI_SECURITY invalid {field} contains path separator or traversal: {raw}"
+        ));
+    }
+    Ok(())
+}
+
 /// First-class commercial release export + verification runner on an existing `hardware_project` directory.
 pub(in crate::hdi) fn commercial_export(q: &Value) -> V {
     schema::check_fields(
@@ -153,6 +258,7 @@ pub(in crate::hdi) fn commercial_export(q: &Value) -> V {
             "l4_conditions",
             "skip_fab",
             "skip_kicad",
+            "skip_lceda",
             "skip_silk",
             "skip_l4",
         ],
@@ -160,7 +266,10 @@ pub(in crate::hdi) fn commercial_export(q: &Value) -> V {
     let pkg_str = q["package"]
         .as_str()
         .ok_or("E_HDI_INPUT commercial_export: package string required")?;
-    let pkg_dir = Path::new(pkg_str);
+    let pkg_dir = validate_safe_path(pkg_str, true, true)?;
+    if let Some(name) = q.get("name").and_then(Value::as_str) {
+        validate_safe_identifier(name, "name")?;
+    }
     require(
         pkg_dir.join("design.json").is_file(),
         "commercial_export package must contain design.json",
@@ -173,12 +282,13 @@ pub(in crate::hdi) fn commercial_export(q: &Value) -> V {
     )?;
 
     let payload = json!({
-        "exp_dir": exp.to_string_lossy(),
-        "package": pkg_dir.to_string_lossy(),
+        "exp_dir": clean_path_string(&exp),
+        "package": clean_path_string(&pkg_dir),
         "name": q.get("name").and_then(Value::as_str),
         "l4_conditions": q.get("l4_conditions").cloned().unwrap_or(Value::Null),
         "skip_fab": q["skip_fab"] == true,
         "skip_kicad": q["skip_kicad"] == true,
+        "skip_lceda": q["skip_lceda"] == true,
         "skip_silk": q["skip_silk"] == true,
         "skip_l4": q["skip_l4"] == true,
     });
@@ -190,6 +300,11 @@ cfg = json.loads(sys.stdin.read())
 sys.path.insert(0, cfg["exp_dir"])
 pkg = Path(cfg["package"])
 out = {"schema": "CommercialExportReport/1", "ok": True, "package": str(pkg)}
+# 1. Run pad-aware silkscreen & copper balance CAM first so fab_pack ingests verified Silk*.gbr into gerbers.zip
+if not cfg["skip_silk"] and (Path(cfg["exp_dir"]) / "silk_copper_cam.py").is_file():
+    import silk_copper_cam
+    sr = silk_copper_cam.run_silk_and_copper_cam(pkg)
+    out["silk_copper_cam"] = sr
 if not cfg["skip_fab"]:
     import fab_pack
     fm = fab_pack.build_fab_release(pkg)
@@ -197,6 +312,7 @@ if not cfg["skip_fab"]:
         "parts_total": fm["parts_total"],
         "lcsc_mapped_parts": fm["lcsc_mapped_parts"],
         "rotation_calibrated_parts": fm["rotation_calibrated_parts"],
+        "silkscreen_source": fm.get("silkscreen_source"),
         "readback_checks": fm["readback_checks"],
         "gerbers_count": len(fm["files"]["gerbers.zip"]["members"]),
     }
@@ -210,13 +326,22 @@ if not cfg["skip_kicad"]:
         "segments": kr["segments"],
         "vias": kr["vias"],
         "zones": kr["zones"],
+        "lcsc_tagged_footprints": kr.get("lcsc_tagged_footprints"),
         "atlas_parity_ok": kr["atlas_kicad_readback"].get("parity_ok"),
         "kicad_cli": kr["kicad_cli"],
     }
-if not cfg["skip_silk"] and (Path(cfg["exp_dir"]) / "silk_copper_cam.py").is_file():
-    import silk_copper_cam
-    sr = silk_copper_cam.run_silk_and_copper_cam(pkg)
-    out["silk_copper_cam"] = sr
+if not cfg["skip_lceda"] and (Path(cfg["exp_dir"]) / "export_lceda.py").is_file():
+    import export_lceda
+    er = export_lceda.export_lceda_package(pkg, name=cfg["name"] or pkg.name)
+    out["lceda_export"] = {
+        "ok": er["ok"],
+        "easyeda_pro_kicad_zip": er["easyeda_pro_kicad_zip"],
+        "easyeda_std_json": er["easyeda_std_json"],
+        "lcsc_mapped_parts": er["lcsc_mapped_parts"],
+        "parts_total": er["parts_total"],
+        "std_readback_ok": er["easyeda_std_verification"]["ok"],
+        "atlas_easyeda_parity_ok": er["easyeda_std_verification"]["atlas_easyeda_readback"].get("parity_ok"),
+    }
 if not cfg["skip_l4"] and (Path(cfg["exp_dir"]) / "l4_electrical_audit.py").is_file():
     import l4_electrical_audit
     lr = l4_electrical_audit.audit_project(pkg, operating_conditions=cfg["l4_conditions"])
@@ -285,15 +410,36 @@ pub(in crate::hdi) fn import_local_part(q: &Value) -> V {
         "import_local_part requires exactly one of kicad_mod_path or librepcb_pkg_path",
     )?;
 
+    let mpn_str = q["mpn"]
+        .as_str()
+        .ok_or("E_HDI_INPUT import_local_part: mpn string required")?;
+    validate_safe_identifier(mpn_str, "mpn")?;
+    let ws_raw = q["workspace_dir"]
+        .as_str()
+        .ok_or("E_HDI_INPUT import_local_part: workspace_dir string required")?;
+    let ws_dir = validate_safe_path(ws_raw, false, true)?;
+    let kicad_mod_clean = match q.get("kicad_mod_path").and_then(Value::as_str) {
+        Some(p) => Some(clean_path_string(&validate_safe_path(p, true, false)?)),
+        None => None,
+    };
+    let kicad_sym_clean = match q.get("kicad_sym_path").and_then(Value::as_str) {
+        Some(p) => Some(clean_path_string(&validate_safe_path(p, true, false)?)),
+        None => None,
+    };
+    let librepcb_clean = match q.get("librepcb_pkg_path").and_then(Value::as_str) {
+        Some(p) => Some(clean_path_string(&validate_safe_path(p, true, false)?)),
+        None => None,
+    };
+
     let payload = json!({
-        "exp_dir": exp.to_string_lossy(),
-        "mpn": q["mpn"],
+        "exp_dir": clean_path_string(&exp),
+        "mpn": mpn_str,
         "manufacturer": q["manufacturer"],
-        "workspace_dir": q["workspace_dir"],
-        "kicad_mod_path": q.get("kicad_mod_path"),
-        "kicad_sym_path": q.get("kicad_sym_path"),
+        "workspace_dir": clean_path_string(&ws_dir),
+        "kicad_mod_path": kicad_mod_clean,
+        "kicad_sym_path": kicad_sym_clean,
         "symbol_name": q.get("symbol_name"),
-        "librepcb_pkg_path": q.get("librepcb_pkg_path"),
+        "librepcb_pkg_path": librepcb_clean,
     });
 
     let script = r#"
@@ -363,4 +509,66 @@ print(json.dumps(res))
     let text = String::from_utf8(output.stdout)
         .map_err(|e| format!("E_HDI import_local_part utf8: {e}"))?;
     serde_json::from_str(&text).map_err(|e| format!("E_HDI import_local_part json: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn path_security_rejects_traversal_and_nul() {
+        let _g = ENV_LOCK.lock().unwrap();
+        let err_parent = validate_safe_path("../outside", false, true).unwrap_err();
+        assert!(err_parent.contains("E_HDI_SECURITY"), "{err_parent}");
+
+        let err_nested = validate_safe_path("build/../../etc", false, true).unwrap_err();
+        assert!(err_nested.contains("E_HDI_SECURITY"), "{err_nested}");
+
+        let err_nul = validate_safe_path("build/ok\0evil", false, true).unwrap_err();
+        assert!(err_nul.contains("E_HDI_SECURITY"), "{err_nul}");
+
+        let err_mpn = validate_safe_identifier("../escape", "mpn").unwrap_err();
+        assert!(err_mpn.contains("E_HDI_SECURITY"), "{err_mpn}");
+
+        let err_slash = validate_safe_identifier("sub/part", "mpn").unwrap_err();
+        assert!(err_slash.contains("E_HDI_SECURITY"), "{err_slash}");
+
+        assert!(validate_safe_identifier("STM32G431CBU6", "mpn").is_ok());
+    }
+
+    #[test]
+    fn path_security_enforces_workspace_root_when_set() {
+        let _g = ENV_LOCK.lock().unwrap();
+        let tmp = std::env::temp_dir().join(format!("aieda_sec_test_{}", std::process::id()));
+        let allowed = tmp.join("allowed_root");
+        let inside = allowed.join("proj_a");
+        let outside = tmp.join("outside_dir");
+        fs::create_dir_all(&inside).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+
+        let prev = std::env::var("AIEDA_WORKSPACE_ROOT").ok();
+        unsafe {
+            std::env::set_var("AIEDA_WORKSPACE_ROOT", &allowed);
+        }
+
+        let ok_res = validate_safe_path(inside.to_str().unwrap(), true, true);
+        let ok_new = validate_safe_path(allowed.join("new_sub/dir").to_str().unwrap(), false, true);
+        let bad_res = validate_safe_path(outside.to_str().unwrap(), true, true);
+
+        unsafe {
+            match prev {
+                Some(v) => std::env::set_var("AIEDA_WORKSPACE_ROOT", v),
+                None => std::env::remove_var("AIEDA_WORKSPACE_ROOT"),
+            }
+        }
+        let _ = fs::remove_dir_all(&tmp);
+
+        assert!(ok_res.is_ok(), "{ok_res:?}");
+        assert!(ok_new.is_ok(), "{ok_new:?}");
+        let err = bad_res.unwrap_err();
+        assert!(err.contains("AIEDA_WORKSPACE_ROOT"), "{err}");
+    }
 }

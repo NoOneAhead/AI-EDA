@@ -238,7 +238,7 @@ def board_3_buck_24v_power_4l() -> tuple[dict[str, Any], dict[str, Any]]:
     l4 = {
         "ambient_max_c": 60.0,
         "rail_voltages_v": {"VIN_24V_RAW": 24.0, "VIN_24V": 23.6, "V5V_RAW": 5.0, "V5V_OUT": 5.0, "V3V3": 3.3, "GND": 0.0},
-        "rail_currents_ma": {"VIN_24V": 200.0, "V5V_RAW": 400.0, "V5V_OUT": 400.0, "V3V3": 120.0, "GND": 400.0},
+        "rail_currents_ma": {"VIN_24V_RAW": 200.0, "VIN_24V": 200.0, "V5V_RAW": 400.0, "V5V_OUT": 400.0, "V3V3": 120.0, "GND": 400.0},
     }
     return req, l4
 
@@ -324,7 +324,7 @@ def board_4_precision_adc_afe_4l() -> tuple[dict[str, Any], dict[str, Any]]:
     l4 = {
         "ambient_max_c": 60.0,
         "rail_voltages_v": {"V5V_IN": 5.0, "V3V3": 3.3, "VREF_3V0": 3.0, "GND": 0.0},
-        "rail_currents_ma": {"V5V_IN": 50.0, "V3V3": 45.0, "GND": 50.0},
+        "rail_currents_ma": {"V5V_IN": 50.0, "V3V3": 45.0, "VREF_3V0": 2.0, "GND": 50.0},
     }
     return req, l4
 
@@ -631,6 +631,7 @@ def run_suite(out_root: Path, only: list[str] | None = None) -> dict[str, Any]:
         aes = silk.get("aesthetics_metrics") or {}
         l4_sum = ce.get("l4_electrical_audit") or {}
         fab = ce["fab_release"]
+        lceda = ce.get("lceda_export") or {}
         dp = (design.get("diff_pairs") or {}).get("summary")
 
         full_pass = (
@@ -641,9 +642,15 @@ def run_suite(out_root: Path, only: list[str] | None = None) -> dict[str, Any]:
             and kcli.get("unconnected") == 0
             and ce["kicad_export"].get("atlas_parity_ok") is True
             and rev_ok
+            and fab.get("silkscreen_source") == "gerbonara_pad_aware"
+            and lceda.get("ok") is True
+            and lceda.get("std_readback_ok") is True
+            and lceda.get("atlas_easyeda_parity_ok") is True
             and aes.get("silk_pad_overlaps") == 0
             and aes.get("silk_edge_overlaps") == 0
             and l4_sum.get("fail_count") == 0
+            and l4_sum.get("unknown_mpn_count") == 0
+            and l4_sum.get("overall_status") in ("PASS_SCREENED", "PASS_WITH_GAPS")
         )
         row.update(
             {
@@ -657,6 +664,8 @@ def run_suite(out_root: Path, only: list[str] | None = None) -> dict[str, Any]:
                 "vias": ce["kicad_export"]["vias"],
                 "segments": ce["kicad_export"]["segments"],
                 "lcsc_mapped": f"{fab['lcsc_mapped_parts']}/{fab['parts_total']}",
+                "silkscreen_source": fab.get("silkscreen_source"),
+                "lceda_ok": lceda.get("ok") and lceda.get("atlas_easyeda_parity_ok"),
                 "kicad_pcb_errors": kcli.get("errors"),
                 "kicad_pcb_unconnected": kcli.get("unconnected"),
                 "atlas_parity": ce["kicad_export"].get("atlas_parity_ok"),
@@ -664,6 +673,7 @@ def run_suite(out_root: Path, only: list[str] | None = None) -> dict[str, Any]:
                 "silk_pad_overlaps": aes.get("silk_pad_overlaps"),
                 "copper_balance_delta_pct": aes.get("outer_copper_balance_delta_pct"),
                 "l4_status": l4_sum.get("overall_status"),
+                "l4_unknown_mpns": l4_sum.get("unknown_mpn_count"),
                 "l4_fail_count": l4_sum.get("fail_count"),
                 "diff_pairs": dp,
                 "step_solids": mech["step"]["solids"],
@@ -673,9 +683,9 @@ def run_suite(out_root: Path, only: list[str] | None = None) -> dict[str, Any]:
         rows.append(row)
         print(
             f"[{row['status']:7s}] {name:34s} {synth_s:4.2f}s | {row['parts']:2d}p {row['nets']:2d}n "
-            f"| LCSC={row['lcsc_mapped']} | kicad_err={row['kicad_pcb_errors']}/{row['kicad_pcb_unconnected']} "
-            f"| silk_ov={row['silk_pad_overlaps']} cu_d={row['copper_balance_delta_pct']}% "
-            f"| L4={row['l4_status']} | rev={row['reverse_sync_lossless']} | 3D={row['step_solids']}s"
+            f"| LCSC={row['lcsc_mapped']} | kicad={row['kicad_pcb_errors']}/{row['kicad_pcb_unconnected']} "
+            f"| silk={row['silkscreen_source']}({row['silk_pad_overlaps']}) | lceda={row['lceda_ok']} "
+            f"| L4={row['l4_status']}(u={row['l4_unknown_mpns']}) | rev={row['reverse_sync_lossless']}"
         )
 
     passed = sum(1 for r in rows if r["status"] == "PASS")

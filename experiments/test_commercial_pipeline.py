@@ -20,6 +20,7 @@ from pathlib import Path
 
 import device_library
 import export_kicad
+import export_lceda
 import fab_pack
 import kicad_lib_import
 
@@ -341,11 +342,29 @@ class Stage1To3Tests(unittest.TestCase):
                 (cam / name).write_text(gbr, encoding="utf-8")
             (cam / "PTH_L1-L4.drl").write_text(drl, encoding="utf-8")
 
-            # Stage 2.2: Fab release packager
+            # Stage 2.2: Fab release packager (fallback silkscreen first, then pad-aware silk_cam upgrade)
             manifest = fab_pack.build_fab_release(proj)
             self.assertEqual(manifest["parts_total"], 3)
             self.assertEqual(manifest["tht_parts"], 1)
             self.assertEqual(manifest["lcsc_mapped_parts"], 3)
+            self.assertEqual(manifest["silkscreen_source"], "synthesized_outline")
+            self.assertFalse(manifest["readback_checks"]["pad_aware_silkscreen"])
+
+            # Now place verified silk_cam/Silk1.gbr + Silk2.gbr and verify gerbers.zip prioritizes them!
+            silk_dir = proj / "silk_cam"
+            silk_dir.mkdir()
+            pad_aware_gbr = (
+                "G04 Pad-Aware Test Silk*\n%FSLAX46Y46*%\n%MOMM*%\n%LPD*%\n"
+                "%ADD10C,0.150*%\nG01*\nD10*\nX5000000Y5000000D02*\nX8000000Y5000000D01*\nM02*\n"
+            )
+            (silk_dir / "Silk1.gbr").write_text(pad_aware_gbr, encoding="utf-8")
+            (silk_dir / "Silk2.gbr").write_text(pad_aware_gbr, encoding="utf-8")
+            manifest_pa = fab_pack.build_fab_release(proj)
+            self.assertEqual(manifest_pa["silkscreen_source"], "gerbonara_pad_aware")
+            self.assertTrue(manifest_pa["readback_checks"]["pad_aware_silkscreen"])
+            with zipfile.ZipFile(proj / "fab_release" / "gerbers.zip") as zf:
+                self.assertIn("Pad-Aware Test Silk", zf.read("F_SilkS.gto").decode("utf-8"))
+                self.assertIn("Pad-Aware Test Silk", zf.read("B_SilkS.gbo").decode("utf-8"))
             # TPS54302DDCR has 180 deg JLCPCB rotation calibration: (90 + 180) % 360 == 270
             with (proj / "fab_release" / "CPL_SMT.csv").open(encoding="utf-8") as fh:
                 cpl_rows = list(csv.DictReader(fh))
@@ -362,6 +381,7 @@ class Stage1To3Tests(unittest.TestCase):
             self.assertTrue(krep["ok"])
             self.assertEqual(krep["layers"], 4)
             self.assertEqual(krep["footprints"], 3)
+            self.assertEqual(krep["lcsc_tagged_footprints"], 3)
             self.assertEqual(krep["npth_holes"], 2)
             self.assertEqual(krep["segments"], 3)
             self.assertEqual(krep["vias"], 1)
@@ -370,14 +390,27 @@ class Stage1To3Tests(unittest.TestCase):
             if krep["atlas_kicad_readback"]["available"]:
                 self.assertTrue(krep["atlas_kicad_readback"]["parity_ok"])
 
-            # Verify PTH list [tool, finished, ...] decoded to real thru_hole pad with drill
+            # Verify PTH list [tool, finished, ...] decoded to real thru_hole pad with drill + LCSC properties
             pcb_file = proj / "kicad" / "demo_4l.kicad_pcb"
             raw_pcb = pcb_file.read_text(encoding="utf-8")
             self.assertIn('thru_hole circle', raw_pcb)
             self.assertIn('(drill 1.02)', raw_pcb)
+            self.assertIn('(property "LCSC" "', raw_pcb)
+            self.assertIn('(property "LCSC" "', (proj / "kicad" / "demo_4l.kicad_sch").read_text(encoding="utf-8"))
             if krep["kicad_cli"]["status"] == "ran":
                 self.assertEqual(krep["kicad_cli"]["returncode"], 0)
                 self.assertEqual(krep["kicad_cli"]["errors"], 0)
+
+            # Stage 3b: EasyEDA Pro (KiCad+LCSC ZIP) + EasyEDA Standard (docType 3 JSON) export & readback
+            lceda_rep = export_lceda.export_lceda_package(proj, name="demo_4l")
+            self.assertTrue(lceda_rep["ok"])
+            self.assertEqual(lceda_rep["lcsc_mapped_parts"], 3)
+            self.assertTrue(lceda_rep["easyeda_std_verification"]["ok"])
+            if lceda_rep["easyeda_std_verification"]["atlas_easyeda_readback"]["available"]:
+                self.assertTrue(lceda_rep["easyeda_std_verification"]["atlas_easyeda_readback"]["parity_ok"])
+            with zipfile.ZipFile(lceda_rep["easyeda_pro_kicad_zip"]) as zf:
+                znames = set(zf.namelist())
+                self.assertTrue({"demo_4l.kicad_pro", "demo_4l.kicad_pcb", "demo_4l.kicad_sch", "BOM_LCSC.csv", "README_LCEDA_IMPORT.txt"} <= znames)
 
             # Negative counterexample: corrupt a pad net binding in .kicad_pcb -> verifier MUST catch & reject!
             corrupted = raw_pcb.replace('"SW") (pinfunction "SW")', '"FB") (pinfunction "SW")', 1)
