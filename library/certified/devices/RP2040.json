@@ -1,0 +1,369 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "RP2040",
+  "manufacturer": "Raspberry Pi",
+  "revision": "1.0.0",
+  "package": "QFN56_EP",
+  "geometry": "qfn(56,0.4mm,6.9mm,0.822mm,0.2mm,3.2mm)",
+  "body_um": [
+    7822,
+    7822
+  ],
+  "height_um": 900,
+  "pins": [
+    {
+      "number": 1,
+      "name": "IOVDD1",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "GPIO0",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "GPIO1",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "GPIO2",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "GPIO3",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "GPIO4",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "GPIO5",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "GPIO6",
+      "role": "io"
+    },
+    {
+      "number": 9,
+      "name": "GPIO7",
+      "role": "io"
+    },
+    {
+      "number": 10,
+      "name": "IOVDD2",
+      "role": "power_in"
+    },
+    {
+      "number": 11,
+      "name": "GPIO8",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "GPIO9",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "GPIO10",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "GPIO11",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "GPIO12",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "GPIO13",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "GPIO14",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "GPIO15",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "TESTEN",
+      "role": "input"
+    },
+    {
+      "number": 20,
+      "name": "XIN",
+      "role": "input"
+    },
+    {
+      "number": 21,
+      "name": "XOUT",
+      "role": "output"
+    },
+    {
+      "number": 22,
+      "name": "IOVDD3",
+      "role": "power_in"
+    },
+    {
+      "number": 23,
+      "name": "DVDD1",
+      "role": "power_in"
+    },
+    {
+      "number": 24,
+      "name": "SWCLK",
+      "role": "input"
+    },
+    {
+      "number": 25,
+      "name": "SWDIO",
+      "role": "io"
+    },
+    {
+      "number": 26,
+      "name": "RUN",
+      "role": "input"
+    },
+    {
+      "number": 27,
+      "name": "GPIO16",
+      "role": "io"
+    },
+    {
+      "number": 28,
+      "name": "GPIO17",
+      "role": "io"
+    },
+    {
+      "number": 29,
+      "name": "GPIO18",
+      "role": "io"
+    },
+    {
+      "number": 30,
+      "name": "GPIO19",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "GPIO20",
+      "role": "io"
+    },
+    {
+      "number": 32,
+      "name": "GPIO21",
+      "role": "io"
+    },
+    {
+      "number": 33,
+      "name": "IOVDD4",
+      "role": "power_in"
+    },
+    {
+      "number": 34,
+      "name": "GPIO22",
+      "role": "io"
+    },
+    {
+      "number": 35,
+      "name": "GPIO23",
+      "role": "io"
+    },
+    {
+      "number": 36,
+      "name": "GPIO24",
+      "role": "io"
+    },
+    {
+      "number": 37,
+      "name": "GPIO25",
+      "role": "io"
+    },
+    {
+      "number": 38,
+      "name": "GPIO26_ADC0",
+      "role": "io"
+    },
+    {
+      "number": 39,
+      "name": "GPIO27_ADC1",
+      "role": "io"
+    },
+    {
+      "number": 40,
+      "name": "GPIO28_ADC2",
+      "role": "io"
+    },
+    {
+      "number": 41,
+      "name": "GPIO29_ADC3",
+      "role": "io"
+    },
+    {
+      "number": 42,
+      "name": "IOVDD5",
+      "role": "power_in"
+    },
+    {
+      "number": 43,
+      "name": "ADC_AVDD",
+      "role": "power_in"
+    },
+    {
+      "number": 44,
+      "name": "VREG_IN",
+      "role": "power_in"
+    },
+    {
+      "number": 45,
+      "name": "VREG_VOUT",
+      "role": "source(1.1V)"
+    },
+    {
+      "number": 46,
+      "name": "USB_DM",
+      "role": "io"
+    },
+    {
+      "number": 47,
+      "name": "USB_DP",
+      "role": "io"
+    },
+    {
+      "number": 48,
+      "name": "USB_VDD",
+      "role": "power_in"
+    },
+    {
+      "number": 49,
+      "name": "IOVDD6",
+      "role": "power_in"
+    },
+    {
+      "number": 50,
+      "name": "DVDD2",
+      "role": "power_in"
+    },
+    {
+      "number": 51,
+      "name": "QSPI_SD3",
+      "role": "io"
+    },
+    {
+      "number": 52,
+      "name": "QSPI_SCLK",
+      "role": "output"
+    },
+    {
+      "number": 53,
+      "name": "QSPI_SD0",
+      "role": "io"
+    },
+    {
+      "number": 54,
+      "name": "QSPI_SD2",
+      "role": "io"
+    },
+    {
+      "number": 55,
+      "name": "QSPI_SD1",
+      "role": "io"
+    },
+    {
+      "number": 56,
+      "name": "QSPI_SS",
+      "role": "output"
+    },
+    {
+      "number": 57,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "IOVDD1",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "IOVDD3",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "DVDD1",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "DVDD2",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VREG_VOUT",
+        "return": "EP",
+        "value": "1uF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "USB_VDD",
+        "return": "EP",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf Section 1.4 & 5.6"
+  ],
+  "verification": {
+    "datasheet_url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+    "package_source": "IPC-7351B-Density-B QFN-56 7x7mm 0.4mm pitch + 3.2mm EP (RP2040 DS Section 5.6)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 57,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1050,
+    3630
+  ],
+  "parameters": {
+    "core": "Dual_Cortex-M0+",
+    "freq_mhz": 133,
+    "pio_blocks": 2,
+    "usb_fs": 1
+  }
+}

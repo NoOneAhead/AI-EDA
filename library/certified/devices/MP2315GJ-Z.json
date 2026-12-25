@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "MP2315GJ-Z",
+  "manufacturer": "Monolithic Power Systems",
+  "revision": "1.0.0",
+  "package": "TSOT23_8",
+  "geometry": "soic(8,0.65mm,2.412mm,1.212mm,0.388mm)",
+  "body_um": [
+    3624,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "AAM",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "IN",
+      "role": "power_in"
+    },
+    {
+      "number": 3,
+      "name": "SW",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "BST",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "EN_SYNC",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "VCC",
+      "role": "cap_out"
+    },
+    {
+      "number": 8,
+      "name": "FB",
+      "role": "input"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "IN",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "1uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.monolithicpower.com/en/mp2315.html MP2315 Rev 1.03"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP2315GJ/",
+    "package_source": "IPC-7351B-Density-B MPS TSOT23-8 0.65mm pitch",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    4500,
+    24000
+  ],
+  "parameters": {
+    "iout_max_a": 3.0,
+    "fsw_khz": 500
+  }
+}

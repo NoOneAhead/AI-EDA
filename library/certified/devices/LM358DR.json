@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "LM358DR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "OUT1",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "IN1_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "IN1_P",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "IN2_P",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "IN2_N",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "OUT2",
+      "role": "output"
+    },
+    {
+      "number": 8,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/lm358.pdf SLOS068AA Section 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm358.pdf",
+    "package_source": "IPC-7351B-Density-B TI D0008A SOIC-8 (SLOS068AA)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    32000
+  ],
+  "parameters": {
+    "channels": 2,
+    "gbw_khz": 700
+  }
+}

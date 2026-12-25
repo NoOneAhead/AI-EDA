@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "C0402C104K4RACTU",
+  "manufacturer": "KEMET",
+  "revision": "1.0.0",
+  "package": "C0402",
+  "geometry": "chip(1.05mm,0.636mm,0.544mm,1.846mm,0.704mm)",
+  "body_um": [
+    1846,
+    704
+  ],
+  "height_um": 350,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf",
+    "package_source": "IPC-7351B-Density-B C0402 passive chip land pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "capacitor",
+    "value": "100nF"
+  }
+}

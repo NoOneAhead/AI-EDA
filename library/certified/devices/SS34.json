@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "SS34",
+  "manufacturer": "Vishay",
+  "revision": "1.0.0",
+  "package": "SMA_DO214AC",
+  "geometry": "chip(4.25mm,1.71mm,1.63mm,6.12mm,2.6mm)",
+  "body_um": [
+    6120,
+    2600
+  ],
+  "height_um": 2200,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.vishay.com/docs/88751/ss32.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.vishay.com/docs/88751/ss32.pdf",
+    "package_source": "IPC-7351B-Density-B DO-214AC / SMA Schottky rectifier",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "schottky",
+    "vrrm_v": 40,
+    "if_a": 3.0
+  }
+}

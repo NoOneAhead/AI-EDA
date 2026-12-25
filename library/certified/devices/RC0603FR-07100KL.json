@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "RC0603FR-07100KL",
+  "manufacturer": "YAGEO",
+  "revision": "1.0.0",
+  "package": "R0603",
+  "geometry": "chip(1.55mm,0.772mm,0.862mm,2.482mm,1.022mm)",
+  "body_um": [
+    2482,
+    1022
+  ],
+  "height_um": 800,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf",
+    "package_source": "IPC-7351B-Density-B R0603 passive chip land pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "resistor",
+    "value": "100k"
+  }
+}

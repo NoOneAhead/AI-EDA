@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "NR5040T100M",
+  "manufacturer": "Taiyo Yuden",
+  "revision": "1.0.0",
+  "package": "IND5050",
+  "geometry": "chip(4.05mm,1.772mm,4.062mm,5.982mm,5mm)",
+  "body_um": [
+    5982,
+    5000
+  ],
+  "height_um": 4000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR5040T100M"
+  ],
+  "verification": {
+    "datasheet_url": "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR5040T100M",
+    "package_source": "IPC-7351B-Density-B NR5040 5.0x5.0x4.0mm shielded power inductor",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "value": "10uH",
+    "isat_a": 2.35
+  }
+}

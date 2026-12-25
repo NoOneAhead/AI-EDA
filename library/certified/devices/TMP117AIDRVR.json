@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TMP117AIDRVR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "WSON6_EP",
+  "geometry": "lands(-950 650 600 300, -950 0 600 300, -950 -650 600 300, 950 -650 600 300, 950 0 600 300, 950 650 600 300, 0 0 700 1500)",
+  "body_um": [
+    2500,
+    2000
+  ],
+  "height_um": 800,
+  "pins": [
+    {
+      "number": 1,
+      "name": "SDA",
+      "role": "io"
+    },
+    {
+      "number": 2,
+      "name": "VP",
+      "role": "power_in"
+    },
+    {
+      "number": 3,
+      "name": "ADD0",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "ALERT",
+      "role": "open_drain"
+    },
+    {
+      "number": 5,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "SCL",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VP",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 6000,
+        "trace_um": 12000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tmp117.pdf SNOSCX0C Section 5 & Packaging"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tmp117.pdf",
+    "package_source": "TI DRV0006A WSON-6 2x2mm 0.65mm pitch Recommended Board Layout (SNOSCX0C)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 7,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1800,
+    5500
+  ],
+  "parameters": {
+    "sensor": "temperature",
+    "accuracy_c": 0.1,
+    "interface": "I2C"
+  }
+}

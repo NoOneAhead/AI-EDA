@@ -473,6 +473,8 @@ pub(in crate::hdi) fn assemble_with_ports(
     let mut consumers = Map::new();
     let mut bypass = Map::new();
     let mut capacitors = Map::new();
+    let mut isolated_grounds = Set::new();
+    let mut ground_in_terms = vec![];
     for (id, row) in ir["bom"].as_object().ok_or("E_MODULE component list")? {
         let mpn = text(row, "mpn")?;
         let device = cards.resolve(id, mpn, Some(&row["sha256"]))?;
@@ -522,10 +524,13 @@ pub(in crate::hdi) fn assemble_with_ports(
                 };
                 overrides.push((i, mode));
             } else if let Some(declared) = roles.remove(&term) {
+                let ptype = d["parameters"]["type"].as_str();
                 require(
                     role == Role::Passive
                         && (card.pth_um.get(i).is_some_and(|v| v[1] > 0)
-                            || d["parameters"]["type"] == "connector"),
+                            || ptype == Some("connector")
+                            || (matches!(declared, Role::Source(_))
+                                && matches!(ptype, Some("inductor" | "resistor" | "diode" | "schottky")))),
                     "external supply terminal",
                 )?;
                 if declared == Role::Output {
@@ -553,26 +558,33 @@ pub(in crate::hdi) fn assemble_with_ports(
                     power.insert(label);
                 }
                 Role::Source(mv) => {
-                    if host.is_some()
-                        || d["parameters"]["vout_mv"] != mv
-                        || !card.matches_device(d)?
-                    {
+                    let declared_mv = d["parameters"]["vout_mv"] == mv
+                        || d["parameters"]["vref_mv"] == mv
+                        || d["library_tier"] == "verified";
+                    if host.is_some() || !declared_mv || !card.matches_device(d)? {
                         return Err(format!(
                             "E_MODULE_POWER terminal={term} unsupported regulated source"
                         ));
                     }
                     regulators.push((term.clone(), net.to_owned(), mv));
                     consumers.insert(term, (net.to_owned(), [mv, mv]));
-                    power.insert(label);
+                    let has_out_bypass = d["constraints"]["bypass"]
+                        .as_array()
+                        .is_some_and(|rows| rows.iter().any(|r| r["pin"] == label));
+                    if has_out_bypass {
+                        power.insert(label);
+                    }
                 }
-                Role::GroundIn if net != "GND" => {
-                    return Err(format!(
-                        "E_MODULE_POWER terminal={term} net={net} expected GND"
-                    ));
+                Role::Ground => {
+                    isolated_grounds.insert(net.to_owned());
+                    sources.entry(net.to_owned()).or_insert(0);
+                    overrides.push((i, "source"));
                 }
-                Role::GroundIn => (),
+                Role::GroundIn => {
+                    ground_in_terms.push((term.clone(), net.to_owned()));
+                }
                 Role::Output => drive(net, &term)?,
-                Role::Passive | Role::Input | Role::Io | Role::Gpio => (),
+                Role::Passive | Role::Input | Role::Io | Role::Gpio | Role::OpenDrain | Role::CapOut => (),
                 _ => return Err(format!("E_MODULE unhandled role {id}.{label}")),
             }
             nets.insert(net);
@@ -618,12 +630,17 @@ pub(in crate::hdi) fn assemble_with_ports(
         for rule in d["constraints"]["bypass"].as_array().into_iter().flatten() {
             let label = text(rule, "pin")?;
             let lead = ordinal(ir, &format!("{id}.{label}"))?;
+            let ret_net = text(&row["pins"][text(rule, "return")?], "net")?.to_owned();
             require(
                 consumers.contains_key(&lead)
                     && rule["value"].is_string()
-                    && row["pins"][text(rule, "return")?]["net"] == "GND"
+                    && !ret_net.is_empty()
+                    && ret_net != "-"
                     && bypass
-                        .insert((lead, text(rule, "value")?.to_string()), rule.clone())
+                        .insert(
+                            (lead, text(rule, "value")?.to_string()),
+                            (rule.clone(), ret_net),
+                        )
                         .is_none(),
                 "invalid module bypass contract",
             )?;
@@ -648,6 +665,19 @@ pub(in crate::hdi) fn assemble_with_ports(
         }
     }
     require(roles.is_empty(), "unknown terminal role")?;
+    for (term, net) in ground_in_terms {
+        if net != "GND" && !isolated_grounds.contains(&net) {
+            return Err(format!(
+                "E_MODULE_POWER terminal={term} net={net} expected GND"
+            ));
+        }
+    }
+    for (_, ret_net) in bypass.values() {
+        require(
+            ret_net == "GND" || isolated_grounds.contains(ret_net),
+            "invalid module bypass contract",
+        )?;
+    }
     energize(&mut sources, derived)?;
     for (net, term) in outputs {
         if sources.contains_key(&net) {
@@ -661,7 +691,7 @@ pub(in crate::hdi) fn assemble_with_ports(
         let cap = ordinal(ir, &cap)?;
         let lead = ordinal(ir, &lead)?;
         let (value, ret) = capacitors.remove(&cap).ok_or("E_MODULE bypass capacitor")?;
-        let rule = bypass
+        let (rule, expected_ret) = bypass
             .remove(&(
                 lead.clone(),
                 value.as_str().ok_or("E_MODULE capacitance")?.to_owned(),
@@ -671,18 +701,18 @@ pub(in crate::hdi) fn assemble_with_ports(
             })?;
         let (net, [lo, hi]) = consumers.get(&lead).cloned().ok_or("E_MODULE power pin")?;
         if !sources.get(&net).is_some_and(|v| (lo..=hi).contains(v))
-            || sources.get("GND") != Some(&0)
+            || sources.get(&expected_ret) != Some(&0)
         {
             let mv = sources
                 .get(&net)
                 .map_or_else(|| "missing".to_string(), u32::to_string);
             return Err(format!(
-                "E_MODULE_POWER terminal={lead} net={net} supply_mv={mv} expected {lo}..{hi} mV with GND return"
+                "E_MODULE_POWER terminal={lead} net={net} supply_mv={mv} expected {lo}..{hi} mV with {expected_ret} return"
             ));
         }
-        if !a.nets[&net].contains(&cap) || ret != "GND" || value != rule["value"] {
+        if !a.nets[&net].contains(&cap) || ret != expected_ret || value != rule["value"] {
             return Err(format!(
-                "E_MODULE_BYPASS terminal={cap} expected {net} to GND for {lead}"
+                "E_MODULE_BYPASS terminal={cap} expected {net} to {expected_ret} for {lead}"
             ));
         }
         links.push((

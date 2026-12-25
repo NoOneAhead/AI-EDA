@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "DM3AT-SF-PEJM5",
+  "manufacturer": "Hirose Electric",
+  "revision": "1.0.0",
+  "package": "MICROSD_DM3AT",
+  "geometry": "lands(-3850 7100 700 1400, -2750 7100 700 1400, -1650 7100 700 1400, -550 7100 700 1400, 550 7100 700 1400, 1650 7100 700 1400, 2750 7100 700 1400, 3850 7100 700 1400, 5200 5200 800 1200, 6400 5200 800 1200, -6600 6400 1200 1800, 6600 2400 1200 1800, -6600 -6800 1200 1800, 6600 -6800 1200 1800)",
+  "body_um": [
+    14000,
+    16000
+  ],
+  "height_um": 1680,
+  "pins": [
+    {
+      "number": 1,
+      "name": "DAT2",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "CD_DAT3",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "CMD",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "VDD",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "CLK",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "VSS",
+      "role": "passive"
+    },
+    {
+      "number": 7,
+      "name": "DAT0",
+      "role": "passive"
+    },
+    {
+      "number": 8,
+      "name": "DAT1",
+      "role": "passive"
+    },
+    {
+      "number": 9,
+      "name": "SW_A",
+      "role": "passive"
+    },
+    {
+      "number": 10,
+      "name": "SW_B",
+      "role": "passive"
+    },
+    {
+      "number": 11,
+      "name": "SH1",
+      "role": "passive"
+    },
+    {
+      "number": 12,
+      "name": "SH2",
+      "role": "passive"
+    },
+    {
+      "number": 13,
+      "name": "SH3",
+      "role": "passive"
+    },
+    {
+      "number": 14,
+      "name": "SH4",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.hirose.com/product/p/CL0609-0011-2-00"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.hirose.com/product/document?clcode=&productname=&series=DM3&documenttype=Catalog&lang=en&documentid=D49662_en",
+    "package_source": "Hirose DM3AT-SF-PEJM5 Recommended PCB Layout (8 SD + 2 CD switch + 4 shell tabs)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 14,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "style": "shielded_io",
+    "card": "microSD_push_push"
+  }
+}

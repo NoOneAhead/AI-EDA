@@ -1,0 +1,201 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "FT232RL",
+  "manufacturer": "FTDI",
+  "revision": "1.0.0",
+  "package": "SSOP28",
+  "geometry": "soic(28,0.65mm,7.05mm,1.572mm,0.408mm)",
+  "body_um": [
+    8622,
+    10200
+  ],
+  "height_um": 2000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TXD",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "DTR_N",
+      "role": "output"
+    },
+    {
+      "number": 3,
+      "name": "RTS_N",
+      "role": "output"
+    },
+    {
+      "number": 4,
+      "name": "VCCIO",
+      "role": "power_in"
+    },
+    {
+      "number": 5,
+      "name": "RXD",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "RI_N",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 8,
+      "name": "NC8",
+      "role": "nc"
+    },
+    {
+      "number": 9,
+      "name": "DSR_N",
+      "role": "input"
+    },
+    {
+      "number": 10,
+      "name": "DCD_N",
+      "role": "input"
+    },
+    {
+      "number": 11,
+      "name": "CTS_N",
+      "role": "input"
+    },
+    {
+      "number": 12,
+      "name": "CBUS4",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "CBUS2",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "CBUS3",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "USBDP",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "USBDM",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "V3V3OUT",
+      "role": "source(3.3V)"
+    },
+    {
+      "number": 18,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 19,
+      "name": "RESET_N",
+      "role": "input"
+    },
+    {
+      "number": 20,
+      "name": "VCC",
+      "role": "power_in"
+    },
+    {
+      "number": 21,
+      "name": "GND3",
+      "role": "ground_in"
+    },
+    {
+      "number": 22,
+      "name": "CBUS1",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "CBUS0",
+      "role": "io"
+    },
+    {
+      "number": 24,
+      "name": "NC24",
+      "role": "nc"
+    },
+    {
+      "number": 25,
+      "name": "AGND",
+      "role": "ground_in"
+    },
+    {
+      "number": 26,
+      "name": "TEST",
+      "role": "input"
+    },
+    {
+      "number": 27,
+      "name": "OSCI",
+      "role": "input"
+    },
+    {
+      "number": 28,
+      "name": "OSCO",
+      "role": "output"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      },
+      {
+        "pin": "VCCIO",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      },
+      {
+        "pin": "V3V3OUT",
+        "return": "GND2",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://ftdichip.com/wp-content/uploads/2020/08/DS_FT232R.pdf Table 3.1"
+  ],
+  "verification": {
+    "datasheet_url": "https://ftdichip.com/wp-content/uploads/2020/08/DS_FT232R.pdf",
+    "package_source": "IPC-7351B-Density-B SSOP-28 5.3x10.2mm 0.65mm pitch (FTDI DS_FT232R)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 28,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1800,
+    5250
+  ],
+  "parameters": {
+    "interface": "USB_UART",
+    "max_baud": 3000000
+  }
+}

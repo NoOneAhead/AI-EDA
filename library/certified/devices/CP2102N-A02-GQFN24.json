@@ -141,6 +141,13 @@
   "constraints": {
     "bypass": [
       {
+        "pin": "VIO",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
         "pin": "VDD",
         "return": "GND",
         "value": "100nF",

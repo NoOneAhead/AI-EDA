@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ABS07-32.768KHZ-T",
+  "manufacturer": "Abracon",
+  "revision": "1.0.0",
+  "package": "XTAL3215",
+  "geometry": "chip(2.8mm,1.222mm,1.362mm,4.182mm,1.522mm)",
+  "body_um": [
+    4182,
+    1522
+  ],
+  "height_um": 900,
+  "pins": [
+    {
+      "number": 1,
+      "name": "X1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "X2",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://abracon.com/Resonators/ABS07.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://abracon.com/Resonators/ABS07.pdf",
+    "package_source": "IPC-7351B-Density-B Abracon ABS07 3.2x1.5mm 32.768kHz crystal",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "freq_khz": 32.768,
+    "load_pf": 12.5
+  }
+}

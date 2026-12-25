@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "NR4018T2R2M",
+  "manufacturer": "Taiyo Yuden",
+  "revision": "1.0.0",
+  "package": "IND4040",
+  "geometry": "chip(3.25mm,1.572mm,3.262mm,4.982mm,4mm)",
+  "body_um": [
+    4982,
+    4000
+  ],
+  "height_um": 1800,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T2R2M"
+  ],
+  "verification": {
+    "datasheet_url": "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?pn=NR4018T2R2M",
+    "package_source": "IPC-7351B-Density-B NR4018 4.0x4.0x1.8mm shielded power inductor",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "value": "2.2uH",
+    "isat_a": 2.7
+  }
+}

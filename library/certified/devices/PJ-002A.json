@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PJ-002A",
+  "manufacturer": "Same Sky",
+  "revision": "1.0.0",
+  "package": "DC_JACK_PJ002A",
+  "geometry": "lands(0 4700 2600 2600, 0 -1300 2600 2600, -4700 1700 2600 2600)",
+  "body_um": [
+    9000,
+    14400
+  ],
+  "height_um": 11000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "CENTER",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "SLEEVE",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "SHUNT",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.sameskydevices.com/product/resource/pj-002a.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.sameskydevices.com/product/resource/pj-002a.pdf",
+    "package_source": "Same Sky (CUI) PJ-002A Recommended PCB Layout (2.0mm pin, 3-terminal THT)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "mount": "THT",
+    "barrel_mm": "2.0x5.5",
+    "rating_a": 2.5
+  }
+}

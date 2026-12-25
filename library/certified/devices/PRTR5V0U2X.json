@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PRTR5V0U2X",
+  "manufacturer": "Nexperia",
+  "revision": "1.0.0",
+  "package": "SOT143B",
+  "geometry": "lands(-950 -1050 1000 900, 950 -1050 700 900, 950 1050 700 900, -950 1050 700 900)",
+  "body_um": [
+    3000,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "IO1",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "IO2",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "VCC",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://assets.nexperia.com/documents/data-sheet/PRTR5V0U2X.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PRTR5V0U2X.pdf",
+    "package_source": "Nexperia SOT143B 4-lead asymmetric ESD rail-to-rail land pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "esd_kv": 8,
+    "cap_pf": 1.0,
+    "interface": "USB_ESD"
+  }
+}

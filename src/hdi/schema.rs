@@ -65,6 +65,18 @@ const TARGETS: &[(&str, &str)] = &[
         "Offline 6-layer 3-phase inverter reference screen (15..32V, <=6A RMS, 6x 3.3V PWM)",
     ),
     (
+        "certified_catalog",
+        "List and .sha256-verify commercial parts in library/certified/devices and library/third_party_kicad/devices",
+    ),
+    (
+        "commercial_export",
+        "Run fab_release (Gerber+BOM+CPL), lossless KiCad 8 export (+ live kicad-cli DRC), silk/copper CAM, and L4 electrical audit",
+    ),
+    (
+        "import_local_part",
+        "Validate and seal a single user-supplied .kicad_mod/.kicad_sym or LibrePCB .lp part into a workspace provisional overlay",
+    ),
+    (
         "certified_device",
         "Datasheet-verified commercial device card tier (library/certified/devices + .sha256, zero provisional taint)",
     ),
@@ -242,6 +254,46 @@ fn detail(target: &str) -> Option<Value> {
                 "ambient_c": [0, 50],
                 "max_rise_k": 30.0
             }
+        }),
+        "certified_catalog" => json!({
+            "op": "certified_catalog",
+            "required_fields": {"op": "\"certified_catalog\""},
+            "optional_fields": {
+                "filter": "substring filter across MPN, manufacturer, and package",
+                "package": "substring filter on package name",
+                "tier": "\"verified\" | \"third_party_kicad\"",
+                "limit": "integer 1..=512 (default 200)"
+            },
+            "minimal_example": {"op": "certified_catalog", "filter": "STM32"}
+        }),
+        "commercial_export" => json!({
+            "op": "commercial_export",
+            "required_fields": {"op": "\"commercial_export\"", "package": "path to hardware_project directory containing design.json"},
+            "optional_fields": {
+                "name": "output project stem",
+                "l4_conditions": "object with ambient_max_c, rail_voltages_v, rail_currents_ma",
+                "skip_fab": "bool",
+                "skip_kicad": "bool",
+                "skip_silk": "bool",
+                "skip_l4": "bool"
+            },
+            "minimal_example": {"op": "commercial_export", "package": "build/stm32-industrial-can-rs485-usbc-4L"}
+        }),
+        "import_local_part" => json!({
+            "op": "import_local_part",
+            "required_fields": {
+                "op": "\"import_local_part\"",
+                "mpn": "part MPN",
+                "manufacturer": "manufacturer name",
+                "workspace_dir": "destination AIEDA_PROVISIONAL_DIR folder"
+            },
+            "optional_fields": {
+                "kicad_mod_path": "path to .kicad_mod footprint file",
+                "kicad_sym_path": "optional path to .kicad_sym symbol file",
+                "symbol_name": "optional symbol name inside .kicad_sym",
+                "librepcb_pkg_path": "alternative path to LibrePCB package.lp (mutually exclusive with kicad_mod_path)"
+            },
+            "minimal_example": {"op": "import_local_part", "mpn": "MY-PART", "manufacturer": "Vendor", "workspace_dir": "build/prov", "kicad_mod_path": "part.kicad_mod"}
         }),
         "certified_device" => json!({
             "schema": "CertifiedDevice/1",

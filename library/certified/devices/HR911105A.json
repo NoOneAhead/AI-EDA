@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "HR911105A",
+  "manufacturer": "HanRun",
+  "revision": "1.0.0",
+  "package": "RJ45_MAG_14P",
+  "geometry": "lands(-4446 2540 1500 1500, -3176 5080 1500 1500, -1906 2540 1500 1500, -636 5080 1500 1500, 634 2540 1500 1500, 1904 5080 1500 1500, 3174 2540 1500 1500, 4444 5080 1500 1500, -5716 8890 1500 1500, -3176 8890 1500 1500, 3176 8890 1500 1500, 5716 8890 1500 1500, -7874 -1270 2400 2400, 7874 -1270 2400 2400)",
+  "body_um": [
+    16000,
+    21400
+  ],
+  "height_um": 13500,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TD_P",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "TD_N",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "RD_P",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "TCT",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "RCT",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "RD_N",
+      "role": "passive"
+    },
+    {
+      "number": 7,
+      "name": "NC7",
+      "role": "nc"
+    },
+    {
+      "number": 8,
+      "name": "CHS_GND",
+      "role": "passive"
+    },
+    {
+      "number": 9,
+      "name": "LED_Y_A",
+      "role": "passive"
+    },
+    {
+      "number": 10,
+      "name": "LED_Y_K",
+      "role": "passive"
+    },
+    {
+      "number": 11,
+      "name": "LED_G_A",
+      "role": "passive"
+    },
+    {
+      "number": 12,
+      "name": "LED_G_K",
+      "role": "passive"
+    },
+    {
+      "number": 13,
+      "name": "SH1",
+      "role": "passive"
+    },
+    {
+      "number": 14,
+      "name": "SH2",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.hanrun.com/uploadfiles/2018/03/201803231510581058.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.hanrun.com/uploadfiles/2018/03/201803231510581058.pdf",
+    "package_source": "HanRun HR911105A Mechanical Drawing (8 staggered PHY + 4 LED + 2 shield posts)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 14,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "mount": "THT",
+    "style": "shielded_io",
+    "magnetics": "10_100BaseT"
+  }
+}

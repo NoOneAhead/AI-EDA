@@ -345,7 +345,7 @@ class Stage1To3Tests(unittest.TestCase):
             manifest = fab_pack.build_fab_release(proj)
             self.assertEqual(manifest["parts_total"], 3)
             self.assertEqual(manifest["tht_parts"], 1)
-            self.assertEqual(manifest["lcsc_mapped_parts"], 2)
+            self.assertEqual(manifest["lcsc_mapped_parts"], 3)
             # TPS54302DDCR has 180 deg JLCPCB rotation calibration: (90 + 180) % 360 == 270
             with (proj / "fab_release" / "CPL_SMT.csv").open(encoding="utf-8") as fh:
                 cpl_rows = list(csv.DictReader(fh))

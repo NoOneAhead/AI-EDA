@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "BME280",
+  "manufacturer": "Bosch Sensortec",
+  "revision": "1.0.0",
+  "package": "LGA8_2525",
+  "geometry": "lands(-976 -1026 360 660, -326 -1026 360 660, 326 -1026 360 660, 976 -1026 360 660, 976 1026 360 660, 326 1026 360 660, -326 1026 360 660, -976 1026 360 660)",
+  "body_um": [
+    2500,
+    2500
+  ],
+  "height_um": 930,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "CSB",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "SDI",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "SCK",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "SDO",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "VDDIO",
+      "role": "power_in"
+    },
+    {
+      "number": 7,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 8,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
+        "pin": "VDDIO",
+        "return": "GND2",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+    "package_source": "Bosch BST-BME280-DS002 Section 7.2 LGA-8 2.5x2.5x0.93mm 0.65mm pitch",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1710,
+    3600
+  ],
+  "parameters": {
+    "sensor": "temp_humidity_pressure",
+    "interface": "I2C_SPI"
+  }
+}

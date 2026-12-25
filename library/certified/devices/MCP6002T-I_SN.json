@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "MCP6002T-I_SN",
+  "manufacturer": "Microchip Technology",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "OUTA",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "INA_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "INA_P",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "VSS",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "INB_P",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "INB_N",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "OUTB",
+      "role": "output"
+    },
+    {
+      "number": 8,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "VSS",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf DS21733J"
+  ],
+  "verification": {
+    "datasheet_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf",
+    "package_source": "IPC-7351B-Density-B Microchip SN 150mil SOIC-8 (DS21733J)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1800,
+    6000
+  ],
+  "parameters": {
+    "order_mpn": "MCP6002T-I/SN",
+    "channels": 2,
+    "gbw_khz": 1000,
+    "rrio": true
+  }
+}

@@ -1,7 +1,8 @@
 """Board-house-ready manufacturing release packager (Gerber + Drill + SMT BOM + calibrated CPL).
 
-Strictly uses public MPN -> LCSC order-code and package rotation-offset mappings only;
-never scrapes, caches, or redistributes third-party proprietary symbol/footprint libraries.
+Strictly uses public MPN -> LCSC order-code, JLCPCB Basic/Extended tier hint, and package
+rotation-offset mappings only; never scrapes, caches, or redistributes third-party proprietary
+symbol/footprint libraries.
 """
 
 from __future__ import annotations
@@ -17,43 +18,159 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-# Optional public MPN -> LCSC order-code + standard IPC-7351 -> JLCPCB SMT tape rotation offset (deg CCW).
+# Public MPN -> LCSC order-code + IPC-7351 -> JLCPCB SMT tape rotation offset (deg CCW)
+# + public JLCPCB Basic vs Extended catalog tier hint (`basic: bool`).
 # Callers can pass a custom JSON mapping file to extend or override entries without modifying code.
 DEFAULT_SMT_MAP: dict[str, dict[str, Any]] = {
-    "STM32F103C8T6": {"lcsc": "C8734", "rot_offset_deg": 0},
-    "STM32F405VGT6": {"lcsc": "C15742", "rot_offset_deg": 0},
-    "STM32F072C8T6": {"lcsc": "C81720", "rot_offset_deg": 0},
-    "STM32G431CBU6": {"lcsc": "C529356", "rot_offset_deg": 0},
-    "ESP32-S3-WROOM-1": {"lcsc": "C2913202", "rot_offset_deg": 0},
-    "TPS54302DDCR": {"lcsc": "C312142", "rot_offset_deg": 180},
-    "TPS62130ARGTR": {"lcsc": "C128024", "rot_offset_deg": 0},
-    "LMR51420XDDCR": {"lcsc": "C5149201", "rot_offset_deg": 180},
-    "TLV75533PDBVR": {"lcsc": "C484217", "rot_offset_deg": 180},
-    "AP2112K-3.3TRG1": {"lcsc": "C51118", "rot_offset_deg": 180},
-    "AMS1117-3.3": {"lcsc": "C6186", "rot_offset_deg": 0},
-    "USB4110-GF-A": {"lcsc": "C2927037", "rot_offset_deg": 0},
-    "USB4105-GF-A": {"lcsc": "C2765186", "rot_offset_deg": 0},
-    "CP2102N-A02-GQFN24": {"lcsc": "C964632", "rot_offset_deg": 0},
-    "CH340C": {"lcsc": "C84681", "rot_offset_deg": 0},
-    "TCAN332DR": {"lcsc": "C2061224", "rot_offset_deg": 0},
-    "SN65HVD230DR": {"lcsc": "C12084", "rot_offset_deg": 0},
-    "SN65HVD75DR": {"lcsc": "C128261", "rot_offset_deg": 0},
-    "THVD1450DR": {"lcsc": "C2651783", "rot_offset_deg": 0},
-    "LAN8720AI-CP": {"lcsc": "C41313", "rot_offset_deg": 0},
-    "USBLC6-2SC6": {"lcsc": "C7519", "rot_offset_deg": 180},
-    "TPD2E2U06DCKR": {"lcsc": "C151883", "rot_offset_deg": 0},
-    "ESD2CAN24DBZRQ1": {"lcsc": "C2891772", "rot_offset_deg": 0},
-    "SMBJ24CA": {"lcsc": "C78388", "rot_offset_deg": 0},
-    "W25Q128JVSIQ": {"lcsc": "C113767", "rot_offset_deg": 0},
-    "C0603C104K5RACTU": {"lcsc": "C14663", "rot_offset_deg": 0},
-    "C0603C220J5GACTU": {"lcsc": "C1653", "rot_offset_deg": 0},
-    "C0805C106K4PACTU": {"lcsc": "C15850", "rot_offset_deg": 0},
-    "RC0603FR-075K1L": {"lcsc": "C23186", "rot_offset_deg": 0},
-    "RC0603FR-07120RL": {"lcsc": "C22787", "rot_offset_deg": 0},
-    "RC0603FR-0710KL": {"lcsc": "C25804", "rot_offset_deg": 0},
-    "RC0603FR-071KL": {"lcsc": "C21190", "rot_offset_deg": 0},
-    "RC0603FR-0722RL": {"lcsc": "C23345", "rot_offset_deg": 0},
-    "LTST-C191KGKT": {"lcsc": "C72043", "rot_offset_deg": 0},
+    # --- MCUs & Wireless ---
+    "STM32F103C8T6": {"lcsc": "C8734", "rot_offset_deg": 0, "basic": False},
+    "STM32F103C8T6TR": {"lcsc": "C8734", "rot_offset_deg": 0, "basic": False},
+    "STM32F103CBT6": {"lcsc": "C8324", "rot_offset_deg": 0, "basic": False},
+    "STM32F405VGT6": {"lcsc": "C15743", "rot_offset_deg": 0, "basic": False},
+    "STM32F405RGT6": {"lcsc": "C15742", "rot_offset_deg": 0, "basic": False},
+    "STM32F072C8T6": {"lcsc": "C81720", "rot_offset_deg": 0, "basic": False},
+    "STM32G431CBU6": {"lcsc": "C529356", "rot_offset_deg": 0, "basic": False},
+    "STM32G030F6P6": {"lcsc": "C724040", "rot_offset_deg": 0, "basic": False},
+    "RP2040": {"lcsc": "C2040", "rot_offset_deg": 0, "basic": False},
+    "ESP32-S3-WROOM-1": {"lcsc": "C2913202", "rot_offset_deg": 0, "basic": False},
+    "ESP32-C3-MINI-1": {"lcsc": "C4134951", "rot_offset_deg": 0, "basic": False},
+    # --- Power / Battery / Monitors / Inductors ---
+    "TPS54302DDCR": {"lcsc": "C312142", "rot_offset_deg": 180, "basic": False},
+    "TPS563201DDCR": {"lcsc": "C116592", "rot_offset_deg": 180, "basic": False},
+    "TPS62130ARGTR": {"lcsc": "C128024", "rot_offset_deg": 0, "basic": False},
+    "MP2315GJ-Z": {"lcsc": "C45889", "rot_offset_deg": 0, "basic": False},
+    "LMR51420XDDCR": {"lcsc": "C5149201", "rot_offset_deg": 180, "basic": False},
+    "TLV75533PDBVR": {"lcsc": "C484217", "rot_offset_deg": 180, "basic": False},
+    "AP2112K-3.3TRG1": {"lcsc": "C51118", "rot_offset_deg": 180, "basic": False},
+    "AMS1117-3.3": {"lcsc": "C6186", "rot_offset_deg": 0, "basic": True},
+    "LM1117IMPX-3.3": {"lcsc": "C23984", "rot_offset_deg": 0, "basic": False},
+    "XC6206P332MR": {"lcsc": "C2891841", "rot_offset_deg": 0, "basic": True},
+    "TP4056": {"lcsc": "C16581", "rot_offset_deg": 0, "basic": False},
+    "BQ24074RGTR": {"lcsc": "C54313", "rot_offset_deg": 0, "basic": False},
+    "INA219AIDCNR": {"lcsc": "C87469", "rot_offset_deg": 0, "basic": False},
+    "B0505S-1WR3": {"lcsc": "C85397", "rot_offset_deg": 0, "basic": False},
+    "NR4018T2R2M": {"lcsc": "C913207", "rot_offset_deg": 0, "basic": False},
+    "NR4018T4R7M": {"lcsc": "C92936", "rot_offset_deg": 0, "basic": False},
+    "NR5040T100M": {"lcsc": "C49581196", "rot_offset_deg": 0, "basic": False},
+    "NR6045T100M": {"lcsc": "C166133", "rot_offset_deg": 0, "basic": False},
+    # --- Precision Analog / Sensors / References ---
+    "OPA2333AIDR": {"lcsc": "C38732", "rot_offset_deg": 0, "basic": False},
+    "LM358DR": {"lcsc": "C5423", "rot_offset_deg": 0, "basic": True},
+    "MCP6002T-I_SN": {"lcsc": "C7377", "rot_offset_deg": 0, "basic": False},
+    "MCP6002T-I/SN": {"lcsc": "C7377", "rot_offset_deg": 0, "basic": False},
+    "ADS1115IDGSR": {"lcsc": "C37593", "rot_offset_deg": 0, "basic": False},
+    "REF3030AIDBZR": {"lcsc": "C282859", "rot_offset_deg": 0, "basic": False},
+    "TL431AIDBZR": {"lcsc": "C23892", "rot_offset_deg": 0, "basic": False},
+    "BME280": {"lcsc": "C92489", "rot_offset_deg": 0, "basic": False},
+    "TMP117AIDRVR": {"lcsc": "C699536", "rot_offset_deg": 0, "basic": False},
+    # --- Isolation / Power Switches / Gate Drivers / Diodes / ESD ---
+    "ISO1042DWVR": {"lcsc": "C2671714", "rot_offset_deg": 0, "basic": False},
+    "ADUM1201ARZ": {"lcsc": "C529163", "rot_offset_deg": 0, "basic": False},
+    "PC817X1NSZ0F": {"lcsc": "C5351", "rot_offset_deg": 0, "basic": False},
+    "AO3400A": {"lcsc": "C20054", "rot_offset_deg": 0, "basic": True},
+    "AO3401A": {"lcsc": "C15127", "rot_offset_deg": 0, "basic": True},
+    "SI2302CDS": {"lcsc": "C15904", "rot_offset_deg": 0, "basic": True},
+    "UCC27517DBVR": {"lcsc": "C130424", "rot_offset_deg": 180, "basic": False},
+    "SS34": {"lcsc": "C8679", "rot_offset_deg": 0, "basic": True},
+    "SS14": {"lcsc": "C2480", "rot_offset_deg": 0, "basic": True},
+    "1N4148WS": {"lcsc": "C2128", "rot_offset_deg": 0, "basic": True},
+    "BAT54S": {"lcsc": "C82211", "rot_offset_deg": 0, "basic": True},
+    "PESD5V0S1UL": {"lcsc": "C155913", "rot_offset_deg": 0, "basic": False},
+    "PRTR5V0U2X": {"lcsc": "C12333", "rot_offset_deg": 0, "basic": False},
+    "USBLC6-2SC6": {"lcsc": "C7519", "rot_offset_deg": 180, "basic": True},
+    "TPD2E2U06DCKR": {"lcsc": "C151883", "rot_offset_deg": 0, "basic": False},
+    "ESD2CAN24DBZRQ1": {"lcsc": "C2891772", "rot_offset_deg": 0, "basic": False},
+    "SMBJ24CA": {"lcsc": "C78388", "rot_offset_deg": 0, "basic": False},
+    # --- Interfaces / Memory / Clocks ---
+    "CP2102N-A02-GQFN24": {"lcsc": "C964632", "rot_offset_deg": 0, "basic": False},
+    "CH340C": {"lcsc": "C84681", "rot_offset_deg": 0, "basic": True},
+    "FT232RL": {"lcsc": "C490691", "rot_offset_deg": 0, "basic": False},
+    "MAX3232ESE": {"lcsc": "C15846", "rot_offset_deg": 0, "basic": False},
+    "TCAN332DR": {"lcsc": "C2061224", "rot_offset_deg": 0, "basic": False},
+    "SN65HVD230DR": {"lcsc": "C12084", "rot_offset_deg": 0, "basic": False},
+    "SN65HVD75DR": {"lcsc": "C128261", "rot_offset_deg": 0, "basic": False},
+    "THVD1450DR": {"lcsc": "C2651783", "rot_offset_deg": 0, "basic": False},
+    "MCP2515-I_SO": {"lcsc": "C12211", "rot_offset_deg": 0, "basic": False},
+    "MCP2515-I/SO": {"lcsc": "C12211", "rot_offset_deg": 0, "basic": False},
+    "LAN8720AI-CP": {"lcsc": "C41313", "rot_offset_deg": 0, "basic": False},
+    "AT24C256C-SSHL-T": {"lcsc": "C13045", "rot_offset_deg": 0, "basic": False},
+    "W25Q64JVSSIQ": {"lcsc": "C83140", "rot_offset_deg": 0, "basic": False},
+    "W25Q128JVSIQ": {"lcsc": "C113767", "rot_offset_deg": 0, "basic": False},
+    "DS3231SN": {"lcsc": "C9866", "rot_offset_deg": 0, "basic": False},
+    "ABM8G-8.000MHZ-4Y-T3": {"lcsc": "C2905353", "rot_offset_deg": 0, "basic": False},
+    "ABM8G-12.000MHZ-4Y-T3": {"lcsc": "C276421", "rot_offset_deg": 0, "basic": False},
+    "ABM8G-16.000MHZ-4Y-T3": {"lcsc": "C1985423", "rot_offset_deg": 0, "basic": False},
+    "ABM8G-25.000MHZ-4Y-T3": {"lcsc": "C398336", "rot_offset_deg": 0, "basic": False},
+    "ABS07-32.768KHZ-T": {"lcsc": "C130253", "rot_offset_deg": 0, "basic": False},
+    # --- Connectors & Electro-Mechanical ---
+    "USB4110-GF-A": {"lcsc": "C2927037", "rot_offset_deg": 0, "basic": False},
+    "USB4105-GF-A": {"lcsc": "C2765186", "rot_offset_deg": 0, "basic": False},
+    "HR911105A": {"lcsc": "C12074", "rot_offset_deg": 0, "basic": False},
+    "DM3AT-SF-PEJM5": {"lcsc": "C114218", "rot_offset_deg": 0, "basic": False},
+    "B2B-XH-A": {"lcsc": "C158012", "rot_offset_deg": 0, "basic": False},
+    "B3B-XH-A": {"lcsc": "C144394", "rot_offset_deg": 0, "basic": False},
+    "B4B-XH-A": {"lcsc": "C144395", "rot_offset_deg": 0, "basic": False},
+    "B6B-XH-A": {"lcsc": "C144397", "rot_offset_deg": 0, "basic": False},
+    "1984617": {"lcsc": "C290843", "rot_offset_deg": 0, "basic": False},
+    "1984620": {"lcsc": "C290844", "rot_offset_deg": 0, "basic": False},
+    "1984633": {"lcsc": "C290845", "rot_offset_deg": 0, "basic": False},
+    "1984646": {"lcsc": "C290846", "rot_offset_deg": 0, "basic": False},
+    "1984659": {"lcsc": "C290847", "rot_offset_deg": 0, "basic": False},
+    "PTS645SM43SMTR92LFS": {"lcsc": "C221880", "rot_offset_deg": 0, "basic": False},
+    "PJ-002A": {"lcsc": "C2961147", "rot_offset_deg": 0, "basic": False},
+    "TSW-102-07-G-S": {"lcsc": "C7402729", "rot_offset_deg": 0, "basic": False},
+    "TSW-103-07-G-S": {"lcsc": "C3335811", "rot_offset_deg": 0, "basic": False},
+    "TSW-104-07-G-S": {"lcsc": "C3335156", "rot_offset_deg": 0, "basic": False},
+    "TSW-106-07-G-S": {"lcsc": "C37208", "rot_offset_deg": 0, "basic": False},
+    # --- 0603 Resistors ---
+    "RC0603JR-070RL": {"lcsc": "C21189", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0710RL": {"lcsc": "C23090", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0722RL": {"lcsc": "C23345", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0747RL": {"lcsc": "C23145", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-07100RL": {"lcsc": "C22790", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-07120RL": {"lcsc": "C22787", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-07330RL": {"lcsc": "C23138", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-07470RL": {"lcsc": "C23179", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-071KL": {"lcsc": "C21190", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-072K2L": {"lcsc": "C21191", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-074K7L": {"lcsc": "C23162", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-075K1L": {"lcsc": "C23186", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0710KL": {"lcsc": "C25804", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0722KL": {"lcsc": "C25822", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-0747KL": {"lcsc": "C25824", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-07100KL": {"lcsc": "C25803", "rot_offset_deg": 0, "basic": True},
+    "RC0603FR-071ML": {"lcsc": "C22935", "rot_offset_deg": 0, "basic": True},
+    # --- 0402 Resistors ---
+    "RC0402JR-070RL": {"lcsc": "C17168", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-0722RL": {"lcsc": "C25075", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-071KL": {"lcsc": "C11702", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-074K7L": {"lcsc": "C25905", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-075K1L": {"lcsc": "C25906", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-0710KL": {"lcsc": "C25744", "rot_offset_deg": 0, "basic": True},
+    "RC0402FR-07100KL": {"lcsc": "C25790", "rot_offset_deg": 0, "basic": True},
+    # --- Capacitors (0402 / 0603 / 0805 / 1206) ---
+    "C0603C100J5GACTU": {"lcsc": "C1634", "rot_offset_deg": 0, "basic": True},
+    "C0603C180J5GACTU": {"lcsc": "C1647", "rot_offset_deg": 0, "basic": True},
+    "C0603C220J5GACTU": {"lcsc": "C1653", "rot_offset_deg": 0, "basic": True},
+    "C0603C101J5GACTU": {"lcsc": "C14858", "rot_offset_deg": 0, "basic": True},
+    "C0603C102K5RACTU": {"lcsc": "C1588", "rot_offset_deg": 0, "basic": True},
+    "C0603C103K5RACTU": {"lcsc": "C57112", "rot_offset_deg": 0, "basic": True},
+    "C0603C104K5RACTU": {"lcsc": "C14663", "rot_offset_deg": 0, "basic": True},
+    "C0603C105K4RACTU": {"lcsc": "C15849", "rot_offset_deg": 0, "basic": True},
+    "C0603C475K8PACTU": {"lcsc": "C19666", "rot_offset_deg": 0, "basic": True},
+    "C0402C104K4RACTU": {"lcsc": "C1525", "rot_offset_deg": 0, "basic": True},
+    "C0402C105K8PACTU": {"lcsc": "C52923", "rot_offset_deg": 0, "basic": True},
+    "CL05A106MQ5NUNC": {"lcsc": "C15525", "rot_offset_deg": 0, "basic": True},
+    "C0805C106K4PACTU": {"lcsc": "C15850", "rot_offset_deg": 0, "basic": True},
+    "C0805C226M4PACTU": {"lcsc": "C45783", "rot_offset_deg": 0, "basic": True},
+    "CL31A106KBHNNNE": {"lcsc": "C13585", "rot_offset_deg": 0, "basic": True},
+    "CL31A226KAHNNNE": {"lcsc": "C12891", "rot_offset_deg": 0, "basic": True},
+    # --- Ferrite Bead & Indicator LEDs ---
+    "BLM18PG121SN1D": {"lcsc": "C14709", "rot_offset_deg": 0, "basic": True},
+    "LTST-C191KGKT": {"lcsc": "C72043", "rot_offset_deg": 0, "basic": True},
+    "LTST-C191KRKT": {"lcsc": "C125099", "rot_offset_deg": 0, "basic": True},
+    "LTST-C191TBKT": {"lcsc": "C72041", "rot_offset_deg": 0, "basic": True},
+    "LTST-C191KSKT": {"lcsc": "C125100", "rot_offset_deg": 0, "basic": True},
 }
 
 # Package-family fallback rotation offsets (deg CCW) for JLCPCB SMT orientation calibration
@@ -76,12 +193,15 @@ def _mm(um: float) -> float:
 
 def _is_tht_part(part: dict[str, Any]) -> bool:
     pkg = part.get("package") or {}
+    params = pkg.get("parameters") or {}
+    if str(params.get("mount") or "").upper() == "THT":
+        return True
     lands = pkg.get("lands") or {}
     for ld in lands.values():
         if ld.get("pth_um") or ld.get("drill") or ld.get("hole_um") or ld.get("pth"):
             return True
     kind = str(pkg.get("kind") or "").upper()
-    return bool(re.search(r"TSW|PHOENIX|JST_XH|HEADER|HDR|PINHEADER", kind))
+    return bool(re.search(r"TSW|PHOENIX|JST_XH|HEADER|HDR|PINHEADER|RJ45_MAG|DC_JACK|SIP4", kind))
 
 
 def _synthesize_silkscreen_gbr(design: dict[str, Any], face_bottom: bool = False) -> str:
@@ -206,7 +326,7 @@ def build_fab_release(
     if smt_map_path is not None:
         custom = json.loads(smt_map_path.read_text(encoding="utf-8"))
         if not isinstance(custom, dict):
-            raise ValueError("Custom SMT mapping JSON must be an object mapping MPN -> {lcsc, rot_offset_deg}")
+            raise ValueError("Custom SMT mapping JSON must be an object mapping MPN -> {lcsc, rot_offset_deg, basic}")
         smt_map.update(custom)
 
     rel_dir = out_dir or (project_dir / "fab_release")
@@ -264,6 +384,8 @@ def build_fab_release(
     bom_meta: dict[tuple[str, str, str], dict[str, str]] = {}
     cpl_rows: list[dict[str, Any]] = []
     mapped_lcsc_count = 0
+    lcsc_basic_count = 0
+    lcsc_extended_count = 0
     calibrated_count = 0
 
     for p in sorted(parts, key=lambda x: str(x["id"])):
@@ -291,6 +413,14 @@ def build_fab_release(
         lcsc = str(entry.get("lcsc") or "") if enable_lcsc_mapping else ""
         if lcsc:
             mapped_lcsc_count += 1
+            if entry.get("basic") is True:
+                lcsc_tier = "Basic"
+                lcsc_basic_count += 1
+            else:
+                lcsc_tier = "Extended"
+                lcsc_extended_count += 1
+        else:
+            lcsc_tier = ""
 
         if apply_jlc_rotation_calibration:
             if "rot_offset_deg" in entry:
@@ -313,6 +443,7 @@ def build_fab_release(
         bom_meta[gkey] = {
             "manufacturer": maker,
             "lcsc": lcsc,
+            "lcsc_tier": lcsc_tier,
             "tier": tier,
             "mount": mount,
         }
@@ -332,12 +463,38 @@ def build_fab_release(
 
     bom_buf = io.StringIO()
     bom_writer = csv.writer(bom_buf, lineterminator="\n")
-    bom_writer.writerow(["Comment", "Designator", "Footprint", "MPN", "Manufacturer", "LCSC Part #", "Quantity", "Mount", "Library Tier"])
+    bom_writer.writerow(
+        [
+            "Comment",
+            "Designator",
+            "Footprint",
+            "MPN",
+            "Manufacturer",
+            "LCSC Part #",
+            "Quantity",
+            "Mount",
+            "Library Tier",
+            "LCSC Library Tier",
+        ]
+    )
     bom_refs_check: set[str] = set()
     for (val, pkg_kind, mpn), refs in sorted(bom_groups.items(), key=lambda item: item[1][0]):
         meta = bom_meta[(val, pkg_kind, mpn)]
         bom_refs_check.update(refs)
-        bom_writer.writerow([val, ",".join(refs), pkg_kind, mpn, meta["manufacturer"], meta["lcsc"], len(refs), meta["mount"], meta["tier"]])
+        bom_writer.writerow(
+            [
+                val,
+                ",".join(refs),
+                pkg_kind,
+                mpn,
+                meta["manufacturer"],
+                meta["lcsc"],
+                len(refs),
+                meta["mount"],
+                meta["tier"],
+                meta["lcsc_tier"],
+            ]
+        )
     bom_bytes = bom_buf.getvalue().encode("utf-8")
     (rel_dir / "BOM_SMT.csv").write_bytes(bom_bytes)
 
@@ -366,6 +523,8 @@ def build_fab_release(
         "lcsc_mapping_enabled": enable_lcsc_mapping,
         "lcsc_mapped_parts": mapped_lcsc_count,
         "lcsc_unmapped_parts": len(parts) - mapped_lcsc_count,
+        "lcsc_basic_parts": lcsc_basic_count,
+        "lcsc_extended_parts": lcsc_extended_count,
         "rotation_calibration_applied": apply_jlc_rotation_calibration,
         "rotation_calibrated_parts": calibrated_count,
         "compliance_notice": "Public MPN/LCSC order-code and SMT rotation-offset mapping only; no third-party proprietary symbol/footprint files scraped or bundled.",

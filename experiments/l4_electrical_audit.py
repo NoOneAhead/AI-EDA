@@ -1,0 +1,2331 @@
+"""Offline L4 Electrical, Thermal, Component Derating & Return-Path Auditor.
+
+Computes physics-based engineering checks directly from routed PCB geometry,
+laminate stackup, and declared operating conditions:
+  a) Copper DC resistance (temperature-corrected resistivity, exact segment
+     widths/copper thicknesses, via barrel plating resistance, parallel inner
+     plane sheet/spreading resistance) and worst-case DC voltage drop.
+  b) IPC-2152 conservative current capacity (I_max @ 10°C and 25°C rise) and
+     estimated steady-state trace temperature rise (ΔT °C).
+  c) Power IC (LDO / Buck), active IC, and resistor power dissipation &
+     worst-case junction temperature (Tj <= 125°C) / 50% resistor derating.
+  d) Component voltage, power, and MLCC Class-II (X5R/X7R) DC-bias derating
+     against a curated datasheet ratings table (unknown MPNs stay UNKNOWN).
+  e) Return-path / solid reference plane continuity screen for differential
+     pairs and high-speed / clock nets.
+
+Honesty contract:
+  - measured = False, qualified = False (offline analytical screening only).
+  - Never fabricates passes: missing load currents, unknown MPN ratings, or
+    unspecified operating voltages are explicitly reported as "UNKNOWN".
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+# Annealed copper electrical resistivity at 20°C (ohm*m) and linear tempco (1/°C)
+RHO_CU_20C = 1.724e-8
+ALPHA_CU = 0.00393
+
+# IPC-2152 conservative still-air analytical curve constants (A = area in mil^2)
+# I = k * (dT ** 0.44) * (A_mil2 ** 0.725)
+IPC2152_K_OUTER = 0.048
+IPC2152_K_INNER = 0.024
+IPC2152_B = 0.44
+IPC2152_C = 0.725
+
+# Package thermal resistance theta_JA (°C/W) on 2s2p / 4-layer industrial PCB
+PACKAGE_THETA_JA: dict[str, float] = {
+    "SOT23_3": 200.0,
+    "SOT23_5": 180.0,
+    "SOT23_6": 180.0,
+    "DBV0005A": 180.0,
+    "DBV0006A": 180.0,
+    "DDC0006A": 120.0,
+    "SOT223": 65.0,
+    "SOT-223": 65.0,
+    "SOIC8": 110.0,
+    "D0008A": 110.0,
+    "SOIC16": 90.0,
+    "QFN16": 45.0,
+    "VQFN16": 42.0,
+    "QFN24": 40.0,
+    "QFN32": 38.0,
+    "QFN48": 36.0,
+    "UFQFPN48": 38.0,
+    "LQFP48": 55.0,
+    "LQFP64": 48.0,
+    "LQFP100": 44.0,
+}
+
+# Standard thick-film chip resistor rated power (W) by EIA package
+RESISTOR_PACKAGE_POWER_W: dict[str, float] = {
+    "R0402": 0.0625,
+    "0402": 0.0625,
+    "R0603": 0.10,
+    "0603": 0.10,
+    "R0805": 0.125,
+    "0805": 0.125,
+    "R1206": 0.25,
+    "1206": 0.25,
+    "R2512": 1.0,
+    "2512": 1.0,
+}
+
+# Curated component electrical & thermal ratings from manufacturer datasheets.
+# Only certified / explicitly curated MPNs appear here; any MPN absent from this
+# table (and without explicit overrides) is honestly audited as "UNKNOWN".
+COMPONENT_RATINGS: dict[str, dict[str, Any]] = {
+    # --- LDO Linear Regulators ---
+    "AP2112K-3.3TRG1": {
+        "category": "ldo",
+        "package": "SOT23_5",
+        "vin_min_v": 2.5,
+        "vin_max_v": 6.0,
+        "vin_abs_max_v": 6.5,
+        "vout_v": 3.3,
+        "v_dropout_v": 0.4,
+        "iout_max_a": 0.6,
+        "iq_ma": 0.055,
+        "theta_ja_c_per_w": 180.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Diodes Inc. DS39724 (AP2112K-3.3)",
+    },
+    "AMS1117-3.3": {
+        "category": "ldo",
+        "package": "SOT223",
+        "vin_min_v": 4.5,
+        "vin_max_v": 12.0,
+        "vin_abs_max_v": 15.0,
+        "vout_v": 3.3,
+        "v_dropout_v": 1.2,
+        "iout_max_a": 1.0,
+        "iq_ma": 5.0,
+        "theta_ja_c_per_w": 65.0,
+        "tj_max_c": 125.0,
+        "datasheet": "AMS1117-3.3 SOT-223",
+    },
+    "TLV75533PDBVR": {
+        "category": "ldo",
+        "package": "SOT23_5",
+        "vin_min_v": 1.45,
+        "vin_max_v": 5.5,
+        "vin_abs_max_v": 6.0,
+        "vout_v": 3.3,
+        "v_dropout_v": 0.35,
+        "iout_max_a": 0.5,
+        "iq_ma": 0.025,
+        "theta_ja_c_per_w": 180.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SBVS320 (TLV755P)",
+    },
+    # --- Synchronous Buck Converters ---
+    "TPS54302DDCR": {
+        "category": "buck",
+        "package": "SOT23_6",
+        "vin_min_v": 4.5,
+        "vin_max_v": 28.0,
+        "vin_abs_max_v": 30.0,
+        "iout_max_a": 3.0,
+        "eta_typ": 0.88,
+        "theta_ja_c_per_w": 120.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLVSD88E (TPS54302)",
+    },
+    "TPS62130ARGTR": {
+        "category": "buck",
+        "package": "VQFN16",
+        "vin_min_v": 3.0,
+        "vin_max_v": 17.0,
+        "vin_abs_max_v": 20.0,
+        "iout_max_a": 3.0,
+        "eta_typ": 0.90,
+        "theta_ja_c_per_w": 42.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLVSAG7 (TPS62130A)",
+    },
+    "LMR51420XDDCR": {
+        "category": "buck",
+        "package": "SOT23_6",
+        "vin_min_v": 4.5,
+        "vin_max_v": 36.0,
+        "vin_abs_max_v": 40.0,
+        "iout_max_a": 2.0,
+        "eta_typ": 0.88,
+        "theta_ja_c_per_w": 120.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SNVSB78 (LMR51420)",
+    },
+    # --- MCUs & Active ICs ---
+    "STM32G431CBU6": {
+        "category": "ic",
+        "package": "UFQFPN48",
+        "vdd_min_v": 1.71,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 38.0,
+        "tj_max_c": 125.0,
+        "datasheet": "ST DS12589 Rev 6 (STM32G431CB)",
+    },
+    "STM32F103C8T6": {
+        "category": "ic",
+        "package": "LQFP48",
+        "vdd_min_v": 2.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 55.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS5319 (STM32F103C8)",
+    },
+    "STM32F405VGT6": {
+        "category": "ic",
+        "package": "LQFP100",
+        "vdd_min_v": 1.8,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 44.0,
+        "tj_max_c": 105.0,
+        "datasheet": "ST DS8626 (STM32F405VG)",
+    },
+    "ESP32-S3-WROOM-1": {
+        "category": "ic",
+        "package": "MODULE",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 3.6,
+        "theta_ja_c_per_w": 35.0,
+        "tj_max_c": 105.0,
+        "datasheet": "Espressif ESP32-S3-WROOM-1",
+    },
+    "SN65HVD230DR": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLOS346P (SN65HVD230)",
+    },
+    "TCAN332DR": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLLSEQ7 (TCAN332)",
+    },
+    "THVD1450DR": {
+        "category": "ic",
+        "package": "D0008A",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 5.5,
+        "vdd_abs_max_v": 7.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLLSEZ5 (THVD1450)",
+    },
+    "SN65HVD75DR": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 5.5,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "TI SLLSE11 (SN65HVD75)",
+    },
+    "W25Q128JVSIQ": {
+        "category": "ic",
+        "package": "SOIC8",
+        "vdd_min_v": 2.7,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 110.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Winbond W25Q128JV Rev I",
+    },
+    "CP2102N-A02-GQFN24": {
+        "category": "ic",
+        "package": "QFN24",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 5.25,
+        "vdd_abs_max_v": 5.8,
+        "theta_ja_c_per_w": 40.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Silicon Labs CP2102N",
+    },
+    "CH340C": {
+        "category": "ic",
+        "package": "SOIC16",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 5.3,
+        "vdd_abs_max_v": 6.0,
+        "theta_ja_c_per_w": 90.0,
+        "tj_max_c": 125.0,
+        "datasheet": "WCH CH340C",
+    },
+    "LAN8720AI-CP": {
+        "category": "ic",
+        "package": "QFN24",
+        "vdd_min_v": 3.0,
+        "vdd_max_v": 3.6,
+        "vdd_abs_max_v": 4.0,
+        "theta_ja_c_per_w": 40.0,
+        "tj_max_c": 125.0,
+        "datasheet": "Microchip LAN8720A",
+    },
+    # --- ESD / Protection / Diodes / LEDs ---
+    "USBLC6-2SC6": {
+        "category": "esd",
+        "package": "SOT23_6",
+        "vdd_min_v": 0.0,
+        "vdd_max_v": 5.25,
+        "vdd_abs_max_v": 6.0,
+        "vrwm_v": 5.25,
+        "datasheet": "ST DS5100 (USBLC6-2SC6)",
+    },
+    "ESD2CAN24DBZRQ1": {
+        "category": "esd",
+        "package": "SOT23_3",
+        "vrwm_v": 24.0,
+        "v_abs_max_v": 24.0,
+        "datasheet": "TI SLVSF16B (ESD2CAN24-Q1)",
+    },
+    "TPD2E2U06DCKR": {
+        "category": "esd",
+        "package": "SOT23_3",
+        "vrwm_v": 5.5,
+        "v_abs_max_v": 5.5,
+        "datasheet": "TI SLVSB89 (TPD2E2U06)",
+    },
+    "SMBJ24CA": {
+        "category": "esd",
+        "package": "SMB",
+        "vrwm_v": 24.0,
+        "v_abs_max_v": 24.0,
+        "datasheet": "Littelfuse SMBJ24CA",
+    },
+    "LTST-C191KGKT": {
+        "category": "led",
+        "package": "LED0603",
+        "vf_min_v": 1.8,
+        "vf_typ_v": 2.0,
+        "if_max_ma": 20.0,
+        "vr_max_v": 5.0,
+        "datasheet": "Lite-On DS-22-99-0160 (LTST-C191KGKT)",
+    },
+    # --- Crystals / Connectors ---
+    "ABM8G-25.000MHZ-4Y-T3": {
+        "category": "crystal",
+        "package": "XTAL3225",
+        "drive_level_max_uw": 100.0,
+        "datasheet": "Abracon ABM8G 25 MHz",
+    },
+    "ABM8G-12.000MHZ-4Y-T3": {
+        "category": "crystal",
+        "package": "XTAL3225",
+        "drive_level_max_uw": 100.0,
+        "datasheet": "Abracon ABM8G 12 MHz",
+    },
+    "USB4110-GF-A": {
+        "category": "connector",
+        "package": "USBC_16P_SMD",
+        "v_rated_v": 20.0,
+        "i_rated_a": 3.0,
+        "datasheet": "GCT USB4110-GF-A Rev A3",
+    },
+    "USB4105-GF-A": {
+        "category": "connector",
+        "package": "USBC_24P_SMD",
+        "v_rated_v": 20.0,
+        "i_rated_a": 3.0,
+        "datasheet": "GCT USB4105-GF-A",
+    },
+    "1984633": {
+        "category": "connector",
+        "package": "PHOENIX_PT_4P",
+        "v_rated_v": 200.0,
+        "i_rated_a": 17.5,
+        "datasheet": "Phoenix Contact PT 1,5/4-3,5-H (1984633)",
+    },
+    "B4B-XH-A": {
+        "category": "connector",
+        "package": "JST_XH_4P",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "JST XH Series (B4B-XH-A)",
+    },
+    "TSW-104-07-G-S": {
+        "category": "connector",
+        "package": "TSW1x4",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "Samtec TSW-104-07-G-S",
+    },
+    # --- MLCC Capacitors ---
+    "C0603C104K5RACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "100nF",
+        "rated_v": 50.0,
+        "dielectric": "X7R",
+        "datasheet": "KEMET C1002_X7R (0603 100nF 50V X7R)",
+    },
+    "C0603C220J5GACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "22pF",
+        "rated_v": 50.0,
+        "dielectric": "C0G",
+        "datasheet": "KEMET C1003_C0G (0603 22pF 50V C0G)",
+    },
+    "C0805C106K4PACTU": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "10uF",
+        "rated_v": 16.0,
+        "dielectric": "X5R",
+        "datasheet": "KEMET C1006_X5R (0805 10uF 16V X5R)",
+    },
+    "C0805C226M4PACTU": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "22uF",
+        "rated_v": 16.0,
+        "dielectric": "X5R",
+        "datasheet": "KEMET C1006_X5R (0805 22uF 16V X5R)",
+    },
+    "C0603C105K4RACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "1uF",
+        "rated_v": 16.0,
+        "dielectric": "X7R",
+        "datasheet": "KEMET C1002_X7R (0603 1uF 16V X7R)",
+    },
+    "C0603C475K8PACTU": {
+        "category": "capacitor",
+        "package": "C0603",
+        "capacitance": "4.7uF",
+        "rated_v": 10.0,
+        "dielectric": "X5R",
+        "datasheet": "KEMET C1006_X5R (0603 4.7uF 10V X5R)",
+    },
+    "CL31A106KBHNNNE": {
+        "category": "capacitor",
+        "package": "C1206",
+        "capacitance": "10uF",
+        "rated_v": 50.0,
+        "dielectric": "X7R",
+        "datasheet": "Samsung CL31A106KBHNNNE (1206 10uF 50V X7R)",
+    },
+    "C0805C270K5GACTU": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "27pF",
+        "rated_v": 50.0,
+        "dielectric": "C0G",
+        "datasheet": "KEMET C1003_C0G (0805 27pF 50V C0G)",
+    },
+    "C2012X5R1A106K085AB": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "10uF",
+        "rated_v": 10.0,
+        "dielectric": "X5R",
+        "datasheet": "TDK C2012X5R1A106K085AB (0805 10uF 10V X5R)",
+    },
+    "C2012X7R1C105K125AA": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "1uF",
+        "rated_v": 16.0,
+        "dielectric": "X7R",
+        "datasheet": "TDK C2012X7R1C105K125AA (0805 1uF 16V X7R)",
+    },
+    "C2012X7R2A104K125AA": {
+        "category": "capacitor",
+        "package": "C0805",
+        "capacitance": "100nF",
+        "rated_v": 100.0,
+        "dielectric": "X7R",
+        "datasheet": "TDK C2012X7R2A104K125AA (0805 100nF 100V X7R)",
+    },
+    # --- Thick-Film Resistors ---
+    "RC0603FR-0710KL": {
+        "category": "resistor",
+        "package": "R0603",
+        "resistance_ohm": 10000.0,
+        "rated_w": 0.10,
+        "max_working_v": 50.0,
+        "datasheet": "YAGEO RC0603 (10k 1% 0.1W)",
+    },
+    "RC0603FR-07120RL": {
+        "category": "resistor",
+        "package": "R0603",
+        "resistance_ohm": 120.0,
+        "rated_w": 0.10,
+        "max_working_v": 50.0,
+        "datasheet": "YAGEO RC0603 (120R 1% 0.1W)",
+    },
+    "RC0603FR-071KL": {
+        "category": "resistor",
+        "package": "R0603",
+        "resistance_ohm": 1000.0,
+        "rated_w": 0.10,
+        "max_working_v": 50.0,
+        "datasheet": "YAGEO RC0603 (1k 1% 0.1W)",
+    },
+    "RC0603FR-0722RL": {
+        "category": "resistor",
+        "package": "R0603",
+        "resistance_ohm": 22.0,
+        "rated_w": 0.10,
+        "max_working_v": 50.0,
+        "datasheet": "YAGEO RC0603 (22R 1% 0.1W)",
+    },
+    "RC0603FR-075K1L": {
+        "category": "resistor",
+        "package": "R0603",
+        "resistance_ohm": 5100.0,
+        "rated_w": 0.10,
+        "max_working_v": 50.0,
+        "datasheet": "YAGEO RC0603 (5.1k 1% 0.1W)",
+    },
+}
+
+
+def copper_resistivity(temp_c: float) -> float:
+    """Return annealed copper resistivity in ohm*m at temp_c (°C)."""
+    return RHO_CU_20C * (1.0 + ALPHA_CU * (temp_c - 20.0))
+
+
+def ipc2152_i_max(width_um: float, copper_um: float, delta_t_c: float, *, outer: bool) -> float:
+    """Conservative IPC-2152 still-air ampacity (A) for a rectangular copper trace."""
+    if width_um <= 0 or copper_um <= 0 or delta_t_c <= 0:
+        return 0.0
+    a_mil2 = (width_um / 25.4) * (copper_um / 25.4)
+    k = IPC2152_K_OUTER if outer else IPC2152_K_INNER
+    return k * (delta_t_c ** IPC2152_B) * (a_mil2 ** IPC2152_C)
+
+
+def ipc2152_delta_t(width_um: float, copper_um: float, current_a: float, *, outer: bool) -> float:
+    """Estimated steady-state trace temperature rise (°C) by inverted IPC-2152 curve."""
+    if current_a <= 0:
+        return 0.0
+    if width_um <= 0 or copper_um <= 0:
+        return math.inf
+    a_mil2 = (width_um / 25.4) * (copper_um / 25.4)
+    k = IPC2152_K_OUTER if outer else IPC2152_K_INNER
+    denom = k * (a_mil2 ** IPC2152_C)
+    return (current_a / denom) ** (1.0 / IPC2152_B)
+
+
+def via_barrel_area_m2(finished_um: float, plate_um: float) -> float:
+    """Cross-sectional copper area (m^2) of a cylindrical plated via barrel."""
+    return math.pi * (plate_um * 1e-6) * ((finished_um + plate_um) * 1e-6)
+
+
+def via_ampacity(finished_um: float, plate_um: float, delta_t_c: float) -> float:
+    """Conservative IPC-2152 ampacity (A) of a plated via barrel (inner-layer k)."""
+    a_mil2 = (math.pi * plate_um * (finished_um + plate_um)) / (25.4 * 25.4)
+    return IPC2152_K_INNER * (delta_t_c ** IPC2152_B) * (a_mil2 ** IPC2152_C)
+
+
+def _board_thickness_um(design: dict[str, Any], first: int | None = None, last: int | None = None) -> float:
+    board = design["board"]
+    cu = board.get("copper") or [35, 35]
+    diel = board.get("dielectric") or [1530]
+    n = len(cu)
+    if first is None or last is None or (first <= 1 and last >= n):
+        lam = design.get("laminate") or {}
+        if isinstance(lam.get("nominal_board_um"), (int, float)) and lam["nominal_board_um"] > 0:
+            return float(lam["nominal_board_um"])
+        return float(sum(cu) + sum(diel))
+    lo = max(1, min(first, last))
+    hi = min(n, max(first, last))
+    return float(sum(cu[lo - 1 : hi]) + sum(diel[lo - 1 : hi - 1]))
+
+
+def _segment_width_um(route: dict[str, Any], seg_idx: int, board: dict[str, Any]) -> float:
+    net = str(route.get("net") or "")
+    rw = route.get("width_um")
+    if isinstance(rw, dict):
+        val = rw.get(str(seg_idx), rw.get(seg_idx))
+        if isinstance(val, (int, float)) and val > 0:
+            return float(val)
+    elif isinstance(rw, list) and seg_idx < len(rw) and isinstance(rw[seg_idx], (int, float)) and rw[seg_idx] > 0:
+        return float(rw[seg_idx])
+    elif isinstance(rw, (int, float)) and rw > 0:
+        return float(rw)
+    for dp in board.get("diff_pairs") or []:
+        if net in (dp.get("nets") or []) and isinstance(dp.get("width_um"), (int, float)):
+            return float(dp["width_um"])
+    rules_w = ((board.get("rules") or {}).get("width_um") or {}).get(net)
+    if isinstance(rules_w, (int, float)) and rules_w > 0:
+        return float(rules_w)
+    return float(board.get("line") or 150)
+
+
+def _part_pad_coords(part: dict[str, Any], n_layers: int) -> dict[str, tuple[float, float, int, str, str]]:
+    """Return pin_id -> (x_um, y_um, layer, pin_name, pin_role) in board coords."""
+    ax, ay = float(part["at"][0]), float(part["at"][1])
+    rot = int(part.get("rot", 0)) % 360
+    bottom = bool(part.get("bottom", False))
+    layer = n_layers if bottom else 1
+    out: dict[str, tuple[float, float, int, str, str]] = {}
+    for site in (part.get("package") or {}).get("sites") or []:
+        pid, pname, prole, (u, v), _ = site[0], site[1], site[2], site[3], site[4]
+        ux = -float(u) if bottom else float(u)
+        vy = float(v)
+        for _ in range(rot // 90):
+            ux, vy = -vy, ux
+        out[str(pid)] = (ax + ux, ay + vy, layer, str(pname), str(prole))
+    return out
+
+
+def _resolve_rail_voltages(
+    design: dict[str, Any],
+    op: dict[str, Any],
+    ratings: dict[str, dict[str, Any]],
+) -> tuple[dict[str, float], dict[str, str]]:
+    """Resolve known rail voltages strictly from operating_conditions + explicit design declarations."""
+    voltages: dict[str, float] = {}
+    sources: dict[str, str] = {}
+    board = design["board"]
+    gnd = board.get("ground")
+    if isinstance(gnd, str) and gnd:
+        voltages[gnd] = 0.0
+        sources[gnd] = "board_ground"
+
+    # 1. Explicit source(XV) roles in design.source.composition
+    comp = (design.get("source") or {}).get("composition") or {}
+    for inst in comp.get("instances") or []:
+        roles = inst.get("roles") or {}
+        bind = inst.get("bind") or {}
+        for pin_name, role in roles.items():
+            m = re.fullmatch(r"source\(\s*([0-9]+(?:\.[0-9]+)?)\s*[Vv]\s*\)", str(role))
+            if m and pin_name in bind and bind[pin_name] != "-":
+                net = str(bind[pin_name])
+                if net not in voltages:
+                    voltages[net] = float(m.group(1))
+                    sources[net] = f"declared_role:{inst.get('id')}.{pin_name}"
+
+    # 2. Certified regulator fixed output voltage (e.g., AP2112K-3.3 -> VOUT net = 3.3V)
+    for part in board.get("parts") or []:
+        mpn = str(part.get("mpn") or "")
+        spec = ratings.get(mpn)
+        if not spec or spec.get("category") != "ldo" or "vout_v" not in spec:
+            continue
+        bind = part.get("bind") or {}
+        for site in (part.get("package") or {}).get("sites") or []:
+            pid, pname, prole = str(site[0]), str(site[1]).upper(), str(site[2]).lower()
+            if (pname in ("VOUT", "OUT") or prole == "source") and pid in bind:
+                net = str(bind[pid])
+                if net and net not in voltages:
+                    voltages[net] = float(spec["vout_v"])
+                    sources[net] = f"regulator_spec:{part['id']}({mpn})"
+
+    # 3. Caller-supplied operating_conditions.rail_voltages_v (highest priority)
+    for net, val in (op.get("rail_voltages_v") or {}).items():
+        if isinstance(val, (int, float)):
+            voltages[str(net)] = float(val)
+            sources[str(net)] = "operating_conditions"
+
+    return voltages, sources
+
+
+def _identify_power_nets(
+    design: dict[str, Any],
+    rail_voltages: dict[str, float],
+    rail_currents_ma: dict[str, float],
+) -> list[str]:
+    board = design["board"]
+    nets: set[str] = set()
+    if board.get("ground"):
+        nets.add(str(board["ground"]))
+    for net in (board.get("planes") or {}).values():
+        nets.add(str(net))
+    for path in ((board.get("rules") or {}).get("power") or {}).get("paths") or []:
+        if path.get("net"):
+            nets.add(str(path["net"]))
+    for net in rail_voltages:
+        nets.add(str(net))
+    for net in rail_currents_ma:
+        nets.add(str(net))
+    for part in board.get("parts") or []:
+        bind = part.get("bind") or {}
+        for site in (part.get("package") or {}).get("sites") or []:
+            pid, pname, prole = str(site[0]), str(site[1]).upper(), str(site[2]).lower()
+            if prole in ("power", "power_in", "source", "ground", "ground_in") or re.fullmatch(
+                r"VCC|VDD\d*|VDDA|VIN|VOUT|VBUS\d*|VBAT|GND\d*|VSS\d*|VSSA", pname
+            ):
+                if pid in bind:
+                    nets.add(str(bind[pid]))
+    return sorted(nets)
+
+
+def _solve_linear_system(a: list[list[float]], b: list[float]) -> list[float] | None:
+    """Solve Ax = b using Gaussian elimination with partial pivoting (zero external deps)."""
+    n = len(b)
+    if n == 0:
+        return []
+    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(m[r][col]))
+        if abs(m[piv][col]) < 1e-18:
+            return None
+        if piv != col:
+            m[col], m[piv] = m[piv], m[col]
+        diag = m[col][col]
+        for j in range(col, n + 1):
+            m[col][j] /= diag
+        for r in range(n):
+            if r == col:
+                continue
+            factor = m[r][col]
+            if abs(factor) < 1e-18:
+                continue
+            for j in range(col, n + 1):
+                m[r][j] -= factor * m[col][j]
+    return [m[i][n] for i in range(n)]
+
+
+def _effective_two_terminal_resistance(
+    n_nodes: int,
+    edges: list[tuple[int, int, float]],
+    src_nodes: list[int],
+    dst_nodes: list[int],
+) -> float | None:
+    """Exact Kirchhoff nodal DC resistance between grounded src_nodes and unit-current dst_nodes."""
+    if n_nodes < 2 or not edges or not src_nodes or not dst_nodes:
+        return None
+    src_set = set(src_nodes)
+    dst_set = [d for d in dst_nodes if d not in src_set]
+    if not dst_set:
+        return 0.0
+
+    # Restrict to connected component reachable from src_set
+    adj: dict[int, list[tuple[int, float]]] = defaultdict(list)
+    for u, v, r in edges:
+        if u == v or r <= 0:
+            continue
+        g = 1.0 / r
+        adj[u].append((v, g))
+        adj[v].append((u, g))
+
+    visited: set[int] = set(src_set)
+    stack = list(src_set)
+    while stack:
+        cur = stack.pop()
+        for nxt, _ in adj[cur]:
+            if nxt not in visited:
+                visited.add(nxt)
+                stack.append(nxt)
+
+    free_nodes = sorted(u for u in visited if u not in src_set)
+    active_dst = [d for d in dst_set if d in visited]
+    if not free_nodes or not active_dst:
+        return None
+    idx = {u: i for i, u in enumerate(free_nodes)}
+    nf = len(free_nodes)
+    gmat = [[0.0] * nf for _ in range(nf)]
+    for u in free_nodes:
+        iu = idx[u]
+        diag = 0.0
+        for v, g in adj[u]:
+            diag += g
+            if v in idx:
+                gmat[iu][idx[v]] -= g
+        gmat[iu][iu] += diag
+
+    # Worst-case single-load-node resistance (inject 1 A into each load node individually)
+    worst_r = 0.0
+    for d in active_dst:
+        rhs = [0.0] * nf
+        rhs[idx[d]] = 1.0
+        sol = _solve_linear_system(gmat, rhs)
+        if sol is not None:
+            worst_r = max(worst_r, sol[idx[d]])
+    return worst_r
+
+
+def _compute_net_dc_network(
+    net: str,
+    route: dict[str, Any] | None,
+    design: dict[str, Any],
+    temp_c: float,
+    ratings: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute exact copper DC resistance network (traces + vias + parallel plane) for one net."""
+    board = design["board"]
+    cu = board.get("copper") or [35, 35]
+    n_layers = len(cu)
+    rho = copper_resistivity(temp_c)
+
+    planes = {int(k): str(v) for k, v in (board.get("planes") or {}).items()}
+    plane_layers = sorted(l for l, pname in planes.items() if pname == net)
+    plane_sheet_r: float | None = None
+    if plane_layers:
+        inv_r_sq = sum((cu[pl - 1] * 1e-6) / rho for pl in plane_layers)
+        plane_sheet_r = 1.0 / inv_r_sq if inv_r_sq > 0 else None
+
+    lines = (route or {}).get("lines") or []
+    vias = (route or {}).get("vias") or []
+
+    # Build nodal graph
+    node_id: dict[tuple[int, int, int], int] = {}
+    coords: list[tuple[int, int, int]] = []
+
+    def get_node(x: float, y: float, layer: int) -> int:
+        key = (round(x), round(y), int(layer))
+        nid = node_id.get(key)
+        if nid is None:
+            nid = len(coords)
+            node_id[key] = nid
+            coords.append(key)
+        return nid
+
+    edges: list[tuple[int, int, float]] = []
+    total_len_mm = 0.0
+    total_seg_r_ohm = 0.0
+    min_width_um: float | None = None
+    seg_details: list[dict[str, Any]] = []
+
+    for i, seg in enumerate(lines):
+        a, b, layer = seg[0], seg[1], int(seg[2])
+        length_um = math.hypot(b[0] - a[0], b[1] - a[1])
+        if length_um <= 1e-6:
+            continue
+        w_um = _segment_width_um(route, i, board)
+        t_um = float(cu[layer - 1])
+        r_seg = rho * (length_um * 1e-6) / ((w_um * 1e-6) * (t_um * 1e-6))
+        u = get_node(a[0], a[1], layer)
+        v = get_node(b[0], b[1], layer)
+        edges.append((u, v, r_seg))
+        total_len_mm += length_um * 1e-3
+        total_seg_r_ohm += r_seg
+        min_width_um = w_um if min_width_um is None else min(min_width_um, w_um)
+        seg_details.append(
+            {
+                "edge": i,
+                "layer": layer,
+                "outer": layer in (1, n_layers),
+                "length_mm": length_um * 1e-3,
+                "width_um": w_um,
+                "copper_um": t_um,
+                "r_ohm": r_seg,
+            }
+        )
+
+    # Via barrel resistances
+    via_r_list: list[float] = []
+    plane_taps: list[tuple[int, float, float, float]] = []  # (plane_node, x_um, y_um, r_contact_um)
+    for via in vias:
+        vx, vy = float(via["at"][0]), float(via["at"][1])
+        first = int(via.get("first", 1))
+        last = int(via.get("last", n_layers))
+        d_fin = float(via.get("finished") or 250.0)
+        plate = float(via.get("plate") or 25.0)
+        h_um = _board_thickness_um(design, first, last)
+        r_via = rho * (h_um * 1e-6) / via_barrel_area_m2(d_fin, plate)
+        via_r_list.append(r_via)
+
+        # Connect outer/signal endpoints present at (vx, vy) through via span
+        span_layers = sorted(set([first, last] + [pl for pl in plane_layers if first <= pl <= last]))
+        total_span = max(1, last - first)
+        for la, lb in zip(span_layers, span_layers[1:]):
+            frac = max(0.1, (lb - la) / total_span)
+            na = get_node(vx, vy, la)
+            nb = get_node(vx, vy, lb)
+            edges.append((na, nb, r_via * frac))
+        for pl in plane_layers:
+            if first <= pl <= last:
+                plane_taps.append((get_node(vx, vy, pl), vx, vy, max(d_fin / 2.0 + plate, 150.0)))
+
+    # Connect PTH component pads on this net to plane layers too
+    src_nodes: list[int] = []
+    dst_nodes: list[int] = []
+    all_pad_nodes: list[int] = []
+    for part in board.get("parts") or []:
+        bind = part.get("bind") or {}
+        mpn = str(part.get("mpn") or "")
+        spec = ratings.get(mpn) or {}
+        pad_map = _part_pad_coords(part, n_layers)
+        lands = (part.get("package") or {}).get("lands") or {}
+        sites = (part.get("package") or {}).get("sites") or []
+        site_land_code = {str(s[0]): str(s[4]) for s in sites}
+        for pin_id, bound_net in bind.items():
+            if str(bound_net) != net or str(pin_id) not in pad_map:
+                continue
+            px, py, pl, pname, prole = pad_map[str(pin_id)]
+            # Snap pad to existing node on same layer within 150 um (pad center tolerance)
+            best_nid = None
+            best_d = 150.0
+            for nid, (nx, ny, nl) in enumerate(coords):
+                if nl == pl:
+                    d = math.hypot(nx - px, ny - py)
+                    if d < best_d:
+                        best_d = d
+                        best_nid = nid
+            if best_nid is None:
+                best_nid = get_node(px, py, pl)
+            all_pad_nodes.append(best_nid)
+
+            # PTH pads also tap internal planes
+            land = lands.get(site_land_code.get(str(pin_id), "")) or {}
+            pth = land.get("pth_um")
+            if pth and plane_layers:
+                d_fin = float(pth[1]) if len(pth) > 1 else 900.0
+                plate = float(pth[2]) if len(pth) > 2 else 25.0
+                h_um = _board_thickness_um(design, 1, n_layers)
+                r_pth = rho * (h_um * 1e-6) / via_barrel_area_m2(d_fin, plate)
+                for pl_idx in plane_layers:
+                    pnode = get_node(px, py, pl_idx)
+                    edges.append((best_nid, pnode, r_pth * 0.5))
+                    plane_taps.append((pnode, px, py, max(d_fin / 2.0 + plate, 400.0)))
+
+            # Classify source vs load terminal
+            pn_up = pname.upper()
+            is_src = (
+                prole == "source"
+                or (spec.get("category") in ("ldo", "buck") and pn_up in ("VOUT", "OUT", "SW"))
+                or (str(part["id"]).startswith("J_") and ("VBUS" in pn_up or "VIN" in pn_up or "GND" in pn_up))
+            )
+            if is_src:
+                src_nodes.append(best_nid)
+            else:
+                dst_nodes.append(best_nid)
+
+    # Add solid inner plane spreading-resistance mesh connecting plane taps (star to centroid + pairwise)
+    if plane_sheet_r is not None and len(plane_taps) >= 2:
+        # Use star-equivalent plane centroid node with per-tap spreading resistance:
+        # Each tap i connects to plane hub with R_spread_i = (R_sq / (2*pi)) * ln(d_char / r_tap_i)
+        # so between any two taps i and j, R_ij = R_spread_i + R_spread_j ≈ (R_sq / pi) * ln(d_ij / r_tap).
+        cx = sum(t[1] for t in plane_taps) / len(plane_taps)
+        cy = sum(t[2] for t in plane_taps) / len(plane_taps)
+        hub = len(coords)
+        coords.append((round(cx), round(cy), plane_layers[0]))
+        for pnode, tx, ty, r_tap in plane_taps:
+            d_hub = max(math.hypot(tx - cx, ty - cy), r_tap * 2.0)
+            r_spread = (plane_sheet_r / (2.0 * math.pi)) * math.log(max(d_hub / r_tap, 1.5))
+            edges.append((pnode, hub, max(r_spread, 1e-6)))
+
+    # Evaluate worst-case effective path resistance
+    path_r_ohm: float | None = None
+    if src_nodes and dst_nodes:
+        path_r_ohm = _effective_two_terminal_resistance(len(coords), edges, src_nodes, dst_nodes)
+    elif len(all_pad_nodes) >= 2:
+        path_r_ohm = _effective_two_terminal_resistance(len(coords), edges, [all_pad_nodes[0]], all_pad_nodes[1:])
+    if path_r_ohm is None:
+        # Fallback for synthetic single-trace nets without pad declarations
+        if plane_sheet_r is not None and via_r_list:
+            path_r_ohm = total_seg_r_ohm + (sum(via_r_list) / len(via_r_list)) * 2.0 + plane_sheet_r
+        else:
+            path_r_ohm = total_seg_r_ohm + sum(via_r_list)
+
+    return {
+        "net": net,
+        "has_plane": bool(plane_layers),
+        "plane_layers": plane_layers,
+        "plane_sheet_r_mohm_per_sq": round(plane_sheet_r * 1e3, 4) if plane_sheet_r is not None else None,
+        "segment_count": len(seg_details),
+        "via_count": len(via_r_list),
+        "total_length_mm": round(total_len_mm, 3),
+        "min_width_um": round(min_width_um, 1) if min_width_um is not None else None,
+        "total_trace_r_ohm": round(total_seg_r_ohm, 5),
+        "via_r_each_mohm": round((sum(via_r_list) / len(via_r_list)) * 1e3, 4) if via_r_list else None,
+        "worst_case_path_r_ohm": round(path_r_ohm, 5),
+        "segments": seg_details,
+        "vias_raw": vias,
+    }
+
+
+def _point_to_seg_dist_um(px: float, py: float, a: list[float], b: list[float]) -> float:
+    ax, ay, bx, by = float(a[0]), float(a[1]), float(b[0]), float(b[1])
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    if l2 <= 1e-12:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def _seg_intersects_rect(a: list[float], b: list[float], rect: tuple[float, float, float, float]) -> bool:
+    x0, y0, x1, y1 = rect
+    ax, ay, bx, by = float(a[0]), float(a[1]), float(b[0]), float(b[1])
+    if max(ax, bx) < x0 or min(ax, bx) > x1 or max(ay, by) < y0 or min(ay, by) > y1:
+        return False
+    # Liang-Barsky clip
+    dx, dy = bx - ax, by - ay
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, ax - x0), (dx, x1 - ax), (-dy, ay - y0), (dy, y1 - ay)):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+        else:
+            r = q / p
+            if p < 0:
+                if r > t1:
+                    return False
+                t0 = max(t0, r)
+            else:
+                if r < t0:
+                    return False
+                t1 = min(t1, r)
+    return t0 <= t1
+
+
+def audit_design(
+    design: dict[str, Any],
+    operating_conditions: dict[str, Any] | None = None,
+    *,
+    design_sha256: str | None = None,
+    receipt_verified: bool | None = None,
+) -> dict[str, Any]:
+    """Run all 5 offline L4 physics & derating checks on a loaded AI-EDA design dict."""
+    op = dict(operating_conditions or {})
+    board = design["board"]
+    common = (design.get("source") or {}).get("common") or {}
+    cu = board.get("copper") or [35, 35]
+    n_layers = len(cu)
+
+    # Curated ratings + caller overrides
+    ratings = dict(COMPONENT_RATINGS)
+    for mpn, spec in (op.get("component_ratings") or {}).items():
+        if isinstance(spec, dict):
+            ratings[str(mpn)] = dict(spec)
+
+    # Resolve ambient temperature & thresholds
+    ambient_max_c: float | None = op.get("ambient_max_c")
+    if ambient_max_c is None and isinstance(common.get("ambient_c"), list) and common["ambient_c"]:
+        ambient_max_c = float(max(common["ambient_c"]))
+    elif ambient_max_c is not None:
+        ambient_max_c = float(ambient_max_c)
+
+    dc_drop_max = float(
+        op.get("dc_path_drop_fraction_max", common.get("dc_path_drop_fraction_max", 0.05))
+    )
+    max_temp_rise_c = float(
+        op.get("max_temperature_rise_c", common.get("max_temperature_rise_c", 25.0))
+    )
+    tj_max_default = float(op.get("tj_max_c", 125.0))
+    res_derating_max = float(op.get("resistor_power_derating_max", 0.50))
+    cap_min_v_ratio = float(op.get("cap_min_voltage_ratio", 1.5))
+
+    rail_currents_ma: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("rail_currents_ma") or {}).items()
+        if isinstance(v, (int, float))
+    }
+    resistor_currents_ma: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("resistor_currents_ma") or {}).items()
+        if isinstance(v, (int, float))
+    }
+    resistor_voltages_v: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("resistor_voltages_v") or {}).items()
+        if isinstance(v, (int, float))
+    }
+    ic_currents_ma: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("ic_currents_ma") or {}).items()
+        if isinstance(v, (int, float))
+    }
+    ic_power_w: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("ic_power_w") or {}).items()
+        if isinstance(v, (int, float))
+    }
+    signal_voltages_v: dict[str, float] = {
+        str(k): float(v)
+        for k, v in (op.get("signal_voltages_v") or {}).items()
+        if isinstance(v, (int, float))
+    }
+
+    rail_voltages, rail_voltage_sources = _resolve_rail_voltages(design, op, ratings)
+    power_nets = _identify_power_nets(design, rail_voltages, rail_currents_ma)
+    routes_by_net = {str(r["net"]): r for r in (design.get("routes") or [])}
+
+    gaps: list[str] = []
+    if ambient_max_c is None:
+        gaps.append("missing_ambient_max_c")
+
+    # =========================================================================
+    # CHECK (a) & (b): Copper DC Resistance / Drop AND IPC-2152 Current Capacity
+    # =========================================================================
+    dc_rows: list[dict[str, Any]] = []
+    ipc_rows: list[dict[str, Any]] = []
+    positive_rails = [v for v in rail_voltages.values() if v > 0]
+    ref_rail_v = min(positive_rails) if positive_rails else None
+
+    for net in power_nets:
+        route = routes_by_net.get(net)
+        i_ma = rail_currents_ma.get(net)
+        i_a = (i_ma * 1e-3) if i_ma is not None else None
+        v_rail = rail_voltages.get(net)
+
+        # Preliminary IPC-2152 bottleneck across all segments & vias of this net
+        temp_base = ambient_max_c if ambient_max_c is not None else 25.0
+        net_geom = _compute_net_dc_network(net, route, design, temp_base, ratings)
+
+        segs = net_geom["segments"]
+        vias_raw = net_geom["vias_raw"]
+        worst_seg: dict[str, Any] | None = None
+        min_i_25c = math.inf
+        min_i_10c = math.inf
+        for s in segs:
+            i10 = ipc2152_i_max(s["width_um"], s["copper_um"], 10.0, outer=s["outer"])
+            i25 = ipc2152_i_max(s["width_um"], s["copper_um"], max_temp_rise_c, outer=s["outer"])
+            if i25 < min_i_25c:
+                min_i_25c = i25
+                min_i_10c = i10
+                worst_seg = s
+
+        # Check via ampacity too (single feed via carrying full current when plane present, or worst via)
+        via_i10 = None
+        via_i25 = None
+        if vias_raw:
+            v_caps = [
+                (
+                    via_ampacity(float(v.get("finished") or 250.0), float(v.get("plate") or 25.0), 10.0),
+                    via_ampacity(float(v.get("finished") or 250.0), float(v.get("plate") or 25.0), max_temp_rise_c),
+                )
+                for v in vias_raw
+            ]
+            via_i10 = min(x[0] for x in v_caps)
+            via_i25 = min(x[1] for x in v_caps)
+
+        if worst_seg is not None:
+            i_max_10c_a = min_i_10c
+            i_max_25c_a = min_i_25c
+            if i_a is not None:
+                dt_trace = ipc2152_delta_t(
+                    worst_seg["width_um"], worst_seg["copper_um"], i_a, outer=worst_seg["outer"]
+                )
+            else:
+                dt_trace = None
+        elif net_geom["has_plane"]:
+            # Purely plane-connected net (no routed trace segments)
+            pl = net_geom["plane_layers"][0]
+            bw_um = float(board["size"][0])
+            i_max_10c_a = ipc2152_i_max(bw_um * 0.25, float(cu[pl - 1]), 10.0, outer=False)
+            i_max_25c_a = ipc2152_i_max(bw_um * 0.25, float(cu[pl - 1]), max_temp_rise_c, outer=False)
+            dt_trace = (
+                ipc2152_delta_t(bw_um * 0.25, float(cu[pl - 1]), i_a, outer=False)
+                if i_a is not None
+                else None
+            )
+        else:
+            i_max_10c_a = None
+            i_max_25c_a = None
+            dt_trace = None
+
+        if dt_trace is None:
+            ipc_status = "UNKNOWN"
+            gaps.append(f"missing_load_current:{net}")
+        elif dt_trace > max_temp_rise_c:
+            ipc_status = "FAIL"
+        else:
+            ipc_status = "PASS"
+
+        ipc_rows.append(
+            {
+                "net": net,
+                "current_ma": round(i_ma, 3) if i_ma is not None else None,
+                "bottleneck_layer": worst_seg["layer"] if worst_seg else (net_geom["plane_layers"][0] if net_geom["has_plane"] else None),
+                "bottleneck_width_um": round(worst_seg["width_um"], 1) if worst_seg else None,
+                "bottleneck_copper_um": round(worst_seg["copper_um"], 1) if worst_seg else None,
+                "bottleneck_is_outer": worst_seg["outer"] if worst_seg else None,
+                "i_max_10c_a": round(i_max_10c_a, 4) if i_max_10c_a is not None else None,
+                "i_max_25c_a": round(i_max_25c_a, 4) if i_max_25c_a is not None else None,
+                "via_i_max_25c_a": round(via_i25, 4) if via_i25 is not None else None,
+                "delta_t_c": round(dt_trace, 3) if dt_trace is not None and math.isfinite(dt_trace) else None,
+                "limit_delta_t_c": max_temp_rise_c,
+                "status": ipc_status,
+            }
+        )
+
+        # Re-evaluate copper DC resistance at electro-thermal operating temperature (ambient + ΔT)
+        eval_temp_c = temp_base + (min(dt_trace, 200.0) if dt_trace is not None else 0.0)
+        net_hot = _compute_net_dc_network(net, route, design, eval_temp_c, ratings)
+        r_ohm = net_hot["worst_case_path_r_ohm"]
+        v_drop_mv = (r_ohm * i_a * 1e3) if i_a is not None else None
+        denom_v = v_rail if (v_rail is not None and v_rail > 0) else ref_rail_v
+        drop_pct = ((v_drop_mv / 1e3) / denom_v * 100.0) if (v_drop_mv is not None and denom_v) else None
+
+        if v_drop_mv is None or drop_pct is None:
+            dc_status = "UNKNOWN"
+        elif (drop_pct / 100.0) > dc_drop_max:
+            dc_status = "FAIL"
+        else:
+            dc_status = "PASS"
+
+        dc_rows.append(
+            {
+                "net": net,
+                "rail_v": v_rail,
+                "rail_v_source": rail_voltage_sources.get(net, "unknown"),
+                "current_ma": round(i_ma, 3) if i_ma is not None else None,
+                "eval_temp_c": round(eval_temp_c, 2),
+                "has_plane": net_hot["has_plane"],
+                "plane_layers": net_hot["plane_layers"],
+                "plane_sheet_r_mohm_per_sq": net_hot["plane_sheet_r_mohm_per_sq"],
+                "segment_count": net_hot["segment_count"],
+                "via_count": net_hot["via_count"],
+                "total_length_mm": net_hot["total_length_mm"],
+                "min_width_um": net_hot["min_width_um"],
+                "total_trace_r_ohm": net_hot["total_trace_r_ohm"],
+                "via_r_each_mohm": net_hot["via_r_each_mohm"],
+                "r_ohm": r_ohm,
+                "v_drop_mv": round(v_drop_mv, 3) if v_drop_mv is not None else None,
+                "drop_pct": round(drop_pct, 4) if drop_pct is not None else None,
+                "drop_pct_basis_v": denom_v,
+                "limit_drop_pct": round(dc_drop_max * 100.0, 2),
+                "status": dc_status,
+            }
+        )
+
+    # =========================================================================
+    # Build net-to-parts connectivity map for deterministic circuit inference
+    # =========================================================================
+    parts = board.get("parts") or []
+    parts_by_id = {str(p["id"]): p for p in parts}
+    net_members: dict[str, list[tuple[str, str, str]]] = defaultdict(list)  # net -> [(ref, pin_id, pin_name)]
+    for p in parts:
+        ref = str(p["id"])
+        bind = p.get("bind") or {}
+        sname = {str(s[0]): str(s[1]) for s in (p.get("package") or {}).get("sites") or []}
+        for pid, n in bind.items():
+            net_members[str(n)].append((ref, str(pid), sname.get(str(pid), str(pid))))
+
+    # Trace pull-up nets (e.g. NRST pulled up to V3V3 by R_NRST -> max DC voltage = V3V3)
+    inferred_signal_v: dict[str, tuple[float, str]] = {}
+    for net, val in signal_voltages_v.items():
+        inferred_signal_v[net] = (val, "operating_conditions")
+    for p in parts:
+        ref = str(p["id"])
+        spec = ratings.get(str(p.get("mpn") or ""))
+        if not spec or spec.get("category") != "resistor":
+            continue
+        nets_r = list((p.get("bind") or {}).values())
+        if len(nets_r) != 2:
+            continue
+        n0, n1 = str(nets_r[0]), str(nets_r[1])
+        if n0 in rail_voltages and rail_voltages[n0] > 0 and n1 not in rail_voltages:
+            # Check if n1 connects to a known LED to GND vs digital pull-up
+            other_led = [
+                parts_by_id[m[0]]
+                for m in net_members[n1]
+                if m[0] != ref and (ratings.get(str(parts_by_id[m[0]].get("mpn") or "")) or {}).get("category") == "led"
+            ]
+            if not other_led and n1 not in inferred_signal_v:
+                inferred_signal_v[n1] = (rail_voltages[n0], f"pullup_via:{ref}->{n0}")
+        elif n1 in rail_voltages and rail_voltages[n1] > 0 and n0 not in rail_voltages:
+            other_led = [
+                parts_by_id[m[0]]
+                for m in net_members[n0]
+                if m[0] != ref and (ratings.get(str(parts_by_id[m[0]].get("mpn") or "")) or {}).get("category") == "led"
+            ]
+            if not other_led and n0 not in inferred_signal_v:
+                inferred_signal_v[n0] = (rail_voltages[n1], f"pullup_via:{ref}->{n1}")
+
+    # =========================================================================
+    # CHECK (c): Power IC / LDO / Buck / Resistor Dissipation & Junction Temp
+    # =========================================================================
+    thermal_rows: list[dict[str, Any]] = []
+    resistor_power_by_ref: dict[str, dict[str, Any]] = {}
+
+    for p in parts:
+        ref = str(p["id"])
+        mpn = str(p.get("mpn") or "")
+        pkg_kind = str((p.get("package") or {}).get("kind") or "").upper()
+        spec = ratings.get(mpn)
+        bind = p.get("bind") or {}
+        sites = (p.get("package") or {}).get("sites") or []
+        pin_to_net = {str(s[1]).upper(): str(bind[str(s[0])]) for s in sites if str(s[0]) in bind}
+
+        if spec and spec.get("category") == "ldo":
+            vin_net = pin_to_net.get("VIN") or pin_to_net.get("IN")
+            vout_net = pin_to_net.get("VOUT") or pin_to_net.get("OUT")
+            v_in = rail_voltages.get(vin_net) if vin_net else None
+            v_out = rail_voltages.get(vout_net, spec.get("vout_v")) if vout_net else spec.get("vout_v")
+            i_out_ma = ic_currents_ma.get(ref)
+            if i_out_ma is None and vout_net:
+                i_out_ma = rail_currents_ma.get(vout_net)
+            theta_ja = float(spec.get("theta_ja_c_per_w") or PACKAGE_THETA_JA.get(pkg_kind, 180.0))
+            tj_limit = min(tj_max_default, float(spec.get("tj_max_c", 125.0)))
+            iout_max_a = spec.get("iout_max_a")
+            iq_a = float(spec.get("iq_ma", 0.0)) * 1e-3
+
+            if v_in is not None and v_out is not None and i_out_ma is not None and ambient_max_c is not None:
+                i_out_a = i_out_ma * 1e-3
+                p_diss = max(0.0, v_in - v_out) * i_out_a + v_in * iq_a
+                tj_c = ambient_max_c + p_diss * theta_ja
+                over_i = (iout_max_a is not None) and (i_out_a > float(iout_max_a))
+                dropout_fail = v_in < (v_out + float(spec.get("v_dropout_v", 0.0)))
+                status = "FAIL" if (tj_c > tj_limit or over_i or dropout_fail) else "PASS"
+                reasons = []
+                if tj_c > tj_limit:
+                    reasons.append(f"Tj={tj_c:.1f}C > {tj_limit:.1f}C")
+                if over_i:
+                    reasons.append(f"Iout={i_out_a:.3f}A > {iout_max_a}A")
+                if dropout_fail:
+                    reasons.append(f"Vin={v_in:.2f}V below dropout threshold")
+            else:
+                p_diss = None
+                tj_c = None
+                status = "UNKNOWN"
+                reasons = ["missing_load_current_or_voltage_or_ambient"]
+                gaps.append(f"missing_ldo_operating_point:{ref}")
+
+            thermal_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "category": "ldo",
+                    "package": pkg_kind,
+                    "vin_net": vin_net,
+                    "vout_net": vout_net,
+                    "vin_v": v_in,
+                    "vout_v": v_out,
+                    "i_load_ma": round(i_out_ma, 3) if i_out_ma is not None else None,
+                    "p_diss_w": round(p_diss, 4) if p_diss is not None else None,
+                    "theta_ja_c_per_w": theta_ja,
+                    "tj_c": round(tj_c, 2) if tj_c is not None else None,
+                    "tj_limit_c": tj_limit,
+                    "reasons": reasons,
+                    "status": status,
+                }
+            )
+
+        elif spec and spec.get("category") == "buck":
+            vin_net = pin_to_net.get("VIN") or pin_to_net.get("PVIN")
+            vout_net = op.get("buck_output_net", {}).get(ref) if isinstance(op.get("buck_output_net"), dict) else None
+            if not vout_net:
+                vout_net = pin_to_net.get("VOUT") or pin_to_net.get("VOS")
+            v_in = rail_voltages.get(vin_net) if vin_net else None
+            v_out = rail_voltages.get(vout_net) if vout_net else None
+            i_out_ma = ic_currents_ma.get(ref)
+            if i_out_ma is None and vout_net:
+                i_out_ma = rail_currents_ma.get(vout_net)
+            eta = float(spec.get("eta_typ", 0.88))
+            theta_ja = float(spec.get("theta_ja_c_per_w") or PACKAGE_THETA_JA.get(pkg_kind, 120.0))
+            tj_limit = min(tj_max_default, float(spec.get("tj_max_c", 125.0)))
+            iout_max_a = spec.get("iout_max_a")
+
+            if v_out is not None and i_out_ma is not None and ambient_max_c is not None:
+                i_out_a = i_out_ma * 1e-3
+                p_out = v_out * i_out_a
+                p_diss = p_out * (1.0 / eta - 1.0)
+                tj_c = ambient_max_c + p_diss * theta_ja
+                over_i = (iout_max_a is not None) and (i_out_a > float(iout_max_a))
+                status = "FAIL" if (tj_c > tj_limit or over_i) else "PASS"
+                reasons = []
+                if tj_c > tj_limit:
+                    reasons.append(f"Tj={tj_c:.1f}C > {tj_limit:.1f}C")
+                if over_i:
+                    reasons.append(f"Iout={i_out_a:.3f}A > {iout_max_a}A")
+            else:
+                p_diss = None
+                tj_c = None
+                status = "UNKNOWN"
+                reasons = ["missing_buck_vout_or_load_current"]
+                gaps.append(f"missing_buck_operating_point:{ref}")
+
+            thermal_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "category": "buck",
+                    "package": pkg_kind,
+                    "vin_v": v_in,
+                    "vout_v": v_out,
+                    "eta": eta,
+                    "i_load_ma": round(i_out_ma, 3) if i_out_ma is not None else None,
+                    "p_diss_w": round(p_diss, 4) if p_diss is not None else None,
+                    "theta_ja_c_per_w": theta_ja,
+                    "tj_c": round(tj_c, 2) if tj_c is not None else None,
+                    "tj_limit_c": tj_limit,
+                    "reasons": reasons,
+                    "status": status,
+                }
+            )
+
+        elif spec and spec.get("category") == "ic":
+            theta_ja = float(spec.get("theta_ja_c_per_w") or PACKAGE_THETA_JA.get(pkg_kind, 110.0))
+            tj_limit = min(tj_max_default, float(spec.get("tj_max_c", 125.0)))
+            p_diss = ic_power_w.get(ref)
+            if p_diss is None and ref in ic_currents_ma:
+                # Find supply rail voltage for this IC
+                v_ic = None
+                for pname, n in pin_to_net.items():
+                    if re.fullmatch(r"VCC|VDD\d*|VDDA|VIN", pname) and n in rail_voltages:
+                        v_ic = rail_voltages[n]
+                        break
+                if v_ic is not None:
+                    p_diss = v_ic * (ic_currents_ma[ref] * 1e-3)
+
+            if p_diss is not None and ambient_max_c is not None:
+                tj_c = ambient_max_c + p_diss * theta_ja
+                status = "FAIL" if tj_c > tj_limit else "PASS"
+                reasons = [f"Tj={tj_c:.1f}C > {tj_limit:.1f}C"] if tj_c > tj_limit else []
+            else:
+                tj_c = None
+                status = "UNKNOWN"
+                reasons = ["missing_ic_power_dissipation"]
+
+            thermal_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "category": "ic",
+                    "package": pkg_kind,
+                    "p_diss_w": round(p_diss, 4) if p_diss is not None else None,
+                    "theta_ja_c_per_w": theta_ja,
+                    "tj_c": round(tj_c, 2) if tj_c is not None else None,
+                    "tj_limit_c": tj_limit,
+                    "reasons": reasons,
+                    "status": status,
+                }
+            )
+
+        elif (spec and spec.get("category") == "resistor") or re.match(r"^R0\d|^R1\d|^R2\d", pkg_kind):
+            r_ohm = spec.get("resistance_ohm") if spec else None
+            p_rated = spec.get("rated_w") if spec else RESISTOR_PACKAGE_POWER_W.get(pkg_kind)
+            p_limit = (p_rated * res_derating_max) if p_rated is not None else None
+            p_diss = None
+            basis = "unknown"
+
+            if ref in resistor_currents_ma and r_ohm is not None:
+                i_a = resistor_currents_ma[ref] * 1e-3
+                p_diss = i_a * i_a * float(r_ohm)
+                basis = "operating_conditions_current"
+            elif ref in resistor_voltages_v and r_ohm is not None:
+                vr = resistor_voltages_v[ref]
+                p_diss = (vr * vr) / float(r_ohm)
+                basis = "operating_conditions_voltage"
+            elif r_ohm is not None and len(bind) == 2:
+                n0, n1 = [str(v) for v in bind.values()]
+                if n0 in rail_voltages and n1 in rail_voltages:
+                    vr = abs(rail_voltages[n0] - rail_voltages[n1])
+                    p_diss = (vr * vr) / float(r_ohm)
+                    basis = f"rail_to_rail:{n0}-{n1}"
+                else:
+                    # Check series LED limiter (known rail -> R -> LED -> GND)
+                    for r_rail, r_mid in ((n0, n1), (n1, n0)):
+                        if r_rail in rail_voltages and rail_voltages[r_rail] > 0:
+                            others = [m[0] for m in net_members[r_mid] if m[0] != ref]
+                            if len(others) == 1:
+                                led_part = parts_by_id[others[0]]
+                                led_spec = ratings.get(str(led_part.get("mpn") or ""))
+                                if led_spec and led_spec.get("category") == "led":
+                                    led_nets = set(str(v) for v in (led_part.get("bind") or {}).values())
+                                    if board.get("ground") in led_nets:
+                                        vf_min = float(led_spec.get("vf_min_v", 1.8))
+                                        vr = max(0.0, rail_voltages[r_rail] - vf_min)
+                                        p_diss = (vr * vr) / float(r_ohm)
+                                        basis = f"series_led:{others[0]}"
+                                        break
+                        # Check digital pull-up (rail -> R -> IC pin; worst-case active low)
+                        if p_diss is None and r_rail in rail_voltages and rail_voltages[r_rail] > 0:
+                            if r_mid in inferred_signal_v and inferred_signal_v[r_mid][1].startswith("pullup_via:"):
+                                vr = rail_voltages[r_rail]
+                                p_diss = (vr * vr) / float(r_ohm)
+                                basis = f"worst_case_pullup_short_to_gnd:{r_rail}"
+                                break
+
+            if p_diss is not None and p_limit is not None:
+                util_pct = (p_diss / p_rated) * 100.0
+                r_status = "FAIL" if p_diss > p_limit else "PASS"
+            else:
+                util_pct = None
+                r_status = "UNKNOWN"
+
+            row = {
+                "ref": ref,
+                "mpn": mpn,
+                "category": "resistor",
+                "package": pkg_kind,
+                "resistance_ohm": r_ohm,
+                "p_diss_mw": round(p_diss * 1e3, 4) if p_diss is not None else None,
+                "p_rated_mw": round(p_rated * 1e3, 2) if p_rated is not None else None,
+                "p_limit_mw": round(p_limit * 1e3, 2) if p_limit is not None else None,
+                "utilization_pct": round(util_pct, 2) if util_pct is not None else None,
+                "basis": basis,
+                "status": r_status,
+            }
+            resistor_power_by_ref[ref] = row
+            if p_diss is not None or ref in resistor_currents_ma or ref in resistor_voltages_v:
+                thermal_rows.append(row)
+
+    # =========================================================================
+    # CHECK (d): Component Voltage / Power / MLCC DC Bias Derating Audit
+    # =========================================================================
+    derating_rows: list[dict[str, Any]] = []
+    unknown_mpns: set[str] = set()
+    dc_bias_advisories: list[str] = []
+
+    for p in parts:
+        ref = str(p["id"])
+        mpn = str(p.get("mpn") or "")
+        pkg_kind = str((p.get("package") or {}).get("kind") or "").upper()
+        spec = ratings.get(mpn)
+        bind = p.get("bind") or {}
+        sites = (p.get("package") or {}).get("sites") or []
+
+        if spec is None:
+            unknown_mpns.add(mpn)
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "unknown",
+                    "status": "UNKNOWN",
+                    "reason": "mpn_not_in_curated_ratings_table",
+                }
+            )
+            continue
+
+        cat = spec.get("category")
+
+        if cat == "capacitor":
+            rated_v = float(spec["rated_v"])
+            diel = str(spec.get("dielectric") or "UNKNOWN").upper()
+            nets_c = [str(v) for v in bind.values()]
+            applied_v: float | None = None
+            v_basis = "unknown"
+            if len(nets_c) == 2:
+                v0 = rail_voltages.get(nets_c[0])
+                v1 = rail_voltages.get(nets_c[1])
+                if v0 is None and nets_c[0] in inferred_signal_v:
+                    v0 = inferred_signal_v[nets_c[0]][0]
+                    v_basis = inferred_signal_v[nets_c[0]][1]
+                if v1 is None and nets_c[1] in inferred_signal_v:
+                    v1 = inferred_signal_v[nets_c[1]][0]
+                    v_basis = inferred_signal_v[nets_c[1]][1]
+                if v0 is not None and v1 is not None:
+                    applied_v = abs(v0 - v1)
+                    if v_basis == "unknown":
+                        v_basis = f"nets:{nets_c[0]}-{nets_c[1]}"
+
+            dc_bias_adv = False
+            if applied_v is None:
+                c_status = "UNKNOWN"
+                ratio = None
+                util_pct = None
+                reason = "unknown_applied_voltage"
+            elif applied_v == 0.0:
+                c_status = "PASS"
+                ratio = math.inf
+                util_pct = 0.0
+                reason = "zero_dc_bias"
+            else:
+                ratio = rated_v / applied_v
+                util_pct = (applied_v / rated_v) * 100.0
+                high_k = diel in ("X5R", "X7R", "X6S", "Y5V", "Z5U")
+                small_mlcc = pkg_kind in ("C0402", "C0603", "C0805", "0402", "0603", "0805")
+                if high_k and small_mlcc and util_pct > 50.0:
+                    dc_bias_adv = True
+                    dc_bias_advisories.append(
+                        f"{ref} ({mpn} {pkg_kind} {diel} {rated_v:g}V @ {applied_v:g}V = {util_pct:.1f}%)"
+                    )
+                if applied_v > rated_v:
+                    c_status = "FAIL"
+                    reason = f"over_voltage:{applied_v:.2f}V>{rated_v:.2f}V"
+                elif ratio < cap_min_v_ratio:
+                    c_status = "FAIL"
+                    reason = f"insufficient_derating_ratio:{ratio:.2f}x<{cap_min_v_ratio:.2f}x"
+                else:
+                    c_status = "PASS"
+                    reason = "dc_bias_advisory" if dc_bias_adv else "ok"
+
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "capacitor",
+                    "capacitance": spec.get("capacitance"),
+                    "dielectric": diel,
+                    "rated_v": rated_v,
+                    "applied_v": round(applied_v, 3) if applied_v is not None else None,
+                    "voltage_ratio": round(ratio, 2) if (ratio is not None and math.isfinite(ratio)) else None,
+                    "utilization_pct": round(util_pct, 2) if util_pct is not None else None,
+                    "dc_bias_advisory": dc_bias_adv,
+                    "basis": v_basis,
+                    "reason": reason,
+                    "status": c_status,
+                }
+            )
+
+        elif cat == "resistor":
+            rp = resistor_power_by_ref.get(ref) or {}
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "resistor",
+                    "resistance_ohm": spec.get("resistance_ohm"),
+                    "rated_w": spec.get("rated_w"),
+                    "p_diss_mw": rp.get("p_diss_mw"),
+                    "p_limit_mw": rp.get("p_limit_mw"),
+                    "utilization_pct": rp.get("utilization_pct"),
+                    "basis": rp.get("basis", "unknown"),
+                    "status": rp.get("status", "UNKNOWN"),
+                }
+            )
+
+        elif cat in ("ic", "ldo", "buck", "esd"):
+            v_min = spec.get("vin_min_v", spec.get("vdd_min_v"))
+            v_max = spec.get("vin_max_v", spec.get("vdd_max_v"))
+            v_abs = spec.get("vin_abs_max_v", spec.get("vdd_abs_max_v", spec.get("v_abs_max_v")))
+            supply_checks = []
+            for s in sites:
+                pid, pname, prole = str(s[0]), str(s[1]).upper(), str(s[2]).lower()
+                if pid not in bind:
+                    continue
+                is_supply_in = (
+                    (cat in ("ldo", "buck") and pname in ("VIN", "PVIN", "IN"))
+                    or (cat == "ic" and (prole in ("power", "power_in") or re.fullmatch(r"VCC|VDD\d*|VDDA|VBAT|VREF_P|VIN", pname)))
+                    or (cat == "esd" and pname in ("VBUS", "VCC", "VDD"))
+                )
+                if not is_supply_in:
+                    continue
+                net = str(bind[pid])
+                vr = rail_voltages.get(net)
+                supply_checks.append((pname, net, vr))
+
+            if not supply_checks:
+                # e.g. ESD2CAN24DBZRQ1 (bus protection only, no VCC pin)
+                if cat == "esd" and "vrwm_v" in spec:
+                    # Check if any bound IO net has known voltage > vrwm
+                    io_vs = [
+                        (str(bind[str(s[0])]), rail_voltages.get(str(bind[str(s[0])]), signal_voltages_v.get(str(bind[str(s[0])]))))
+                        for s in sites
+                        if str(s[0]) in bind and str(bind[str(s[0])]) != board.get("ground")
+                    ]
+                    known_io = [v for _, v in io_vs if v is not None]
+                    if not known_io:
+                        ic_status, reason = "UNKNOWN", "no_bus_voltage_supplied"
+                    elif any(v > float(spec["vrwm_v"]) for v in known_io):
+                        ic_status, reason = "FAIL", f"bus_voltage_exceeds_vrwm_{spec['vrwm_v']}V"
+                    else:
+                        ic_status, reason = "PASS", "within_vrwm"
+                else:
+                    ic_status, reason = "UNKNOWN", "no_supply_pin_identified"
+            else:
+                known_vs = [vr for _, _, vr in supply_checks if vr is not None]
+                if len(known_vs) < len(supply_checks):
+                    ic_status, reason = "UNKNOWN", "missing_supply_rail_voltage"
+                elif v_abs is not None and any(vr > float(v_abs) for vr in known_vs):
+                    ic_status, reason = "FAIL", f"supply_exceeds_abs_max_{v_abs}V"
+                elif v_max is not None and any(vr > float(v_max) for vr in known_vs):
+                    ic_status, reason = "FAIL", f"supply_exceeds_recommended_max_{v_max}V"
+                elif v_min is not None and any(vr < float(v_min) for vr in known_vs):
+                    ic_status, reason = "FAIL", f"supply_below_recommended_min_{v_min}V"
+                else:
+                    ic_status, reason = "PASS", "within_recommended_operating_range"
+
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": cat,
+                    "supply_pins": [{"pin": pn, "net": nt, "v": vr} for pn, nt, vr in supply_checks],
+                    "recommended_range_v": [v_min, v_max] if (v_min is not None or v_max is not None) else None,
+                    "abs_max_v": v_abs,
+                    "reason": reason,
+                    "status": ic_status,
+                }
+            )
+
+        elif cat == "led":
+            # Check LED forward current when driven by a known series resistor
+            led_nets = [str(v) for v in bind.values() if str(v) != board.get("ground")]
+            if_ma = None
+            l_status = "UNKNOWN"
+            reason = "unknown_drive_current"
+            if len(led_nets) == 1:
+                anode_net = led_nets[0]
+                series_res = [
+                    m[0]
+                    for m in net_members[anode_net]
+                    if m[0] != ref and (ratings.get(str(parts_by_id[m[0]].get("mpn") or "")) or {}).get("category") == "resistor"
+                ]
+                if len(series_res) == 1:
+                    r_part = parts_by_id[series_res[0]]
+                    r_spec = ratings[str(r_part["mpn"])]
+                    r_other = [str(v) for v in (r_part.get("bind") or {}).values() if str(v) != anode_net]
+                    if len(r_other) == 1:
+                        v_drv = rail_voltages.get(r_other[0])
+                        if v_drv is None and r_other[0] in inferred_signal_v:
+                            v_drv = inferred_signal_v[r_other[0]][0]
+                        if v_drv is not None:
+                            if_ma = max(0.0, (v_drv - float(spec["vf_min_v"])) / float(r_spec["resistance_ohm"])) * 1e3
+                            if if_ma > float(spec["if_max_ma"]):
+                                l_status, reason = "FAIL", f"If={if_ma:.1f}mA>{spec['if_max_ma']}mA"
+                            else:
+                                l_status, reason = "PASS", "within_if_max"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "led",
+                    "est_if_ma": round(if_ma, 3) if if_ma is not None else None,
+                    "if_max_ma": spec.get("if_max_ma"),
+                    "reason": reason,
+                    "status": l_status,
+                }
+            )
+
+        elif cat == "connector":
+            # Check connector rails against rated voltage & current
+            conn_nets = sorted(set(str(v) for v in bind.values()))
+            max_v = max((rail_voltages[n] for n in conn_nets if n in rail_voltages), default=None)
+            max_i_a = max((rail_currents_ma[n] * 1e-3 for n in conn_nets if n in rail_currents_ma), default=None)
+            v_ok = max_v is None or max_v <= float(spec["v_rated_v"])
+            i_ok = max_i_a is None or max_i_a <= float(spec["i_rated_a"])
+            if not v_ok or not i_ok:
+                cn_status, reason = "FAIL", "connector_rating_exceeded"
+            elif max_v is None and max_i_a is None:
+                cn_status, reason = "UNKNOWN", "no_port_voltage_or_current_supplied"
+            else:
+                cn_status, reason = "PASS", "within_connector_ratings"
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": "connector",
+                    "v_rated_v": spec.get("v_rated_v"),
+                    "i_rated_a": spec.get("i_rated_a"),
+                    "observed_max_v": max_v,
+                    "observed_max_i_a": round(max_i_a, 4) if max_i_a is not None else None,
+                    "reason": reason,
+                    "status": cn_status,
+                }
+            )
+        else:
+            derating_rows.append(
+                {
+                    "ref": ref,
+                    "mpn": mpn,
+                    "package": pkg_kind,
+                    "category": cat,
+                    "reason": "passive_timing_check_requires_bench_oscillation_margin",
+                    "status": "UNKNOWN",
+                }
+            )
+
+    if unknown_mpns:
+        gaps.append(f"unknown_mpn_ratings:{','.join(sorted(unknown_mpns))}")
+
+    # =========================================================================
+    # CHECK (e): Return Path / Solid Reference Plane Continuity Screen
+    # =========================================================================
+    planes = {int(k): str(v) for k, v in (board.get("planes") or {}).items()}
+    diff_pair_nets: set[str] = set()
+    for dp in board.get("diff_pairs") or []:
+        for n in dp.get("nets") or []:
+            diff_pair_nets.add(str(n))
+
+    hs_nets: set[str] = set(diff_pair_nets)
+    for net in routes_by_net:
+        if net in power_nets:
+            continue
+        if re.search(
+            r"(?:USB_.*D[PM]|CAN_[HL]|RS485_[AB]|ETH|RMII|MDIO|MDC|CLK|SCK|HSE|SWCLK|MIPI|PCIE|PER\d|PET\d|DDR)",
+            net,
+            re.I,
+        ):
+            hs_nets.add(net)
+
+    npth_list = board.get("npth") or []
+    cutout_rects = [
+        (float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1]))
+        for lo, hi in (board.get("cutouts") or [])
+    ]
+
+    # Collect plane via positions and inter-plane decoupling capacitor positions
+    plane_via_pts: dict[str, list[tuple[float, float]]] = {}
+    for pnet in set(planes.values()):
+        plane_via_pts[pnet] = [
+            (float(v["at"][0]), float(v["at"][1]))
+            for v in (routes_by_net.get(pnet) or {}).get("vias") or []
+        ]
+    decap_pair_pts: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
+    for p in parts:
+        mpn = str(p.get("mpn") or "")
+        spec = ratings.get(mpn)
+        pkg_k = str((p.get("package") or {}).get("kind") or "").upper()
+        if (spec and spec.get("category") == "capacitor") or re.match(r"^C0\d|^C1\d|^C2\d", pkg_k):
+            cnets = sorted(set(str(v) for v in (p.get("bind") or {}).values()))
+            if len(cnets) == 2:
+                decap_pair_pts[(cnets[0], cnets[1])].append((float(p["at"][0]), float(p["at"][1])))
+
+    return_path_rows: list[dict[str, Any]] = []
+    for net in sorted(hs_nets):
+        route = routes_by_net.get(net)
+        if not route:
+            continue
+        lines = route.get("lines") or []
+        vias = route.get("vias") or []
+        total_mm = 0.0
+        unreferenced_mm = 0.0
+        void_crossings = 0
+        layers_used: set[int] = set()
+        ref_planes_used: dict[int, list[str]] = {}
+        ref_plane_nets: dict[int, set[str]] = {}
+
+        for seg in lines:
+            a, b, layer = seg[0], seg[1], int(seg[2])
+            seg_mm = math.hypot(b[0] - a[0], b[1] - a[1]) * 1e-3
+            if seg_mm <= 1e-6:
+                continue
+            total_mm += seg_mm
+            layers_used.add(layer)
+            adj_planes = [pl for pl in (layer - 1, layer + 1) if pl in planes]
+            ref_planes_used[layer] = [f"L{pl}:{planes[pl]}" for pl in adj_planes]
+            ref_plane_nets[layer] = {planes[pl] for pl in adj_planes}
+            if not adj_planes:
+                unreferenced_mm += seg_mm
+
+            # Check crossing over NPTH mounting holes or board cutouts
+            for at, dia in npth_list:
+                if _point_to_seg_dist_um(float(at[0]), float(at[1]), a, b) < float(dia) * 0.5 + 150.0:
+                    void_crossings += 1
+            for crect in cutout_rects:
+                if _seg_intersects_rect(a, b, crect):
+                    void_crossings += 1
+
+        # Check return-path stitching at layer-transition vias:
+        # - Same reference net on both sides -> need stitching via of that plane net within 5 mm
+        # - Different reference nets (e.g. L2:GND <-> L3:V3V3) -> need decoupling cap bridging the two planes within 8 mm
+        stitch_advisories = 0
+        if len(layers_used) > 1 and vias:
+            layer_list = sorted(layers_used)
+            all_ref_nets = set().union(*(ref_plane_nets.get(l, set()) for l in layer_list))
+            for v in vias:
+                vx, vy = float(v["at"][0]), float(v["at"][1])
+                if len(all_ref_nets) == 1:
+                    rnet = next(iter(all_ref_nets))
+                    nearest = min(
+                        (math.hypot(vx - gx, vy - gy) for gx, gy in plane_via_pts.get(rnet, [])),
+                        default=math.inf,
+                    )
+                    if nearest > 5000.0:
+                        stitch_advisories += 1
+                elif len(all_ref_nets) >= 2:
+                    pair = tuple(sorted(all_ref_nets)[:2])
+                    nearest = min(
+                        (math.hypot(vx - cx, vy - cy) for cx, cy in decap_pair_pts.get(pair, [])),
+                        default=math.inf,
+                    )
+                    if nearest > 8000.0:
+                        stitch_advisories += 1
+
+        solid_pct = (100.0 * (total_mm - unreferenced_mm) / total_mm) if total_mm > 0 else 100.0
+        if unreferenced_mm > 1e-6 or void_crossings > 0:
+            rp_status = "FAIL"
+        elif stitch_advisories > 0:
+            rp_status = "ADVISORY"
+        else:
+            rp_status = "PASS"
+
+        return_path_rows.append(
+            {
+                "net": net,
+                "is_diff_pair": net in diff_pair_nets,
+                "total_length_mm": round(total_mm, 3),
+                "layers_used": sorted(layers_used),
+                "adjacent_ref_planes": {f"L{k}": v for k, v in sorted(ref_planes_used.items())},
+                "adjacent_solid_plane_pct": round(solid_pct, 2),
+                "void_crossings": void_crossings,
+                "layer_transitions": len(vias),
+                "ref_plane_stitch_advisories": stitch_advisories,
+                "status": rp_status,
+            }
+        )
+
+    # =========================================================================
+    # Aggregate Check Verdicts & Summary
+    # =========================================================================
+    def _agg(rows: list[dict[str, Any]], *, allow_partial_unknown_pass: bool = False) -> str:
+        if not rows:
+            return "UNKNOWN"
+        statuses = {r["status"] for r in rows}
+        if "FAIL" in statuses:
+            return "FAIL"
+        if allow_partial_unknown_pass:
+            # For thermal / component derating: if any item is UNKNOWN, keep UNKNOWN unless zero unknown
+            if "UNKNOWN" in statuses:
+                return "UNKNOWN"
+        elif "UNKNOWN" in statuses:
+            return "UNKNOWN"
+        if "ADVISORY" in statuses:
+            return "ADVISORY"
+        return "PASS"
+
+    dc_status_all = _agg(dc_rows)
+    ipc_status_all = _agg(ipc_rows)
+
+    # Thermal check: regulators (LDO/Buck) MUST have known Tj; IC/resistor items checked too
+    reg_rows = [r for r in thermal_rows if r.get("category") in ("ldo", "buck")]
+    if any(r["status"] == "FAIL" for r in thermal_rows):
+        thermal_status_all = "FAIL"
+    elif any(r["status"] == "UNKNOWN" for r in reg_rows):
+        thermal_status_all = "UNKNOWN"
+    elif any(r["status"] == "PASS" for r in thermal_rows):
+        thermal_status_all = "PASS" if all(r["status"] != "UNKNOWN" for r in thermal_rows) else "PASS_PARTIAL_UNKNOWN"
+    else:
+        thermal_status_all = "UNKNOWN"
+
+    # Component derating check
+    if any(r["status"] == "FAIL" for r in derating_rows):
+        derating_status_all = "FAIL"
+    elif unknown_mpns:
+        derating_status_all = "UNKNOWN"
+    elif all(r["status"] == "PASS" for r in derating_rows):
+        derating_status_all = "PASS"
+    else:
+        derating_status_all = "PASS_PARTIAL_UNKNOWN"
+
+    rp_status_all = _agg(return_path_rows) if return_path_rows else "PASS"
+
+    checks = {
+        "dc_resistance_and_drop": {
+            "status": dc_status_all,
+            "limit_drop_pct": round(dc_drop_max * 100.0, 2),
+            "nets": dc_rows,
+        },
+        "ipc2152_ampacity": {
+            "status": ipc_status_all,
+            "curve": "IPC-2152 conservative still-air analytical (k_outer=0.048, k_inner=0.024, b=0.44, c=0.725)",
+            "limit_delta_t_c": max_temp_rise_c,
+            "nets": ipc_rows,
+        },
+        "thermal_dissipation_and_tj": {
+            "status": thermal_status_all,
+            "ambient_max_c": ambient_max_c,
+            "tj_limit_c": tj_max_default,
+            "resistor_derating_limit_pct": round(res_derating_max * 100.0, 1),
+            "items": thermal_rows,
+        },
+        "component_derating": {
+            "status": derating_status_all,
+            "cap_min_voltage_ratio": cap_min_v_ratio,
+            "unknown_mpns": sorted(unknown_mpns),
+            "mlcc_dc_bias_advisories": dc_bias_advisories,
+            "parts": derating_rows,
+        },
+        "return_path_continuity": {
+            "status": rp_status_all,
+            "planes": {f"L{k}": v for k, v in sorted(planes.items())},
+            "nets": return_path_rows,
+        },
+    }
+
+    check_statuses = {k: v["status"] for k, v in checks.items()}
+    fail_count = sum(1 for s in check_statuses.values() if s == "FAIL")
+    unknown_count = sum(1 for s in check_statuses.values() if s == "UNKNOWN")
+    partial_count = sum(1 for s in check_statuses.values() if s == "PASS_PARTIAL_UNKNOWN")
+    advisory_count = sum(1 for s in check_statuses.values() if s == "ADVISORY")
+    pass_count = sum(1 for s in check_statuses.values() if s == "PASS")
+
+    if fail_count > 0:
+        overall_status = "FAIL"
+    elif unknown_count > 0:
+        overall_status = "UNKNOWN"
+    elif partial_count > 0 or advisory_count > 0:
+        overall_status = "PASS_WITH_GAPS"
+    else:
+        overall_status = "PASS_SCREENED"
+
+    # Always preserve honest offline-vs-qualified evidence gaps
+    remaining_gaps = sorted(
+        set(
+            gaps
+            + [
+                "unmeasured_hardware_bringup",
+                "no_3d_fullwave_si_emc_signoff",
+                "no_transient_inrush_or_surge_proof",
+                "no_thermal_chamber_or_ir_thermography",
+            ]
+        )
+    )
+
+    return {
+        "schema": "L4ElectricalAudit/1",
+        "measured": False,
+        "qualified": False,
+        "design_sha256": design_sha256,
+        "receipt_verified": receipt_verified,
+        "operating_conditions": {
+            "ambient_max_c": ambient_max_c,
+            "dc_path_drop_fraction_max": dc_drop_max,
+            "max_temperature_rise_c": max_temp_rise_c,
+            "tj_max_c": tj_max_default,
+            "resistor_power_derating_max": res_derating_max,
+            "rail_voltages_v": rail_voltages,
+            "rail_currents_ma": rail_currents_ma,
+        },
+        "checks": checks,
+        "summary": {
+            "overall_status": overall_status,
+            "checks_by_status": check_statuses,
+            "pass_count": pass_count,
+            "partial_count": partial_count,
+            "advisory_count": advisory_count,
+            "unknown_count": unknown_count,
+            "fail_count": fail_count,
+            "mlcc_dc_bias_advisory_count": len(dc_bias_advisories),
+            "unknown_mpn_count": len(unknown_mpns),
+        },
+        "remaining_evidence_gaps": remaining_gaps,
+        "scope": "Offline physics-based L4 electrical, IPC-2152 ampacity, thermal Tj, component derating, and return-path screening; not a substitute for full-wave SI/EMC simulation or physical hardware qualification.",
+    }
+
+
+def _load_design_and_receipt(source: Path) -> tuple[dict[str, Any], str, bool | None, Path]:
+    if source.is_dir():
+        design_path = source / "design.json"
+        receipt_path = source / "receipt.json"
+        base_dir = source
+    else:
+        design_path = source
+        receipt_path = source.parent / "receipt.json"
+        base_dir = source.parent
+    if not design_path.is_file():
+        raise FileNotFoundError(f"Missing design.json at {design_path}")
+    raw = design_path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    receipt_verified: bool | None = None
+    if receipt_path.is_file():
+        receipt = json.loads(receipt_path.read_bytes())
+        expected = (receipt.get("entries") or {}).get("design.json")
+        if expected:
+            if expected != digest:
+                raise ValueError(f"Receipt SHA-256 mismatch for design.json ({digest[:12]} != {expected[:12]})")
+            receipt_verified = True
+    return json.loads(raw), digest, receipt_verified, base_dir
+
+
+def audit_project(
+    source: Path,
+    operating_conditions: dict[str, Any] | None = None,
+    *,
+    out_path: Path | None = None,
+    write_output: bool = True,
+) -> dict[str, Any]:
+    """Load design.json (+ optional receipt.json), run L4 audit, and write l4_electrical_audit.json."""
+    design, digest, receipt_ok, base_dir = _load_design_and_receipt(source)
+    report = audit_design(
+        design,
+        operating_conditions=operating_conditions,
+        design_sha256=digest,
+        receipt_verified=receipt_ok,
+    )
+    if write_output:
+        target = out_path or (base_dir / "l4_electrical_audit.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def _run_self_test() -> dict[str, Any]:
+    """Run positive and negative counterexample verification suite."""
+    repo_root = Path(__file__).resolve().parent.parent
+    stage4_dir = repo_root / "build" / "stm32-industrial-can-rs485-usbc-4L"
+    results: dict[str, Any] = {}
+
+    # 1. Positive case: Stage 4 board with explicit industrial operating conditions
+    if (stage4_dir / "design.json").is_file():
+        design_s4, digest_s4, rec_ok, _ = _load_design_and_receipt(stage4_dir)
+        s4_cond = {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V_USB": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V_USB": 180.0, "V3V3": 160.0, "GND": 180.0},
+            "ic_currents_ma": {"U_MCU": 45.0, "U_CAN": 35.0, "U_RS485": 35.0, "U_FLASH": 20.0},
+            "resistor_voltages_v": {
+                "R_CAN_TERM": 2.0,
+                "R_485_TERM": 2.0,
+                "R_CC1": 1.6,
+                "R_CC2": 0.0,
+                "R_AIN0": 3.3,
+                "R_AIN1": 3.3,
+                "R_AIN2": 3.3,
+                "R_USB_DP": 0.3,
+                "R_USB_DM": 0.3,
+                "R_LED_ACT": 1.5,
+            },
+            "signal_voltages_v": {
+                "AIN0_FILT": 3.3,
+                "AIN1_FILT": 3.3,
+                "AIN2_FILT": 3.3,
+                "HSE_IN": 1.8,
+                "HSE_OUT": 1.8,
+                "CAN_H": 3.5,
+                "CAN_L": 1.5,
+                "RS485_A": 3.3,
+                "RS485_B": 0.0,
+            },
+        }
+        rep_pos = audit_design(design_s4, s4_cond, design_sha256=digest_s4, receipt_verified=rec_ok)
+        assert rep_pos["schema"] == "L4ElectricalAudit/1"
+        assert rep_pos["measured"] is False and rep_pos["qualified"] is False
+        assert rep_pos["checks"]["dc_resistance_and_drop"]["status"] == "PASS", rep_pos["checks"]["dc_resistance_and_drop"]
+        assert rep_pos["checks"]["ipc2152_ampacity"]["status"] == "PASS", rep_pos["checks"]["ipc2152_ampacity"]
+        assert rep_pos["checks"]["thermal_dissipation_and_tj"]["status"] == "PASS", rep_pos["checks"]["thermal_dissipation_and_tj"]
+        assert rep_pos["checks"]["component_derating"]["status"] in ("PASS", "PASS_PARTIAL_UNKNOWN")
+        assert rep_pos["checks"]["return_path_continuity"]["status"] in ("PASS", "ADVISORY"), rep_pos["checks"]["return_path_continuity"]
+        assert all(
+            n["status"] == "PASS"
+            for n in rep_pos["checks"]["return_path_continuity"]["nets"]
+            if n["is_diff_pair"]
+        )
+        assert rep_pos["summary"]["fail_count"] == 0
+        results["positive_stage4_with_conditions"] = {
+            "overall_status": rep_pos["summary"]["overall_status"],
+            "checks": rep_pos["summary"]["checks_by_status"],
+            "v5v_dc": next(n for n in rep_pos["checks"]["dc_resistance_and_drop"]["nets"] if n["net"] == "V5V_USB"),
+            "v3v3_dc": next(n for n in rep_pos["checks"]["dc_resistance_and_drop"]["nets"] if n["net"] == "V3V3"),
+            "u_ldo_tj_c": next(i["tj_c"] for i in rep_pos["checks"]["thermal_dissipation_and_tj"]["items"] if i["ref"] == "U_LDO"),
+        }
+
+        # 2. Honest UNKNOWN case: Stage 4 board with NO load currents supplied
+        rep_unk = audit_design(design_s4, {}, design_sha256=digest_s4, receipt_verified=rec_ok)
+        assert rep_unk["checks"]["dc_resistance_and_drop"]["status"] == "UNKNOWN"
+        assert rep_unk["checks"]["ipc2152_ampacity"]["status"] == "UNKNOWN"
+        assert rep_unk["checks"]["thermal_dissipation_and_tj"]["status"] == "UNKNOWN"
+        assert rep_unk["summary"]["overall_status"] == "UNKNOWN"
+        results["negative_missing_load_current_honest_unknown"] = {
+            "overall_status": rep_unk["summary"]["overall_status"],
+            "checks": rep_unk["summary"]["checks_by_status"],
+        }
+
+    # Helper synthetic board for targeted negative counterexamples
+    def _synth_board() -> dict[str, Any]:
+        return {
+            "laminate": {"nominal_board_um": 1600},
+            "board": {
+                "size": [40000, 30000],
+                "copper": [35, 18, 18, 35],
+                "dielectric": [110, 1274, 110],
+                "line": 100,
+                "ground": "GND",
+                "planes": {"2": "GND", "3": "V3V3"},
+                "diff_pairs": [{"nets": ["DP", "DM"], "width_um": 120, "gap_um": 120}],
+                "parts": [
+                    {
+                        "id": "U_LDO",
+                        "mpn": "AP2112K-3.3TRG1",
+                        "at": [10000, 15000],
+                        "rot": 0,
+                        "bottom": False,
+                        "bind": {"1": "V5V", "2": "GND", "3": "V5V", "5": "V3V3"},
+                        "package": {
+                            "kind": "SOT23_5",
+                            "lands": {"1": {"size": [1272, 508]}},
+                            "sites": [
+                                ["1", "VIN", "power", [-1175, 950], "1"],
+                                ["2", "GND", "ground", [-1175, 0], "1"],
+                                ["3", "EN", "input", [-1175, -950], "1"],
+                                ["5", "VOUT", "source", [1175, 950], "1"],
+                            ],
+                        },
+                    },
+                    {
+                        "id": "C1",
+                        "mpn": "C0805C106K4PACTU",
+                        "at": [15000, 15000],
+                        "rot": 0,
+                        "bottom": False,
+                        "bind": {"1": "V5V", "2": "GND"},
+                        "package": {
+                            "kind": "C0805",
+                            "lands": {"1": {"size": [966, 1332]}},
+                            "sites": [
+                                ["1", "A", "passive", [-950, 0], "1"],
+                                ["2", "B", "passive", [950, 0], "1"],
+                            ],
+                        },
+                    },
+                ],
+            },
+            "routes": [
+                {"net": "V5V", "lines": [[[2000, 15000], [10000, 15000], 1]], "vias": []},
+                {"net": "V3V3", "lines": [[[11175, 15950], [13000, 15950], 1]], "vias": [{"at": [13000, 15950], "first": 1, "last": 4, "finished": 250, "plate": 25}]},
+                {"net": "GND", "lines": [[[8825, 15000], [8000, 15000], 1]], "vias": [{"at": [8000, 15000], "first": 1, "last": 4, "finished": 250, "plate": 25}]},
+                {"net": "DP", "lines": [[[20000, 10000], [30000, 10000], 1]], "vias": []},
+                {"net": "DM", "lines": [[[20000, 10240], [30000, 10240], 1]], "vias": []},
+            ],
+        }
+
+    # 3A. Self-contained synthetic positive PASS case (runs even without build/ on disk)
+    d_ok = _synth_board()
+    rep_syn_pos = audit_design(
+        d_ok,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 150.0, "V3V3": 150.0, "GND": 150.0},
+        },
+    )
+    assert rep_syn_pos["measured"] is False and rep_syn_pos["qualified"] is False
+    assert rep_syn_pos["summary"]["overall_status"] == "PASS_SCREENED", rep_syn_pos["summary"]
+    assert rep_syn_pos["summary"]["fail_count"] == 0 and rep_syn_pos["summary"]["unknown_count"] == 0
+    results["positive_synthetic_screened"] = {
+        "overall_status": rep_syn_pos["summary"]["overall_status"],
+        "checks": rep_syn_pos["summary"]["checks_by_status"],
+        "u_ldo_tj_c": next(i["tj_c"] for i in rep_syn_pos["checks"]["thermal_dissipation_and_tj"]["items"] if i["ref"] == "U_LDO"),
+    }
+
+    # 3B. Self-contained synthetic missing-load-current -> honest UNKNOWN
+    rep_syn_unk = audit_design(d_ok, {"ambient_max_c": 60.0})
+    assert rep_syn_unk["checks"]["dc_resistance_and_drop"]["status"] == "UNKNOWN"
+    assert rep_syn_unk["checks"]["ipc2152_ampacity"]["status"] == "UNKNOWN"
+    assert rep_syn_unk["checks"]["thermal_dissipation_and_tj"]["status"] == "UNKNOWN"
+    assert rep_syn_unk["summary"]["overall_status"] == "UNKNOWN"
+    results["negative_missing_load_current_unknown"] = {
+        "overall_status": rep_syn_unk["summary"]["overall_status"],
+        "checks": rep_syn_unk["summary"]["checks_by_status"],
+    }
+
+    # 3C. Negative counterexample: Overloaded thin trace -> IPC-2152 FAIL
+    d_overload = _synth_board()
+    rep_overload = audit_design(
+        d_overload,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 1200.0, "V3V3": 100.0, "GND": 1200.0},
+        },
+    )
+    assert rep_overload["checks"]["ipc2152_ampacity"]["status"] == "FAIL"
+    v5v_ipc = next(n for n in rep_overload["checks"]["ipc2152_ampacity"]["nets"] if n["net"] == "V5V")
+    assert v5v_ipc["status"] == "FAIL" and v5v_ipc["delta_t_c"] > 25.0
+    results["negative_overloaded_thin_trace"] = {
+        "status": v5v_ipc["status"],
+        "delta_t_c": v5v_ipc["delta_t_c"],
+        "i_max_25c_a": v5v_ipc["i_max_25c_a"],
+    }
+
+    # 4. Negative counterexample: Over-voltage / under-derated capacitor -> Derating FAIL + MLCC DC-bias advisory
+    d_overv = _synth_board()
+    d_overv["board"]["parts"][1]["mpn"] = "C2012X5R1A106K085AB"  # 10V X5R on 12V rail -> FAIL!
+    rep_overv = audit_design(
+        d_overv,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 12.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 100.0, "V3V3": 100.0, "GND": 100.0},
+        },
+    )
+    c1_row = next(p for p in rep_overv["checks"]["component_derating"]["parts"] if p["ref"] == "C1")
+    assert rep_overv["checks"]["component_derating"]["status"] == "FAIL"
+    assert c1_row["status"] == "FAIL" and c1_row["dc_bias_advisory"] is True
+    results["negative_overvoltage_cap"] = {
+        "status": c1_row["status"],
+        "reason": c1_row["reason"],
+        "dc_bias_advisory": c1_row["dc_bias_advisory"],
+    }
+
+    # 5. Negative counterexample: Overheated LDO -> Tj FAIL (AP2112K SOT23-5 @ 5.5V->3.3V, 450mA, Ta=60C -> Tj=238C)
+    d_hot = _synth_board()
+    rep_hot = audit_design(
+        d_hot,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.5, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 450.0, "V3V3": 450.0, "GND": 450.0},
+        },
+    )
+    ldo_row = next(i for i in rep_hot["checks"]["thermal_dissipation_and_tj"]["items"] if i["ref"] == "U_LDO")
+    assert rep_hot["checks"]["thermal_dissipation_and_tj"]["status"] == "FAIL"
+    assert ldo_row["status"] == "FAIL" and ldo_row["tj_c"] > 125.0
+    results["negative_overheated_ldo"] = {
+        "status": ldo_row["status"],
+        "p_diss_w": ldo_row["p_diss_w"],
+        "tj_c": ldo_row["tj_c"],
+    }
+
+    # 6. Negative counterexample: Unknown MPN -> honest UNKNOWN (zero fabricated pass)
+    d_unk_mpn = _synth_board()
+    d_unk_mpn["board"]["parts"][1]["mpn"] = "MYSTERY-CAP-9999"
+    rep_unk_mpn = audit_design(
+        d_unk_mpn,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 100.0, "V3V3": 100.0, "GND": 100.0},
+        },
+    )
+    assert "MYSTERY-CAP-9999" in rep_unk_mpn["checks"]["component_derating"]["unknown_mpns"]
+    assert rep_unk_mpn["checks"]["component_derating"]["status"] == "UNKNOWN"
+    results["negative_unknown_mpn"] = {
+        "status": rep_unk_mpn["checks"]["component_derating"]["status"],
+        "unknown_mpns": rep_unk_mpn["checks"]["component_derating"]["unknown_mpns"],
+    }
+
+    # 7. Negative counterexample: Missing adjacent solid plane under diff pair -> Return Path FAIL
+    d_no_plane = _synth_board()
+    d_no_plane["board"]["planes"] = {}
+    rep_no_plane = audit_design(
+        d_no_plane,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 100.0, "V3V3": 100.0, "GND": 100.0},
+        },
+    )
+    assert rep_no_plane["checks"]["return_path_continuity"]["status"] == "FAIL"
+    results["negative_missing_ref_plane"] = {
+        "status": rep_no_plane["checks"]["return_path_continuity"]["status"],
+    }
+
+    return {"self_test": "PASS", "cases": results}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Offline L4 Electrical, Thermal & Component Derating Auditor.")
+    parser.add_argument("source", nargs="?", type=Path, help="Project directory or path to design.json")
+    parser.add_argument("--conditions", type=Path, default=None, help="Optional JSON file with operating_conditions")
+    parser.add_argument("--out", type=Path, default=None, help="Output path for l4_electrical_audit.json")
+    parser.add_argument("--no-write", action="store_true", help="Print JSON report to stdout without writing file")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in positive & negative verification suite")
+    args = parser.parse_args(argv)
+
+    if args.self_test:
+        res = _run_self_test()
+        print(json.dumps(res, indent=2))
+        return 0
+
+    if args.source is None:
+        parser.error("Provide a project directory / design.json path, or use --self-test")
+
+    cond = json.loads(args.conditions.read_text(encoding="utf-8")) if args.conditions else None
+    report = audit_project(args.source, operating_conditions=cond, out_path=args.out, write_output=not args.no_write)
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PC817X1NSZ0F",
+  "manufacturer": "Sharp Microelectronics",
+  "revision": "1.0.0",
+  "package": "OPTO4_300MIL",
+  "geometry": "soic(4,2.54mm,6.42mm,2.022mm,1.008mm)",
+  "body_um": [
+    8442,
+    4600
+  ],
+  "height_um": 3500,
+  "pins": [
+    {
+      "number": 1,
+      "name": "ANODE",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "CATHODE",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "EMITTER",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "COLLECTOR",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://global.sharp/products/device/lineup/data/pdf/datasheet/pc817x_e.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://global.sharp/products/device/lineup/data/pdf/datasheet/pc817x_e.pdf",
+    "package_source": "IPC-7351B-Density-B Sharp PC817X 4-pin 2.54mm pitch 7.62mm span",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "isolation_vrms": 5000,
+    "vceo_v": 80,
+    "type": "optocoupler"
+  }
+}

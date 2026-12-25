@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "DS3231SN",
+  "manufacturer": "Analog Devices",
+  "revision": "1.0.0",
+  "package": "SOIC16_WIDE",
+  "geometry": "soic(16,1.27mm,9.4mm,1.722mm,0.558mm)",
+  "body_um": [
+    11122,
+    10300
+  ],
+  "height_um": 2650,
+  "pins": [
+    {
+      "number": 1,
+      "name": "CLK32KHZ",
+      "role": "open_drain"
+    },
+    {
+      "number": 2,
+      "name": "VCC",
+      "role": "power_in"
+    },
+    {
+      "number": 3,
+      "name": "INT_SQW_N",
+      "role": "open_drain"
+    },
+    {
+      "number": 4,
+      "name": "RST_N",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "NC5",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "NC6",
+      "role": "ground_in"
+    },
+    {
+      "number": 7,
+      "name": "NC7",
+      "role": "ground_in"
+    },
+    {
+      "number": 8,
+      "name": "NC8",
+      "role": "ground_in"
+    },
+    {
+      "number": 9,
+      "name": "NC9",
+      "role": "ground_in"
+    },
+    {
+      "number": 10,
+      "name": "NC10",
+      "role": "ground_in"
+    },
+    {
+      "number": 11,
+      "name": "NC11",
+      "role": "ground_in"
+    },
+    {
+      "number": 12,
+      "name": "NC12",
+      "role": "ground_in"
+    },
+    {
+      "number": 13,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 14,
+      "name": "VBAT",
+      "role": "power_in"
+    },
+    {
+      "number": 15,
+      "name": "SDA",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "SCL",
+      "role": "input"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf",
+    "package_source": "IPC-7351B-Density-B SOIC-16 Wide 300mil (ADI DS3231)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 16,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2300,
+    5500
+  ],
+  "parameters": {
+    "interface": "I2C_RTC",
+    "tcxo_ppm": 2.0
+  }
+}

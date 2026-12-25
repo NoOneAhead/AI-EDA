@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TSW-102-07-G-S",
+  "manufacturer": "Samtec",
+  "revision": "1.0.0",
+  "package": "TSW1x2",
+  "geometry": "header(1,2,2.54mm,1.8mm,1.02mm,5.08mm,2.54mm)",
+  "body_um": [
+    5080,
+    2540
+  ],
+  "height_um": 8380,
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.samtec.com/products/tsw-102-07-g-s",
+    "https://suddendocs.samtec.com/prints/tsw-xxx-xx-x-x-xx-xxx-footprint.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.samtec.com/products/tsw-102-07-g-s",
+    "package_source": "IPC-2222-Level-B Samtec TSW 1x2 2.54mm pitch (1.02mm drill)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "pitch_mm": 2.54
+  }
+}

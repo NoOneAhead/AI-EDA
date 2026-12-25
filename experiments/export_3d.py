@@ -121,12 +121,16 @@ def _classify_part(part: dict) -> str:
         return "fpc_zif"
     if re.search(r"RF.?SHIELD|WIFI.?BT|RF.?CAN", kind) or re.search(r"CYW43|WIFI.?RF", mpn):
         return "rf_can"
-    if re.search(r"MICROSD|TF.?CARD|SD.?SLOT", kind) or re.search(r"DM3D|MICROSD", mpn):
+    if re.search(r"MICROSD|MICRO[_-]?SD|TF[_-]?CARD|SD[_-]?SLOT|DM3AT|DM3D", kind) or re.search(r"DM3AT|DM3D|MICROSD|104031|503398", mpn):
         return "microsd"
     if re.search(r"RPI.?GPIO|GPIO.?40|HAT.?40", kind) or re.search(r"RPI.?GPIO|GPIO-40P", mpn):
         return "hat_40p"
-    if re.search(r"TACT.?BTN|PWR.?BTN", kind) or re.search(r"TACT.?SW|PWR-BTN", mpn):
+    if re.search(r"TACT|PTS645|PWR.?BTN|SW[_-]?TACT|B3U", kind) or re.search(r"PTS645|TACT|PWR-BTN|B3U-1000|TL3305", mpn):
         return "tact_btn"
+    if re.search(r"PHOENIX[_-]?PT|PHOENIX[_-]?MCV|PHOENIX", kind) or re.match(r"^(?:19846\d\d|18436\d\d|17256\d\d|17257\d\d)$", mpn):
+        return "phoenix_term"
+    if re.search(r"JST[_-]?XH", kind) or re.match(r"^[BS]\d+B-XH-A", mpn):
+        return "jst_xh"
     if re.search(r"ATX|MOLEX.?4|PWR.?4P", kind) or re.search(r"ATX.?4P|MOLEX-39", mpn):
         return "atx4"
     if re.search(r"FAN.?4P|PWM.?FAN|KK.?254", kind) or re.search(r"FAN-4P|47053", mpn):
@@ -682,6 +686,8 @@ class GlbBuilder:
             {"name": "Ferrite_Dark", "pbrMetallicRoughness": {"baseColorFactor": [0.19, 0.20, 0.22, 1.0], "metallicFactor": 0.10, "roughnessFactor": 0.62}},
             {"name": "Thermal_Pad", "pbrMetallicRoughness": {"baseColorFactor": [0.48, 0.52, 0.56, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.78}},
             {"name": "USB_Blue", "pbrMetallicRoughness": {"baseColorFactor": [0.06, 0.36, 0.88, 1.0], "metallicFactor": 0.04, "roughnessFactor": 0.44}},
+            {"name": "Phoenix_Green", "pbrMetallicRoughness": {"baseColorFactor": [0.176, 0.478, 0.275, 1.0], "metallicFactor": 0.03, "roughnessFactor": 0.44}},
+            {"name": "Plastic_Ivory", "pbrMetallicRoughness": {"baseColorFactor": [0.94, 0.92, 0.85, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.46}},
         ]
         self.mat_idx = {m["name"]: i for i, m in enumerate(self.materials)}
         # Group geometry into named nodes -> dict[mat_name, (positions, normals, indices)]
@@ -966,6 +972,8 @@ def _emit_component(
     C_FER = (0.19, 0.20, 0.22)
     C_BLK = (0.06, 0.07, 0.08)
     C_CRM = (0.92, 0.90, 0.84)
+    C_IVORY = (0.94, 0.92, 0.85)
+    C_PHX = (0.176, 0.478, 0.275)  # Industrial Phoenix green (#2d7a46)
     C_GRN = (0.14, 0.96, 0.44)
     C_AMB = (1.0, 0.64, 0.10)
 
@@ -1051,9 +1059,130 @@ def _emit_component(
 
     if cls == "microsd":
         H = max(1.8, ht)
-        max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.36)
-        vf, vr = -bh * 0.48, min(bh * 0.34, max_pin_v - 0.55)
-        box("SHELL", "Brushed_Steel", C_STEEL, -bw * 0.48, vf, bw * 0.48, vr, 0.05, H)
+        wall = 0.45
+        pin_vs = [_mm(s[3][1]) for s in sites]
+        max_pin_v = max(pin_vs, default=0.0)
+        vf = -bh * 0.48
+        vr = min(bh * 0.44, max_pin_v - 0.55) if (pin_vs and max_pin_v > bh * 0.22) else bh * 0.48
+        # True 4-wall hollow brushed stainless-steel stamped cage with push-push card slot opening
+        box("CAGE_ROOF", "Brushed_Steel", C_STEEL, -bw * 0.48, vf, bw * 0.48, vr, H - 0.28, H)
+        box("CAGE_L", "Brushed_Steel", C_STEEL, -bw * 0.48, vf, -bw * 0.48 + wall, vr, 0.05, H - 0.28)
+        box("CAGE_R", "Brushed_Steel", C_STEEL, bw * 0.48 - wall, vf, bw * 0.48, vr, 0.05, H - 0.28)
+        box("CAGE_REAR", "Brushed_Steel", C_STEEL, -bw * 0.48, vr - wall, bw * 0.48, vr, 0.05, H - 0.28)
+        box("FRONT_LIP", "Brushed_Steel", C_STEEL, -bw * 0.48 + wall, vf, bw * 0.48 - wall, vf + min(1.3, (vr - vf) * 0.2), 0.05, 0.22)
+        # Raised stamped top cover plate & dark recessed interior slot cavity
+        box("STAMP_TOP", "Tin_Silver", C_TIN, -bw * 0.34, vf + 1.5, bw * 0.34, vr - 1.1, H, H + 0.12)
+        box("SLOT_CAV", "Plastic_Black", C_BLK, -bw * 0.44, vr - wall - 0.9, bw * 0.44, vr - wall, 0.20, H - 0.30)
+        if glb is not None:
+            for k in range(8):
+                ku = -bw * 0.32 + k * (bw * 0.64 / 7.0)
+                glb.add_box(pid, "ENIG_Gold", xf, ku - 0.15, vf + 0.45, ku + 0.15, vf + 1.9, 0.22, 0.48)
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                glb.add_box(pid, "ENIG_Gold", xfp, u - 0.18, v - 0.35, u + 0.18, v + 0.35, 0.0, 0.35)
+        return
+
+    if cls == "phoenix_term":
+        # Phoenix 3.5 mm Screw/Pluggable Terminal Block (#2d7a46 green housing, recessed dark wire ports, slotted screws on top)
+        H = max(7.5, ht)
+        pin_coords = sorted((_mm(s[3][0]), _mm(s[3][1])) for s in sites)
+        if not pin_coords:
+            pin_coords = [(-1.75, 0.0), (1.75, 0.0)]
+        us = [p[0] for p in pin_coords]
+        pitch = min((us[i + 1] - us[i] for i in range(len(us) - 1) if us[i + 1] - us[i] > 0.5), default=3.5)
+        v_scr = sum(p[1] for p in pin_coords) / len(pin_coords)
+        v_scr = max(-bh * 0.12, min(bh * 0.18, v_scr))
+        vf, vr = -bh / 2.0, bh / 2.0
+        v_cav = -bh * 0.16
+        z_port_lo = 1.15
+        z_deck = max(H - 1.35, H * 0.78)
+        z_port_hi = min(H * 0.62, z_deck - 0.65)
+        bay_half = min(pitch * 0.34, 1.15)
+        well_r = min(pitch * 0.35, 1.20)
+        r_scr = min(well_r - 0.12, 1.02)
+
+        # Lower base floor, solid rear body, and upper front brow above wire ports
+        box("BASE", "Phoenix_Green", C_PHX, -bw / 2.0, vf, bw / 2.0, vr, 0.05, z_port_lo)
+        box("REAR_BODY", "Phoenix_Green", C_PHX, -bw / 2.0, v_cav, bw / 2.0, vr, z_port_lo, z_deck)
+        box("FRONT_BROW", "Phoenix_Green", C_PHX, -bw / 2.0, vf, bw / 2.0, v_cav, z_port_hi, z_deck)
+        # Top turret front & rear rails framing recessed screw wells
+        if v_scr - well_r > vf + 0.15:
+            box("TOP_RAIL_F", "Phoenix_Green", C_PHX, -bw / 2.0, vf, bw / 2.0, v_scr - well_r, z_deck, H)
+        if vr > v_scr + well_r + 0.15:
+            box("TOP_RAIL_R", "Phoenix_Green", C_PHX, -bw / 2.0, v_scr + well_r, bw / 2.0, vr, z_deck, H)
+
+        # Side walls & inter-pin partitions for both front wire ports and top screw wells
+        div_spans_port: list[tuple[float, float]] = []
+        div_spans_top: list[tuple[float, float]] = []
+        cur_p, cur_t = -bw / 2.0, -bw / 2.0
+        for u_pin in us:
+            if u_pin - bay_half > cur_p + 0.08:
+                div_spans_port.append((cur_p, u_pin - bay_half))
+            cur_p = u_pin + bay_half
+            if u_pin - well_r > cur_t + 0.08:
+                div_spans_top.append((cur_t, u_pin - well_r))
+            cur_t = u_pin + well_r
+        if bw / 2.0 > cur_p + 0.08:
+            div_spans_port.append((cur_p, bw / 2.0))
+        if bw / 2.0 > cur_t + 0.08:
+            div_spans_top.append((cur_t, bw / 2.0))
+
+        for k, (ua, ub) in enumerate(div_spans_port):
+            box(f"PORT_DIV{k}", "Phoenix_Green", C_PHX, ua, vf, ub, v_cav, z_port_lo, z_port_hi)
+        for k, (ua, ub) in enumerate(div_spans_top):
+            box(f"TOP_DIV{k}", "Phoenix_Green", C_PHX, ua, v_scr - well_r, ub, v_scr + well_r, z_deck, H)
+
+        # Per-pin dark recessed wire-entry ports, brass/tin clamp cage, and metallic slotted screw heads
+        for k, (u_pin, v_pin) in enumerate(pin_coords):
+            box(f"PORT_CAV{k}", "Plastic_Black", C_BLK, u_pin - bay_half, v_cav - 0.55, u_pin + bay_half, v_cav, z_port_lo, z_port_hi)
+            box(f"CLAMP_LO{k}", "Tin_Silver", C_TIN, u_pin - bay_half * 0.74, vf + 0.55, u_pin + bay_half * 0.74, v_cav - 0.55, z_port_lo + 0.12, z_port_lo + 0.68)
+            box(f"CLAMP_HI{k}", "Tin_Silver", C_TIN, u_pin - bay_half * 0.74, vf + 0.55, u_pin + bay_half * 0.74, v_cav - 0.55, z_port_hi - 0.68, z_port_hi - 0.12)
+            # Recessed metallic slotted screw head inside top well (lower cylinder + split slotted cap halves)
+            z_slot_bot = H - 0.62
+            z_scr_top = H - 0.22
+            cyl(f"SCREW_BASE{k}", "Brushed_Steel", C_STEEL, u_pin, v_scr, z_deck - 0.05, z_slot_bot, r_scr)
+            half_w = r_scr * 0.76
+            slot_half = 0.17
+            box(f"SCREW_L{k}", "Tin_Silver", C_TIN, u_pin - half_w, v_scr - half_w, u_pin - slot_half, v_scr + half_w, z_slot_bot, z_scr_top)
+            box(f"SCREW_R{k}", "Tin_Silver", C_TIN, u_pin + slot_half, v_scr - half_w, u_pin + half_w, v_scr + half_w, z_slot_bot, z_scr_top)
+            box(f"SCREW_SLOT{k}", "Plastic_Black", C_BLK, u_pin - slot_half, v_scr - half_w * 0.92, u_pin + slot_half, v_scr + half_w * 0.92, z_slot_bot, z_slot_bot + 0.10)
+            if glb is not None:
+                glb.add_cylinder(pid, "Tin_Silver", xfp, u_pin, v_pin, 0.0, 0.35, 0.45, segs=10)
+        return
+
+    if cls == "jst_xh":
+        # JST-XH Shrouded Header: off-white/ivory nylon 4-wall hollow cavity + front keying slot + gold vertical pins
+        H = max(5.8, ht)
+        wall = 0.72
+        pin_half = 0.32  # 0.64 mm square datasheet post
+        max_u = max((abs(_mm(s[3][0])) for s in sites), default=bw * 0.35)
+        max_v = max((abs(_mm(s[3][1])) for s in sites), default=0.0)
+        in_x = max_u + pin_half + 0.55
+        in_y = max_v + pin_half + 0.55
+        out_x = max(bw / 2.0, in_x + wall)
+        out_y = max(bh / 2.0, in_y + wall)
+        z_base = 1.35
+        z_sill = 2.25
+        slot_half = min(max(1.2, (out_x - wall) * 0.38), 2.35)
+
+        # Base floor + hollow perimeter walls (Left, Right, Rear, Front with open polarization keying slot!)
+        box("BASE", "Plastic_Ivory", C_IVORY, -out_x, -out_y, out_x, out_y, 0.05, z_base)
+        box("WALL_L", "Plastic_Ivory", C_IVORY, -out_x, -out_y, -out_x + wall, out_y, z_base, H)
+        box("WALL_R", "Plastic_Ivory", C_IVORY, out_x - wall, -out_y, out_x, out_y, z_base, H)
+        box("WALL_REAR", "Plastic_Ivory", C_IVORY, -out_x, out_y - wall, out_x, out_y, z_base, H)
+        box("FRONT_SILL", "Plastic_Ivory", C_IVORY, -out_x, -out_y, out_x, -out_y + wall, z_base, z_sill)
+        if -slot_half > -out_x + wall * 0.5:
+            box("FRONT_L", "Plastic_Ivory", C_IVORY, -out_x, -out_y, -slot_half, -out_y + wall, z_sill, H)
+        if out_x - wall * 0.5 > slot_half:
+            box("FRONT_R", "Plastic_Ivory", C_IVORY, slot_half, -out_y, out_x, -out_y + wall, z_sill, H)
+        # Rear outer stiffening ribs characteristic of JST-XH
+        for sx in (-1.0, 1.0):
+            rx = sx * (out_x * 0.55)
+            box(f"RIB_{'L' if sx < 0 else 'R'}", "Plastic_Ivory", C_IVORY, rx - 0.35, out_y, rx + 0.35, out_y + 0.32, z_base, H - 0.35)
+        # Gleaming gold vertical square contact posts seated cleanly on the base at exact pad coordinates
+        for k, s in enumerate(sites):
+            u, v = _mm(s[3][0]), _mm(s[3][1])
+            box(f"PIN{k}", "ENIG_Gold", C_GOLD, u - pin_half, v - pin_half, u + pin_half, v + pin_half, 0.25, H - 0.90, use_pin_xf=True)
         return
 
     if cls == "hat_40p":
@@ -1078,9 +1207,25 @@ def _emit_component(
 
     if cls == "tact_btn":
         H = max(2.6, ht)
-        cw, ch = bw * 0.72, bh * 0.84
-        box("BODY", "Brushed_Steel", C_STEEL, -cw / 2, -ch / 2, cw / 2, ch / 2, 0.05, H * 0.72)
-        cyl("CAP", "Plastic_Black", C_BLK, 0.0, 0.0, H * 0.72, H, min(cw, ch) * 0.28)
+        cw = min(bw * 0.82, max(bw - 1.2, bw * 0.72))
+        ch = min(bh * 0.86, max(bh - 0.8, bh * 0.76))
+        z_base = min(H * 0.50, 2.2)
+        z_bezel = min(H * 0.66, z_base + 0.62)
+        white_cap = bool(re.search(r"WHITE|IVORY|WHT", mpn + " " + pid, re.I))
+        cap_mat, cap_rgb = ("Plastic_Ivory", C_IVORY) if white_cap else ("Plastic_Black", C_BLK)
+        # Dark molded base housing + silver metallic stamped bezel frame + 4 corner bosses + cylindrical actuator
+        box("HOUSING", "Plastic_Black", C_BLK, -cw / 2.0, -ch / 2.0, cw / 2.0, ch / 2.0, 0.06, z_base)
+        box("BEZEL", "Brushed_Steel", C_STEEL, -cw * 0.49, -ch * 0.49, cw * 0.49, ch * 0.49, z_base, z_bezel)
+        for sx in (-1.0, 1.0):
+            box(f"CRIMP_{'L' if sx < 0 else 'R'}", "Brushed_Steel", C_STEEL, sx * (cw * 0.49) - 0.14, -ch * 0.22, sx * (cw * 0.49) + 0.14, ch * 0.22, 0.45, z_bezel)
+            for sy in (-1.0, 1.0):
+                cyl(f"BOSS_{'L' if sx < 0 else 'R'}{'B' if sy < 0 else 'T'}", "Plastic_Black", C_BLK, sx * cw * 0.37, sy * ch * 0.37, z_bezel, z_bezel + 0.16, min(cw, ch) * 0.07)
+        cyl("CAP", cap_mat, cap_rgb, 0.0, 0.0, z_bezel, H, min(cw, ch) * 0.28)
+        if glb is not None:
+            for s in sites:
+                u, v = _mm(s[3][0]), _mm(s[3][1])
+                bu = (1.0 if u >= 0 else -1.0) * cw * 0.48
+                glb.add_box(pid, "Tin_Silver", xfp, min(bu, u) - 0.20, v - 0.22, max(bu, u) + 0.20, v + 0.22, 0.0, 0.36)
         return
 
     if cls == "rj45":

@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "STM32G030F6P6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "TSSOP20",
+  "geometry": "tssop(20,0.65mm,5.8mm,1.422mm,0.358mm)",
+  "body_um": [
+    7222,
+    6808
+  ],
+  "height_um": 1200,
+  "pins": [
+    {
+      "number": 1,
+      "name": "PB7_PB8",
+      "role": "io"
+    },
+    {
+      "number": 2,
+      "name": "PB9_PC14",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "PC15_OSC32_OUT",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "VDD_VDDA",
+      "role": "power_in"
+    },
+    {
+      "number": 5,
+      "name": "VSS_VSSA",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "PF2_NRST",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "PA0",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "PA1",
+      "role": "io"
+    },
+    {
+      "number": 9,
+      "name": "PA2",
+      "role": "io"
+    },
+    {
+      "number": 10,
+      "name": "PA3",
+      "role": "io"
+    },
+    {
+      "number": 11,
+      "name": "PA4",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "PA5",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "PA6",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "PA7",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "PB0_PB1_PB2_PA8",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "PA11_PA9",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "PA12_PA10",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "PA13_SWDIO",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "PA14_SWCLK_BOOT0",
+      "role": "io"
+    },
+    {
+      "number": 20,
+      "name": "PB3_PB4_PB5_PB6",
+      "role": "io"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD_VDDA",
+        "return": "VSS_VSSA",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/stm32g030f6.pdf DS12991 Rev 4 Fig 4"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32g030f6.pdf",
+    "package_source": "IPC-7351B-Density-B TSSOP20 4.4x6.5mm 0.65mm pitch (ST DS12991 Fig 4)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 20,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2000,
+    3600
+  ],
+  "parameters": {
+    "core": "Cortex-M0+",
+    "freq_mhz": 64,
+    "flash_kib": 32
+  }
+}

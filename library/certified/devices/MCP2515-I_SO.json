@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "MCP2515-I_SO",
+  "manufacturer": "Microchip Technology",
+  "revision": "1.0.0",
+  "package": "SOIC18_WIDE",
+  "geometry": "soic(18,1.27mm,9.4mm,1.722mm,0.558mm)",
+  "body_um": [
+    11122,
+    11600
+  ],
+  "height_um": 2650,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TXCAN",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "RXCAN",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "CLKOUT_SOF",
+      "role": "output"
+    },
+    {
+      "number": 4,
+      "name": "TX0RTS_N",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "TX1RTS_N",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "TX2RTS_N",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "OSC2",
+      "role": "output"
+    },
+    {
+      "number": 8,
+      "name": "OSC1",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "VSS",
+      "role": "ground_in"
+    },
+    {
+      "number": 10,
+      "name": "RX1BF_N",
+      "role": "output"
+    },
+    {
+      "number": 11,
+      "name": "RX0BF_N",
+      "role": "output"
+    },
+    {
+      "number": 12,
+      "name": "INT_N",
+      "role": "output"
+    },
+    {
+      "number": 13,
+      "name": "SCK",
+      "role": "input"
+    },
+    {
+      "number": 14,
+      "name": "SI",
+      "role": "input"
+    },
+    {
+      "number": 15,
+      "name": "SO",
+      "role": "output"
+    },
+    {
+      "number": 16,
+      "name": "CS_N",
+      "role": "input"
+    },
+    {
+      "number": 17,
+      "name": "RESET_N",
+      "role": "input"
+    },
+    {
+      "number": 18,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "VSS",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Stand-Alone-CAN-Controller-with-SPI-20001801J.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Stand-Alone-CAN-Controller-with-SPI-20001801J.pdf",
+    "package_source": "IPC-7351B-Density-B Microchip SO 300mil SOIC-18 (DS20001801J)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 18,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2700,
+    5500
+  ],
+  "parameters": {
+    "order_mpn": "MCP2515-I/SO",
+    "interface": "SPI_CAN",
+    "spi_mhz": 10
+  }
+}

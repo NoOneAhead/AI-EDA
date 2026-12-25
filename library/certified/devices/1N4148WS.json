@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "1N4148WS",
+  "manufacturer": "Diodes Incorporated",
+  "revision": "1.0.0",
+  "package": "SOD323",
+  "geometry": "chip(2.4mm,0.922mm,0.412mm,3.482mm,1.25mm)",
+  "body_um": [
+    3482,
+    1250
+  ],
+  "height_um": 1000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.diodes.com/assets/Datasheets/ds30097.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/ds30097.pdf",
+    "package_source": "IPC-7351B-Density-B SOD-323 switching diode (Diodes DS30097)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "switching_diode",
+    "vrrm_v": 75,
+    "if_ma": 150
+  }
+}

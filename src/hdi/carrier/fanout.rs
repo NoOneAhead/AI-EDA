@@ -124,25 +124,20 @@ fn partner_corridor_penalty(
     let mut best_same = i32::MAX;
     let mut best_any = i32::MAX;
     for &(a, b, pl) in lines {
-        let minx = a.0.min(b.0);
-        let maxx = a.0.max(b.0);
-        let miny = a.1.min(b.1);
-        let maxy = a.1.max(b.1);
-        let dx = if mid.0 < minx {
-            minx - mid.0
-        } else if mid.0 > maxx {
-            mid.0 - maxx
+        let dx_ab = f64::from(b.0 - a.0);
+        let dy_ab = f64::from(b.1 - a.1);
+        let l2 = dx_ab * dx_ab + dy_ab * dy_ab;
+        let d = if l2 <= 1.0 {
+            (mid.d2(a) as f64).sqrt().round() as i32
         } else {
-            0
+            let t = ((f64::from(mid.0 - a.0) * dx_ab + f64::from(mid.1 - a.1) * dy_ab) / l2)
+                .clamp(0.0, 1.0);
+            let px = f64::from(a.0) + t * dx_ab;
+            let py = f64::from(a.1) + t * dy_ab;
+            let ex = f64::from(mid.0) - px;
+            let ey = f64::from(mid.1) - py;
+            (ex * ex + ey * ey).sqrt().round() as i32
         };
-        let dy = if mid.1 < miny {
-            miny - mid.1
-        } else if mid.1 > maxy {
-            mid.1 - maxy
-        } else {
-            0
-        };
-        let d = dx + dy;
         if d < best_any {
             best_any = d;
         }
@@ -150,15 +145,16 @@ fn partner_corridor_penalty(
             best_same = d;
         }
     }
-    // Keep total step overhead (pref + pair_pen) strictly below A* 1.25x slack.
-    if best_same <= pitch + 3 * step {
+    // Strongly reward hugging the partner trace inside its target coupling pitch corridor
+    // on the same layer, without exceeding via cost and causing premature pop-ups near QFN pins.
+    if best_same <= pitch + 2 * step {
         0
-    } else if best_same <= pitch + 7 * step {
-        step / 20
-    } else if best_any <= pitch + 7 * step {
-        step / 10
+    } else if best_same <= pitch + 5 * step {
+        step / 5
+    } else if best_any <= pitch + 5 * step {
+        step / 4
     } else {
-        step / 12
+        step / 3
     }
 }
 
@@ -259,8 +255,13 @@ fn traverse(
                 .map(|&(pt, face)| metric(z, pt) + if k == face { 0 } else { step * 7 })
                 .min()
                 .unwrap_or(0);
+            let h = if partner.is_some() {
+                estimate
+            } else {
+                estimate * 5 / 4
+            };
             seen.insert((z, k), ((p, l), new));
-            q.push(Reverse((new.saturating_add(estimate * 5 / 4), new, (z, k))));
+            q.push(Reverse((new.saturating_add(h), new, (z, k))));
         };
         for d in [
             Pt(step, 0),
@@ -321,8 +322,245 @@ struct Router<'a> {
     remain: usize,
     missed: Vec<Value>,
     prelinked: Set<(usize, usize)>,
+    disable_pair_guide: bool,
 }
 impl Router<'_> {
+    /// Synchronous dual-lane coupled differential-pair trunk router.
+    /// Routes a virtual centerline on a shared signal layer checking BOTH parallel offset
+    /// lanes simultaneously at exact mitered separation `pitch = width_um + gap_um`,
+    /// then attaches short breakout pigtails at both ends and verifies atomically.
+    fn route_coupled_pair(&mut self, dp: &DiffPair) -> Res<bool> {
+        let b = self.w.b;
+        let (n0, n1) = (&dp.nets[0], &dp.nets[1]);
+        if b.plane(n0).is_some() || b.plane(n1).is_some() {
+            return Ok(false);
+        }
+        let (Some(p0s), Some(p1s)) = (b.nets.get(n0), b.nets.get(n1)) else {
+            return Ok(false);
+        };
+        if p0s.len() != 2
+            || p1s.len() != 2
+            || !self.copper[n0].lines.is_empty()
+            || !self.copper[n1].lines.is_empty()
+        {
+            return Ok(false);
+        }
+        let (a0, b0) = (&b.pins[p0s[0]], &b.pins[p0s[1]]);
+        let (mut a1, mut b1) = (&b.pins[p1s[0]], &b.pins[p1s[1]]);
+        if a0.at.d2(a1.at) + b0.at.d2(b1.at) > a0.at.d2(b1.at) + b0.at.d2(a1.at) {
+            std::mem::swap(&mut a1, &mut b1);
+        }
+        if a0.l != a1.l || b0.l != b1.l || a0.l != b0.l {
+            return Ok(false);
+        }
+        let layer = a0.l;
+        if b.d.planes.contains_key(&layer) || b.d.zones.iter().any(|z| z.layer == layer) {
+            return Ok(false);
+        }
+        let step = b.d.grid;
+        let w0 = b.width(n0);
+        let w1 = b.width(n1);
+        let net_gap = |n: &str| b.d.rules.clearance.get(n).copied().unwrap_or(b.d.gap);
+        let min_gap = net_gap(n0).max(net_gap(n1)).max(dp.gap_um);
+        let pitch = (dp.width_um + dp.gap_um).max(w0.max(w1) + min_gap);
+        let half_p = pitch / 2;
+        let half_n = pitch - half_p;
+        let snap = |v: i32| ((v + step / 2).div_euclid(step)) * step;
+        let mid_pt = |u: Pt, v: Pt| Pt(snap((u.0 + v.0) / 2), snap((u.1 + v.1) / 2));
+        let cs = mid_pt(a0.at, a1.at);
+        let ct = mid_pt(b0.at, b1.at);
+        if cs.taxicab(ct) < pitch * 4 {
+            return Ok(false);
+        }
+
+        // Pull trunk start/end along the dominant axis cleanly outside the pad pair.
+        let dx_all = ct.0 - cs.0;
+        let dy_all = ct.1 - cs.1;
+        let dir_hint = if dx_all.abs() >= dy_all.abs() {
+            Pt(dx_all.signum(), 0)
+        } else {
+            Pt(0, dy_all.signum())
+        };
+        let pull = ((pitch * 2 + step - 1) / step).max(4) * step;
+        let s_anchor = Pt(snap(cs.0 + dir_hint.0 * pull), snap(cs.1 + dir_hint.1 * pull));
+        let t_anchor = Pt(snap(ct.0 - dir_hint.0 * pull), snap(ct.1 - dir_hint.1 * pull));
+        if s_anchor.taxicab(t_anchor) < step * 6 {
+            return Ok(false);
+        }
+
+        // Determine consistent left/right polarity so track 0 stays on the side of pin a0.
+        let perp_of = |d: Pt| Pt(-d.1.signum(), d.0.signum());
+        let init_dir = if (t_anchor.0 - s_anchor.0).abs() >= (t_anchor.1 - s_anchor.1).abs() {
+            Pt((t_anchor.0 - s_anchor.0).signum().max(1).min(1) * if t_anchor.0 < s_anchor.0 { -1 } else { 1 }, 0)
+        } else {
+            Pt(0, if t_anchor.1 < s_anchor.1 { -1 } else { 1 })
+        };
+        let p_init = perp_of(init_dir);
+        let dot0 = i64::from(a0.at.0 - a1.at.0) * i64::from(p_init.0)
+            + i64::from(a0.at.1 - a1.at.1) * i64::from(p_init.1);
+        let sign_pref = if dot0 >= 0 { [1, -1] } else { [-1, 1] };
+
+        let dirs = [Pt(step, 0), Pt(-step, 0), Pt(0, step), Pt(0, -step)];
+        for sign in sign_pref {
+            let mut q = BinaryHeap::new();
+            let mut seen: Map<Pt, (Pt, i32)> = Map::new();
+            q.push(Reverse((s_anchor.taxicab(t_anchor), 0i32, s_anchor)));
+            seen.insert(s_anchor, (s_anchor, 0));
+            let mut budget = self.remain.min(25_000);
+            let mut reached = false;
+            while let Some(Reverse((_, cost, p))) = q.pop() {
+                if seen[&p].1 != cost {
+                    continue;
+                }
+                if budget == 0 {
+                    break;
+                }
+                budget -= 1;
+                if p.taxicab(t_anchor) <= step {
+                    if p != t_anchor {
+                        seen.insert(t_anchor, (p, cost + p.taxicab(t_anchor)));
+                    }
+                    reached = true;
+                    break;
+                }
+                let prev = seen[&p].0;
+                for d in dirs {
+                    let z = p.plus(d);
+                    if z.0 <= pitch
+                        || z.1 <= pitch
+                        || z.0 >= b.d.size.0 - pitch
+                        || z.1 >= b.d.size.1 - pitch
+                    {
+                        continue;
+                    }
+                    let bend = if prev != p && prev.plus(d) != p { step * 2 } else { 0 };
+                    let new = cost + step + bend;
+                    if seen.get(&z).is_some_and(|&(_, v)| v <= new) {
+                        continue;
+                    }
+                    let nrm = perp_of(d);
+                    let off_p = Pt(nrm.0 * sign * half_p, nrm.1 * sign * half_p);
+                    let off_n = Pt(-nrm.0 * sign * half_n, -nrm.1 * sign * half_n);
+                    // Check BOTH lanes simultaneously against every board obstacle!
+                    let stroke_p = Shape::stroke(p.plus(off_p), z.plus(off_p), w0);
+                    let stroke_n = Shape::stroke(p.plus(off_n), z.plus(off_n), w1);
+                    if !self.w.clear(n0, stroke_p, layer) || !self.w.clear(n1, stroke_n, layer) {
+                        continue;
+                    }
+                    seen.insert(z, (p, new));
+                    q.push(Reverse((new + z.taxicab(t_anchor), new, z)));
+                }
+            }
+            if !reached {
+                continue;
+            }
+            // Unwind centerline vertices and collapse collinear steps into clean segments.
+            let mut raw_pts = vec![t_anchor];
+            let mut cur = t_anchor;
+            while cur != s_anchor {
+                let prev = seen[&cur].0;
+                if prev == cur {
+                    break;
+                }
+                raw_pts.push(prev);
+                cur = prev;
+            }
+            raw_pts.reverse();
+            let mut poly = vec![raw_pts[0]];
+            for &pt in &raw_pts[1..] {
+                if poly.len() >= 2 {
+                    let a = poly[poly.len() - 2];
+                    let m = poly[poly.len() - 1];
+                    if (m.0 - a.0).signum() == (pt.0 - m.0).signum()
+                        && (m.1 - a.1).signum() == (pt.1 - m.1).signum()
+                    {
+                        *poly.last_mut().unwrap() = pt;
+                        continue;
+                    }
+                }
+                poly.push(pt);
+            }
+            if poly.len() < 2 {
+                continue;
+            }
+            // Offset centerline polyline into exact mitered parallel tracks (zero gaps/stubs!).
+            let build_offset = |dist: i32| -> Vec<Pt> {
+                let seg_nrm = |u: Pt, v: Pt| {
+                    let d = Pt((v.0 - u.0).signum(), (v.1 - u.1).signum());
+                    let n = perp_of(d);
+                    Pt(n.0 * dist, n.1 * dist)
+                };
+                let mut pts = Vec::with_capacity(poly.len());
+                let first_n = seg_nrm(poly[0], poly[1]);
+                pts.push(poly[0].plus(first_n));
+                for idx in 1..poly.len() - 1 {
+                    let n_prev = seg_nrm(poly[idx - 1], poly[idx]);
+                    let n_next = seg_nrm(poly[idx], poly[idx + 1]);
+                    pts.push(poly[idx].plus(n_prev).plus(n_next));
+                }
+                let last_n = seg_nrm(poly[poly.len() - 2], poly[poly.len() - 1]);
+                pts.push(poly[poly.len() - 1].plus(last_n));
+                pts
+            };
+            let pts_p = build_offset(sign * half_p);
+            let pts_n = build_offset(-sign * half_n);
+            let to_lines = |pts: &[Pt]| -> Vec<(Pt, Pt, usize)> {
+                pts.windows(2)
+                    .filter(|w| w[0] != w[1])
+                    .map(|w| (w[0], w[1], layer))
+                    .collect()
+            };
+            let trunk_p = Run {
+                net: n0.clone(),
+                lines: to_lines(&pts_p),
+                ..Run::default()
+            };
+            let trunk_n = Run {
+                net: n1.clone(),
+                lines: to_lines(&pts_n),
+                ..Run::default()
+            };
+            if trunk_p.lines.is_empty() || trunk_n.lines.is_empty() {
+                continue;
+            }
+            let mut scratch = self.w.clone();
+            if scratch.insert(&trunk_p).is_err() || scratch.insert(&trunk_n).is_err() {
+                continue;
+            }
+            // Attach short breakout pigtails at both ends on scratch world.
+            let mut p_limit = self.remain.min(30_000);
+            let leg_a0 = seek(&scratch, a0, None, false, &mut p_limit, &[(pts_p[0], layer)]);
+            let Some(leg_a0) = leg_a0 else { continue };
+            if scratch.insert(&leg_a0).is_err() { continue; }
+            let leg_b0 = seek(&scratch, b0, None, false, &mut p_limit, &[(*pts_p.last().unwrap(), layer)]);
+            let Some(leg_b0) = leg_b0 else { continue };
+            if scratch.insert(&leg_b0).is_err() { continue; }
+            let leg_a1 = seek(&scratch, a1, None, false, &mut p_limit, &[(pts_n[0], layer)]);
+            let Some(leg_a1) = leg_a1 else { continue };
+            if scratch.insert(&leg_a1).is_err() { continue; }
+            let leg_b1 = seek(&scratch, b1, None, false, &mut p_limit, &[(*pts_n.last().unwrap(), layer)]);
+            let Some(leg_b1) = leg_b1 else { continue };
+            if scratch.insert(&leg_b1).is_err() { continue; }
+
+            // Commit atomically!
+            self.w = scratch;
+            let r0 = self.copper.get_mut(n0).ok_or("E_CARRIER missing net")?;
+            r0.lines.extend(trunk_p.lines);
+            r0.lines.extend(leg_a0.lines);
+            r0.vias.extend(leg_a0.vias);
+            r0.lines.extend(leg_b0.lines);
+            r0.vias.extend(leg_b0.vias);
+            let r1 = self.copper.get_mut(n1).ok_or("E_CARRIER missing net")?;
+            r1.lines.extend(trunk_n.lines);
+            r1.lines.extend(leg_a1.lines);
+            r1.vias.extend(leg_a1.vias);
+            r1.lines.extend(leg_b1.lines);
+            r1.vias.extend(leg_b1.vias);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
     fn join(&mut self, start: usize, end: Option<usize>, top: bool) -> Res<Option<i64>> {
         self.attach(start, end, top, &[])
     }
@@ -339,17 +577,20 @@ impl Router<'_> {
         let count = self.counts.entry(a.net.clone()).or_insert(0);
         let budget = self.remain.min(b.d.budget.saturating_sub(*count));
         let mut limit = budget;
-        let partner = b
-            .d
-            .diff_pairs
-            .iter()
-            .find(|dp| dp.nets[1] == a.net)
-            .and_then(|dp| {
-                self.copper
-                    .get(&dp.nets[0])
-                    .filter(|r| !r.lines.is_empty())
-                    .map(|r| (r.lines.as_slice(), dp.width_um + dp.gap_um))
-            });
+        let partner = if self.disable_pair_guide {
+            None
+        } else {
+            b.d
+                .diff_pairs
+                .iter()
+                .find(|dp| dp.nets[1] == a.net)
+                .and_then(|dp| {
+                    self.copper
+                        .get(&dp.nets[0])
+                        .filter(|r| !r.lines.is_empty())
+                        .map(|r| (r.lines.as_slice(), dp.width_um + dp.gap_um))
+                })
+        };
         let picked = if partner.is_some() {
             let bottom = b.n();
             let roots = ends(a, bottom, top);
@@ -646,6 +887,7 @@ pub(in crate::hdi) fn budgeted<'b>(
             remain: limit,
             missed: vec![],
             prelinked: Set::new(),
+            disable_pair_guide: false,
             copper: b
                 .nets
                 .keys()
@@ -832,8 +1074,25 @@ pub(in crate::hdi) fn budgeted<'b>(
                 router.join(i, None, false)?;
             }
         } else {
+            // Snapshot router before synchronous coupled trunk routing so crowded boards
+            // never suffer a routing regression if a rigid trunk blocks an adjacent pin.
+            let pre_coupled = if !b.d.diff_pairs.is_empty() {
+                Some(router.clone())
+            } else {
+                None
+            };
+            let mut coupled_done: Set<String> = Set::new();
+            for dp in &b.d.diff_pairs {
+                if !preserved.contains(&dp.nets[0])
+                    && !preserved.contains(&dp.nets[1])
+                    && router.route_coupled_pair(dp)?
+                {
+                    coupled_done.insert(dp.nets[0].clone());
+                    coupled_done.insert(dp.nets[1].clone());
+                }
+            }
             for &net in &order {
-                if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
+                if !matches!(net.as_str(), "OSCIN" | "OSCOUT") && !coupled_done.contains(net) {
                     router.branch(
                         net,
                         false,
@@ -846,6 +1105,25 @@ pub(in crate::hdi) fn budgeted<'b>(
                         false,
                         || json!({"board":b.d,"routes":router.copper.values().collect::<Vec<_>>()}),
                     );
+                }
+            }
+            if !router.missed.is_empty()
+                && let Some(mut fallback) = pre_coupled
+            {
+                fallback.disable_pair_guide = true;
+                for &net in &order {
+                    if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
+                        fallback.branch(
+                            net,
+                            false,
+                            narrow_first && !b.d.rules.width_um.contains_key(net),
+                            grow,
+                            roots.and_then(|r| r.get(net)).copied(),
+                        )?;
+                    }
+                }
+                if fallback.missed.len() < router.missed.len() {
+                    router = fallback;
                 }
             }
         }
@@ -994,6 +1272,7 @@ fn subset_with(
         remain: 350000,
         missed: vec![],
         prelinked: Set::new(),
+            disable_pair_guide: false,
         copper: order
             .iter()
             .map(|k| {
@@ -1047,6 +1326,7 @@ mod tests {
                     remain: 10,
                     missed: vec![],
                     prelinked: Set::new(),
+            disable_pair_guide: false,
                 },
                 rows: vec![],
                 linked,

@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "XC6206P332MR",
+  "manufacturer": "Torex Semiconductor",
+  "revision": "1.0.0",
+  "package": "SOT23_3",
+  "geometry": "sot(3,1.9mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VSS",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "VOUT",
+      "role": "source(3.3V)"
+    },
+    {
+      "number": 3,
+      "name": "VIN",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "VSS",
+        "value": "1uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
+        "pin": "VOUT",
+        "return": "VSS",
+        "value": "1uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.torexsemi.com/file/xc6206/XC6206.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.torexsemi.com/file/xc6206/XC6206.pdf",
+    "package_source": "IPC-7351B-Density-B SOT-23-3 (Torex XC6206)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3500,
+    6000
+  ],
+  "parameters": {
+    "vout_mv": 3300,
+    "iout_max_ma": 200
+  }
+}

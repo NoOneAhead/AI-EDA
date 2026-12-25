@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "LTST-C191TBKT",
+  "manufacturer": "Lite-On",
+  "revision": "1.0.0",
+  "package": "LED0603",
+  "geometry": "chip(1.55mm,0.772mm,0.862mm,2.482mm,1.022mm)",
+  "body_um": [
+    2482,
+    1022
+  ],
+  "height_um": 600,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://optoelectronics.liteon.com/upload/download/DS-22-2000-086/LTST-C191TBKT.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://optoelectronics.liteon.com/upload/download/DS-22-2000-086/LTST-C191TBKT.pdf",
+    "package_source": "IPC-7351B-Density-B 0603 SMD LED (Lite-On LTST-C191TBKT)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "color": "blue",
+    "vf_v": 3.2
+  }
+}

@@ -14,6 +14,137 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).with_suffix(".html")
 SPOOL = ROOT / "build/pcb-live"
 
+# Upgraded WebGL PBR 3D procedural connector classifier & builders injected cleanly
+# when serving or exporting HTML (keeps pcb_live.html untouched while giving both
+# live preview and standalone HTML exports crisp industrial connectors).
+_CLASSIFY_OLD = (
+    " if(/MICROSD|TF.?CARD|SD.?SLOT/.test(kind)||/DM3D|MICROSD/.test(mpn))return 'microsd';\n"
+    " if(/RPI.?GPIO|GPIO.?40|HAT.?40/.test(kind)||/RPI.?GPIO|GPIO-40P/.test(mpn))return 'hat_40p';\n"
+    " if(/TACT.?BTN|PWR.?BTN/.test(kind)||/TACT.?SW|PWR-BTN/.test(mpn))return 'tact_btn';"
+)
+_CLASSIFY_NEW = (
+    " if(/MICROSD|MICRO[_-]?SD|TF[_-]?CARD|SD[_-]?SLOT|DM3AT|DM3D/.test(kind)||/DM3AT|DM3D|MICROSD|104031|503398/.test(mpn))return 'microsd';\n"
+    " if(/RPI.?GPIO|GPIO.?40|HAT.?40/.test(kind)||/RPI.?GPIO|GPIO-40P/.test(mpn))return 'hat_40p';\n"
+    " if(/TACT|PTS645|PWR.?BTN|SW[_-]?TACT|B3U/.test(kind)||/PTS645|TACT|PWR-BTN|B3U-1000|TL3305/.test(mpn))return 'tact_btn';\n"
+    " if(/PHOENIX[_-]?PT|PHOENIX[_-]?MCV|PHOENIX/.test(kind)||/^(?:19846\\d\\d|18436\\d\\d|17256\\d\\d|17257\\d\\d)$/.test(mpn))return 'phoenix_term';\n"
+    " if(/JST[_-]?XH/.test(kind)||/^[BS]\\d+B-XH-A/.test(mpn))return 'jst_xh';"
+)
+
+_MICROSD_OLD = """ const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):bh*0.36;
+  const vf=-bh*0.48, vr=Math.min(bh*0.34,maxPinV-0.55);"""
+
+_MICROSD_NEW = """ const maxPinV=pins.length?Math.max(...pins.map(q=>mm(q.raw[1]))):0;
+  const vf=-bh*0.48, vr=(pins.length&&maxPinV>bh*0.22)?Math.min(bh*0.44,maxPinV-0.55):bh*0.48;"""
+
+_TACT_OLD = """ // --- 4M. Commercial SMD Tactile Power Switch (Stainless Frame + Plunger + 4 Silver Gull-Wing Leads) ---
+ if(cls==='tact_btn'){
+  const H=Math.max(2.6,ht), cw=bw*0.72, ch=bh*0.84;
+  mesh.bevelBody(xf,cw,ch,0.06,H*0.54,tint([0.11,0.12,0.14]),M_PLASTIC,0.08,0.06);
+  mesh.bevelBody(xf,cw*0.96,ch*0.96,H*0.54,H*0.72,C_STEEL,M_STEEL,0.08,0.06);
+  mesh.cyl(xf,0,0,H*0.72,H,Math.min(cw,ch)*0.30,Math.min(cw,ch)*0.26,14,tint([0.12,0.13,0.15]),M_PLASTIC);
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   const bu=Math.sign(u)*cw*0.48;
+   mesh.gullLead(xfp,bu,v,0.45,u,v,0.42,C_TIN,M_TIN);
+  }
+  return;
+ }"""
+
+_TACT_NEW = """ // --- 4M. Commercial Tactile Push-Button Switch (Dark Housing + Silver Metallic Bezel + Corner Bosses + Actuator) ---
+ if(cls==='tact_btn'){
+  const H=Math.max(2.6,ht), cw=Math.min(bw*0.82,Math.max(bw-1.2,bw*0.72)), ch=Math.min(bh*0.86,Math.max(bh-0.8,bh*0.76));
+  const zBase=Math.min(H*0.50,2.2), zBezel=Math.min(H*0.66,zBase+0.62);
+  const cBlk=tint([0.09,0.10,0.12]), isWhite=/WHITE|IVORY|WHT/i.test(p.mpn+' '+p.id);
+  const cCap=isWhite?tint([0.94,0.92,0.86]):tint([0.11,0.12,0.14]);
+  mesh.bevelBody(xf,cw,ch,0.06,zBase,cBlk,M_PLASTIC,0.09,0.07);
+  mesh.bevelBody(xf,cw*0.98,ch*0.98,zBase,zBezel,C_STEEL,M_STEEL,0.08,0.06);
+  for(const sx of [-1,1]){
+   mesh.prism(xf,sx*cw*0.49-0.14,-ch*0.22,sx*cw*0.49+0.14,ch*0.22,0.45,zBezel,C_STEEL,M_STEEL,0.02);
+   for(const sy of [-1,1])mesh.cyl(xf,sx*cw*0.37,sy*ch*0.37,zBezel,zBezel+0.16,Math.min(cw,ch)*0.07,Math.min(cw,ch)*0.06,10,cBlk,M_PLASTIC);
+  }
+  mesh.cyl(xf,0,0,zBezel,H,Math.min(cw,ch)*0.29,Math.min(cw,ch)*0.25,18,cCap,M_PLASTIC);
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   const bu=(u>=0?1:-1)*cw*0.48;
+   mesh.gullLead(xfp,bu,v,0.45,u,v,0.42,C_TIN,M_TIN);
+  }
+  return;
+ }
+
+ // --- 4N. Phoenix 3.5 mm Pluggable/Screw Terminal Block (#2d7a46 Green + Recessed Wire Ports + Slotted Top Screws) ---
+ if(cls==='phoenix_term'){
+  const H=Math.max(7.5,ht), cPhx=tint([0.176,0.478,0.275]), cPhxD=tint([0.125,0.365,0.205]), cCav=tint([0.035,0.04,0.05]);
+  const pCoords=pins.map(q=>[mm(q.raw[0]),mm(q.raw[1])]).sort((a,b)=>a[0]-b[0]);
+  if(!pCoords.length)pCoords.push([-1.75,0],[1.75,0]);
+  const us=pCoords.map(q=>q[0]);
+  let pitch=3.5;
+  for(let i=0;i<us.length-1;i++){const d=us[i+1]-us[i];if(d>0.5&&d<pitch)pitch=d}
+  let vScr=pCoords.reduce((s,q)=>s+q[1],0)/pCoords.length;
+  vScr=Math.max(-bh*0.12,Math.min(bh*0.18,vScr));
+  const vf=-bh/2, vr=bh/2, vCav=-bh*0.16;
+  const zPortLo=1.15, zDeck=Math.max(H-1.35,H*0.78), zPortHi=Math.min(H*0.62,zDeck-0.65);
+  const bayHalf=Math.min(pitch*0.34,1.15), wellR=Math.min(pitch*0.35,1.20), rScr=Math.min(wellR-0.12,1.02);
+  mesh.prism(xf,-bw/2,vf,bw/2,vr,0.05,zPortLo,cPhx,M_PLASTIC,0.04,cPhx,cPhxD);
+  mesh.prism(xf,-bw/2,vCav,bw/2,vr,zPortLo,zDeck,cPhx,M_PLASTIC,0.04,cPhx,cPhxD);
+  mesh.prism(xf,-bw/2,vf,bw/2,vCav,zPortHi,zDeck,cPhx,M_PLASTIC,0.04,cPhx,cPhxD);
+  if(vScr-wellR>vf+0.15)mesh.prism(xf,-bw/2,vf,bw/2,vScr-wellR,zDeck,H,cPhx,M_PLASTIC,0.04,cPhx,cPhxD);
+  if(vr>vScr+wellR+0.15)mesh.prism(xf,-bw/2,vScr+wellR,bw/2,vr,zDeck,H,cPhx,M_PLASTIC,0.04,cPhx,cPhxD);
+  let curP=-bw/2, curT=-bw/2;
+  for(const uPin of us){
+   if(uPin-bayHalf>curP+0.08)mesh.prism(xf,curP,vf,uPin-bayHalf,vCav,zPortLo,zPortHi,cPhx,M_PLASTIC,0.03,cPhx,cPhxD);
+   curP=uPin+bayHalf;
+   if(uPin-wellR>curT+0.08)mesh.prism(xf,curT,vScr-wellR,uPin-wellR,vScr+wellR,zDeck,H,cPhx,M_PLASTIC,0.03,cPhx,cPhxD);
+   curT=uPin+wellR;
+  }
+  if(bw/2>curP+0.08)mesh.prism(xf,curP,vf,bw/2,vCav,zPortLo,zPortHi,cPhx,M_PLASTIC,0.03,cPhx,cPhxD);
+  if(bw/2>curT+0.08)mesh.prism(xf,curT,vScr-wellR,bw/2,vScr+wellR,zDeck,H,cPhx,M_PLASTIC,0.03,cPhx,cPhxD);
+  for(const [uPin,vPin] of pCoords){
+   mesh.prism(xf,uPin-bayHalf,vCav-0.55,uPin+bayHalf,vCav,zPortLo,zPortHi,cCav,[0.92,0,0]);
+   mesh.prism(xf,uPin-bayHalf*0.74,vf+0.55,uPin+bayHalf*0.74,vCav-0.55,zPortLo+0.12,zPortLo+0.68,C_TIN,M_TIN);
+   mesh.prism(xf,uPin-bayHalf*0.74,vf+0.55,uPin+bayHalf*0.74,vCav-0.55,zPortHi-0.68,zPortHi-0.12,C_TIN,M_TIN);
+   const zSlotBot=H-0.62, zScrTop=H-0.22, hw=rScr*0.76, sh=0.17;
+   mesh.cyl(xf,uPin,vScr,zDeck-0.05,zSlotBot,rScr,rScr,16,C_STEEL,M_STEEL);
+   mesh.prism(xf,uPin-hw,vScr-hw,uPin-sh,vScr+hw,zSlotBot,zScrTop,C_TIN,M_STEEL,0.03);
+   mesh.prism(xf,uPin+sh,vScr-hw,uPin+hw,vScr+hw,zSlotBot,zScrTop,C_TIN,M_STEEL,0.03);
+   mesh.prism(xf,uPin-sh,vScr-hw*0.92,uPin+sh,vScr+hw*0.92,zSlotBot,zSlotBot+0.10,cCav,[0.90,0,0]);
+   mesh.cyl(xfp,uPin,vPin,0.0,0.35,0.45,0.45,10,C_TIN,M_TIN);
+  }
+  return;
+ }
+
+ // --- 4O. JST-XH Shrouded Header (Ivory Nylon Hollow Walls + Front Keying Slot + Gold Vertical Pins) ---
+ if(cls==='jst_xh'){
+  const H=Math.max(5.8,ht), wall=0.72, pinHalf=0.32, cIv=tint([0.94,0.92,0.85]), cIvS=tint([0.84,0.81,0.74]);
+  let maxU=bw*0.35, maxV=0;
+  for(const pin of pins){maxU=Math.max(maxU,Math.abs(mm(pin.raw[0])));maxV=Math.max(maxV,Math.abs(mm(pin.raw[1])))}
+  const outX=Math.max(bw/2,maxU+pinHalf+0.55+wall), outY=Math.max(bh/2,maxV+pinHalf+0.55+wall);
+  const zBase=1.35, zSill=2.25, slotHalf=Math.min(Math.max(1.2,(outX-wall)*0.38),2.35);
+  mesh.prism(xf,-outX,-outY,outX,outY,0.05,zBase,cIv,M_PLASTIC,0.04,cIv,cIvS);
+  mesh.prism(xf,-outX,-outY,-outX+wall,outY,zBase,H,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  mesh.prism(xf,outX-wall,-outY,outX,outY,zBase,H,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  mesh.prism(xf,-outX,outY-wall,outX,outY,zBase,H,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  mesh.prism(xf,-outX,-outY,outX,-outY+wall,zBase,zSill,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  if(-slotHalf>-outX+wall*0.5)mesh.prism(xf,-outX,-outY,-slotHalf,-outY+wall,zSill,H,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  if(outX-wall*0.5>slotHalf)mesh.prism(xf,slotHalf,-outY,outX,-outY+wall,zSill,H,cIv,M_PLASTIC,0.03,cIv,cIvS);
+  for(const sx of [-1,1]){const rx=sx*outX*0.55;mesh.prism(xf,rx-0.35,outY,rx+0.35,outY+0.32,zBase,H-0.35,cIv,M_PLASTIC,0.02)}
+  for(const pin of pins){
+   const u=mm(pin.raw[0]),v=mm(pin.raw[1]);
+   mesh.prism(xfp,u-pinHalf,v-pinHalf,u+pinHalf,v+pinHalf,0.25,H-0.90,C_GOLD,M_GOLD,0.04);
+  }
+  return;
+ }"""
+
+
+def _upgrade_viewer_html(html: str) -> str:
+    """Inject upgraded industrial connector 3D procedural models into pcb_live HTML."""
+    if _CLASSIFY_OLD in html:
+        html = html.replace(_CLASSIFY_OLD, _CLASSIFY_NEW, 1)
+    if _MICROSD_OLD in html:
+        html = html.replace(_MICROSD_OLD, _MICROSD_NEW, 1)
+    if _TACT_OLD in html:
+        html = html.replace(_TACT_OLD, _TACT_NEW, 1)
+    return html
+
 
 class Frames:
     def __init__(self, path):
@@ -73,7 +204,7 @@ def serve(directory, port):
                 return self.send_error(403)
             target = urlsplit(self.path)
             if target.path == "/":
-                body = PAGE.read_bytes()
+                body = _upgrade_viewer_html(PAGE.read_text(encoding="utf-8")).encode("utf-8")
                 mime = "text/html; charset=utf-8"
             elif target.path == "/frames":
                 try:
@@ -295,7 +426,7 @@ def export(target, directory, design=None, theme="black"):
     literal = json.dumps(data, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
     )
-    html = PAGE.read_text(encoding="utf-8").replace(
+    html = _upgrade_viewer_html(PAGE.read_text(encoding="utf-8")).replace(
         'type="application/json">[]', 'type="application/json">' + literal, 1
     )
     if theme in ("green", "blue", "red"):

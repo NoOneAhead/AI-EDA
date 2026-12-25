@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "B3B-XH-A",
+  "manufacturer": "JST",
+  "revision": "1.0.0",
+  "package": "JST_XH_3P",
+  "geometry": "header(1,3,2.5mm,1.7mm,0.9mm,9.9mm,5.8mm)",
+  "body_um": [
+    9900,
+    5800
+  ],
+  "height_um": 7000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "P3",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+    "package_source": "IPC-2222-Level-B JST XH 3-pin shrouded header (2.5mm pitch, 0.9mm drill)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "pitch_mm": 2.5
+  }
+}

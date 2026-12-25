@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PTS645SM43SMTR92LFS",
+  "manufacturer": "C&K",
+  "revision": "1.0.0",
+  "package": "TACT_6X6_SMD",
+  "geometry": "lands(-3700 2250 1800 1200, 3700 2250 1800 1200, -3700 -2250 1800 1200, 3700 -2250 1800 1200)",
+  "body_um": [
+    9200,
+    6200
+  ],
+  "height_um": 4300,
+  "pins": [
+    {
+      "number": 1,
+      "name": "SW1A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "SW1B",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "SW2A",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "SW2B",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ckswitches.com/media/1471/pts645.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ckswitches.com/media/1471/pts645.pdf",
+    "package_source": "C&K PTS645SM 6x6mm SMT gull-wing tactile switch recommended land pattern",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "tact_switch",
+    "actuation_gf": 160
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "BAT54S",
+  "manufacturer": "Nexperia",
+  "revision": "1.0.0",
+  "package": "SOT23_3",
+  "geometry": "sot(3,1.9mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "A1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "K2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "COM",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf",
+    "package_source": "IPC-7351B-Density-B SOT-23-3 dual series Schottky (Nexperia BAT54S)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "dual_series_schottky",
+    "vrrm_v": 30,
+    "if_ma": 200
+  }
+}

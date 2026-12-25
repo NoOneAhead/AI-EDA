@@ -1,0 +1,318 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "STM32F103C8T6TR",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "LQFP48",
+  "geometry": "lqfp(48,0.5mm,8.4mm,1.422mm,0.22mm)",
+  "body_um": [
+    9822,
+    9822
+  ],
+  "height_um": 1600,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VBAT",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "PC13",
+      "role": "io"
+    },
+    {
+      "number": 3,
+      "name": "PC14_OSC32_IN",
+      "role": "io"
+    },
+    {
+      "number": 4,
+      "name": "PC15_OSC32_OUT",
+      "role": "io"
+    },
+    {
+      "number": 5,
+      "name": "PD0_OSC_IN",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "PD1_OSC_OUT",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "NRST",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VSSA",
+      "role": "ground_in"
+    },
+    {
+      "number": 9,
+      "name": "VDDA",
+      "role": "power_in"
+    },
+    {
+      "number": 10,
+      "name": "PA0",
+      "role": "io"
+    },
+    {
+      "number": 11,
+      "name": "PA1",
+      "role": "io"
+    },
+    {
+      "number": 12,
+      "name": "PA2",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "PA3",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "PA4",
+      "role": "io"
+    },
+    {
+      "number": 15,
+      "name": "PA5",
+      "role": "io"
+    },
+    {
+      "number": 16,
+      "name": "PA6",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "PA7",
+      "role": "io"
+    },
+    {
+      "number": 18,
+      "name": "PB0",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "PB1",
+      "role": "io"
+    },
+    {
+      "number": 20,
+      "name": "PB2_BOOT1",
+      "role": "io"
+    },
+    {
+      "number": 21,
+      "name": "PB10",
+      "role": "io"
+    },
+    {
+      "number": 22,
+      "name": "PB11",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "VSS1",
+      "role": "ground_in"
+    },
+    {
+      "number": 24,
+      "name": "VDD1",
+      "role": "power_in"
+    },
+    {
+      "number": 25,
+      "name": "PB12",
+      "role": "io"
+    },
+    {
+      "number": 26,
+      "name": "PB13",
+      "role": "io"
+    },
+    {
+      "number": 27,
+      "name": "PB14",
+      "role": "io"
+    },
+    {
+      "number": 28,
+      "name": "PB15",
+      "role": "io"
+    },
+    {
+      "number": 29,
+      "name": "PA8",
+      "role": "io"
+    },
+    {
+      "number": 30,
+      "name": "PA9",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "PA10",
+      "role": "io"
+    },
+    {
+      "number": 32,
+      "name": "PA11",
+      "role": "io"
+    },
+    {
+      "number": 33,
+      "name": "PA12",
+      "role": "io"
+    },
+    {
+      "number": 34,
+      "name": "PA13_SWDIO",
+      "role": "io"
+    },
+    {
+      "number": 35,
+      "name": "VSS2",
+      "role": "ground_in"
+    },
+    {
+      "number": 36,
+      "name": "VDD2",
+      "role": "power_in"
+    },
+    {
+      "number": 37,
+      "name": "PA14_SWCLK",
+      "role": "io"
+    },
+    {
+      "number": 38,
+      "name": "PA15",
+      "role": "io"
+    },
+    {
+      "number": 39,
+      "name": "PB3",
+      "role": "io"
+    },
+    {
+      "number": 40,
+      "name": "PB4",
+      "role": "io"
+    },
+    {
+      "number": 41,
+      "name": "PB5",
+      "role": "io"
+    },
+    {
+      "number": 42,
+      "name": "PB6",
+      "role": "io"
+    },
+    {
+      "number": 43,
+      "name": "PB7",
+      "role": "io"
+    },
+    {
+      "number": 44,
+      "name": "BOOT0",
+      "role": "input"
+    },
+    {
+      "number": 45,
+      "name": "PB8",
+      "role": "io"
+    },
+    {
+      "number": 46,
+      "name": "PB9",
+      "role": "io"
+    },
+    {
+      "number": 47,
+      "name": "VSS3",
+      "role": "ground_in"
+    },
+    {
+      "number": 48,
+      "name": "VDD3",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD1",
+        "return": "VSS1",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDD2",
+        "return": "VSS2",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDD3",
+        "return": "VSS3",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      },
+      {
+        "pin": "VBAT",
+        "return": "VSS3",
+        "value": "100nF",
+        "center_um": 10000,
+        "trace_um": 20000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf DS5319 Rev 20 Table 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    "package_source": "IPC-7351B-Density-B LQFP48 7x7mm 0.5mm pitch (ST DS5319 Fig 8 & Table 5)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 48,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2000,
+    3600
+  ],
+  "parameters": {
+    "core": "Cortex-M3",
+    "freq_mhz": 72,
+    "flash_kib": 64,
+    "can": 1,
+    "usb_fs": 1
+  }
+}

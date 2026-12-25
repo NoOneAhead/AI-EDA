@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "MAX3232ESE",
+  "manufacturer": "Analog Devices",
+  "revision": "1.0.0",
+  "package": "SOIC16",
+  "geometry": "soic(16,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    10048
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "C1_P",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "V_P",
+      "role": "cap_out"
+    },
+    {
+      "number": 3,
+      "name": "C1_N",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "C2_P",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "C2_N",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "V_N",
+      "role": "cap_out"
+    },
+    {
+      "number": 7,
+      "name": "T2OUT",
+      "role": "output"
+    },
+    {
+      "number": 8,
+      "name": "R2IN",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "R2OUT",
+      "role": "output"
+    },
+    {
+      "number": 10,
+      "name": "T2IN",
+      "role": "input"
+    },
+    {
+      "number": 11,
+      "name": "T1IN",
+      "role": "input"
+    },
+    {
+      "number": 12,
+      "name": "R1OUT",
+      "role": "output"
+    },
+    {
+      "number": 13,
+      "name": "R1IN",
+      "role": "input"
+    },
+    {
+      "number": 14,
+      "name": "T1OUT",
+      "role": "output"
+    },
+    {
+      "number": 15,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 16,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3222-MAX3241.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3222-MAX3241.pdf",
+    "package_source": "IPC-7351B-Density-B SOIC-16 Narrow 150mil (MAX3232ESE)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 16,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    5500
+  ],
+  "parameters": {
+    "interface": "RS232",
+    "channels": 2,
+    "rate_kbps": 250
+  }
+}

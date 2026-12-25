@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ADUM1201ARZ",
+  "manufacturer": "Analog Devices",
+  "revision": "1.0.0",
+  "package": "SOIC8",
+  "geometry": "soic(8,1.27mm,5.2mm,1.622mm,0.558mm)",
+  "body_um": [
+    6822,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VDD1",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "VOA",
+      "role": "output"
+    },
+    {
+      "number": 3,
+      "name": "VIB",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "VOB",
+      "role": "output"
+    },
+    {
+      "number": 7,
+      "name": "VIA",
+      "role": "input"
+    },
+    {
+      "number": 8,
+      "name": "VDD2",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD1",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      },
+      {
+        "pin": "VDD2",
+        "return": "GND2",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf",
+    "package_source": "IPC-7351B-Density-B ADI R-8 SOIC-8 Narrow",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    2700,
+    5500
+  ],
+  "parameters": {
+    "channels": 2,
+    "direction": "1_1",
+    "isolation_vrms": 2500
+  }
+}

@@ -103,11 +103,15 @@ pub(super) fn part(item: &Value, globals: &mut Set<String>) -> V {
             let i = pad(key)?;
             let k = (i + 1).to_string();
             let declared = Role::parse(role.as_str().ok_or("E_MODULE connector role")?)?;
-            if d.raw["parameters"]["type"] != "connector"
-                || d.pins[i].1 != Role::Passive
+            let ptype = d.raw["parameters"]["type"].as_str();
+            let connector_ok = ptype == Some("connector")
+                && matches!(declared, Role::Ground | Role::Source(_) | Role::Output);
+            let power_stage_ok = matches!(ptype, Some("inductor" | "resistor" | "diode" | "schottky"))
+                && matches!(declared, Role::Source(_));
+            if d.pins[i].1 != Role::Passive
                 || pins[i] == Some("-")
                 || leaf["roles"].get(&k).is_some()
-                || !matches!(declared, Role::Ground | Role::Source(_) | Role::Output)
+                || !(connector_ok || power_stage_ok)
             {
                 return Err(format!(
                     "E_MODULE {id}.{key} expected one connected external source, ground or output"

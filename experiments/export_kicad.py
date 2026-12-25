@@ -426,45 +426,267 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
     return "\n".join(out) + "\n"
 
 
+_SCH_GRID = 2.54  # Standard KiCad 100 mil schematic grid (mm)
+
+_SCH_BLOCKS: list[tuple[str, str, tuple[int, int, int]]] = [
+    ("power", "POWER", (180, 45, 35)),
+    ("mcu", "MCU & CORE", (35, 85, 165)),
+    ("usb_comms", "USB & COMMS", (15, 125, 115)),
+    ("analog", "ANALOG & SENSORS", (135, 65, 160)),
+    ("connectors", "CONNECTORS & DEBUG", (175, 105, 20)),
+    ("passives", "PASSIVES & DECOUPLING", (75, 95, 115)),
+]
+
+
+def _snap_sch(v: float) -> float:
+    return round(round(v / _SCH_GRID) * _SCH_GRID, 4)
+
+
+def _snap_up_sch(v: float) -> float:
+    return round(math.ceil(v / _SCH_GRID - 1e-9) * _SCH_GRID, 4)
+
+
+def _sch_net_kind(net_name: str) -> str:
+    """Classify a net as 'gnd', 'power', or 'signal' for schematic label styling."""
+    u = net_name.strip().upper()
+    if not u or u == "-":
+        return "nc"
+    if u in {"GND", "AGND", "DGND", "PGND", "SGND", "EARTH", "CHASSIS", "0V", "COM"} or u.startswith(
+        ("GND_", "AGND", "DGND", "PGND", "VSS")
+    ):
+        return "gnd"
+    if u in {"V3V3", "V5V", "VBUS", "VIN", "VCC", "VDD", "VBAT", "VREF", "PWR"} or u.startswith(
+        (
+            "V3V",
+            "V5V",
+            "V12",
+            "V24",
+            "V1V",
+            "V2V",
+            "VBUS",
+            "VIN",
+            "VCC",
+            "VDD",
+            "VBAT",
+            "VREF",
+            "AVDD",
+            "DVDD",
+            "PVDD",
+            "+3V",
+            "+5V",
+            "+12V",
+            "+24V",
+            "3V3",
+            "5V",
+            "PWR_",
+        )
+    ):
+        return "power"
+    return "signal"
+
+
+def _classify_schematic_blocks(parts: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Assign board parts into clean functional schematic blocks using general electrical/refdes rules."""
+    mcu_ids: set[str] = set()
+    power_ic_ids: set[str] = set()
+    flash_ic_ids: set[str] = set()
+    comms_ic_ids: set[str] = set()
+
+    for p in parts:
+        ref = str(p["id"]).upper()
+        mpn = str(p["mpn"]).upper()
+        sites = (p.get("package") or {}).get("sites") or []
+        pin_names = {str(s[1]).upper() for s in sites}
+        n_pins = len(sites)
+        if ref.startswith("U"):
+            if n_pins >= 16 or any(
+                k in ref or k in mpn
+                for k in ("MCU", "STM32", "ESP32", "RP2040", "NRF5", "ATMEGA", "SAMD", "GD32", "LPC", "FPGA", "CPU")
+            ):
+                mcu_ids.add(ref)
+            elif any(
+                k in ref or k in mpn
+                for k in ("LDO", "BUCK", "BOOST", "REG", "PMIC", "DCDC", "TPS5", "TPS6", "AP21", "LM11", "AMS11", "MP15", "LM25")
+            ) or ({"VIN", "VOUT"} <= pin_names) or ({"SW", "FB"} <= pin_names) or ({"VIN", "SW"} <= pin_names):
+                power_ic_ids.add(ref)
+            elif any(k in ref or k in mpn for k in ("FLASH", "EEPROM", "FRAM", "SRAM", "W25Q", "AT24", "GD25", "MX25")):
+                flash_ic_ids.add(ref)
+            elif any(
+                k in ref or k in mpn
+                for k in ("USB", "CAN", "485", "232", "ETH", "PHY", "RF", "LORA", "BLE", "WIFI", "UART", "SN65", "THVD", "TJA10", "MAX485", "CP210", "CH340", "FT232", "USBLC")
+            ):
+                comms_ic_ids.add(ref)
+
+    grouped: dict[str, list[dict[str, Any]]] = {key: [] for key, _, _ in _SCH_BLOCKS}
+
+    for p in parts:
+        ref = str(p["id"]).upper()
+        mpn = str(p["mpn"]).upper()
+        pkg = p.get("package") or {}
+        kind = str(pkg.get("kind") or "").upper()
+        sites = pkg.get("sites") or []
+        n_pins = len(sites)
+        bind = p.get("bind") or {}
+        nets_u = {str(v).upper() for v in bind.values() if v and str(v) != "-"}
+        sig_nets_u = {n for n in nets_u if _sch_net_kind(n) == "signal"}
+        bypass = str(p.get("bypass") or "").upper()
+        bypass_target = bypass.split(".", 1)[0] if bypass else ""
+
+        def _has_any(haystack: str, tokens: tuple[str, ...]) -> bool:
+            return any(t in haystack for t in tokens)
+
+        def _nets_have(tokens: tuple[str, ...]) -> bool:
+            return any(any(t in n for t in tokens) for n in sig_nets_u)
+
+        # 1. Connectors, debug headers, switches, test points, status LEDs
+        is_connector = (
+            ref.startswith(("J", "CN", "CON", "TP", "SW", "BTN"))
+            or _has_any(kind, ("HEADER", "HDR", "TSW", "JST", "PHOENIX", "USBC", "USB_C", "RJ45", "CONN", "TERM", "SMA", "BNC"))
+            or _has_any(ref, ("SWD", "JTAG", "DEBUG", "DBG"))
+        )
+        is_pwr_led = _has_any(ref, ("LED_PWR", "D_PWR", "PWR_LED")) or ("LED_PWR" in " ".join(sig_nets_u))
+        is_status_led = (
+            (ref.startswith(("D_", "LED")) or "LED" in kind or "LED" in ref)
+            and not is_pwr_led
+            and not _has_any(ref, ("ESD", "TVS", "CAN", "485", "USB"))
+        )
+
+        if is_pwr_led:
+            block = "power"
+        elif is_connector or is_status_led:
+            block = "connectors"
+        # 2. Main MCU, oscillators, reset network, and local memory
+        elif (
+            ref in mcu_ids
+            or ref in flash_ic_ids
+            or (bypass_target and bypass_target in flash_ic_ids)
+            or ref.startswith(("Y", "X_"))
+            or _has_any(kind, ("XTAL", "OSC"))
+            or _has_any(ref, ("HSE", "LSE", "XTAL", "OSC", "NRST", "RESET", "FLASH", "EEPROM"))
+            or _nets_have(("HSE", "LSE", "XTAL", "NRST", "RESET", "FLASH_"))
+        ):
+            block = "mcu"
+        # 3. Dedicated analog front-end & sensors (check before net-based power heuristics so current-sense on SW_NODE stays Analog)
+        elif (
+            _has_any(ref, ("AIN", "ADC", "DAC", "AMP", "OPAMP", "SENS", "SENSE", "TEMP", "NTC", "THERM", "IMU", "HALL", "SHUNT", "ISENSE", "FILT"))
+            or _has_any(mpn, ("INA", "ADS1", "OPA", "LM358", "MCP6", "BME", "BMP", "MPU", "SHT", "TMP"))
+            or _nets_have(("AIN", "ADC", "DAC", "SENS", "TEMP", "ISENSE", "VREF_BUF", "AGND"))
+        ):
+            block = "analog"
+        # 4. Power regulators, power switches/gate drivers, and dedicated power-stage passives
+        elif (
+            ref in power_ic_ids
+            or (bypass_target and bypass_target in power_ic_ids)
+            or ref.startswith("Q")
+            or _has_any(ref, ("LDO", "BUCK", "BOOST", "REG", "PMIC", "DCDC", "PWR", "VBUS", "VIN", "DRV", "BOOT", "CBUS", "CVDD", "RGH", "RGL", "RPDH", "RPDL"))
+            or _has_any(mpn, ("UCC27", "LM510", "IR21", "DRV8", "BSC0", "BSC1"))
+            or _nets_have(("GATE_H", "GATE_L", "HO_DRV", "LO_DRV", "SW_NODE", "BOOT_", "BUS48", "VMOT", "VDRV"))
+            or (ref.startswith("L") and _nets_have(("SW", "LX", "VOUT", "BUCK", "BOOST")))
+        ):
+            block = "power"
+        # 5. USB & Industrial/Field Comms (transceivers, ESD, CC, termination)
+        elif (
+            ref in comms_ic_ids
+            or (bypass_target and bypass_target in comms_ic_ids)
+            or _has_any(ref, ("USB", "CAN", "485", "232", "ETH", "PHY", "ESD", "TVS", "TERM", "CC1", "CC2", "UART", "RF", "ANT"))
+            or _has_any(mpn, ("USBLC", "ESD", "SN65", "THVD", "TJA10", "MAX485", "MAX3232", "CP210", "CH340"))
+            or _nets_have(("USB", "CAN_", "CANH", "CANL", "RS485", "RS232", "ETH_", "RMII", "USBC_CC"))
+        ):
+            block = "usb_comms"
+        # 6. Decoupling banks and remaining passives
+        else:
+            block = "passives"
+
+        grouped[block].append(p)
+
+    # Keep deterministic, readable ordering inside each block: hero ICs (>=16 pins) first by descending pin count, then medium ICs, then alpha by refdes
+    for key in grouped:
+        grouped[key].sort(
+            key=lambda p: (
+                0
+                if len((p.get("package") or {}).get("sites") or []) >= 16
+                else (1 if len((p.get("package") or {}).get("sites") or []) >= 6 else (2 if len((p.get("package") or {}).get("sites") or []) >= 3 else 3)),
+                -len((p.get("package") or {}).get("sites") or []),
+                str(p["id"]),
+            )
+        )
+    return grouped
+
+
+def _select_sch_paper(total_w: float, total_h: float) -> str:
+    """Pick the smallest standard KiCad sheet paper that comfortably fits the layout + title block."""
+    # Leave room for sheet border (20 mm) and KiCad's bottom-right title block (~110 x 40 mm)
+    need_w = total_w + 20.0
+    need_h = total_h + 45.0
+    for paper, pw, ph in (
+        ("A3", 420.0, 297.0),
+        ("A2", 594.0, 420.0),
+        ("A1", 841.0, 594.0),
+        ("A0", 1189.0, 841.0),
+    ):
+        if need_w <= pw - 15.0 and need_h <= ph - 15.0:
+            return f'"{paper}"'
+    return f'"User" {_f(math.ceil(need_w / 10.0) * 10.0)} {_f(math.ceil(need_h / 10.0) * 10.0)}'
+
+
 def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board") -> tuple[str, str]:
-    """Emit an editable KiCad 8 `.kicad_sch` schematic and matching `.net` netlist."""
+    """Emit a human-readable modular KiCad 8/9 `.kicad_sch` schematic and matching `.net` netlist.
+
+    Components are organized into labeled functional sheet blocks (Power, MCU & Core, USB & Comms,
+    Analog & Sensors, Connectors & Debug, Passives & Decoupling) on a strict 2.54 mm grid with
+    color-coded power/ground/signal global labels aligned to stub wires and zero overlapping geometry.
+    """
     board = design["board"]
     parts = sorted(board.get("parts") or [], key=lambda p: str(p["id"]))
+    sch_uid = _uid(f"sch.{name}")
 
-    # Build unique lib_symbols per MPN
+    # Build unique lib_symbols per MPN with exact 2.54 mm grid pins & non-overlapping internal pin names
     unique_mpns: dict[str, dict[str, Any]] = {}
     for p in parts:
         unique_mpns.setdefault(str(p["mpn"]), p)
 
-    sch: list[str] = [
-        "(kicad_sch",
-        "  (version 20231120)",
-        '  (generator "aieda")',
-        '  (generator_version "0.74.0")',
-        f'  (uuid "{_uid(f"sch.{name}")}")',
-        '  (paper "A3")',
-        "  (title_block",
-        f"    (title {_q(name)})",
-        "  )",
-        "  (lib_symbols",
-    ]
-    sym_pin_offsets: dict[str, list[tuple[str, str, float, float, int]]] = {}
+    sym_lib_lines: list[str] = []
+    # mpn -> (half_w, half_h, [(pnum, pfunc, px_lib, py_lib, angle), ...])
+    sym_geom: dict[str, tuple[float, float, list[tuple[str, str, float, float, int]]]] = {}
+
     for mpn, p in unique_mpns.items():
         pkg = p.get("package") or {}
         sites = pkg.get("sites") or []
         n_left = (len(sites) + 1) // 2
         n_right = len(sites) - n_left
-        box_h = max(5.08, (max(n_left, n_right) + 1) * 2.54)
-        box_w = 12.70 if len(sites) > 4 else 7.62
+        n_max = max(n_left, n_right, 1)
+
+        left_sites = sites[:n_left]
+        right_sites = sites[n_left:]
+        max_l_name = max((len(str(s[1])) for s in left_sites), default=1)
+        max_r_name = max((len(str(s[1])) for s in right_sites), default=1)
+
+        if len(sites) <= 2:
+            half_w = 5.08
+        else:
+            needed_w = (max_l_name + max_r_name) * 0.95 + 5.08
+            half_w = min(20.32, max(7.62, _snap_up_sch(needed_w / 2.0)))
+
+        if n_max == 1:
+            y_slots = [0.0]
+            half_h = 2.54
+        elif n_max == 2:
+            y_slots = [2.54, -2.54]
+            half_h = 5.08
+        else:
+            top_idx = n_max // 2
+            y_slots = [round((top_idx - k) * _SCH_GRID, 4) for k in range(n_max)]
+            half_h = round(max(abs(y) for y in y_slots) + _SCH_GRID, 4)
+
         sym_id = f"AIEDA:{mpn}"
-        sch.extend(
+        sym_lib_lines.extend(
             [
-                f'    (symbol {_q(sym_id)} (in_bom yes) (on_board yes)',
-                f'      (property "Reference" "U" (at 0 {_f(-box_h / 2 - 2.54)} 0) (effects (font (size 1.27 1.27))))',
-                f'      (property "Value" {_q(mpn)} (at 0 {_f(box_h / 2 + 2.54)} 0) (effects (font (size 1.27 1.27))))',
+                f'    (symbol {_q(sym_id)} (pin_names (offset 1.016)) (in_bom yes) (on_board yes)',
+                f'      (property "Reference" "U" (at 0 {_f(half_h + _SCH_GRID)} 0) (effects (font (size 1.27 1.27))))',
+                f'      (property "Value" {_q(mpn)} (at 0 {_f(-half_h - _SCH_GRID)} 0) (effects (font (size 1.27 1.27))))',
                 f'      (property "Footprint" {_q(f"AIEDA:{pkg.get("kind", "PART")}")} (at 0 0 0) (effects (font (size 1.27 1.27)) hide))',
                 f'      (symbol {_q(f"{mpn}_0_1")}',
-                f'        (rectangle (start {_f(-box_w / 2)} {_f(-box_h / 2)}) (end {_f(box_w / 2)} {_f(box_h / 2)}) (stroke (width 0.254) (type default)) (fill (type background)))',
+                f'        (rectangle (start {_f(-half_w)} {_f(half_h)}) (end {_f(half_w)} {_f(-half_h)}) (stroke (width 0.254) (type default)) (fill (type background)))',
                 "      )",
                 f'      (symbol {_q(f"{mpn}_1_1")}',
             ]
@@ -473,80 +695,298 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
         for idx, site in enumerate(sites):
             pnum, pfunc = str(site[0]), str(site[1])
             if idx < n_left:
-                px = -box_w / 2 - 2.54
-                py = -box_h / 2 + (idx + 1) * 2.54
+                px_lib = round(-half_w - _SCH_GRID, 4)
+                py_lib = y_slots[idx]
                 angle = 0
             else:
                 ridx = idx - n_left
-                px = box_w / 2 + 2.54
-                py = -box_h / 2 + (ridx + 1) * 2.54
+                px_lib = round(half_w + _SCH_GRID, 4)
+                py_lib = y_slots[ridx]
                 angle = 180
-            offsets.append((pnum, pfunc, px, py, angle))
-            sch.append(
-                f'        (pin passive line (at {_f(px)} {_f(py)} {angle}) (length 2.54) '
-                f'(name {_q(pfunc)} (effects (font (size 1.0 1.0)))) '
-                f'(number {_q(pnum)} (effects (font (size 1.0 1.0)))))'
+            offsets.append((pnum, pfunc, px_lib, py_lib, angle))
+            sym_lib_lines.append(
+                f'        (pin passive line (at {_f(px_lib)} {_f(py_lib)} {angle}) (length 2.54) '
+                f'(name {_q(pfunc)} (effects (font (size 1.016 1.016)))) '
+                f'(number {_q(pnum)} (effects (font (size 1.016 1.016)))))'
             )
-        sym_pin_offsets[mpn] = offsets
-        sch.extend(["      )", "    )"])
-    sch.append("  )")
+        sym_geom[mpn] = (half_w, half_h, offsets)
+        sym_lib_lines.extend(["      )", "    )"])
 
-    # Place symbols in a tidy grid + attach named global labels on every connected pin
-    cols = 4
-    col_pitch = 88.90
-    row_y = 30.48
-    max_row_h = 0.0
-    net_nodes: dict[str, list[tuple[str, str, str]]] = {}
-
-    for idx, p in enumerate(parts):
+    # Compute exact non-overlapping cell reaches (symbol + pins + stub wires + global labels + ref/val text)
+    stub_len = 5.08  # 2 grid units
+    cell_metrics: dict[str, tuple[float, float, float, float]] = {}
+    for p in parts:
         ref = str(p["id"])
         mpn = str(p["mpn"])
         pkg = p.get("package") or {}
         val = str((pkg.get("parameters") or {}).get("value") or mpn)
         bind = p.get("bind") or {}
-        offsets = sym_pin_offsets[mpn]
-        sym_h = max(25.4, ((len(offsets) + 1) // 2 + 4) * 2.54)
-        col = idx % cols
-        if col == 0 and idx > 0:
-            row_y += max_row_h + 15.24
-            max_row_h = 0.0
-        max_row_h = max(max_row_h, sym_h)
-        sx = 38.10 + col * col_pitch
-        sy = row_y + sym_h / 2.0
+        half_w, half_h, offsets = sym_geom[mpn]
+        max_l_net = 0
+        max_r_net = 0
+        for pnum, pfunc, _, _, angle in offsets:
+            nname = str(bind.get(pnum) or bind.get(pfunc) or "")
+            if nname and nname != "-":
+                if angle == 0:
+                    max_l_net = max(max_l_net, len(nname))
+                else:
+                    max_r_net = max(max_r_net, len(nname))
+        left_lbl = (max_l_net * 1.12 + 4.5) if max_l_net > 0 else 2.54
+        right_lbl = (max_r_net * 1.12 + 4.5) if max_r_net > 0 else 2.54
+        title_half = _snap_up_sch(max(len(ref), len(val)) * 0.72 + 2.54)
+        left_reach = max(_snap_up_sch(half_w + _SCH_GRID + stub_len + left_lbl), title_half)
+        right_reach = max(_snap_up_sch(half_w + _SCH_GRID + stub_len + right_lbl), title_half)
+        top_reach = _snap_up_sch(half_h + 5.08)
+        bot_reach = _snap_up_sch(half_h + 5.08)
+        cell_metrics[ref] = (left_reach, right_reach, top_reach, bot_reach)
 
+    # Layout each non-empty functional block into local coordinates (relative to block top-left)
+    grouped = _classify_schematic_blocks(parts)
+    pad_x = 7.62
+    header_h = 10.16
+    pad_bot = 7.62
+    col_gap = 7.62
+    row_gap = 7.62
+
+    block_layouts: list[dict[str, Any]] = []
+    for bkey, btitle, brgb in _SCH_BLOCKS:
+        bparts = grouped[bkey]
+        if not bparts:
+            continue
+
+        local_pos: list[tuple[dict[str, Any], float, float]] = []
+        first_pins = len((bparts[0].get("package") or {}).get("sites") or [])
+        if first_pins >= 24 and len(bparts) > 1:
+            # Hero IC on left column, companion parts packed in tidy 2-col grid to its right
+            hero = bparts[0]
+            hl, hr, ht, hb = cell_metrics[str(hero["id"])]
+            hx = _snap_sch(pad_x + hl)
+            hy = _snap_sch(header_h + ht)
+            local_pos.append((hero, hx, hy))
+            hero_right = hx + hr
+            hero_bottom = hy + hb
+
+            rest = bparts[1:]
+            sub_cols = 1 if len(rest) <= 3 else 2
+            sub_rows = [rest[i : i + sub_cols] for i in range(0, len(rest), sub_cols)]
+            col_l = [0.0] * sub_cols
+            col_r = [0.0] * sub_cols
+            for row in sub_rows:
+                for ci, rp in enumerate(row):
+                    rl, rr, _, _ = cell_metrics[str(rp["id"])]
+                    col_l[ci] = max(col_l[ci], rl)
+                    col_r[ci] = max(col_r[ci], rr)
+            col_cx: list[float] = []
+            cur_x = _snap_up_sch(hero_right + col_gap)
+            for ci in range(sub_cols):
+                cx = _snap_sch(cur_x + col_l[ci])
+                col_cx.append(cx)
+                cur_x = _snap_up_sch(cx + col_r[ci] + col_gap)
+            cur_y = header_h
+            for row in sub_rows:
+                rt_max = max(cell_metrics[str(rp["id"])][2] for rp in row)
+                rb_max = max(cell_metrics[str(rp["id"])][3] for rp in row)
+                cy = _snap_sch(cur_y + rt_max)
+                for ci, rp in enumerate(row):
+                    local_pos.append((rp, col_cx[ci], cy))
+                cur_y = _snap_up_sch(cy + rb_max + row_gap)
+            max_x = max(hero_right, cur_x - col_gap)
+            max_y = max(hero_bottom, cur_y - row_gap)
+        else:
+            # Tidy balanced grid inside block
+            n_bp = len(bparts)
+            cols = 1 if n_bp == 1 else (2 if n_bp <= 6 else 3)
+            rows = [bparts[i : i + cols] for i in range(0, n_bp, cols)]
+            col_l = [0.0] * cols
+            col_r = [0.0] * cols
+            for row in rows:
+                for ci, rp in enumerate(row):
+                    rl, rr, _, _ = cell_metrics[str(rp["id"])]
+                    col_l[ci] = max(col_l[ci], rl)
+                    col_r[ci] = max(col_r[ci], rr)
+            col_cx = []
+            cur_x = pad_x
+            for ci in range(cols):
+                cx = _snap_sch(cur_x + col_l[ci])
+                col_cx.append(cx)
+                cur_x = _snap_up_sch(cx + col_r[ci] + col_gap)
+            cur_y = header_h
+            for row in rows:
+                rt_max = max(cell_metrics[str(rp["id"])][2] for rp in row)
+                rb_max = max(cell_metrics[str(rp["id"])][3] for rp in row)
+                cy = _snap_sch(cur_y + rt_max)
+                for ci, rp in enumerate(row):
+                    local_pos.append((rp, col_cx[ci], cy))
+                cur_y = _snap_up_sch(cy + rb_max + row_gap)
+            max_x = cur_x - col_gap
+            max_y = cur_y - row_gap
+
+        # Ensure header text fits cleanly inside block width
+        min_title_w = _snap_up_sch(len(f"{btitle} ({len(bparts)})") * 2.2 + 2 * pad_x)
+        bw = max(_snap_up_sch(max_x + pad_x), min_title_w)
+        bh = _snap_up_sch(max_y + pad_bot)
+        block_layouts.append(
+            {
+                "key": bkey,
+                "title": btitle,
+                "rgb": brgb,
+                "w": bw,
+                "h": bh,
+                "parts": local_pos,
+            }
+        )
+
+    # Arrange functional blocks cleanly in 2 rows (max 3 per row) with generous gutters
+    margin_x = 20.32
+    margin_y = 20.32
+    block_gap_x = 12.70
+    block_gap_y = 12.70
+    blocks_per_row = 3 if len(block_layouts) >= 4 else max(1, len(block_layouts))
+    block_rows = [block_layouts[i : i + blocks_per_row] for i in range(0, len(block_layouts), blocks_per_row)]
+
+    placed_blocks: list[dict[str, Any]] = []
+    cur_by = margin_y
+    sheet_max_x = margin_x
+    for brow in block_rows:
+        row_h = max(b["h"] for b in brow)
+        cur_bx = margin_x
+        for b in brow:
+            bx = _snap_sch(cur_bx)
+            by = _snap_sch(cur_by)
+            placed_blocks.append({**b, "x": bx, "y": by, "draw_h": row_h})
+            cur_bx = _snap_up_sch(bx + b["w"] + block_gap_x)
+            sheet_max_x = max(sheet_max_x, bx + b["w"])
+        cur_by = _snap_up_sch(cur_by + row_h + block_gap_y)
+    sheet_max_y = max(margin_y, cur_by - block_gap_y)
+
+    paper_decl = _select_sch_paper(sheet_max_x + margin_x, sheet_max_y + margin_y)
+
+    sch: list[str] = [
+        "(kicad_sch",
+        "  (version 20231120)",
+        '  (generator "aieda")',
+        '  (generator_version "0.74.0")',
+        f'  (uuid "{sch_uid}")',
+        f"  (paper {paper_decl})",
+        "  (title_block",
+        f"    (title {_q(name)})",
+        '    (comment 1 "Modular functional-block schematic exported from AI-EDA")',
+        "  )",
+        "  (lib_symbols",
+    ]
+    sch.extend(sym_lib_lines)
+    sch.append("  )")
+
+    # Emit labeled functional block boxes
+    for b in placed_blocks:
+        r, g, bl = b["rgb"]
+        x0, y0 = b["x"], b["y"]
+        x1, y1 = round(x0 + b["w"], 4), round(y0 + b["draw_h"], 4)
+        label_txt = f"{b['title']} ({len(b['parts'])})"
         sch.extend(
             [
-                f'  (symbol (lib_id {_q(f"AIEDA:{mpn}")}) (at {_f(sx)} {_f(sy)} 0) (unit 1) (in_bom yes) (on_board yes)',
-                f'    (uuid "{_uid(f"sym.{ref}")}")',
-                f'    (property "Reference" {_q(ref)} (at {_f(sx)} {_f(sy - sym_h / 2 - 2.0)} 0) (effects (font (size 1.27 1.27))))',
-                f'    (property "Value" {_q(val)} (at {_f(sx)} {_f(sy + sym_h / 2 + 2.0)} 0) (effects (font (size 1.27 1.27))))',
-                f'    (property "Footprint" {_q(f"AIEDA:{pkg.get("kind", "PART")}")} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))',
-                f'    (property "MPN" {_q(mpn)} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))',
+                f"  (rectangle (start {_f(x0)} {_f(y0)}) (end {_f(x1)} {_f(y1)})",
+                f"    (stroke (width 0.3048) (type dash) (color {r} {g} {bl} 1))",
+                f"    (fill (type color) (color {r} {g} {bl} 0.05))",
+                f'    (uuid "{_uid(f"blk.box.{b["key"]}")}")',
+                "  )",
+                f'  (text {_q(label_txt)} (exclude_from_sim no) (at {_f(x0 + 2.54)} {_f(y0 + 5.08)} 0)',
+                f"    (effects (font (size 2.54 2.54) (thickness 0.35) (bold yes) (color {r} {g} {bl} 1)) (justify left bottom))",
+                f'    (uuid "{_uid(f"blk.title.{b["key"]}")}")',
+                "  )",
             ]
         )
-        for pnum, _, _, _, _ in offsets:
-            sch.append(f'    (pin {_q(pnum)} (uuid "{_uid(f"sym.{ref}.pin.{pnum}")}"))')
-        sch.append("  )")
 
-        for pnum, pfunc, px, py, angle in offsets:
-            net_name = str(bind.get(pnum) or bind.get(pfunc) or "")
-            if not net_name or net_name == "-":
-                sch.append(f'  (no_connect (at {_f(sx + px)} {_f(sy + py)}) (uuid "{_uid(f"nc.{ref}.{pnum}")}"))')
-            else:
-                net_nodes.setdefault(net_name, []).append((ref, pnum, pfunc))
-                lx = sx + px + (-5.08 if angle == 0 else 5.08)
-                ly = sy + py
-                sch.append(
-                    f'  (wire (pts (xy {_f(sx + px)} {_f(sy + py)}) (xy {_f(lx)} {_f(ly)})) '
-                    f'(stroke (width 0) (type default)) (uuid "{_uid(f"wire.{ref}.{pnum}")}"))'
-                )
-                lrot = 180 if angle == 0 else 0
-                sch.append(
-                    f'  (global_label {_q(net_name)} (shape bidirectional) (at {_f(lx)} {_f(ly)} {lrot}) '
-                    f'(effects (font (size 1.1 1.1))) (uuid "{_uid(f"lbl.{ref}.{pnum}")}"))'
-                )
+    # Emit placed symbols, stub wires, power/signal global labels, and no-connect flags
+    net_nodes: dict[str, list[tuple[str, str, str]]] = {}
+    placed_boxes: list[tuple[str, float, float, float, float]] = []
 
-    sch.append(")")
+    for b in placed_blocks:
+        bx, by = b["x"], b["y"]
+        for p, lx_rel, ly_rel in b["parts"]:
+            ref = str(p["id"])
+            mpn = str(p["mpn"])
+            pkg = p.get("package") or {}
+            val = str((pkg.get("parameters") or {}).get("value") or mpn)
+            bind = p.get("bind") or {}
+            half_w, half_h, offsets = sym_geom[mpn]
+            sx = _snap_sch(bx + lx_rel)
+            sy = _snap_sch(by + ly_rel)
+            lr, rr, tr, br = cell_metrics[ref]
+            placed_boxes.append((ref, sx - lr, sy - tr, sx + rr, sy + br))
+
+            sch.extend(
+                [
+                    f'  (symbol (lib_id {_q(f"AIEDA:{mpn}")}) (at {_f(sx)} {_f(sy)} 0) (unit 1) (in_bom yes) (on_board yes)',
+                    f'    (uuid "{_uid(f"sym.{ref}")}")',
+                    f'    (property "Reference" {_q(ref)} (at {_f(sx)} {_f(sy - half_h - _SCH_GRID)} 0) (effects (font (size 1.27 1.27) (bold yes))))',
+                    f'    (property "Value" {_q(val)} (at {_f(sx)} {_f(sy + half_h + _SCH_GRID)} 0) (effects (font (size 1.27 1.27))))',
+                    f'    (property "Footprint" {_q(f"AIEDA:{pkg.get("kind", "PART")}")} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))',
+                    f'    (property "MPN" {_q(mpn)} (at {_f(sx)} {_f(sy)} 0) (effects (font (size 1.27 1.27)) hide))',
+                ]
+            )
+            for pnum, _, _, _, _ in offsets:
+                sch.append(f'    (pin {_q(pnum)} (uuid "{_uid(f"sym.{ref}.pin.{pnum}")}"))')
+            sch.extend(
+                [
+                    "    (instances",
+                    f"      (project {_q(name)}",
+                    f'        (path "/{sch_uid}"',
+                    f"          (reference {_q(ref)})",
+                    "          (unit 1)",
+                    "        )",
+                    "      )",
+                    "    )",
+                    "  )",
+                ]
+            )
+
+            for pnum, pfunc, px_lib, py_lib, angle in offsets:
+                # KiCad lib_symbol uses Y-up, while schematic sheet uses Y-down!
+                pin_sx = round(sx + px_lib, 4)
+                pin_sy = round(sy - py_lib, 4)
+                net_name = str(bind.get(pnum) or bind.get(pfunc) or "")
+                if not net_name or net_name == "-":
+                    sch.append(f'  (no_connect (at {_f(pin_sx)} {_f(pin_sy)}) (uuid "{_uid(f"nc.{ref}.{pnum}")}"))')
+                else:
+                    net_nodes.setdefault(net_name, []).append((ref, pnum, pfunc))
+                    lx = round(pin_sx + (-stub_len if angle == 0 else stub_len), 4)
+                    ly = pin_sy
+                    sch.append(
+                        f"  (wire (pts (xy {_f(pin_sx)} {_f(pin_sy)}) (xy {_f(lx)} {_f(ly)})) "
+                        f'(stroke (width 0) (type default)) (uuid "{_uid(f"wire.{ref}.{pnum}")}"))'
+                    )
+                    lrot = 180 if angle == 0 else 0
+                    ljust = "right" if angle == 0 else "left"
+                    nkind = _sch_net_kind(net_name)
+                    if nkind == "gnd":
+                        shape = "passive"
+                        font_fx = "(font (size 1.016 1.016) (bold yes) (color 0 92 175 1))"
+                    elif nkind == "power":
+                        shape = "bidirectional"
+                        font_fx = "(font (size 1.016 1.016) (bold yes) (color 180 28 28 1))"
+                    else:
+                        shape = "bidirectional"
+                        font_fx = "(font (size 1.016 1.016) (color 0 110 60 1))"
+                    sch.append(
+                        f"  (global_label {_q(net_name)} (shape {shape}) (at {_f(lx)} {_f(ly)} {lrot}) "
+                        f'(effects {font_fx} (justify {ljust})) (uuid "{_uid(f"lbl.{ref}.{pnum}")}"))'
+                    )
+
+    # Sanity check: mathematically verify zero overlapping symbol+label bounding cells
+    for i, (r1, ax0, ay0, ax1, ay1) in enumerate(placed_boxes):
+        for r2, bx0, by0, bx1, by1 in placed_boxes[:i]:
+            if ax0 < bx1 - 1e-3 and ax1 > bx0 + 1e-3 and ay0 < by1 - 1e-3 and ay1 > by0 + 1e-3:
+                raise RuntimeError(f"Internal schematic layout overlap between {r1} and {r2}")
+
+    sch.extend(
+        [
+            "  (sheet_instances",
+            '    (path "/" (page "1"))',
+            "  )",
+            ")",
+        ]
+    )
     sch_text = "\n".join(sch) + "\n"
 
     # Standard KiCad Eeschema .net netlist
@@ -741,6 +1181,8 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
         cli_status = {"status": "not_installed", "note": "kicad-cli not found on host; verified via standalone S-expr + OpenHardwareAtlas KiCad parser"}
 
     sch_ok = None
+    sch_blocks: list[str] = []
+    sch_cli_status: dict[str, Any] = {"status": "skipped"}
     if sch_path is not None and sch_path.is_file():
         sch_roots = parse_sexpr(sch_path.read_text(encoding="utf-8"))
         sch_root = next((r for r in sch_roots if isinstance(r, list) and r and r[0] == "kicad_sch"), None)
@@ -748,6 +1190,86 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
         sch_ok = len(sch_syms) == len(expected_parts)
         if not sch_ok:
             raise ValueError(f"Schematic symbol count {len(sch_syms)} != {len(expected_parts)}")
+        if sch_root:
+            sch_blocks = [_atom(t, 1) for t in _children(sch_root, "text") if _atom(t, 1)]
+
+        # Optional/non-fatal live kicad-cli schematic ERC + netlist export verification
+        if kicad_cli:
+            erc_out = sch_path.with_suffix(".erc.json")
+            cli_net_out = sch_path.with_suffix(".cli.net")
+            erc_proc = subprocess.run(
+                [kicad_cli, "sch", "erc", "--format", "json", "--output", str(erc_out), str(sch_path)],
+                capture_output=True,
+                text=True,
+            )
+            net_proc = subprocess.run(
+                [kicad_cli, "sch", "export", "netlist", "--format", "kicadsexpr", "--output", str(cli_net_out), str(sch_path)],
+                capture_output=True,
+                text=True,
+            )
+            sch_cli_status = {
+                "status": "ran",
+                "version": cli_status.get("version"),
+                "erc_returncode": erc_proc.returncode,
+                "erc_report": str(erc_out),
+                "netlist_returncode": net_proc.returncode,
+                "netlist_export_ok": net_proc.returncode == 0 and cli_net_out.is_file(),
+            }
+            if net_proc.stderr.strip():
+                sch_cli_status["netlist_stderr"] = net_proc.stderr.strip()
+            if erc_out.is_file():
+                try:
+                    erc_data = json.loads(erc_out.read_text(encoding="utf-8"))
+                    erc_viols = [v for s in (erc_data.get("sheets") or []) for v in (s.get("violations") or [])]
+                    erc_by_type: dict[str, int] = {}
+                    erc_errs = 0
+                    erc_warns = 0
+                    for v in erc_viols:
+                        k = f"{v.get('type')}:{v.get('severity')}"
+                        erc_by_type[k] = erc_by_type.get(k, 0) + 1
+                        if v.get("severity") == "error":
+                            erc_errs += 1
+                        elif v.get("severity") == "warning":
+                            erc_warns += 1
+                    sch_cli_status.update(
+                        {
+                            "erc_errors": erc_errs,
+                            "erc_warnings": erc_warns,
+                            "erc_violations_by_type": erc_by_type,
+                        }
+                    )
+                except Exception as exc:
+                    sch_cli_status["erc_parse_error"] = str(exc)
+            if cli_net_out.is_file():
+                try:
+                    # Verify KiCad's own schematic netlist matches design.json pin-for-pin
+                    exp_net_pins: dict[str, set[tuple[str, str]]] = {}
+                    for ref, p in expected_parts.items():
+                        bind = p.get("bind") or {}
+                        for site in (p.get("package") or {}).get("sites") or []:
+                            pnum, pfunc = str(site[0]), str(site[1])
+                            nn = str(bind.get(pnum) or bind.get(pfunc) or "")
+                            if nn and nn != "-":
+                                exp_net_pins.setdefault(nn, set()).add((ref, pnum))
+                    cli_roots = parse_sexpr(cli_net_out.read_text(encoding="utf-8"))
+                    cli_export = next((r for r in cli_roots if isinstance(r, list) and r and r[0] == "export"), None)
+                    cli_nets_node = _child(cli_export, "nets") if cli_export else None
+                    got_net_pins: dict[str, set[tuple[str, str]]] = {}
+                    for nnode in (_children(cli_nets_node, "net") if cli_nets_node else []):
+                        nname = _atom(_child(nnode, "name"), 1)
+                        if not nname or nname.startswith("unconnected-("):
+                            continue
+                        pins_set = {
+                            (_atom(_child(nd, "ref"), 1), _atom(_child(nd, "pin"), 1))
+                            for nd in _children(nnode, "node")
+                        }
+                        got_net_pins[nname] = pins_set
+                    sch_cli_status["netlist_nets_count"] = len(got_net_pins)
+                    sch_cli_status["netlist_parity_ok"] = got_net_pins == exp_net_pins
+                except Exception as exc:
+                    sch_cli_status["netlist_parity_error"] = str(exc)
+        else:
+            sch_cli_status = {"status": "not_installed"}
 
     return {
         "schema": "KiCadExportVerification/1",
@@ -761,8 +1283,10 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
         "vias": len(vias),
         "zones": len(zones),
         "schematic_symbols_ok": sch_ok,
+        "schematic_blocks": sch_blocks,
         "atlas_kicad_readback": atlas_check,
         "kicad_cli": cli_status,
+        "kicad_cli_sch": sch_cli_status,
     }
 
 

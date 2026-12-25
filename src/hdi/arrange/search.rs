@@ -848,6 +848,68 @@ impl Scene<'_> {
         }
         pressure * 40
     }
+    fn inferred_anchor(&self, s: &State, j: usize) -> Option<Pt> {
+        if let Some(seat) = s[j] {
+            return Some(seat.at);
+        }
+        let d = self.d;
+        let id = &d.parts[j].id;
+        if let Some(&(lo, hi)) = d.rules.window.get(id) {
+            return Some(center(lo, hi));
+        }
+        if let Some(edges) = d.rules.edge.get(id)
+            && !edges.is_empty()
+        {
+            let first_side = edges[0].0.as_str();
+            if edges.iter().all(|(side, _, _)| side == first_side) {
+                let dist = edges[0].1;
+                return Some(match first_side {
+                    "left" => Pt(dist, d.size.1 / 2),
+                    "right" => Pt(d.size.0 - dist, d.size.1 / 2),
+                    "top" => Pt(d.size.0 / 2, dist),
+                    _ => Pt(d.size.0 / 2, d.size.1 - dist),
+                });
+            }
+        }
+        // One-hop lookahead through unplaced passive intermediaries (e.g. series resistors
+        // or RC filters sitting between a multi-pin MCU and an edge connector/zoned block).
+        let (mut sx, mut sy, mut n) = (0i64, 0i64, 0i64);
+        for &(_, other, _) in &self.wires[j] {
+            if other.0 == j {
+                continue;
+            }
+            let oid = &d.parts[other.0].id;
+            let pt = if let Some(seat) = s[other.0] {
+                Some(seat.at)
+            } else if let Some(&(lo, hi)) = d.rules.window.get(oid) {
+                Some(center(lo, hi))
+            } else if let Some(edges) = d.rules.edge.get(oid)
+                && !edges.is_empty()
+                && edges.iter().all(|(side, _, _)| side == &edges[0].0)
+            {
+                let dist = edges[0].1;
+                Some(match edges[0].0.as_str() {
+                    "left" => Pt(dist, d.size.1 / 2),
+                    "right" => Pt(d.size.0 - dist, d.size.1 / 2),
+                    "top" => Pt(d.size.0 / 2, dist),
+                    _ => Pt(d.size.0 / 2, d.size.1 - dist),
+                })
+            } else {
+                None
+            };
+            if let Some(p) = pt {
+                sx += i64::from(p.0);
+                sy += i64::from(p.1);
+                n += 1;
+            }
+        }
+        if n > 0 {
+            Some(Pt((sx / n) as i32, (sy / n) as i32))
+        } else {
+            None
+        }
+    }
+
     fn score(&self, s: &State, i: usize) -> Option<i64> {
         let seat = s[i]?;
         let u = &self.poses[i][seat.r];
@@ -881,6 +943,16 @@ impl Scene<'_> {
         for &(pad, key, w) in &self.wires[i] {
             if let Some(anchor) = self.at(s, key) {
                 score += w * i64::from(u.pins[pad].at.plus(seat.at).taxicab(anchor));
+            } else if u.pins.len() >= 20
+                && (d.copper.len() >= 4 || !d.rules.window.is_empty())
+                && !d.rules.edge.contains_key(name)
+                && let Some(approx) = self.inferred_anchor(s, key.0)
+            {
+                // Pure pin-facing rotational alignment: rewards rotations whose pins
+                // face the neighbor's known zone/edge without distorting translation.
+                let base_d = i64::from(seat.at.taxicab(approx));
+                let pin_d = i64::from(u.pins[pad].at.plus(seat.at).taxicab(approx));
+                score += w * (pin_d - base_d) / 2;
             }
         }
         for (j, opt) in s.iter().enumerate() {

@@ -49,7 +49,7 @@ pub(in crate::hdi) fn adapt(b: &mut Book, d: &Value) -> Res<()> {
         )?;
         functions.push(text(t, "name")?);
         roles.push(match text(t, "role")? {
-            "gpio" | "open_drain" => "io",
+            "gpio" | "open_drain" | "cap_out" => "io",
             s => s,
         });
         pads.push(&p["copper"][0]);
@@ -372,7 +372,7 @@ pub(super) fn bind(t: &Value, lib: &Value) -> Res<Circuit> {
                 Some("output" | "input" | "power" | "ground" | "source") => {
                     site[2] = json!(c.roles[&t])
                 }
-                Some("open_drain" | "io") => site[2] = json!("signal"),
+                Some("open_drain" | "io" | "cap_out") => site[2] = json!("signal"),
                 _ => {}
             }
         }

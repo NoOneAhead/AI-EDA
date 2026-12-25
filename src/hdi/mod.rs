@@ -11,6 +11,7 @@ mod bundle;
 mod can485;
 mod carrier;
 mod clock;
+mod commercial;
 mod ddr;
 mod dft;
 mod eco;
@@ -160,6 +161,18 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "schema" {
         require(out.is_none(), "read-only schema")?;
         return schema::query(q);
+    }
+    if op == "certified_catalog" {
+        require(out.is_none(), "read-only certified catalog")?;
+        return commercial::certified_catalog(q);
+    }
+    if op == "commercial_export" {
+        require(out.is_none(), "commercial_export writes inside package")?;
+        return commercial::commercial_export(q);
+    }
+    if op == "import_local_part" {
+        require(out.is_none(), "import_local_part writes to workspace_dir")?;
+        return commercial::import_local_part(q);
     }
     if op == "module_catalog" {
         require(out.is_none(), "read-only module catalog")?;

@@ -708,6 +708,18 @@ pub(in crate::hdi) fn equalize_and_audit(b: &Board, runs: &mut Vec<Run>) -> V {
         );
     }
 
+    let min_coupled_pct = rows
+        .iter()
+        .filter_map(|r| r["coupled_pct"].as_f64())
+        .fold(f64::INFINITY, f64::min);
+    let mean_coupled_pct = if rows.is_empty() {
+        0.0
+    } else {
+        rows.iter()
+            .filter_map(|r| r["coupled_pct"].as_f64())
+            .sum::<f64>()
+            / rows.len() as f64
+    };
     Ok(json!({
         "schema": "DiffPairAudit/1",
         "solver": "2D_Laplace_QuasiStatic_Level3",
@@ -719,7 +731,9 @@ pub(in crate::hdi) fn equalize_and_audit(b: &Board, runs: &mut Vec<Run>) -> V {
             "all_impedance_ok": all_imp_ok,
             "max_skew_um": (max_skew_um_seen * 10.0).round() / 10.0,
             "max_skew_ps": (max_skew_ps_seen * 100.0).round() / 100.0,
-            "meanders_added": total_meanders
+            "meanders_added": total_meanders,
+            "min_coupled_pct": if min_coupled_pct.is_finite() { (min_coupled_pct * 10.0).round() / 10.0 } else { 0.0 },
+            "mean_coupled_pct": (mean_coupled_pct * 10.0).round() / 10.0
         },
         "measured": false,
         "qualified": false,

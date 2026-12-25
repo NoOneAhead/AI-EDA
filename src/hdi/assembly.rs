@@ -76,7 +76,16 @@ impl Record {
     /// A catalog may prefix a passive package code with R or C. Require
     /// congruent geometry and function data before accepting the assembly card.
     pub(super) fn matches_device(&self, d: &Value) -> Res<bool> {
-        self.matches_lands(d, 0)
+        let drill = self
+            .pth_um
+            .first()
+            .filter(|b| {
+                b[1] > 0
+                    && self.pth_um.len() == self.pads_um.len()
+                    && self.pth_um.iter().all(|x| x == *b)
+            })
+            .map_or(0, |b| b[1]);
+        self.matches_lands(d, drill)
     }
 
     pub(super) fn matches_header(&self, d: &Value, bore: [i32; 3]) -> Res<bool> {

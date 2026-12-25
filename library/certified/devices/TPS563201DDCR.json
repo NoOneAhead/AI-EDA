@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TPS563201DDCR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOT23_6",
+  "geometry": "sot(6,0.95mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "SW",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "VIN",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "VFB",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "VBST",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tps563201.pdf SLVSD86C Section 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps563201.pdf",
+    "package_source": "IPC-7351B-Density-B TI DDC0006A SOT-23-THIN-6 (SLVSD86C)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 6,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    4500,
+    17000
+  ],
+  "parameters": {
+    "iout_max_a": 3.0,
+    "fsw_khz": 580
+  }
+}

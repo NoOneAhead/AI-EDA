@@ -1,0 +1,313 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ESP32-C3-MINI-1",
+  "manufacturer": "Espressif Systems",
+  "revision": "1.0.0",
+  "package": "ESP32_C3_MINI_1",
+  "geometry": "lands(-6200 1700 900 500, -6200 900 900 500, -6200 100 900 500, -6200 -700 900 500, -6200 -1500 900 500, -6200 -2300 900 500, -6200 -3100 900 500, -6200 -3900 900 500, -6200 -4700 900 500, -6200 -5500 900 500, -6200 -6300 900 500, -4800 -7900 500 900, -4000 -7900 500 900, -3200 -7900 500 900, -2400 -7900 500 900, -1600 -7900 500 900, -800 -7900 500 900, 0 -7900 500 900, 800 -7900 500 900, 1600 -7900 500 900, 2400 -7900 500 900, 3200 -7900 500 900, 4000 -7900 500 900, 4800 -7900 500 900, 6200 -6300 900 500, 6200 -5500 900 500, 6200 -4700 900 500, 6200 -3900 900 500, 6200 -3100 900 500, 6200 -2300 900 500, 6200 -1500 900 500, 6200 -700 900 500, 6200 100 900 500, 6200 900 900 500, 6200 1700 900 500, 4800 3300 500 900, 4000 3300 500 900, 3200 3300 500 900, 2400 3300 500 900, 1600 3300 500 900, 800 3300 500 900, 0 3300 500 900, -800 3300 500 900, -1600 3300 500 900, -2400 3300 500 900, -3200 3300 500 900, -4000 3300 500 900, -4800 3300 500 900, 0 -2300 4800 4800, -6100 3200 800 800, -6100 -7800 800 800, 6100 -7800 800 800, 6100 3200 800 800)",
+  "body_um": [
+    13200,
+    16600
+  ],
+  "height_um": 2400,
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "VDD3V3",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "NC4",
+      "role": "nc"
+    },
+    {
+      "number": 5,
+      "name": "IO2",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "IO3",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "NC7",
+      "role": "nc"
+    },
+    {
+      "number": 8,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "NC9",
+      "role": "nc"
+    },
+    {
+      "number": 10,
+      "name": "NC10",
+      "role": "nc"
+    },
+    {
+      "number": 11,
+      "name": "GND11",
+      "role": "ground_in"
+    },
+    {
+      "number": 12,
+      "name": "IO0",
+      "role": "io"
+    },
+    {
+      "number": 13,
+      "name": "IO1",
+      "role": "io"
+    },
+    {
+      "number": 14,
+      "name": "GND14",
+      "role": "ground_in"
+    },
+    {
+      "number": 15,
+      "name": "NC15",
+      "role": "nc"
+    },
+    {
+      "number": 16,
+      "name": "IO10",
+      "role": "io"
+    },
+    {
+      "number": 17,
+      "name": "NC17",
+      "role": "nc"
+    },
+    {
+      "number": 18,
+      "name": "IO4",
+      "role": "io"
+    },
+    {
+      "number": 19,
+      "name": "IO5",
+      "role": "io"
+    },
+    {
+      "number": 20,
+      "name": "IO6",
+      "role": "io"
+    },
+    {
+      "number": 21,
+      "name": "IO7",
+      "role": "io"
+    },
+    {
+      "number": 22,
+      "name": "IO8",
+      "role": "io"
+    },
+    {
+      "number": 23,
+      "name": "IO9",
+      "role": "io"
+    },
+    {
+      "number": 24,
+      "name": "NC24",
+      "role": "nc"
+    },
+    {
+      "number": 25,
+      "name": "NC25",
+      "role": "nc"
+    },
+    {
+      "number": 26,
+      "name": "IO18_DM",
+      "role": "io"
+    },
+    {
+      "number": 27,
+      "name": "IO19_DP",
+      "role": "io"
+    },
+    {
+      "number": 28,
+      "name": "NC28",
+      "role": "nc"
+    },
+    {
+      "number": 29,
+      "name": "NC29",
+      "role": "nc"
+    },
+    {
+      "number": 30,
+      "name": "RXD0",
+      "role": "io"
+    },
+    {
+      "number": 31,
+      "name": "TXD0",
+      "role": "io"
+    },
+    {
+      "number": 32,
+      "name": "NC32",
+      "role": "nc"
+    },
+    {
+      "number": 33,
+      "name": "NC33",
+      "role": "nc"
+    },
+    {
+      "number": 34,
+      "name": "NC34",
+      "role": "nc"
+    },
+    {
+      "number": 35,
+      "name": "NC35",
+      "role": "nc"
+    },
+    {
+      "number": 36,
+      "name": "GND36",
+      "role": "ground_in"
+    },
+    {
+      "number": 37,
+      "name": "GND37",
+      "role": "ground_in"
+    },
+    {
+      "number": 38,
+      "name": "GND38",
+      "role": "ground_in"
+    },
+    {
+      "number": 39,
+      "name": "GND39",
+      "role": "ground_in"
+    },
+    {
+      "number": 40,
+      "name": "GND40",
+      "role": "ground_in"
+    },
+    {
+      "number": 41,
+      "name": "GND41",
+      "role": "ground_in"
+    },
+    {
+      "number": 42,
+      "name": "GND42",
+      "role": "ground_in"
+    },
+    {
+      "number": 43,
+      "name": "GND43",
+      "role": "ground_in"
+    },
+    {
+      "number": 44,
+      "name": "GND44",
+      "role": "ground_in"
+    },
+    {
+      "number": 45,
+      "name": "GND45",
+      "role": "ground_in"
+    },
+    {
+      "number": 46,
+      "name": "GND46",
+      "role": "ground_in"
+    },
+    {
+      "number": 47,
+      "name": "GND47",
+      "role": "ground_in"
+    },
+    {
+      "number": 48,
+      "name": "GND48",
+      "role": "ground_in"
+    },
+    {
+      "number": 49,
+      "name": "EP",
+      "role": "ground_in"
+    },
+    {
+      "number": 50,
+      "name": "GND50",
+      "role": "ground_in"
+    },
+    {
+      "number": 51,
+      "name": "GND51",
+      "role": "ground_in"
+    },
+    {
+      "number": 52,
+      "name": "GND52",
+      "role": "ground_in"
+    },
+    {
+      "number": 53,
+      "name": "GND53",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD3V3",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 9000,
+        "trace_um": 18000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf Table 3-1"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+    "package_source": "Espressif ESP32-C3-MINI-1 Datasheet Section 3 & Recommended PCB Land Pattern (13.2x16.6mm, 53 pads)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 53,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "core": "RISC-V_32",
+    "freq_mhz": 160,
+    "wireless": "WiFi_2.4G_BLE5"
+  }
+}

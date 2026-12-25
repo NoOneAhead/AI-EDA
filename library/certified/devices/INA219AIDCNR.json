@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "INA219AIDCNR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOT23_8",
+  "geometry": "soic(8,0.65mm,2.412mm,1.212mm,0.388mm)",
+  "body_um": [
+    3624,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VIN_P",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "VIN_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 4,
+      "name": "VS",
+      "role": "power_in"
+    },
+    {
+      "number": 5,
+      "name": "SCL",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "SDA",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "A0",
+      "role": "input"
+    },
+    {
+      "number": 8,
+      "name": "A1",
+      "role": "input"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VS",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/ina219.pdf SBOS448G Section 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+    "package_source": "IPC-7351B-Density-B TI DCN0008A SOT-23-8 0.65mm pitch (SBOS448G)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    3000,
+    5500
+  ],
+  "parameters": {
+    "interface": "I2C",
+    "vbus_max_v": 26
+  }
+}

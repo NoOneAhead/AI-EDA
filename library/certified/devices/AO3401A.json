@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "AO3401A",
+  "manufacturer": "Alpha & Omega Semiconductor",
+  "revision": "1.0.0",
+  "package": "SOT23_3",
+  "geometry": "sot(3,1.9mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "G",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "S",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "D",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.aosmd.com/res/datasheets/AO3401A.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO3401A.pdf",
+    "package_source": "IPC-7351B-Density-B SOT-23-3 MOSFET (1=G, 2=S, 3=D)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 3,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "PMOS",
+    "vds_v": -30,
+    "id_a": 4.0
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "B6B-XH-A",
+  "manufacturer": "JST",
+  "revision": "1.0.0",
+  "package": "JST_XH_6P",
+  "geometry": "header(1,6,2.5mm,1.7mm,0.9mm,17.4mm,5.8mm)",
+  "body_um": [
+    17400,
+    5800
+  ],
+  "height_um": 7000,
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "P3",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "P4",
+      "role": "passive"
+    },
+    {
+      "number": 5,
+      "name": "P5",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "P6",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+    "package_source": "IPC-2222-Level-B JST XH 6-pin shrouded header (2.5mm pitch, 0.9mm drill)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 6,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "pitch_mm": 2.5
+  }
+}

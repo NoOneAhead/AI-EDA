@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "PESD5V0S1UL",
+  "manufacturer": "Nexperia",
+  "revision": "1.0.0",
+  "package": "SOD882",
+  "geometry": "chip(1.05mm,0.636mm,0.544mm,1.846mm,0.704mm)",
+  "body_um": [
+    1846,
+    704
+  ],
+  "height_um": 500,
+  "pins": [
+    {
+      "number": 1,
+      "name": "K",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "A",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://assets.nexperia.com/documents/data-sheet/PESDXS1UL_SER.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://assets.nexperia.com/documents/data-sheet/PESDXS1UL_SER.pdf",
+    "package_source": "IPC-7351B-Density-B SOD882 / DFN1006-2 1.0x0.6mm (Nexperia PESD5V0S1UL)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 2,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "esd_kv": 30,
+    "vwm_v": 5.0,
+    "type": "esd_diode"
+  }
+}

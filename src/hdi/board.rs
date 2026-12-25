@@ -715,8 +715,8 @@ impl Board {
                 ix.len() + usize::from(d.probes.contains(name)) >= 2
                     && count("output") <= 1
                     && sources <= 1
-                    && (count("power") == 0 || (sources == 1 && *name != d.ground))
-                    && (count("ground") == 0 || (sources == 1 && *name == d.ground)),
+                    && (count("power") == 0 || (sources == 1 && *name != d.ground && !name.starts_with("GND_")))
+                    && (count("ground") == 0 || (sources == 1 && (*name == d.ground || name.starts_with("GND_")))),
                 &format!("ERC {name}"),
             )?
         }

@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "ISO1042DWVR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOIC8_WIDE",
+  "geometry": "soic(8,1.27mm,10.5mm,1.822mm,0.558mm)",
+  "body_um": [
+    12322,
+    5900
+  ],
+  "height_um": 2800,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VCC1",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "TXD",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "RXD",
+      "role": "output"
+    },
+    {
+      "number": 4,
+      "name": "GND1",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "GND2",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "CANL",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "CANH",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VCC2",
+      "role": "power_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC1",
+        "return": "GND1",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      },
+      {
+        "pin": "VCC2",
+        "return": "GND2",
+        "value": "100nF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/iso1042.pdf SLLSEW9D Section 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/iso1042.pdf",
+    "package_source": "IPC-7351B-Density-B TI DWV0008A Wide-SOIC-8 (SLLSEW9D)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 8,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    1710,
+    5500
+  ],
+  "parameters": {
+    "interface": "ISO_CAN_FD",
+    "isolation_vrms": 5000,
+    "rate_mbps": 5
+  }
+}

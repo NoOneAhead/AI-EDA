@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "UCC27517DBVR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "SOT23_5",
+  "geometry": "sot(5,0.95mm,2.35mm,1.272mm,0.508mm)",
+  "body_um": [
+    3622,
+    3000
+  ],
+  "height_um": 1100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "VDD",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "IN_P",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "IN_N",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "OUT",
+      "role": "output"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "GND",
+        "value": "1uF",
+        "center_um": 7000,
+        "trace_um": 14000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/ucc27517.pdf SLUSAY4E Section 5"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/ucc27517.pdf",
+    "package_source": "IPC-7351B-Density-B TI DBV0005A SOT-23-5 (SLUSAY4E)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 5,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    4500,
+    18000
+  ],
+  "parameters": {
+    "peak_current_a": 4.0,
+    "type": "low_side_gate_driver"
+  }
+}

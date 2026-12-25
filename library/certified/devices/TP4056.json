@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "TP4056",
+  "manufacturer": "NanJing Top Power ASIC",
+  "revision": "1.0.0",
+  "package": "ESOP8_EP",
+  "geometry": "lands(-2700 1905 1550 600, -2700 635 1550 600, -2700 -635 1550 600, -2700 -1905 1550 600, 2700 -1905 1550 600, 2700 -635 1550 600, 2700 635 1550 600, 2700 1905 1550 600, 0 0 2400 3300)",
+  "body_um": [
+    6400,
+    5000
+  ],
+  "height_um": 1750,
+  "pins": [
+    {
+      "number": 1,
+      "name": "TEMP",
+      "role": "input"
+    },
+    {
+      "number": 2,
+      "name": "PROG",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 4,
+      "name": "VCC",
+      "role": "power_in"
+    },
+    {
+      "number": 5,
+      "name": "BAT",
+      "role": "passive"
+    },
+    {
+      "number": 6,
+      "name": "STDBY_N",
+      "role": "open_drain"
+    },
+    {
+      "number": 7,
+      "name": "CHRG_N",
+      "role": "open_drain"
+    },
+    {
+      "number": 8,
+      "name": "CE",
+      "role": "input"
+    },
+    {
+      "number": 9,
+      "name": "EP",
+      "role": "ground_in"
+    }
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "10uF",
+        "center_um": 8000,
+        "trace_um": 16000
+      }
+    ],
+    "tie": []
+  },
+  "sources": [
+    "https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf",
+    "package_source": "IPC-7351B ESOP-8 (1.27mm pitch, 5.4mm span) + 2.4x3.3mm thermal EP (TP4056 DS)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 9,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "supply_mv": [
+    4000,
+    8000
+  ],
+  "parameters": {
+    "ichg_max_ma": 1000,
+    "chemistry": "LiIon_1S"
+  }
+}
