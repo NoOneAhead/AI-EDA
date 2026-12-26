@@ -348,6 +348,180 @@ class Export3DTests(unittest.TestCase):
             for pid in ("SW_MX", "SW_PX", "SW_MY", "SW_PY", "SW_FALLBACK_RA", "SW_VERT"):
                 self.assertIn(pid, glb_info["nodes"])
 
+    def test_hdmi_trapezoidal_and_usbc_stadium_profiles_and_cadquery_validity(self):
+        parts = [
+            {
+                "id": "J_USBC", "mpn": "USB4110-GF-A", "at": [12400, 5000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "USBC_16P_SMD", "body": [9800, 8600], "height": 3260,
+                    "source": {"connector": True, "connector_style": "shielded_io"},
+                    "lands": {"p": {"size": [350, 1200]}},
+                    "sites": [["1", "VBUS1", "passive", [-3000, 3654], "p"], ["2", "GND1", "passive", [3000, 3654], "p"]],
+                },
+            },
+            {
+                "id": "J_HDMI0", "mpn": "MICRO-HDMI-D-SMD", "at": [26000, 5000], "rot": 0, "bottom": False,
+                "package": {
+                    "kind": "MICRO_HDMI_SMD", "body": [7400, 7400], "height": 3200,
+                    "source": {"connector": True, "connector_style": "shielded_io"},
+                    "lands": {"p": {"size": [420, 1400]}},
+                    "sites": [["1", "CLK_P", "passive", [-2000, 2400], "p"], ["2", "CLK_N", "passive", [2000, 2400], "p"]],
+                },
+            },
+            {
+                "id": "J_HDMI_STD", "mpn": "HDMI-A-19P-SMD", "at": [44000, 7000], "rot": 90, "bottom": False,
+                "package": {
+                    "kind": "HDMI_A_SMD", "body": [15400, 11400], "height": 6200,
+                    "source": {"connector": True, "connector_style": "shielded_io"},
+                    "lands": {"p": {"size": [400, 1600]}},
+                    "sites": [["1", "D0_P", "passive", [-4000, 4500], "p"], ["2", "D0_N", "passive", [4000, 4500], "p"]],
+                },
+            },
+            {
+                "id": "J_HDMI_BOT", "mpn": "MICRO-HDMI-D-SMD", "at": [26000, 20000], "rot": 180, "bottom": True,
+                "package": {
+                    "kind": "MICRO_HDMI_SMD", "body": [7400, 7400], "height": 3200,
+                    "source": {"connector": True, "connector_style": "shielded_io"},
+                    "lands": {"p": {"size": [420, 1400]}},
+                    "sites": [["1", "CLK_P", "passive", [-2000, 2400], "p"], ["2", "CLK_N", "passive", [2000, 2400], "p"]],
+                },
+            },
+        ]
+        design = {
+            "laminate": {"nominal_board_um": 1600, "entry": 8160},
+            "board": {
+                "size": [60000, 30000],
+                "line": 120,
+                "gap": 120,
+                "copper": [35, 35],
+                "dielectric": [1530],
+                "npth": [],
+                "parts": parts,
+            },
+            "routes": [],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dp = root / "design.json"
+            dp.write_text(json.dumps(design), encoding="utf-8")
+            sp = root / "ports.step"
+            gp = root / "ports.glb"
+            summary = export_3d.export_mechanical(
+                dp, step_out=sp, glb_out=gp, name="hdmi_usbc_profiles", heatsink=False, bracket=False
+            )
+            self.assertTrue(summary["envelope_check"]["ok"], summary["envelope_check"])
+            self.assertEqual(summary["envelope_check"]["max_overhang_mm"], 0.0)
+
+            step_text = sp.read_text(encoding="ascii")
+            _verify_step_integrity(step_text)
+
+            # Parse STEP solid points to verify exact geometric cross-sections
+            defined: dict[int, str] = {}
+            for ln in step_text.splitlines():
+                m = re.match(r"^#(\d+)=(.+);$", ln.strip())
+                if m:
+                    defined[int(m.group(1))] = m.group(2)
+
+            def _solid_pts(solid_eid: int) -> list[list[float]]:
+                pts: list[list[float]] = []
+                stack = [solid_eid]
+                seen: set[int] = set()
+                while stack:
+                    cur = stack.pop()
+                    if cur in seen:
+                        continue
+                    seen.add(cur)
+                    body = defined[cur]
+                    if body.startswith("CARTESIAN_POINT("):
+                        pm = re.match(r"^CARTESIAN_POINT\('[^']*',\(([^)]+)\)\)$", body)
+                        if pm:
+                            pts.append([float(x) for x in pm.group(1).split(",")])
+                    for ref in re.findall(r"#(\d+)", body):
+                        stack.append(int(ref))
+                return pts
+
+            solids_by_name = {}
+            for eid, body in defined.items():
+                if body.startswith("MANIFOLD_SOLID_BREP("):
+                    sname = body.split("'")[1]
+                    solids_by_name[sname] = eid
+
+            # Micro-HDMI: verify 6 wall segments + bottom clearly narrower than top + 45-deg bevel walls
+            for wall_tag in ("WALL_BOT", "WALL_BR", "WALL_R", "WALL_TOP", "WALL_L", "WALL_BL"):
+                self.assertIn(f"J_HDMI0 (MICRO-HDMI-D-SMD)_SHELL_{wall_tag}", solids_by_name)
+            self.assertIn("J_HDMI0 (MICRO-HDMI-D-SMD)_SHELL_BACK", solids_by_name)
+            self.assertIn("J_HDMI0 (MICRO-HDMI-D-SMD)_INSULATOR", solids_by_name)
+            self.assertIn("J_HDMI0 (MICRO-HDMI-D-SMD)_TONGUE", solids_by_name)
+
+            bot_pts = _solid_pts(solids_by_name["J_HDMI0 (MICRO-HDMI-D-SMD)_SHELL_WALL_BOT"])
+            top_pts = _solid_pts(solids_by_name["J_HDMI0 (MICRO-HDMI-D-SMD)_SHELL_WALL_TOP"])
+            bot_w = max(p[0] for p in bot_pts) - min(p[0] for p in bot_pts)
+            top_w = max(p[0] for p in top_pts) - min(p[0] for p in top_pts)
+            self.assertAlmostEqual(top_w, 6.45, places=2)
+            self.assertAlmostEqual(bot_w, 6.45 - 2 * 0.85, places=2)
+            self.assertLess(bot_w, top_w - 1.2)
+
+            # Verify 45-degree bevel wall spans equal |dx| and |dz| on outer diagonal
+            br_pts = _solid_pts(solids_by_name["J_HDMI0 (MICRO-HDMI-D-SMD)_SHELL_WALL_BR"])
+            br_dx = max(p[0] for p in br_pts) - min(p[0] for p in br_pts)
+            br_dz = max(p[2] for p in br_pts) - min(p[2] for p in br_pts)
+            self.assertGreater(br_dx, 0.80)
+            self.assertAlmostEqual(br_dx, br_dz, places=2)
+
+            # Standard HDMI Type-A (rot=90 -> local U aligns with world Y)
+            std_bot_pts = _solid_pts(solids_by_name["J_HDMI_STD (HDMI-A-19P-SMD)_SHELL_WALL_BOT"])
+            std_top_pts = _solid_pts(solids_by_name["J_HDMI_STD (HDMI-A-19P-SMD)_SHELL_WALL_TOP"])
+            std_bot_w = max(p[1] for p in std_bot_pts) - min(p[1] for p in std_bot_pts)
+            std_top_w = max(p[1] for p in std_top_pts) - min(p[1] for p in std_top_pts)
+            self.assertAlmostEqual(std_top_w, 14.8, places=2)
+            self.assertLess(std_bot_w, std_top_w - 3.0)
+
+            # USB-C: verify multi-segment rounded stadium wall (>8 walls), symmetric top/bottom, curved end span
+            usbc_walls = [k for k in solids_by_name if k.startswith("J_USBC (USB4110-GF-A)_SHELL_WALL_")]
+            self.assertGreaterEqual(len(usbc_walls), 12)
+            self.assertIn("J_USBC (USB4110-GF-A)_SHELL_BACK", solids_by_name)
+            self.assertIn("J_USBC (USB4110-GF-A)_TONGUE", solids_by_name)
+            usbc_all_pts = [pt for k in usbc_walls for pt in _solid_pts(solids_by_name[k])]
+            z_min_u = min(p[2] for p in usbc_all_pts)
+            z_max_u = max(p[2] for p in usbc_all_pts)
+            z_mid_u = 0.5 * (z_min_u + z_max_u)
+            top_flat_xs = [p[0] for p in usbc_all_pts if abs(p[2] - z_max_u) < 0.02]
+            bot_flat_xs = [p[0] for p in usbc_all_pts if abs(p[2] - z_min_u) < 0.02]
+            mid_xs = [p[0] for p in usbc_all_pts if abs(p[2] - z_mid_u) < 0.35]
+            top_flat_w = max(top_flat_xs) - min(top_flat_xs)
+            bot_flat_w = max(bot_flat_xs) - min(bot_flat_xs)
+            mid_full_w = max(mid_xs) - min(mid_xs)
+            self.assertAlmostEqual(top_flat_w, bot_flat_w, places=2)
+            self.assertAlmostEqual(mid_full_w, 8.94, places=2)
+            self.assertLess(top_flat_w, mid_full_w - 2.0)  # Stadium ends visibly round inward at top & bottom
+
+            # Verify det < 0 mirrored transform produces a valid watertight solid too
+            mirror_step = export_3d.StepAP214Builder("mirror_test")
+            mirror_xf = lambda u, v, z: (-u, v, z)
+            prof = export_3d._hdmi_uz_profile(3.2, 0.2, 3.0, 0.8)
+            mirror_step.add_xz_prism("MIRROR_HDMI", mirror_xf, prof, -3.0, 2.0, (0.7, 0.7, 0.7))
+            mirror_path = root / "mirror.step"
+            mirror_path.write_text(mirror_step.build(), encoding="ascii")
+            _verify_step_integrity(mirror_path.read_text(encoding="ascii"))
+
+            glb_info = _verify_glb_integrity(gp.read_bytes())
+            for pid in ("J_USBC", "J_HDMI0", "J_HDMI_STD", "J_HDMI_BOT"):
+                self.assertIn(pid, glb_info["nodes"])
+
+            # Real OpenCASCADE / CadQuery B-Rep validity verification when CadQuery is available
+            try:
+                import cadquery as cq  # type: ignore
+            except ImportError:
+                cq = None
+            if cq is not None:
+                for step_file in (sp, mirror_path):
+                    shape = cq.importers.importStep(str(step_file))
+                    cq_solids = shape.solids().vals()
+                    self.assertGreater(len(cq_solids), 0)
+                    for solid in cq_solids:
+                        self.assertTrue(solid.isValid(), f"Invalid OpenCASCADE solid in {step_file.name}")
+                        self.assertGreater(solid.Volume(), 0.0, f"Inverted/zero volume solid in {step_file.name}")
+
 
 if __name__ == "__main__":
     unittest.main()

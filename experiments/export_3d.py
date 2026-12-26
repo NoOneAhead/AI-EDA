@@ -271,6 +271,103 @@ def _earcut_ccw(poly: list[tuple[float, float]]) -> list[tuple[int, int, int]]:
     return tris
 
 
+def _clean_uz_poly_ccw(uz_poly: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Remove consecutive duplicates and normalize a 2D (u, z) polygon to CCW winding."""
+    clean: list[tuple[float, float]] = []
+    for u, z in uz_poly:
+        p = (float(u), float(z))
+        if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-5:
+            clean.append(p)
+    if len(clean) >= 2 and math.hypot(clean[0][0] - clean[-1][0], clean[0][1] - clean[-1][1]) < 1e-5:
+        clean.pop()
+    if len(clean) < 3:
+        return []
+    area2 = 0.0
+    n = len(clean)
+    for i in range(n):
+        u0, z0 = clean[i]
+        u1, z1 = clean[(i + 1) % n]
+        area2 += u0 * z1 - u1 * z0
+    if abs(area2) < 1e-7:
+        return []
+    if area2 < 0.0:
+        clean.reverse()
+    return clean
+
+
+def _offset_polygon_inward(
+    poly_ccw: list[tuple[float, float]], dist: float
+) -> list[tuple[float, float]]:
+    """Compute exact uniform-thickness mitered inward offset of a convex CCW 2D polygon."""
+    n = len(poly_ccw)
+    if n < 3 or dist <= 0.0:
+        return list(poly_ccw)
+    norms: list[tuple[float, float]] = []
+    for i in range(n):
+        x0, y0 = poly_ccw[i]
+        x1, y1 = poly_ccw[(i + 1) % n]
+        dx, dy = x1 - x0, y1 - y0
+        seg_len = math.hypot(dx, dy)
+        if seg_len < 1e-9:
+            norms.append((0.0, 0.0))
+        else:
+            norms.append((-dy / seg_len, dx / seg_len))
+    out: list[tuple[float, float]] = []
+    for i in range(n):
+        n_prev = norms[(i - 1) % n]
+        n_curr = norms[i]
+        denom = 1.0 + n_prev[0] * n_curr[0] + n_prev[1] * n_curr[1]
+        if denom < 1e-4:
+            bx, by = n_curr[0] * dist, n_curr[1] * dist
+        else:
+            scale = dist / denom
+            bx = (n_prev[0] + n_curr[0]) * scale
+            by = (n_prev[1] + n_curr[1]) * scale
+        out.append((poly_ccw[i][0] + bx, poly_ccw[i][1] + by))
+    return out
+
+
+def _hdmi_uz_profile(
+    hw: float, z0: float, z1: float, chamfer: float
+) -> list[tuple[float, float]]:
+    """Classic 6-vertex HDMI / Micro-HDMI hexagonal trapezoid (CCW in (u, z))."""
+    ch = max(0.05, min(chamfer, hw * 0.45, (z1 - z0) * 0.45))
+    return [
+        (-(hw - ch), z0),
+        (+(hw - ch), z0),
+        (+hw, z0 + ch),
+        (+hw, z1),
+        (-hw, z1),
+        (-hw, z0 + ch),
+    ]
+
+
+def _stadium_uz_profile(
+    hw: float, z0: float, z1: float, radius: float, corner_steps: int = 3
+) -> list[tuple[float, float]]:
+    """Rounded stadium / oblong cross-section (CCW in (u, z)) strictly inside [-hw, +hw] x [z0, z1]."""
+    sh = z1 - z0
+    r = max(0.05, min(radius, hw * 0.46, sh * 0.495))
+    steps = max(2, int(corner_steps))
+    pts: list[tuple[float, float]] = []
+    # Four corner arcs in CCW order: bottom-right, top-right, top-left, bottom-left
+    corners = [
+        (hw - r, z0 + r, -0.5 * math.pi, 0.0),
+        (hw - r, z1 - r, 0.0, 0.5 * math.pi),
+        (-(hw - r), z1 - r, 0.5 * math.pi, math.pi),
+        (-(hw - r), z0 + r, math.pi, 1.5 * math.pi),
+    ]
+    for cu, cz, a0, a1 in corners:
+        for k in range(steps + 1):
+            ang = a0 + (a1 - a0) * (k / steps)
+            p = (cu + r * math.cos(ang), cz + r * math.sin(ang))
+            if not pts or math.hypot(p[0] - pts[-1][0], p[1] - pts[-1][1]) > 1e-4:
+                pts.append(p)
+    if len(pts) >= 2 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < 1e-4:
+        pts.pop()
+    return _clean_uz_poly_ccw(pts)
+
+
 # ---------------------------------------------------------------------------
 # ISO 10303-21 STEP AP214 B-Rep Builder
 # ---------------------------------------------------------------------------
@@ -635,6 +732,97 @@ class StepAP214Builder:
         faces.append(self._plane_face(oe_bot, c0, (-ax[0], -ax[1], -ax[2]), rx))
         return self._finish_solid(name, faces, rgb)
 
+    def add_xz_prism(
+        self,
+        name: str,
+        xf,
+        uz_poly: list[tuple[float, float]],
+        v0: float,
+        v1: float,
+        rgb: tuple[float, float, float],
+    ) -> int:
+        """Watertight MANIFOLD_SOLID_BREP extruded from a 2D (u, z) polygon along local v in [v0, v1]."""
+        poly = _clean_uz_poly_ccw(uz_poly)
+        if len(poly) < 3:
+            return -1
+        if v0 > v1:
+            v0, v1 = v1, v0
+        if (v1 - v0) < 1e-4:
+            return -1
+        # Verify Jacobian determinant so outward winding is preserved for mirrored / bottom transforms
+        o = xf(0.0, v0, 0.0)
+        ex = _sub(xf(1.0, v0, 0.0), o)
+        ey = _sub(xf(0.0, v1, 0.0), o)
+        ez = _sub(xf(0.0, v0, 1.0), o)
+        if _dot(_cross(ex, ey), ez) < 0.0:
+            v0, v1 = v1, v0
+            o = xf(0.0, v0, 0.0)
+            ex = _sub(xf(1.0, v0, 0.0), o)
+            ey = _sub(xf(0.0, v1, 0.0), o)
+            ez = _sub(xf(0.0, v0, 1.0), o)
+
+        n = len(poly)
+        pts_f = [xf(u, v0, z) for u, z in poly]
+        pts_b = [xf(u, v1, z) for u, z in poly]
+        vf_verts = [self._vertex(p) for p in pts_f]
+        vb_verts = [self._vertex(p) for p in pts_b]
+
+        e_f = [self._line_edge(vf_verts[i], vf_verts[(i + 1) % n], pts_f[i], pts_f[(i + 1) % n]) for i in range(n)]
+        e_b = [self._line_edge(vb_verts[i], vb_verts[(i + 1) % n], pts_b[i], pts_b[(i + 1) % n]) for i in range(n)]
+        e_d = [self._line_edge(vf_verts[i], vb_verts[i], pts_f[i], pts_b[i]) for i in range(n)]
+
+        faces: list[int] = []
+        # Side walls (CCW viewed from outside: F_i -> B_i -> B_j -> F_j)
+        for i in range(n):
+            j = (i + 1) % n
+            du_w = _sub(pts_b[i], pts_f[i])
+            dv_w = _sub(pts_f[j], pts_f[i])
+            norm = _normalize(_cross(du_w, dv_w))
+            oe = [
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_d[i]},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_b[i]},.T.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_d[j]},.F.)"),
+                self._add(f"ORIENTED_EDGE('',*,*,#{e_f[i]},.F.)"),
+            ]
+            faces.append(self._plane_face(oe, pts_f[i], norm, du_w))
+
+        # Front cap (v = v0, outward normal ex x ez = -ey)
+        n_front = _normalize(_cross(ex, ez))
+        oe_front = [self._add(f"ORIENTED_EDGE('',*,*,#{e_f[i]},.T.)") for i in range(n)]
+        faces.append(self._plane_face(oe_front, pts_f[0], n_front, _sub(pts_f[1], pts_f[0])))
+
+        # Back cap (v = v1, outward normal +ey = -n_front)
+        n_back = (-n_front[0], -n_front[1], -n_front[2])
+        oe_back = [self._add(f"ORIENTED_EDGE('',*,*,#{e_b[i]},.F.)") for i in reversed(range(n))]
+        faces.append(self._plane_face(oe_back, pts_b[0], n_back, _sub(pts_b[1], pts_b[0])))
+
+        return self._finish_solid(name, faces, rgb)
+
+    def add_profile_wall(
+        self,
+        name_prefix: str,
+        xf,
+        outer_uz: list[tuple[float, float]],
+        inner_uz: list[tuple[float, float]],
+        v0: float,
+        v1: float,
+        rgb: tuple[float, float, float],
+        seg_names: list[str] | None = None,
+    ) -> list[int]:
+        """Extrude a hollow closed-ring thin-wall shell as mitered watertight trapezoidal prisms."""
+        n = len(outer_uz)
+        if n < 3 or len(inner_uz) != n:
+            return []
+        solids: list[int] = []
+        for k in range(n):
+            k1 = (k + 1) % n
+            quad = [outer_uz[k], outer_uz[k1], inner_uz[k1], inner_uz[k]]
+            sub = seg_names[k] if (seg_names and k < len(seg_names)) else f"WALL_{k}"
+            sid = self.add_xz_prism(f"{name_prefix}_{sub}", xf, quad, v0, v1, rgb)
+            if sid >= 0:
+                solids.append(sid)
+        return solids
+
     def build(self) -> str:
         items = ",".join([f"#{self.root_axis}"] + [f"#{s}" for s in self.solids])
         rep = self._add(
@@ -831,6 +1019,58 @@ class GlbBuilder:
                 (a[0], a[1], z1),
             )
 
+    def add_xz_prism(
+        self,
+        node: str,
+        mat: str,
+        xf,
+        uz_poly: list[tuple[float, float]],
+        v0: float,
+        v1: float,
+    ) -> None:
+        """Extrude a 2D (u, z) cross-section along local v in [v0, v1] with outward CCW faces."""
+        poly = _clean_uz_poly_ccw(uz_poly)
+        if len(poly) < 3:
+            return
+        if v0 > v1:
+            v0, v1 = v1, v0
+        if (v1 - v0) < 1e-4:
+            return
+        o = xf(0.0, v0, 0.0)
+        ex = _sub(xf(1.0, v0, 0.0), o)
+        ey = _sub(xf(0.0, v1, 0.0), o)
+        ez = _sub(xf(0.0, v0, 1.0), o)
+        if _dot(_cross(ex, ey), ez) < 0.0:
+            v0, v1 = v1, v0
+        pts_f = [xf(u, v0, z) for u, z in poly]
+        pts_b = [xf(u, v1, z) for u, z in poly]
+        for ia, ib, ic in _earcut_ccw(poly):
+            self.add_tri(node, mat, pts_f[ia], pts_f[ib], pts_f[ic])
+            self.add_tri(node, mat, pts_b[ia], pts_b[ic], pts_b[ib])
+        n = len(poly)
+        for i in range(n):
+            j = (i + 1) % n
+            self.add_quad(node, mat, pts_f[i], pts_b[i], pts_b[j], pts_f[j])
+
+    def add_profile_wall(
+        self,
+        node: str,
+        mat: str,
+        xf,
+        outer_uz: list[tuple[float, float]],
+        inner_uz: list[tuple[float, float]],
+        v0: float,
+        v1: float,
+    ) -> None:
+        """Extrude a hollow closed-ring thin-wall shell as mitered trapezoidal quads."""
+        n = len(outer_uz)
+        if n < 3 or len(inner_uz) != n:
+            return
+        for k in range(n):
+            k1 = (k + 1) % n
+            quad = [outer_uz[k], outer_uz[k1], inner_uz[k1], inner_uz[k]]
+            self.add_xz_prism(node, mat, xf, quad, v0, v1)
+
     def build_bytes(self) -> bytes:
         bin_chunks = bytearray()
         buffer_views: list[dict] = []
@@ -979,6 +1219,41 @@ def _emit_component(
             step.add_cylinder(f"{label}_{sub}" if sub else label, fn, cu, cv, z0, z1, r, rgb)
         if glb is not None:
             glb.add_cylinder(pid, mat, fn, cu, cv, z0, z1, r)
+
+    def xz_prism(sub: str, mat: str, rgb: tuple[float, float, float], uz_poly: list[tuple[float, float]], v0: float, v1: float, use_pin_xf=False):
+        if not uz_poly:
+            return
+        fn = xfp if use_pin_xf else xf
+        u_lo = min(p[0] for p in uz_poly)
+        u_hi = max(p[0] for p in uz_poly)
+        _track_xy(fn, u_lo, v0, u_hi, v1)
+        if step is not None:
+            step.add_xz_prism(f"{label}_{sub}" if sub else label, fn, uz_poly, v0, v1, rgb)
+        if glb is not None:
+            glb.add_xz_prism(pid, mat, fn, uz_poly, v0, v1)
+
+    def profile_wall(
+        sub_prefix: str,
+        mat: str,
+        rgb: tuple[float, float, float],
+        outer_uz: list[tuple[float, float]],
+        inner_uz: list[tuple[float, float]],
+        v0: float,
+        v1: float,
+        seg_names: list[str] | None = None,
+        use_pin_xf=False,
+    ):
+        if not outer_uz:
+            return
+        fn = xfp if use_pin_xf else xf
+        u_lo = min(p[0] for p in outer_uz)
+        u_hi = max(p[0] for p in outer_uz)
+        _track_xy(fn, u_lo, v0, u_hi, v1)
+        if step is not None:
+            prefix = f"{label}_{sub_prefix}" if sub_prefix else label
+            step.add_profile_wall(prefix, fn, outer_uz, inner_uz, v0, v1, rgb, seg_names=seg_names)
+        if glb is not None:
+            glb.add_profile_wall(pid, mat, fn, outer_uz, inner_uz, v0, v1)
 
     C_IC = (0.12, 0.135, 0.155)
     C_BT = (0.08, 0.28, 0.20)
@@ -1361,34 +1636,73 @@ def _emit_component(
         return
 
     if cls == "usbc":
-        shell_h = min(max(2.85, ht - 0.16), 3.18)
-        shell_w, z0, wall = min(bw, 8.94), 0.16, 0.36
+        shell_w = min(bw, 8.94)
+        target_h = min(max(2.85, ht - 0.16), 3.18)
+        shell_h = min(target_h, max(1.0, ht - 0.04))
+        z0 = min(0.16, max(0.02, ht - shell_h))
+        z_top = z0 + shell_h
+        wall = min(0.36, shell_h * 0.15, shell_w * 0.08)
         overhang = (ax - bh / 2 + 0.25) if (bracket and int(part.get("rot", 0)) == 270 and 0 < ax - bh / 2 < 5.0) else 0.0
         max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.35)
-        vf, vr = -bh * 0.48 - overhang, min(bh * 0.36, max_pin_v - 0.65)
-        # True 5-wall hollow stainless USB-C shell + suspended central LCP tongue
-        box("SHELL_BOT", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + wall)
-        box("SHELL_TOP", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0 + shell_h - wall, z0 + shell_h)
-        box("SHELL_L", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, -shell_w / 2 + wall, vr, z0 + wall, z0 + shell_h - wall)
-        box("SHELL_R", "Brushed_Steel", C_STEEL, shell_w / 2 - wall, vf, shell_w / 2, vr, z0 + wall, z0 + shell_h - wall)
-        box("SHELL_B", "Brushed_Steel", C_STEEL, -shell_w / 2 + wall, vr - 0.48, shell_w / 2 - wall, vr, z0 + wall, z0 + shell_h - wall)
-        box("TONGUE", "Plastic_Black", C_BLK, -shell_w * 0.35, vf + 0.35, shell_w * 0.35, vr - 0.48, z0 + shell_h * 0.42, z0 + shell_h * 0.58)
+        vf = -bh * 0.50 - overhang
+        vr = min(bh * 0.50, max(vf + max(1.8, bh * 0.35), min(bh * 0.36, max_pin_v - 0.65)))
+        back_t = min(0.48, max(0.20, (vr - vf) * 0.10))
+        cav_d = min(0.75, max(0.25, (vr - vf - back_t) * 0.18))
+        hw = shell_w / 2.0
+        r_end = min(shell_h * 0.42, hw * 0.42)
+        outer_uz = _stadium_uz_profile(hw, z0, z_top, r_end, corner_steps=3)
+        inner_uz = _offset_polygon_inward(outer_uz, wall)
+        # True rounded stadium/oblong hollow stainless USB-C shell + rear shield backplate
+        profile_wall("SHELL", "Brushed_Steel", C_STEEL, outer_uz, inner_uz, vf, vr)
+        xz_prism("SHELL_BACK", "Brushed_Steel", C_STEEL, inner_uz, vr - back_t, vr)
+        cav_uz = _offset_polygon_inward(inner_uz, 0.03)
+        xz_prism("CAVITY", "Plastic_Black", C_BLK, cav_uz, vr - back_t - cav_d, vr - back_t)
+        # Central suspended matte-black LCP mid-plate tongue + subtle GLB gold contact pads
+        tongue_hw = min(shell_w * 0.36, max(0.6, hw - r_end + 0.20))
+        tz0, tz1 = z0 + shell_h * 0.42, z0 + shell_h * 0.58
+        tv0, tv1 = vf + min(0.35, (vr - vf) * 0.12), vr - back_t - cav_d
+        if tv1 > tv0 + 0.15:
+            box("TONGUE", "Plastic_Black", C_BLK, -tongue_hw, tv0, tongue_hw, tv1, tz0, tz1)
+            if glb is not None:
+                n_pins = 10
+                cv0 = tv0 + 0.14
+                cv1 = min(tv1 - 0.12, tv0 + 2.10)
+                if cv1 > cv0 + 0.15:
+                    for k in range(n_pins):
+                        ku = -tongue_hw * 0.78 + k * (tongue_hw * 1.56 / (n_pins - 1))
+                        glb.add_box(pid, "ENIG_Gold", xf, ku - 0.10, cv0, ku + 0.10, cv1, tz1, min(z_top - wall - 0.05, tz1 + 0.05))
+                        glb.add_box(pid, "ENIG_Gold", xf, ku - 0.10, cv0, ku + 0.10, cv1, max(z0 + wall + 0.05, tz0 - 0.05), tz0)
         return
 
     if cls == "hdmi":
         is_micro = bool(re.search(r"MICRO.?HDMI|HDMI.?D", mpn + " " + str(pkg.get("kind") or ""), re.I)) or bw < 10.0
-        shell_w = min(bw, 6.65) if is_micro else min(bw, 15.0)
-        shell_h = max(2.75, min(ht, 3.15)) if is_micro else max(5.5, ht)
-        z0, wall = 0.14, (0.34 if is_micro else 0.52)
+        shell_w = min(bw, 6.45) if is_micro else min(bw, 14.8)
+        target_h = max(2.70, min(ht, 3.05)) if is_micro else max(5.2, min(ht, 5.8))
+        shell_h = min(target_h, max(1.0, ht - 0.04))
+        z0 = min(0.14 if is_micro else 0.16, max(0.02, ht - shell_h))
+        z_top = z0 + shell_h
+        wall = min(0.34 if is_micro else 0.50, shell_h * 0.15, shell_w * 0.08)
+        chamfer = min(0.85 if is_micro else 1.80, shell_w * 0.21, shell_h * 0.42)
         max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.35)
-        vf, vr = -bh * 0.48, min(bh * 0.36, max_pin_v - 0.65)
-        # True 5-wall hollow stainless HDMI / Micro-HDMI shell + recessed tongue
-        box("SHELL_BOT", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0, z0 + wall)
-        box("SHELL_TOP", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, shell_w / 2, vr, z0 + shell_h - wall, z0 + shell_h)
-        box("SHELL_L", "Brushed_Steel", C_STEEL, -shell_w / 2, vf, -shell_w / 2 + wall, vr, z0 + wall, z0 + shell_h - wall)
-        box("SHELL_R", "Brushed_Steel", C_STEEL, shell_w / 2 - wall, vf, shell_w / 2, vr, z0 + wall, z0 + shell_h - wall)
-        box("SHELL_B", "Brushed_Steel", C_STEEL, -shell_w / 2 + wall, vr - 0.48, shell_w / 2 - wall, vr, z0 + wall, z0 + shell_h - wall)
-        box("TONGUE", "ENIG_Gold", C_GOLD, -shell_w * 0.33, vf + 0.34, shell_w * 0.33, vr - 0.48, z0 + shell_h * 0.44, z0 + shell_h * 0.58)
+        vf = -bh * 0.50
+        vr = min(bh * 0.50, max(vf + max(1.8, bh * 0.35), min(bh * 0.36, max_pin_v - 0.65)))
+        back_t = min(0.48, max(0.20, (vr - vf) * 0.10))
+        ins_d = min(1.05, max(0.30, (vr - vf - back_t) * 0.24))
+        hw = shell_w / 2.0
+        outer_uz = _hdmi_uz_profile(hw, z0, z_top, chamfer)
+        inner_uz = _offset_polygon_inward(outer_uz, wall)
+        # Signature 6-segment hollow bottom-chamfered hexagonal HDMI shell + rear shield backplate
+        hdmi_wall_names = ["WALL_BOT", "WALL_BR", "WALL_R", "WALL_TOP", "WALL_L", "WALL_BL"]
+        profile_wall("SHELL", "Brushed_Steel", C_STEEL, outer_uz, inner_uz, vf, vr, seg_names=hdmi_wall_names)
+        xz_prism("SHELL_BACK", "Brushed_Steel", C_STEEL, inner_uz, vr - back_t, vr)
+        # Recessed dark interior insulator block + visible gold contact tongue inside D-shaped mouth
+        ins_uz = _offset_polygon_inward(inner_uz, 0.03)
+        xz_prism("INSULATOR", "Plastic_Black", C_BLK, ins_uz, vr - back_t - ins_d, vr - back_t)
+        tongue_hw = min(shell_w * 0.32, max(0.5, hw - chamfer - wall * 0.25 + 0.15))
+        tz0, tz1 = z0 + shell_h * 0.40, z0 + shell_h * 0.56
+        tv0, tv1 = vf + min(0.36, (vr - vf) * 0.12), vr - back_t - ins_d
+        if tv1 > tv0 + 0.15:
+            box("TONGUE", "ENIG_Gold", C_GOLD, -tongue_hw, tv0, tongue_hw, tv1, tz0, tz1)
         return
 
     if cls == "m2_slot":
