@@ -13,6 +13,9 @@ laminate stackup, and declared operating conditions:
      against a curated datasheet ratings table (unknown MPNs stay UNKNOWN).
   e) Return-path / solid reference plane continuity screen for differential
      pairs and high-speed / clock nets.
+  f) AC PDN decoupling loop inductance (lumped geometric estimate ~0.8 nH/mm +
+     ~0.6 nH/via) and high-speed differential-pair layer-transition GND
+     stitching-via proximity screen.
 
 Honesty contract:
   - measured = False, qualified = False (offline analytical screening only).
@@ -24,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import heapq
 import json
 import math
 import re
@@ -1878,6 +1882,541 @@ def _seg_intersects_rect(a: list[float], b: list[float], rect: tuple[float, floa
     return t0 <= t1
 
 
+# Lumped geometric AC PDN loop-inductance estimation constants (screening only, not 3D full-wave)
+PDN_TRACE_NH_PER_MM = 0.8
+PDN_VIA_NH = 0.6
+
+
+def _build_copper_graph(
+    net: str,
+    route: dict[str, Any] | None,
+    design: dict[str, Any],
+) -> dict[str, Any]:
+    """Build shortest-path copper graph (traces, vias, solid planes/zones) for one net."""
+    board = design["board"]
+    n_layers = len(board.get("copper") or [35, 35])
+    planes = {int(k): str(v) for k, v in (board.get("planes") or {}).items()}
+    plane_layers = sorted(l for l, pn in planes.items() if pn == net)
+    net_zones = [
+        (
+            int(z["layer"]),
+            (float(z["lo"][0]), float(z["lo"][1]), float(z["hi"][0]), float(z["hi"][1])),
+        )
+        for z in (board.get("zones") or [])
+        if str(z.get("net") or "") == net
+    ]
+    lines = (route or {}).get("lines") or []
+    vias = (route or {}).get("vias") or []
+
+    node_id: dict[tuple[int, int, int], int] = {}
+    coords: list[tuple[int, int, int]] = []
+    # Edge entry: (neighbor_nid, trace_mm, plane_mm, via_half_steps)
+    # Using half-steps through a central via hub avoids double-counting intermediate plane layers.
+    adj: dict[int, list[tuple[int, float, float, int]]] = defaultdict(list)
+
+    def get_node(x: float, y: float, layer: int) -> int:
+        key = (round(x), round(y), int(layer))
+        nid = node_id.get(key)
+        if nid is None:
+            nid = len(coords)
+            node_id[key] = nid
+            coords.append(key)
+        return nid
+
+    for seg in lines:
+        a, b, layer = seg[0], seg[1], int(seg[2])
+        d_mm = math.hypot(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])) * 1e-3
+        if d_mm <= 1e-6:
+            continue
+        u = get_node(float(a[0]), float(a[1]), layer)
+        v = get_node(float(b[0]), float(b[1]), layer)
+        adj[u].append((v, d_mm, 0.0, 0))
+        adj[v].append((u, d_mm, 0.0, 0))
+
+    plane_taps: dict[int, list[tuple[int, float, float]]] = defaultdict(list)
+    zone_taps: dict[int, list[tuple[int, float, float]]] = defaultdict(list)
+
+    for via in vias:
+        vx, vy = float(via["at"][0]), float(via["at"][1])
+        first = int(via.get("first", 1))
+        last = int(via.get("last", n_layers))
+        via_layers = {first, last}
+        for pl in plane_layers:
+            if first <= pl <= last:
+                via_layers.add(pl)
+        for zi, (zl, (x0, y0, x1, y1)) in enumerate(net_zones):
+            if first <= zl <= last and x0 - 200.0 <= vx <= x1 + 200.0 and y0 - 200.0 <= vy <= y1 + 200.0:
+                via_layers.add(zl)
+        # Snap any existing trace nodes within 150 um to this via barrel
+        existing_hits: list[int] = []
+        for nid, (nx, ny, nl) in enumerate(list(coords)):
+            if first <= nl <= last and math.hypot(nx - vx, ny - vy) <= 150.0:
+                existing_hits.append(nid)
+                via_layers.add(nl)
+        hub = len(coords)
+        coords.append((round(vx), round(vy), -1))
+        for nl in sorted(via_layers):
+            lnode = get_node(vx, vy, nl)
+            adj[lnode].append((hub, 0.0, 0.0, 1))
+            adj[hub].append((lnode, 0.0, 0.0, 1))
+        for hit in existing_hits:
+            adj[hit].append((hub, 0.0, 0.0, 1))
+            adj[hub].append((hit, 0.0, 0.0, 1))
+        for pl in plane_layers:
+            if first <= pl <= last:
+                plane_taps[pl].append((get_node(vx, vy, pl), vx, vy))
+        for zi, (zl, (x0, y0, x1, y1)) in enumerate(net_zones):
+            if first <= zl <= last and x0 - 200.0 <= vx <= x1 + 200.0 and y0 - 200.0 <= vy <= y1 + 200.0:
+                zone_taps[zi].append((get_node(vx, vy, zl), vx, vy))
+
+    # Connect plane/zone taps pairwise (Euclidean plane distance)
+    for tmap in (plane_taps, zone_taps):
+        for tlist in tmap.values():
+            nt = len(tlist)
+            for i in range(nt):
+                ni, xi, yi = tlist[i]
+                for j in range(i + 1, nt):
+                    nj, xj, yj = tlist[j]
+                    d_mm = math.hypot(xi - xj, yi - yj) * 1e-3
+                    adj[ni].append((nj, 0.0, d_mm, 0))
+                    adj[nj].append((ni, 0.0, d_mm, 0))
+
+    return {
+        "net": net,
+        "coords": coords,
+        "adj": adj,
+        "has_plane": bool(plane_layers),
+        "has_zone": bool(net_zones),
+    }
+
+
+def _shortest_copper_path(
+    graph: dict[str, Any],
+    p_start: tuple[float, float, int],
+    p_end: tuple[float, float, int],
+    *,
+    count_plane_as_trace: bool = True,
+) -> tuple[float, float, int, bool]:
+    """Shortest routed copper path between two (x_um, y_um, layer) pads.
+
+    Returns (trace_mm, plane_mm, via_count, found_routed).
+    """
+    coords: list[tuple[int, int, int]] = graph["coords"]
+    adj = graph["adj"]
+    if not coords:
+        return 0.0, 0.0, 0, False
+
+    def snap_pad(pt: tuple[float, float, int]) -> tuple[int | None, float]:
+        px, py, pl = pt
+        best_nid = None
+        best_d = 350.0
+        for nid, (nx, ny, nl) in enumerate(coords):
+            if nl == pl:
+                d = math.hypot(nx - px, ny - py)
+                if d < best_d:
+                    best_d = d
+                    best_nid = nid
+        return best_nid, best_d * 1e-3
+
+    ns, ds_mm = snap_pad(p_start)
+    nt, dt_mm = snap_pad(p_end)
+    if ns is None or nt is None:
+        return 0.0, 0.0, 0, False
+    if ns == nt:
+        return round(ds_mm + dt_mm, 4), 0.0, 0, True
+
+    plane_w = PDN_TRACE_NH_PER_MM if count_plane_as_trace else 0.12
+    # Heap items: (l_cost_nh, trace_mm, plane_mm, via_half_steps, nid)
+    pq: list[tuple[float, float, float, int, int]] = [(0.0, 0.0, 0.0, 0, ns)]
+    best_cost: dict[int, float] = {ns: 0.0}
+    while pq:
+        cost, tr_mm, pl_mm, v_half, u = heapq.heappop(pq)
+        if u == nt:
+            vias = (v_half + 1) // 2
+            return tr_mm + ds_mm + dt_mm, pl_mm, vias, True
+        if cost > best_cost.get(u, math.inf) + 1e-9:
+            continue
+        for v, e_tr, e_pl, e_vh in adj[u]:
+            nc = cost + PDN_TRACE_NH_PER_MM * e_tr + plane_w * e_pl + (PDN_VIA_NH * 0.5) * e_vh
+            if nc < best_cost.get(v, math.inf) - 1e-9:
+                best_cost[v] = nc
+                heapq.heappush(pq, (nc, tr_mm + e_tr, pl_mm + e_pl, v_half + e_vh, v))
+    return 0.0, 0.0, 0, False
+
+
+def _audit_pdn_and_stitching(
+    design: dict[str, Any],
+    routes_by_net: dict[str, dict[str, Any]],
+    ratings: dict[str, dict[str, Any]],
+    op: dict[str, Any],
+) -> dict[str, Any]:
+    """Check 6: Lumped AC PDN decoupling loop inductance & diff-pair GND stitching-via screen."""
+    board = design["board"]
+    parts = board.get("parts") or []
+    parts_by_id = {str(p["id"]): p for p in parts}
+    n_layers = len(board.get("copper") or [35, 35])
+    gnd_net = str(board.get("ground") or "GND")
+    planes = {int(k): str(v) for k, v in (board.get("planes") or {}).items()}
+    gnd_has_plane = any(v == gnd_net for v in planes.values())
+
+    pass_max_mm = float(op.get("pdn_decap_pass_mm", 6.0))
+    advisory_max_mm = float(op.get("pdn_decap_advisory_mm", 12.0))
+    stitch_radius_mm = float(op.get("diff_pair_stitch_max_mm", 3.0))
+
+    pad_maps = {str(p["id"]): _part_pad_coords(p, n_layers) for p in parts}
+
+    # Collect all rail-to-GND decoupling capacitors on the board
+    decap_list: list[dict[str, Any]] = []
+    for p in parts:
+        ref = str(p["id"])
+        mpn = str(p.get("mpn") or "")
+        spec = ratings.get(mpn)
+        pkg_k = str((p.get("package") or {}).get("kind") or "").upper()
+        is_cap = (spec and spec.get("category") == "capacitor") or bool(re.match(r"^C0\d|^C1\d|^C2\d", pkg_k))
+        if not is_cap:
+            continue
+        bind = p.get("bind") or {}
+        nets = {str(v) for v in bind.values()}
+        if gnd_net in nets and len(nets) == 2:
+            pwr_pin = next((str(k) for k, v in bind.items() if str(v) != gnd_net), None)
+            gnd_pin = next((str(k) for k, v in bind.items() if str(v) == gnd_net), None)
+            if pwr_pin and gnd_pin and pwr_pin in pad_maps[ref] and gnd_pin in pad_maps[ref]:
+                decap_list.append(
+                    {
+                        "ref": ref,
+                        "mpn": mpn,
+                        "pwr_pin": pwr_pin,
+                        "gnd_pin": gnd_pin,
+                        "pwr_net": str(bind[pwr_pin]),
+                        "pwr_pad": pad_maps[ref][pwr_pin][:3],
+                        "gnd_pad": pad_maps[ref][gnd_pin][:3],
+                    }
+                )
+
+    # Build target IC power-pin list: prioritize explicit design["bypass"] contracts, then fallback by net & distance
+    targets: list[dict[str, Any]] = []
+    covered_ic_pins: set[tuple[str, str]] = set()
+    for entry in design.get("bypass") or []:
+        if not isinstance(entry, list) or len(entry) < 2:
+            continue
+        c_term, u_term = str(entry[0]), str(entry[1])
+        if "." not in c_term or "." not in u_term:
+            continue
+        c_ref, c_pin = c_term.split(".", 1)
+        u_ref, u_pin = u_term.split(".", 1)
+        if c_ref not in parts_by_id or u_ref not in parts_by_id:
+            continue
+        if c_pin not in pad_maps[c_ref] or u_pin not in pad_maps[u_ref]:
+            continue
+        c_bind = parts_by_id[c_ref].get("bind") or {}
+        u_bind = parts_by_id[u_ref].get("bind") or {}
+        pwr_net = str(u_bind.get(u_pin) or c_bind.get(c_pin) or "")
+        if not pwr_net or pwr_net == "-" or pwr_net == gnd_net:
+            continue
+        c_gnd_pin = next((str(k) for k, v in c_bind.items() if str(k) != c_pin), None)
+        covered_ic_pins.add((u_ref, u_pin))
+        targets.append(
+            {
+                "ic_ref": u_ref,
+                "ic_pin": u_pin,
+                "ic_pin_name": pad_maps[u_ref][u_pin][3],
+                "pwr_net": pwr_net,
+                "cap_ref": c_ref,
+                "cap_pwr_pin": c_pin,
+                "cap_gnd_pin": c_gnd_pin,
+                "match_source": "bypass_contract",
+            }
+        )
+
+    # Fallback scan: any active IC power_in pin not already covered by an explicit bypass contract
+    for p in parts:
+        u_ref = str(p["id"])
+        mpn = str(p.get("mpn") or "")
+        spec = ratings.get(mpn)
+        cat = str((spec or {}).get("category") or "")
+        sites = (p.get("package") or {}).get("sites") or []
+        is_active_ic = cat in ("ic", "ldo", "buck") or (
+            cat == "" and (u_ref.startswith(("U_", "Y_")) or len(sites) >= 8)
+        )
+        if not is_active_ic:
+            continue
+        u_bind = p.get("bind") or {}
+        for s in sites:
+            u_pin, u_name, u_role = str(s[0]), str(s[1]), str(s[2]).lower()
+            if u_pin not in u_bind or u_pin not in pad_maps[u_ref]:
+                continue
+            if (u_ref, u_pin) in covered_ic_pins:
+                continue
+            pwr_net = str(u_bind[u_pin])
+            if pwr_net in ("", "-", gnd_net):
+                continue
+            is_pwr_in = u_role in ("power", "power_in") or (
+                cat in ("ldo", "buck") and u_name.upper() in ("VIN", "PVIN", "PVIN1", "IN")
+            )
+            if not is_pwr_in:
+                continue
+            u_pad = pad_maps[u_ref][u_pin][:3]
+            cands = [
+                (
+                    math.hypot(c["pwr_pad"][0] - u_pad[0], c["pwr_pad"][1] - u_pad[1]) * 1e-3,
+                    c,
+                )
+                for c in decap_list
+                if c["pwr_net"] == pwr_net
+            ]
+            cands.sort(key=lambda item: item[0])
+            best_cap = cands[0][1] if cands else None
+            covered_ic_pins.add((u_ref, u_pin))
+            targets.append(
+                {
+                    "ic_ref": u_ref,
+                    "ic_pin": u_pin,
+                    "ic_pin_name": u_name,
+                    "pwr_net": pwr_net,
+                    "cap_ref": best_cap["ref"] if best_cap else None,
+                    "cap_pwr_pin": best_cap["pwr_pin"] if best_cap else None,
+                    "cap_gnd_pin": best_cap["gnd_pin"] if best_cap else None,
+                    "match_source": "net_proximity_fallback" if best_cap else "missing_decoupling",
+                }
+            )
+
+    # Cache copper graphs per net
+    graphs: dict[str, dict[str, Any]] = {}
+
+    def get_graph(net_name: str) -> dict[str, Any]:
+        g = graphs.get(net_name)
+        if g is None:
+            g = _build_copper_graph(net_name, routes_by_net.get(net_name), design)
+            graphs[net_name] = g
+        return g
+
+    gnd_graph = get_graph(gnd_net)
+    gnd_vias = [
+        (float(v["at"][0]), float(v["at"][1]))
+        for v in (routes_by_net.get(gnd_net) or {}).get("vias") or []
+    ]
+
+    pdn_items: list[dict[str, Any]] = []
+    pdn_alerts: list[str] = []
+    max_power_path_mm = 0.0
+    max_l_loop_nh = 0.0
+
+    for t in targets:
+        u_ref, u_pin, pwr_net = t["ic_ref"], t["ic_pin"], t["pwr_net"]
+        c_ref, c_pwr_pin, c_gnd_pin = t["cap_ref"], t["cap_pwr_pin"], t["cap_gnd_pin"]
+        u_pad = pad_maps[u_ref][u_pin][:3]
+
+        if c_ref is None or c_pwr_pin is None:
+            alert_msg = f"{u_ref}.{t['ic_pin_name']} ({pwr_net}): missing decoupling capacitor"
+            pdn_alerts.append(alert_msg)
+            pdn_items.append(
+                {
+                    "ic_ref": u_ref,
+                    "ic_pin": u_pin,
+                    "ic_pin_name": t["ic_pin_name"],
+                    "net": pwr_net,
+                    "cap_ref": None,
+                    "match_source": t["match_source"],
+                    "pad_distance_mm": None,
+                    "power_path_mm": None,
+                    "power_vias": None,
+                    "gnd_return_trace_mm": None,
+                    "gnd_return_vias": None,
+                    "loop_path_mm": None,
+                    "loop_vias": None,
+                    "l_loop_nh": None,
+                    "path_basis": "missing_decoupling",
+                    "status": "FAIL",
+                    "reason": "missing_decoupling_cap",
+                }
+            )
+            continue
+
+        c_pad = pad_maps[c_ref][c_pwr_pin][:3]
+        pad_dist_mm = math.hypot(c_pad[0] - u_pad[0], c_pad[1] - u_pad[1]) * 1e-3
+        p_tr_mm, p_pl_mm, p_vias, p_found = _shortest_copper_path(
+            get_graph(pwr_net), c_pad, u_pad, count_plane_as_trace=True
+        )
+        if p_found:
+            power_path_mm = max(pad_dist_mm, p_tr_mm + p_pl_mm)
+            power_vias = p_vias
+            path_basis = "routed_copper_with_plane" if p_pl_mm > 1e-4 else "routed_copper"
+        else:
+            power_path_mm = pad_dist_mm
+            power_vias = 0
+            path_basis = "euclidean_fallback"
+
+        # Ground return half of the local decoupling loop (cap GND pad -> nearest IC GND pad via GND copper/plane)
+        u_gnd_pads = [
+            pad_maps[u_ref][str(k)][:3]
+            for k, v in (parts_by_id[u_ref].get("bind") or {}).items()
+            if str(v) == gnd_net and str(k) in pad_maps[u_ref]
+        ]
+        g_trace_mm = 0.0
+        g_vias = 0
+        g_plane_used = False
+        if c_gnd_pin and c_gnd_pin in pad_maps[c_ref] and u_gnd_pads:
+            cg_pad = pad_maps[c_ref][c_gnd_pin][:3]
+            best_g_cost = math.inf
+            for ug_pad in u_gnd_pads:
+                gt_mm, gp_mm, gv, g_found = _shortest_copper_path(
+                    gnd_graph, cg_pad, ug_pad, count_plane_as_trace=False
+                )
+                if g_found:
+                    eff_tr = gt_mm + (0.15 * gp_mm if gp_mm > 1e-4 else 0.0)
+                    cost = PDN_TRACE_NH_PER_MM * eff_tr + PDN_VIA_NH * gv
+                    if cost < best_g_cost:
+                        best_g_cost = cost
+                        g_trace_mm = gt_mm
+                        g_vias = gv
+                        g_plane_used = gp_mm > 1e-4
+            if not math.isfinite(best_g_cost):
+                # Fallback when GND route graph has no connecting trace (e.g. minimal synthetic fixture)
+                direct_g_mm = min(
+                    math.hypot(cg_pad[0] - ug[0], cg_pad[1] - ug[1]) * 1e-3 for ug in u_gnd_pads
+                )
+                if gnd_has_plane and gnd_vias:
+                    d_cg = min(math.hypot(cg_pad[0] - vx, cg_pad[1] - vy) * 1e-3 for vx, vy in gnd_vias)
+                    d_ug = min(
+                        min(math.hypot(ug[0] - vx, ug[1] - vy) * 1e-3 for vx, vy in gnd_vias)
+                        for ug in u_gnd_pads
+                    )
+                    if (d_cg + d_ug + 1.5) < direct_g_mm:
+                        g_trace_mm = d_cg + d_ug
+                        g_vias = 2
+                        g_plane_used = True
+                    else:
+                        g_trace_mm = direct_g_mm
+                else:
+                    g_trace_mm = direct_g_mm
+
+        loop_path_mm = power_path_mm + g_trace_mm
+        loop_vias = power_vias + g_vias
+        l_loop_nh = PDN_TRACE_NH_PER_MM * loop_path_mm + PDN_VIA_NH * loop_vias
+
+        if power_path_mm <= pass_max_mm:
+            item_status, reason = "PASS", "within_6mm_pdn_target"
+        elif power_path_mm <= advisory_max_mm:
+            item_status, reason = "ADVISORY", f"decoupling_path_{power_path_mm:.2f}mm_in_6_to_12mm"
+        else:
+            item_status, reason = "FAIL", f"decoupling_path_{power_path_mm:.2f}mm_gt_{advisory_max_mm:g}mm"
+            pdn_alerts.append(
+                f"{c_ref}->{u_ref}.{t['ic_pin_name']} ({pwr_net}): path={power_path_mm:.2f}mm > {advisory_max_mm:g}mm (est L_loop={l_loop_nh:.2f}nH)"
+            )
+
+        max_power_path_mm = max(max_power_path_mm, power_path_mm)
+        max_l_loop_nh = max(max_l_loop_nh, l_loop_nh)
+        pdn_items.append(
+            {
+                "ic_ref": u_ref,
+                "ic_pin": u_pin,
+                "ic_pin_name": t["ic_pin_name"],
+                "net": pwr_net,
+                "cap_ref": c_ref,
+                "match_source": t["match_source"],
+                "pad_distance_mm": round(pad_dist_mm, 3),
+                "power_path_mm": round(power_path_mm, 3),
+                "power_vias": power_vias,
+                "gnd_return_trace_mm": round(g_trace_mm, 3),
+                "gnd_return_vias": g_vias,
+                "gnd_plane_return": g_plane_used,
+                "loop_path_mm": round(loop_path_mm, 3),
+                "loop_vias": loop_vias,
+                "l_loop_nh": round(l_loop_nh, 3),
+                "path_basis": path_basis,
+                "status": item_status,
+                "reason": reason,
+            }
+        )
+
+    pdn_fail_cnt = sum(1 for r in pdn_items if r["status"] == "FAIL")
+    pdn_adv_cnt = sum(1 for r in pdn_items if r["status"] == "ADVISORY")
+    pdn_pass_cnt = sum(1 for r in pdn_items if r["status"] == "PASS")
+    if pdn_fail_cnt > 0:
+        pdn_status = "FAIL"
+    elif pdn_adv_cnt > 0:
+        pdn_status = "ADVISORY"
+    elif pdn_items:
+        pdn_status = "PASS"
+    else:
+        pdn_status = "PASS"
+
+    # High-speed differential-pair layer-transition GND stitching-via proximity check
+    stitch_rows: list[dict[str, Any]] = []
+    seen_dp_nets: set[str] = set()
+    max_stitch_mm: float | None = None
+    over_limit_transitions = 0
+
+    for dp in board.get("diff_pairs") or []:
+        for raw_net in dp.get("nets") or []:
+            net = str(raw_net)
+            if net in seen_dp_nets:
+                continue
+            seen_dp_nets.add(net)
+            route = routes_by_net.get(net) or {}
+            vias = route.get("vias") or []
+            for v in vias:
+                vx, vy = float(v["at"][0]), float(v["at"][1])
+                nearest_mm = (
+                    min(math.hypot(vx - gx, vy - gy) * 1e-3 for gx, gy in gnd_vias)
+                    if gnd_vias
+                    else None
+                )
+                if nearest_mm is not None:
+                    max_stitch_mm = nearest_mm if max_stitch_mm is None else max(max_stitch_mm, nearest_mm)
+                within = nearest_mm is not None and nearest_mm <= stitch_radius_mm
+                if not within:
+                    over_limit_transitions += 1
+                stitch_rows.append(
+                    {
+                        "net": net,
+                        "via_at_mm": [round(vx * 1e-3, 3), round(vy * 1e-3, 3)],
+                        "nearest_gnd_via_mm": round(nearest_mm, 3) if nearest_mm is not None else None,
+                        "limit_mm": stitch_radius_mm,
+                        "within_limit": within,
+                        "status": "PASS" if within else "ADVISORY",
+                    }
+                )
+
+    stitch_status = "ADVISORY" if over_limit_transitions > 0 else "PASS"
+    if pdn_status == "FAIL":
+        check6_status = "FAIL"
+    elif pdn_status == "ADVISORY" or stitch_status == "ADVISORY":
+        check6_status = "ADVISORY"
+    else:
+        check6_status = "PASS"
+
+    return {
+        "status": check6_status,
+        "measured": False,
+        "fullwave_simulated": False,
+        "model": "Lumped geometric loop-inductance estimate (~0.8 nH/mm copper + ~0.6 nH/via) and 3.0 mm diff-pair GND stitching-via radius screen; NOT a 3D full-wave S-parameter or PDN impedance simulation.",
+        "pdn_decoupling": {
+            "status": pdn_status,
+            "pass_max_mm": pass_max_mm,
+            "advisory_max_mm": advisory_max_mm,
+            "checked_pins": len(pdn_items),
+            "pass_count": pdn_pass_cnt,
+            "advisory_count": pdn_adv_cnt,
+            "alert_count": len(pdn_alerts),
+            "max_power_path_mm": round(max_power_path_mm, 3) if pdn_items else None,
+            "max_l_loop_nh": round(max_l_loop_nh, 3) if pdn_items else None,
+            "alerts": pdn_alerts,
+            "items": pdn_items,
+        },
+        "diff_pair_stitching": {
+            "status": stitch_status,
+            "stitch_radius_mm": stitch_radius_mm,
+            "gnd_via_count": len(gnd_vias),
+            "total_transitions": len(stitch_rows),
+            "within_limit_transitions": len(stitch_rows) - over_limit_transitions,
+            "over_limit_transitions": over_limit_transitions,
+            "max_stitch_dist_mm": round(max_stitch_mm, 3) if max_stitch_mm is not None else None,
+            "transitions": stitch_rows,
+        },
+    }
+
+
 def audit_design(
     design: dict[str, Any],
     operating_conditions: dict[str, Any] | None = None,
@@ -1885,7 +2424,7 @@ def audit_design(
     design_sha256: str | None = None,
     receipt_verified: bool | None = None,
 ) -> dict[str, Any]:
-    """Run all 5 offline L4 physics & derating checks on a loaded AI-EDA design dict."""
+    """Run all 6 offline L4 physics, derating, return-path & AC PDN checks on a loaded AI-EDA design dict."""
     op = dict(operating_conditions or {})
     board = design["board"]
     common = (design.get("source") or {}).get("common") or {}
@@ -2964,6 +3503,11 @@ def audit_design(
 
     rp_status_all = _agg(return_path_rows) if return_path_rows else "PASS"
 
+    # =========================================================================
+    # CHECK (f): AC PDN Decoupling Loop Inductance & Diff-Pair GND Stitching
+    # =========================================================================
+    pdn_stitch_check = _audit_pdn_and_stitching(design, routes_by_net, ratings, op)
+
     checks = {
         "dc_resistance_and_drop": {
             "status": dc_status_all,
@@ -2995,6 +3539,7 @@ def audit_design(
             "planes": {f"L{k}": v for k, v in sorted(planes.items())},
             "nets": return_path_rows,
         },
+        "pdn_decoupling_and_stitching": pdn_stitch_check,
     }
 
     check_statuses = {k: v["status"] for k, v in checks.items()}
@@ -3353,6 +3898,103 @@ def _run_self_test() -> dict[str, Any]:
     assert rep_no_plane["checks"]["return_path_continuity"]["status"] == "FAIL"
     results["negative_missing_ref_plane"] = {
         "status": rep_no_plane["checks"]["return_path_continuity"]["status"],
+    }
+
+    # 8. Check 6 positive case: tight bypass loop (<=6mm) + diff-pair transition via with nearby GND stitch (<=3mm)
+    d_pdn_ok = _synth_board()
+    d_pdn_ok["bypass"] = [["C1.1", "U_LDO.1", 6000, 12000]]
+    d_pdn_ok["board"]["parts"][1]["at"] = [11500, 15950]  # C1.1 at (10550, 15950), 1.725 mm from U_LDO.1 (8825, 15950)
+    d_pdn_ok["routes"][0]["lines"] = [[[2000, 15950], [8825, 15950], 1], [[8825, 15950], [10550, 15950], 1]]
+    d_pdn_ok["routes"][3]["lines"] = [[[20000, 10000], [25000, 10000], 1], [[25000, 10000], [30000, 10000], 4]]
+    d_pdn_ok["routes"][3]["vias"] = [{"at": [25000, 10000], "first": 1, "last": 4, "finished": 250, "plate": 25}]
+    d_pdn_ok["routes"][2]["vias"].append({"at": [26200, 10000], "first": 1, "last": 4, "finished": 250, "plate": 25})
+    rep_pdn_ok = audit_design(
+        d_pdn_ok,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 150.0, "V3V3": 150.0, "GND": 150.0},
+        },
+    )
+    c6_ok = rep_pdn_ok["checks"]["pdn_decoupling_and_stitching"]
+    assert c6_ok["status"] == "PASS", c6_ok
+    assert c6_ok["measured"] is False and c6_ok["fullwave_simulated"] is False
+    assert c6_ok["pdn_decoupling"]["max_power_path_mm"] <= 6.0
+    assert c6_ok["pdn_decoupling"]["items"][0]["l_loop_nh"] > 0.0
+    assert c6_ok["diff_pair_stitching"]["total_transitions"] == 1
+    assert c6_ok["diff_pair_stitching"]["over_limit_transitions"] == 0
+    assert c6_ok["diff_pair_stitching"]["max_stitch_dist_mm"] <= 3.0
+    results["positive_check6_pdn_and_stitching"] = {
+        "status": c6_ok["status"],
+        "max_power_path_mm": c6_ok["pdn_decoupling"]["max_power_path_mm"],
+        "max_l_loop_nh": c6_ok["pdn_decoupling"]["max_l_loop_nh"],
+        "max_stitch_dist_mm": c6_ok["diff_pair_stitching"]["max_stitch_dist_mm"],
+    }
+
+    # 9. Check 6 negative counterexample A: distant decoupling cap (>12mm) -> FAIL + alert populated
+    d_pdn_far = _synth_board()
+    d_pdn_far["board"]["parts"][1]["at"] = [26000, 15950]  # ~16.2 mm away from U_LDO.1
+    rep_pdn_far = audit_design(
+        d_pdn_far,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 150.0, "V3V3": 150.0, "GND": 150.0},
+        },
+    )
+    c6_far = rep_pdn_far["checks"]["pdn_decoupling_and_stitching"]
+    assert c6_far["status"] == "FAIL", c6_far
+    assert c6_far["pdn_decoupling"]["alert_count"] >= 1 and c6_far["pdn_decoupling"]["max_power_path_mm"] > 12.0
+    results["negative_check6_distant_decap"] = {
+        "status": c6_far["status"],
+        "max_power_path_mm": c6_far["pdn_decoupling"]["max_power_path_mm"],
+        "alerts": c6_far["pdn_decoupling"]["alerts"],
+    }
+
+    # 10. Check 6 negative counterexample B: missing decoupling cap on IC power rail -> FAIL + alert
+    d_pdn_missing = _synth_board()
+    d_pdn_missing["board"]["parts"] = [d_pdn_missing["board"]["parts"][0]]  # Remove C1
+    rep_pdn_missing = audit_design(
+        d_pdn_missing,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 150.0, "V3V3": 150.0, "GND": 150.0},
+        },
+    )
+    c6_miss = rep_pdn_missing["checks"]["pdn_decoupling_and_stitching"]
+    assert c6_miss["status"] == "FAIL", c6_miss
+    assert c6_miss["pdn_decoupling"]["alert_count"] >= 1
+    assert c6_miss["pdn_decoupling"]["items"][0]["reason"] == "missing_decoupling_cap"
+    results["negative_check6_missing_decap"] = {
+        "status": c6_miss["status"],
+        "alerts": c6_miss["pdn_decoupling"]["alerts"],
+    }
+
+    # 11. Check 6 negative counterexample C: mid-range decoupling (6..12mm) + distant diff-pair stitch via (>3mm) -> ADVISORY
+    d_pdn_adv = _synth_board()
+    d_pdn_adv["board"]["parts"][1]["at"] = [18000, 15950]  # ~8.2 mm from U_LDO.1 -> ADVISORY
+    d_pdn_adv["routes"][3]["lines"] = [[[20000, 10000], [28000, 10000], 1], [[28000, 10000], [32000, 10000], 4]]
+    d_pdn_adv["routes"][3]["vias"] = [{"at": [28000, 10000], "first": 1, "last": 4, "finished": 250, "plate": 25}]
+    rep_pdn_adv = audit_design(
+        d_pdn_adv,
+        {
+            "ambient_max_c": 60.0,
+            "rail_voltages_v": {"V5V": 5.0, "V3V3": 3.3, "GND": 0.0},
+            "rail_currents_ma": {"V5V": 150.0, "V3V3": 150.0, "GND": 150.0},
+        },
+    )
+    c6_adv = rep_pdn_adv["checks"]["pdn_decoupling_and_stitching"]
+    assert c6_adv["status"] == "ADVISORY", c6_adv
+    assert c6_adv["pdn_decoupling"]["status"] == "ADVISORY"
+    assert c6_adv["diff_pair_stitching"]["status"] == "ADVISORY"
+    assert c6_adv["diff_pair_stitching"]["over_limit_transitions"] == 1
+    assert c6_adv["diff_pair_stitching"]["max_stitch_dist_mm"] > 3.0
+    results["negative_check6_advisory_decap_and_stitch"] = {
+        "status": c6_adv["status"],
+        "pdn_max_mm": c6_adv["pdn_decoupling"]["max_power_path_mm"],
+        "stitch_max_mm": c6_adv["diff_pair_stitching"]["max_stitch_dist_mm"],
+        "over_limit_transitions": c6_adv["diff_pair_stitching"]["over_limit_transitions"],
     }
 
     return {"self_test": "PASS", "cases": results}

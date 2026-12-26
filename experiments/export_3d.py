@@ -1453,26 +1453,29 @@ def _emit_component(
         max_v = max((abs(_mm(s[3][1])) for s in sites), default=0.0)
         in_x = max_u + pin_half + 0.55
         in_y = max_v + pin_half + 0.55
-        out_x = max(bw / 2.0, in_x + wall)
-        out_y = max(bh / 2.0, in_y + wall)
+        out_x = bw / 2.0
+        out_y = bh / 2.0
+        rib_t = min(0.32, max(0.0, out_y - (in_y + wall)))
+        rear_y = out_y - rib_t
         z_base = 1.35
         z_sill = 2.25
         slot_half = min(max(1.2, (out_x - wall) * 0.38), 2.35)
 
-        # Base floor + hollow perimeter walls (Left, Right, Rear, Front with open polarization keying slot!)
-        box("BASE", "Plastic_Ivory", C_IVORY, -out_x, -out_y, out_x, out_y, 0.05, z_base)
-        box("WALL_L", "Plastic_Ivory", C_IVORY, -out_x, -out_y, -out_x + wall, out_y, z_base, H)
-        box("WALL_R", "Plastic_Ivory", C_IVORY, out_x - wall, -out_y, out_x, out_y, z_base, H)
-        box("WALL_REAR", "Plastic_Ivory", C_IVORY, -out_x, out_y - wall, out_x, out_y, z_base, H)
+        # Base floor + hollow perimeter walls (Left, Right, Rear inset for flush ribs, Front with keying slot!)
+        box("BASE", "Plastic_Ivory", C_IVORY, -out_x, -out_y, out_x, rear_y, 0.05, z_base)
+        box("WALL_L", "Plastic_Ivory", C_IVORY, -out_x, -out_y, -out_x + wall, rear_y, z_base, H)
+        box("WALL_R", "Plastic_Ivory", C_IVORY, out_x - wall, -out_y, out_x, rear_y, z_base, H)
+        box("WALL_REAR", "Plastic_Ivory", C_IVORY, -out_x, rear_y - wall, out_x, rear_y, z_base, H)
         box("FRONT_SILL", "Plastic_Ivory", C_IVORY, -out_x, -out_y, out_x, -out_y + wall, z_base, z_sill)
         if -slot_half > -out_x + wall * 0.5:
             box("FRONT_L", "Plastic_Ivory", C_IVORY, -out_x, -out_y, -slot_half, -out_y + wall, z_sill, H)
         if out_x - wall * 0.5 > slot_half:
             box("FRONT_R", "Plastic_Ivory", C_IVORY, slot_half, -out_y, out_x, -out_y + wall, z_sill, H)
-        # Rear outer stiffening ribs characteristic of JST-XH
-        for sx in (-1.0, 1.0):
-            rx = sx * (out_x * 0.55)
-            box(f"RIB_{'L' if sx < 0 else 'R'}", "Plastic_Ivory", C_IVORY, rx - 0.35, out_y, rx + 0.35, out_y + 0.32, z_base, H - 0.35)
+        # Rear outer stiffening ribs characteristic of JST-XH (kept strictly inside [-bh/2, +bh/2])
+        if rib_t >= 0.08:
+            for sx in (-1.0, 1.0):
+                rx = sx * (out_x * 0.55)
+                box(f"RIB_{'L' if sx < 0 else 'R'}", "Plastic_Ivory", C_IVORY, rx - 0.35, rear_y, rx + 0.35, out_y, z_base, H - 0.35)
         # Gleaming gold vertical square contact posts seated cleanly on the base at exact pad coordinates
         for k, s in enumerate(sites):
             u, v = _mm(s[3][0]), _mm(s[3][1])

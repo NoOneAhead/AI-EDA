@@ -386,6 +386,20 @@ class Export3DTests(unittest.TestCase):
                     "sites": [["1", "CLK_P", "passive", [-2000, 2400], "p"], ["2", "CLK_N", "passive", [2000, 2400], "p"]],
                 },
             },
+            {
+                "id": "J_XH4", "mpn": "B4B-XH-A", "at": [52000, 20000], "rot": 90, "bottom": False,
+                "package": {
+                    "kind": "JST_XH_4P", "body": [12400, 5800], "height": 7000,
+                    "source": {},
+                    "lands": {"p": {"size": [1500, 1500]}},
+                    "sites": [
+                        ["1", "P1", "passive", [-3750, 0], "p"],
+                        ["2", "P2", "passive", [-1250, 0], "p"],
+                        ["3", "P3", "passive", [1250, 0], "p"],
+                        ["4", "P4", "passive", [3750, 0], "p"],
+                    ],
+                },
+            },
         ]
         design = {
             "laminate": {"nominal_board_um": 1600, "entry": 8160},
