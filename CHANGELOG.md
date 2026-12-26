@@ -1,5 +1,33 @@
 # 版本记录
 
+## [1.0.0] - 2026-12-26
+
+首个面向开源与商用工作流加固的 **v1.0.0** 正式版本。在延续 v0.74.0 离线确定性 Rust 内核与公开十题 L1/L2/L3 全通过基线之上，完成器件库认证封印、跨仓机电/固件契约透传、全套商用制造与 3D 机械导出、L4 六项离线电气与 PDN 审查，以及双标杆板实证验收：
+
+### 核心内核与跨仓契约
+- **器件作动轴契约透传（`actuation_axis`）**：Rust 物理模块支持校验与透传器件局部作动轴（`+z | -z | +x | -x | +y | -y`）至 `design.json` 的 `package.source.actuation_axis`，使轻触开关等机电元件的按压方向成为 EDA/MCAD 跨仓单一几何真值。
+- **板边外伸齐平与高密差分求解**：复用通用 `layout.banks.overhang_um` / `layout.overhang` 实现外部接口齐平外伸与净距约束；支持 8 方向 45° 多层耦合差分对布线与蛇形等长（RPi5 8L 16/16 对全通过，最大偏斜 `417.2 µm` / `3.48 ps`；STM32 4L 3/3 对全通过，最大偏斜 `362.2 µm`）。
+- **跨仓 SHA256 同源交付**：`design.json` + `schematic.json` + `thermal_power_budget.json` 携带完整 SHA256 绑定，向下游 `AI-MCAD` 与 `AI-FW` 提供零漂移单一真值源。
+- **布局回归修复**：将高脚数 IC 的 `inferred_anchor` 引脚朝向启发式限定于现代声明式布局（`guard_mounts == true`），在不改变 4L/8L 商用标杆板求解结果的前提下，修复未启用该约束的传统 4 层验收用例（`hardware` / `sensor-brief` / `mcu-package` / `stack-search` / `rmii-port`）回归，恢复离线便携包隔离冒烟 100% 通过。
+
+### 认证器件库与商用制造交付
+- **137 颗 SHA256 封印认证器件库**：`library/certified/devices/` 全部 137 颗认证卡片通过 `.sha256` 完整性校验（含新增卧式侧插 JST `S4B-XH-A`，LCSC `C157925`）；新增 `experiments/audit_certified_library.py` 审计工具，当前已核验 LCSC 料号覆盖率 **`131/137 (95.62%)`**（57 Basic + 74 Extended，其余 6 颗诚实留空不猜造）。
+- **全套商用 CAM 与多平台导出**：Pad-aware 丝印避让与 `gerbonara` 回读、嘉立创打样 Gerber ZIP + SMT BOM + 校准 CPL、可编辑 KiCad 8/9/10（`.kicad_pro`/`.kicad_pcb`/`.kicad_sch`/`.net` + `kicad-cli` 实跑 DRC/ERC）以及 EasyEDA Pro/Standard 零爬虫导出。可选 `OpenHardwareAtlas` 交叉回读改为环境变量 `OPENHARDWARE_ATLAS_ROOT` 优先、兄弟目录回退、无则优雅降级，彻底解耦本机绝对路径。
+
+### 离线 L4 电气审查与原生 3D 导出
+- **L4 六项离线电气审查（`experiments/l4_electrical_audit.py`）**：在直流压降、功耗降额、热估算、参考平面回流与引脚额定检查基础上，新增 **Check 6（`pdn_decoupling_and_stitching`）**——自动估算 IC 去耦回路长度与集总电感（`~0.8 nH/mm` + `~0.6 nH/via`），并核查高速差分对换层过孔 3.0 mm 半径内的 GND 缝合过孔覆盖。
+- **原生 STEP AP214 & glTF 2.0 GLB 3D 导出（`experiments/export_3d.py`）**：新增通用横截面拉伸原语（`add_xz_prism` / `add_profile_wall`），实现真实六壁 45° 倒角梯形 HDMI/Micro-HDMI 金属壳、跑道圆角椭圆 USB-C 金属壳、卧式侧按轻触开关（`TACT_BTN_RA_SMD`）及卧式侧插 JST-XH（`S4B-XH-A`）建模，全部严格受限于器件包络（`envelope_check.ok == true`，`max_overhang_mm == 0.0`）并通过 OpenCASCADE/CadQuery 实体有效性校验。
+
+### 双标杆实测验收成绩与工程边界
+- **100% 认证 4 层商用工业板（`stm32-industrial-can-rs485-usbc-4L`，80×56×1.60 mm）**：45/45 器件 100% 认证非临时件、45/45（100%）LCSC 映射；38 网 `0` 开路；3/3 差分对通过；`J_USBC` (`xmin=-1.20 mm`) / `J_BUS` (`xmin=-1.90 mm`) / `J_DAQ` (`xmax=82.10 mm`) 齐平外伸；KiCad 10.0.6 DRC `0` 错 `0` 未连、ERC `0` 错；丝印 `0/0/0` 重叠、外层残铜差 `0.007%`；L4 Checks 1–6 `0` 失败、`0` 未知 MPN、Check 6 `PASS`；STEP `181/181` CadQuery 有效实体。
+- **8 层高密旗舰板（`raspberry-pi-5-8L`，85×56×1.60 mm）**：77 器件（60 认证 + 17 诚实标注 `provisional`）、109 网 `0` 开路、16/16 差分对通过、`SW_PWR` 升级卧式侧按（`actuation_axis: "-x"`, `xmin=0.55 mm`）；KiCad 10.0.6 DRC `0` 错 `0` 未连、ERC `0` 错；丝印 `0/0/0` 重叠；L4 Checks 1–6 `0` 失败（保留 14 个未知 MPN 与 Check 6 差分缝合过孔提示）；STEP `261/261` CadQuery 有效实体。
+- **公开十题基线**：沿用 [v0.74.0 公开十题](docs/validation-074.md) L1/L2/L3 各 `10/10`、L4 `0/10` 独立档案，[历史 0.x 版本演进](docs/release-history-0x.md)无损归档。
+- **工程边界（未改变）**：所有输出均保持 `review_only` / `measured: false` / `production: false`；离线审查不含 3D 全波 SI/PI/EMC 仿真与实物回流焊测试，不可跳过专业人工审签直接投产。
+
+### 开源治理与打包
+- 新增根级 `LICENSE`（MIT）与 `CONTRIBUTING.md`，重写精炼版开源门面 `README.md` 并将 `0.28–0.74` 详细历史无损迁至 `docs/release-history-0x.md`。
+- `Cargo.toml` 升版至 `1.0.0` 并补全开源元数据；更新 `experiments/portable.py` 支持 `v1.0.0` 确定性双次打包与离线隔离冒烟验证。
+
 ## v0.74.0 · 2026-12-22
 
 - [公开十题](docs/validation-074.md)正式 L3 从 7/10 增至 10/10。第 9、11、15 题新增通过。L1、L2 各 10/10，L4 和原合同各 0/10。

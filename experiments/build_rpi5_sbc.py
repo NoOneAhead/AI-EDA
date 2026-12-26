@@ -1,6 +1,6 @@
 """Raspberry Pi 5-Class 8-Layer Commercial SBC Reproducible Builder & Full-Stack Verifier.
 
-Upgrades the flagship `raspberry-pi-5-8L` benchmark to the modern AI-EDA v0.74.0
+Upgrades the flagship `raspberry-pi-5-8L` benchmark to the modern AI-EDA v1.0.0
 commercial pipeline while enforcing strict single-source-of-truth engineering honesty:
   1. Uses 100% Rust-verified `library/certified/devices` for all 15 COTS MPNs
      (62/77 placements = 80.5% verified, including 16-pin GCT `USB4110-GF-A`,
@@ -16,7 +16,7 @@ commercial pipeline while enforcing strict single-source-of-truth engineering ho
        `I2C1_SCL` alongside `I2C1_SDA` (resolving AI-FW's 2 `partial_i2c_peer` warnings)
        and adds `4.7 kOhm` I2C1 pull-up resistors (`R_I2C1_SDA`, `R_I2C1_SCL`).
      - Re-routes all 16 high-speed differential pairs (PCIe, LPDDR4X, dual HDMI, USB,
-       100M Ethernet) through v0.74.0's coupled multi-layer diff-pair solver.
+       100M Ethernet) through v1.0.0's coupled multi-layer diff-pair solver.
   4. Runs the complete commercial verification gate:
      - `commercial_export`: pad-aware silkscreen (`gerbonara` round-trip), board-house
        `gerbers.zip` + SMT BOM + calibrated CPL, editable KiCad 8/9/10 + live `kicad-cli`
@@ -45,6 +45,7 @@ if str(EXP_DIR) not in sys.path:
     sys.path.insert(0, str(EXP_DIR))
 
 import export_3d
+import export_kicad
 import pcb_live
 import verify_commercial_4l as v4
 
@@ -1072,18 +1073,7 @@ def build_and_verify(out_dir: Path, prov_dir: Path) -> dict[str, Any]:
 
     # Also run live kicad-cli Schematic ERC if KiCad is installed (complements PCB DRC)
     kicad_erc: dict[str, Any] = {"status": "not_installed"}
-    kicad_cli = shutil.which("kicad-cli") or next(
-        (
-            str(p)
-            for p in (
-                Path(r"C:\Users\Administrator\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.EXE"),
-                Path(r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe"),
-                Path(r"C:\Program Files\KiCad\8.0\bin\kicad-cli.exe"),
-            )
-            if p.is_file()
-        ),
-        None,
-    )
+    kicad_cli = export_kicad.find_kicad_cli()
     sch_file = out_dir / "kicad" / f"{proj_name}.kicad_sch"
     if kicad_cli and sch_file.is_file():
         erc_out = out_dir / "kicad" / f"{proj_name}.erc.json"

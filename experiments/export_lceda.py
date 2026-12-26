@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import zipfile
@@ -399,7 +400,7 @@ def build_easyeda_std_pcb_json(design: dict[str, Any], name: str = "aieda_board"
             "newgId": True,
             "c_para": {
                 "Title": name,
-                "Generator": "AI-EDA 0.74.0 (Zero-Scraping EasyEDA Std JSON Export)",
+                "Generator": "AI-EDA 1.0.0 (Zero-Scraping EasyEDA Std JSON Export)",
             },
             "x": _fe(ORIGIN_X_EE),
             "y": _fe(ORIGIN_Y_EE),
@@ -541,10 +542,10 @@ def verify_easyeda_std_json(design: dict[str, Any], ee_json_path: Path) -> dict[
     if abs(bw_got_mm - bw_exp_mm) > 0.02 or abs(bh_got_mm - bh_exp_mm) > 0.02:
         raise ValueError(f"EasyEDA BoardOutLine size mismatch: got {bw_got_mm}x{bh_got_mm}mm, expected {bw_exp_mm}x{bh_exp_mm}mm")
 
-    # Independent cross-check with OpenHardwareAtlas EasyEDA Standard parser if present on disk!
+    # Optional cross-check with local OpenHardwareAtlas EasyEDA Standard parser if available
     atlas_check: dict[str, Any] = {"available": False}
-    atlas_root = Path(r"E:\Project\OpenHardwareAtlas")
-    if (atlas_root / "atlas" / "easyeda.py").is_file():
+    atlas_root = export_kicad.resolve_atlas_root()
+    if atlas_root is not None and (atlas_root / "atlas" / "easyeda.py").is_file():
         if str(atlas_root) not in sys.path:
             sys.path.insert(0, str(atlas_root))
         from atlas import easyeda as atlas_easyeda

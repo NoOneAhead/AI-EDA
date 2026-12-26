@@ -39,6 +39,23 @@ def _part_lcsc_and_mfg(design: dict[str, Any], mpn: str) -> tuple[str, str]:
     return lcsc, mfg
 
 
+def resolve_atlas_root() -> Path | None:
+    """Locate an optional local OpenHardwareAtlas checkout without hardcoding machine paths.
+
+    Resolution order:
+      1. `OPENHARDWARE_ATLAS_ROOT` environment variable
+      2. `OPENHARDWAREATLAS_ROOT` environment variable (legacy alias)
+      3. Sibling directory `../OpenHardwareAtlas` next to the AI-EDA repository root
+    Returns None when absent so callers degrade gracefully.
+    """
+    env_val = os.environ.get("OPENHARDWARE_ATLAS_ROOT") or os.environ.get("OPENHARDWAREATLAS_ROOT")
+    if env_val:
+        cand = Path(env_val)
+        return cand if cand.is_dir() else None
+    sibling = Path(__file__).resolve().parents[2] / "OpenHardwareAtlas"
+    return sibling if sibling.is_dir() else None
+
+
 def find_kicad_cli() -> str | None:
     """Locate kicad-cli on PATH or standard KiCad install directories."""
     found = shutil.which("kicad-cli")
@@ -147,7 +164,7 @@ def build_kicad_pcb(design: dict[str, Any], name: str = "aieda_board") -> str:
         "(kicad_pcb",
         "  (version 20240108)",
         '  (generator "aieda")',
-        '  (generator_version "0.74.0")',
+        '  (generator_version "1.0.0")',
         "  (general",
         f"    (thickness {_f(nom_thick_mm)})",
         "    (legacy_teardrops no)",
@@ -935,7 +952,7 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
         "(kicad_sch",
         "  (version 20231120)",
         '  (generator "aieda")',
-        '  (generator_version "0.74.0")',
+        '  (generator_version "1.0.0")',
         f'  (uuid "{sch_uid}")',
         f"  (paper {paper_decl})",
         "  (title_block",
@@ -1073,7 +1090,7 @@ def build_kicad_sch_and_netlist(design: dict[str, Any], name: str = "aieda_board
         '(export (version "E")',
         "  (design",
         f'    (source {_q(f"{name}.kicad_sch")})',
-        '    (tool "AI-EDA 0.74.0")',
+        '    (tool "AI-EDA 1.0.0")',
         "  )",
         "  (components",
     ]
@@ -1199,10 +1216,10 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
     if abs(bw_got - bw_exp) > 0.01 or abs(bh_got - bh_exp) > 0.01:
         raise ValueError(f"Edge.Cuts size mismatch: got {bw_got}x{bh_got}mm, expected {bw_exp}x{bh_exp}mm")
 
-    # 2. Cross-check with OpenHardwareAtlas independent KiCad parser if present on disk!
+    # 2. Optional cross-check with local OpenHardwareAtlas KiCad parser if available
     atlas_check: dict[str, Any] = {"available": False}
-    atlas_root = Path(r"E:\Project\OpenHardwareAtlas")
-    if (atlas_root / "atlas" / "kicad.py").is_file():
+    atlas_root = resolve_atlas_root()
+    if atlas_root is not None and (atlas_root / "atlas" / "kicad.py").is_file():
         if str(atlas_root) not in sys.path:
             sys.path.insert(0, str(atlas_root))
         from atlas import kicad as atlas_kicad
@@ -1270,7 +1287,12 @@ def verify_kicad_export(design: dict[str, Any], pcb_path: Path, sch_path: Path |
                 }
             )
     else:
-        cli_status = {"status": "not_installed", "note": "kicad-cli not found on host; verified via standalone S-expr + OpenHardwareAtlas KiCad parser"}
+        note = (
+            "kicad-cli not found on host; verified via standalone S-expr + optional OpenHardwareAtlas KiCad parser"
+            if atlas_check.get("available")
+            else "kicad-cli not found on host; verified via standalone S-expr parser"
+        )
+        cli_status = {"status": "not_installed", "note": note}
 
     sch_ok = None
     sch_blocks: list[str] = []

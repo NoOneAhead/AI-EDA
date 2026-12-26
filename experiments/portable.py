@@ -136,6 +136,15 @@ def parallel_replay():
         return False
 
 
+def _peer_archive(version, release):
+    if release < (0, 61, 0):
+        return None
+    project = ROOT / "output" / ("v" + version) / f"project{release[1]}"
+    if project.is_dir() and (project.parent / "current_public.json").is_file():
+        return project, release[1]
+    return None
+
+
 def smoke(folder, version):
     release=tuple(map(int,version.split('.')))
     exe = folder / "dist/aieda.exe"
@@ -150,14 +159,18 @@ def smoke(folder, version):
         return subprocess.check_output([exe, *args], cwd=folder, env=env, timeout=timeout)
 
     assert run("-V").decode().strip() == "aieda " + version
+    peer_info = _peer_archive(version, release)
     if release >= (0, 61, 0) and parallel_replay():
         from concurrent.futures import ThreadPoolExecutor
 
         # Separate CLI processes write to generated/, ordinary-N/, and legacy example folders.
         with ThreadPoolExecutor(max_workers=2) as pool:
             primary = pool.submit(_generate, folder, release, run)
-            peers = pool.submit(smoke_peers, folder, run,
-                                ROOT/"output"/("v"+version)/f"project{release[1]}", release[1])
+            peers = (
+                pool.submit(smoke_peers, folder, run, peer_info[0], peer_info[1])
+                if peer_info is not None
+                else None
+            )
             _checks(folder, version, release, run, exe, env, peers, primary)
     else:
         _checks(folder, version, release, run, exe, env, None, None)
@@ -344,9 +357,10 @@ def _checks(folder, version, release, run, exe, env, peers, primary):
     capture=json.loads(run("hdi",json.dumps(mixed)))
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
-    if release >= (0,61,0):
+    peer_info = _peer_archive(version, release)
+    if peer_info is not None:
         if peers is None:
-            smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}",release[1])
+            smoke_peers(folder, run, peer_info[0], peer_info[1])
         else:
             peers.result()
     project = primary.result() if primary is not None else _generate(folder, release, run)
@@ -521,6 +535,8 @@ def package():
                 "examples",
                 "README.md",
                 "CHANGELOG.md",
+                "LICENSE",
+                "CONTRIBUTING.md",
             ],
             cwd=ROOT,
         )
@@ -545,7 +561,7 @@ def package():
         ):
             continue
         assert not p.is_symlink() and p.resolve().is_relative_to(ROOT)
-        assert p.suffix in (
+        assert p.name == "LICENSE" or p.suffix in (
             ".md",
             ".json",
             ".txt",

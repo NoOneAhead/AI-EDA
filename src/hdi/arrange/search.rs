@@ -944,12 +944,14 @@ impl Scene<'_> {
             if let Some(anchor) = self.at(s, key) {
                 score += w * i64::from(u.pins[pad].at.plus(seat.at).taxicab(anchor));
             } else if u.pins.len() >= 20
+                && d.rules.guard_mounts
                 && (d.copper.len() >= 4 || !d.rules.window.is_empty())
                 && !d.rules.edge.contains_key(name)
                 && let Some(approx) = self.inferred_anchor(s, key.0)
             {
-                // Pure pin-facing rotational alignment: rewards rotations whose pins
-                // face the neighbor's known zone/edge without distorting translation.
+                // Pure pin-facing rotational alignment for modern declared layouts (`guard_mounts`):
+                // rewards rotations whose pins face the neighbor's known zone/edge without
+                // disturbing legacy unguarded acceptance boards.
                 let base_d = i64::from(seat.at.taxicab(approx));
                 let pin_d = i64::from(u.pins[pad].at.plus(seat.at).taxicab(approx));
                 score += w * (pin_d - base_d) / 2;

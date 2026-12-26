@@ -28,10 +28,10 @@ $env:AIEDA_PREVIEW_DIR = (Resolve-Path build/pcb-live).Path
 {
   "mcpServers": {
     "aieda": {
-      "command": "E:/Project/AI-EDA/target/debug/aieda.exe",
+      "command": "/path/to/AI-EDA/target/release/aieda.exe",
       "args": ["mcp"],
-      "cwd": "E:/Project/AI-EDA",
-      "env": {"AIEDA_PREVIEW_DIR": "E:/Project/AI-EDA/build/pcb-live"}
+      "cwd": "/path/to/AI-EDA",
+      "env": {"AIEDA_PREVIEW_DIR": "/path/to/AI-EDA/build/pcb-live"}
     }
   }
 }

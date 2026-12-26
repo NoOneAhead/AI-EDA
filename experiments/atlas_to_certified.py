@@ -32,7 +32,11 @@ from typing import Any
 from device_library import ipc7351_footprint, seal_device_card
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ATLAS_ROOT = Path(os.environ.get("OPENHARDWAREATLAS_ROOT", str(REPO_ROOT.parent / "OpenHardwareAtlas")))
+DEFAULT_ATLAS_ROOT = Path(
+    os.environ.get("OPENHARDWARE_ATLAS_ROOT")
+    or os.environ.get("OPENHARDWAREATLAS_ROOT")
+    or str(REPO_ROOT.parent / "OpenHardwareAtlas")
+)
 
 _MPN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$")
 _IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,31}$")

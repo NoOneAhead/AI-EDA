@@ -1,10 +1,14 @@
 [package]
 name = "aieda"
-version = "0.74.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
-description = "Headless, constraint-driven PCB experiments for agents"
+license = "MIT"
+repository = "https://github.com/NoOneAhead/AI-EDA"
+homepage = "https://github.com/NoOneAhead/AI-EDA"
+readme = "README.md"
+description = "Offline, deterministic, constraint-driven schematic, PCB, CAM, and 3D design engine for AI agents"
 
 [dependencies]
 earcutr = "0.5.0"
