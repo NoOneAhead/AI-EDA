@@ -1445,16 +1445,99 @@ def _emit_component(
         return
 
     if cls == "jst_xh":
-        # JST-XH Shrouded Header: off-white/ivory nylon 4-wall hollow cavity + front keying slot + gold vertical pins
+        kind_u = str(pkg.get("kind") or "").upper()
+        mpn_u = mpn.upper()
+        is_ra = bool(
+            re.search(r"(?:^|[_-])RA(?:$|[_-])|RIGHT[_-]?ANGLE", kind_u)
+            or re.match(r"^S\d+B-XH", mpn_u)
+        )
+        pin_half = 0.32  # 0.64 mm square datasheet post
+        out_x = bw / 2.0
+        out_y = bh / 2.0
+
+        if is_ra:
+            # Right-Angle Side-Entry JST-XH (e.g. S4B-XH-A): ivory nylon 4-wall horizontal shroud open at -v
+            # with top latch keying slot, horizontal square gold posts, and rear 90-deg bent tail leads
+            H = max(4.2, ht)
+            wall = min(0.80, bw * 0.10, H * 0.16)
+            vf = -out_y
+            max_pin_v = max((_mm(s[3][1]) for s in sites), default=bh * 0.30)
+            v_back_out = min(out_y, max(vf + bh * 0.55, max_pin_v - 0.55))
+            v_back_in = max(vf + 1.8, v_back_out - 1.35)
+            z_bot = 0.05
+            z_floor = z_bot + wall
+            z_roof = max(z_floor + 1.4, H - wall)
+            slot_half = min(max(1.2, (out_x - wall) * 0.36), 2.35)
+            slot_d = min(2.4, max(0.8, (v_back_in - vf) * 0.34))
+
+            # 4-wall hollow horizontal shroud (front -v completely open for horizontal XHP plug!)
+            box("BASE", "Plastic_Ivory", C_IVORY, -out_x, vf, out_x, v_back_out, z_bot, z_floor)
+            box("WALL_L", "Plastic_Ivory", C_IVORY, -out_x, vf, -out_x + wall, v_back_out, z_floor, z_roof)
+            box("WALL_R", "Plastic_Ivory", C_IVORY, out_x - wall, vf, out_x, v_back_out, z_floor, z_roof)
+            box("WALL_BACK", "Plastic_Ivory", C_IVORY, -out_x + wall, v_back_in, out_x - wall, v_back_out, z_floor, z_roof)
+            # Top roof with iconic front center latch/keying cutout
+            box("TOP_REAR", "Plastic_Ivory", C_IVORY, -out_x, vf + slot_d, out_x, v_back_out, z_roof, H)
+            if -slot_half > -out_x + wall * 0.5:
+                box("TOP_FL", "Plastic_Ivory", C_IVORY, -out_x, vf, -slot_half, vf + slot_d, z_roof, H)
+            if out_x - wall * 0.5 > slot_half:
+                box("TOP_FR", "Plastic_Ivory", C_IVORY, slot_half, vf, out_x, vf + slot_d, z_roof, H)
+            # Molded rear side support cheeks framing the bent pins (strictly within [-out_y, +out_y])
+            v_leg_end = min(out_y, max(v_back_out + 0.25, max_pin_v + 0.65))
+            if v_leg_end > v_back_out + 0.10:
+                box("LEG_L", "Plastic_Ivory", C_IVORY, -out_x, v_back_out, -out_x + wall, v_leg_end, z_bot, min(z_roof, z_floor + 1.2))
+                box("LEG_R", "Plastic_Ivory", C_IVORY, out_x - wall, v_back_out, out_x, v_leg_end, z_bot, min(z_roof, z_floor + 1.2))
+
+            # Horizontal gleaming gold square contact posts projecting forward into the open horizontal cavity
+            z_pin = z_floor + (z_roof - z_floor) * 0.48
+            v_pin_tip = min(v_back_in - 0.5, vf + 1.15)
+            for k, s in enumerate(sites):
+                u, vp = _mm(s[3][0]), _mm(s[3][1])
+                box(
+                    f"PIN{k}",
+                    "ENIG_Gold",
+                    C_GOLD,
+                    u - pin_half,
+                    v_pin_tip,
+                    u + pin_half,
+                    v_back_in,
+                    z_pin - pin_half,
+                    z_pin + pin_half,
+                    use_pin_xf=True,
+                )
+                if glb is not None:
+                    # 90-degree bent tinned tail lead from rear shroud wall down into rear PTH pad
+                    v_tail = min(out_y - pin_half, max(v_back_out + 0.15, vp))
+                    glb.add_box(
+                        pid,
+                        "Tin_Silver",
+                        xfp,
+                        u - pin_half,
+                        v_back_out - 0.08,
+                        u + pin_half,
+                        v_tail + pin_half,
+                        z_pin - pin_half,
+                        z_pin + pin_half,
+                    )
+                    glb.add_box(
+                        pid,
+                        "Tin_Silver",
+                        xfp,
+                        u - pin_half,
+                        v_tail - pin_half,
+                        u + pin_half,
+                        v_tail + pin_half,
+                        0.0,
+                        z_pin + pin_half,
+                    )
+            return
+
+        # Vertical Top-Entry JST-XH Shrouded Header: off-white/ivory nylon 4-wall hollow cavity + front keying slot + gold vertical pins
         H = max(5.8, ht)
         wall = 0.72
-        pin_half = 0.32  # 0.64 mm square datasheet post
         max_u = max((abs(_mm(s[3][0])) for s in sites), default=bw * 0.35)
         max_v = max((abs(_mm(s[3][1])) for s in sites), default=0.0)
         in_x = max_u + pin_half + 0.55
         in_y = max_v + pin_half + 0.55
-        out_x = bw / 2.0
-        out_y = bh / 2.0
         rib_t = min(0.32, max(0.0, out_y - (in_y + wall)))
         rear_y = out_y - rib_t
         z_base = 1.35

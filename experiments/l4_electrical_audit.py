@@ -371,6 +371,13 @@ COMPONENT_RATINGS: dict[str, dict[str, Any]] = {
         "i_rated_a": 3.0,
         "datasheet": "JST XH Series (B4B-XH-A)",
     },
+    "S4B-XH-A": {
+        "category": "connector",
+        "package": "JST_XH_4P_RA",
+        "v_rated_v": 250.0,
+        "i_rated_a": 3.0,
+        "datasheet": "JST XH Series Right-Angle (S4B-XH-A, eXH.pdf)",
+    },
     "TSW-104-07-G-S": {
         "category": "connector",
         "package": "TSW1x4",

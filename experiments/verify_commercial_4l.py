@@ -179,8 +179,8 @@ def build_request() -> dict:
             },
         },
         {"id": "C_FLASH", "mpn": "C0603C104K5RACTU", "bind": {"A": "V3V3", "B": "GND"}, "bypass": "U_FLASH.VCC"},
-        # 8. 3-Channel Analog DAQ Input Header (B4B-XH-A) + RC anti-aliasing filters
-        {"id": "J_DAQ", "mpn": "B4B-XH-A", "bind": {"P1": "AIN0_IN", "P2": "AIN1_IN", "P3": "AIN2_IN", "P4": "GND"}},
+        # 8. 3-Channel Analog DAQ Input Header (S4B-XH-A right-angle side-entry) + RC anti-aliasing filters
+        {"id": "J_DAQ", "mpn": "S4B-XH-A", "bind": {"P1": "AIN0_IN", "P2": "AIN1_IN", "P3": "AIN2_IN", "P4": "GND"}},
         {"id": "R_AIN0", "mpn": "RC0603FR-071KL", "bind": {"A": "AIN0_IN", "B": "AIN0_FILT"}},
         {"id": "C_AIN0", "mpn": "C0603C104K5RACTU", "bind": {"A": "AIN0_FILT", "B": "GND"}},
         {"id": "R_AIN1", "mpn": "RC0603FR-071KL", "bind": {"A": "AIN1_IN", "B": "AIN1_FILT"}},
@@ -218,16 +218,22 @@ def build_request() -> dict:
                 },
                 "planes": {"2": "GND", "3": "V3V3"},
                 "zones": [
+                    {"rect_mm": [0.0, 14.0, 12.0, 28.5], "parts": ["J_USBC"], "rotations": [270]},
+                    {"rect_mm": [0.0, 32.5, 12.0, 48.8], "parts": ["J_BUS"], "rotations": [270]},
                     {"rect_mm": [15.0, 14.0, 31.0, 32.0], "parts": ["R_CC1", "R_CC2", "U_USB_ESD", "R_USB_DP", "R_USB_DM", "U_LDO", "C_LDO_IN", "C_LDO_BULK", "C_LDO_OUT"]},
                     {"rect_mm": [14.0, 34.0, 33.0, 52.0], "parts": ["U_RS485", "C_RS485", "D_485_ESD", "R_485_TERM", "U_CAN", "C_CAN", "D_CAN_ESD", "R_CAN_TERM"]},
                     {"rect_mm": [38.0, 22.0, 50.0, 34.0], "parts": ["U_MCU"], "rotations": [180]},
                     {"rect_mm": [30.0, 12.0, 58.0, 44.0], "parts": ["C_MCU_1", "C_MCU_2", "C_MCU_3", "C_MCU_A", "C_MCU_VBAT", "C_MCU_VREF"]},
-                    {"rect_mm": [35.0, 38.0, 56.0, 51.0], "parts": ["U_FLASH", "C_FLASH"]},
+                    {"rect_mm": [42.0, 39.0, 62.0, 52.0], "parts": ["U_FLASH", "C_FLASH"]},
                     {"rect_mm": [50.0, 6.0, 68.0, 21.0], "parts": ["R_NRST", "C_NRST", "Y_HSE", "C_HSE1", "C_HSE2", "R_LED_PWR", "D_PWR", "R_LED_ACT", "D_ACT"]},
                     {"rect_mm": [56.0, 22.0, 69.0, 44.0], "parts": ["R_AIN0", "C_AIN0", "R_AIN1", "C_AIN1", "R_AIN2", "C_AIN2"]},
                 ],
+                "overhang": {
+                    "J_USBC": ["west", 1450],
+                    "J_BUS": ["west", 2150],
+                },
                 "banks": [
-                    {"side": "west", "signals": ["USBC_CC1"], "inset_um": 800},
+                    {"side": "east", "signals": ["AIN0_IN"], "overhang_um": 2350},
                     {"side": "south", "signals": ["SWDIO"], "inset_um": 1800},
                 ],
                 "row_weight": 56,
@@ -281,11 +287,19 @@ def run_verification(out_dir: Path, html_out: Path | None = None) -> dict:
     if "provisional_parts" in receipt or "provisional_device_unqualified" in (receipt.get("evidence_gaps") or []):
         raise AssertionError("Provisional part metadata leaked into zero-provisional build")
 
+    import hashlib
     import export_3d
     import export_kicad
     import fab_pack
+    import l4_electrical_audit
     import layout_quality
     import pcb_live
+
+    try:
+        import silk_copper_cam
+        silk_rep = silk_copper_cam.run_silk_and_copper_cam(out_dir)
+    except Exception:
+        silk_rep = None
 
     fab_manifest = fab_pack.build_fab_release(out_dir)
     kicad_rep = export_kicad.export_kicad_project(out_dir, name=out_dir.name)
@@ -304,6 +318,100 @@ def run_verification(out_dir: Path, html_out: Path | None = None) -> dict:
         theme="blue",
         heatsink=False,
         bracket=False,
+    )
+    if not mech["envelope_check"]["ok"]:
+        raise AssertionError(f"3D envelope_check failed: {mech['envelope_check']}")
+
+    # Run offline L4 electrical, thermal, derating, return-path & Check 6 AC PDN audit
+    l4_conditions = {
+        "ambient_max_c": 60.0,
+        "rail_voltages_v": {"V5V_USB": 5.0, "V3V3": 3.3, "GND": 0.0},
+        "rail_currents_ma": {"V5V_USB": 180.0, "V3V3": 160.0, "GND": 180.0},
+        "ic_currents_ma": {"U_MCU": 45.0, "U_CAN": 35.0, "U_RS485": 35.0, "U_FLASH": 20.0},
+        "resistor_voltages_v": {
+            "R_CAN_TERM": 2.0, "R_485_TERM": 2.0, "R_CC1": 1.6, "R_CC2": 0.0,
+            "R_AIN0": 3.3, "R_AIN1": 3.3, "R_AIN2": 3.3,
+            "R_USB_DP": 0.3, "R_USB_DM": 0.3, "R_LED_ACT": 1.5,
+        },
+        "signal_voltages_v": {
+            "AIN0_FILT": 3.3, "AIN1_FILT": 3.3, "AIN2_FILT": 3.3,
+            "HSE_IN": 1.8, "HSE_OUT": 1.8,
+            "CAN_H": 3.5, "CAN_L": 1.5, "RS485_A": 3.3, "RS485_B": 0.0,
+        },
+    }
+    l4_rep = l4_electrical_audit.audit_project(out_dir, operating_conditions=l4_conditions)
+    if l4_rep["summary"]["fail_count"] != 0 or l4_rep["summary"]["unknown_mpn_count"] != 0:
+        raise AssertionError(f"L4 audit failed: {l4_rep['summary']}")
+
+    design_sha256 = hashlib.sha256((out_dir / "design.json").read_bytes()).hexdigest()
+    schematic_sha256 = hashlib.sha256((out_dir / "schematic.json").read_bytes()).hexdigest()
+    thermal_power_budget = {
+        "schema": "ThermalPowerBudget/1",
+        "board_name": out_dir.name,
+        "basis": "datasheet_typical_estimate",
+        "measured": False,
+        "qualified": False,
+        "cooling_mode": "passive",
+        "ambient_max_c": 60.0,
+        "total_nominal_power_w": 1.2,
+        "total_peak_power_w": 1.8,
+        "primary_thermal_sources": [
+            {
+                "ref": "U_MCU",
+                "mpn": "STM32G431CBU6",
+                "tdp_nominal_w": 0.35,
+                "tj_max_c": 125.0,
+                "theta_ja_c_per_w": 38.0,
+                "notes": "170 MHz Cortex-M4F + FDCAN1 + USB FS + ADC active load estimate",
+            },
+            {
+                "ref": "U_LDO",
+                "mpn": "AP2112K-3.3TRG1",
+                "estimated_loss_w": 0.30,
+                "tj_max_c": 125.0,
+                "theta_ja_c_per_w": 180.0,
+                "notes": "5.0V -> 3.3V linear regulation at ~175 mA sustained load (~0.30 W)",
+            },
+        ],
+        "secondary_thermal_sources": [
+            {
+                "ref": "U_CAN",
+                "mpn": "SN65HVD230DR",
+                "estimated_loss_w": 0.20,
+                "tj_max_c": 125.0,
+                "theta_ja_c_per_w": 110.0,
+                "notes": "Dominant-state CAN bus transceiver dissipation estimate",
+            },
+            {
+                "ref": "U_RS485",
+                "mpn": "THVD1450DR",
+                "estimated_loss_w": 0.20,
+                "tj_max_c": 125.0,
+                "theta_ja_c_per_w": 110.0,
+                "notes": "RS-485 120R differential driver dissipation estimate",
+            },
+            {
+                "ref": "U_FLASH",
+                "mpn": "W25Q128JVSIQ",
+                "estimated_loss_w": 0.07,
+                "tj_max_c": 125.0,
+                "theta_ja_c_per_w": 110.0,
+                "notes": "SPI NOR flash active read/write estimate",
+            },
+        ],
+        "sku_cooling_profiles": {
+            "SKU_PASSIVE_NATURAL_CONVECTION": {
+                "cooling_mode": "passive",
+                "fan_present": False,
+                "enclosures": ["fdm_3d_print", "sheet_metal", "cnc_3axis"],
+                "notes": "Low-TDP (~1.2 W) industrial interface board; natural convection sufficient with ventilation slots.",
+            }
+        },
+        "source_design_sha256": design_sha256,
+        "source_schematic_sha256": schematic_sha256,
+    }
+    (out_dir / "thermal_power_budget.json").write_text(
+        json.dumps(thermal_power_budget, indent=2) + "\n", encoding="utf-8"
     )
 
     try:
@@ -351,14 +459,19 @@ def run_verification(out_dir: Path, html_out: Path | None = None) -> dict:
         "diff_pairs": design.get("diff_pairs", {}).get("summary"),
         "gerbonara_readback": gerbonara_status,
         "style_eval": style_eval_summary,
+        "design_sha256": design_sha256,
+        "schematic_sha256": schematic_sha256,
         "fab_release": fab_manifest,
         "kicad_export": kicad_rep,
+        "silk_copper_cam": (silk_rep or {}).get("summary"),
+        "l4_electrical_audit": l4_rep["summary"],
         "mechanical_3d": {
             "html_bytes": html_out.stat().st_size,
             "step_bytes": mech["step"]["bytes"],
             "step_solids": mech["step"]["solids"],
             "glb_bytes": mech["glb"]["bytes"],
             "glb_triangles": mech["glb"]["triangles"],
+            "envelope_check": mech["envelope_check"],
         },
         "acceptance_stages_060": {
             "L1_autonomous_design": "PASS (zero manual edits, full real-pinout BOM/schematic/netlist, 0 provisional parts)",

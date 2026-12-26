@@ -1796,6 +1796,36 @@ def build_cards() -> list[dict[str, Any]]:
             )
         )
 
+    # JST XH Right-Angle Side-Entry 4-pin shrouded header (S4B-XH-A, official eXH.pdf)
+    # 12.4 x 11.5 x 6.1 mm body; 4 rear THT pads at local_v=+3450 um (9.2 mm behind front mating face)
+    s4b_xh_pads = [
+        (-3750, 3450, 1700, 1700),
+        (-1250, 3450, 1700, 1700),
+        (1250, 3450, 1700, 1700),
+        (3750, 3450, 1700, 1700),
+    ]
+    cards.append(
+        _verified_card(
+            mpn="S4B-XH-A",
+            manufacturer="JST",
+            package="JST_XH_4P_RA",
+            geometry="lands(" + ", ".join(f"{x} {y} {w} {h}" for x, y, w, h in s4b_xh_pads) + ")",
+            body_um=[12400, 11500],
+            height_um=6100,
+            pins=[("P1", "passive"), ("P2", "passive"), ("P3", "passive"), ("P4", "passive")],
+            parameters={
+                "type": "connector",
+                "mount": "THT",
+                "pitch_mm": 2.5,
+                "orientation": "right_angle",
+                "entry": "side",
+            },
+            datasheet_url="https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+            package_source="JST eXH.pdf S4B-XH-A 4-pin right-angle side-entry shrouded header (2.5mm pitch, 0.9mm drill, 12.4x11.5x6.1mm)",
+            sources=["https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"],
+        )
+    )
+
     # Phoenix Contact PT 1,5/x-3,5-H family (2P=1984617, 3P=1984620, 5P=1984646, 6P=1984659; 4P=1984633 above)
     for mpn, cols, bw_mm in [
         ("1984617", 2, 7.6),

@@ -400,6 +400,20 @@ class Export3DTests(unittest.TestCase):
                     ],
                 },
             },
+            {
+                "id": "J_XH4_RA", "mpn": "S4B-XH-A", "at": [50000, 7000], "rot": 90, "bottom": False,
+                "package": {
+                    "kind": "JST_XH_4P_RA", "body": [12400, 11500], "height": 6100,
+                    "source": {"connector": True},
+                    "lands": {"p": {"size": [1700, 1700]}},
+                    "sites": [
+                        ["1", "P1", "passive", [-3750, 3450], "p"],
+                        ["2", "P2", "passive", [-1250, 3450], "p"],
+                        ["3", "P3", "passive", [1250, 3450], "p"],
+                        ["4", "P4", "passive", [3750, 3450], "p"],
+                    ],
+                },
+            },
         ]
         design = {
             "laminate": {"nominal_board_um": 1600, "entry": 8160},
@@ -518,8 +532,22 @@ class Export3DTests(unittest.TestCase):
             mirror_path.write_text(mirror_step.build(), encoding="ascii")
             _verify_step_integrity(mirror_path.read_text(encoding="ascii"))
 
+            # Verify right-angle S4B-XH-A emits horizontal shroud + horizontal pins (dx >> dz) vs vertical B4B-XH-A (dz >> dx)
+            for sub in ("BASE", "WALL_L", "WALL_R", "WALL_BACK", "TOP_REAR", "TOP_FL", "TOP_FR", "PIN0", "PIN3"):
+                self.assertIn(f"J_XH4_RA (S4B-XH-A)_{sub}", solids_by_name)
+            ra_pin0 = _solid_pts(solids_by_name["J_XH4_RA (S4B-XH-A)_PIN0"])
+            ra_dx = max(p[0] for p in ra_pin0) - min(p[0] for p in ra_pin0)
+            ra_dz = max(p[2] for p in ra_pin0) - min(p[2] for p in ra_pin0)
+            self.assertGreater(ra_dx, 4.0)
+            self.assertAlmostEqual(ra_dz, 0.64, places=2)
+            v_pin0 = _solid_pts(solids_by_name["J_XH4 (B4B-XH-A)_PIN0"])
+            v_dx = max(p[0] for p in v_pin0) - min(p[0] for p in v_pin0)
+            v_dz = max(p[2] for p in v_pin0) - min(p[2] for p in v_pin0)
+            self.assertAlmostEqual(v_dx, 0.64, places=2)
+            self.assertGreater(v_dz, 4.0)
+
             glb_info = _verify_glb_integrity(gp.read_bytes())
-            for pid in ("J_USBC", "J_HDMI0", "J_HDMI_STD", "J_HDMI_BOT"):
+            for pid in ("J_USBC", "J_HDMI0", "J_HDMI_STD", "J_HDMI_BOT", "J_XH4", "J_XH4_RA"):
                 self.assertIn(pid, glb_info["nodes"])
 
             # Real OpenCASCADE / CadQuery B-Rep validity verification when CadQuery is available

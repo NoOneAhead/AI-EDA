@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "library_tier": "verified",
+  "mpn": "S4B-XH-A",
+  "manufacturer": "JST",
+  "revision": "1.0.0",
+  "package": "JST_XH_4P_RA",
+  "geometry": "lands(-3750 3450 1700 1700, -1250 3450 1700 1700, 1250 3450 1700 1700, 3750 3450 1700 1700)",
+  "body_um": [
+    12400,
+    11500
+  ],
+  "height_um": 6100,
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "P3",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "P4",
+      "role": "passive"
+    }
+  ],
+  "constraints": {
+    "bypass": [],
+    "tie": []
+  },
+  "sources": [
+    "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+  ],
+  "verification": {
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+    "package_source": "JST eXH.pdf S4B-XH-A 4-pin right-angle side-entry shrouded header (2.5mm pitch, 0.9mm drill, 12.4x11.5x6.1mm)",
+    "pinout_verified": true,
+    "dimensions_verified": true,
+    "verified_pin_count": 4,
+    "license": "CC0-1.0 / Manufacturer Datasheet Facts"
+  },
+  "parameters": {
+    "type": "connector",
+    "mount": "THT",
+    "pitch_mm": 2.5,
+    "orientation": "right_angle",
+    "entry": "side"
+  }
+}

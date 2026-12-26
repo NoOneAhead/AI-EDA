@@ -1,6 +1,6 @@
 # AI-EDA Certified Commercial Device Library (`library/certified/devices`)
 
-Total verified parts: **136**.
+Total verified parts: **137**.
 
 All parts in this directory are sealed with `.sha256` integrity digests, generated from
 IPC-7351B/C parametric land-pattern formulas or official manufacturer datasheet land drawings,
@@ -91,6 +91,7 @@ with full real pinouts (zero simplified pins) and clean non-CC-BY-SA licensing.
 | `B2B-XH-A` | `JST_XH_2P` | 2 | `9e075db33f0a` |
 | `B3B-XH-A` | `JST_XH_3P` | 3 | `33cab4e5342f` |
 | `B6B-XH-A` | `JST_XH_6P` | 6 | `0534ef2a5f89` |
+| `S4B-XH-A` | `JST_XH_4P_RA` | 4 | `4962eed5fa25` |
 | `1984617` | `PHOENIX_PT_2P` | 2 | `d179e1b25571` |
 | `1984620` | `PHOENIX_PT_3P` | 3 | `0385d7ffe82f` |
 | `1984646` | `PHOENIX_PT_5P` | 5 | `1bc756b00e3f` |

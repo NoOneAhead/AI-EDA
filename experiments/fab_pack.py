@@ -111,6 +111,7 @@ DEFAULT_SMT_MAP: dict[str, dict[str, Any]] = {
     "B3B-XH-A": {"lcsc": "C144394", "rot_offset_deg": 0, "basic": False},
     "B4B-XH-A": {"lcsc": "C144395", "rot_offset_deg": 0, "basic": False},
     "B6B-XH-A": {"lcsc": "C144397", "rot_offset_deg": 0, "basic": False},
+    "S4B-XH-A": {"lcsc": "C157925", "rot_offset_deg": 0, "basic": False},
     "1984617": {"lcsc": "C290843", "rot_offset_deg": 0, "basic": False},
     "1984620": {"lcsc": "C290844", "rot_offset_deg": 0, "basic": False},
     "1984633": {"lcsc": "C290845", "rot_offset_deg": 0, "basic": False},

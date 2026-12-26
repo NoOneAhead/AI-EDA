@@ -387,16 +387,26 @@ def verify(folder, brief, d, index):
             return pkg["body"][i] // 2 + pkg["court"] + pkg["tolerance"]
 
         labelled = set(row["signals"]).intersection(layout.get("labels", {}))
-        inset = row.get("inset_um", 1850 if labelled else 1200) + max(
-            extent(p["package"], 1) for p in packets
+        overhang_um = row.get("overhang_um")
+        inset = (
+            None
+            if overhang_um is not None
+            else row.get("inset_um", 1850 if labelled else 1200)
+            + max(extent(p["package"], 1) for p in packets)
         )
         turn = (rotation + 180 * int(row.get("reverse", False))) % 360
         is_bottom = bool(row.get("bottom", False))
         bank_key = f"{row['side']}_bottom" if is_bottom else row["side"]
         assert bank_key not in measured
-        starts, ends = [], []
+        starts, ends, item_setbacks = [], [], []
         for p in packets:
             key = p["id"]
+            item_inset = (
+                extent(p["package"], 1) - overhang_um
+                if overhang_um is not None
+                else inset
+            )
+            item_setbacks.append(item_inset)
             along = p["at"][1 - axis]
             assert p["rot"] == turn and bool(p["bottom"]) == is_bottom
             if p["package"]["source"].get("mating", {}).get("entry") == "edge":
@@ -420,13 +430,15 @@ def verify(folder, brief, d, index):
                         - extra
                     )
                     lateral = abs(xy[1 - axis] - along) - (w, h)[1 - axis] / 2 - extra
-                    assert normal > inset or lateral > entry, (
+                    assert normal > item_inset or lateral > entry, (
                         "E_WIRE_ACCESS",
                         key,
                         other["id"],
                     )
-            assert abs(p["at"][axis] - high * b["size"][axis]) == inset
-            assert b["rules"]["edge"][key] == [[edge, inset, turn]]
+            assert abs(p["at"][axis] - high * b["size"][axis]) == item_inset
+            assert b["rules"]["edge"][key] == [[edge, item_inset, turn]]
+            if overhang_um is not None:
+                assert (b.get("overhang") or {}).get(key) == [edge, overhang_um]
             radius = extent(p["package"], 0)
             starts.append(along - radius)
             ends.append(along + radius)
@@ -438,7 +450,9 @@ def verify(folder, brief, d, index):
         assert starts[0] >= 1000 and ends[-1] <= b["size"][1 - axis] - 1000
         assert all(x >= row.get("gap_um", 2000) for x in gaps)
         measured[bank_key] = dict(
-            centers_um=inset, refs=[p["id"] for p in packets], gaps_um=gaps
+            centers_um=inset if inset is not None else item_setbacks,
+            refs=[p["id"] for p in packets],
+            gaps_um=gaps,
         )
     from layout_quality import mounting_clearance
 
